@@ -1983,7 +1983,7 @@
     if (!current || !point) return;
     if (series === focusSeries && before === selection) return;
     // One name is enough: the point as a whole was read on the way here.
-    said = `${sayValue(point, $scales)}, ${$scales.xLabel(current.x)}${before === selection ? "" : `, ${selectedLabel}`}`;
+    said = `${sayValue(point, $scales, titledSeries)}, ${$scales.xLabel(current.x)}${before === selection ? "" : `, ${selectedLabel}`}`;
   }
 
   /**
@@ -1991,12 +1991,11 @@
    * read with the chart.
    * @param {{ series: string | number, y: number, axis?: string }} point
    * @param {typeof $scales} scale
+   * @param {string | undefined} lone
    */
-  function sayValue(point, scale) {
+  function sayValue(point, scale, lone) {
     const value = (point.axis === "y2" ? scale.y2Value : scale.yValue)(point.y);
-    return $groups.length === 1 && point.series === (title || "value")
-      ? value
-      : `${point.series} ${value}`;
+    return point.series === lone ? value : `${point.series} ${value}`;
   }
 
   $: empty =
@@ -2005,12 +2004,16 @@
     loading ? "loading" : error ? "error" : empty ? "empty" : "ready",
   );
 
+  $: titledSeries = $groups.length === 1 ? title || "value" : undefined;
+
   // Only the keyboard walk speaks. A pointer sweep would queue a phrase per
   // frame, and charts that share a `syncId` would each repeat it.
   $: announcement =
     $hover && $hoverOrigin === "keyboard"
       ? `${$scales.xLabel($hover.x)}: ${$hover.points
-          .map((/** @type {any} */ point) => sayValue(point, $scales))
+          .map((/** @type {any} */ point) =>
+            sayValue(point, $scales, titledSeries),
+          )
           .join(", ")}`
       : "";
 </script>
