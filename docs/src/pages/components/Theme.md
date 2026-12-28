@@ -365,6 +365,28 @@ Three CSS custom properties draw what opens above the page. Its corners come fro
 
 Give the gap a unit, also for zero. With `--ccs-shadow-overlay`, the caret of a popover has no shadow. High contrast mode drops the shadow and the gradient, and draws a line around each menu.
 
+### Chart bars
+
+Four CSS custom properties draw the bars of the charts in `carbon-components-svelte/viz`.
+
+| Property | Default | What it sets |
+| :--- | :--- | :--- |
+| `--ccs-chart-bar-radius` | `0` | Corners of a bar, and of the track behind it. A bar of `BarChart`, `ComboChart` or `Histogram` has them at its end only, and is square on the axis |
+| `--ccs-chart-bar-edge` | `0` | `border` of a bar |
+| `--ccs-chart-bar-shadow` | `none` | `box-shadow` of a bar |
+| `--ccs-chart-bar-sheen` | `none` | `background-image` over the color of a bar |
+
+```css
+:root {
+  --ccs-chart-bar-radius: 0.1875rem;
+  --ccs-chart-bar-edge: 1px solid color-mix(in srgb, currentcolor 45%, #ffffff);
+  --ccs-chart-bar-shadow: 0 0 0.625rem color-mix(in srgb, currentcolor 45%, transparent);
+  --ccs-chart-bar-sheen: linear-gradient(rgb(255 255 255 / 0.5), rgb(255 255 255 / 0));
+}
+```
+
+`currentcolor` is the color of each bar, so one value fits every series. `RankBars`, `StackedBar`, `SpanWaterfall`, `FunnelBars`, `FunnelCompare`, `ComparisonBar`, `ShareOfTotal` and `TargetIndicator` read them. `BarChart`, `ComboChart` and `Histogram` draw SVG, which takes the radius only. A failed span keeps its hatch in place of the sheen. High contrast mode drops the shadow and the sheen.
+
 ### Motion, focus and headings
 
 | Property | Default | What it sets |
