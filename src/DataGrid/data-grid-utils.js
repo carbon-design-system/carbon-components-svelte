@@ -670,7 +670,6 @@ export function applyDataGridChange(rows, { changes }) {
   const next = rows.slice();
   for (const { row, key, value } of changes) {
     // A server gets these from a request, where "__proto__" can be either one.
-    if (typeof row !== "number" || key === "__proto__") continue;
     if (!next[row]) continue;
     if (next[row] === rows[row]) next[row] = { ...rows[row] };
     // eslint-disable-next-line no-restricted-syntax -- `row` is a number
