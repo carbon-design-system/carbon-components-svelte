@@ -110,6 +110,25 @@ describe("buildBars", () => {
     expect(b1?.y).toBeCloseTo(scales.y.map(40));
   });
 
+  test("only the outermost part of a stack ends away from zero", () => {
+    const { groups, scales } = setup(
+      [
+        { q: "Q1", s: "a", v: 10 },
+        { q: "Q1", s: "b", v: 30 },
+        { q: "Q1", s: "c", v: 0 },
+        { q: "Q1", s: "d", v: -5 },
+      ],
+      [40, -5],
+    );
+    const ends = (mode: "grouped" | "stacked") =>
+      buildBars(groups, scales, { mode })
+        .filter((bar) => bar.height > 0)
+        .map((bar) => bar.end);
+
+    expect(ends("stacked")).toEqual([undefined, "top", "bottom"]);
+    expect(ends("grouped")).toEqual(["top", "top", "bottom"]);
+  });
+
   test("normalized: positive values in a slot fill it from 0 to 1", () => {
     const { groups, scales } = setup(rows, [], [], "vertical", {
       yDomain: [0, 1],

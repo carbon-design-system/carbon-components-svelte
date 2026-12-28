@@ -31,6 +31,11 @@ export type BarRect = {
   datum: unknown;
   /** The datum's own value, before any normalizing. */
   value: number;
+  /**
+   * The side away from the zero line. Only the outermost part of a stack has
+   * one.
+   */
+  end?: "top" | "right" | "bottom" | "left";
 };
 
 /**

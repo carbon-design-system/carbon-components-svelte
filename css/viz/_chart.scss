@@ -127,6 +127,8 @@
 
   .#{$prefix}--viz-chart__title {
     @include type-style("heading-compact-01");
+
+    font-family: var(--ccs-font-heading, inherit);
   }
 
   .#{$prefix}--viz-chart-toolbar {

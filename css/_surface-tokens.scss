@@ -43,6 +43,7 @@
 /// @group components
 @mixin surface-selected-text {
   $text: text-primary, text-secondary, text-helper, icon-primary, icon-secondary;
+  $line: focus, border-inverse;
   $fill: icon-inverse, layer-selected, layer-selected-hover;
 
   .#{$prefix}--tile--is-selected,
@@ -60,9 +61,12 @@
 
   // A row draws its fill in each cell, so it has one color. The check mark of
   // its checkbox has it too. The focus ring is inside it, and a tile's isn't
-  // where a theme sets `--ccs-focus-offset`.
+  // where a theme sets `--ccs-focus-offset`. The mark of a chart is a line too.
   .#{$prefix}--data-table--selected {
-    --cds-focus: var(--ccs-selected-text, inherit);
+    @each $token in $line {
+      --cds-#{$token}: var(--ccs-selected-text, inherit);
+    }
+
     --ccs-choice-color: var(--ccs-selected-text, inherit);
     --ccs-choice-mark: var(--ccs-selected-color, inherit);
 
@@ -73,14 +77,14 @@
 
   // What opens from the row, or is filled in there, has a fill of its own.
   .#{$prefix}--data-table {
-    @each $token in join(join($text, focus), $fill) {
+    @each $token in join(join($text, $line), $fill) {
       --ccs-table-#{$token}: var(--cds-#{$token});
     }
   }
 
   .#{$prefix}--data-table--selected
     :is(.#{$prefix}--overflow-menu-options, .#{$prefix}--menu, .#{$prefix}--popover-contents, .#{$prefix}--list-box__menu, .#{$prefix}--table-cell__field) {
-    @each $token in join(join($text, focus), $fill) {
+    @each $token in join(join($text, $line), $fill) {
       --cds-#{$token}: var(--ccs-table-#{$token});
     }
   }

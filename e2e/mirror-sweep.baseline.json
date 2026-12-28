@@ -56,6 +56,7 @@
     "bx--value-change__from",
     "bx--value-change__to"
   ],
+  "chart-bar-tokens.html": ["bx--viz-spans__axis", "bx--viz-spans__track"],
   "chart-brush.html": ["bx--viz-brush__handle"],
   "chat-approval.html": [
     "bx--btn",

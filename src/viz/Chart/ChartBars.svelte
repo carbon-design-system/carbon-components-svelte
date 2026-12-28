@@ -314,6 +314,10 @@
         ($emphasis !== null && $emphasis !== bar.series) ||
         (mine.length > 1 && outside(bar.slot))}
       class:bx--viz-bars__bar--selected={$selectedKeys.has(bar.key)}
+      class:bx--viz-bars__bar--top={bar.end === "top"}
+      class:bx--viz-bars__bar--right={bar.end === "right"}
+      class:bx--viz-bars__bar--bottom={bar.end === "bottom"}
+      class:bx--viz-bars__bar--left={bar.end === "left"}
       x={bar.x + ($scales.horizontal && bar.value > 0 ? cut : 0)}
       y={bar.y + (!$scales.horizontal && bar.value < 0 ? cut : 0)}
       width={bar.width - ($scales.horizontal ? cut : 0)}
