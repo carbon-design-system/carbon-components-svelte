@@ -229,11 +229,6 @@
   /** @type {null | HTMLInputElement} */
   let textInputRef = null;
 
-  /** @type {(label: string, numericValue: number) => string | number} */
-  function formatRangeLabel(label, numericValue) {
-    return formatSliderRangeLabel(label, numericValue, formatValue);
-  }
-
   /** @type {(e: PointerEvent) => boolean | undefined} */
   function handleDragStart(event) {
     if (effectiveDisabled || readonly) return false;
@@ -393,7 +388,7 @@
   >
     {#if !hideRangeLabels}
       <span class:bx--slider__range-label={true}
-        >{formatRangeLabel(minLabel, min)}</span
+        >{formatSliderRangeLabel(minLabel, min, formatValue)}</span
       >
     {/if}
     <div
@@ -517,7 +512,7 @@
     </div>
     {#if !hideRangeLabels}
       <span class:bx--slider__range-label={true}
-        >{formatRangeLabel(maxLabel, max)}</span
+        >{formatSliderRangeLabel(maxLabel, max, formatValue)}</span
       >
     {/if}
     <div class:bx--slider-text-input-wrapper={true}>
