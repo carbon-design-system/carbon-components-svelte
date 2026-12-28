@@ -62,4 +62,20 @@ describe("NumberRangeInput submit", () => {
     expect(minInput()).not.toHaveAttribute("aria-invalid");
     expect(maxInput()).not.toHaveAttribute("aria-invalid");
   });
+
+  it("blocks a submit with a misplaced group separator until the form resets", async () => {
+    render(NumberRangeInput, { locale: "en-US" });
+    const input = screen.getByRole("textbox", { name: /^Minimum/ });
+    await user.type(input, "0,75");
+    await user.tab();
+
+    expect(await attemptSubmit()).toBe(false);
+    await tick();
+    expect(input).toHaveAccessibleErrorMessage("Enter a number like 12,345.6.");
+
+    getForm().reset();
+    await flushFormReset();
+    expect(input).not.toHaveAttribute("aria-invalid");
+    expect(await attemptSubmit()).toBe(true);
+  });
 });

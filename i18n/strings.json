@@ -6193,7 +6193,8 @@
         "crossedMin": "Must not be above the maximum, {limit}.",
         "crossedMax": "Must not be below the minimum, {limit}.",
         "requiredMin": "Enter a minimum.",
-        "requiredMax": "Enter a maximum."
+        "requiredMax": "Enter a maximum.",
+        "misplacedSeparator": "Enter a number like {limit}."
       }
     },
     {
@@ -6733,6 +6734,7 @@
     "loading": "Loading",
     "loadingMore": "Loading {count} more",
     "meta": "Meta",
+    "misplacedSeparator": "Enter a number like {limit}.",
     "missing": "{count} missing",
     "missingValue": "{name} needs a value.",
     "mostResults": "Most results are from {from} to {to}",

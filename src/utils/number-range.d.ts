@@ -13,12 +13,19 @@ export type RangeSide = "min" | "max";
 /**
  * Why an end is not acceptable.
  * - `required`: an open end where `allowOpen` is off.
+ * - `misplacedSeparator`: the text has a group separator in the wrong place,
+ *   so it has no value.
  * - `belowMin`, `aboveMax`: outside the bounds; `limit` is the bound.
  * - `step`: between steps; `limit` is the nearest allowed value below.
  * - `crossed`: the minimum is above the maximum; `limit` is the other end.
  */
 export type RangeIssueCode =
-  "required" | "belowMin" | "aboveMax" | "step" | "crossed";
+  | "required"
+  | "misplacedSeparator"
+  | "belowMin"
+  | "aboveMax"
+  | "step"
+  | "crossed";
 
 export type RangeIssue = { code: RangeIssueCode; limit?: number };
 
@@ -57,6 +64,11 @@ export function validateRange(options: {
   step?: number;
   /** Whether an end may be `null`. Defaults to `true`. */
   allowOpen?: boolean;
+  /**
+   * The ends that are `null` because their text has a misplaced group
+   * separator.
+   */
+  misplaced?: { min: boolean; max: boolean };
   /** End to report a crossed pair on. Defaults to `"max"`. */
   blame?: RangeSide;
   /** Leave out `required`, for a field the person has not been to yet. */

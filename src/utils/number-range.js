@@ -20,10 +20,12 @@ import { decimalPlaces } from "./slider-value.js";
 /**
  * Why an end is not acceptable.
  * - `required`: an open end where `allowOpen` is off.
+ * - `misplacedSeparator`: the text has a group separator in the wrong place,
+ *   so it has no value.
  * - `belowMin`, `aboveMax`: outside the bounds; `limit` is the bound.
  * - `step`: between steps; `limit` is the nearest allowed value below.
  * - `crossed`: the minimum is above the maximum; `limit` is the other end.
- * @typedef {"required" | "belowMin" | "aboveMax" | "step" | "crossed"} RangeIssueCode
+ * @typedef {"required" | "misplacedSeparator" | "belowMin" | "aboveMax" | "step" | "crossed"} RangeIssueCode
  */
 
 /**
@@ -109,10 +111,14 @@ function stepBelow(value, step, base = 0) {
  *
  * @param {RangeEnd} end
  * @param {{ min?: number; max?: number; step?: number; allowOpen: boolean }} rules
+ * @param {boolean} misplaced
  * @returns {RangeIssue | null}
  */
-function checkEnd(end, { min, max, step, allowOpen }) {
-  if (end === null) return allowOpen ? null : { code: "required" };
+function checkEnd(end, { min, max, step, allowOpen }, misplaced) {
+  if (end === null) {
+    if (misplaced) return { code: "misplacedSeparator" };
+    return allowOpen ? null : { code: "required" };
+  }
   if (min !== undefined && end < min) return { code: "belowMin", limit: min };
   if (max !== undefined && end > max) return { code: "aboveMax", limit: max };
   if (step !== undefined && !isOnStep(end, step, min ?? 0)) {
@@ -136,6 +142,8 @@ function checkEnd(end, { min, max, step, allowOpen }) {
  * @param {number} [options.max] - Highest allowed value for either end.
  * @param {number} [options.step] - Allowed increment, counted from `min` (or 0).
  * @param {boolean} [options.allowOpen=true] - Whether an end may be `null`.
+ * @param {{ min: boolean; max: boolean }} [options.misplaced] - The ends that
+ *   are `null` because their text has a misplaced group separator.
  * @param {RangeSide} [options.blame="max"] - End to report a crossed pair on.
  * @param {boolean} [options.skipRequired=false] - Leave out `required`, for a
  *   field the person has not been to yet.
@@ -147,15 +155,16 @@ export function validateRange({
   max,
   step,
   allowOpen = true,
+  misplaced = { min: false, max: false },
   blame = "max",
   skipRequired = false,
 }) {
   const [lo, hi] = normalizeRange(value);
   const rules = { min, max, step, allowOpen };
   /** @type {RangeIssue | null} */
-  let loIssue = checkEnd(lo, rules);
+  let loIssue = checkEnd(lo, rules, misplaced.min);
   /** @type {RangeIssue | null} */
-  let hiIssue = checkEnd(hi, rules);
+  let hiIssue = checkEnd(hi, rules, misplaced.max);
   const crossed = lo !== null && hi !== null && lo > hi;
   const valid = !loIssue && !hiIssue && !crossed;
 

@@ -209,6 +209,36 @@ describe("NumberRangeInput", () => {
       ).toHaveAccessibleErrorMessage("Enter 1,500 or less.");
     });
 
+    it("rejects a misplaced group separator until the number is fixed", async () => {
+      const onChange = vi.fn();
+      render(NumberRangeInput, {
+        props: { locale: "en-US", step: 0.25, onChange },
+      });
+      const input = screen.getByRole("textbox", { name: /^Minimum/ });
+
+      await user.type(input, "0,75");
+      expect(input).not.toHaveAttribute("aria-invalid");
+      await user.tab();
+
+      expect(input).toHaveAccessibleErrorMessage(
+        "Enter a number like 12,345.6.",
+      );
+      expect(onChange).toHaveBeenLastCalledWith({
+        value: [null, null],
+        valid: false,
+      });
+
+      await user.clear(input);
+      await user.type(input, "0.75");
+      await user.tab();
+
+      expect(input).not.toHaveAttribute("aria-invalid");
+      expect(onChange).toHaveBeenLastCalledWith({
+        value: [0.75, null],
+        valid: true,
+      });
+    });
+
     it("rejects a value between steps, counted from min", async () => {
       render(NumberRangeInput, { props: { min: 5, step: 5 } });
 

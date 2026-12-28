@@ -9,6 +9,7 @@
     crossedMax: "Ne doit pas être inférieur au minimum, {limit}.",
     requiredMin: "Saisissez un minimum.",
     requiredMax: "Saisissez un maximum.",
+    misplacedSeparator: "Saisissez un nombre comme {limit}.",
   };
 
   const translateWithId = (id, { limit }) =>
