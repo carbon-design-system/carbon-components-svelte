@@ -482,6 +482,18 @@ Give each pinned column a `width` in `px` or `rem`, so that it's in place before
 
 <FileSource src="/framed/DataTable/DataTablePinned" />
 
+### Stacked rows
+
+Set `stacked` to `true` to show each row as a block of labeled values while the table is narrower than 672 pixels, such as on a phone. The table measures itself, not the window, and CSS does the switch, so a server-rendered page is right before it hydrates.
+
+The first line of a row holds its name, between its controls: the drag handle, the expand button and the checkbox before it, and its menu after it. The name is the value of the [`rowHeader`](#row-headers) column, or else of the first column. The other values follow, two to a line, each below the name of its column.
+
+The column headers are hidden while rows are stacked, and only select all and expand all stay. Add [`ToolbarSortBy`](#several-columns) and [`TableFilters`](#by-column) to the toolbar, so that a reader can still sort and filter. Columns with a [`priority`](#priority-by-width) stay, since stacked rows have room for every value.
+
+`stacked` has no effect with `virtualize`, whose rows need one height, or with `useStaticWidth`.
+
+<FileSource src="/framed/DataTable/DataTableStacked" />
+
 ## Column visibility
 
 Control which columns render without editing the `headers` definition.
