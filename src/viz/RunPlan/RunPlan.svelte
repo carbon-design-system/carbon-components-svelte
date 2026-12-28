@@ -55,7 +55,7 @@
   /**
    * Override the words that only screen readers read: the status of a step,
    * the steps at the same time, and the round of a loop.
-   * @type {{ parallel?: string; round?: (value: number, max: number) => string; incomplete?: string; active?: string; complete?: string; invalid?: string; stopped?: string }}
+   * @type {{ parallel?: string; round?: (value: number, max: number) => string; incomplete?: string; active?: string; waiting?: string; complete?: string; invalid?: string; stopped?: string }}
    */
   export let translations = {};
 
@@ -71,6 +71,7 @@
   import BuiltinCircleDash from "../../icons/CircleDash.svelte";
   import BuiltinIncomplete from "../../icons/Incomplete.svelte";
   import BuiltinStopFilledAlt from "../../icons/StopFilledAlt.svelte";
+  import BuiltinTime from "../../icons/Time.svelte";
   import BuiltinWarning from "../../icons/Warning.svelte";
   import { getIconContext } from "../../utils/icon-context.js";
   import { planSteps } from "../utils/plan.js";
@@ -83,11 +84,13 @@
     CircleDash = BuiltinCircleDash,
     Incomplete = BuiltinIncomplete,
     StopFilledAlt = BuiltinStopFilledAlt,
+    Time = BuiltinTime,
     Warning = BuiltinWarning,
   } = getIconContext();
   const icons = {
     incomplete: CircleDash,
     active: Incomplete,
+    waiting: Time,
     complete: CheckmarkOutline,
     invalid: Warning,
     stopped: StopFilledAlt,
@@ -105,6 +108,7 @@
       `Round ${value} of ${max}`,
     incomplete: "Incomplete",
     active: "Active",
+    waiting: "Waiting",
     complete: "Complete",
     invalid: "Invalid",
     stopped: "Stopped",
