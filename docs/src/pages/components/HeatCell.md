@@ -15,6 +15,16 @@ Set `edges` to four round numbers. A value on an edge belongs to the higher step
 
 Set `scale` to `"teal"` on a page that already uses blue.
 
+`HeatCell` colors the table cell around it, so in a table of your own make it the direct child of the `td`. Put a link or a button inside `HeatCell`, not around it.
+
+```svelte
+<td>
+  <HeatCell value={705} edges={[60, 150, 300, 600]}>
+    <a href="/runs/705">705</a>
+  </HeatCell>
+</td>
+```
+
 ## Warning
 
 Set `scale` to `"warning"` to mark only the values at or over one edge, with an icon. All other cells stay plain.
