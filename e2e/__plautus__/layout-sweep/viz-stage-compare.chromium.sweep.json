@@ -1,0 +1,30 @@
+[
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-stage-compare > div.bx--viz-stage-compare__plot > div.bx--viz-stage-compare__bar:nth-of-type(2) > span.bx--viz-stage-compare__segment:nth-of-type(1)",
+    "message": "div.bx--viz-stage-compare > div.bx--viz-stage-compare__plot > div.bx--viz-stage-compare__bar:nth-of-type(2) > span.bx--viz-stage-compare__segment:nth-of-type(1): 1px outline inside 1px outline div#app > main > div.bx--stack.bx--stack-vertical > div.bx--tile:nth-of-type(5), both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-stage-compare > div.bx--viz-stage-compare__plot > div.bx--viz-stage-compare__bar:nth-of-type(2) > span.bx--viz-stage-compare__segment:nth-of-type(3)",
+    "message": "div.bx--viz-stage-compare > div.bx--viz-stage-compare__plot > div.bx--viz-stage-compare__bar:nth-of-type(2) > span.bx--viz-stage-compare__segment:nth-of-type(3): 1px outline inside 1px outline div#app > main > div.bx--stack.bx--stack-vertical > div.bx--tile:nth-of-type(5), both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-stage-compare > div.bx--viz-stage-compare__plot > div.bx--viz-stage-compare__bar:nth-of-type(5) > span.bx--viz-stage-compare__segment:nth-of-type(1)",
+    "message": "div.bx--viz-stage-compare > div.bx--viz-stage-compare__plot > div.bx--viz-stage-compare__bar:nth-of-type(5) > span.bx--viz-stage-compare__segment:nth-of-type(1): 1px outline inside 1px outline div#app > main > div.bx--stack.bx--stack-vertical > div.bx--tile:nth-of-type(5), both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-stage-compare > div.bx--viz-stage-compare__plot > div.bx--viz-stage-compare__bar:nth-of-type(5) > span.bx--viz-stage-compare__segment:nth-of-type(3)",
+    "message": "div.bx--viz-stage-compare > div.bx--viz-stage-compare__plot > div.bx--viz-stage-compare__bar:nth-of-type(5) > span.bx--viz-stage-compare__segment:nth-of-type(3): 1px outline inside 1px outline div#app > main > div.bx--stack.bx--stack-vertical > div.bx--tile:nth-of-type(5), both on rgb(255, 255, 255)"
+  }
+]

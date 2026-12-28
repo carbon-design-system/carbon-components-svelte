@@ -4433,6 +4433,20 @@
       "defaultKind": "text"
     },
     {
+      "component": "StageCompare",
+      "prop": "emptyText",
+      "type": "string",
+      "default": "No data",
+      "defaultKind": "text"
+    },
+    {
+      "component": "StageCompare",
+      "prop": "errorText",
+      "type": "string",
+      "default": "Could not load this chart",
+      "defaultKind": "text"
+    },
+    {
       "component": "StarRating",
       "prop": "helperText",
       "type": "string",

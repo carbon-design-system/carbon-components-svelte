@@ -56,6 +56,7 @@ export { default as ShareOfTotal } from "./ShareOfTotal/ShareOfTotal.svelte";
 export { default as SpanWaterfall } from "./SpanWaterfall/SpanWaterfall.svelte";
 export { default as Sparkline } from "./Sparkline/Sparkline.svelte";
 export { default as StackedBar } from "./StackedBar/StackedBar.svelte";
+export { default as StageCompare } from "./StageCompare/StageCompare.svelte";
 export { default as TargetIndicator } from "./TargetIndicator/TargetIndicator.svelte";
 export { default as TimelineAxis } from "./TimelineBar/TimelineAxis.svelte";
 export { default as TimelineBar } from "./TimelineBar/TimelineBar.svelte";

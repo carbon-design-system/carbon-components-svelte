@@ -1,0 +1,275 @@
+/// StageCompare: two runs on one scale, with a band from each stage to itself.
+/// The heights match `TEXT_SHARE` in the component.
+/// @access private
+/// @group viz
+@mixin viz-stage-compare {
+  .#{$prefix}--viz-stage-compare {
+    --bx-viz-size: #{to-rem(48px)};
+
+    container-type: inline-size;
+    contain-intrinsic-inline-size: to-rem(320px);
+    color: $text-primary;
+    font-variant-numeric: tabular-nums;
+
+    @include type-style("label-01");
+  }
+
+  .#{$prefix}--viz-stage-compare__plot {
+    display: grid;
+    align-items: center;
+    grid-template-columns: fit-content(#{to-rem(160px)}) minmax(0, 1fr) auto;
+  }
+
+  // A name reads in its own direction, so the ellipsis is at its own end.
+  .#{$prefix}--viz-stage-compare__name {
+    overflow: hidden;
+    grid-column: 1;
+    padding-inline-end: $carbon--spacing-05;
+    text-overflow: ellipsis;
+    unicode-bidi: plaintext;
+    white-space: nowrap;
+
+    @include type-style("heading-compact-01");
+  }
+
+  [dir="rtl"] .#{$prefix}--viz-stage-compare__name {
+    text-align: right;
+  }
+
+  .#{$prefix}--viz-stage-compare__bar {
+    position: relative;
+    block-size: var(--bx-viz-size);
+    grid-column: 2;
+  }
+
+  // Away from the next one, so neighbors are told apart without color.
+  .#{$prefix}--viz-stage-compare__segment {
+    position: absolute;
+    padding: 0;
+    border: 0;
+    appearance: none;
+    background: $layer-accent;
+    block-size: 100%;
+    color: $text-primary;
+    font: inherit;
+    inline-size: max(#{to-rem(1px)}, var(--bx-viz-pct) * 1% - #{to-rem(1px)});
+    inset-block-start: 0;
+    inset-inline-start: calc(var(--bx-viz-start) * 1%);
+    letter-spacing: inherit;
+    text-align: start;
+  }
+
+  .#{$prefix}--viz-stage-compare__segment--strong {
+    background: $background-brand;
+    color: $text-on-color;
+  }
+
+  // Lines of the height of the bar, of which one is in view.
+  .#{$prefix}--viz-stage-compare__label,
+  .#{$prefix}--viz-stage-compare__short,
+  .#{$prefix}--viz-stage-compare__change {
+    display: flex;
+    overflow: hidden;
+    flex-wrap: wrap;
+    block-size: var(--bx-viz-size);
+    white-space: nowrap;
+  }
+
+  .#{$prefix}--viz-stage-compare__label::before,
+  .#{$prefix}--viz-stage-compare__short::before,
+  .#{$prefix}--viz-stage-compare__change::before {
+    block-size: 100%;
+    content: "";
+    inline-size: $carbon--spacing-03;
+  }
+
+  .#{$prefix}--viz-stage-compare__full,
+  .#{$prefix}--viz-stage-compare__short > span,
+  .#{$prefix}--viz-stage-compare__change > bdi {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    justify-content: center;
+    block-size: 100%;
+    padding-inline-end: $carbon--spacing-02;
+  }
+
+  .#{$prefix}--viz-stage-compare__full {
+    align-items: flex-start;
+  }
+
+  .#{$prefix}--viz-stage-compare__full b {
+    font-weight: 600;
+  }
+
+  // Two lines down when the text above it wrapped, one when it didn't.
+  .#{$prefix}--viz-stage-compare__short {
+    flex: none;
+    inline-size: 100%;
+    transform: translateY(-200%);
+  }
+
+  .#{$prefix}--viz-stage-compare__total {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    block-size: 100%;
+    inset-inline-start: calc(var(--bx-viz-start) * 1%);
+    padding-inline-start: $carbon--spacing-03;
+    white-space: nowrap;
+
+    @include type-style("body-compact-01");
+  }
+
+  .#{$prefix}--viz-stage-compare__room {
+    visibility: hidden;
+    block-size: 0;
+    grid-column: 3;
+    padding-inline-start: $carbon--spacing-03;
+    white-space: nowrap;
+
+    @include type-style("body-compact-01");
+  }
+
+  .#{$prefix}--viz-stage-compare__bands {
+    position: relative;
+    block-size: to-rem(72px);
+    grid-column: 2;
+
+    > svg {
+      position: absolute;
+      block-size: 100%;
+      inline-size: 100%;
+    }
+  }
+
+  [dir="rtl"] .#{$prefix}--viz-stage-compare__bands > svg {
+    transform: scaleX(-1);
+  }
+
+  .#{$prefix}--viz-stage-compare__band {
+    fill: $layer-accent;
+    fill-opacity: 0.4;
+    stroke: var(--bx-viz-surface, #{$background});
+    vector-effect: non-scaling-stroke;
+  }
+
+  .#{$prefix}--viz-stage-compare__band--strong {
+    fill: $highlight;
+    fill-opacity: 1;
+  }
+
+  .#{$prefix}--viz-stage-compare__change {
+    position: absolute;
+    justify-content: center;
+    block-size: to-rem(16px);
+    color: $text-secondary;
+    inline-size: calc(var(--bx-viz-pct) * 1%);
+    inset-block-start: calc(50% - #{to-rem(8px)});
+    inset-inline-start: calc(var(--bx-viz-start) * 1%);
+    // In the middle of its band, whatever stands before it.
+    &::before {
+      inline-size: 0;
+    }
+
+    > bdi {
+      padding-inline: $carbon--spacing-02;
+    }
+  }
+
+  .#{$prefix}--viz-stage-compare__change--strong {
+    color: $text-primary;
+    font-weight: 600;
+  }
+
+  .#{$prefix}--viz-stage-compare button.#{$prefix}--viz-stage-compare__segment {
+    cursor: pointer;
+  }
+
+  @media (any-hover: hover) {
+    .#{$prefix}--viz-stage-compare
+      button.#{$prefix}--viz-stage-compare__segment:hover {
+      background-image: linear-gradient($background-hover, $background-hover);
+    }
+  }
+
+  // Two rings, so the state shows on either fill. Not blue, which marks the
+  // stage that changed most.
+  .#{$prefix}--viz-stage-compare
+    .#{$prefix}--viz-stage-compare__segment--selected {
+    z-index: 1;
+    box-shadow:
+      inset 0 0 0 to-rem(2px) $border-inverse,
+      inset 0 0 0 to-rem(3px) var(--bx-viz-surface, #{$background});
+  }
+
+  .#{$prefix}--viz-stage-compare__segment:focus-visible {
+    z-index: 1;
+    outline: 2px solid $focus;
+    outline-offset: 1px;
+  }
+
+  .#{$prefix}--viz-stage-compare__skeleton.#{$prefix}--skeleton__placeholder {
+    block-size: var(--bx-viz-size);
+    inline-size: 100%;
+
+    + .#{$prefix}--viz-stage-compare__skeleton {
+      inline-size: 80%;
+      margin-block-start: to-rem(72px);
+    }
+  }
+
+  // Each run has its name above or below the bar.
+  @container (max-width: #{to-rem(479.98px)}) {
+    .#{$prefix}--viz-stage-compare__name {
+      grid-column: 1 / -1;
+      padding-block: $carbon--spacing-02;
+      padding-inline-end: 0;
+    }
+
+    // The second one below its bar, or it would cut the bands off from it.
+    .#{$prefix}--viz-stage-compare__name ~ .#{$prefix}--viz-stage-compare__name {
+      order: 1;
+    }
+
+    .#{$prefix}--viz-stage-compare__plot {
+      grid-template-columns: 0 minmax(0, 1fr) auto;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .#{$prefix}--viz-stage-compare__segment {
+      outline: 1px solid CanvasText;
+      outline-offset: -1px;
+    }
+
+    .#{$prefix}--viz-stage-compare__segment--strong {
+      background: CanvasText;
+      color: Canvas;
+      forced-color-adjust: none;
+    }
+
+    .#{$prefix}--viz-stage-compare__band {
+      fill: Canvas;
+      stroke: CanvasText;
+    }
+
+    // Inside the stage, so focus has its own place around it.
+    .#{$prefix}--viz-stage-compare__segment--selected::after {
+      position: absolute;
+      border: 3px solid Highlight;
+      content: "";
+      inset: 0;
+    }
+
+    .#{$prefix}--viz-stage-compare__segment:focus-visible {
+      outline: 2px solid CanvasText;
+      outline-offset: 2px;
+      z-index: 2;
+    }
+  }
+}
+
+@include exports("viz-stage-compare") {
+  @include viz-stage-compare;
+}
