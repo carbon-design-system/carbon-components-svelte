@@ -157,7 +157,7 @@ rules = { "no-restricted-imports" = [
 
 [[svelte-lint.overrides]]
 files = ["src/**/*.svelte"]
-rules = { "svelte/require-each-key" = "error" }
+rules = { "svelte/no-hidden-reactive-inputs" = "error", "svelte/require-each-key" = "error" }
 
 [fmt]
 # Sass, Markdown and YAML stay hand-formatted. The flags are generated.

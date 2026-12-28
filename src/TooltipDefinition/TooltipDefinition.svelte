@@ -206,6 +206,7 @@
   // follow. The in-place tooltip flips in CSS instead. Read when the tooltip
   // shows: nothing reports a `dir` change. A `bind:this` ref in `$:` would
   // re-run it on every update, so a function reads `ref`.
+  // eslint-disable-next-line svelte/no-hidden-reactive-inputs -- `ref`, see above
   $: portalRtl = effectivePortalTooltip && shown && readRtl($layoutDirection);
 
   /** @param {"ltr" | "rtl" | undefined} contextDirection */

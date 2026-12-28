@@ -518,6 +518,7 @@
     return { left, top: isLow ? y - LABEL_GAP - height : y + LABEL_GAP };
   }
 
+  // eslint-disable-next-line svelte/no-hidden-reactive-inputs -- both are read again as the pointer moves
   $: labelPlace = dragId === null ? null : placeLabel(point, labelRef);
 </script>
 

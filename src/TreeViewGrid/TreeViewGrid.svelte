@@ -1499,6 +1499,7 @@
           {@const expandable = row.hasChildren}
           {@const expanded = expandable && expandedSet.has(node.id)}
           {@const selected = selectedSet.has(node.id)}
+          <!-- eslint-disable-next-line svelte/no-hidden-reactive-inputs -- this call passes `expanded` and `selected` -->
           {@const slotNode = $$slots.cell
             ? eventNode(node, { expanded, selected })
             : null}
