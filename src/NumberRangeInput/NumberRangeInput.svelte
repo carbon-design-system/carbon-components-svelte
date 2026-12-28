@@ -1,6 +1,6 @@
 <script>
   /**
-   * @typedef {"belowMin" | "aboveMax" | "step" | "crossedMin" | "crossedMax" | "requiredMin" | "requiredMax"} NumberRangeInputTranslationId
+   * @typedef {"belowMin" | "aboveMax" | "step" | "crossedMin" | "crossedMax" | "requiredMin" | "requiredMax" | "misplacedSeparator"} NumberRangeInputTranslationId
    * @typedef {number | null} NumberRangeInputEnd
    * @typedef {[NumberRangeInputEnd, NumberRangeInputEnd]} NumberRangeInputValue
    * @event {{ value: NumberRangeInputValue; valid: boolean }} input
@@ -177,7 +177,7 @@
    * Override the messages shown on a field. Unset, it uses
    * `setTranslateContext`, which receives the same id and `params`, then
    * English. `params.limit` is the bound, step or other end, formatted for
-   * the `locale`.
+   * the `locale`. For `misplacedSeparator` it is a sample number.
    * @type {(id: NumberRangeInputTranslationId, params: { limit: string }) => string}
    */
   export let translateWithId = function translateWithId(id, params) {
@@ -189,7 +189,7 @@
 
   /**
    * Default translation ids.
-   * @type {{ belowMin: "belowMin"; aboveMax: "aboveMax"; step: "step"; crossedMin: "crossedMin"; crossedMax: "crossedMax"; requiredMin: "requiredMin"; requiredMax: "requiredMax" }}
+   * @type {{ belowMin: "belowMin"; aboveMax: "aboveMax"; step: "step"; crossedMin: "crossedMin"; crossedMax: "crossedMax"; requiredMin: "requiredMin"; requiredMax: "requiredMax"; misplacedSeparator: "misplacedSeparator" }}
    */
   export const translationIds = {
     belowMin: "belowMin",
@@ -199,6 +199,7 @@
     crossedMax: "crossedMax",
     requiredMin: "requiredMin",
     requiredMax: "requiredMax",
+    misplacedSeparator: "misplacedSeparator",
   };
 
   /**
@@ -279,7 +280,11 @@
     [translationIds.crossedMax]: "Must not be below the minimum, {limit}.",
     [translationIds.requiredMin]: "Enter a minimum.",
     [translationIds.requiredMax]: "Enter a maximum.",
+    [translationIds.misplacedSeparator]: "Enter a number like {limit}.",
   };
+
+  // Five digits, as some locales leave four without a separator.
+  const SAMPLE = 12345.6;
 
   // The group, not the field, decides what is invalid: a field would judge
   // its text against `min` and `max` while it is typed.
@@ -313,10 +318,25 @@
   /** @type {{ min: import("../utils/number-range.js").RangeIssue | null; max: import("../utils/number-range.js").RangeIssue | null }} */
   let shown = { min: null, max: null };
 
+  // The ends whose text NumberInput rejected for a misplaced group separator,
+  // such as "0,75" in en-US. It reports them as `null`, like an open end.
+  let misplaced = { min: false, max: false };
+
   $: rules = { min, max, step, allowOpen };
-  $: result = validateRange({ value: [lo, hi], blame, ...rules });
+  $: result = validateRange({ value: [lo, hi], blame, misplaced, ...rules });
   $: valid = result.valid;
   $: syncExternal([lo, hi], `${min}|${max}|${step}|${allowOpen}`);
+
+  /**
+   * A number that replaces rejected text ends the rejection.
+   * @param {import("../utils/number-range.js").RangeValue} next
+   */
+  function settle(next) {
+    misplaced = {
+      min: misplaced.min && next[0] === null,
+      max: misplaced.max && next[1] === null,
+    };
+  }
 
   /**
    * A value or rule from outside: show what is wrong with it now, bar an
@@ -326,10 +346,12 @@
    */
   function syncExternal(next, key) {
     if (rangesEqual(next, known) && key === knownRules) return;
+    settle(next);
     known = next;
     knownRules = key;
     const fresh = validateRange({
       value: next,
+      misplaced,
       ...rules,
       blame: "max",
       skipRequired: true,
@@ -347,19 +369,25 @@
       side === "min" ? [end, known[1]] : [known[0], end]
     );
     blame = side;
+    const text = (side === "min" ? minRef : maxRef)?.value ?? "";
+    const rejected = end === null && isMisplaced(text);
+    misplaced = { ...misplaced, [side]: rejected };
     const changed = !rangesEqual(next, known);
     known = next;
     if (changed) value = next;
-    const fresh = validateRange({ value: next, ...rules, blame: side });
+    const fresh = validateRange({
+      value: next,
+      misplaced,
+      ...rules,
+      blame: side,
+    });
     const other = side === "min" ? "max" : "min";
     const nextShown = { min: shown.min, max: shown.max };
     // The field itself is judged at once when it was left; while it is typed
-    // in, a fix clears its message and a new problem waits.
-    nextShown[side] = committed
-      ? fresh[side]
-      : fresh[side]
-        ? shown[side]
-        : null;
+    // in, a fix clears its message and a new problem waits. NumberInput
+    // rejects a pasted text at once, so that problem doesn't.
+    nextShown[side] =
+      committed || rejected ? fresh[side] : fresh[side] ? shown[side] : null;
     // The other end keeps an empty-end error it already shows, and otherwise
     // follows the pair: a crossed pair can clear on it.
     nextShown[other] = committed
@@ -408,9 +436,10 @@
       [event.detail.value, event.detail.valueUpper],
     );
     if (rangesEqual(next, known)) return;
+    settle(next);
     known = next;
     value = next;
-    const fresh = validateRange({ value: next, ...rules, blame });
+    const fresh = validateRange({ value: next, misplaced, ...rules, blame });
     // The slider cannot cross its handles or leave the bounds, so a move
     // only fixes what was wrong: show the pair as it now stands.
     shown = { min: fresh.min, max: fresh.max };
@@ -423,8 +452,10 @@
    * @param {boolean} blocked
    */
   function handleSubmitInvalid(blocked) {
+    if (!blocked) misplaced = { min: false, max: false };
     const fresh = validateRange({
       value: known,
+      misplaced,
       ...rules,
       blame,
       skipRequired: !blocked,
@@ -439,7 +470,7 @@
   function handleBlur(side, event) {
     // A field left empty never fires `change`, so name the empty end here.
     if (!allowOpen && event.detail.value === null) {
-      const fresh = validateRange({ value: known, ...rules, blame });
+      const fresh = validateRange({ value: known, misplaced, ...rules, blame });
       shown = { ...shown, [side]: fresh[side] };
     }
   }
@@ -476,6 +507,15 @@
       : null;
   }
 
+  /** @param {string} text */
+  function isMisplaced(text) {
+    return (
+      marks !== null &&
+      !isGroupedForLocale(text, marks, affixes) &&
+      parseLocaleValue(text, groupMark, decimalMark, style, affixes) !== null
+    );
+  }
+
   /** @param {ClipboardEvent} event */
   function handlePaste(event) {
     if (readonly || effectiveDisabled) return;
@@ -486,9 +526,10 @@
     const target = event.target instanceof Element ? event.target : null;
     const side = target?.closest("[data-side]")?.getAttribute("data-side");
     blame = side === "min" ? "min" : "max";
+    settle(pasted);
     known = pasted;
     value = pasted;
-    const fresh = validateRange({ value: pasted, ...rules, blame });
+    const fresh = validateRange({ value: pasted, misplaced, ...rules, blame });
     shown = { min: fresh.min, max: fresh.max };
     announce("input", fresh.valid);
     announce("change", fresh.valid);
@@ -512,8 +553,9 @@
             ? "requiredMin"
             : "requiredMax"
           : issue.code;
+    const limit = code === "misplacedSeparator" ? SAMPLE : issue.limit;
     return translate(code, {
-      limit: issue.limit === undefined ? "" : write(issue.limit),
+      limit: limit === undefined ? "" : write(limit),
     });
   }
 
