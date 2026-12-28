@@ -1,7 +1,7 @@
 // @ts-check
 
-/** The columns a text needs beside its line. */
-const ROOM = 1.5;
+/** The pixels a text needs beside its line. */
+const ROOM = 192;
 
 /** Work between two messages still shows, in rows. */
 const SHORTEST = 0.25;
@@ -10,14 +10,15 @@ const SHORTEST = 0.25;
  * @param {number} left
  * @param {number} right
  * @param {number} count
+ * @param {number} room
  * @returns {import("./messages.d.ts").SequenceRow["side"]}
  */
-function pickSide(left, right, count) {
+function pickSide(left, right, count, room) {
   const before = left + 0.5;
   const after = count - right - 0.5;
-  if (after >= ROOM) return "after";
-  if (before >= ROOM) return "before";
-  if (right > left) return "over";
+  if (after >= room) return "after";
+  if (before >= room) return "before";
+  if (right - left > Math.max(before, after)) return "over";
   return after >= before ? "after" : "before";
 }
 
@@ -26,7 +27,13 @@ function pickSide(left, right, count) {
  * @param {Parameters<typeof import("./messages.d.ts").layoutMessages<Message>>[0]} input
  * @returns {import("./messages.d.ts").SequenceLayout<Message>}
  */
-export function layoutMessages({ participants, messages, work = [], now }) {
+export function layoutMessages({
+  participants,
+  messages,
+  work = [],
+  now,
+  minColumnWidth = 128,
+}) {
   const columns = new Map(participants.map(({ id }, i) => [id, i]));
   const pct = (/** @type {number} */ column) =>
     ((column + 0.5) / participants.length) * 100;
@@ -47,7 +54,7 @@ export function layoutMessages({ participants, messages, work = [], now }) {
         startPct: pct(left),
         endPct: pct(right),
         backward: to < from,
-        side: pickSide(left, right, participants.length),
+        side: pickSide(left, right, participants.length, ROOM / minColumnWidth),
       },
     ];
   });
