@@ -94,6 +94,13 @@
     "variant": "1280-forced",
     "rule": "borders",
     "kind": "nested edge",
+    "path": "ol.bx--viz-plan__sequence > li.bx--viz-plan__link > div.bx--viz-plan__item > div.bx--viz-plan__step.bx--viz-plan__step--active",
+    "message": "ol.bx--viz-plan__sequence > li.bx--viz-plan__link > div.bx--viz-plan__item > div.bx--viz-plan__step.bx--viz-plan__step--active: bordered box inside bordered box ol.bx--viz-plan__sequence > li.bx--viz-plan__link:nth-of-type(2) > div.bx--viz-plan__item > div.bx--viz-plan__group, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
     "path": "ol.bx--viz-plan__sequence > li.bx--viz-plan__link:nth-of-type(1) > div.bx--viz-plan__item > div.bx--viz-plan__step",
     "message": "ol.bx--viz-plan__sequence > li.bx--viz-plan__link:nth-of-type(1) > div.bx--viz-plan__item > div.bx--viz-plan__step: bordered box inside bordered box div[data-testid=\"vertical\"] > div.bx--viz-plan__scroll > div.bx--viz-plan__item > div.bx--viz-plan__group, both on rgb(255, 255, 255)"
   },

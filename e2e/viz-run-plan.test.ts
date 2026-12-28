@@ -1,3 +1,4 @@
+import { pixels } from "plautus";
 import type { Page } from "statius/test";
 import { testAxeInThemes } from "./helpers/axe-themes";
 import { expect, test } from "./helpers/host";
@@ -50,6 +51,53 @@ test.describe("viz run plan", () => {
   }) => {
     const at = await middles(page, "release");
     expect(at.Package[1]).toBe(at.Types[1] / 2);
+  });
+
+  test("the line back of a vertical loop starts at the last of a row", async ({
+    page,
+  }) => {
+    const plan = page.getByTestId("poster");
+    await plan.scrollIntoViewIfNeeded();
+    const clips = await plan.evaluate((node) => {
+      const box = (text: string, selector: string) => {
+        const label = [...node.querySelectorAll(".bx--viz-plan__label")].find(
+          ({ textContent }) => textContent === text,
+        );
+        const { left, right, top, bottom } =
+          label?.closest(selector)?.getBoundingClientRect() ?? new DOMRect();
+        return { left, right, top, bottom };
+      };
+      const desktop = box("Desktop", ".bx--viz-plan__step");
+      const phone = box("Phone", ".bx--viz-plan__step");
+      const head = box("Print", ".bx--viz-plan__head");
+      const middle = (phone.top + phone.bottom) / 2;
+      return {
+        between: {
+          x: desktop.right + 1,
+          y: desktop.top,
+          width: phone.left - desktop.right - 2,
+          height: desktop.bottom - desktop.top,
+        },
+        after: { x: phone.right + 1, y: middle - 1, width: 8, height: 2 },
+        head: {
+          x: (head.left + head.right) / 2,
+          y: head.top + 4,
+          width: (head.right - head.left) / 2 - 4,
+          height: head.bottom - head.top - 4,
+        },
+      };
+    });
+    const surface = await plan.evaluate(
+      () => getComputedStyle(document.body).backgroundColor,
+    );
+    const blank = async (clip: (typeof clips)["head"]) => {
+      const image = await pixels(await page.screenshot({ clip }));
+      const { color, share } = image.count([]).commonest ?? {};
+      return color === surface ? share : 0;
+    };
+    expect(await blank(clips.between)).toBe(1);
+    expect(await blank(clips.head)).toBe(1);
+    expect(await blank(clips.after)).toBe(0);
   });
 
   test("the line into a group meets its first step", async ({ page }) => {

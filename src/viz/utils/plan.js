@@ -40,6 +40,20 @@ export function isDone(node) {
 }
 
 /**
+ * @param {Node | undefined} node
+ * @param {0 | -1} end
+ * @returns {number}
+ */
+export function planForks(node, end) {
+  if (node?.type === "parallel") {
+    return 1 + planForks(node.children.at(-1), end);
+  }
+  return node?.type === "sequence" || node?.type === "loop"
+    ? planForks(node.children.at(end), end)
+    : 0;
+}
+
+/**
  * The branches meet in the middle, so each carries the lines of those
  * farther out.
  * @param {ReadonlyArray<Node>} children

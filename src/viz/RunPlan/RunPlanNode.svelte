@@ -32,7 +32,7 @@
   import BuiltinReset from "../../icons/Reset.svelte";
   import { getIconContext } from "../../utils/icon-context.js";
   import { overflowTitle } from "../../utils/overflow-title.js";
-  import { isDone, isStarted, planBranches } from "../utils/plan.js";
+  import { isDone, isStarted, planBranches, planForks } from "../utils/plan.js";
   import RunPlanLine from "./RunPlanLine.svelte";
 
   const { Reset = BuiltinReset } = getIconContext();
@@ -154,7 +154,11 @@
     </div>
   </div>
 {:else if node.type === "loop"}
-  <div class:bx--viz-plan__loop={true}>
+  <div
+    class:bx--viz-plan__loop={true}
+    style:--bx-viz-into={first ? 0 : planForks(node, 0)}
+    style:--bx-viz-out={last ? 0 : planForks(node, -1)}
+  >
     <div
       class:bx--viz-plan__back={true}
       class:bx--viz-plan__back--taken={value > 0}

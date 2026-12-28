@@ -121,6 +121,33 @@
     ],
   };
 
+  const poster: RunPlanNode = {
+    type: "sequence",
+    children: [
+      { id: "draft", label: "Draft", status: "complete" },
+      {
+        type: "loop",
+        max: 3,
+        value: 1,
+        children: [
+          {
+            type: "parallel",
+            children: [
+              { id: "desktop", label: "Desktop", status: "complete" },
+              { id: "phone", label: "Phone", status: "complete" },
+            ],
+          },
+          {
+            type: "group",
+            label: "Print",
+            children: [{ id: "color", label: "Color", status: "active" }],
+          },
+        ],
+      },
+      { id: "publish", label: "Publish" },
+    ],
+  };
+
   let selected: string | number | undefined = "logs";
 </script>
 
@@ -154,6 +181,12 @@
           data-testid="vertical"
         />
         <RunPlan plan={build} label="Build on a phone" vertical />
+        <RunPlan
+          plan={poster}
+          label="Poster on a phone"
+          vertical
+          data-testid="poster"
+        />
       </Stack>
     </div>
     <RunPlan label="Loading" loading />

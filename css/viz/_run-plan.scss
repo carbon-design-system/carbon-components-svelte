@@ -247,6 +247,12 @@
   // From below the last step back to below the first, each in its middle.
   .#{$prefix}--viz-plan__loop {
     --bx-viz-turn: #{to-rem(80px)};
+    --bx-viz-turn-first: calc(
+      var(--bx-viz-turn) + var(--bx-viz-into, 0) * #{to-rem(24px)}
+    );
+    --bx-viz-turn-last: calc(
+      var(--bx-viz-turn) + var(--bx-viz-out, 0) * #{to-rem(24px)}
+    );
 
     position: relative;
     padding-block-end: to-rem(8px);
@@ -268,7 +274,8 @@
       block-size: var(--bx-viz-size);
       content: "";
       inset-block-end: 0;
-      inset-inline: calc(var(--bx-viz-turn) + #{$room});
+      inset-inline: calc(var(--bx-viz-turn-first) + #{$room})
+        calc(var(--bx-viz-turn-last) + #{$room});
     }
   }
 
@@ -285,20 +292,26 @@
     &:first-child::before,
     &:last-child::after {
       position: absolute;
+      z-index: -2;
       background: var(--bx-viz-color);
       block-size: 9999px;
       content: "";
       inline-size: var(--bx-viz-size);
-      inset-block-start: 100%;
+      inset-block-start: calc(100% - #{to-rem(28px)});
     }
 
     &:first-child::before {
-      inset-inline-start: var(--bx-viz-turn);
+      inset-inline-start: var(--bx-viz-turn-first);
     }
 
     &:last-child::after {
-      inset-inline-end: var(--bx-viz-turn);
+      inset-inline-end: var(--bx-viz-turn-last);
     }
+  }
+
+  // The line back starts behind these.
+  .#{$prefix}--viz-plan__back .#{$prefix}--viz-plan__group {
+    background: var(--bx-viz-surface, #{$background});
   }
 
   .#{$prefix}--viz-plan__rounds {
@@ -465,14 +478,14 @@
       &::after {
         block-size: auto;
         inline-size: var(--bx-viz-size);
-        inset-block: calc(var(--bx-viz-turn) + #{$room});
+        inset-block: calc(var(--bx-viz-turn-first) + #{$room})
+          calc(var(--bx-viz-turn-last) + #{$room});
         inset-inline: auto to-rem(8px);
       }
 
       > .#{$prefix}--viz-plan__sequence > .#{$prefix}--viz-plan__link {
         &:first-child::before,
         &:last-child::after {
-          z-index: -1;
           block-size: var(--bx-viz-size);
           inline-size: calc(50% + #{to-rem(16px)});
           inset-block: auto;
@@ -480,11 +493,30 @@
         }
 
         &:first-child::before {
-          inset-block-start: var(--bx-viz-turn);
+          inset-block-start: var(--bx-viz-turn-first);
         }
 
         &:last-child::after {
-          inset-block-end: var(--bx-viz-turn);
+          inset-block-end: var(--bx-viz-turn-last);
+        }
+      }
+
+      // Of steps at the same time, only the last meets the line back.
+      .#{$prefix}--viz-plan__branch:not(:last-child),
+      .#{$prefix}--viz-plan__branch:last-child::before {
+        background: var(--bx-viz-surface, #{$background});
+      }
+
+      .#{$prefix}--viz-plan__branch:last-child {
+        position: relative;
+
+        &::before {
+          position: absolute;
+          z-index: -1;
+          content: "";
+          inline-size: 50%;
+          inset-block: 0;
+          inset-inline-start: 0;
         }
       }
     }
