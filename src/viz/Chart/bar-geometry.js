@@ -50,6 +50,8 @@ export function buildBars(groups, scales, options = {}) {
   const above = new Map();
   /** @type {Map<number, number>} */
   const below = new Map();
+  /** @type {Map<string, BarRect>} */
+  const outermost = new Map();
   /** @type {BarRect[]} */
   const rects = [];
 
@@ -86,7 +88,8 @@ export function buildBars(groups, scales, options = {}) {
       // scale. A horizontal chart swaps which pixel axis each one drives.
       const start = Math.min(y0, y1);
       const length = Math.abs(y1 - y0);
-      rects.push({
+      /** @type {BarRect} */
+      const rect = {
         key: `${group.key}:${group.keys[j]}`,
         series: group.key,
         index: j,
@@ -98,7 +101,21 @@ export function buildBars(groups, scales, options = {}) {
         color: group.color,
         value: group.ys[j],
         datum: datumAt(group, j),
-      });
+        end: scales.horizontal
+          ? y1 < y0
+            ? "left"
+            : "right"
+          : y1 > y0
+            ? "bottom"
+            : "top",
+      };
+      rects.push(rect);
+      if (stacked && length > 0) {
+        const pile = `${index}:${rect.end}`;
+        const inner = outermost.get(pile);
+        if (inner) inner.end = undefined;
+        outermost.set(pile, rect);
+      }
     }
   });
   return rects;

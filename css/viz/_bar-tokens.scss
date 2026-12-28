@@ -1,0 +1,136 @@
+/// The bars that are an HTML element take a radius, an edge, a shadow and a
+/// sheen from a theme. Their `color` is that of the series, so `currentcolor`
+/// in a token is each bar's own. Of these, SVG bars take the radius.
+/// @access private
+/// @group viz
+@mixin viz-bar-tokens {
+  $radius: var(--ccs-chart-bar-radius, 0);
+  $shape: var(--ccs-corner-shape, round);
+  $sheen: var(--ccs-chart-bar-sheen, none);
+
+  .#{$prefix}--viz-comparison-bar__bar,
+  .#{$prefix}--viz-funnel-bars__bar,
+  .#{$prefix}--viz-funnel-compare__bar,
+  .#{$prefix}--viz-rank-bars__bar,
+  .#{$prefix}--viz-share__fill,
+  .#{$prefix}--viz-spans__bar,
+  .#{$prefix}--viz-stacked-bar__segment,
+  .#{$prefix}--viz-target__measure {
+    box-sizing: border-box;
+    border: var(--ccs-chart-bar-edge, 0);
+    border-radius: $radius;
+    box-shadow: var(--ccs-chart-bar-shadow, none);
+    color: var(--bx-viz-color, #{$border-interactive});
+    corner-shape: $shape;
+  }
+
+  // Round at the end of the data only: the clip reaches past the foot, where
+  // its other corners are. Without the token the property is invalid, so
+  // nothing is clipped.
+  @each $end, $inset in (
+    top: 0 0 to-rem(-160px),
+    right: 0 0 0 to-rem(-160px),
+    bottom: to-rem(-160px) 0 0,
+    left: 0 to-rem(-160px) 0 0
+  ) {
+    .#{$prefix}--viz-bars__bar--#{$end} {
+      --bx-viz-clip: inset(#{$inset} round var(--ccs-chart-bar-radius));
+    }
+  }
+
+  .#{$prefix}--viz-bars__bar {
+    clip-path: var(--bx-viz-clip, none);
+  }
+
+  // A clip would cut the outline.
+  .#{$prefix}--viz-bars__bar--selected {
+    clip-path: none;
+    rx: $radius;
+  }
+
+  // No width, so it would be all edge and shadow.
+  .#{$prefix}--viz-target__measure {
+    opacity: calc(var(--bx-viz-pct) * 1000);
+  }
+
+  // A failed span keeps its hatch.
+  .#{$prefix}--viz-comparison-bar__bar,
+  .#{$prefix}--viz-funnel-bars__bar,
+  .#{$prefix}--viz-funnel-compare__bar,
+  .#{$prefix}--viz-rank-bars__bar,
+  .#{$prefix}--viz-share__fill,
+  .#{$prefix}--viz-spans__bar:not(.#{$prefix}--viz-spans__bar--failed),
+  .#{$prefix}--viz-stacked-bar__segment,
+  .#{$prefix}--viz-target__measure {
+    background-image: $sheen;
+  }
+
+  .#{$prefix}--viz-comparison-bar__row--previous .#{$prefix}--viz-comparison-bar__bar {
+    color: $border-strong;
+  }
+
+  .#{$prefix}--viz-share__track,
+  .#{$prefix}--viz-stacked-bar__track,
+  .#{$prefix}--viz-target__track {
+    border-radius: $radius;
+    corner-shape: $shape;
+  }
+
+  // In a selected row, marks take its text color, on a track that goes with
+  // it. Without that color the track is invalid, as above. The mark is set in
+  // two steps, or it would refer to itself.
+  .#{$prefix}--data-table--selected {
+    --bx-viz-track: color-mix(in srgb, var(--ccs-selected-text) 24%, transparent);
+    --bx-viz-selected: var(--ccs-selected-text, var(--cds-viz-interactive));
+
+    > td {
+      --cds-viz-interactive: var(--bx-viz-selected);
+    }
+  }
+
+  .#{$prefix}--viz-bullet__track,
+  .#{$prefix}--viz-micro-funnel__track,
+  .#{$prefix}--viz-range__box,
+  .#{$prefix}--viz-segments__segment:not(.#{$prefix}--viz-segments__segment--done),
+  .#{$prefix}--viz-share__track,
+  .#{$prefix}--viz-stacked-bar__track,
+  .#{$prefix}--viz-target__track,
+  .#{$prefix}--viz-variance__half {
+    background: var(--bx-viz-track, #{$border-subtle});
+  }
+
+  .#{$prefix}--viz-radial__track {
+    fill: var(--bx-viz-track, #{$border-subtle});
+  }
+
+  // Cut to shape, which would cut an edge and a shadow too.
+  .#{$prefix}--viz-funnel-bars--tapered .#{$prefix}--viz-funnel-bars__bar {
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  @media (forced-colors: active) {
+    .#{$prefix}--viz-bars__bar {
+      clip-path: none;
+    }
+
+    .#{$prefix}--viz-comparison-bar__bar,
+    .#{$prefix}--viz-funnel-bars__bar,
+    .#{$prefix}--viz-funnel-compare__bar,
+    .#{$prefix}--viz-rank-bars__bar,
+    .#{$prefix}--viz-share__fill,
+    .#{$prefix}--viz-spans__bar,
+    .#{$prefix}--viz-stacked-bar__segment,
+    .#{$prefix}--viz-target__measure {
+      --ccs-chart-bar-shadow: initial;
+      --ccs-chart-bar-sheen: initial;
+
+      border-color: CanvasText;
+    }
+  }
+}
+
+@include exports("viz-bar-tokens") {
+  @include viz-bar-tokens;
+}

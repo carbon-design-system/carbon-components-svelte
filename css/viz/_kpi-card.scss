@@ -77,6 +77,8 @@
     font-variant-numeric: tabular-nums;
 
     @include type-style("heading-05");
+
+    font-family: var(--ccs-font-heading, inherit);
   }
 
   .#{$prefix}--viz-kpi__empty {
