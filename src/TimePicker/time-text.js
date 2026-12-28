@@ -20,11 +20,7 @@ function toDate(minutes) {
 
 /** @param {string} locale */
 function timeFormatter(locale) {
-  return getDateTimeFormatter(locale, {
-    hour: "numeric",
-    minute: "2-digit",
-    timeZone: "UTC",
-  });
+  return getDateTimeFormatter(locale, { timeStyle: "short", timeZone: "UTC" });
 }
 
 /**

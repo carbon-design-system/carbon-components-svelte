@@ -54,6 +54,14 @@ describe("time text", () => {
     },
   );
 
+  it.each([
+    ["en-GB", "02:00"],
+    ["es", "2:00"],
+    ["en", "2:00 AM"],
+  ])("pads the hour as %s does", (locale, text) => {
+    expect(formatTime(120, locale)).toBe(text);
+  });
+
   it("lists the times from min to max, over midnight too", () => {
     const list = (options: Parameters<typeof listTimes>[0]) =>
       listTimes(options).map(toValue);

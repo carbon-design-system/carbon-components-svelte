@@ -10,7 +10,7 @@
 <div style="display: grid; gap: 1.5rem; padding: 1rem;">
   <div class="row">
     <TimePicker parse labelText="Opens" bind:value={empty} />
-    <TimePicker parse labelText="Öffnet" locale="de" value="14:30" />
+    <TimePicker parse labelText="Öffnet" locale="de" value="08:30" />
     <TimePicker
       parse
       labelText="Night shift"
