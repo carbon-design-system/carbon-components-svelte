@@ -372,10 +372,8 @@
     [translationIds.tooShort]: "The range is shorter than it can be.",
   };
 
-  /** @param {TimeRangePickerTranslationId} key */
-  function t(key) {
-    return translateWithId(key) || defaultTranslations[key];
-  }
+  $: t = (/** @type {TimeRangePickerTranslationId} */ key) =>
+    translateWithId(key) || defaultTranslations[key];
 
   /** @type {Record<TimeRangeProblem, TimeRangePickerTranslationId>} */
   const PROBLEM_TEXT = {
@@ -867,9 +865,18 @@
    * @param {string} zoneName
    * @param {typeof limits} bounds
    * @param {typeof filled} source
+   * @param {unknown[]} _changes
    * @returns {{ value?: TimeRangeValue, problem?: TimeRangeProblem, field?: "from" | "to" }}
    */
-  function evaluateDraft(isBuilt, fromText, toText, zoneName, bounds, source) {
+  function evaluateDraft(
+    isBuilt,
+    fromText,
+    toText,
+    zoneName,
+    bounds,
+    source,
+    _changes,
+  ) {
     if (!isBuilt) return {};
     const from = toStored(fromText, "from", zoneName, source);
     if (from === undefined) return { problem: "invalid-from", field: "from" };
@@ -890,6 +897,7 @@
     draftZone,
     limits,
     filled,
+    [fixedNow, effectiveWeekStart],
   );
 
   // A start or end that does not read waits for the person to leave the
@@ -899,16 +907,17 @@
    * @param {typeof draft} state
    * @param {boolean} seen
    * @param {boolean} tried
+   * @param {typeof t} translate
    */
-  function problemFor(field, state, seen, tried) {
+  function problemFor(field, state, seen, tried, translate) {
     const { problem } = state;
     if (!problem || state.field !== field) return "";
     const syntax = problem === "invalid-from" || problem === "invalid-to";
-    return !syntax || seen || tried ? t(PROBLEM_TEXT[problem]) : "";
+    return !syntax || seen || tried ? translate(PROBLEM_TEXT[problem]) : "";
   }
 
-  $: fromProblem = problemFor("from", draft, fromVisited, attempted);
-  $: toProblem = problemFor("to", draft, toVisited, attempted);
+  $: fromProblem = problemFor("from", draft, fromVisited, attempted, t);
+  $: toProblem = problemFor("to", draft, toVisited, attempted, t);
 
   function apply() {
     attempted = true;
@@ -957,15 +966,16 @@
     }
   }
 
-  $: zoneLine = built ? zoneLineOf(draftZone, timeZoneText) : "";
+  $: zoneLine = built ? zoneLineOf(draftZone, timeZoneText, fixedNow) : "";
 
   /**
    * @param {string} name
    * @param {typeof timeZoneText} text
+   * @param {number} [now]
    */
-  function zoneLineOf(name, text) {
+  function zoneLineOf(name, text, now = Date.now()) {
     const city = name.slice(name.lastIndexOf("/") + 1).replace(/_/g, " ");
-    return text(city, formatUtcOffset(offsetOf(nowMs(), name)));
+    return text(city, formatUtcOffset(offsetOf(now, name)));
   }
 
   // ---------------------------------------------------------------------
