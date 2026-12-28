@@ -175,7 +175,7 @@ These names apply to new components and new props. Shipped components keep their
 - Fields of data items follow the same names as props. A TreeView node's `badgeDescription` is what screen readers hear for its `badge`.
 - Use `open` for content that floats above the page (menus, popovers, modals, panels). Use `expanded` for content that pushes the page (disclosures, tiles, tree rows).
 - Do not use negative booleans (`prevent*`, `no*`). Name the behavior: `closeOn={["escape", "outside"]}`.
-- Do not select by index. An index changes when items are sorted, filtered or reordered.
+- Do not select by index. An index changes when items are sorted, filtered or reordered. The same goes for state inside the component: see [State over time](#state-over-time).
 - Internal booleans are adjectives (`open`, `focused`). Reserve `is` and `has` for functions.
 
 ### Events
@@ -549,7 +549,6 @@ Check `src/utils/` before you write a helper.
 - Svelte 5: a child's write to `bind:checked={checked[i]}` inside `{#each}` updates the parent's array, which re-runs the `$:` blocks that read the prop in every sibling. Write a bindable prop only when it changes (`if (x !== next) x = next`), and act on a change of the value, not on its current state. `tests/RadioTile/RadioTile.standalone-each.test.svelte` covers it.
 - Svelte 3 and 4: `bind:value` with a spread on a `<textarea>` that has text content resets the value. Set the value only through `bind:value`.
 - Svelte 3 and 4: a child that receives `prop={undefined}` keeps `undefined` and skips its default, such as `export let id = uniqueId()`. Pass the prop only when it is set: `` {...(id ? { id: `${id}-step` } : {})} ``. Svelte 5 uses the default, so only the Svelte 3 and 4 tests catch it.
-- A function called in the markup (`{#if}`, `{#each}`, `{@const}`, attribute values) that reads component state must receive that state as arguments. Svelte tracks only the names written in the expression, so the function does not run again when the state changes. This fails on Svelte 3, 4 and 5.
 - A `<bdi>` or an element with its own `dir` resolves logical properties (`margin-inline-start`, `auto` margins) in its own direction. Put layout margins on its parent.
 - `cursor` or `user-select` on a large container restyles every descendant. Set it on the dragged item, or on an element with `contain`.
 - `word-break: break-word`, which [`_long-words.scss`](css/_long-words.scss) sets so long words stay in their column, lowers an element's min-content width to one character. A squeezed flex item or `auto` grid track then breaks a short label such as "Select" a letter a line. Give the item a way to keep its words: `white-space: nowrap` on a short label, `flex-wrap` on the row, or a container query that changes the layout.
@@ -596,6 +595,17 @@ Measure positions and sizes in the browser (`getBoundingClientRect`, computed st
 | Icons | Decorative icons are hidden from assistive technology. Status uses color, shape and text. See [Icons and pictograms](#icons-and-pictograms). |
 | Async | Throttle the network in DevTools and test first load, refresh, slow response, failure and a superseded request. Nothing moves when an indicator appears. See [Async states](#async-states). |
 | Timing | New delays live in `src/constants/timing.js`. Nothing moves under the pointer while the user acts. See [Timing](#timing). |
+
+### State over time
+
+Tests mostly cover the first render, so check what happens when something changes after it.
+
+| Check | Method |
+| :--- | :--- |
+| Props | Each prop still works when it changes after mount. `tests/prop-changes.svelte5.test.ts` checks this. |
+| Items | The highlight, the focus, an open row and a pending edit belong to an id, not a position. With each of them active, sort, filter and remove items. A position is fine only until the list changes. |
+| Unmount | Timers, animation frames, observers, listeners and requests stop, also when the component goes away in the middle of a drag, a request or an exit animation. |
+| Shared behavior | A rule that two components follow is one function in `src/utils/`. When you fix a copy, fix or merge the others in the same pull request. |
 
 ### Server rendering and layout shift
 
