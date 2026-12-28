@@ -66,6 +66,9 @@ export function isDone(node: RunPlanNode): boolean;
 /** Whether the run stopped in a node, so nothing goes on from it. */
 export function isStopped(node: RunPlanNode): boolean;
 
+/** How many times the lines part before the last step at an end of a node. */
+export function planForks(node: RunPlanNode | undefined, end: 0 | -1): number;
+
 /** The lines of steps at the same time, one entry for each. */
 export function planBranches(
   children: ReadonlyArray<RunPlanNode>,
