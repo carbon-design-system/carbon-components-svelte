@@ -83,7 +83,7 @@
     inline-size: max-content;
   }
 
-  .#{$prefix}--viz-plan__item:has(> .#{$prefix}--viz-plan__step)::before {
+  .#{$prefix}--viz-plan__item:has(> .#{$prefix}--viz-plan__step, > .#{$prefix}--viz-plan__branches:first-child)::before {
     content: "";
   }
 

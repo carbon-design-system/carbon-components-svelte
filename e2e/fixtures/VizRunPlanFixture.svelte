@@ -107,6 +107,20 @@
     ],
   };
 
+  const release: RunPlanNode = {
+    type: "sequence",
+    children: [
+      {
+        type: "parallel",
+        children: [
+          { id: "lint", label: "Lint", status: "complete" },
+          { id: "types", label: "Types", status: "complete" },
+        ],
+      },
+      { id: "package", label: "Package", status: "active" },
+    ],
+  };
+
   let selected: string | number | undefined = "logs";
 </script>
 
@@ -127,6 +141,7 @@
       </svelte:fragment>
     </RunPlan>
     <RunPlan plan={build} label="Build" data-testid="build" />
+    <RunPlan plan={release} label="Release" data-testid="release" />
     <Tile>
       <RunPlan plan={open} label="Order" />
     </Tile>

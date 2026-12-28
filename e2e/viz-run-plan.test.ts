@@ -45,6 +45,13 @@ test.describe("viz run plan", () => {
     });
   }
 
+  test("the lines out of steps at the start meet the next step", async ({
+    page,
+  }) => {
+    const at = await middles(page, "release");
+    expect(at.Package[1]).toBe(at.Types[1] / 2);
+  });
+
   test("the line into a group meets its first step", async ({ page }) => {
     const gaps = await page.getByTestId("build").evaluate((node) => {
       const docs = [...node.querySelectorAll(".bx--viz-plan__step")].find(
