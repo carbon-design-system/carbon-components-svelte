@@ -37,5 +37,6 @@
   kind="ghost"
   icon={ChevronDown}
   iconDescription="Next"
+  tooltipAlignment="start"
   shortcut="j"
 />
