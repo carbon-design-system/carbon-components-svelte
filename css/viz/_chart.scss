@@ -956,6 +956,8 @@
     }
 
     .#{$prefix}--viz-axis__line,
+    .#{$prefix}--viz-marker__line,
+    .#{$prefix}--viz-threshold .#{$prefix}--viz-threshold__line,
     .#{$prefix}--viz-ruler {
       stroke: CanvasText;
     }
