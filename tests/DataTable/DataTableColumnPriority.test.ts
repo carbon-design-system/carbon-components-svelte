@@ -106,6 +106,16 @@ describe("DataTable column priority", () => {
     expect(onColumns).toHaveBeenCalledTimes(3);
   });
 
+  it("drops none while the rows are stacked", async () => {
+    const onColumns = vi.fn();
+    render(DataTableColumnPriority, {
+      props: { onColumns, props: { stacked: true } },
+    });
+    await resize(300);
+    expect(names()).toEqual(["Volume", "Size", "Last copy"]);
+    expect(onColumns).not.toHaveBeenCalled();
+  });
+
   it("shows what left in the expanded row, above the slot", async () => {
     render(DataTableColumnPriority);
     await resize(200);
