@@ -10,6 +10,7 @@ import {
   RAW_COMPONENTS_OUT_DIR,
 } from "./constants";
 import { readFrontmatter, splitFrontmatter } from "./frontmatter.ts";
+import { missingImports } from "./package-exports.ts";
 import {
   asciiNormalizeGeneratedMarkdown,
   componentApi,
@@ -315,6 +316,22 @@ const generatedGuides = await Promise.all(
     return { name, title, md };
   }),
 );
+
+// A reader copies the samples, so each import has to resolve.
+const missing = [
+  ...componentDocs.map(({ componentName, md }) => ({
+    page: componentName,
+    md,
+  })),
+  ...generatedGuides.map(({ name, md }) => ({ page: name, md })),
+].flatMap(({ page, md }) =>
+  missingImports(md).map((missingImport) => `${page}: ${missingImport}`),
+);
+if (missing.length > 0) {
+  throw new Error(
+    `The Markdown pages import names that don't exist:\n${missing.join("\n")}`,
+  );
+}
 
 const componentNames = generatedMdByComponent.map(
   ({ componentName }) => componentName,
