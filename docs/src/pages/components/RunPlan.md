@@ -69,11 +69,13 @@ description: Run plan shows the steps of a job in progress, with what runs at th
 
 Import `RunPlan` from `carbon-components-svelte/viz` and load `carbon-components-svelte/css/viz.css` after `all.css`. With a single-theme stylesheet such as `g100.css`, load the matching `viz-g100.css` instead.
 
-Set `plan` to a tree. A `"sequence"` runs its children after each other, and a `"parallel"` at the same time. A node without a `type` is a step, with an `id`, a `label` and a `status`: `"incomplete"`, `"active"`, `"complete"`, `"invalid"` or `"stopped"`.
+Set `plan` to a tree. A `"sequence"` runs its children after each other, and a `"parallel"` at the same time. A node without a `type` is a step, with an `id`, a `label` and a `status`: `"incomplete"`, `"active"`, `"waiting"`, `"complete"`, `"invalid"` or `"stopped"`.
 
 A line is heavy where the run went, and thin where it still has to go. Nothing goes on from a stopped step, so its line ends there and the others don't wait for it.
 
 <RunPlan label="Release 4.2" plan={release} />
+
+A `"waiting"` step has started and can't go on by itself, for example until another file arrives. The line to it is heavy, and the line on is thin.
 
 A tree can't say that a step needs two others from different branches. For steps that a person goes through one by one, use [ProgressIndicator](/components/ProgressIndicator). For when each step ran, use [SpanWaterfall](/components/SpanWaterfall).
 
@@ -91,6 +93,12 @@ A `"group"` draws a named field around its children. The default slot replaces t
   <UserAvatar size="md" name={step.label} imageDescription="" />
   <UserAvatar slot="group" let:group size="md" name={group.label} imageDescription="" />
 </RunPlan>
+
+## Highlight
+
+Set `highlight` to the ids of steps to give a strong frame, for example what is new since the last run. Their status and the lines stay as they are. Say in the text around the plan what the frame means, because screen readers don't read it.
+
+<RunPlan label="Repair" plan={repair} highlight={["change"]} />
 
 ## Vertical
 
