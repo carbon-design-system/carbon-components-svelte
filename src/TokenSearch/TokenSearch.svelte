@@ -457,15 +457,13 @@
   const { moveActive, setPointerActive, getKeyboardActiveOption } =
     createOptionListNavigator({ getMenuRef: () => menuRef, highlightedId });
   $: if (!open) highlightedId.set(null);
+  $: optionId = (/** @type {number} */ index) => `${id}-option-${index}`;
   // Tab takes the first row once a part of it is typed. Before that it leaves
   // the field, as it does everywhere.
   $: tabIndex = Math.max(
     rows.findIndex((_, index) => optionId(index) === $highlightedId),
     suggestions?.prefix ? 0 : -1,
   );
-
-  /** @param {number} index */
-  const optionId = (index) => `${id}-option-${index}`;
 
   function readCaret() {
     if (!ref || ref.selectionStart !== ref.selectionEnd) return;
