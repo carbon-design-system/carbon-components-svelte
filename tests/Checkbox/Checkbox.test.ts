@@ -165,7 +165,7 @@ describe("Checkbox", () => {
 
   it("emits a check event with the new state for a checkbox in a CheckboxGroup", async () => {
     const onCheck = vi.fn();
-    render(CheckboxGroupComponent, { onCheck });
+    render(CheckboxGroupComponent, { onCheck, selected: ["1"] });
 
     await user.click(screen.getByRole("checkbox", { name: "Option 2" }));
     expect(onCheck.mock.calls).toEqual([["2", true]]);
@@ -180,7 +180,8 @@ describe("Checkbox", () => {
 
     const checkbox1 = screen.getByRole("checkbox", { name: "Option 1" });
 
-    onCheck.mockClear();
+    await tick();
+    expect(onCheck).not.toHaveBeenCalled();
     component.group = ["option-1"];
     await tick();
 
