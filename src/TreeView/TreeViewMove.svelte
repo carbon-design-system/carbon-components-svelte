@@ -61,9 +61,13 @@
    */
   let moves = [];
 
-  /** @param {string | number | null} id */
-  function nameOf(id) {
-    return id === null ? treeName : String(model.getNode(id)?.text ?? "");
+  /**
+   * @param {string | number | null} id
+   * @param {string} topName
+   * @param {typeof model} from
+   */
+  function nameOf(id, topName, from) {
+    return id === null ? topName : String(from.getNode(id)?.text ?? "");
   }
 
   /** @param {string | number | null} id */
@@ -85,7 +89,10 @@
   function whyNot(id, parentId) {
     const node = model.getNode(id);
     const parent = parentId === null ? null : model.getNode(parentId);
-    const params = { name: nameOf(id), parent: nameOf(parentId) };
+    const params = {
+      name: nameOf(id, treeName, model),
+      parent: nameOf(parentId, treeName, model),
+    };
     if (!node || (parentId !== null && !parent)) {
       return text("moveRefused", params);
     }
@@ -174,8 +181,8 @@
     }
     announcer.announce(
       text(isUndo ? "moveUndone" : "moved", {
-        name: nameOf(id),
-        parent: nameOf(to.parentId),
+        name: nameOf(id, treeName, model),
+        parent: nameOf(to.parentId, treeName, model),
       }),
     );
     model.show(id, takesFocus);
@@ -204,7 +211,9 @@
     const node = model.getNode(id);
     if (!node || node.disabled) return;
     cutId = id;
-    announcer.announce(text("cutMessage", { name: nameOf(id) }));
+    announcer.announce(
+      text("cutMessage", { name: nameOf(id, treeName, model) }),
+    );
   }
 
   /**
@@ -530,11 +539,11 @@
       style:left="{labelPlace.left}px"
       aria-hidden="true"
     >
-      <strong>{nameOf(dragId)}</strong>
+      <strong>{nameOf(dragId, treeName, model)}</strong>
       <span
         >{reason ??
           (drop
-            ? text("moveTo", { parent: nameOf(drop.parentId) })
+            ? text("moveTo", { parent: nameOf(drop.parentId, treeName, model) })
             : text("moveCancel", {}))}</span
       >
     </div>

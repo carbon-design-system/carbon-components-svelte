@@ -771,7 +771,9 @@
   $: checkedCount =
     pendingIds.length + (leafCounts ? leafCounts.checked : checkedIds.length);
   $: entryNames = checkbox
-    ? shownEntries.map((node) => entryName(node, leafCounts))
+    ? shownEntries.map((node) =>
+        entryName(node, leafCounts, nodeToString, allText),
+      )
     : [];
 
   // The search text is a query once the user edits it. Single mode shows the
@@ -783,10 +785,14 @@
     !(single && value === selectedText);
   // A list in place of the tree: with their ancestors, the hits are far apart.
   $: found = searching
-    ? search(searchableNodes(treeIndex), value.trim(), {
-        itemToString: nodeToString,
-        moreText: (node) => placeOf(node, treeIndex),
-      })
+    ? search(
+        searchableNodes(treeIndex, single && selectable === "leaf"),
+        value.trim(),
+        {
+          itemToString: nodeToString,
+          moreText: (node) => placeOf(node, treeIndex, nodeToString),
+        },
+      )
     : null;
   $: rows = open
     ? found
@@ -903,22 +909,24 @@
    * The names above a node, from the top.
    * @param {Node} node
    * @param {ReturnType<typeof indexTree>} index
+   * @param {typeof nodeToString} toText
    */
-  function placeOf(node, index) {
+  function placeOf(node, index, toText) {
     return ancestorIds(node.id, index)
       .map((ancestorId) =>
-        nodeToString(/** @type {Node} */ (index.byId.get(ancestorId))),
+        toText(/** @type {Node} */ (index.byId.get(ancestorId))),
       )
       .join(", ");
   }
 
   /**
    * @param {ReturnType<typeof indexTree>} index
+   * @param {boolean} leavesOnly
    * @returns {Node[]}
    */
-  function searchableNodes(index) {
+  function searchableNodes(index, leavesOnly) {
     const all = /** @type {Node[]} */ ([...index.byId.values()]);
-    return single && selectable === "leaf"
+    return leavesOnly
       ? all.filter((node) => !(node.nodes?.length || node.hasChildren))
       : all;
   }
@@ -926,22 +934,25 @@
   /**
    * @param {Node} node
    * @param {ReturnType<typeof countLeaves> | null} counts
+   * @param {typeof nodeToString} toText
+   * @param {typeof allText} toAllText
    */
-  function entryName(node, counts) {
-    const text = nodeToString(node);
+  function entryName(node, counts, toText, toAllText) {
+    const text = toText(node);
     const count = counts?.byId.get(node.id);
     return count && count.total > 1 && count.checked === count.total
-      ? allText(text)
+      ? toAllText(text)
       : text;
   }
 
   /**
    * @param {Node["id"]} nodeId
    * @param {ReturnType<typeof countLeaves> | null} counts
+   * @param {typeof branchCountText} toText
    */
-  function branchCount(nodeId, counts) {
+  function branchCount(nodeId, counts, toText) {
     const count = counts?.byId.get(nodeId);
-    return count?.complete ? branchCountText(count.checked, count.total) : "";
+    return count?.complete ? toText(count.checked, count.total) : "";
   }
 
   /** @type {typeof rows} */
@@ -1884,8 +1895,12 @@
                 {readonly}
                 flat={searching}
                 indices={foundIndices(found, row.node)}
-                place={searching ? placeOf(row.node, treeIndex) : ""}
-                count={searching ? "" : branchCount(nodeId, leafCounts)}
+                place={searching
+                  ? placeOf(row.node, treeIndex, nodeToString)
+                  : ""}
+                count={searching
+                  ? ""
+                  : branchCount(nodeId, leafCounts, branchCountText)}
                 loadState={loadStates.get(nodeId)}
                 errorText={loadStates.get(nodeId) === "error"
                   ? loadErrorText(row.node)
@@ -1917,8 +1932,12 @@
               {readonly}
               flat={searching}
               indices={foundIndices(found, row.node)}
-              place={searching ? placeOf(row.node, treeIndex) : ""}
-              count={searching ? "" : branchCount(nodeId, leafCounts)}
+              place={searching
+                ? placeOf(row.node, treeIndex, nodeToString)
+                : ""}
+              count={searching
+                ? ""
+                : branchCount(nodeId, leafCounts, branchCountText)}
               loadState={loadStates.get(nodeId)}
               errorText={loadStates.get(nodeId) === "error"
                 ? loadErrorText(row.node)
