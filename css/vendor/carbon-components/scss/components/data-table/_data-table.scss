@@ -172,12 +172,38 @@
     .#{$prefix}--data-table
       tbody
       .#{$prefix}--data-table--selected:hover
-      :is(td, th) {
+      :is(td, th),
+    .#{$prefix}--data-table
+      tbody
+      tr.#{$prefix}--data-table--selected.#{$prefix}--data-table--highlighted-row
+      :is(td, th),
+    .#{$prefix}--data-table--zebra
+      tbody
+      tr:nth-child(n).#{$prefix}--data-table--selected
+      :is(td, th),
+    .#{$prefix}--data-table--zebra
+      tbody
+      tr:nth-child(n).#{$prefix}--data-table--selected.#{$prefix}--data-table--highlighted-row
+      :is(td, th) { // ccs: element
       forced-color-adjust: none;
       border-block-color: Highlight;
       background-color: Highlight;
       color: HighlightText;
       transition: none;
+    }
+
+    .#{$prefix}--data-table
+      tbody
+      .#{$prefix}--data-table--selected
+      :is(td, th)
+      :is(a:any-link, .#{$prefix}--link:not(.#{$prefix}--link--disabled)),
+    .#{$prefix}--data-table
+      tbody
+      .#{$prefix}--data-table--selected:hover
+      :is(td, th)
+      :is(a:any-link, .#{$prefix}--link:not(.#{$prefix}--link--disabled)) {
+      color: HighlightText;
+      text-decoration: underline;
     }
 
     .#{$prefix}--data-table

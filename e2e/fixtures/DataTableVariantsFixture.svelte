@@ -143,6 +143,21 @@
     {headers}
     {rows}
   />
+  <DataTable
+    batchSelection
+    selectedRowIds={["a", "b"]}
+    highlightedRowIds={["b"]}
+    {headers}
+    rows={rows.slice(0, 2)}
+  >
+    <svelte:fragment slot="cell" let:cell>
+      {#if cell.key === "name"}
+        <Link href="#x">{cell.value}</Link>
+      {:else}
+        {cell.value}
+      {/if}
+    </svelte:fragment>
+  </DataTable>
 </section>
 
 <section data-testid="sortable">
