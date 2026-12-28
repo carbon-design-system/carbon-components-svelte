@@ -102,8 +102,14 @@ test("keeps checked row links and highlighted fill readable in forced colors", a
     const bothFirstCell = rows[1]?.querySelector("td:first-child");
     const bothCell = rows[1]?.querySelector("td:nth-child(2)");
     const bothLink = bothCell?.querySelector("a");
-    if (!checkedCell || !checkedLink || !bothFirstCell || !bothCell || !bothLink) {
-      throw new Error("Expected checked and checked+highlighted rows with links");
+    if (
+      !checkedCell ||
+      !checkedLink ||
+      !bothFirstCell ||
+      !bothCell ||
+      !bothLink
+    ) {
+      throw new Error("Expected checked and highlighted rows with links");
     }
     const checkedStyle = getComputedStyle(checkedCell);
     const checkedLinkStyle = getComputedStyle(checkedLink);
