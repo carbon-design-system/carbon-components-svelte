@@ -12,6 +12,26 @@ test.describe("viz charts", () => {
 
   testAxeInThemes();
 
+  test("forced colors draw a lone series in the text color and keep the colors of several", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ forcedColors: "active" });
+    const strokes = (scope: string) =>
+      page.evaluate((selector) => {
+        const chart = document.querySelector(selector) as Element;
+        const text = chart.querySelector(".bx--viz-axis__label") as Element;
+        const lines = [...chart.querySelectorAll(".bx--viz-line__path")];
+        return {
+          text: getComputedStyle(text).fill,
+          lines: lines.map((line) => getComputedStyle(line).stroke),
+        };
+      }, scope);
+    const lone = await strokes("[data-testid=headless] figure");
+    expect(lone.lines).toEqual([lone.text]);
+    const several = await strokes("main > figure");
+    expect(new Set([several.text, ...several.lines]).size).toBe(4);
+  });
+
   test("label halos have the color of the surface around the chart", async ({
     page,
   }) => {

@@ -207,10 +207,8 @@ export function decorateGroups(
   const ghostCount = grouped.groups.filter(
     (group) => group.ghost !== undefined,
   ).length;
-  const defaults = categoricalColors(
-    grouped.groups.length - ghostCount,
-    palette,
-  );
+  const baseCount = grouped.groups.length - ghostCount;
+  const defaults = categoricalColors(baseCount, palette);
 
   let xMin = Number.POSITIVE_INFINITY;
   let xMax = Number.NEGATIVE_INFINITY;
@@ -244,7 +242,9 @@ export function decorateGroups(
       xs: base.xs,
       ys: base.ys,
       keys: base.keys,
-      color,
+      // One series has no other to be told from: forced colors redraw it.
+      color:
+        baseCount === 1 && color ? `var(--bx-viz-single, ${color})` : color,
       hidden: hidden.includes(base.key),
       axis: secondary.includes(base.key) ? "y2" : "y",
       ...(base.ghost === undefined ? {} : { ghost: base.ghost }),
