@@ -283,3 +283,25 @@ Set `orientation` to `"vertical"` to respond to <DocKbd label="ArrowUp" /> and <
 Focus wraps from the last item to the first by default. Set `wrap` to `false` to stop at the ends. Set `skipDisabled` to `true` to skip items that are disabled or have `aria-disabled`, so the arrow keys never land on them.
 
 <FileSource src="/framed/ToggleButtonGroup/RovingFocusWrap" />
+
+### Tab stop
+
+Set `manageTabindex` to `true` to leave the `tabindex` of the items to the action. One item has `tabindex="0"` and the rest `tabindex="-1"`, also after items are added or removed. The action then focuses the new item itself, and it needs no `getActiveIndex` or `onMove`.
+
+It also keeps the focus where items leave on their own, such as a comment that somebody else resolves. When the item with focus is removed, the focus goes to the item before it instead of the top of the page.
+
+### Things with items at them
+
+Set `orientation` to `"nested"` for things that each have something at them, such as charts with comments, or a canvas with people at its shapes. Set `groupOf` to return the thing an item belongs to. The first item of a group is the thing itself.
+
+| Key | Moves focus to |
+| --- | --- |
+| <DocKbd label="ArrowUp" /> / <DocKbd label="ArrowDown" /> | The previous or next thing |
+| <DocKbd label="ArrowLeft" /> / <DocKbd label="ArrowRight" /> | The previous or next item at the same thing |
+| <DocKbd label="Home" /> / <DocKbd label="End" /> | The first or last thing |
+
+With `manageTabindex`, the focus of a removed item goes to its thing, and that of a thing without items to the thing before it. Resolve a comment to try it.
+
+<FileSource src="/framed/ToggleButtonGroup/RovingFocusNested" />
+
+Items are in the order of the DOM. Where the DOM has another order, such as the stacking order of a canvas, return them in reading order from `getItems`. A key whose event an item handles with `preventDefault()` doesn't move the focus, so an item that is picked up can move with the arrow keys.
