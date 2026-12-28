@@ -166,15 +166,16 @@
     border-radius: $container;
   }
 
-  // Media runs to the card's edge.
+  // Media runs to the card's edge. One corner can't take a token with several
+  // radii, so what lies in a corner inherits it.
   .#{$prefix}--card__media {
     &:first-child {
-      @include corners-of("top", $container);
+      @include corners-of("top", inherit);
     }
 
     &.#{$prefix}--card__media--horizontal {
       border-radius: 0;
-      @include corners-of("inline-start", $container);
+      @include corners-of("inline-start", inherit);
     }
 
     > *,
@@ -218,17 +219,19 @@
     > :first-child,
     > :first-child > .#{$prefix}--data-table-content,
     > :first-child > .#{$prefix}--data-table_inner-container {
-      @include corners-of("top", $container);
+      @include corners-of("top", inherit);
     }
 
+    > :not(.#{$prefix}--data-table-header, .#{$prefix}--table-toolbar),
     .#{$prefix}--data-table-content,
     .#{$prefix}--data-table_inner-container {
-      @include corners-of("bottom", var(--ccs-table-end-radius, $container));
+      @include corners-of("bottom", inherit);
     }
 
     > .#{$prefix}--table-toolbar:first-child {
+      .#{$prefix}--toolbar-content,
       .#{$prefix}--toolbar-content > :last-child {
-        border-start-end-radius: $container;
+        border-start-end-radius: inherit;
       }
 
       .#{$prefix}--batch-actions {
@@ -239,7 +242,6 @@
 
   // A table and its pagination are one part.
   .#{$prefix}--data-table-container:has(+ .#{$prefix}--pagination) {
-    --ccs-table-end-radius: 0;
     @include corners-of("bottom", 0);
 
     + .#{$prefix}--pagination {
@@ -247,8 +249,10 @@
     }
   }
 
+  .#{$prefix}--pagination__right,
+  .#{$prefix}--pagination__control-buttons,
   .#{$prefix}--pagination__button.#{$prefix}--pagination__button--forward {
-    border-end-end-radius: $container;
+    border-end-end-radius: inherit;
   }
 
   .#{$prefix}--list-box__menu,
