@@ -48,7 +48,6 @@
   }
 
   .#{$prefix}--viz-range__box {
-    background: $border-subtle;
     block-size: 50%;
     box-shadow: inset 0 0 0 to-rem(1px) $border-strong;
     inline-size: calc(var(--bx-viz-pct) * 1%);
@@ -57,6 +56,8 @@
       inline-size $duration--moderate-01 carbon--motion(standard, productive),
       margin-inline-start $duration--moderate-01
         carbon--motion(standard, productive);
+
+    @include viz-track-background;
   }
 
   .#{$prefix}--viz-range__median {

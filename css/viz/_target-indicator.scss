@@ -39,8 +39,9 @@
     display: grid;
     flex: 1 1 auto;
     align-items: center;
-    background: $border-subtle;
     block-size: var(--bx-viz-size);
+
+    @include viz-track-background;
   }
 
   .#{$prefix}--viz-target__measure,

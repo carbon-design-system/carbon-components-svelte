@@ -14,3 +14,15 @@
     fill: currentColor;
   }
 }
+
+/// A selected DataTable row can have the same color as an empty track.
+/// Keep the row's specificity at zero so fills and forced colors still win.
+/// @access private
+/// @group viz
+@mixin viz-track-background {
+  background: $border-subtle;
+
+  :where(.#{$prefix}--data-table--selected) & {
+    background: $border-subtle-selected;
+  }
+}

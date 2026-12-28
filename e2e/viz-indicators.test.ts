@@ -21,6 +21,21 @@ test.describe("viz indicators", () => {
     });
   }
 
+  test("the target track stays visible in a selected table row", async ({
+    page,
+  }) => {
+    await page.goto("/viz-indicators.html");
+    await page.getByTestId("under-limit").evaluate((el) => {
+      el.parentElement?.classList.add("bx--data-table--selected");
+    });
+    expect(
+      await background(
+        page,
+        "[data-testid=under-limit] .bx--viz-target__track",
+      ),
+    ).toBe(await cssColor(page, "var(--cds-border-subtle-selected-01)"));
+  });
+
   test("draw their marks in system colors under forced colors", async ({
     page,
   }) => {

@@ -36,9 +36,10 @@
 
   .#{$prefix}--viz-segments__segment {
     flex: 1 1 0;
-    background: $border-subtle;
     block-size: 100%;
     min-inline-size: to-rem(2px);
+
+    @include viz-track-background;
   }
 
   .#{$prefix}--viz-segments__segment--done {

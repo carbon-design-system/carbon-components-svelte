@@ -21,10 +21,11 @@
 
   .#{$prefix}--viz-stacked-bar__track {
     display: flex;
-    background: $border-subtle;
     block-size: var(--bx-viz-size);
     // The gap separates neighbors without relying on color.
     gap: to-rem(1px);
+
+    @include viz-track-background;
   }
 
   .#{$prefix}--viz-stacked-bar__segment {

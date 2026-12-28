@@ -21,9 +21,10 @@
   }
 
   .#{$prefix}--viz-share__track {
-    background: $border-subtle;
     block-size: var(--bx-viz-size);
     inline-size: to-rem(96px);
+
+    @include viz-track-background;
   }
 
   .#{$prefix}--viz-share__fill {
