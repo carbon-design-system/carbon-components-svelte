@@ -9,6 +9,8 @@
 
   /**
    * @slot {{ cell: import("../utils/heat-grid.js").HeatCell<T>; formattedValue: string }} cell - What a cell says. It is only in view with `cellLabels`.
+   * @slot {{ column: string }} column - The head of a column, such as an avatar or a link. Shows its name by default.
+   * @slot {{ row: string }} row - The head of a row. Shows its name by default.
    * @slot {{}} error - What to show when `error` is `true`, such as a button to try again.
    * @slot {{}} empty - What to show without `data`.
    */
@@ -238,6 +240,7 @@
     >
       <table
         class:bx--viz-heatmap__table={true}
+        class:bx--viz-heatmap__table--heads={$$slots.column || $$slots.row}
         style:--bx-viz-columns={grid.columns.length}
         style:--bx-viz-column-chars={columnChars}
         style:--bx-viz-row-chars={rowChars}
@@ -260,7 +263,12 @@
               <td class:bx--viz-heatmap__row={true}></td>
             {/if}
             {#each grid.columns as column (column)}
-              <th scope="col" class:bx--viz-heatmap__column={true}>{column}</th>
+              <th
+                scope="col"
+                class:bx--viz-heatmap__column={true}
+                aria-label={$$slots.column ? column : undefined}
+                ><slot name="column" {column}>{column}</slot></th
+              >
             {/each}
           </tr>
         </thead>
@@ -270,9 +278,10 @@
               <th
                 scope="row"
                 class:bx--viz-heatmap__row={true}
+                aria-label={$$slots.row ? row.key : undefined}
                 use:overflowTitle
               >
-                {row.key}
+                <slot name="row" row={row.key}>{row.key}</slot>
               </th>
               {#each row.cells as cell, c (grid.columns[c])}
                 {#if cell}

@@ -1,6 +1,7 @@
 import { render, screen, within } from "@testing-library/svelte";
 import { user } from "../../utils/user";
 import Heatmap from "./Heatmap.test.svelte";
+import HeatmapHeads from "./HeatmapHeads.test.svelte";
 
 const table = () => screen.getByRole("table", { name: "Requests by day" });
 const texts = (role: string) =>
@@ -78,6 +79,18 @@ describe("Heatmap", () => {
 
     await user.keyboard("{Enter}");
     expect(buttons[3]).toHaveAttribute("aria-pressed", "false");
+  });
+
+  it("keeps the names of rows and columns when slots draw their heads", () => {
+    render(HeatmapHeads);
+
+    const [column] = screen.getAllByRole("columnheader", { name: "Hana Mori" });
+    expect(column).toHaveTextContent(/^H$/);
+    const row = screen.getByRole("rowheader", { name: "Ada Lind" });
+    expect(within(row).getByRole("link", { name: "A" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Ada Lind, Hana Mori: 12" }),
+    ).toBeInTheDocument();
   });
 
   it.each([
