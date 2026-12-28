@@ -175,7 +175,7 @@
       :is(td, th),
     .#{$prefix}--data-table
       tbody
-      tr.#{$prefix}--data-table--selected.#{$prefix}--data-table--highlighted-row
+      tr:nth-child(n).#{$prefix}--data-table--selected.#{$prefix}--data-table--highlighted-row
       :is(td, th),
     .#{$prefix}--data-table--zebra
       tbody
@@ -184,7 +184,7 @@
     .#{$prefix}--data-table--zebra
       tbody
       tr:nth-child(n).#{$prefix}--data-table--selected.#{$prefix}--data-table--highlighted-row
-      :is(td, th) { // ccs: element
+      :is(td, th) {
       forced-color-adjust: none;
       border-block-color: Highlight;
       background-color: Highlight;
