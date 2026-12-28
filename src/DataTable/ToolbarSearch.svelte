@@ -253,11 +253,11 @@
     if (!persistent) expanded = false;
   }
 
-  /** @type {string | undefined} */
-  let syncedValue;
+  let syncedValue = "";
 
   // Follow `value` only when it changes, so that opening an empty search
-  // isn't undone when `expanded` and `value` are bound to one object.
+  // isn't undone when `expanded` and `value` are bound to one object, and an
+  // empty search can start open.
   /** @param {string} next */
   function expandForValue(next) {
     if (next === syncedValue) return;
