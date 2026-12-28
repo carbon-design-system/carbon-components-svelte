@@ -118,12 +118,20 @@ export function createCanvasLayer() {
           });
         }
       }
-      // `theme="system"` changes its tokens without touching the document.
-      const scheme = window.matchMedia?.("(prefers-color-scheme: dark)");
-      scheme?.addEventListener("change", invalidate);
+      // `theme="system"` and high contrast change colors without touching the
+      // document.
+      const schemes = [
+        "(prefers-color-scheme: dark)",
+        "(forced-colors: active)",
+      ].map((query) => window.matchMedia?.(query));
+      for (const scheme of schemes) {
+        scheme?.addEventListener("change", invalidate);
+      }
       return () => {
         observer?.disconnect();
-        scheme?.removeEventListener("change", invalidate);
+        for (const scheme of schemes) {
+          scheme?.removeEventListener("change", invalidate);
+        }
         if (canvas === node) canvas = null;
       };
     },
