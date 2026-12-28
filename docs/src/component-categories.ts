@@ -244,6 +244,7 @@ export const COMPONENT_CATEGORIES: ComponentCategory[] = [
       "RadialProgress",
       "RangeIndicator",
       "RankBars",
+      "RunPlan",
       "ScatterChart",
       "SegmentedProgress",
       "ShareOfTotal",

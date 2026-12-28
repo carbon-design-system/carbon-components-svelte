@@ -159,6 +159,7 @@ export const COMPONENT_SINCE_VERSIONS: Record<string, string> = {
   RecursiveList: "0.39.0",
   RecurrencePicker: "0.115.0",
   RelativeTime: "0.113.0",
+  RunPlan: "0.115.0",
   SavingStatus: "0.115.0",
   ScatterChart: "0.115.0",
   Scheduler: "0.115.0",
