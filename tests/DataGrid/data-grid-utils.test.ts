@@ -654,4 +654,18 @@ describe("data-grid-utils", () => {
     expect(next[0]).toBe(rows[0]);
     expect(rows[1]).toEqual({ a: 2, b: 2 });
   });
+
+  it("applyDataGridChange writes only to rows, whatever a request says", () => {
+    const { changes } = JSON.parse(`{ "changes": [
+      { "row": "__proto__", "key": "a", "value": 1 },
+      { "row": "constructor", "key": "polluted", "value": 1 },
+      { "row": 0, "key": "__proto__", "value": { "admin": true } }
+    ] }`);
+    const [row] = applyDataGridChange([{ a: 1 }], { changes });
+
+    const polluted = "polluted" in Object;
+    Reflect.deleteProperty(Object, "polluted");
+    expect(polluted).toBe(false);
+    expect(row).not.toHaveProperty("admin");
+  });
 });
