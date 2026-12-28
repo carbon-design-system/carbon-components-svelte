@@ -13,7 +13,10 @@ const line = (name: string) => screen.getByRole("group", { name });
 const add = (name: string) => screen.getAllByRole("button", { name });
 
 async function choose(within_: HTMLElement, field: string, option: string) {
-  await user.click(within(within_).getByRole("combobox", { name: field }));
+  // A list for several items loads after the first render.
+  await user.click(
+    await within(within_).findByRole("combobox", { name: field }),
+  );
   await user.click(screen.getByRole("option", { name: option }));
 }
 

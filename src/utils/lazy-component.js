@@ -7,8 +7,9 @@ import { writable } from "svelte/store";
  * store holds `null` until the component has loaded. Create one at module
  * level, so it loads once for every instance.
  *
- * Only lazy-load what renders after an interaction. Markup shown because
- * of a prop must render on the server, so it can't wait for a chunk.
+ * Lazy-load what renders after an interaction. Markup shown because of a
+ * prop must render on the server, so it can wait for a chunk only behind a
+ * stand-in of the same size with the same value.
  *
  * @template T
  * @param {() => Promise<{ default: T }>} loader

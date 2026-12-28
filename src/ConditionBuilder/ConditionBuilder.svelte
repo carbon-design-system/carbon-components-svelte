@@ -135,9 +135,15 @@
     hasDayPeriod,
     newCondition,
     nextField,
+    operatorsOf,
     removeAt,
+    takesSeveral,
     updateAt,
   } from "./condition-model.js";
+  import {
+    lazyConditionDate,
+    lazyConditionItems,
+  } from "./lazy-condition-fields.js";
 
   const LINE = ".bx--condition-builder__condition";
   const REMOVE = ".bx--condition-builder__remove button";
@@ -188,6 +194,8 @@
   };
 
   $: keys = itemKeys.sync(value);
+  // Each edit tries a failed load again.
+  $: if (value) loadFields(fields);
   $: hasLongTimes =
     fields.some(({ type }) => type === "timeRange") && hasDayPeriod(locale);
   $: settings = {
@@ -201,6 +209,14 @@
     hasNote: $$slots.note,
     translate: translateWithId,
   };
+
+  /** @param {ReadonlyArray<ConditionField>} fields */
+  function loadFields(fields) {
+    for (const field of fields) {
+      if (field.type === "date") lazyConditionDate.load();
+      else if (operatorsOf(field).some(takesSeveral)) lazyConditionItems.load();
+    }
+  }
 
   /** @param {ConditionGroup} next */
   function commit(next) {

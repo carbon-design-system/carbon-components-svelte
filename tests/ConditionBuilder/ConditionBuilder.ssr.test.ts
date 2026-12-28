@@ -16,3 +16,24 @@ it("renders the conditions on the server, named by their words", () => {
     "Device is New",
   ]);
 });
+
+it("shows the value of a field that loads later", () => {
+  const { document } = renderSSR(ConditionBuilder, {
+    value: {
+      match: "all",
+      items: [
+        { field: "name", operator: "in", value: ["Close match", "No match"] },
+        { field: "opened", operator: "gte", value: "2026-12-01" },
+        { field: "opened", operator: "lte", value: "" },
+      ],
+    },
+  });
+  const values = [
+    ...document.querySelectorAll(".bx--condition-builder__cell--value"),
+  ].map(
+    (cell) =>
+      cell.querySelector("input")?.value ??
+      cell.querySelector(".bx--list-box__label")?.textContent?.trim(),
+  );
+  expect(values).toEqual(["Close match or No match", "12/01/2026", ""]);
+});

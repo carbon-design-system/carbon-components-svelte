@@ -187,6 +187,7 @@ export function timeText(time, locale) {
 
 /** @type {Partial<Record<Intl.DateTimeFormatPartTypes, string>>} */
 const DATE_TOKENS = { day: "d", month: "m", year: "Y" };
+const DATE_FORMAT_PART = /\\(.)|[Ymd]/g;
 
 /**
  * The `displayFormat` of `DatePicker` for a date in numbers: "d/m/Y" in
@@ -208,6 +209,22 @@ export function dateFormatOf(locale) {
         value.replace(BIDI_MARKS, "").replace(/[a-z\\]/gi, "\\$&"),
     )
     .join("");
+}
+
+/**
+ * A day as `DatePicker` writes it with `dateFormatOf`: "01/12/2026".
+ * @param {string} day
+ * @param {string} locale
+ */
+export function dateInNumbers(day, locale) {
+  if (!DAY.test(day)) return day;
+  const [Y, m, d] = day.split("-");
+  /** @type {Record<string, string>} */
+  const parts = { Y, m, d };
+  return dateFormatOf(locale).replace(
+    DATE_FORMAT_PART,
+    (token, literal) => literal ?? parts[token],
+  );
 }
 
 /**
