@@ -305,6 +305,7 @@ function diffLines(a, b) {
   const lengths = Array.from({ length: n + 1 }, () => new Uint32Array(m + 1));
   for (let i = n - 1; i >= 0; i--) {
     for (let j = m - 1; j >= 0; j--) {
+      // eslint-disable-next-line no-restricted-syntax -- `i` is a number
       lengths[i][j] =
         left[i] === right[j]
           ? lengths[i + 1][j + 1] + 1

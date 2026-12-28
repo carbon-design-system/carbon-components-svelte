@@ -60,6 +60,7 @@ maxWarnings = 0
   { selector = "ForInStatement", message = "Use for...of over Object.keys or Object.entries instead of for...in." },
   { selector = "ImportDeclaration[importKind!='type'] > ImportNamespaceSpecifier", message = "Import names explicitly instead of a namespace." },
   { selector = ":function Literal[regex]:not([regex.flags=/[gy]/])", message = "Hoist the regular expression to the top level so it compiles once." },
+  { selector = "AssignmentExpression[right.type!='Literal'] > MemberExpression.left[computed=true][property.type!='Literal'] > MemberExpression.object[computed=true]:not([property.type=/^(Literal|ConditionalExpression)$/])", message = "This writes to a prototype when the outer key is \"__proto__\". Use a Map, or check that the key is a number and say so in a disable comment." },
 ]
 "no-sequences" = "error"
 "no-template-curly-in-string" = "error"
