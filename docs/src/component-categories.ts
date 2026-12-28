@@ -237,6 +237,7 @@ export const COMPONENT_CATEGORIES: ComponentCategory[] = [
       "KpiCard",
       "LineChart",
       "LiveSparkline",
+      "MessageSequence",
       "Meter",
       "MicroDonut",
       "MicroFunnel",
