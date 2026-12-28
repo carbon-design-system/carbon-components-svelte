@@ -1,8 +1,8 @@
 name: Docs examples
 
 # Type-checks and lints the docs site, type-checks its examples against the
-# library's types, checks the docs markup against the CSS, and
-# server-renders the framed examples.
+# library's types, checks the docs markup against the CSS, server-renders
+# the framed examples, and clicks their buttons.
 # Runs when the docs or this workflow change; `checks.yml` ignores `docs/**`.
 on:
   pull_request:
@@ -68,6 +68,9 @@ jobs:
       - name: Server-render framed examples
         run: bun run render:examples
         working-directory: docs
+
+      - name: Click through the framed examples
+        run: bun run test tests/docs-examples.svelte5.test.ts
 
   # Builds the site on stable Bun.
   build:
