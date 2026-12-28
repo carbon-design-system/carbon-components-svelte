@@ -202,7 +202,7 @@
     requestAnimationFrame(() => {
       // Nothing, or something that is hidden now.
       if (document.activeElement.offsetParent) return;
-      (tablePane ?? detailsPane ?? treePane).focus();
+      (tablePane ?? detailsPane ?? treePane)?.focus();
     });
   }
 

@@ -21,7 +21,7 @@
   <ModalFooter>
     <ActionSet size="lg" disableStacking>
       <Button kind="ghost" on:click={() => (open = false)}>Cancel</Button>
-      <Button kind="secondary">Previous</Button>
+      <Button kind="secondary" on:click={() => (open = false)}>Previous</Button>
       <Button on:click={() => (open = false)}>Next</Button>
     </ActionSet>
   </ModalFooter>
