@@ -40,8 +40,7 @@
   }
 
   .#{$prefix}--btn--primary {
-    // ccs: unset by default. A light brand color needs dark text here only.
-    $button-primary-text: var(--#{$custom-property-prefix}-button-primary-text, #{$text-on-color});
+    $button-primary-text: ccs-on-brand(); // ccs
 
     @include button-theme(
       $button-primary,

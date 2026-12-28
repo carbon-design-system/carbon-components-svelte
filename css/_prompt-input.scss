@@ -123,7 +123,7 @@
     border-radius: 50%;
     // Close to the 690 ms turn of Carbon's Loading spinner.
     animation: prompt-input-spin $duration--slow-02 linear infinite;
-    border-block-start-color: $text-on-color;
+    border-block-start-color: ccs-on-brand();
     content: "";
     inset: to-rem(4px);
     pointer-events: none;
@@ -256,7 +256,7 @@
 
   @media (prefers-reduced-motion: reduce) {
     .#{$prefix}--prompt-input__send--waiting::after {
-      border-color: $text-on-color;
+      border-color: ccs-on-brand();
       animation: none;
       border-style: dotted;
     }

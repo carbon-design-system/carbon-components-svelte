@@ -170,7 +170,7 @@
     flex-shrink: 0;
     align-self: stretch;
     background-color: $button-primary;
-    color: $text-on-color;
+    color: ccs-on-brand();
     inline-size: 43%;
     padding-inline: $carbon--spacing-05;
     text-align: start;
