@@ -3736,7 +3736,7 @@
                     {...tableHeaderTranslateWithId
                       ? { translateWithId: tableHeaderTranslateWithId }
                       : {}}
-                    menu={Boolean($$slots.headerMenu)}
+                    hasMenu={Boolean($$slots.headerMenu)}
                     on:click={(event) => handleHeaderClick(event, header)}
                     on:keydown={trackShift}
                     on:mousedown={keepSelection}
@@ -3770,7 +3770,7 @@
                     {...tableHeaderTranslateWithId
                       ? { translateWithId: tableHeaderTranslateWithId }
                       : {}}
-                    menu={Boolean($$slots.headerMenu)}
+                    hasMenu={Boolean($$slots.headerMenu)}
                     on:click={(event) => handleHeaderClick(event, header)}
                     on:keydown={trackShift}
                     on:mousedown={keepSelection}

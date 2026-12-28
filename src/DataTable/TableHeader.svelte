@@ -31,7 +31,7 @@
    * menu when the slot is filled.
    * @type {boolean | undefined}
    */
-  export let menu = undefined;
+  export let hasMenu = undefined;
 
   /**
    * Specify the `scope` attribute
@@ -100,7 +100,7 @@
     [translationIds.columnResize]: "Resize column",
   };
 
-  $: hasMenu = menu ?? $$slots.menu;
+  $: showMenu = hasMenu ?? $$slots.menu;
   $: translationId = active
     ? sortDirection === "descending"
       ? translationIds.columnSortAscending
@@ -143,7 +143,7 @@
     data-header={id}
     class:bx--table-header--resizable={resize !== undefined}
     class:bx--table-header--ai-label={$aiLabelState === "active"}
-    class:bx--table-header--menu={hasMenu}
+    class:bx--table-header--menu={showMenu}
     {...$$restProps}
     on:mouseover
     on:mouseenter
@@ -237,7 +237,7 @@
         )}</span
       >
     {/if}
-    {#if hasMenu}
+    {#if showMenu}
       <div class:bx--table-header__menu={true}><slot name="menu" /></div>
     {/if}
     {#if resize}
@@ -257,7 +257,7 @@
     data-header={id}
     class:bx--table-header--resizable={resize !== undefined}
     class:bx--table-header--ai-label={$aiLabelState === "active"}
-    class:bx--table-header--menu={hasMenu}
+    class:bx--table-header--menu={showMenu}
     {...$$restProps}
     on:click
     on:mouseover
@@ -276,7 +276,7 @@
         </Decorator>
       {/if}
     </div>
-    {#if hasMenu}
+    {#if showMenu}
       <div class:bx--table-header__menu={true}><slot name="menu" /></div>
     {/if}
     {#if resize}

@@ -1,6 +1,7 @@
 <script lang="ts">
   import ComboBox from "carbon-components-svelte/ComboBox/ComboBox.svelte";
   import DataTable from "carbon-components-svelte/DataTable/DataTable.svelte";
+  import TableHeader from "carbon-components-svelte/DataTable/TableHeader.svelte";
   import Dropdown from "carbon-components-svelte/Dropdown/Dropdown.svelte";
   import IconIndicator from "carbon-components-svelte/IconIndicator/IconIndicator.svelte";
   import MultiSelect from "carbon-components-svelte/MultiSelect/MultiSelect.svelte";
@@ -238,6 +239,19 @@
     >
   {/snippet}
 </DataTable>
+
+<table>
+  <thead>
+    <tr>
+      <TableHeader>
+        Name
+        {#snippet menu()}
+          <button type="button" data-testid="table-header-menu">Options</button>
+        {/snippet}
+      </TableHeader>
+    </tr>
+  </thead>
+</table>
 
 <HeaderSearch active results={searchResults} value="result">
   {#snippet children({ result, index, selected })}
