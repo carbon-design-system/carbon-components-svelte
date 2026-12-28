@@ -273,8 +273,9 @@
    * The moves the menu offers, `null` for one that changes nothing.
    * @param {any} id
    * @param {ReadonlyArray<Row>} rows
+   * @param {unknown[]} _changes
    */
-  function findMoves(id, rows) {
+  function findMoves(id, rows, _changes) {
     const peers = peersOf(id);
     const ids = idsWith(id);
     const isPeer = new Set(peers.map((row) => row.id));
@@ -296,7 +297,16 @@
     };
   }
 
-  $: moves = menuId === undefined ? null : findMoves(menuId, rows);
+  $: moves =
+    menuId === undefined
+      ? null
+      : findMoves(menuId, rows, [
+          peersOf,
+          displayedIds,
+          selectedIds,
+          nameOf,
+          text,
+        ]);
 
   function openDialog() {
     lazyDataTableReorderDialog.load();
