@@ -673,6 +673,7 @@ export function applyDataGridChange(rows, { changes }) {
     if (typeof row !== "number" || key === "__proto__") continue;
     if (!next[row]) continue;
     if (next[row] === rows[row]) next[row] = { ...rows[row] };
+    // eslint-disable-next-line no-restricted-syntax -- `row` is a number
     /** @type {Record<string, any>} */ (next[row])[key] = value;
   }
   return next;

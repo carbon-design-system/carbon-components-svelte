@@ -143,6 +143,7 @@ export function extractTokens(css: string): TokenData {
     }
 
     const group = SCALES.find(([pattern]) => pattern.test(name))?.[1];
+    // eslint-disable-next-line no-restricted-syntax -- `SCALES` lists the groups
     if (group) data[group][name] = value;
   }
 
