@@ -14,9 +14,18 @@ export interface MessageGroup {
 
 export function isNew(message: Message): boolean;
 
+export function placeMessages(
+  messages: ReadonlyArray<Message>,
+  places: Map<string, number>,
+): Map<string, number>;
+
 export function groupMessages(
   messages: ReadonlyArray<Message>,
-  options: TimeOptions & { attention: string; running: string },
+  options: TimeOptions & {
+    attention: string;
+    running: string;
+    places?: ReadonlyMap<string, number>;
+  },
 ): MessageGroup[];
 
 export function limitGroups<Group extends { messages: Message[] }>(

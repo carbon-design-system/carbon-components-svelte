@@ -169,6 +169,42 @@ describe("NotificationsPanel", () => {
     );
   });
 
+  it("keeps an urgent message in view, and moves nothing while it is open", async () => {
+    const task = (title: string, minutes: number, priority?: number) => ({
+      title,
+      needsAction: true,
+      priority,
+      timestamp: now + minutes * 60_000,
+    });
+    const { messages, unmount } = setup(
+      { maxMessages: 2, viewAllText: "All" },
+      [task("Screens", 0, 1), task("Logo", 5), task("Font", 12)],
+    );
+    expect(titles()).toEqual(["Screens", "Font"]);
+    unmount();
+
+    render(NotificationsPanel, { messages });
+    messages.add(task("Mail", 20));
+    messages.add(task("Fire", 30, 2));
+    await tick();
+    expect(titles()).toEqual(["Fire", "Mail", "Screens", "Font", "Logo"]);
+  });
+
+  it("orders by priority when the messages come after the panel", async () => {
+    const { messages } = setup({}, []);
+    messages.set([
+      { title: "Later", needsAction: true, timestamp: now },
+      {
+        title: "Urgent",
+        needsAction: true,
+        priority: 1,
+        timestamp: now - 1000,
+      },
+    ]);
+    await tick();
+    expect(titles()).toEqual(["Urgent", "Later"]);
+  });
+
   it("shows all messages when there is no other place for them", () => {
     setup({ maxMessages: 2 });
     expect(titles()).toHaveLength(4);

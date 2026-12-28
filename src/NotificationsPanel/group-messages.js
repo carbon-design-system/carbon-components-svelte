@@ -43,14 +43,34 @@ function dayLabel(time, daysAgo, { now, locale, timeZone }) {
 }
 
 /**
- * In the order of the panel: what needs somebody, what runs, then the rest by
- * calendar day. Messages keep their order, and a group is there only with a
- * message in it. A time in the future counts as today.
+ * Gives what needs somebody its place by `priority`. While the panel shows
+ * such messages, one that arrives comes first, so it moves none of them.
  * @param {ReadonlyArray<Message>} messages
- * @param {TimeOptions & { attention: string, running: string }} options
+ * @param {Map<string, number>} places The places so far, by message id.
+ */
+export function placeMessages(messages, places) {
+  const attention = messages.filter((message) => message.needsAction);
+  const isShown = attention.some(({ id }) => places.has(id));
+  for (const { id, priority } of attention) {
+    if (places.has(id)) continue;
+    places.set(id, isShown ? Number.POSITIVE_INFINITY : (priority ?? 0));
+  }
+  return places;
+}
+
+/**
+ * In the order of the panel: what needs somebody, by its place, what runs,
+ * then the rest by calendar day. Messages otherwise keep their order, and a
+ * group is there only with a message in it. A time in the future counts as
+ * today.
+ * @param {ReadonlyArray<Message>} messages
+ * @param {TimeOptions & { attention: string, running: string, places?: ReadonlyMap<string, number> }} options
  * @returns {Array<{ key: string, label: string, messages: Message[] }>}
  */
-export function groupMessages(messages, { attention, running, ...options }) {
+export function groupMessages(
+  messages,
+  { attention, running, places, ...options },
+) {
   /** @type {Map<string, { key: string, label: string, messages: Message[] }>} */
   const groups = new Map([
     ["attention", { key: "attention", label: attention, messages: [] }],
@@ -74,6 +94,13 @@ export function groupMessages(messages, { attention, running, ...options }) {
     }
     groups.get(key)?.messages.push(message);
   }
+  const placeOf = (/** @type {Message} */ { id }) => places?.get(id) ?? 0;
+  groups.get("attention")?.messages.sort((a, b) => {
+    const first = placeOf(a);
+    const second = placeOf(b);
+    // Two that arrived are both at infinity, whose difference is no number.
+    return first === second ? 0 : second - first;
+  });
   return [...groups.values()].filter((group) => group.messages.length > 0);
 }
 
