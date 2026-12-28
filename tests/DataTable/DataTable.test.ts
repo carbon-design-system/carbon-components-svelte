@@ -355,6 +355,16 @@ describe("DataTable", () => {
     expect(getCell(2, 2)).toHaveTextContent("3000");
   });
 
+  it("makes the headers sortable when only sortable changes", async () => {
+    const { rerender } = render(DataTable, { props: { headers, rows } });
+    const header = () => screen.getByText("Name").closest("th");
+    expect(header()).not.toHaveAttribute("aria-sort");
+
+    await rerender({ sortable: true });
+
+    expect(header()).toHaveAttribute("aria-sort", "none");
+  });
+
   it("allows a header to opt into sorting when the table itself is not sortable", async () => {
     const customHeaders = [
       { key: "name", value: "Name", sort: true as const },
