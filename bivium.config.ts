@@ -165,6 +165,16 @@ export default {
   // and master runs every test after a docs change.
   deadGlobs: [
     {
+      file: "tests/docs-examples.svelte5.test.ts",
+      glob: "docs/src/pages/framed/**",
+      reason: "docs-examples.yml runs it on a docs change",
+    },
+    {
+      file: "tests/docs-examples.svelte5.test.ts",
+      glob: "../docs/src/pages/framed/**/*.svelte",
+      reason: "docs-examples.yml runs it on a docs change",
+    },
+    {
       file: "tests/css/v11-tokens.test.ts",
       glob: "docs/src/**",
       reason: "docs-only changes skip CI; master runs every test after one",
