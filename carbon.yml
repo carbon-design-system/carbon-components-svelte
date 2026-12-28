@@ -106,6 +106,19 @@ assets:
         name: Documentation
         action: link
         url: https://svelte.carbondesignsystem.com/components/ActionSet
+  agent-avatar:
+    name: Agent avatar
+    description: A square with a creature for a software agent, with its status and the color of the person who answers for it, next to the round avatars of people.
+    status: stable
+    type: component
+    platform: web
+    framework: svelte
+    thumbnailPath: './thumbnails/agent-avatar.svg'
+    demoLinks:
+      - type: other
+        name: Documentation
+        action: link
+        url: https://svelte.carbondesignsystem.com/components/AgentAvatar
   announcer:
     name: Announcer
     description: A shared live region that says short messages to screen readers, and a function to send them.

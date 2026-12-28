@@ -14,6 +14,8 @@ description: A row of overlapping or spaced user avatars. Extras fold into a "+N
 
 Put [UserAvatar](/components/UserAvatar) children inside the group. The default layout stacks them with a slight overlap. A ring keeps the circles distinct, and hover brings an avatar to the front. Set `tooltipText` on each avatar to show the name on hover or focus.
 
+The group also takes [AgentAvatar](/components/AgentAvatar#in-a-group) children, for software agents beside people.
+
 <UserAvatarGroup>
   <UserAvatar backgroundColor="auto" name="Monica" tooltipText="Monica" />
   <UserAvatar backgroundColor="auto" name="Richard Hendricks" tooltipText="Richard Hendricks" />
