@@ -1,0 +1,198 @@
+[
+  {
+    "variant": "1280",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-plan__item > div.bx--viz-plan__loop > span.bx--viz-plan__rounds > span.bx--viz-plan__round:nth-of-type(2)",
+    "message": "div.bx--viz-plan__item > div.bx--viz-plan__loop > span.bx--viz-plan__rounds > span.bx--viz-plan__round:nth-of-type(2): bordered box inside bordered box div[data-testid=\"incident\"] > div.bx--viz-plan__scroll > div.bx--viz-plan__item > div.bx--viz-plan__group, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "ol.bx--viz-plan__sequence > li.bx--viz-plan__link:nth-of-type(4) > div.bx--viz-plan__item > div.bx--viz-plan__step.bx--viz-plan__step--incomplete",
+    "message": "ol.bx--viz-plan__sequence > li.bx--viz-plan__link:nth-of-type(4) > div.bx--viz-plan__item > div.bx--viz-plan__step.bx--viz-plan__step--incomplete: bordered box inside bordered box div[data-testid=\"vertical\"] > div.bx--viz-plan__scroll > div.bx--viz-plan__item > div.bx--viz-plan__group, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "ol.bx--viz-plan__sequence > li.bx--viz-plan__link:nth-of-type(5) > div.bx--viz-plan__item > div.bx--viz-plan__step.bx--viz-plan__step--incomplete",
+    "message": "ol.bx--viz-plan__sequence > li.bx--viz-plan__link:nth-of-type(5) > div.bx--viz-plan__item > div.bx--viz-plan__step.bx--viz-plan__step--incomplete: bordered box inside bordered box div[data-testid=\"vertical\"] > div.bx--viz-plan__scroll > div.bx--viz-plan__item > div.bx--viz-plan__group, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-plan__item > div.bx--viz-plan__group > div.bx--viz-plan__head:nth-of-type(1) > span.bx--user-avatar.bx--user-avatar--md:nth-of-type(1)",
+    "message": "div.bx--viz-plan__item > div.bx--viz-plan__group > div.bx--viz-plan__head:nth-of-type(1) > span.bx--user-avatar.bx--user-avatar--md:nth-of-type(1): 1px outline inside bordered box div[data-testid=\"incident\"] > div.bx--viz-plan__scroll > div.bx--viz-plan__item > div.bx--viz-plan__group, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-plan__item > div.bx--viz-plan__loop > span.bx--viz-plan__rounds > span.bx--viz-plan__round:nth-of-type(2)",
+    "message": "div.bx--viz-plan__item > div.bx--viz-plan__loop > span.bx--viz-plan__rounds > span.bx--viz-plan__round:nth-of-type(2): bordered box inside bordered box div[data-testid=\"incident\"] > div.bx--viz-plan__scroll > div.bx--viz-plan__item > div.bx--viz-plan__group, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "li.bx--viz-plan__branch:nth-of-type(1) > div.bx--viz-plan__item > button.bx--viz-plan__step.bx--viz-plan__step--selected > span.bx--user-avatar.bx--user-avatar--md:nth-of-type(1)",
+    "message": "li.bx--viz-plan__branch:nth-of-type(1) > div.bx--viz-plan__item > button.bx--viz-plan__step.bx--viz-plan__step--selected > span.bx--user-avatar.bx--user-avatar--md:nth-of-type(1): 1px outline inside 3px outline ul.bx--viz-plan__branches > li.bx--viz-plan__branch:nth-of-type(1) > div.bx--viz-plan__item > button.bx--viz-plan__step.bx--viz-plan__step--selected, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "li.bx--viz-plan__branch:nth-of-type(2) > div.bx--viz-plan__item > button.bx--viz-plan__step > span.bx--user-avatar.bx--user-avatar--md:nth-of-type(1)",
+    "message": "li.bx--viz-plan__branch:nth-of-type(2) > div.bx--viz-plan__item > button.bx--viz-plan__step > span.bx--user-avatar.bx--user-avatar--md:nth-of-type(1): 1px outline inside bordered box div[data-testid=\"incident\"] > div.bx--viz-plan__scroll > div.bx--viz-plan__item > div.bx--viz-plan__group, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "li.bx--viz-plan__branch:nth-of-type(3) > div.bx--viz-plan__item > button.bx--viz-plan__step > span.bx--user-avatar.bx--user-avatar--md:nth-of-type(1)",
+    "message": "li.bx--viz-plan__branch:nth-of-type(3) > div.bx--viz-plan__item > button.bx--viz-plan__step > span.bx--user-avatar.bx--user-avatar--md:nth-of-type(1): 1px outline inside bordered box div[data-testid=\"incident\"] > div.bx--viz-plan__scroll > div.bx--viz-plan__item > div.bx--viz-plan__group, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "li.bx--viz-plan__link:nth-of-type(1) > div.bx--viz-plan__item > button.bx--viz-plan__step > span.bx--user-avatar.bx--user-avatar--md:nth-of-type(1)",
+    "message": "li.bx--viz-plan__link:nth-of-type(1) > div.bx--viz-plan__item > button.bx--viz-plan__step > span.bx--user-avatar.bx--user-avatar--md:nth-of-type(1): 1px outline inside bordered box div[data-testid=\"incident\"] > div.bx--viz-plan__scroll > div.bx--viz-plan__item > div.bx--viz-plan__group, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "li.bx--viz-plan__link:nth-of-type(2) > div.bx--viz-plan__item > button.bx--viz-plan__step.bx--viz-plan__step--active > span.bx--user-avatar.bx--user-avatar--md:nth-of-type(1)",
+    "message": "li.bx--viz-plan__link:nth-of-type(2) > div.bx--viz-plan__item > button.bx--viz-plan__step.bx--viz-plan__step--active > span.bx--user-avatar.bx--user-avatar--md:nth-of-type(1): 1px outline inside bordered box div[data-testid=\"incident\"] > div.bx--viz-plan__scroll > div.bx--viz-plan__item > div.bx--viz-plan__group, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "li.bx--viz-plan__link:nth-of-type(4) > div.bx--viz-plan__item > button.bx--viz-plan__step.bx--viz-plan__step--incomplete > span.bx--user-avatar.bx--user-avatar--md:nth-of-type(1)",
+    "message": "li.bx--viz-plan__link:nth-of-type(4) > div.bx--viz-plan__item > button.bx--viz-plan__step.bx--viz-plan__step--incomplete > span.bx--user-avatar.bx--user-avatar--md:nth-of-type(1): 1px outline inside bordered box div[data-testid=\"incident\"] > div.bx--viz-plan__scroll > div.bx--viz-plan__item > div.bx--viz-plan__group, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "li.bx--viz-plan__link:nth-of-type(5) > div.bx--viz-plan__item > button.bx--viz-plan__step.bx--viz-plan__step--incomplete > span.bx--user-avatar.bx--user-avatar--md:nth-of-type(1)",
+    "message": "li.bx--viz-plan__link:nth-of-type(5) > div.bx--viz-plan__item > button.bx--viz-plan__step.bx--viz-plan__step--incomplete > span.bx--user-avatar.bx--user-avatar--md:nth-of-type(1): 1px outline inside bordered box div[data-testid=\"incident\"] > div.bx--viz-plan__scroll > div.bx--viz-plan__item > div.bx--viz-plan__group, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "ol.bx--viz-plan__sequence > li.bx--viz-plan__link > div.bx--viz-plan__item > div.bx--viz-plan__step",
+    "message": "ol.bx--viz-plan__sequence > li.bx--viz-plan__link > div.bx--viz-plan__item > div.bx--viz-plan__step: bordered box inside bordered box ul.bx--viz-plan__branches > li.bx--viz-plan__branch:nth-of-type(4) > div.bx--viz-plan__item > div.bx--viz-plan__group, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "ol.bx--viz-plan__sequence > li.bx--viz-plan__link:nth-of-type(1) > div.bx--viz-plan__item > div.bx--viz-plan__step",
+    "message": "ol.bx--viz-plan__sequence > li.bx--viz-plan__link:nth-of-type(1) > div.bx--viz-plan__item > div.bx--viz-plan__step: bordered box inside bordered box div[data-testid=\"vertical\"] > div.bx--viz-plan__scroll > div.bx--viz-plan__item > div.bx--viz-plan__group, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "ol.bx--viz-plan__sequence > li.bx--viz-plan__link:nth-of-type(2) > div.bx--viz-plan__item > div.bx--viz-plan__step.bx--viz-plan__step--active",
+    "message": "ol.bx--viz-plan__sequence > li.bx--viz-plan__link:nth-of-type(2) > div.bx--viz-plan__item > div.bx--viz-plan__step.bx--viz-plan__step--active: bordered box inside bordered box div[data-testid=\"vertical\"] > div.bx--viz-plan__scroll > div.bx--viz-plan__item > div.bx--viz-plan__group, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "ol.bx--viz-plan__sequence > li.bx--viz-plan__link:nth-of-type(4) > div.bx--viz-plan__item > div.bx--viz-plan__step.bx--viz-plan__step--incomplete",
+    "message": "ol.bx--viz-plan__sequence > li.bx--viz-plan__link:nth-of-type(4) > div.bx--viz-plan__item > div.bx--viz-plan__step.bx--viz-plan__step--incomplete: bordered box inside bordered box div[data-testid=\"vertical\"] > div.bx--viz-plan__scroll > div.bx--viz-plan__item > div.bx--viz-plan__group, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "ol.bx--viz-plan__sequence > li.bx--viz-plan__link:nth-of-type(5) > div.bx--viz-plan__item > div.bx--viz-plan__step.bx--viz-plan__step--incomplete",
+    "message": "ol.bx--viz-plan__sequence > li.bx--viz-plan__link:nth-of-type(5) > div.bx--viz-plan__item > div.bx--viz-plan__step.bx--viz-plan__step--incomplete: bordered box inside bordered box div[data-testid=\"vertical\"] > div.bx--viz-plan__scroll > div.bx--viz-plan__item > div.bx--viz-plan__group, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "ul.bx--viz-plan__branches > li.bx--viz-plan__branch:nth-of-type(1) > div.bx--viz-plan__item > button.bx--viz-plan__step.bx--viz-plan__step--selected",
+    "message": "ul.bx--viz-plan__branches > li.bx--viz-plan__branch:nth-of-type(1) > div.bx--viz-plan__item > button.bx--viz-plan__step.bx--viz-plan__step--selected: 3px outline inside bordered box div[data-testid=\"incident\"] > div.bx--viz-plan__scroll > div.bx--viz-plan__item > div.bx--viz-plan__group, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "ul.bx--viz-plan__branches > li.bx--viz-plan__branch:nth-of-type(1) > div.bx--viz-plan__item > div.bx--viz-plan__step",
+    "message": "ul.bx--viz-plan__branches > li.bx--viz-plan__branch:nth-of-type(1) > div.bx--viz-plan__item > div.bx--viz-plan__step: bordered box inside 1px outline div#app > main > div.bx--stack.bx--stack-vertical > div.bx--tile:nth-of-type(3), both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "ul.bx--viz-plan__branches > li.bx--viz-plan__branch:nth-of-type(2) > div.bx--viz-plan__item > div.bx--viz-plan__step",
+    "message": "ul.bx--viz-plan__branches > li.bx--viz-plan__branch:nth-of-type(2) > div.bx--viz-plan__item > div.bx--viz-plan__step: bordered box inside bordered box div[data-testid=\"vertical\"] > div.bx--viz-plan__scroll > div.bx--viz-plan__item > div.bx--viz-plan__group, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "ul.bx--viz-plan__branches > li.bx--viz-plan__branch:nth-of-type(2) > div.bx--viz-plan__item > div.bx--viz-plan__step.bx--viz-plan__step--incomplete",
+    "message": "ul.bx--viz-plan__branches > li.bx--viz-plan__branch:nth-of-type(2) > div.bx--viz-plan__item > div.bx--viz-plan__step.bx--viz-plan__step--incomplete: bordered box inside 1px outline div#app > main > div.bx--stack.bx--stack-vertical > div.bx--tile:nth-of-type(3), both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "ul.bx--viz-plan__branches > li.bx--viz-plan__branch:nth-of-type(3) > div.bx--viz-plan__item > div.bx--viz-plan__step",
+    "message": "ul.bx--viz-plan__branches > li.bx--viz-plan__branch:nth-of-type(3) > div.bx--viz-plan__item > div.bx--viz-plan__step: bordered box inside bordered box div[data-testid=\"vertical\"] > div.bx--viz-plan__scroll > div.bx--viz-plan__item > div.bx--viz-plan__group, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "320",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-plan__item > div.bx--viz-plan__loop > span.bx--viz-plan__rounds > span.bx--viz-plan__round:nth-of-type(2)",
+    "message": "div.bx--viz-plan__item > div.bx--viz-plan__loop > span.bx--viz-plan__rounds > span.bx--viz-plan__round:nth-of-type(2): bordered box inside bordered box div[data-testid=\"incident\"] > div.bx--viz-plan__scroll > div.bx--viz-plan__item > div.bx--viz-plan__group, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "320",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "ol.bx--viz-plan__sequence > li.bx--viz-plan__link:nth-of-type(4) > div.bx--viz-plan__item > div.bx--viz-plan__step.bx--viz-plan__step--incomplete",
+    "message": "ol.bx--viz-plan__sequence > li.bx--viz-plan__link:nth-of-type(4) > div.bx--viz-plan__item > div.bx--viz-plan__step.bx--viz-plan__step--incomplete: bordered box inside bordered box div[data-testid=\"vertical\"] > div.bx--viz-plan__scroll > div.bx--viz-plan__item > div.bx--viz-plan__group, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "320",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "ol.bx--viz-plan__sequence > li.bx--viz-plan__link:nth-of-type(5) > div.bx--viz-plan__item > div.bx--viz-plan__step.bx--viz-plan__step--incomplete",
+    "message": "ol.bx--viz-plan__sequence > li.bx--viz-plan__link:nth-of-type(5) > div.bx--viz-plan__item > div.bx--viz-plan__step.bx--viz-plan__step--incomplete: bordered box inside bordered box div[data-testid=\"vertical\"] > div.bx--viz-plan__scroll > div.bx--viz-plan__item > div.bx--viz-plan__group, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "672",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-plan__item > div.bx--viz-plan__loop > span.bx--viz-plan__rounds > span.bx--viz-plan__round:nth-of-type(2)",
+    "message": "div.bx--viz-plan__item > div.bx--viz-plan__loop > span.bx--viz-plan__rounds > span.bx--viz-plan__round:nth-of-type(2): bordered box inside bordered box div[data-testid=\"incident\"] > div.bx--viz-plan__scroll > div.bx--viz-plan__item > div.bx--viz-plan__group, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "672",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "ol.bx--viz-plan__sequence > li.bx--viz-plan__link:nth-of-type(4) > div.bx--viz-plan__item > div.bx--viz-plan__step.bx--viz-plan__step--incomplete",
+    "message": "ol.bx--viz-plan__sequence > li.bx--viz-plan__link:nth-of-type(4) > div.bx--viz-plan__item > div.bx--viz-plan__step.bx--viz-plan__step--incomplete: bordered box inside bordered box div[data-testid=\"vertical\"] > div.bx--viz-plan__scroll > div.bx--viz-plan__item > div.bx--viz-plan__group, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "672",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "ol.bx--viz-plan__sequence > li.bx--viz-plan__link:nth-of-type(5) > div.bx--viz-plan__item > div.bx--viz-plan__step.bx--viz-plan__step--incomplete",
+    "message": "ol.bx--viz-plan__sequence > li.bx--viz-plan__link:nth-of-type(5) > div.bx--viz-plan__item > div.bx--viz-plan__step.bx--viz-plan__step--incomplete: bordered box inside bordered box div[data-testid=\"vertical\"] > div.bx--viz-plan__scroll > div.bx--viz-plan__item > div.bx--viz-plan__group, both on rgb(255, 255, 255)"
+  }
+]
