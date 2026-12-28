@@ -4,7 +4,7 @@ description: Heatmap colors the cells of a table by value, to show where two dim
 ---
 
 <script>
-  import { Stack } from "carbon-components-svelte";
+  import { Stack, UserAvatar } from "carbon-components-svelte";
   import { Heatmap } from "carbon-components-svelte/viz";
 
   const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
@@ -26,6 +26,17 @@ description: Heatmap colors the cells of a table by value, to show where two dim
     [0.64, 0.48, -0.55, 1],
   ];
   const correlation = METRICS.flatMap((a, i) => METRICS.map((b, j) => ({ a, b, r: R[i][j] })));
+
+  const PEOPLE = ["Hana Mori", "Farid Rahimi", "Ines Albrecht", "Piotr Nowak"];
+  const MINUTES = [
+    [null, 15, 240, 60],
+    [330, null, 105, 30],
+    [150, 45, null, 285],
+    [375, 60, 120, null],
+  ];
+  const waits = PEOPLE.flatMap((who, i) =>
+    PEOPLE.map((other, j) => ({ who, other, minutes: MINUTES[i][j] })),
+  );
 
   let selected = null;
 </script>
@@ -59,6 +70,28 @@ Set `xOrder` and `yOrder` to choose the columns and the rows, and their order. O
   rowHeader="Time"
   cellLabels
 />
+
+## Heads
+
+Fill the `column` and `row` slots to draw the heads of the columns and rows, for example with an avatar, an icon, or a link. `let:column` and `let:row` have the name. Screen readers still read it, whatever the slot draws. A column is then at least as wide as its head.
+
+<Heatmap
+  data={waits}
+  x="other"
+  y="who"
+  value="minutes"
+  title="Who waits for whom, in minutes"
+  rowHeader="Waits"
+  cellLabels
+>
+  <UserAvatar slot="column" let:column size="sm" name={column} />
+  <svelte:fragment slot="row" let:row>
+    <Stack orientation="horizontal" gap={3}>
+      <UserAvatar size="sm" name={row} />
+      {row}
+    </Stack>
+  </svelte:fragment>
+</Heatmap>
 
 ## Palette and domain
 
