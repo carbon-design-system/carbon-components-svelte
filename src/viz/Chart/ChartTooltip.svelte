@@ -167,10 +167,11 @@
    * The prior value, and the change from it as a signed percentage.
    * @param {{ y: number; axis?: "y" | "y2" }} point
    * @param {{ y: number; axis?: "y" | "y2" } | undefined} prior
+   * @param {typeof $scales} scales
    */
-  function priorValue(point, prior) {
+  function priorValue(point, prior, scales) {
     if (!prior) return "";
-    const format = prior.axis === "y2" ? $scales.y2Value : $scales.yValue;
+    const format = prior.axis === "y2" ? scales.y2Value : scales.yValue;
     const written = format(prior.y);
     if (!Number.isFinite(prior.y) || prior.y === 0) return written;
     const change = ((point.y - prior.y) / Math.abs(prior.y)) * 100;
@@ -224,7 +225,7 @@
             indent
             class="bx--viz-chart-tooltip__prior"
             label={priorLabel}
-            value={priorValue(point, prior)}
+            value={priorValue(point, prior, $scales)}
           />
         {/if}
       {/each}
