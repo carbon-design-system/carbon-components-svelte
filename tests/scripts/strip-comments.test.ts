@@ -48,11 +48,6 @@ describe("stripComments", () => {
     '/// <reference types="svelte" />',
     "// svelte-ignore a11y_click_events_have_key_events",
     "/* svelte-ignore state_referenced_locally */",
-    "// eslint-disable-next-line no-await-in-loop -- reason",
-    "/** eslint-disable */",
-    "// bun-lint-ignore",
-    "// svelte-lint-disable-next-line",
-    "// prettier-ignore",
     "/*! legal */",
     "//! legal",
     "/** @license MIT */",
@@ -67,6 +62,14 @@ describe("stripComments", () => {
   ])("keeps the directive %s", (comment) => {
     const code = `${comment}\nconst a = 1;\n`;
     expect(stripComments(code)).toBe(code);
+  });
+
+  test.each([
+    "// eslint-disable-next-line no-await-in-loop -- reason",
+    "/* eslint-disable no-await-in-loop */",
+    "// prettier-ignore",
+  ])("removes the lint comment %s", (comment) => {
+    expect(stripComments(`${comment}\nconst a = 1;\n`)).toBe("const a = 1;\n");
   });
 
   test("keeps directives inline", () => {
