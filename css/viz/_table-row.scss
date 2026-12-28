@@ -1,0 +1,28 @@
+/// Small charts in a selected or highlighted `DataTable` row, which has the
+/// color of their tracks and lines.
+/// @access private
+/// @group viz
+@mixin viz-table-row {
+  .#{$prefix}--data-table--selected,
+  .#{$prefix}--data-table--highlighted-row {
+    .#{$prefix}--viz-bullet,
+    .#{$prefix}--viz-dot-strip,
+    .#{$prefix}--viz-heat-strip,
+    .#{$prefix}--viz-micro-donut,
+    .#{$prefix}--viz-micro-funnel,
+    .#{$prefix}--viz-radial,
+    .#{$prefix}--viz-range,
+    .#{$prefix}--viz-segments,
+    .#{$prefix}--viz-share,
+    .#{$prefix}--viz-stacked-bar,
+    .#{$prefix}--viz-target,
+    .#{$prefix}--viz-timeline-bar,
+    .#{$prefix}--viz-variance {
+      --cds-border-subtle: #{$border-subtle-selected};
+    }
+  }
+}
+
+@include exports("viz-table-row") {
+  @include viz-table-row;
+}
