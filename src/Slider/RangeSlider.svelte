@@ -286,11 +286,6 @@
   let brushStartPoint = 0;
   const BRUSH_THRESHOLD = 3;
 
-  /** @type {(label: string, numericValue: number) => string | number} */
-  function formatRangeLabel(label, numericValue) {
-    return formatSliderRangeLabel(label, numericValue, formatValue);
-  }
-
   /** @type {(e: PointerEvent) => ActiveHandle} */
   function pickHandle(event) {
     const target = /** @type {Node | null} */ (event.target);
@@ -845,7 +840,7 @@
     </div>
     {#if !hideRangeLabels}
       <span class:bx--slider__range-label={true}
-        >{formatRangeLabel(minLabel, min)}</span
+        >{formatSliderRangeLabel(minLabel, min, formatValue)}</span
       >
     {/if}
     <div
@@ -1034,7 +1029,7 @@
     </div>
     {#if !hideRangeLabels}
       <span class:bx--slider__range-label={true}
-        >{formatRangeLabel(maxLabel, max)}</span
+        >{formatSliderRangeLabel(maxLabel, max, formatValue)}</span
       >
     {/if}
     <div

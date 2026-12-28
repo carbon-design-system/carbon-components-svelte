@@ -470,6 +470,17 @@ describe("Slider", () => {
     expect(slider).toHaveAttribute("aria-valuetext", "High");
   });
 
+  it("rewrites the range labels when only formatValue changes", async () => {
+    const { rerender } = render(Slider, {
+      props: { formatValue: (value: number) => `${value}%` },
+    });
+
+    await rerender({ formatValue: (value: number) => `${value} km` });
+
+    expect(screen.getByText("0 km")).toBeInTheDocument();
+    expect(screen.getByText("100 km")).toBeInTheDocument();
+  });
+
   it("should keep value numeric when formatValue is set", async () => {
     const onchange = vi.fn();
     render(Slider, {
