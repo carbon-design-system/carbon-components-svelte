@@ -78,6 +78,7 @@ export function planBranches(
 export type PlanView<Step extends RunPlanStep = RunPlanStep> = {
   selectable: boolean;
   selected: Step["id"] | undefined;
+  highlighted: ReadonlySet<Step["id"]>;
   tabStop: Step["id"] | undefined;
   words: PlanWords;
   onSelect: (step: Step, event: Event) => void;

@@ -211,6 +211,11 @@
     background: $layer-selected;
   }
 
+  .#{$prefix}--viz-plan__step--highlighted {
+    border-color: $border-inverse;
+    box-shadow: inset 0 0 0 1px $border-inverse;
+  }
+
   .#{$prefix}--viz-plan__icon {
     fill: $icon-secondary;
   }
@@ -559,7 +564,8 @@
     }
 
     .#{$prefix}--viz-plan__step--active,
-    .#{$prefix}--viz-plan__step--invalid {
+    .#{$prefix}--viz-plan__step--invalid,
+    .#{$prefix}--viz-plan__step--highlighted {
       border-width: 2px;
     }
 
