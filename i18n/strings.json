@@ -4041,6 +4041,20 @@
       "defaultKind": "described"
     },
     {
+      "component": "RunPlan",
+      "prop": "emptyText",
+      "type": "string",
+      "default": "No steps",
+      "defaultKind": "text"
+    },
+    {
+      "component": "RunPlan",
+      "prop": "errorText",
+      "type": "string",
+      "default": "Could not load this plan",
+      "defaultKind": "text"
+    },
+    {
       "component": "SavingStatus",
       "prop": "detailsDescription",
       "type": "string",

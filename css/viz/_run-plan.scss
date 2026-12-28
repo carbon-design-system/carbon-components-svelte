@@ -1,0 +1,543 @@
+/// The lines of a plan, along the way it runs. Every line starts 1px before
+/// the middle of a step, so thin and thick ones meet.
+/// @param {String} $along - `inline` or `block`
+/// @param {String} $across - The other one
+/// @access private
+/// @group viz
+@mixin viz-run-plan-lines($along, $across) {
+  .#{$prefix}--viz-plan__stub {
+    #{$across}-size: 0;
+    #{$along}-size: auto;
+    min-#{$across}-size: 0;
+    min-#{$along}-size: to-rem(12px);
+  }
+
+  .#{$prefix}--viz-plan__link > .#{$prefix}--viz-plan__stub {
+    min-#{$across}-size: 0;
+    min-#{$along}-size: to-rem(16px);
+  }
+
+  .#{$prefix}--viz-plan__line::before {
+    #{$across}-size: var(--bx-viz-size);
+    #{$along}-size: auto;
+    inset: auto;
+    inset-#{$across}-start: -1px;
+    inset-#{$along}: 0;
+  }
+
+  .#{$prefix}--viz-plan__rail {
+    #{$across}-size: 9999px;
+    #{$along}-size: var(--bx-viz-size);
+    inset: auto;
+    inset-#{$along}-start: 0;
+  }
+
+  .#{$prefix}--viz-plan__rail--up {
+    inset-#{$across}-end: -1px;
+  }
+
+  .#{$prefix}--viz-plan__rail--down {
+    inset-#{$across}-start: -1px;
+  }
+
+  .#{$prefix}--viz-plan__stub--out > .#{$prefix}--viz-plan__rail {
+    inset-#{$along}: auto 0;
+  }
+}
+
+/// RunPlan: nested lists of steps with the lines between them. A sequence
+/// lines up on the middle of its steps, which is the baseline of each item.
+/// @access private
+/// @group viz
+@mixin viz-run-plan {
+  // What the focus ring of a step takes outside it, in a box that clips.
+  $room: to-rem(3px);
+
+  .#{$prefix}--viz-plan {
+    color: $text-primary;
+    font-variant-numeric: tabular-nums;
+
+    @include type-style("label-01");
+  }
+
+  .#{$prefix}--viz-plan__scroll {
+    // Holds the hidden text of the steps, which is absolute.
+    position: relative;
+    padding: $room;
+    // Only out at the start: past its end a page would scroll.
+    margin-block-start: -$room;
+    margin-inline-start: -$room;
+    overflow-x: auto;
+
+    &:focus-visible {
+      outline: 2px solid $focus;
+      outline-offset: -2px;
+    }
+  }
+
+  // An empty box in the middle gives an item its baseline.
+  .#{$prefix}--viz-plan__item {
+    display: flex;
+    flex: none;
+    align-items: center;
+    inline-size: max-content;
+  }
+
+  .#{$prefix}--viz-plan__item:has(> .#{$prefix}--viz-plan__step)::before {
+    content: "";
+  }
+
+  .#{$prefix}--viz-plan__item:has(> .#{$prefix}--viz-plan__loop, > .#{$prefix}--viz-plan__group, > .#{$prefix}--viz-plan__sequence) {
+    align-items: baseline;
+  }
+
+  .#{$prefix}--viz-plan__sequence,
+  .#{$prefix}--viz-plan__link,
+  .#{$prefix}--viz-plan__branch,
+  .#{$prefix}--viz-plan__body {
+    display: flex;
+    align-items: baseline;
+  }
+
+  .#{$prefix}--viz-plan__branches {
+    display: flex;
+    flex-direction: column;
+  }
+
+  // Cuts the lines between the branches where the outer ones start.
+  .#{$prefix}--viz-plan__branch {
+    overflow: hidden;
+    padding: to-rem(4px) $room;
+    margin-inline: -$room;
+  }
+
+  .#{$prefix}--viz-plan__stub {
+    --bx-viz-size: 1px;
+
+    position: relative;
+    flex: none;
+
+    &::before,
+    > .#{$prefix}--viz-plan__rail {
+      position: absolute;
+      background: $border-subtle;
+    }
+  }
+
+  .#{$prefix}--viz-plan__stub--out {
+    flex: 1 0 auto;
+  }
+
+  .#{$prefix}--viz-plan__line::before {
+    content: "";
+  }
+
+  .#{$prefix}--viz-plan__line--taken::before,
+  .#{$prefix}--viz-plan__stub > .#{$prefix}--viz-plan__rail--taken {
+    --bx-viz-size: 2px;
+
+    background: $border-strong;
+  }
+
+  @include viz-run-plan-lines("inline", "block");
+
+  // Nothing goes on from a step that was stopped. Its icon says so, unless a
+  // slot draws another picture there.
+  .#{$prefix}--viz-plan--pictures .#{$prefix}--viz-plan__stub--end::before {
+    background: $icon-primary;
+    block-size: to-rem(6px);
+    content: "";
+    inline-size: to-rem(6px);
+    inset-block-start: to-rem(-3px);
+    inset-inline-start: to-rem(4px);
+  }
+
+  .#{$prefix}--viz-plan__step {
+    display: flex;
+    box-sizing: border-box;
+    align-items: center;
+    padding: $carbon--spacing-02 $carbon--spacing-03;
+    border: 1px solid $border-subtle;
+    appearance: none;
+    background: $layer;
+    color: inherit;
+    font: inherit;
+    gap: $carbon--spacing-03;
+    inline-size: to-rem(160px);
+    letter-spacing: inherit;
+    min-block-size: to-rem(48px);
+    text-align: start;
+
+    > svg {
+      flex: none;
+    }
+  }
+
+  // Not there yet.
+  .#{$prefix}--viz-plan__step--incomplete {
+    background: var(--bx-viz-surface, #{$background});
+    color: $text-secondary;
+  }
+
+  .#{$prefix}--viz-plan__step--active {
+    border-color: $border-interactive;
+    box-shadow: inset 0 0 0 1px $border-interactive;
+  }
+
+  .#{$prefix}--viz-plan__step--invalid {
+    border-color: $support-error;
+    box-shadow: inset 0 0 0 1px $support-error;
+  }
+
+  button.#{$prefix}--viz-plan__step {
+    cursor: pointer;
+
+    // On the edge it would cover the frame of the step that runs, which has
+    // the same color.
+    &:focus-visible {
+      outline: 2px solid $focus;
+      outline-offset: 1px;
+    }
+  }
+
+  @media (any-hover: hover) {
+    button.#{$prefix}--viz-plan__step:hover {
+      background: $layer-hover;
+    }
+  }
+
+  .#{$prefix}--viz-plan__step--selected {
+    border-color: $border-strong;
+    background: $layer-selected;
+  }
+
+  .#{$prefix}--viz-plan__icon {
+    fill: $icon-secondary;
+  }
+
+  .#{$prefix}--viz-plan__icon--active,
+  .#{$prefix}--viz-plan__icon--complete {
+    fill: $interactive;
+  }
+
+  .#{$prefix}--viz-plan__icon--invalid {
+    fill: $support-error;
+  }
+
+  .#{$prefix}--viz-plan__text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-inline-size: 0;
+  }
+
+  .#{$prefix}--viz-plan__label,
+  .#{$prefix}--viz-plan__secondary {
+    overflow: hidden;
+    max-inline-size: 100%;
+    text-overflow: ellipsis;
+    unicode-bidi: plaintext;
+    white-space: nowrap;
+  }
+
+  .#{$prefix}--viz-plan__secondary {
+    color: $text-secondary;
+  }
+
+  // From below the last step back to below the first, each in its middle.
+  .#{$prefix}--viz-plan__loop {
+    --bx-viz-turn: #{to-rem(80px)};
+
+    position: relative;
+    padding-block-end: to-rem(8px);
+  }
+
+  .#{$prefix}--viz-plan__back {
+    --bx-viz-color: #{$border-subtle};
+    --bx-viz-size: 1px;
+
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    padding: $room $room to-rem(16px);
+    margin: (-$room) (-$room) 0;
+
+    &::after {
+      position: absolute;
+      background: var(--bx-viz-color);
+      block-size: var(--bx-viz-size);
+      content: "";
+      inset-block-end: 0;
+      inset-inline: calc(var(--bx-viz-turn) + #{$room});
+    }
+  }
+
+  .#{$prefix}--viz-plan__back--taken {
+    --bx-viz-color: #{$border-strong};
+    --bx-viz-size: 2px;
+  }
+
+  .#{$prefix}--viz-plan__back
+    > .#{$prefix}--viz-plan__sequence
+    > .#{$prefix}--viz-plan__link {
+    position: relative;
+
+    &:first-child::before,
+    &:last-child::after {
+      position: absolute;
+      background: var(--bx-viz-color);
+      block-size: 9999px;
+      content: "";
+      inline-size: var(--bx-viz-size);
+      inset-block-start: 100%;
+    }
+
+    &:first-child::before {
+      inset-inline-start: var(--bx-viz-turn);
+    }
+
+    &:last-child::after {
+      inset-inline-end: var(--bx-viz-turn);
+    }
+  }
+
+  .#{$prefix}--viz-plan__rounds {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    background: var(--bx-viz-surface, #{$background});
+    block-size: to-rem(16px);
+    gap: to-rem(2px);
+    inset-block-end: 0;
+    inset-inline-start: 50%;
+    margin-inline-start: to-rem(-24px);
+    padding-inline: $carbon--spacing-02;
+
+    > svg {
+      fill: $icon-primary;
+    }
+  }
+
+  .#{$prefix}--viz-plan__round {
+    box-sizing: border-box;
+    border: 1px solid $border-strong;
+    block-size: to-rem(6px);
+    inline-size: to-rem(6px);
+  }
+
+  .#{$prefix}--viz-plan__round--used {
+    border-color: $icon-secondary;
+    background: $icon-secondary;
+  }
+
+  // The head floats, so the box takes its baseline from the steps.
+  .#{$prefix}--viz-plan__group {
+    display: flow-root;
+    border: 1px solid $border-subtle;
+    border-block-start: 2px solid $border-strong;
+  }
+
+  .#{$prefix}--viz-plan__head {
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    float: left;
+    gap: $carbon--spacing-03;
+    min-block-size: to-rem(40px);
+    min-inline-size: 100%;
+    padding: $carbon--spacing-03 $carbon--spacing-03 0;
+
+    .#{$prefix}--viz-plan__label {
+      font-weight: 600;
+    }
+  }
+
+  .#{$prefix}--viz-plan__body {
+    clear: both;
+    padding-block: $carbon--spacing-03 $carbon--spacing-05;
+
+    > .#{$prefix}--viz-plan__sequence:first-child {
+      margin-inline-start: $carbon--spacing-05;
+    }
+
+    > .#{$prefix}--viz-plan__sequence:last-child {
+      margin-inline-end: $carbon--spacing-05;
+    }
+  }
+
+  .#{$prefix}--viz-plan__skeletons {
+    display: flex;
+    gap: $carbon--spacing-05;
+  }
+
+  .#{$prefix}--viz-plan__skeleton.#{$prefix}--skeleton__placeholder {
+    block-size: to-rem(48px);
+    inline-size: to-rem(160px);
+  }
+
+  .#{$prefix}--viz-plan--vertical {
+    @include viz-run-plan-lines("block", "inline");
+
+    .#{$prefix}--viz-plan__sequence,
+    .#{$prefix}--viz-plan__link,
+    .#{$prefix}--viz-plan__branch,
+    .#{$prefix}--viz-plan__body,
+    .#{$prefix}--viz-plan__item,
+    .#{$prefix}--viz-plan__skeletons {
+      flex-direction: column;
+      align-items: center;
+      inline-size: 100%;
+    }
+
+    .#{$prefix}--viz-plan__scroll > .#{$prefix}--viz-plan__item {
+      min-inline-size: min-content;
+    }
+
+    // The head stands between the box and its first step.
+    .#{$prefix}--viz-plan__body > .#{$prefix}--viz-plan__stub {
+      display: none;
+    }
+
+    .#{$prefix}--viz-plan__branches {
+      flex-direction: row;
+      inline-size: 100%;
+    }
+
+    .#{$prefix}--viz-plan__branch {
+      flex: 1 1 0;
+      min-inline-size: min-content;
+      padding: $room to-rem(4px);
+      margin: (-$room) 0;
+    }
+
+    // The picture stands above its text, so three steps fit on a phone.
+    .#{$prefix}--viz-plan__step {
+      flex-direction: column;
+      justify-content: center;
+      gap: $carbon--spacing-02;
+      inline-size: 100%;
+      max-inline-size: to-rem(160px);
+      min-inline-size: to-rem(72px);
+      text-align: center;
+    }
+
+    .#{$prefix}--viz-plan__step > .#{$prefix}--viz-plan__text {
+      align-items: center;
+      max-inline-size: 100%;
+    }
+
+    .#{$prefix}--viz-plan__label,
+    .#{$prefix}--viz-plan__secondary {
+      overflow-wrap: anywhere;
+      white-space: normal;
+    }
+
+    .#{$prefix}--viz-plan__group,
+    .#{$prefix}--viz-plan__loop {
+      inline-size: 100%;
+    }
+
+    .#{$prefix}--viz-plan__body {
+      box-sizing: border-box;
+      padding-inline: $carbon--spacing-03;
+
+      > .#{$prefix}--viz-plan__sequence {
+        margin-inline: 0;
+      }
+    }
+
+    .#{$prefix}--viz-plan__stub--end::before {
+      inset-block-start: to-rem(4px);
+      inset-inline-start: to-rem(-3px);
+    }
+
+    // Back up at the end of the line.
+    .#{$prefix}--viz-plan__loop {
+      --bx-viz-turn: #{to-rem(24px)};
+
+      padding: 0;
+    }
+
+    .#{$prefix}--viz-plan__back {
+      padding: $room to-rem(24px);
+      margin: (-$room) 0;
+
+      &::after {
+        block-size: auto;
+        inline-size: var(--bx-viz-size);
+        inset-block: calc(var(--bx-viz-turn) + #{$room});
+        inset-inline: auto to-rem(8px);
+      }
+
+      > .#{$prefix}--viz-plan__sequence > .#{$prefix}--viz-plan__link {
+        &:first-child::before,
+        &:last-child::after {
+          z-index: -1;
+          block-size: var(--bx-viz-size);
+          inline-size: calc(50% + #{to-rem(16px)});
+          inset-block: auto;
+          inset-inline: auto to-rem(-16px);
+        }
+
+        &:first-child::before {
+          inset-block-start: var(--bx-viz-turn);
+        }
+
+        &:last-child::after {
+          inset-block-end: var(--bx-viz-turn);
+        }
+      }
+    }
+
+    .#{$prefix}--viz-plan__rounds {
+      flex-direction: column;
+      block-size: auto;
+      inline-size: to-rem(16px);
+      inset-block: auto;
+      inset-block-start: 50%;
+      inset-inline: auto 0;
+      margin-block-start: to-rem(-24px);
+      margin-inline-start: 0;
+      padding-block: $carbon--spacing-02;
+      padding-inline: 0;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .#{$prefix}--viz-plan__stub::before,
+    .#{$prefix}--viz-plan__stub > .#{$prefix}--viz-plan__rail,
+    .#{$prefix}--viz-plan__back::after,
+    .#{$prefix}--viz-plan__link::before,
+    .#{$prefix}--viz-plan__link::after,
+    .#{$prefix}--viz-plan__round--used {
+      background: CanvasText;
+      forced-color-adjust: none;
+    }
+
+    .#{$prefix}--viz-plan__back {
+      --bx-viz-color: CanvasText;
+    }
+
+    .#{$prefix}--viz-plan__step--incomplete {
+      border-style: dashed;
+    }
+
+    .#{$prefix}--viz-plan__icon {
+      fill: CanvasText;
+    }
+
+    .#{$prefix}--viz-plan__step--active,
+    .#{$prefix}--viz-plan__step--invalid {
+      border-width: 2px;
+    }
+
+    .#{$prefix}--viz-plan__step--selected {
+      outline: 3px solid Highlight;
+      outline-offset: -3px;
+    }
+  }
+}
+
+@include exports("viz-run-plan") {
+  @include viz-run-plan;
+}

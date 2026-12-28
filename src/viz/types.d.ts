@@ -13,6 +13,14 @@ export type {
 } from "./utils/funnel.js";
 export type { ShareItem, ShareSegment } from "./utils/shares.js";
 export type { RankItem, RankRow } from "./utils/rank.js";
+export type {
+  RunPlanFlow,
+  RunPlanGroup,
+  RunPlanLoop,
+  RunPlanNode,
+  RunPlanStatus,
+  RunPlanStep,
+} from "./utils/plan.js";
 export type { Stage, StageRun } from "./utils/stages.js";
 export type { Threshold, ThresholdInput } from "./utils/thresholds.js";
 export type {

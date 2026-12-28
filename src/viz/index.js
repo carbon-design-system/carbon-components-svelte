@@ -50,6 +50,7 @@ export { default as MicroHistogram } from "./MicroHistogram/MicroHistogram.svelt
 export { default as RadialProgress } from "./RadialProgress/RadialProgress.svelte";
 export { default as RangeIndicator } from "./RangeIndicator/RangeIndicator.svelte";
 export { default as RankBars } from "./RankBars/RankBars.svelte";
+export { default as RunPlan } from "./RunPlan/RunPlan.svelte";
 export { default as ScatterChart } from "./ScatterChart/ScatterChart.svelte";
 export { default as SegmentedProgress } from "./SegmentedProgress/SegmentedProgress.svelte";
 export { default as ShareOfTotal } from "./ShareOfTotal/ShareOfTotal.svelte";
