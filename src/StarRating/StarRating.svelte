@@ -173,9 +173,12 @@
     helperId,
   });
 
-  /** @param {number} star */
-  function fillOf(star) {
-    return Math.min(1, Math.max(0, shown - (star - 1)));
+  /**
+   * @param {number} star
+   * @param {number} rating
+   */
+  function fillOf(star, rating) {
+    return Math.min(1, Math.max(0, rating - (star - 1)));
   }
 
   /** @param {number} next */
@@ -231,7 +234,7 @@
         {#each stars as star (star)}
           <span
             class:bx--star-rating__star={true}
-            style:--ccs-star-rating-fill={fillOf(star)}
+            style:--ccs-star-rating-fill={fillOf(star, shown)}
           >
             <Star class="bx--star-rating__icon" />
             <StarFilled class="bx--star-rating__icon bx--star-rating__fill" />

@@ -259,6 +259,21 @@ describe("StarRating", () => {
     expect(fills).toEqual(["1", "1", "1", "1", "0.5"]);
   });
 
+  it("refills the stars when a read-only value changes", async () => {
+    const { container, rerender } = render(StarRating, {
+      value: 1,
+      readonly: true,
+    });
+
+    await rerender({ value: 3 });
+
+    const fills = [...container.querySelectorAll(".bx--star-rating__star")].map(
+      (star) =>
+        (star as HTMLElement).style.getPropertyValue("--ccs-star-rating-fill"),
+    );
+    expect(fills).toEqual(["1", "1", "1", "0", "0"]);
+  });
+
   it("submits the rating with the form and follows a reset", async () => {
     const { component } = render(StarRatingForm);
 
