@@ -480,6 +480,7 @@ Put every default delay in [`src/constants/timing.js`](src/constants/timing.js),
 
 - Do not insert, remove or move content next to the control under the pointer. Hold the change until the pointer leaves the region or the user scrolls.
 - While a change is held under the pointer, announce it to assistive technology at once, and show it as soon as the pointer leaves.
+- A row that is settled keeps its place and height. Its button becomes Undo.
 - A do-not-disturb mode stops announcements and anything that opens by itself. It still updates counts.
 - A counter next to controls ("3 of 12") uses `tabular-nums` and reserves the width of its largest value, so the controls after it do not move.
 - A live list (logs, feeds, notifications) stops following new content when the user scrolls away from the end, and shows a control to return to it.
@@ -501,6 +502,7 @@ Put every default delay in [`src/constants/timing.js`](src/constants/timing.js),
 - A component that sets its own auto-dismiss time makes it grow with the length of the message, with a minimum. Components leave `timeout` to the consumer by default; the docs advise a minimum of about 5 seconds plus reading time for the message, which depends on the language. A notification with an action does not auto-dismiss (WCAG 2.2.1).
 - Pause auto-dismiss while the pointer is over the notification, while it has focus, and while the tab is hidden (`pause-on-hover-focus.js`, `timeout-dismiss.js`).
 - For an action the user can reverse, run it at once and offer Undo. Ask for confirmation only before an action that cannot be reversed.
+- When only part of an action can be reversed, say what stays, what is made again and what can't go back.
 
 ## Svelte
 
