@@ -4,6 +4,7 @@ import type { ComponentType, SvelteComponent } from "svelte";
 import { render } from "svelte/server";
 import barrel from "../src/index.js?raw";
 import vizBarrel from "../src/viz/index.js?raw";
+import { NEEDS_PARENT } from "./utils/needs-parent";
 import { RANDOM_ID, renderSSR } from "./utils/ssr";
 
 const BARREL_EXPORT = /default as (\w+) } from "\.\/(.+\.svelte)"/g;
@@ -19,55 +20,6 @@ const sources = import.meta.glob<string>("../src/**/*.svelte", {
   import: "default",
   eager: true,
 });
-
-/**
- * Children that read their parent's context during init and throw without
- * it, on the client as much as on the server. Render them through a parent
- * fixture instead, as `tests/Menu/Menu.ssr.test.ts` does.
- */
-const NEEDS_PARENT = new Set([
-  "AccordionItem", // Accordion
-  "BreadcrumbItem", // Breadcrumb
-  "ChartArea", // Chart
-  "ChartAxis", // Chart
-  "ChartBand", // Chart
-  "ChartBars", // Chart
-  "ChartBins", // Chart
-  "ChartBrush", // Chart
-  "ChartDataTable", // Chart
-  "ChartGrid", // Chart
-  "ChartLegend", // Chart
-  "ChartLine", // Chart
-  "ChartMarker", // Chart
-  "ChartPoints", // Chart
-  "ChartRuler", // Chart
-  "ChartThreshold", // Chart
-  "ChartToolbar", // Chart
-  "ChartTooltip", // Chart
-  "ChartZoomBar", // Chart
-  "ColumnProfile", // DataTable
-  "ContextMenuOption", // ContextMenu
-  "DatePickerInput", // DatePicker
-  "InterstitialScreenBody", // InterstitialScreen
-  "InterstitialScreenFooter", // InterstitialScreen
-  "InterstitialScreenHeader", // InterstitialScreen
-  "MenuItem", // Menu
-  "ModalFooter", // ComposedModal
-  "ModalHeader", // ComposedModal
-  "OverflowMenuItem", // OverflowMenu
-  "SearchMenuGroup", // SearchMenu
-  "SearchMenuItem", // SearchMenu
-  "SelectItem", // Select or TimePickerSelect
-  "Switch", // ContentSwitcher
-  "SwitchPanel", // ContentSwitcher
-  "Tab", // Tabs or TabsVertical
-  "TableColumnMenu", // DataTable
-  "TableOfContentsItem", // TableOfContents
-  "TabContent", // Tabs or TabsVertical
-  "TimelineAxis", // DataTable
-  "TimelineBar", // DataTable
-  "ToolbarMenuItem", // ToolbarMenu
-]);
 
 const components = Object.entries({
   "../src/": barrel,

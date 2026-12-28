@@ -1,0 +1,420 @@
+import { createUnsavedChanges } from "../src/UnsavedChanges/unsaved-changes.js";
+
+/**
+ * What a component needs to render more than an empty shell. `to` holds the
+ * later value of a prop that a plain string, number or boolean can't stand for.
+ */
+type Setup = { props?: Record<string, unknown>; to?: Record<string, unknown> };
+
+const HEADERS = [
+  { key: "name", value: "Name" },
+  { key: "size", value: "Size", kind: "number" },
+];
+const ROWS = [
+  { id: "a", name: "Alpha", size: 1200 },
+  { id: "b", name: "Beta", size: 34 },
+];
+const MORE_ROWS = [...ROWS, { id: "c", name: "Gamma", size: 5 }];
+const ITEMS = [
+  { id: "a", text: "Alpha" },
+  { id: "b", text: "Beta" },
+];
+const MORE_ITEMS = [...ITEMS, { id: "c", text: "Gamma" }];
+const NODES = [
+  { id: "a", text: "Alpha", nodes: [{ id: "a1", text: "Alpha one" }] },
+  { id: "b", text: "Beta" },
+];
+const MORE_NODES = [...NODES, { id: "c", text: "Gamma" }];
+const POINTS = [
+  { day: 1, load: 10, zone: "east" },
+  { day: 2, load: 1400, zone: "east" },
+  { day: 1, load: 30, zone: "west" },
+  { day: 2, load: 25, zone: "west" },
+];
+const MORE_POINTS = [...POINTS, { day: 3, load: 70, zone: "east" }];
+const SHARES = [
+  { id: "a", label: "Alpha", value: 1600 },
+  { id: "b", label: "Beta", value: 40 },
+];
+const MORE_SHARES = [...SHARES, { id: "c", label: "Gamma", value: 5 }];
+const STAGES = [
+  { id: "a", label: "Visits", value: 9000 },
+  { id: "b", label: "Orders", value: 300 },
+];
+const FACETS = [
+  {
+    key: "zone",
+    label: "Zone",
+    type: "list",
+    options: [
+      { value: "", label: "" },
+      { value: "east", label: "East" },
+    ],
+  },
+  { key: "size", label: "Size", type: "number", edges: [0, 1000, 2000] },
+];
+const FILTERS = [{ key: "zone", op: "eq", values: ["east"] }];
+const MORE_FILTERS = [...FILTERS, { key: "size", op: "gte", values: [1000] }];
+const DAY = Date.UTC(2026, 10, 6);
+const HOUR = 3_600_000;
+const FILE = new File(["12345"], "report.csv", { type: "text/csv" });
+const OTHER_FILE = new File(["123"], "plan.pdf", { type: "application/pdf" });
+const CHART = { data: POINTS, x: "day", y: "load", series: "zone" };
+const CHART_TO = {
+  data: MORE_POINTS,
+  hidden: ["west"],
+  highlight: ["west"],
+  selected: "west",
+  secondary: ["west"],
+};
+
+export const SETUPS: Record<string, Setup> = {
+  ActivityLanes: {
+    props: {
+      lanes: [{ id: "a", text: "Alpha" }],
+      events: [{ id: 1, lane: "a", start: DAY, end: DAY + HOUR, text: "Run" }],
+      now: DAY + 2 * HOUR,
+    },
+    to: { lanes: [{ id: "a", text: "Beta" }] },
+  },
+  AppliedFilters: {
+    props: { facets: FACETS, filters: FILTERS },
+    to: { filters: MORE_FILTERS },
+  },
+  AreaChart: { props: CHART, to: CHART_TO },
+  BarChart: { props: CHART, to: CHART_TO },
+  BigNumber: {
+    props: { labelText: "Visits", value: 12_345, total: 50_000 },
+    to: { value: 7 },
+  },
+  BulletChart: {
+    props: { value: 40, target: 60, max: 100 },
+    to: { bands: [20, 50] },
+  },
+  CellGraphic: { props: { values: [1, 5, 2] }, to: { values: [4, 5, 9] } },
+  Chart: { props: CHART, to: CHART_TO },
+  ChatSteps: {
+    props: {
+      open: true,
+      steps: [{ id: "a", text: "Read", status: "complete" }],
+    },
+    to: { steps: [{ id: "a", text: "Write", status: "active" }] },
+  },
+  ChatTask: {
+    props: { steps: ["Read", "Write"], status: "working" },
+    to: { steps: ["Read", "Check", "Write"] },
+  },
+  CheckboxGroup: { to: { selected: ["a"] } },
+  Citation: { props: { sources: [1, 2] }, to: { sources: [3] } },
+  CodeSnippet: { props: { code: "npm install", type: "multi" } },
+  ComboBox: {
+    props: { items: ITEMS, open: true, value: "Al" },
+    to: { items: MORE_ITEMS, selectedId: "b" },
+  },
+  ComboChart: {
+    props: { ...CHART, bars: ["east"], lines: ["west"] },
+    to: CHART_TO,
+  },
+  CommandPalette: {
+    props: {
+      open: true,
+      groups: [{ id: "g", label: "Pages", items: ITEMS }],
+      query: "zzz",
+    },
+    to: { groups: [{ id: "g", label: "Files", items: MORE_ITEMS }] },
+  },
+  ConditionBuilder: {
+    props: {
+      fields: [{ id: "size", text: "Size", type: "number" }],
+      value: {
+        match: "all",
+        items: [{ field: "size", operator: "gte", value: 3 }],
+      },
+    },
+    to: { value: { match: "any", items: [] } },
+  },
+  DataGrid: {
+    props: { columns: [{ key: "name" }, { key: "size" }], rows: ROWS },
+    to: { rows: MORE_ROWS },
+  },
+  DataTable: {
+    props: { headers: HEADERS, rows: ROWS },
+    to: {
+      rows: MORE_ROWS,
+      headers: HEADERS.slice(0, 1),
+      sortKey: "name",
+      selectedRowIds: ["a"],
+      expandedRowIds: ["a"],
+      nonExpandableRowIds: ["a"],
+      nonSelectableRowIds: ["a"],
+      highlightedRowIds: ["a"],
+      columnWidths: { name: 200 },
+    },
+  },
+  DateCalendar: {
+    props: {
+      value: new Date(2026, 10, 6),
+      today: new Date(2026, 10, 3),
+      month: new Date(2026, 10, 1),
+    },
+    to: { value: new Date(2026, 10, 9) },
+  },
+  DeltaIndicator: { props: { value: 0.123 }, to: { value: -0.4 } },
+  DonutChart: {
+    props: { data: SHARES, value: "value", category: "label" },
+    to: { data: MORE_SHARES, highlight: ["Beta"] },
+  },
+  DotStrip: { props: { values: [1, 5, 2] }, to: { values: [4, 5, 9] } },
+  Dropdown: {
+    props: { items: ITEMS, open: true, selectedId: "a" },
+    to: { items: MORE_ITEMS, selectedId: "b" },
+  },
+  DueLine: {
+    props: { from: DAY, to: DAY + 9 * HOUR, now: DAY + HOUR, due: DAY + HOUR },
+    to: { due: DAY + 5 * HOUR },
+  },
+  DueScale: {
+    props: { from: DAY, to: DAY + 9 * HOUR, now: DAY + HOUR },
+    to: { now: DAY + 2 * HOUR },
+  },
+  ErrorSummary: {
+    props: { errors: [{ fieldId: "a", message: "Enter a name" }] },
+    to: { errors: [{ fieldId: "b", message: "Enter a size" }] },
+  },
+  FileField: {
+    props: { files: [FILE], multiple: true },
+    to: { files: [FILE, OTHER_FILE] },
+  },
+  FileUploader: { props: { files: [FILE], status: "edit" } },
+  FileUploaderRejections: {
+    props: { rejected: [{ file: FILE, reason: "type" }] },
+    to: { rejected: [{ file: OTHER_FILE, reason: "size" }] },
+  },
+  FilterPanel: {
+    props: { facets: FACETS, filters: FILTERS },
+    to: { filters: MORE_FILTERS },
+  },
+  FloatingPortal: { props: { anchor: document.body } },
+  FunnelBars: {
+    props: { stages: STAGES },
+    to: { stages: STAGES.slice(0, 1) },
+  },
+  FunnelChart: {
+    props: { stages: STAGES },
+    to: { stages: STAGES.slice(0, 1) },
+  },
+  FunnelCompare: {
+    props: {
+      funnels: [
+        { id: "a", label: "May", stages: STAGES },
+        { id: "b", label: "June", stages: STAGES },
+      ],
+    },
+    to: { selected: "b" },
+  },
+  HeatStrip: { props: { values: [1, 5, 2] }, to: { values: [4, 5, 9] } },
+  Heatmap: {
+    props: { data: POINTS, x: "day", y: "zone", value: "load" },
+    to: { data: MORE_POINTS, yOrder: ["west", "east"], xOrder: [2, 1] },
+  },
+  Histogram: {
+    props: { data: [1, 2, 2, 3, 9], value: (n: number) => n },
+    to: { data: [1, 4, 4, 9], bins: 3, markers: [{ x: 2, label: "Limit" }] },
+  },
+  LikertMatrix: {
+    props: { statements: [{ id: "a", text: "It is fast" }] },
+    to: {
+      statements: [{ id: "a", text: "It is slow" }],
+      value: { a: 2 },
+    },
+  },
+  LineChart: { props: CHART, to: { ...CHART_TO, dashed: ["west"] } },
+  Markdown: { props: { source: "**Hi** [there](https://ibm.com)" } },
+  Menu: { props: { anchor: document.body } },
+  MicroDonut: { props: { data: SHARES }, to: { data: MORE_SHARES } },
+  MicroFunnel: {
+    props: { stages: STAGES },
+    to: { stages: STAGES.slice(0, 1) },
+  },
+  MicroHistogram: { props: { values: [1, 2, 2, 9] }, to: { bins: 3 } },
+  MultiSelect: {
+    props: { items: ITEMS, open: true, selectedIds: ["a"], filterable: true },
+    to: { items: MORE_ITEMS, selectedIds: ["b"] },
+  },
+  NumberInput: { props: { value: 5 }, to: { value: 6 } },
+  NumberRangeInput: {
+    props: { min: 0, max: 100, value: [200, 20] },
+    to: { value: [1, 2] },
+  },
+  PaginationNav: { props: { total: 12 }, to: { total: 3 } },
+  PeoplePicker: {
+    props: {
+      open: true,
+      items: [
+        { id: "a", name: "Ada" },
+        { id: "g", name: "Ops", memberCount: 4 },
+      ],
+      value: [{ id: "a", name: "Ada" }],
+    },
+    to: { value: [] },
+  },
+  PinCodeInput: {
+    to: { value: "1234", code: ["1", "2", "3", "4"], groups: [2, 2] },
+  },
+  ProgressBar: { props: { value: 20 }, to: { value: 40 } },
+  RankBars: {
+    props: { data: SHARES },
+    to: { data: MORE_SHARES, highlight: ["b"] },
+  },
+  RecursiveList: { props: { nodes: NODES }, to: { nodes: MORE_NODES } },
+  RelativeTime: {
+    props: { date: DAY, now: DAY + HOUR },
+    to: { now: DAY + 5 * HOUR },
+  },
+  ScatterChart: {
+    props: { data: POINTS, x: "day", y: "load", series: "zone" },
+    to: CHART_TO,
+  },
+  Scheduler: {
+    props: {
+      rows: ITEMS,
+      spans: [{ from: 480, to: 1020 }],
+      items: [{ id: 1, row: "a", from: 540, to: 600, text: "Visit" }],
+    },
+    to: { rows: MORE_ITEMS, items: [] },
+  },
+  // Its `open` says whether the menu shows, and follows the focus.
+  SearchMenu: { props: { open: false } },
+  ShellBanner: {
+    props: { items: [{ id: "a", kind: "info", title: "Upgrade tonight" }] },
+    to: { items: [{ id: "b", kind: "error", title: "Down" }] },
+  },
+  Slider: { props: { value: 10 }, to: { marks: [{ value: 20, label: "x" }] } },
+  RangeSlider: {
+    props: { value: 10, valueUpper: 60 },
+    to: { marks: [{ value: 20, label: "x" }] },
+  },
+  Sparkline: { props: { values: [1, 5, 2] }, to: { values: [4, 5, 9] } },
+  StackedBar: {
+    props: { data: SHARES },
+    to: { data: MORE_SHARES, highlight: ["b"] },
+  },
+  StarRating: { props: { value: 2 }, to: { value: 4 } },
+  StepGrid: {
+    props: {
+      steps: ITEMS,
+      groups: ITEMS,
+      items: [{ id: 1, group: "a", shares: [1, 0.5] }],
+    },
+    to: { items: [{ id: 1, group: "b", shares: [0, 0.5] }] },
+  },
+  StepLine: {
+    props: {
+      steps: [{ state: "complete", text: "Read" }, { state: "current" }],
+    },
+    to: { steps: [{ state: "error", text: "Read" }] },
+  },
+  Stepper: {
+    props: { steps: ["Read", "Write"] },
+    to: { steps: ["Read", "Check", "Write"] },
+  },
+  SurveyScale: { to: { labels: ["No", "Maybe", "Yes"] } },
+  TagInput: { props: { value: ["a", "b"] }, to: { value: ["c"] } },
+  ThresholdSlider: {
+    props: {
+      bins: [
+        { x0: 0, x1: 5, count: 3 },
+        { x0: 5, x1: 10, count: 8 },
+      ],
+    },
+    to: { marks: [{ x: 3, text: "Typical" }], ticks: [0, 5, 10] },
+  },
+  TileGrid: { props: { items: ITEMS }, to: { items: MORE_ITEMS } },
+  TimeRangePicker: {
+    props: { value: { from: "now-2h", to: "now" }, now: DAY, open: true },
+    to: {
+      value: { from: "now-1d", to: "now" },
+      now: DAY + 9 * HOUR,
+      min: "2026-01-01",
+      max: "2026-12-31",
+    },
+  },
+  Timeline: {
+    props: {
+      now: DAY,
+      items: [{ id: "a", time: DAY - HOUR, titleText: "Up" }],
+    },
+    to: { items: [{ id: "b", time: DAY - HOUR, titleText: "Down" }] },
+  },
+  TokenSearch: {
+    props: { open: false, facets: FACETS, filters: FILTERS },
+    to: { filters: MORE_FILTERS },
+  },
+  ToolbarColumnSettings: { props: { headers: HEADERS } },
+  ToolbarColumnVisibility: { props: { headers: HEADERS } },
+  TreeSelect: {
+    props: { nodes: NODES, open: true, selectedId: "b" },
+    to: { nodes: MORE_NODES, selectedId: "a1", expandedIds: ["a"] },
+  },
+  TreeView: {
+    props: { nodes: NODES, expandedIds: ["a"] },
+    to: { nodes: MORE_NODES, expandedIds: [], selectedIds: ["b"] },
+  },
+  TreeViewGrid: {
+    props: { nodes: NODES, headers: [{ key: "text", value: "Name" }] },
+    to: { nodes: MORE_NODES, expandedIds: ["a"], selectedIds: ["b"] },
+  },
+  UnsavedChangesPrompt: { props: { store: createUnsavedChanges() } },
+  UploadList: {
+    props: {
+      tasks: [
+        { id: 1, file: FILE, status: "uploading", progress: 0.4 },
+        { id: 2, file: OTHER_FILE, status: "waiting" },
+      ],
+    },
+    to: { tasks: [{ id: 1, file: FILE, status: "error" }] },
+  },
+  UptimeBar: {
+    props: { data: [{ status: "up" }, { status: "down", label: "May 2" }] },
+    to: { data: [{ status: "up" }] },
+  },
+  VirtualList: {
+    props: { items: ITEMS, itemHeight: 40, height: 200 },
+    to: { items: MORE_ITEMS },
+  },
+  WaffleChart: {
+    props: { data: SHARES },
+    to: { data: MORE_SHARES, highlight: ["b"] },
+  },
+  WinLoss: { props: { data: [1, -1, 0] }, to: { data: [1, 1] } },
+};
+
+const KEEPS_DRAFT = "an open panel keeps what is being edited";
+const ON_OPEN = "an open menu keeps the option it highlights";
+const DETECTED_ON_MOUNT = "documented to run once, on mount";
+
+/** Props whose later value isn't followed, on purpose, with why. */
+export const KEPT: Record<string, Record<string, string>> = {
+  ComboBox: {
+    selectedId: ON_OPEN,
+    typeahead: "completes a text that is typed, not one it starts with",
+  },
+  Countdown: { seconds: "the length to start from; `remaining` changes it" },
+  CountryPicker: { detect: DETECTED_ON_MOUNT },
+  DataTable: { loading: "a table that has shown rows keeps them" },
+  Dropdown: { selectedId: ON_OPEN },
+  ImageLoader: { lazy: "an image that has loaded isn't loaded again" },
+  LanguagePicker: { detect: DETECTED_ON_MOUNT },
+  MultiSelect: { selectedIds: "the options are put in order as it opens" },
+  PinCodeInput: { value: "documented as derived from `code`" },
+  Search: Object.fromEntries(
+    ["helperText", "invalidText", "warnText"].map((name) => [
+      name,
+      "a frame added later would mount the input again and lose its focus",
+    ]),
+  ),
+  TimeRangePicker: { value: KEEPS_DRAFT, timeZone: KEEPS_DRAFT },
+  TimezonePicker: { detect: DETECTED_ON_MOUNT },
+  TreeView: { expandedIds: "a branch that was open stays in the page, hidden" },
+  TreeSelect: { selectedId: ON_OPEN, selectionMode: ON_OPEN },
+};
