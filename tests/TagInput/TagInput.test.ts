@@ -574,6 +574,18 @@ describe("TagInput", () => {
       expect(input()).toHaveAttribute("placeholder", "No topics");
     });
 
+    it("follows readonly and disabled when they change", async () => {
+      const { rerender } = render(TagInput, { value: ["a"] });
+
+      await rerender({ config: { disabled: true } });
+      expect(removeButton("a")).toBeDisabled();
+
+      await rerender({ config: { readonly: true } });
+      expect(
+        screen.queryByRole("button", { name: "Remove a" }),
+      ).not.toBeInTheDocument();
+    });
+
     it("disables the remove buttons when disabled", () => {
       render(TagInput, { value: ["a"], config: { disabled: true } });
 

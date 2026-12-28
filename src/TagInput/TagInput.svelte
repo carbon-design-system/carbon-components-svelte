@@ -558,13 +558,16 @@
    * Props for each tag, passed to the `tag` slot. Spreading them onto any
    * tag keeps its close button wired to removal.
    * @param {string} tag
+   * @param {boolean} isReadonly
+   * @param {boolean} disabled
+   * @param {string} title
    */
-  function tagSlotProps(tag) {
+  function tagSlotProps(tag, isReadonly, disabled, title) {
     return {
-      filter: !readonly,
-      disabled: effectiveDisabled,
+      filter: !isReadonly,
+      disabled,
       value: tag,
-      title: removeTagText,
+      title,
       maxWidth: "min(13rem, 100%)",
     };
   }
@@ -637,7 +640,12 @@
       {#if tagPlacement === "inline"}
         <!-- eslint-disable-next-line svelte/no-index-key -- tags are strings and may repeat -->
         {#each value as tag, index (index)}
-          {@const props = tagSlotProps(tag)}
+          {@const props = tagSlotProps(
+            tag,
+            readonly,
+            effectiveDisabled,
+            removeTagText,
+          )}
           <slot name="tag" {tag} {index} {props}>
             <Tag {...props}>{tag}</Tag>
           </slot>
@@ -701,7 +709,12 @@
     >
       <!-- eslint-disable-next-line svelte/no-index-key -- tags are strings and may repeat -->
       {#each value as tag, index (index)}
-        {@const props = tagSlotProps(tag)}
+        {@const props = tagSlotProps(
+          tag,
+          readonly,
+          effectiveDisabled,
+          removeTagText,
+        )}
         <slot name="tag" {tag} {index} {props}>
           <Tag {...props}>{tag}</Tag>
         </slot>
