@@ -415,8 +415,11 @@
     });
   }
 
-  /** @param {typeof blocks[number]} block */
-  function nameOf(block) {
+  /**
+   * @param {typeof blocks[number]} block
+   * @param {unknown[]} _changes
+   */
+  function nameOf(block, _changes) {
     const { kind } = block.item;
     const name = textOf("item", block);
     return kind && kind !== "neutral"
@@ -806,7 +809,7 @@
           <button
             type="button"
             data-block={item.id}
-            aria-label={nameOf(block)}
+            aria-label={nameOf(block, [rows, formatTime, translateWithId])}
             aria-pressed={item.id === selectedId}
             aria-describedby={block.movable && !held ? `${id}-hint` : undefined}
             tabindex={item.id === tabStop ? 0 : -1}
