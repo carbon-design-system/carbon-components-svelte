@@ -1,3 +1,4 @@
+import { pixels } from "plautus";
 import { testAxeInThemes } from "./helpers/axe-themes";
 import { expect, test } from "./helpers/host";
 import { setDirection } from "./helpers/page";
@@ -53,6 +54,25 @@ test.describe("viz message sequence", () => {
         (isArrow) => [isArrow],
       ),
     );
+  });
+
+  test("narrow columns fit, and the columns stop at a drawn message", async ({
+    page,
+  }) => {
+    const chart = page.getByTestId("agents");
+    await chart.scrollIntoViewIfNeeded();
+    const { overflow, clip } = await chart.evaluate((node) => {
+      const scroll = node.querySelector(".bx--viz-sequence__scroll");
+      const words = [...node.querySelectorAll(".bx--viz-sequence__text > *")];
+      const { x, y, width } = words[2].getBoundingClientRect();
+      return {
+        overflow: scroll ? scroll.scrollWidth - scroll.clientWidth : Number.NaN,
+        clip: { x, y, width, height: 1 },
+      };
+    });
+    expect(overflow).toBe(0);
+    const image = await pixels(await page.screenshot({ clip }));
+    expect(image.count([]).commonest?.share).toBe(1);
   });
 
   test("the end is in view, and the names stay while it scrolls", async ({

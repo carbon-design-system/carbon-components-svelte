@@ -71,6 +71,12 @@
   export let maxHeight = undefined;
 
   /**
+   * Specify the narrowest a column may be, in pixels. Where the columns don't
+   * fit, the chart scrolls sideways.
+   */
+  export let minColumnWidth = 128;
+
+  /**
    * Specify how times are written. Messages that are seconds apart need
    * `{ timeStyle: "medium" }`.
    * @type {Intl.DateTimeFormatOptions}
@@ -135,7 +141,13 @@
   let headHeight = 0;
   let focusedIndex = -1;
 
-  $: layout = layoutMessages({ participants, messages, work, now });
+  $: layout = layoutMessages({
+    participants,
+    messages,
+    work,
+    now,
+    minColumnWidth,
+  });
   $: ready = !loading && !error && layout.rows.length > 0;
   $: words = { to: "to", open: "waiting for an answer", ...translations };
   $: clock = getDateTimeFormatter(locale, {
@@ -215,6 +227,7 @@
       <div
         class:bx--viz-sequence__canvas={true}
         style:--bx-viz-count={participants.length}
+        style:--bx-viz-column={`${minColumnWidth}px`}
         style:--bx-viz-end={layout.end}
       >
         <div bind:this={head} class:bx--viz-sequence__corner={true}></div>

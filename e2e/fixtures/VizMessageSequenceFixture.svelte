@@ -66,6 +66,25 @@
     { participant: "db", start: at(0, 1), end: at(0, 3) },
   ];
 
+  const agents = [
+    "Lead",
+    "Copy",
+    "Layout",
+    "Color",
+    "Type",
+    "Print",
+    "Proof",
+    "Legal",
+    "Web",
+    "Social",
+    "Files",
+  ].map((label, id) => ({ id, label }));
+  const handed = [
+    { id: 1, from: 0, to: 2, at: at(16), label: "Poster 2" },
+    { id: 2, from: 2, to: 7, at: at(17), label: "Three sizes" },
+    { id: 3, from: 9, to: 8, at: at(18), label: "Too wide for the page" },
+  ];
+
   let selected: number | undefined = 9;
 </script>
 
@@ -129,6 +148,20 @@
         utc
       />
     </div>
+    <MessageSequence
+      participants={agents}
+      messages={handed}
+      minColumnWidth={72}
+      label="Eleven agents"
+      locale="en-GB"
+      utc
+      data-testid="agents"
+    >
+      <svelte:fragment slot="message" let:message>
+        <Help />
+        <span>{message.label}</span>
+      </svelte:fragment>
+    </MessageSequence>
     <MessageSequence label="Loading" loading />
     <MessageSequence label="Failed" error />
     <MessageSequence label="Empty" />

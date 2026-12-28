@@ -81,4 +81,6 @@ export function layoutMessages<Message extends SequenceMessage>(input: {
   messages: ReadonlyArray<Message>;
   work?: ReadonlyArray<SequenceWork>;
   now?: Date | number;
+  /** In pixels. Decides whether a text has room beside its line. */
+  minColumnWidth?: number;
 }): SequenceLayout<Message>;

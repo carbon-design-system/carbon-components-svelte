@@ -24,7 +24,7 @@
     display: grid;
     grid-template-columns:
       auto
-      minmax(calc(var(--bx-viz-count) * #{to-rem(128px)}), 1fr);
+      minmax(calc(var(--bx-viz-count) * var(--bx-viz-column)), 1fr);
   }
 
   // The names stay in place above the messages, and the times beside them.

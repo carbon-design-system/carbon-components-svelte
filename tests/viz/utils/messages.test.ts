@@ -24,6 +24,19 @@ describe("layoutMessages", () => {
     expect(sides(["a", "b"], "b", "a")).toBe("over");
   });
 
+  it("takes the longest place where narrow columns leave no room", () => {
+    const side = (from: string, to: string) =>
+      layoutMessages({
+        participants: people("a", "b", "c", "d", "e"),
+        messages: [say(from, to, 0)],
+        minColumnWidth: 72,
+      }).rows[0].side;
+    expect(side("a", "b")).toBe("after");
+    expect(side("c", "d")).toBe("before");
+    expect(side("b", "d")).toBe("over");
+    expect(side("b", "c")).toBe("after");
+  });
+
   it("leaves out what isn't between participants", () => {
     const { rows, works } = layoutMessages({
       participants: people("a", "b"),
