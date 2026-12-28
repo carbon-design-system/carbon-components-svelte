@@ -1,5 +1,9 @@
 <script lang="ts">
-  import { ProgressIndicator, ProgressStep } from "carbon-components-svelte";
+  import {
+    Button,
+    ProgressIndicator,
+    ProgressStep,
+  } from "carbon-components-svelte";
 
   let currentIndex = 0;
 </script>
@@ -33,5 +37,9 @@
 
 <ProgressIndicator data-testid="progress-indicator-horizontal-secondary">
   <ProgressStep complete label="Step 1" secondaryLabel="Optional label" />
-  <ProgressStep label="Step 2" />
+  <ProgressStep
+    label="Step 2"
+    secondaryLabel="A longer second line that wraps"
+  />
 </ProgressIndicator>
+<Button size="small">Next</Button>
