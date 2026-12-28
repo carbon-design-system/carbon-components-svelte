@@ -169,7 +169,7 @@ Six CSS custom properties round the corners. Set them on `:root`, or on an eleme
 }
 ```
 
-Parts that touch share the corners of the whole: the buttons of a `ButtonSet`, the fields of an `InputGroup`, a time and its period, a table and its pagination. Fluid fields stay square, and so do modals that fill a small screen. A menu in a portal renders outside your element, so set the properties on `:root` to round it.
+Parts that touch share the corners of the whole: the buttons of a `ButtonSet`, the fields of an `InputGroup`, a time and its period, a table and its pagination. Tiles, tables and pagination also take one radius per corner, such as `0.875rem 0`. Fluid fields stay square, and so do modals that fill a small screen. A menu in a portal renders outside your element, so set the properties on `:root` to round it.
 
 ### Fields
 
