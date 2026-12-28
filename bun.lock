@@ -34,7 +34,7 @@
         "svelte": "^5.62.0",
         "svelte-ast": "^0.19.0",
         "svelte-bun": "^0.14.0",
-        "svelte-lint": "^0.10.0",
+        "svelte-lint": "^0.11.0",
         "svelte-typecheck": "^0.10.0",
       },
     },
@@ -245,7 +245,7 @@
 
     "svelte-bun": ["svelte-bun@0.14.0", "", { "peerDependencies": { "svelte": "^3.0.0 || ^4.0.0 || ^5.0.0" } }, "sha512-/lZnG2drYV8iPsUsn0/CuYBL86ZSCIvfAIQEJKnnd3IZsM3jZPtOwV+jmqbZFfrYrykeqEmF5RZLPe92XMfO7A=="],
 
-    "svelte-lint": ["svelte-lint@0.10.0", "", { "bin": { "svelte-lint": "cli.js" } }, "sha512-NZu/bycoPgKwNfBt3VET/10cewpd1UTphHbE+qmwqg3x9IlvkM+dO9TZ1/Lh5VWjNevI+vfVmUdxoNjK7egGbQ=="],
+    "svelte-lint": ["svelte-lint@0.11.0", "", { "bin": { "svelte-lint": "cli.js" } }, "sha512-4s9CcxHogni+pNE38aEr4tQGTVbyUzqrY81XbN3KEWLH2Qbl4ior5vV2q5CPqtfTsD8GzZvd5IVatowLSJ74gw=="],
 
     "svelte-typecheck": ["svelte-typecheck@0.10.0", "", { "bin": { "svelte-typecheck": "cli.js" } }, "sha512-Vr9E28HBGZ8t1jEpFTaZszwXZ2kPyEAwi5o5fsYltDIliA9nzWMDEzrNcq4NLhLq0qpPhuAmCNicAq5MlIsURA=="],
 
