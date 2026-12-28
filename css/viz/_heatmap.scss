@@ -83,6 +83,30 @@
     white-space: nowrap;
   }
 
+  // What a slot draws has a width of its own, so the table measures it.
+  .#{$prefix}--viz-heatmap__table--heads {
+    min-inline-size: 0;
+    table-layout: auto;
+
+    .#{$prefix}--viz-heatmap__column {
+      inline-size: calc(100% / var(--bx-viz-columns));
+    }
+
+    .#{$prefix}--viz-heatmap__row {
+      max-inline-size: #{to-rem(192px)};
+    }
+
+    // An inline link ends in the ellipsis of its head.
+    .#{$prefix}--link {
+      display: inline;
+    }
+
+    .#{$prefix}--viz-heatmap__cell:not(.#{$prefix}--viz-heatmap__cell--circle)
+      > :is(button, span) {
+      padding-inline: $carbon--spacing-02;
+    }
+  }
+
   .#{$prefix}--viz-heatmap__table .#{$prefix}--viz-heatmap__cell {
     padding: 0;
     background: var(--bx-viz-color);
