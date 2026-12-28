@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="320px" height="180px" viewBox="0 0 320 180" version="1.1" xmlns="http://www.w3.org/2000/svg">
+    <title>message-sequence</title>
+    <g id="message-sequence" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <rect id="life-1" fill="var(--cds-border-subtle, #e0e0e0)" x="99" y="60" width="2" height="76"></rect>
+        <rect id="life-2" fill="var(--cds-border-subtle, #e0e0e0)" x="159" y="60" width="2" height="76"></rect>
+        <rect id="life-3" fill="var(--cds-border-subtle, #e0e0e0)" x="219" y="60" width="2" height="76"></rect>
+        <circle id="head-1" fill="var(--cds-border-strong, #8d8d8d)" cx="100" cy="48" r="8"></circle>
+        <circle id="head-2" fill="var(--cds-border-strong, #8d8d8d)" cx="160" cy="48" r="8"></circle>
+        <circle id="head-3" fill="var(--cds-border-strong, #8d8d8d)" cx="220" cy="48" r="8"></circle>
+        <path id="message-1" d="M100 73h52v-4l8 5-8 5v-4h-52z" fill="var(--cds-border-strong, #8d8d8d)"></path>
+        <path id="message-2" d="M160 91h52v-4l8 5-8 5v-4h-52z" fill="var(--cds-border-strong, #8d8d8d)"></path>
+        <path id="message-3" d="M160 109h-52v-4l-8 5 8 5v-4h52z" fill="var(--cds-interactive, #0f62fe)"></path>
+        <rect id="open" fill="var(--cds-interactive, #0f62fe)" x="98" y="112" width="4" height="24"></rect>
+    </g>
+</svg>
