@@ -1062,12 +1062,13 @@
    * @param {string} value
    * @param {(item: Item, value: string) => boolean} filterItem
    * @param {import("../utils/match-words.js").ItemSearch<Item> | undefined} search
+   * @param {typeof itemToString} toText
    * @returns {{
    *   entries: ReadonlyArray<Item & { checked: boolean }>,
    *   found: import("../utils/match-words.js").ItemSearchResult<Item & { checked: boolean }> | null
    * }}
    */
-  function filterEntries(entries, value, filterItem, search) {
+  function filterEntries(entries, value, filterItem, search, toText) {
     if (!search) {
       return {
         entries: entries.filter(
@@ -1083,7 +1084,7 @@
       /** @type {import("../utils/match-words.js").ItemSearch<any>} */ (search)(
         entries.filter((item) => !item.isSelectAll),
         query,
-        { itemToString },
+        { itemToString: toText },
       );
     if (found.similar) return { entries: found.items, found };
     return {
@@ -1110,7 +1111,8 @@
     // calling this (reactive statements only re-run on the next tick).
     const scope =
       filterable && open
-        ? filterEntries(sortedItems, value, filterItem, search).entries
+        ? filterEntries(sortedItems, value, filterItem, search, itemToString)
+            .entries
         : sortedItems;
     const selectable = scope.filter(
       (sortedItem) => !sortedItem.disabled && !sortedItem.isSelectAll,
@@ -1821,7 +1823,7 @@
   $: query = filterable && typeof value === "string" ? value.trim() : "";
   $: filtered =
     filterable && open
-      ? filterEntries(sortedItems, value, filterItem, search)
+      ? filterEntries(sortedItems, value, filterItem, search, itemToString)
       : { entries: [], found: null };
   $: found = filtered.found;
   $: similarMessage = found?.similar ? similarText(query) : "";

@@ -1298,7 +1298,9 @@
     allowCustomValue &&
     open &&
     trimmedQuery.length > 0 &&
-    !options.some((item) => labelMatchesInput(item, trimmedQuery));
+    !options.some((item) =>
+      labelMatchesInput(item, trimmedQuery, itemToString),
+    );
   $: createOptionIndex = showCreateOption ? filteredItems.length : -1;
   $: createOptionLabel =
     typeof createOptionText === "function"
@@ -1448,11 +1450,12 @@
    * Compares `itemToString(item)`, the same string the input and option show.
    * @param {Item} item
    * @param {string | undefined} inputValue
+   * @param {typeof itemToString} toText
    * @returns {boolean}
    */
-  function labelMatchesInput(item, inputValue) {
+  function labelMatchesInput(item, inputValue, toText) {
     return (
-      String(itemToString(item) ?? "").toLowerCase() ===
+      String(toText(item) ?? "").toLowerCase() ===
       (inputValue ?? "").toLowerCase()
     );
   }
@@ -1466,7 +1469,8 @@
    */
   function findExactMatch(list, inputValue) {
     return list.find(
-      (item) => !item.disabled && labelMatchesInput(item, inputValue),
+      (item) =>
+        !item.disabled && labelMatchesInput(item, inputValue, itemToString),
     );
   }
 
