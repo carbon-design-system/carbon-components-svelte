@@ -5,8 +5,8 @@ export type ScrollRegionOptions = {
 };
 
 /**
- * Make a box a tab stop while its content is wider than it, so the arrow
- * keys can scroll it.
+ * Make a box a tab stop while its content doesn't fit it, so the arrow keys
+ * can scroll it.
  */
 export function scrollRegion(
   node: HTMLElement,

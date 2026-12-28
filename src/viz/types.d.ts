@@ -11,6 +11,11 @@ export type {
   FunnelStage,
   FunnelStageStats,
 } from "./utils/funnel.js";
+export type {
+  SequenceMessage,
+  SequenceParticipant,
+  SequenceWork,
+} from "./utils/messages.js";
 export type { ShareItem, ShareSegment } from "./utils/shares.js";
 export type { RankItem, RankRow } from "./utils/rank.js";
 export type { Threshold, ThresholdInput } from "./utils/thresholds.js";

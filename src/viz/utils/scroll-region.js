@@ -2,8 +2,8 @@
 import { observeResize } from "./resize-pool.js";
 
 /**
- * Make a box a tab stop while its content is wider than it, so the arrow
- * keys can scroll it.
+ * Make a box a tab stop while its content doesn't fit it, so the arrow keys
+ * can scroll it.
  * @param {HTMLElement} node
  * @param {import("./scroll-region.d.ts").ScrollRegionOptions} options
  */
@@ -12,7 +12,10 @@ export function scrollRegion(node, options) {
 
   function apply() {
     const { enabled, label } = current;
-    if (enabled && node.scrollWidth > node.clientWidth) {
+    const overflows =
+      node.scrollWidth > node.clientWidth ||
+      node.scrollHeight > node.clientHeight;
+    if (enabled && overflows) {
       node.setAttribute("tabindex", "0");
       if (label) {
         node.setAttribute("role", "region");

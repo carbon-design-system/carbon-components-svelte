@@ -44,6 +44,7 @@ export { default as Histogram } from "./Histogram/Histogram.svelte";
 export { default as KpiCard } from "./KpiCard/KpiCard.svelte";
 export { default as LineChart } from "./LineChart/LineChart.svelte";
 export { default as LiveSparkline } from "./LiveSparkline/LiveSparkline.svelte";
+export { default as MessageSequence } from "./MessageSequence/MessageSequence.svelte";
 export { default as MicroDonut } from "./MicroDonut/MicroDonut.svelte";
 export { default as MicroFunnel } from "./MicroFunnel/MicroFunnel.svelte";
 export { default as MicroHistogram } from "./MicroHistogram/MicroHistogram.svelte";
