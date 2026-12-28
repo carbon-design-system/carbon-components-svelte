@@ -191,7 +191,12 @@
     </RunPlan>
     <RunPlan plan={build} label="Build" data-testid="build" />
     <RunPlan plan={release} label="Release" data-testid="release" />
-    <RunPlan plan={folder} label="Folder" data-testid="folder" />
+    <RunPlan
+      plan={folder}
+      label="Folder"
+      highlight={["layout", "files"]}
+      data-testid="folder"
+    />
     <Tile>
       <RunPlan plan={open} label="Order" />
     </Tile>

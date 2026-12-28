@@ -40,6 +40,13 @@
    */
   export let selected = undefined;
 
+  /**
+   * Specify the ids of the steps to give a strong frame, such as what is new
+   * since the last run. Their status and lines stay.
+   * @type {ReadonlyArray<Step["id"]> | undefined}
+   */
+  export let highlight = undefined;
+
   /** Set to `true` while the plan loads */
   export let loading = false;
 
@@ -117,7 +124,15 @@
   $: tabStop = [focused, selected, steps[0]?.id].find((id) =>
     steps.some((step) => step.id === id),
   );
-  $: view = { selectable, selected, tabStop, words, onSelect, onFocus };
+  $: view = {
+    selectable,
+    selected,
+    highlighted: new Set(highlight),
+    tabStop,
+    words,
+    onSelect,
+    onFocus,
+  };
 
   /** @param {Step} step */
   function onFocus(step) {

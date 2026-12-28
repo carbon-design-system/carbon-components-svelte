@@ -55,7 +55,7 @@
 
 {#if node.type === undefined}
   {@const { id, status = "incomplete" } = node}
-  {@const { selectable, selected, tabStop } = view}
+  {@const { selectable, selected, highlighted, tabStop } = view}
   <svelte:element
     this={selectable ? "button" : "div"}
     role={selectable ? "button" : undefined}
@@ -64,6 +64,7 @@
     class:bx--viz-plan__step--incomplete={status === "incomplete"}
     class:bx--viz-plan__step--active={status === "active"}
     class:bx--viz-plan__step--invalid={status === "invalid"}
+    class:bx--viz-plan__step--highlighted={highlighted.has(id)}
     class:bx--viz-plan__step--selected={selectable && id === selected}
     aria-pressed={selectable ? id === selected : undefined}
     aria-current={status === "active" ? "step" : undefined}
