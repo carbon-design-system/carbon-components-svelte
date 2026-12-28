@@ -278,6 +278,7 @@
     totalSize,
     failed.length,
     open || !dock,
+    [failedText, offlineText, pausedText, progressText],
   );
   $: announce(tasks);
 
@@ -289,6 +290,7 @@
    * @param {number} total
    * @param {number} failedCount
    * @param {boolean} showsFiles
+   * @param {unknown[]} _changes
    */
   function resolveSubtitle(
     done,
@@ -298,6 +300,7 @@
     total,
     failedCount,
     showsFiles,
+    _changes,
   ) {
     // Folded, no row says that a file failed.
     if (failedCount > 0 && !showsFiles) return failedText(failedCount);
@@ -337,9 +340,10 @@
 
   /**
    * @param {UploadTask} task
+   * @param {unknown[]} _changes
    * @returns {string}
    */
-  function describe({ file, status, progress }) {
+  function describe({ file, status, progress }, _changes) {
     const size = formatFileSize(file.size);
     if (status === "waiting") return `${size}, ${waitingFileText}`;
     if (status === "paused") return `${size}, ${pausedFileText}`;
@@ -475,7 +479,11 @@
             {#each active.slice(0, maxVisible) as task (task.id)}
               <UploadListItem
                 {task}
-                text={describe(task)}
+                text={describe(task, [
+                  waitingFileText,
+                  pausedFileText,
+                  progressText,
+                ])}
                 cancelLabel={cancelText(task.file)}
                 on:cancel={() => cancel(task.file)}
               >
@@ -506,7 +514,15 @@
           {#if showComplete || onlyComplete}
             <ul id="{id}-complete" aria-label={completeText}>
               {#each complete.slice(0, MAX_ROWS) as task (task.id)}
-                <UploadListItem {task} text={describe(task)} {completeText}>
+                <UploadListItem
+                  {task}
+                  text={describe(task, [
+                    waitingFileText,
+                    pausedFileText,
+                    progressText,
+                  ])}
+                  {completeText}
+                >
                   <slot name="icon" slot="icon" {task}
                     ><Document size={20} /></slot
                   >

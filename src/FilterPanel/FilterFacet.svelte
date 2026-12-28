@@ -75,7 +75,7 @@
   $: isLong = facet.type !== "tree" && options.length > MAX_OPTIONS;
   $: query = isLong ? search.trim().toLowerCase() : "";
   $: found = options.filter((option, index) => {
-    if (query) return labelOf(option).toLowerCase().includes(query);
+    if (query) return labelOf(option, blankText).toLowerCase().includes(query);
     return (
       !isLong ||
       showsAll ||
@@ -94,6 +94,15 @@
   );
   $: name = facet.label;
   $: clearText = translate("clear", { name });
+  $: blankText = translate("blankValue", {});
+  $: formatCount = (/** @type {number} */ count) =>
+    count.toLocaleString(locale ?? "en-US");
+  $: countOf = (/** @type {unknown} */ value) =>
+    counts ? formatCount(counts[String(value)] ?? 0) : undefined;
+  $: formatNumber = (/** @type {number} */ value) =>
+    facet.type === "number" && facet.format
+      ? facet.format(value)
+      : formatCount(value);
 
   /**
    * A value of a filter that no option has stays in the list, or people
@@ -129,29 +138,12 @@
     });
   }
 
-  /** @param {FacetOption} option */
-  function labelOf(option) {
-    return optionLabel(option) || translate("blankValue", {});
-  }
-
-  /** @param {number} count */
-  function formatCount(count) {
-    return count.toLocaleString(locale ?? "en-US");
-  }
-
   /**
-   * @param {FilterValue} value
-   * @param {Record<string, number> | undefined} counts
+   * @param {FacetOption} option
+   * @param {string} blank
    */
-  function countOf(value, counts) {
-    return counts ? formatCount(counts[String(value)] ?? 0) : undefined;
-  }
-
-  /** @param {number} value */
-  function formatNumber(value) {
-    return facet.type === "number" && facet.format
-      ? facet.format(value)
-      : formatCount(value);
+  function labelOf(option, blank) {
+    return optionLabel(option) || blank;
   }
 
   /** @param {ReadonlyArray<DataTableFilter>} next */
@@ -211,13 +203,16 @@
 
   /**
    * @param {ReadonlyArray<FacetOption>} options
+   * @param {string} blank
    * @returns {any[]}
    */
-  function toNodes(options) {
+  function toNodes(options, blank) {
     return options.map((option) => ({
       id: option.value,
-      text: labelOf(option),
-      nodes: option.children?.length ? toNodes(option.children) : undefined,
+      text: labelOf(option, blank),
+      nodes: option.children?.length
+        ? toNodes(option.children, blank)
+        : undefined,
     }));
   }
 
@@ -296,8 +291,8 @@
       >
         <FilterOptionLabel
           slot="labelChildren"
-          name={labelOf(option)}
-          count={countOf(option.value, counts)}
+          name={labelOf(option, blankText)}
+          count={countOf(option.value)}
         />
       </RadioButton>
     {/each}
@@ -311,14 +306,14 @@
       >
         <FilterOptionLabel
           slot="labelChildren"
-          name={labelOf(option)}
-          count={countOf(option.value, counts)}
+          name={labelOf(option, blankText)}
+          count={countOf(option.value)}
         />
       </Checkbox>
     {/each}
   {:else if facet.type === "tree"}
     <TreeView
-      nodes={toNodes(options)}
+      nodes={toNodes(options, blankText)}
       labelText={name}
       hideLabel
       size="compact"
@@ -330,7 +325,7 @@
       <svelte:fragment slot="badgeChildren" let:node>
         {#if counts}
           <span class:bx--filter-panel__count={true}
-            ><bdi>{countOf(node.id, counts)}</bdi></span
+            ><bdi>{countOf(node.id)}</bdi></span
           >
         {/if}
       </svelte:fragment>

@@ -528,9 +528,10 @@
   /**
    * @param {File} file
    * @param {undefined | import("../FileUploader/upload-tasks.js").UploadTask} task
+   * @param {string} waiting
    */
-  function describe(file, task) {
-    if (task?.status === "waiting") return waitingText;
+  function describe(file, task, waiting) {
+    if (task?.status === "waiting") return waiting;
     if (task?.status === "uploading" && task.progress !== undefined) {
       return `${Math.round(task.progress * 100)}%`;
     }
@@ -540,11 +541,13 @@
   /**
    * @param {File} file
    * @param {undefined | import("../FileUploader/upload-tasks.js").UploadTask} task
+   * @param {typeof stopText} stop
+   * @param {typeof removeText} remove
    */
-  function resolveRemoveLabel(file, task) {
+  function resolveRemoveLabel(file, task, stop, remove) {
     return task?.status === "waiting" || task?.status === "uploading"
-      ? stopText(file)
-      : removeText(file);
+      ? stop(file)
+      : remove(file);
   }
 
   // A consumer class and style go on the root, so a margin moves the whole
@@ -634,7 +637,7 @@
               : undefined}
             class:bx--file-field__meta={true}
           >
-            <bdi>{describe(current, currentTask)}</bdi>
+            <bdi>{describe(current, currentTask, waitingText)}</bdi>
           </span>
         {:else}
           <span id={textId} class:bx--file-field__name={true}>
@@ -666,7 +669,12 @@
           disabled={effectiveDisabled}
           {readonly}
           {completeText}
-          removeLabel={resolveRemoveLabel(current, currentTask)}
+          removeLabel={resolveRemoveLabel(
+            current,
+            currentTask,
+            stopText,
+            removeText,
+          )}
           retryLabel={retryText(current)}
           on:remove={({ detail }) => {
             if (current) removeFile(current, detail);
@@ -725,7 +733,7 @@
               aria-hidden={task?.status === "uploading" ? "true" : undefined}
               class:bx--file-field__meta={true}
             >
-              <bdi>{describe(file, task)}</bdi>
+              <bdi>{describe(file, task, waitingText)}</bdi>
             </span>
             <FileFieldStatus
               {file}
@@ -734,7 +742,7 @@
               disabled={effectiveDisabled}
               {readonly}
               {completeText}
-              removeLabel={resolveRemoveLabel(file, task)}
+              removeLabel={resolveRemoveLabel(file, task, stopText, removeText)}
               retryLabel={retryText(file)}
               on:remove={({ detail }) => removeFile(file, detail)}
               on:retry={() => uploadTasks.retry(file)}

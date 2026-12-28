@@ -560,12 +560,15 @@
     return { id: email, name: fullName ?? email, email, invited: true };
   }
 
-  /** @param {Person} person */
-  function secondLineOf(person) {
+  /**
+   * @param {Person} person
+   * @param {typeof membersText} toMembersText
+   */
+  function secondLineOf(person, toMembersText) {
     return (
       secondLine(person) ??
       (isGroup(person) && person.memberCount !== undefined
-        ? membersText(person.memberCount)
+        ? toMembersText(person.memberCount)
         : person.email)
     );
   }
@@ -1331,7 +1334,7 @@
                 <ListBoxOptionText
                   text={person.name}
                   indices={foundIndices(found, person)}
-                  description={secondLineOf(person)}
+                  description={secondLineOf(person, membersText)}
                   reason={disabledReason(person) !== undefined}
                 />
               </span>

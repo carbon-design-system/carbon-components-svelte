@@ -298,6 +298,11 @@
   $: legendId = `legend-${id}`;
   $: minId = `min-${id}`;
   $: maxId = `max-${id}`;
+  $: endIds = scalePoints.map((_, index) => {
+    if (index === 0 && ends.min) return minId;
+    if (index === scalePoints.length - 1 && ends.max) return maxId;
+    return undefined;
+  });
   $: endsId = `ends-${id}`;
   $: hasLegend = !!(legendText || $$slots.legendChildren);
   // Naming and description go on the radio group, not the wrapper that
@@ -360,16 +365,6 @@
             findPoint(scalePoints, checked.value)?.value
           )
         : undefined;
-  }
-
-  /**
-   * @param {number} index
-   * @returns {string | undefined}
-   */
-  function endId(index) {
-    if (index === 0 && ends.min) return minId;
-    if (index === scalePoints.length - 1 && ends.max) return maxId;
-    return undefined;
   }
 </script>
 
@@ -444,7 +439,7 @@
               {required}
               disabled={effectiveDisabled}
               {form}
-              aria-describedby={endId(index)}
+              aria-describedby={endIds[index]}
               on:click={(event) => handleClick(event, checked)}
               on:change={() => select(point)}
             />
