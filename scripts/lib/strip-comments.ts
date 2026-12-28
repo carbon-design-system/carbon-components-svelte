@@ -11,7 +11,8 @@
  * component that covers its scripts and the expressions and tags in its
  * markup, such as a `{/** @type {X} *\/ (value)}` cast, and the markup's
  * HTML comments are the `Comment` nodes of its fragment. Plain `/* *\/`
- * comments, CSS comments and the directives in {@link keep} stay.
+ * comments other than a linter's, CSS comments and the directives in
+ * {@link keep} stay.
  * scripts/strip-comments.ts verifies every rewrite before writing it.
  */
 import {
@@ -40,11 +41,16 @@ interface Removal {
 /**
  * A comment that tells a tool something, by its first word: compiler
  * warning suppressions (`svelte-ignore`), TypeScript (`@ts-check`,
- * `@ts-expect-error`, `/// <reference>`), linters and formatters, and
- * source map URLs.
+ * `@ts-expect-error`, `/// <reference>`) and source map URLs.
  */
 const DIRECTIVE =
-  /^(?:svelte-ignore\b|@ts-[a-z]|\/\s*<reference\b|eslint\b|bun-lint\b|svelte-lint\b|prettier-ignore\b|[#@] ?source(?:Mapping)?URL=)/;
+  /^(?:svelte-ignore\b|@ts-[a-z]|\/\s*<reference\b|[#@] ?source(?:Mapping)?URL=)/;
+
+/**
+ * A comment for a linter or formatter. They skip `node_modules`, so it goes,
+ * plain block comments included.
+ */
+const LINT = /^(?:eslint|bun-lint|svelte-lint|prettier-ignore)\b/;
 
 /**
  * Annotations that bundlers read anywhere in a comment (`#__PURE__`,
@@ -74,14 +80,14 @@ interface ScriptComment {
 
 /**
  * Whether a script comment goes: line comments and `/**` doc comments do
- * unless they are directives, and plain block comments stay.
+ * unless they are directives, and of plain block comments only a linter's.
  */
 function removable(code: string, comment: ScriptComment): boolean {
   if (keep(comment.value)) return false;
   const doc =
     code.startsWith("/**", comment.start) &&
     !code.startsWith("/**/", comment.start);
-  return comment.type === "Line" || doc;
+  return comment.type === "Line" || doc || LINT.test(comment.value.trim());
 }
 
 /** The comments to remove from `code`, in source order. */
