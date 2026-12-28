@@ -250,6 +250,7 @@ export const COMPONENT_CATEGORIES: ComponentCategory[] = [
       "SpanWaterfall",
       "Sparkline",
       "StackedBar",
+      "StageCompare",
       "TargetIndicator",
       "TimelineBar",
       "UnitChart",

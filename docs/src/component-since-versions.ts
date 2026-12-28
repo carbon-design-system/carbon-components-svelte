@@ -183,6 +183,7 @@ export const COMPONENT_SINCE_VERSIONS: Record<string, string> = {
   Splitter: "0.114.0",
   Stack: "0.93.0",
   StackedBar: "0.115.0",
+  StageCompare: "0.115.0",
   StarRating: "0.114.0",
   StepGrid: "0.115.0",
   StepLine: "0.115.0",
