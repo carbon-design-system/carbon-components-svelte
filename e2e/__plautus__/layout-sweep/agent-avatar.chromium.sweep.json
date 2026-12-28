@@ -1,0 +1,44 @@
+[
+  {
+    "variant": "320",
+    "rule": "overflow",
+    "kind": "scrolls sideways",
+    "path": "page",
+    "message": "page scrolls sideways: scrollWidth 640px, clientWidth 320px"
+  },
+  {
+    "variant": "320",
+    "rule": "overflow",
+    "kind": "widens page",
+    "path": "div[data-testid=\"lg\"] > span.bx--agent-avatar.bx--agent-avatar--lg:nth-of-type(5) > span.bx--agent-avatar__sign.bx--agent-avatar__sign--error:nth-of-type(2)",
+    "message": "div[data-testid=\"lg\"] > span.bx--agent-avatar.bx--agent-avatar--lg:nth-of-type(5) > span.bx--agent-avatar__sign.bx--agent-avatar__sign--error:nth-of-type(2): spans 307px to 327px"
+  },
+  {
+    "variant": "320",
+    "rule": "overflow",
+    "kind": "widens page",
+    "path": "div[data-testid=\"lg\"] > span.bx--agent-avatar.bx--agent-avatar--lg:nth-of-type(6)",
+    "message": "div[data-testid=\"lg\"] > span.bx--agent-avatar.bx--agent-avatar--lg:nth-of-type(6): spans 336px to 384px"
+  },
+  {
+    "variant": "320",
+    "rule": "overflow",
+    "kind": "widens page",
+    "path": "div[data-testid=\"lg\"] > span.bx--agent-avatar.bx--agent-avatar--lg:nth-of-type(7)",
+    "message": "div[data-testid=\"lg\"] > span.bx--agent-avatar.bx--agent-avatar--lg:nth-of-type(7): spans 400px to 448px"
+  },
+  {
+    "variant": "320",
+    "rule": "overflow",
+    "kind": "widens page",
+    "path": "div[data-testid=\"md\"] > span.bx--agent-avatar.bx--agent-avatar--md:nth-of-type(7)",
+    "message": "div[data-testid=\"md\"] > span.bx--agent-avatar.bx--agent-avatar--md:nth-of-type(7): spans 304px to 336px"
+  },
+  {
+    "variant": "320",
+    "rule": "overflow",
+    "kind": "widens page",
+    "path": "div[data-testid=\"md\"] > span.bx--agent-avatar.bx--agent-avatar--md:nth-of-type(8)",
+    "message": "div[data-testid=\"md\"] > span.bx--agent-avatar.bx--agent-avatar--md:nth-of-type(8): spans 352px to 384px"
+  }
+]

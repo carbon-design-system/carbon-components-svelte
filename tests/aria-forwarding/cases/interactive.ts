@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/svelte";
 import AILabel from "carbon-components-svelte/AILabel/AILabel.svelte";
+import AgentAvatar from "carbon-components-svelte/AgentAvatar/AgentAvatar.svelte";
 import BigNumber from "carbon-components-svelte/BigNumber/BigNumber.svelte";
 import ButtonComponent from "carbon-components-svelte/Button/Button.svelte";
 import Carousel from "carbon-components-svelte/Carousel/Carousel.svelte";
@@ -830,6 +831,12 @@ export const interactive: AriaEntry[] = [
     name: "TimeRangePicker",
     render: (attrs) => render(TimeRangePicker, { props: attrs }),
     target: () => screen.getByRole("button", { expanded: false }),
+  },
+  {
+    name: "AgentAvatar",
+    render: (attrs) =>
+      render(AgentAvatar, { props: { name: "Tax", ...attrs } }),
+    target: () => screen.getByRole("img"),
   },
   {
     name: "UserAvatar",

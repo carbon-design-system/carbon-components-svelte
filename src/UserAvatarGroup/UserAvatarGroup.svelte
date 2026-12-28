@@ -24,7 +24,7 @@
 
 <script>
   /**
-   * Render a row of `UserAvatar` children. The group adds the "+N" overflow chip.
+   * Render a row of `UserAvatar` and `AgentAvatar` children. The group adds the "+N" overflow chip.
    * @typedef {{ id: string; name: string }} UserAvatarGroupHiddenItem
    * @event {{ hidden: UserAvatarGroupHiddenItem[] }} click:overflow - The user activates the "+N" chip. Only with `interactiveOverflow`. `hidden` lists the slotted avatars past `max`.
    * @slot {{}}
