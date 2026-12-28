@@ -344,12 +344,18 @@
 
   const scheduleUpdate = rafThrottle(updatePosition);
 
-  // Re-place when the alignment changes while open (the side doesn't move).
+  // Re-place when the alignment or the side changes while open.
   // Compared by value: `ref` is a `bind:this` target, re-invalidated on
   // every update, so it can't gate this.
   let placedAlign = intrinsicAlign;
   $: if (intrinsicAlign !== placedAlign) {
     placedAlign = intrinsicAlign;
+    if (open) scheduleUpdate();
+  }
+  let placedDirection = direction;
+  $: if (direction !== placedDirection) {
+    placedDirection = direction;
+    lockedDirection = null;
     if (open) scheduleUpdate();
   }
 
