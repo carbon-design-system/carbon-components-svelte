@@ -431,7 +431,12 @@
     dismissCard();
   }
 
-  $: if (disabled && open) close();
+  // Assigned here, not in `close`: Svelte then runs this ahead of what reads
+  // `open`, so a disabled card that starts open doesn't show.
+  $: if (disabled && open) {
+    intent.cancel();
+    open = false;
+  }
 
   // One card at a time, page-wide. Opening closes the card that was open.
   $: if (open) {
