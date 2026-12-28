@@ -1942,16 +1942,16 @@
   /**
    * Build cell objects for one row. Always new objects so `display` columns re-run.
    * @param {Row} savedRow
-   * @param {boolean} [dropped] - The cells of the columns without room
+   * @param {ReadonlyArray<DataTableHeader<Row>>} headers
    */
-  function computeRowCells(savedRow, dropped = false) {
+  function computeRowCells(savedRow, headers) {
     /** @type {Array<{ key: string; value: DataTableValue; display?: (item: DataTableValue, row: any) => DataTableValue; empty?: boolean; columnMenu?: boolean; columnAlign?: "start" | "end"; kind?: "number"; format?: Intl.NumberFormatOptions; editable?: "text" | "number" | true; }>} */
     const cells = [];
     const row = withChanges(savedRow, changes?.[savedRow.id]);
 
     // Index into every header rather than the visible ones so hiding a preceding
     // column does not renumber the generated keys the `{#each}` blocks key on.
-    for (const header of dropped ? droppedHeaders : visibleHeaders) {
+    for (const header of headers) {
       cells.push({
         key: header.key ?? `key-${stableHeaders.indexOf(header)}`,
         value: header.key ? resolvePath(row, header.key) : undefined,
@@ -1970,11 +1970,11 @@
 
   /**
    * @param {Row} row
-   * @param {ReadonlyArray<DataTableHeader<Row>>} _droppedHeaders
-   * @param {number} _refreshCount
+   * @param {ReadonlyArray<DataTableHeader<Row>>} headers
+   * @param {unknown[]} _changes
    */
-  function droppedCells(row, _droppedHeaders, _refreshCount) {
-    return computeRowCells(row, true);
+  function droppedCells(row, headers, _changes) {
+    return computeRowCells(row, headers);
   }
 
   /**
@@ -1992,7 +1992,7 @@
     refreshCount += 1;
     tableCellsByRowId = {
       ...tableCellsByRowId,
-      [id]: computeRowCells(row),
+      [id]: computeRowCells(row, visibleHeaders),
     };
   }
 
@@ -2160,7 +2160,7 @@
     for (const row of paintedRows) {
       if (row instanceof RowGroup) continue;
       const prevCells = cache[row.id];
-      const newCells = computeRowCells(row);
+      const newCells = computeRowCells(row, visibleHeaders);
 
       if (prevCells && prevCells.length === newCells.length) {
         let allEqual = true;
@@ -2537,12 +2537,13 @@
   /**
    * What the handle and the announcements call a row.
    * @param {Row} row
+   * @param {typeof rowHeaderColumn} header
    */
-  function rowName(row) {
-    const value = rowHeaderColumn && resolvePath(row, rowHeaderColumn.key);
+  function rowName(row, header) {
+    const value = header && resolvePath(row, header.key);
     const display =
       /** @type {((value: unknown, row: Row) => unknown) | undefined} */ (
-        rowHeaderColumn?.display
+        header?.display
       );
     return String((display ? display(value, row) : value) ?? row.id);
   }
@@ -2604,9 +2605,12 @@
     return `${tableId}-${idToken(rowId)}-message`;
   }
 
-  /** @param {string} key */
-  function headerNameOf(key) {
-    const header = visibleHeaders.find((header) => header.key === key);
+  /**
+   * @param {string} key
+   * @param {typeof visibleHeaders} headers
+   */
+  function headerNameOf(key, headers) {
+    const header = headers.find((header) => header.key === key);
     return header ? headerText(header) : key;
   }
 
@@ -2623,12 +2627,14 @@
    * What a changed cell held.
    * @param {any} cell
    * @param {Row} saved
+   * @param {typeof locale} inLocale
+   * @param {typeof translateWithId} translate
    */
-  function changedText(cell, saved) {
+  function changedText(cell, saved, inLocale, translate) {
     const value = resolvePath(saved, cell.key);
-    if (value === "" || value == null) return translateWithId("cellWasEmpty");
-    return translateWithId("cellWas", {
-      value: cellText({ ...cell, value }, saved, locale),
+    if (value === "" || value == null) return translate("cellWasEmpty");
+    return translate("cellWas", {
+      value: cellText({ ...cell, value }, saved, inLocale),
     });
   }
 
@@ -2923,19 +2929,20 @@
    * do. A width in pixels is exact.
    * @param {Record<string, number>} widths
    * @param {typeof pinSizes} sizes
+   * @param {typeof visibleHeaders} headers
    * @returns {(name: string) => string | null | undefined}
    */
-  function pinnedWidth(widths, sizes) {
+  function pinnedWidth(widths, sizes, headers) {
     return (name) => {
       const width = widths[name] ?? sizes?.widths[name];
       if (width !== undefined) return `${width}px`;
-      const header = visibleHeaders.find(({ key }) => key === name);
+      const header = headers.find(({ key }) => key === name);
       return header ? (header.width ?? header.minWidth) : LEADING_WIDTHS[name];
     };
   }
 
   $: pinnedStyle = pins
-    ? pinnedOffsets(pins, pinnedWidth(widths, pinSizes))
+    ? pinnedOffsets(pins, pinnedWidth(widths, pinSizes, visibleHeaders))
     : undefined;
 
   /**
@@ -4018,7 +4025,7 @@
                     class:bx--table-reorder__button={true}
                     class:bx--table-reorder__button--sorted={sorting}
                     aria-label={translateWithId("reorderRow", {
-                      name: rowName(row),
+                      name: rowName(row, rowHeaderColumn),
                     })}
                     aria-haspopup="menu"
                     aria-expanded="false"
@@ -4216,6 +4223,8 @@
                     changedText(
                       cell,
                       lookUpRow(row.id, rowById, retiredRowById),
+                      locale,
+                      translateWithId,
                     )}
                   aiLabelColumns={$aiLabelColumns}
                   {pins}
@@ -4257,7 +4266,7 @@
                     {/if}
                   </slot>
                   <svelte:fragment slot="field" let:cell>
-                    {@const labelText = `${rowName(lookUpRow(row.id, rowById, retiredRowById))}, ${headerNameOf(cell.key)}`}
+                    {@const labelText = `${rowName(lookUpRow(row.id, rowById, retiredRowById), rowHeaderColumn)}, ${headerNameOf(cell.key, visibleHeaders)}`}
                     {@const invalid = Boolean(rowMessages?.errors?.[cell.key])}
                     {@const describedBy =
                       invalid || rowMessages?.warnings?.[cell.key]
@@ -4302,6 +4311,7 @@
                           translateWithId(textId, {
                             name: rowName(
                               lookUpRow(row.id, rowById, retiredRowById),
+                              rowHeaderColumn,
                             ),
                           })}
                         on:open={() => editRef?.open(row.id)}
@@ -4446,11 +4456,11 @@
                       {/if}{#if droppedHeaders.length > 0}
                         <DataTableDroppedCells
                           headers={droppedHeaders}
-                          cells={droppedCells(
-                            row,
-                            droppedHeaders,
+                          cells={droppedCells(row, droppedHeaders, [
                             refreshCount,
-                          )}
+                            changes,
+                            stableHeaders,
+                          ])}
                           offset={visibleHeaders.length}
                           let:cell
                           let:cellIndex
@@ -4602,7 +4612,7 @@
       virtual={virtualData?.isVirtualized && virtualConfig
         ? { rows: rowsToVirtualize, itemHeight: virtualConfig.itemHeight }
         : null}
-      nameOf={rowName}
+      nameOf={(row) => rowName(row, rowHeaderColumn)}
       text={translateWithId}
       bind:draggedId={draggedRowId}
       on:move={({ detail }) => dispatch("row:move", detail)}

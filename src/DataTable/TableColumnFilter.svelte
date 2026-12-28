@@ -148,12 +148,13 @@
   $: found = values
     .map((option) => ({
       ...option,
-      label: labelOf(option.value, $header, numberLocale),
+      label: labelOf(option.value, $header, numberLocale, blankText),
     }))
     .filter(({ label }) =>
       label.toLowerCase().includes(search.trim().toLowerCase()),
     );
   $: params = { name, search: search.trim() };
+  $: blankText = translateWithId("blankValue", params);
   $: if ($open) start();
 
   /** @param {import("./DataTable.svelte").DataTableHeader<any> | undefined} header */
@@ -204,17 +205,23 @@
    * @param {string | number | boolean} value
    * @param {import("./DataTable.svelte").DataTableHeader<any> | undefined} header
    * @param {string | undefined} locale
+   * @param {string} blank
    */
-  function labelOf(value, header, locale) {
-    if (value === "") return translateWithId("blankValue", params);
+  function labelOf(value, header, locale, blank) {
+    if (value === "") return blank;
     return String(displayColumnValue(header, value, locale));
   }
 
-  /** @param {DataTableFilter} filter */
-  function negatedText(filter) {
+  /**
+   * @param {DataTableFilter} filter
+   * @param {unknown[]} _changes
+   */
+  function negatedText(filter, _changes) {
     const { op, values } = closeRange(filter);
     const texts = values.map((value) =>
-      op === "contains" ? String(value) : labelOf(value, $header, numberLocale),
+      op === "contains"
+        ? String(value)
+        : labelOf(value, $header, numberLocale, blankText),
     );
     const [first, last] = texts;
     const value = texts.join(", ");
@@ -316,7 +323,13 @@
               title={translateWithId("removeFilter", params)}
               on:close={() =>
                 setFilters(filters.filter((item) => item !== filter))}
-              >{negatedText(filter)}</Tag
+              >{negatedText(filter, [
+                $header,
+                numberLocale,
+                blankText,
+                translateWithId,
+                params,
+              ])}</Tag
             >
           {/each}
         </div>
