@@ -15,3 +15,13 @@ it("renders the filters beside the list, with the choices and their tags", () =>
     "Bank: Baltica",
   );
 });
+
+it("shows the dates of a facet whose fields load later", () => {
+  const { document } = renderSSR(FilterPanel, {
+    filters: [{ key: "due", op: "gte", values: ["2026-12-14"] }],
+  });
+  const dates = [
+    ...document.querySelectorAll<HTMLInputElement>(".bx--date-picker__input"),
+  ].map((date) => date.value || date.placeholder);
+  expect(dates).toEqual(["2026-12-14", "To"]);
+});

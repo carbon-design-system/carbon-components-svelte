@@ -217,7 +217,10 @@ describe("FilterPanel dates", () => {
       user.click(
         document.querySelector(`[aria-label="${name}"]`) as HTMLElement,
       );
-    await user.click(group("Due").getByRole("textbox", { name: "From" }));
+    // The dates load after the first render.
+    await user.click(
+      await group("Due").findByRole("textbox", { name: "From" }),
+    );
     await pick("Monday, December 7, 2026");
     expect(onchange).not.toHaveBeenCalled();
     await pick("Friday, December 11, 2026");

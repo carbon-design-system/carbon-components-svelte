@@ -34,8 +34,7 @@
   import { createEventDispatcher } from "svelte";
   import Checkbox from "../Checkbox/Checkbox.svelte";
   import { rangeFilter } from "../DataTable/column-filters.js";
-  import DatePicker from "../DatePicker/DatePicker.svelte";
-  import DatePickerInput from "../DatePicker/DatePickerInput.svelte";
+  import DatePickerStandIn from "../DatePicker/DatePickerStandIn.svelte";
   import NumberInput from "../NumberInput/NumberInput.svelte";
   import RadioButton from "../RadioButton/RadioButton.svelte";
   import Search from "../Search/Search.svelte";
@@ -50,6 +49,7 @@
     rangeOf,
     splitFilters,
   } from "./filter-model.js";
+  import { lazyFacetDates } from "./lazy-facet-dates.js";
 
   const dispatch = createEventDispatcher();
 
@@ -63,7 +63,6 @@
   let clearRef = null;
   let search = "";
   let showsAll = false;
-  let calendarOpen = false;
 
   $: ({ editable, locked } = splitFilters(facet, filters));
   $: chosen = editable.flatMap(({ values }) => values);
@@ -182,17 +181,6 @@
     change(filter ? [filter] : []);
   }
 
-  /**
-   * The first of two days is only half of a choice, so the calendar has to
-   * close first.
-   * @param {CustomEvent<any>} event
-   */
-  function chooseDays(event) {
-    const { from = "", to = "" } = event.detail?.dateStr ?? {};
-    if (event.type === "change" && calendarOpen && (from || to)) return;
-    chooseRange(from, to);
-  }
-
   /** @param {CustomEvent<{ checkedIds: ReadonlyArray<string | number> }>} event */
   function chooseBranches(event) {
     const ids = new Set(event.detail.checkedIds.map(String));
@@ -225,6 +213,9 @@
       children?.length ? [value, ...branchesOf(children)] : [],
     );
   }
+
+  // Each choice in the facet tries a failed load again.
+  $: if (facet.type === "date" && filters) lazyFacetDates.load();
 
   // Every branch starts open, so that no choice is out of sight.
   /** @type {any[]} */
@@ -387,32 +378,29 @@
       />
     </div>
   {:else if facet.type === "date"}
-    <DatePicker
-      datePickerType="range"
-      dateFormat="Y-m-d"
-      fullWidth
-      {locale}
-      minDate={facet.min ?? null}
-      maxDate={facet.max ?? null}
-      valueFrom={String(from)}
-      valueTo={String(to)}
-      bind:open={calendarOpen}
-      on:change={chooseDays}
-      on:close={chooseDays}
-    >
-      <DatePickerInput
-        size="sm"
-        hideLabel
-        labelText={translate("rangeFrom", { name })}
-        placeholder={translate("rangeFrom", { name })}
+    {#if $lazyFacetDates}
+      <svelte:component
+        this={$lazyFacetDates}
+        {facet}
+        {locale}
+        from={String(from)}
+        to={String(to)}
+        fromText={translate("rangeFrom", { name })}
+        toText={translate("rangeTo", { name })}
+        on:change={({ detail }) => chooseRange(detail.from, detail.to)}
       />
-      <DatePickerInput
+    {:else}
+      <DatePickerStandIn
         size="sm"
-        hideLabel
-        labelText={translate("rangeTo", { name })}
-        placeholder={translate("rangeTo", { name })}
+        fields={[
+          {
+            value: String(from),
+            placeholder: translate("rangeFrom", { name }),
+          },
+          { value: String(to), placeholder: translate("rangeTo", { name }) },
+        ]}
       />
-    </DatePicker>
+    {/if}
   {/if}
   {#if query && found.length === 0}
     <p role="status" class:bx--filter-panel__none={true}>

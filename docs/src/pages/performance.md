@@ -63,6 +63,7 @@ Components share code, so the first one costs the most. `Button`, `TextInput`, `
 | `DataTable` | 54 kB | 62 kB, for reordering and resizing columns |
 | `ConditionBuilder` | 69 kB | 70 kB, the calendar and the list for several items, when a field uses them |
 | `LineChart` from `/viz` | 72 kB | |
+| `FilterPanel` | 106 kB | 33 kB, the calendar, when a facet has dates |
 
 | Do | Why |
 | :--- | :--- |
