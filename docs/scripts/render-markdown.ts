@@ -4,6 +4,7 @@ import { markupVisitorKeys, parse, walk } from "svelte-ast";
 import { createFormatter } from "./format.ts";
 import { readFrontmatter, splitFrontmatter } from "./frontmatter.ts";
 import { parsesAsSvelte } from "./markdown.ts";
+import { iconPackages, libraryExports } from "./package-exports.ts";
 import { stripDocsOnly } from "./strip-docs-only.ts";
 
 const formatSvelte = createFormatter("svelte");
@@ -85,19 +86,6 @@ const vizNames = new Set(
   componentApi.components
     .filter((c) => c.filePath.startsWith("src/viz/"))
     .map((c) => c.moduleName),
-);
-
-/** The packages with one component per file, by the name of each file. */
-const iconPackages = new Map(
-  [
-    "carbon-pictograms-svelte/lib/Robot.svelte",
-    "carbon-icons-svelte/lib/Add.svelte",
-  ].flatMap((file) =>
-    fs
-      .readdirSync(path.dirname(Bun.resolveSync(file, import.meta.dir)))
-      .filter((name) => name.endsWith(".svelte"))
-      .map((name) => [path.basename(name, ".svelte"), path.dirname(file)]),
-  ),
 );
 
 const HTML_COMMENT_RE = /<!--[\s\S]*?-->/g;
@@ -200,7 +188,10 @@ function injectImportsIntoSvelteSnippet(code: string): string {
             if (expr.type === "Identifier" && isIconName(expr.name)) {
               icons.add(expr.name);
             }
-          } else if (node.type === "UseDirective") {
+          } else if (
+            node.type === "UseDirective" &&
+            libraryExports(".").has(node.name)
+          ) {
             actions.add(node.name);
           }
         },
