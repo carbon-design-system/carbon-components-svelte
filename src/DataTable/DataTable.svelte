@@ -1187,7 +1187,8 @@
     multiple: sortBy !== undefined,
     headers,
     sortsAlways,
-    isSortable: isHeaderSortable,
+    isSortable: (/** @type {DataTableHeader<Row>} */ header) =>
+      isHeaderSortable(header, sortable),
   });
   /**
    * The ids that match the search and the filters, once either applied.
@@ -1868,8 +1869,9 @@
    * table-level `sortable` in either direction (`false` opts out, `true` or
    * a comparator opts in); unset inherits `sortable`.
    * @param {DataTableHeader<Row>} header
+   * @param {boolean} sortable
    */
-  function isHeaderSortable(header) {
+  function isHeaderSortable(header, sortable) {
     if (header.sort === false) return false;
     if (header.sort === true || typeof header.sort === "function") {
       return true;
@@ -1926,13 +1928,14 @@
 
   $: sortRules = sortRulesOf(sortBy, sortKey, sortDirection);
   $: {
-    void [sortable, sortAlways];
+    void sortAlways;
     tableSort.set({
       rules: sortRules,
       multiple: sortBy !== undefined,
       headers: stableHeaders,
       sortsAlways,
-      isSortable: isHeaderSortable,
+      isSortable: (/** @type {DataTableHeader<Row>} */ header) =>
+        isHeaderSortable(header, sortable),
     });
   }
 
@@ -2276,7 +2279,7 @@
   // A key without a header sorts too, when the table is `sortable`.
   $: activeRules = sortRules.flatMap(({ key, direction }) => {
     const header = stableHeaders.find((header) => header.key === key);
-    if (header ? !isHeaderSortable(header) : !sortable) return [];
+    if (header ? !isHeaderSortable(header, sortable) : !sortable) return [];
     const compare = header?.sort;
     return {
       key,
@@ -3216,7 +3219,7 @@
     dispatch("click", { header });
 
     // A computed column never sorts: it has no value to sort by.
-    if (header.sort !== false && isHeaderSortable(header)) {
+    if (header.sort !== false && isHeaderSortable(header, sortable)) {
       const { shiftKey, detail } = /** @type {MouseEvent} */ (event);
       const adds =
         sortBy !== undefined && (shiftKey || (detail === 0 && shiftKeyPress));
@@ -3720,7 +3723,7 @@
                       headerStyle(header),
                       pins?.columns[header.key]?.style,
                     )}
-                    sortable={isHeaderSortable(header)}
+                    sortable={isHeaderSortable(header, sortable)}
                     {...headerSort(header.key)}
                     resize={resizeOf(header)}
                     {...tableHeaderTranslateWithId
@@ -3754,7 +3757,7 @@
                       headerStyle(header),
                       pins?.columns[header.key]?.style,
                     )}
-                    sortable={isHeaderSortable(header)}
+                    sortable={isHeaderSortable(header, sortable)}
                     {...headerSort(header.key)}
                     resize={resizeOf(header)}
                     {...tableHeaderTranslateWithId
