@@ -23,6 +23,16 @@ Put the panel in an [anchored](/components/UIShell#anchored-panel) `HeaderAction
 | `runningText` | With `progress` | When `update` sets `progress` to `undefined` |
 | A day | All others, newest first | |
 
+Set `priority` on a message with `needsAction` that can't wait. The highest number comes first in its group, then the newest message, so `maxMessages` doesn't leave it out. Without `priority`, it is `0`. Nothing moves while the panel is open: a message that arrives comes first, and has its place by `priority` when the panel opens again.
+
+```js
+messages.add({
+  title: "Checkout is down in 3 regions",
+  needsAction: true,
+  priority: 1,
+});
+```
+
 Solving a message moves it to its day, with who solved it below the title. Set `resolvedText` to change that text.
 
 Days and times are in the locale and time zone of the user. Set `locale` and `timeZone` to change them. With server-side rendering, also set `now`, so that the server and the client agree.
