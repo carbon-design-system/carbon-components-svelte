@@ -3,8 +3,8 @@
 // A prop changed after mount leaves the page as if the component had started
 // with it. Each component is mounted twice per prop: once with the prop
 // changed later, once with it from the start. Svelte 5 only: it is one sweep
-// of the components' logic, and `hidden-inputs.test.ts` covers what the other
-// versions track differently.
+// of the components' logic, and svelte-lint's `no-hidden-reactive-inputs`
+// covers what the other versions track differently.
 import { render } from "@testing-library/svelte";
 import { type ComponentType, type SvelteComponent, tick } from "svelte";
 import type { Expression } from "svelte-ast";

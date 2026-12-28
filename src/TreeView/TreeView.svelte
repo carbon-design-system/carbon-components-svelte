@@ -4267,6 +4267,7 @@
       scrollTop = 0;
     }
   }
+  // eslint-disable-next-line svelte/no-hidden-reactive-inputs -- the caches are rebuilt from `editedNodes`
   $: levelPath = levels ? resolveLevelPath(levelId, editedNodes) : [];
   /** @type {Node | undefined} */
   let levelBranch;

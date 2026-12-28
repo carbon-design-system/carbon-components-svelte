@@ -144,6 +144,7 @@
   // Read when the popover opens: nothing reports a `dir` change. A
   // `bind:this` ref in `$:` would re-run it on every update, so a function
   // reads `ref`.
+  // eslint-disable-next-line svelte/no-hidden-reactive-inputs -- `ref`, see above
   $: rtl = open && isInlineAlign(align) && readRtl($layoutDirection);
 
   /** @param {"ltr" | "rtl" | undefined} contextDirection */

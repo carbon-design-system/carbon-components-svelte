@@ -283,6 +283,7 @@
   style={groupStyle}
 >
   <slot />
+  <!-- eslint-disable svelte/no-hidden-reactive-inputs -- only the first render reads the props -->
   {#if shownOverflow(mounted, overflow).count > 0}
     <UserAvatarGroupOverflow
       label={shownOverflow(mounted, overflow).label}
@@ -291,5 +292,6 @@
       on:click={handleOverflowClick}
     />
   {/if}
+  <!-- eslint-enable svelte/no-hidden-reactive-inputs -->
   <slot name="overflow" {hidden} />
 </Stack>
