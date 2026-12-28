@@ -2253,6 +2253,18 @@ assets:
         name: Documentation
         action: link
         url: https://svelte.carbondesignsystem.com/components/StackedBar
+  stage-compare:
+    name: Stage compare
+    status: stable
+    type: component
+    platform: web
+    framework: svelte
+    thumbnailPath: './thumbnails/stage-compare.svg'
+    demoLinks:
+      - type: other
+        name: Documentation
+        action: link
+        url: https://svelte.carbondesignsystem.com/components/StageCompare
   star-rating:
     name: Star rating
     status: stable
