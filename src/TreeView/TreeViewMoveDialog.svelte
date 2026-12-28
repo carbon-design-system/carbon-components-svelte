@@ -63,8 +63,9 @@
   /**
    * Why a branch can't be picked, or `null`.
    * @param {string | number | null} parentId
+   * @param {unknown[]} [_changes]
    */
-  function findReason(parentId) {
+  function findReason(parentId, _changes) {
     if (id === null) return null;
     return parentId === fromId ? text("moveHere", {}) : whyNot(id, parentId);
   }
@@ -123,7 +124,8 @@
 
   $: if (id !== shownId) show(id);
   $: picked = selectedIds.length > 0 ? selectedIds[0] : null;
-  $: pickedReason = picked === null ? null : findReason(branchId(picked));
+  $: pickedReason =
+    picked === null ? null : findReason(branchId(picked), [id, text, whyNot]);
   $: pickedName = picked === null ? "" : findName(branches, picked);
 
   /**

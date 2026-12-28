@@ -3532,11 +3532,9 @@
 
   /**
    * @param {Node | undefined} node
-   * @param {ReadonlyArray<Node["id"]>} _expandedIds
-   * @param {ReadonlyArray<Node["id"]>} _selectedIds
-   * @param {ReadonlyArray<Node["id"]>} _checkedIds
+   * @param {...unknown} _state What `withLiveState` reads
    */
-  function resolveMenuNode(node, _expandedIds, _selectedIds, _checkedIds) {
+  function resolveMenuNode(node, ..._state) {
     return node
       ? { ...withLiveState(node), leaf: !isExpandableNode(node) }
       : null;
@@ -3675,9 +3673,10 @@
     hasMenu && menuNodeId !== null
       ? resolveMenuNode(
           cachedNodeMap?.get(menuNodeId),
-          expandedIds,
-          selectedIds,
-          checkedIds,
+          expandedIdsSet,
+          selectedIdsSet,
+          checkedIdsSet,
+          indeterminateIdsSet,
         )
       : null;
 
@@ -4417,8 +4416,10 @@
         levelBranch
           ? /** @type {Node[]} */ (levelBranch.nodes ?? [])
           : editedNodes,
-        expandedIds,
-        selectedIds,
+        expandedIdsSet,
+        selectedIdsSet,
+        checkedIdsSet,
+        indeterminateIdsSet,
       )
     : [];
 </script>
