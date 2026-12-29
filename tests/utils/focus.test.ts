@@ -6,7 +6,7 @@ import {
   restoreFocus,
   returnFocus,
 } from "../../src/utils/focus.js";
-import { user } from "../utils/user";
+import { user } from "./user";
 
 afterEach(() => {
   document.body.innerHTML = "";
