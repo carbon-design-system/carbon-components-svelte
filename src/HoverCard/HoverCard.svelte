@@ -12,8 +12,8 @@
    * a click, and `Tooltip` for a text label with nothing to interact with.
    *
    * @restProps {span}
-   * @event {null} open
-   * @event {null} close
+   * @event {null} open - Dispatched when the card opens.
+   * @event {null} close - Dispatched when the card closes.
    * @event {CustomEvent<null>} introstart
    * @event {CustomEvent<null>} introend
    * @event {CustomEvent<null>} outrostart
