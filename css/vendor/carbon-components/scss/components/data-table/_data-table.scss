@@ -165,19 +165,44 @@
 /// @group components
 @mixin data-table-selected-forced-colors {
   @media (forced-colors: active) {
+    // Each selector ties the fill of a zebra, highlighted or expandable row
+    // and wins on order.
     .#{$prefix}--data-table
       tbody
-      .#{$prefix}--data-table--selected
+      tr:nth-child(n).#{$prefix}--data-table--selected
       :is(td, th),
     .#{$prefix}--data-table
       tbody
-      .#{$prefix}--data-table--selected:hover
+      tr:nth-child(n).#{$prefix}--data-table--selected:hover
+      :is(td, th),
+    .#{$prefix}--data-table--zebra
+      tbody
+      tr:nth-child(n).#{$prefix}--data-table--selected:is(
+        .#{$prefix}--data-table--highlighted-row,
+        :first-of-type,
+        :last-of-type
+      )
+      :is(td, th),
+    .#{$prefix}--data-table
+      .#{$prefix}--parent-row.#{$prefix}--data-table--selected.#{$prefix}--expandable-row
+      :is(td, th),
+    .#{$prefix}--data-table
+      .#{$prefix}--parent-row.#{$prefix}--data-table--selected.#{$prefix}--expandable-row:hover
       :is(td, th) {
       forced-color-adjust: none;
       border-block-color: Highlight;
       background-color: Highlight;
       color: HighlightText;
       transition: none;
+    }
+
+    .#{$prefix}--data-table
+      tbody
+      .#{$prefix}--data-table--selected
+      :is(td, th)
+      :is(a:any-link, .#{$prefix}--link:not(.#{$prefix}--link--disabled)) {
+      color: HighlightText;
+      text-decoration: underline;
     }
 
     .#{$prefix}--data-table

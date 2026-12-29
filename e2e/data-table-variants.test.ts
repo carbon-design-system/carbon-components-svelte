@@ -1,4 +1,5 @@
 import { pixels } from "plautus";
+import { cssColor } from "./helpers/colors";
 import { expect, test } from "./helpers/host";
 
 // A collapsed expandable ToolbarSearch is a 32px square in a small
@@ -86,4 +87,89 @@ test("marks a highlighted row in forced colors", async ({ page }) => {
     });
   expect(bar).toMatchObject({ width: "3px", content: '""' });
   expect(bar.backgroundColor).not.toBe(canvas);
+});
+
+test("keeps checked row links and highlighted fill readable in forced colors", async ({
+  page,
+}) => {
+  await page.emulateMedia({ forcedColors: "active" });
+  await page.goto("/data-table-variants.html");
+  const section = page.locator("[data-testid=highlighted]");
+  const tables = section.locator("table");
+  const result = await tables.nth(2).evaluate((table) => {
+    const rows = [...table.querySelectorAll("tbody tr")];
+    const checkedCell = rows[0]?.querySelector("td:nth-child(2)");
+    const checkedLink = checkedCell?.querySelector("a");
+    const bothFirstCell = rows[1]?.querySelector("td:first-child");
+    const bothCell = rows[1]?.querySelector("td:nth-child(2)");
+    const bothLink = bothCell?.querySelector("a");
+    if (
+      !checkedCell ||
+      !checkedLink ||
+      !bothFirstCell ||
+      !bothCell ||
+      !bothLink
+    ) {
+      throw new Error("Expected checked and highlighted rows with links");
+    }
+    const checkedStyle = getComputedStyle(checkedCell);
+    const checkedLinkStyle = getComputedStyle(checkedLink);
+    const bothStyle = getComputedStyle(bothCell);
+    const bothLinkStyle = getComputedStyle(bothLink);
+    const barStyle = getComputedStyle(bothFirstCell, "::after");
+    return {
+      checkedBg: checkedStyle.backgroundColor,
+      checkedColor: checkedStyle.color,
+      checkedLinkColor: checkedLinkStyle.color,
+      checkedLinkUnderline: checkedLinkStyle.textDecorationLine,
+      bothBg: bothStyle.backgroundColor,
+      bothColor: bothStyle.color,
+      bothLinkColor: bothLinkStyle.color,
+      bothLinkUnderline: bothLinkStyle.textDecorationLine,
+      barWidth: barStyle.width,
+      barContent: barStyle.content,
+      barBg: barStyle.backgroundColor,
+    };
+  });
+
+  expect(result.checkedLinkColor).toBe(result.checkedColor);
+  expect(result.checkedLinkUnderline).toContain("underline");
+  expect(result.bothBg).toBe(result.checkedBg);
+  expect(result.bothColor).toBe(result.checkedColor);
+  expect(result.bothLinkColor).toBe(result.checkedColor);
+  expect(result.bothLinkUnderline).toContain("underline");
+  expect(result.barWidth).toBe("3px");
+  expect(result.barContent).toBe('""');
+  expect(result.barBg).toBe(result.checkedColor);
+});
+
+test("fills a checked zebra or expandable row in forced colors, also on hover", async ({
+  page,
+}) => {
+  await page.emulateMedia({ forcedColors: "active" });
+  await page.goto("/data-table-variants.html");
+  const expected = {
+    fills: [await cssColor(page, "Highlight")],
+    link: await cssColor(page, "HighlightText"),
+  };
+  const links = page
+    .getByTestId("checked-links")
+    .locator(".bx--data-table--selected td:last-child a");
+  await expect(links).toHaveCount(3);
+  for (const link of await links.all()) {
+    const colors = () =>
+      link.evaluate((link) => ({
+        fills: [
+          ...new Set(
+            [...(link.closest("tr") as Element).children].map(
+              (cell) => getComputedStyle(cell).backgroundColor,
+            ),
+          ),
+        ],
+        link: getComputedStyle(link).color,
+      }));
+    expect(await colors()).toEqual(expected);
+    await link.hover();
+    expect(await colors()).toEqual(expected);
+  }
 });
