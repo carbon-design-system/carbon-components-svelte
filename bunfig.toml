@@ -79,6 +79,7 @@ maxWarnings = 0
 "object-shorthand" = "error"
 "one-var" = ["error", "never"]
 "oxc/no-accumulating-spread" = "error"
+"operator-assignment" = "error"
 "prefer-arrow-callback" = "error"
 "prefer-exponentiation-operator" = "error"
 "prefer-object-has-own" = "error"
