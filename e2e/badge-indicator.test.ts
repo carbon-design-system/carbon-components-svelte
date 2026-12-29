@@ -27,3 +27,16 @@ test("a count has an edge in forced colors", async ({ page, browserName }) => {
   await page.goto("/action-bar-badge.html");
   await expect(page.getByText("99+")).toHaveCSS("outline-style", "solid");
 });
+
+test("the icon of a button with a badge is in the middle", async ({ page }) => {
+  await page.goto("/badge-indicator.html");
+  const button = page.getByRole("button", { name: "Notifications" });
+  const off = await button.evaluate((el) => {
+    const middle = (node: Element) => {
+      const { top, height } = node.getBoundingClientRect();
+      return top + height / 2;
+    };
+    return middle(el.querySelector("svg") as SVGElement) - middle(el);
+  });
+  expect(Math.abs(off)).toBeLessThanOrEqual(1);
+});

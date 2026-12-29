@@ -407,8 +407,8 @@
   }
 
   // ccs: in flow, an icon would push the label below it by its baseline.
-  .#{$prefix}--btn--lg,
-  .#{$prefix}--btn--xl {
+  .#{$prefix}--btn--lg:not(.#{$prefix}--btn--icon-only),
+  .#{$prefix}--btn--xl:not(.#{$prefix}--btn--icon-only) {
     .#{$prefix}--btn__icon,
     .#{$prefix}--btn__icon-slot > svg,
     .#{$prefix}--btn__loading {
