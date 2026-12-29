@@ -566,7 +566,7 @@ Complete every check before you mark a pull request ready for review.
 
 ### Visual
 
-Measure positions and sizes in the browser (`getBoundingClientRect`, computed styles). A scaled screenshot gives wrong numbers. An element box does not show where text sits. To find the text, put a zero-height `inline-block` in the line for the baseline, and use canvas `measureText("H").actualBoundingBoxAscent` for the cap height. Use `getBBox` on an icon's paths for its ink. In e2e tests, use `parity(scope).toHold(rule)` from `e2e/helpers/parity.ts` with the rules `aligned`, `pitch`, `fits`, `borders`, `overflow` and `ring`; see [E2E testing with Playwright](contributing/testing.md#e2e-testing-with-playwright).
+Measure positions and sizes in the browser (`getBoundingClientRect`, computed styles). A scaled screenshot gives wrong numbers. An element box does not show where text sits. To find the text, put a zero-height `inline-block` in the line for the baseline, and use canvas `measureText("H").actualBoundingBoxAscent` for the cap height. Use `getBBox` on an icon's paths for its ink. In e2e tests, use `parity(scope).toHold(rule)` from `e2e/helpers/parity.ts` with the rules `aligned`, `pitch`, `fits`, `borders`, `overflow` and `ring`; see [E2E testing with Playwright](contributing/testing.md#e2e-testing).
 
 | Check | Method |
 | :--- | :--- |
