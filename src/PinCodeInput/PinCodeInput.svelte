@@ -224,6 +224,7 @@
   import { formReset } from "../utils/form-reset.js";
   import { getIconContext } from "../utils/icon-context.js";
   import { useId } from "../utils/id-scope.js";
+  import { isImeComposition } from "../utils/ime-composition.js";
   import { preserveFocusSelection } from "../utils/preserve-focus-selection.js";
   import { normalizePinCodeInputSize } from "../utils/size-aliases.js";
   import { titleWhenTruncated } from "../utils/title-when-truncated.js";
@@ -465,6 +466,7 @@
 
   /** @type {(index: number, event: KeyboardEvent) => void} */
   function handleKeydown(index, event) {
+    if (isImeComposition(event)) return;
     switch (event.key) {
       case "Backspace":
         if (readonly || effectiveDisabled) break;
@@ -499,7 +501,6 @@
           !event.ctrlKey &&
           !event.metaKey &&
           !event.altKey &&
-          !event.isComposing &&
           code[index]
         ) {
           const input = inputs[index];
