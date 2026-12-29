@@ -1,6 +1,7 @@
 ---
 components: ["Splitter"]
 description: Splitters divide a view into two resizable panes, such as a list beside its details or an editor above its output.
+keywords: ["resizable panels"]
 ---
 
 <script>

@@ -1,6 +1,7 @@
 ---
 components: ["CssGrid", "CssColumn"]
 description: CssGrid lays out a page on Carbon's 2x grid with CSS Grid, so columns can span, start and end on any grid line at each breakpoint.
+keywords: ["columns"]
 ---
 
 ## Basic

@@ -1,5 +1,6 @@
 ---
 description: Dividers separate content with a thin rule, horizontally between stacked sections or vertically between items in a row.
+keywords: ["separator", "hr"]
 ---
 
 <script>

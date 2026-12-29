@@ -1,5 +1,6 @@
 ---
 description: Floating portals render content positioned relative to an anchor element, for dropdowns, popovers, and menus.
+keywords: ["popper"]
 ---
 
 <script>

@@ -1,5 +1,6 @@
 ---
 description: Stacks arrange elements vertically or horizontally with a consistent gap between them, using Carbon layout tokens.
+keywords: ["flex", "spacing"]
 ---
 
 <script>

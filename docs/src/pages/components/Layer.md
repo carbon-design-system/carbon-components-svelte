@@ -1,5 +1,6 @@
 ---
 description: Layer puts content on the next Carbon surface, so fields, tiles, and borders inside it contrast with the surface below.
+keywords: ["elevation"]
 ---
 
 <script>
