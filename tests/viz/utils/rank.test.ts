@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { getRanks } from "../../../src/viz/utils/rank.js";
 
 function item(id: string, value: number) {

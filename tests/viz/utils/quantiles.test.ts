@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { quantile, sortedFinite } from "../../../src/viz/utils/quantiles.js";
 
 describe("quantile", () => {

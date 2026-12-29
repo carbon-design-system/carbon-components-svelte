@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { pathLine, splitRuns } from "../../../src/viz/utils/path-line.js";
 
 describe("pathLine", () => {

@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { buildHeatGrid, heatColor } from "../../../src/viz/utils/heat-grid.js";
 
 type Row = { day: string; block: string; n: number };

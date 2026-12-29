@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { lttb } from "../../../src/viz/utils/downsample-lttb.js";
 
 type Row = { x: number; y: number };

@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { getShares } from "../../../src/viz/utils/shares.js";
 
 function item(id: string, value: number) {

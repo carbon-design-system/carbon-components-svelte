@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { joinSync } from "../../../src/viz/Chart/sync.js";
 
 describe("joinSync", () => {

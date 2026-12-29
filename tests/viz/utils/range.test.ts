@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { getRangeGeometry } from "../../../src/viz/utils/range.js";
 
 describe("getRangeGeometry", () => {

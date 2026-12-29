@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { buildDonut } from "../../../src/viz/DonutChart/donut-geometry.js";
 
 type Row = { device: string; sessions: number };

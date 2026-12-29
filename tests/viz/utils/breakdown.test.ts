@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { getBreakdown } from "carbon-components-svelte/viz/utils/breakdown.js";
 
 const rows = [

@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { getBulletGeometry } from "../../../src/viz/utils/bullet.js";
 
 describe("getBulletGeometry", () => {
