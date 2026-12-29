@@ -30,6 +30,7 @@ components:
     "Content",
     "SkipToContent",
     "HeaderGlobalAction",
+    "UIShellContainer",
   ]
 description: The UI shell provides components for building application shells and navigation — header, side navigation, and content areas.
 keywords: ["navbar", "sidebar", "hamburger", "topbar"]
@@ -685,6 +686,32 @@ Show an app-wide state, such as staging or an incident, with a [ShellBanner](/co
 ## Bottom nav
 
 In an app where three or four pages do most of the work, keep them at the bottom of a phone with a [BottomNav](/components/BottomNav). Its "More" button takes the place of the header's menu button there.
+
+## Contained
+
+By default the shell spans the window: the header and side nav are fixed to it, and `Content` scrolls with the page. Wrap the shell in `UIShellContainer` to place it inside a box, such as a product preview in documentation, an app embedded in another app, or a pane in a split view.
+
+The shell then goes by the container's width, not the window's, so its side nav collapses behind the menu button when the container is narrower than `expansionBreakpoint`. Each container keeps its own open, collapsed and mobile state, so several shells can share a page.
+
+<FileSource src="/framed/UIShell/UIShellContained" />
+
+Set `height` to a CSS length, or a number of pixels, to scroll `Content` below the header. Without it, the container grows with its content.
+
+`Content` renders a `div` there, since the page has its own `main`, with an id of its own that `SkipToContent` links to. `Breakpoint` and `breakpointObserver` inside the container report the container's size.
+
+### Contained in another theme
+
+Put the container in a [ThemeZone](/components/ThemeZone) for a dark app on a light page, or the same app in two themes side by side.
+
+<FileSource src="/framed/UIShell/UIShellContainedTheme" />
+
+### Expand to the window
+
+Bind `expanded` to fill the window with the shell, over the page and its own shell. It is the same shell, so its open nav, scroll position and focus carry over. The page behind it doesn't scroll until `expanded` is `false` again.
+
+<FileSource src="/framed/UIShell/UIShellContainedExpand" />
+
+The container clips what its shell draws, so a `Modal` inside it covers the container, not the window. To cover the window, render the modal outside the container, or expand the shell first. Focus mode and `BottomNav` are for a shell that spans the window.
 
 ## Classic theme
 
