@@ -15,7 +15,7 @@
    */
 
   /**
-   * @event close
+   * @event close - Dispatched when the user closes a banner. Cancelable: call `preventDefault()` to keep it open.
    * @property {string | undefined} dismissId
    * @property {Item} [item] - The closed banner, with `items`.
    * @restProps {section}
