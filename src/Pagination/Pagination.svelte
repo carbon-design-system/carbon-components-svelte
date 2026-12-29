@@ -324,9 +324,10 @@
     page = totalPages;
   }
   $: if (prevPage !== page || prevPageSize !== pageSize) {
-    if (prevPage !== undefined) dispatch("update", { pageSize, page });
+    const mounted = prevPage !== undefined;
     prevPage = page;
     prevPageSize = pageSize;
+    if (mounted) dispatch("update", { pageSize, page });
   }
   $: selectItems =
     pageInputType === "input"
