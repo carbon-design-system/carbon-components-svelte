@@ -12,9 +12,11 @@ export default {
     unit: {
       tests: "tests/**/*.{test,spec}.{js,jsx,ts,tsx,mjs,mts,cjs,cts}",
       run: "bun run test {files}",
-      // Counts the selected tests that already passed on the same inputs;
-      // they all still run. CI's test-results job writes the store.
-      results: "shadow",
+      // `test:changed` skips a test that already passed on the same inputs,
+      // read from the report `bun run test` writes. CI skips none: it counts
+      // them, and its test-results job writes the store.
+      results: "local",
+      report: "node_modules/.cache/bun-test/unit.xml",
       root: "tests",
       // Read only by `test:types` (svelte-typecheck), which runs whenever the
       // unit job does. `tests/tsconfig.json` isn't one: Bun reads it to

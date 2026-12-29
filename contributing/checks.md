@@ -10,7 +10,7 @@ The shortest loop, in order:
 | --- | --- | --- |
 | Everything below that CI would fail on, before you push | `bun run verify` | About 6 s, then the unit tests your branch can reach. It prints one line per step and the output of the steps that fail. `--no-tests` leaves the tests out, `--e2e` adds the E2E tests, and `--base <ref>` compares with another branch, as in a stack |
 | Format and lint what you touched | `bun fmt <paths> && bun lint --fix <paths> && bun lint:svelte --fix <paths>` | Under a second |
-| Run the unit tests your branch can reach | `bun run test:changed` | Plans in under a second, then runs `bun run test` on the selection |
+| Run the unit tests your branch can reach | `bun run test:changed` | Plans in under a second, then runs `bun run test` on the selection. A rerun skips the files that passed on the same inputs; after a change bivium can't see, such as a rebuilt file git ignores, `bun run test:changed --no-skip` runs them all |
 | Rerun only the unit tests that just failed | `bun run test:failed` | Reruns the files the last `bun run test` reported a failure in, from its junit report in `node_modules/.cache/bun-test/`. Use it to tell a real failure from one that only fails under load |
 | Type-check tests after an API change | `bun build:docs && bun test:types` | `build:docs` refreshes the generated `.d.ts` |
 | Type-check `src/` itself | `bun build:docs && bun test:src-types && bun test:src-svelte` | `static-checks` runs both on every PR, and unit tests don't catch what they report |
