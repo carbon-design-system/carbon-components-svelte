@@ -4,6 +4,7 @@
    */
 
   /**
+   * The ids of the checked options in the group.
    * @type {ReadonlyArray<string>}
    * @bindable writable
    */
