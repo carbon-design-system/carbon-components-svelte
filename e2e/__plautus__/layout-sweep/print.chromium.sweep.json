@@ -1,0 +1,16 @@
+[
+  {
+    "variant": "320",
+    "rule": "fits",
+    "kind": "cut by ancestor",
+    "path": "pre[data-testid=\"code\"]",
+    "message": "pre[data-testid=\"code\"]: text is cut by body.bx--body--with-modal-open by 408.17px"
+  },
+  {
+    "variant": "672",
+    "rule": "fits",
+    "kind": "cut by ancestor",
+    "path": "pre[data-testid=\"code\"]",
+    "message": "pre[data-testid=\"code\"]: text is cut by body.bx--body--with-modal-open by 56.17px"
+  }
+]

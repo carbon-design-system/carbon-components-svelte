@@ -794,6 +794,19 @@ $ccs-prose-variants: (
     overflow-x: auto;
   }
 
+  // Paper doesn't scroll, and has no hover to show where a link goes.
+  @media print {
+    #{$p} pre#{$x} {
+      overflow: visible;
+      white-space: pre-wrap;
+    }
+
+    #{$p} a#{$x}[href^="http"]::after {
+      content: " (" attr(href) ")";
+      overflow-wrap: anywhere;
+    }
+  }
+
   // Skip rendering offscreen code blocks and figures. Paint containment
   // clips overflow, which is why tables, which can overflow, aren't
   // included; `pre` scrolls its own overflow.

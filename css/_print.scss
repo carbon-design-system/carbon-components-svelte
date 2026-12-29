@@ -1,0 +1,72 @@
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+
+/// Print rules for what only works on a screen. Controls of a table, small
+/// layers over the page and skeletons are left out, and closed content
+/// prints. An open modal or side panel still prints, since that may be what
+/// the reader wants on paper.
+/// @access private
+/// @group components
+@mixin print {
+  @media print {
+    .#{$prefix}--table-toolbar,
+    .#{$prefix}--pagination,
+    .#{$prefix}--pagination-nav,
+    .#{$prefix}--selection-bar,
+    .#{$prefix}--skip-to-content,
+    .#{$prefix}--tooltip,
+    .#{$prefix}--tooltip-portal,
+    .#{$prefix}--hover-card,
+    .#{$prefix}--overflow-menu-options,
+    .#{$prefix}--menu,
+    .#{$prefix}--notification-queue,
+    .#{$prefix}--loading-overlay,
+    .#{$prefix}--skeleton,
+    .#{$prefix}--skeleton__text,
+    .#{$prefix}--skeleton__heading,
+    .#{$prefix}--skeleton__placeholder {
+      display: none;
+    }
+
+    // The selector that keeps a closed item closed; it ties and comes later.
+    .#{$prefix}--accordion__item:not(.#{$prefix}--accordion__item--active):not(.#{$prefix}--accordion__item--collapsing)
+      > .#{$prefix}--accordion__content,
+    .#{$prefix}--disclosure__content {
+      display: block;
+      padding-top: $carbon--spacing-03;
+      padding-bottom: $carbon--spacing-06;
+    }
+
+    // A browser prints no backgrounds, so the edge of a tile is a border.
+    .#{$prefix}--tile,
+    .#{$prefix}--card {
+      border: 1px solid $border-subtle;
+    }
+
+    .#{$prefix}--data-table tr,
+    .#{$prefix}--tile,
+    .#{$prefix}--card,
+    .#{$prefix}--inline-notification {
+      break-inside: avoid;
+    }
+
+    .#{$prefix}--accordion__heading,
+    :is(h1, h2, h3, h4, h5, h6) {
+      break-after: avoid;
+    }
+
+    // The scroll box of a sticky header has a height an app can set inline,
+    // which would cut the rows.
+    .#{$prefix}--data-table_inner-container {
+      display: contents;
+    }
+
+    .#{$prefix}--data-table.#{$prefix}--data-table--sticky-header thead th {
+      position: static;
+    }
+  }
+}
+
+@include exports("print") {
+  @include print;
+}
