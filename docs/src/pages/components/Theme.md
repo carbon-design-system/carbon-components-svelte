@@ -291,6 +291,28 @@ css(); // :root[theme="g100"] { --cds-button-primary: #d02670; ... }
 css(".brand-zone");
 ```
 
+## Printing
+
+The stylesheets leave out what only works on a screen and print the rest.
+
+| On paper | What |
+| :--- | :--- |
+| Left out | The UI Shell, the toolbar and pagination of a table, tooltips, menus, the notification queue and skeletons |
+| In full | Closed Accordion and Disclosure items, a table with a sticky header, and code in [Prose](/components/Prose), which also prints the address of each external link |
+| In one piece | Table rows, tiles and notifications don't break across pages |
+
+An open modal or side panel prints. A closed item with `lazy` has no content yet, so it stays empty. To print every row and column of a table, see [Print](/components/DataTable#print).
+
+Change a rule in your own `@media print` block, loaded after the stylesheet:
+
+```css
+@media print {
+  .bx--table-toolbar {
+    display: flex;
+  }
+}
+```
+
 ## Token data
 
 Import token names and values from `carbon-components-svelte/tokens` to list tokens, build a palette, or pass a theme color to code that can't read CSS custom properties, such as a canvas. The data comes from the same build as `all.css`, so it has the same Carbon v11 names and values.
