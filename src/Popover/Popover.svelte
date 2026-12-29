@@ -295,7 +295,13 @@
   }
 
   function slide() {
-    return ref && isVertical(side) ? overflowShift(ref) : 0;
+    if (!ref || !isVertical(side)) return 0;
+    const anchor = portalled ? markerRef?.parentElement : ref.parentElement;
+    if (!anchor) return 0;
+    // An anchor out of view takes its popover along.
+    const { left, right } = anchor.getBoundingClientRect();
+    const outOfView = right < 0 || left > document.documentElement.clientWidth;
+    return outOfView ? 0 : overflowShift(ref);
   }
 
   /** @param {string} placementSide */

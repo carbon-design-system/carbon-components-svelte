@@ -1,6 +1,7 @@
 import type { Locator, Page } from "statius/test";
 import { expect, test } from "./helpers/host";
 import { measurePopover } from "./helpers/popover";
+import { nextFrames } from "./helpers/timers";
 
 // A portalled Popover, and the Toggletip built on it, fits in the window
 // and points its caret at the anchor: on the page and in a Modal, at 320
@@ -94,3 +95,38 @@ test("a new align while open takes its own side and edge", async ({ page }) => {
     expect(Math.abs((box?.x ?? 0) - (anchor?.x ?? 0))).toBeLessThanOrEqual(1);
   }).toPass({ timeout: 2000 });
 });
+
+for (const dir of ["ltr", "rtl"] as const)
+  test(`a popover leaves the window with its anchor and the page doesn't scroll sideways, ${dir}`, async ({
+    page,
+  }) => {
+    await resize(page, 640);
+    await page.goto(`/popover-portal-fit.html?dir=${dir}`);
+    await page.getByRole("button", { name: "Popover on the page" }).click();
+    const popover = page.locator(".bx--popover--portal");
+    await expect(popover).toBeVisible();
+    const read = () =>
+      popover.evaluate((el) => {
+        const { left, right, width } = el.getBoundingClientRect();
+        const { scrollWidth, clientWidth } = document.documentElement;
+        return {
+          inView: right > 0 && left < clientWidth,
+          width,
+          sideways: scrollWidth - clientWidth,
+        };
+      });
+    const { width } = await read();
+    const gone = { inView: false, width, sideways: 0 };
+
+    // As a table that scrolls does with a cell.
+    await page.getByTestId("page-popover").evaluate((anchor) => {
+      if (anchor.parentElement) anchor.parentElement.style.overflow = "hidden";
+      anchor.style.insetInlineStart = "800px";
+    });
+    await expect.poll(read).toEqual(gone);
+
+    // A resize fits an open popover again.
+    await resize(page, 600);
+    for (let i = 0; i < 4; i++) await nextFrames(page);
+    expect(await read()).toEqual(gone);
+  });
