@@ -78,7 +78,7 @@
   }));
 
   let axis: TimelineAxis;
-  let selectedIndex = ZOOMS.findIndex((name) => name === zoom);
+  let selectedIndex = ZOOMS.indexOf(zoom as (typeof ZOOMS)[number]);
 
   $: span = timelineSpan(
     rows.flatMap((row) => [row.start, row.end]),

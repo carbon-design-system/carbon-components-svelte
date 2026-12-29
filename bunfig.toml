@@ -92,6 +92,7 @@ maxWarnings = 0
 "unicorn/no-negated-condition" = "error"
 "unicorn/no-useless-switch-case" = "error"
 "unicorn/prefer-array-find" = "error"
+"unicorn/prefer-array-index-of" = "error"
 "unicorn/prefer-keyboard-event-key" = "error"
 "unicorn/prefer-node-protocol" = "error"
 "unicorn/prefer-number-properties" = "error"
