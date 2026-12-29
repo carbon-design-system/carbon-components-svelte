@@ -159,18 +159,4 @@ export default {
     "tests/scripts/css-cache.test.ts",
   ],
   narrowers: [cssNarrower],
-  // Globs that select nothing on purpose. A docs-only PR skips this workflow,
-  // and master runs every test after a docs change.
-  deadGlobs: [
-    {
-      file: "tests/css/v11-tokens.test.ts",
-      glob: "docs/src/**",
-      reason: "docs-only changes skip CI; master runs every test after one",
-    },
-    {
-      file: "tests/css/v11-tokens.test.ts",
-      glob: "docs/scripts/svelte.ts",
-      reason: "docs-only changes skip CI; master runs every test after one",
-    },
-  ],
 } satisfies Config<"unit" | "e2e">;
