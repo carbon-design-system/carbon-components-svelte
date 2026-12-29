@@ -345,7 +345,7 @@
    */
   export let tooltipAlignment = "center";
 
-  import { createEventDispatcher, onMount } from "svelte";
+  import { createEventDispatcher, onMount, tick } from "svelte";
   import Button from "../Button/Button.svelte";
   import CopyButton from "../CopyButton/CopyButton.svelte";
   import PortalTooltip from "../Portal/PortalTooltip.svelte";
@@ -360,6 +360,7 @@
   import { dismiss } from "../utils/dismiss.js";
   import { joinDescribedBy } from "../utils/field-status.js";
   import { hasModifierKey } from "../utils/has-modifier-key.js";
+  import { scrollIntoViewX } from "../utils/horizontal-scroll.js";
   import { getIconContext } from "../utils/icon-context.js";
   import { useId } from "../utils/id-scope.js";
   import { isImeComposition } from "../utils/ime-composition.js";
@@ -416,6 +417,40 @@
 
   /** @type {null | HTMLDivElement} */
   let tabListRef = null;
+
+  /**
+   * @param {HTMLDivElement} row
+   * @param {number} initialIndex
+   */
+  function revealFileTab(row, initialIndex) {
+    let index = initialIndex;
+
+    function reveal() {
+      const tab = /** @type {HTMLElement | undefined} */ (row.children[index]);
+      scrollIntoViewX(row, tab);
+    }
+
+    // Switching direction resets the row's horizontal scroll position.
+    const observer = new MutationObserver(reveal);
+    for (let el = row.parentElement; el; el = el.parentElement) {
+      observer.observe(el, { attributeFilter: ["dir"] });
+    }
+    // The first layout may still use a fallback font.
+    const stopResize = observeResize(row, reveal);
+    row.ownerDocument.fonts?.ready?.then(reveal);
+    return {
+      /** @param {number} next */
+      update(next) {
+        index = next;
+        // The selected tab's heavier font weight can change its width.
+        tick().then(reveal);
+      },
+      destroy() {
+        stopResize();
+        observer.disconnect();
+      },
+    };
+  }
 
   /**
    * @param {CodeSnippetFile} file
@@ -935,6 +970,7 @@
             role="tablist"
             aria-label={filesDescription}
             class:bx--snippet__tabs={true}
+            use:revealFileTab={activeIndex}
             use:rovingFocus={{
               selector: "[role='tab']",
               orientation: "horizontal",

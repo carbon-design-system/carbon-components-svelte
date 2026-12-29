@@ -195,6 +195,31 @@ test.describe("CodeSnippet header", () => {
     );
   });
 
+  test("reveals the selected file in its tab row on mount and on an external change", async ({
+    page,
+  }) => {
+    const tabs = page.getByTestId("snippet-long-tabs").getByRole("tablist");
+    const visibleFile = () =>
+      tabs.evaluate((row) => {
+        const tab = row.querySelector('[aria-selected="true"]');
+        if (!tab) return null;
+        const box = row.getBoundingClientRect();
+        const { left, right } = tab.getBoundingClientRect();
+        return left >= box.left - 1 && right <= box.right + 1
+          ? tab.textContent
+          : null;
+      });
+
+    await expect.poll(visibleFile).toBe("notification-preferences.test.ts");
+    const first = page.getByRole("button", { name: "Show first file" });
+    await first.focus();
+    const before = await page.evaluate(() => window.scrollY);
+    await page.keyboard.press("Enter");
+    await expect.poll(visibleFile).toBe("NotificationPreferences.svelte");
+    await expect(first).toBeFocused();
+    expect(await page.evaluate(() => window.scrollY)).toBe(before);
+  });
+
   test("marks the selected tab by more than color in forced colors", async ({
     page,
   }) => {
