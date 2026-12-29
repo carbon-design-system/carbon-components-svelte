@@ -102,23 +102,30 @@
   export let stepping = false;
 
   /**
-   * The earliest start and latest end that can be chosen: a `Date`, an
-   * ISO string or a bound such as `"now-30d"` or `"now"`. Set `max` after
-   * now to let the forward button go there.
+   * The earliest start that can be chosen: a `Date`, a timestamp, an ISO
+   * string or a bound such as `"now-30d"`.
    * @type {Date | number | string | undefined}
    */
   export let min = undefined;
 
-  /** @type {Date | number | string | undefined} */
+  /**
+   * The latest end that can be chosen, given as `min` is. Set it after now
+   * to let the forward button go there.
+   * @type {Date | number | string | undefined}
+   */
   export let max = undefined;
 
   /**
-   * The longest and shortest range allowed: `"7d"`, `"90m"`, `"3M"`.
+   * The longest range allowed: `"7d"`, `"90m"`, `"3M"`, or a number of
+   * milliseconds.
    * @type {string | number | undefined}
    */
   export let maxRange = undefined;
 
-  /** @type {string | number | undefined} */
+  /**
+   * The shortest range allowed, given as `maxRange` is.
+   * @type {string | number | undefined}
+   */
   export let minRange = undefined;
 
   /**
