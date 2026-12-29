@@ -1,4 +1,5 @@
 // @ts-check
+import { getContext } from "svelte";
 import { derived, readable, writable } from "svelte/store";
 import { EXPANSION_BREAKPOINT } from "./expansion-breakpoint.js";
 
@@ -119,3 +120,80 @@ export const contentRef = writable(null);
  * @type {import("svelte/store").Writable<HTMLButtonElement | null>}
  */
 export const bottomNavMoreRef = writable(null);
+
+/** Context key for a `UIShellContainer`'s own nav stores. */
+export const NAV_STORES_CONTEXT = "carbon:UIShellNav";
+
+/** @typedef {import("./nav-store.js").NavStores} NavStores */
+
+/** The page-wide stores, for a shell fixed to the window. @type {NavStores} */
+const windowStores = {
+  shouldRenderHamburgerMenu,
+  isSideNavCollapsed,
+  isSideNavRail,
+  isSideNavMobile,
+  isSideNavShown,
+  isSideNavPressRail,
+  isHeaderNavCrowded,
+  sideNavWidth,
+  shellFocusMode,
+  shellPeek,
+  shellOffset,
+  headerOffset,
+  shellBottom,
+  hamburgerMenuRef,
+  contentRef,
+  bottomNavMoreRef,
+  trackHeaderRendered,
+  containerWidth: /* @__PURE__ */ readable(undefined),
+  contained: false,
+  contentId: "main-content",
+};
+
+/**
+ * Fresh stores for one contained shell, so shells on the same page don't
+ * share their open, collapsed or mobile state.
+ * @param {import("svelte/store").Readable<number | undefined>} containerWidth
+ * @param {string} contentId
+ * @returns {NavStores}
+ */
+export function createNavStores(containerWidth, contentId) {
+  const headerRendered = writable(false);
+  return {
+    shouldRenderHamburgerMenu: writable(false),
+    isSideNavCollapsed: writable(false),
+    isSideNavRail: writable(false),
+    isSideNavMobile: writable(false),
+    isSideNavShown: writable(false),
+    isSideNavPressRail: writable(false),
+    isHeaderNavCrowded: writable(false),
+    sideNavWidth: writable(undefined),
+    shellFocusMode: writable(false),
+    shellPeek: writable(false),
+    shellOffset: writable(0),
+    headerOffset: derived(headerRendered, (rendered) =>
+      rendered ? UI_SHELL_HEADER_HEIGHT : 0,
+    ),
+    // `Content` scrolls below the header, so nothing covers its top.
+    shellBottom: readable(0),
+    hamburgerMenuRef: writable(null),
+    contentRef: writable(null),
+    bottomNavMoreRef: writable(null),
+    trackHeaderRendered() {
+      headerRendered.set(true);
+      return () => headerRendered.set(false);
+    },
+    containerWidth,
+    contained: true,
+    contentId,
+  };
+}
+
+/**
+ * The nav stores for the shell a component belongs to: its
+ * `UIShellContainer`'s, or the page-wide ones. Call during component init.
+ * @returns {NavStores}
+ */
+export function getNavStores() {
+  return getContext(NAV_STORES_CONTEXT) ?? windowStores;
+}

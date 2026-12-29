@@ -166,7 +166,9 @@
     isExpansionWidth,
   } from "./expansion-breakpoint.js";
   import { atShellEdge, isFreeEscape } from "./focus-mode.js";
-  import {
+  import { getNavStores } from "./nav-store.js";
+
+  const {
     contentRef,
     isHeaderNavCrowded,
     isSideNavPressRail,
@@ -174,7 +176,9 @@
     shellPeek,
     shouldRenderHamburgerMenu,
     trackHeaderRendered,
-  } from "./nav-store.js";
+    containerWidth,
+    contained,
+  } = getNavStores();
 
   const dispatch = createEventDispatcher();
   const layoutDirection = getLayoutDirection();
@@ -375,7 +379,11 @@
   /** @type {null | HTMLSpanElement} */
   let nameRef = null;
   /** @type {undefined | number} */
+  let windowWidth;
+  // A contained shell goes by its container's width.
+  /** @type {undefined | number} */
   let winWidth;
+  $: winWidth = contained ? $containerWidth : windowWidth;
   /** @type {boolean | undefined} */
   let wasAboveBreakpoint;
 
@@ -401,7 +409,7 @@
   const startedOpen = isSideNavOpen;
   let pressRailSeen = false;
 
-  $: isAboveBreakpoint = isExpansionWidth(winWidth, breakpoint);
+  $: isAboveBreakpoint = isExpansionWidth(winWidth, breakpoint, contained);
 
   // Only auto-set isSideNavOpen on initial mount or when crossing the breakpoint threshold.
   // This prevents mobile browser scroll events (which cause minor width changes
@@ -453,7 +461,7 @@
     ariaLabelMenu ?? (isSideNavOpen ? "Close menu" : "Open menu");
 </script>
 
-<svelte:window bind:innerWidth={winWidth} />
+<svelte:window bind:innerWidth={windowWidth} />
 
 <!-- Focus mode only moves the shell. `inert`, `aria-hidden` or
   `visibility: hidden` would take it out of the Tab order, and focus inside

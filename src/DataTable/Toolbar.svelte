@@ -71,11 +71,13 @@
 
   import { getContext, setContext } from "svelte";
   import { writable } from "svelte/store";
-  import { shellBottom } from "../UIShell/nav-store.js";
+  import { getNavStores } from "../UIShell/nav-store.js";
   import { toCssLength } from "../utils/css-length.js";
   import { createIdScope } from "../utils/id-scope.js";
   import { normalizeToolbarSize } from "../utils/size-aliases.js";
   import { sticky as stickyAction } from "../utils/sticky.js";
+
+  const { shellBottom } = getNavStores();
 
   /** @type {null | HTMLElement} */
   let ref = null;

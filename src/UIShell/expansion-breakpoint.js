@@ -13,11 +13,13 @@ export const EXPANSION_BREAKPOINT = 1056;
  *
  * @param {number | undefined} winWidth
  * @param {number} breakpoint
+ * @param {boolean} [contained] The width is a `UIShellContainer`'s, which
+ * the media query can't see.
  * @returns {boolean}
  */
-export function isExpansionWidth(winWidth, breakpoint) {
+export function isExpansionWidth(winWidth, breakpoint, contained = false) {
   if (winWidth === undefined || winWidth < breakpoint) return false;
-  if (breakpoint !== EXPANSION_BREAKPOINT) return true;
+  if (contained || breakpoint !== EXPANSION_BREAKPOINT) return true;
   const below = `(max-width: ${EXPANSION_BREAKPOINT / 16 - 0.02}rem)`;
   return !window.matchMedia?.(below).matches;
 }

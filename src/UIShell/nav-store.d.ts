@@ -58,3 +58,43 @@ export declare const bottomNavMoreRef: Writable<HTMLButtonElement | null>;
  * last one unmounts. Returns the callback to run on unmount.
  */
 export declare function trackHeaderRendered(): () => void;
+
+/** Context key for a `UIShellContainer`'s own nav stores. */
+export declare const NAV_STORES_CONTEXT: "carbon:UIShellNav";
+
+export interface NavStores {
+  shouldRenderHamburgerMenu: Writable<boolean>;
+  isSideNavCollapsed: Writable<boolean>;
+  isSideNavRail: Writable<boolean>;
+  isSideNavMobile: Writable<boolean>;
+  isSideNavShown: Writable<boolean>;
+  isSideNavPressRail: Writable<boolean>;
+  isHeaderNavCrowded: Writable<boolean>;
+  sideNavWidth: Writable<number | undefined>;
+  shellFocusMode: Writable<boolean>;
+  shellPeek: Writable<boolean>;
+  shellOffset: Writable<number>;
+  headerOffset: Readable<number>;
+  shellBottom: Readable<number>;
+  hamburgerMenuRef: Writable<HTMLButtonElement | null>;
+  contentRef: Writable<HTMLElement | null>;
+  bottomNavMoreRef: Writable<HTMLButtonElement | null>;
+  trackHeaderRendered: () => () => void;
+  /** The container's width in pixels; `undefined` outside a container. */
+  containerWidth: Readable<number | undefined>;
+  contained: boolean;
+  /**
+   * The default id of the shell's `Content`, which `SkipToContent` links to:
+   * `"main-content"` on a page, and unique to each container.
+   */
+  contentId: string;
+}
+
+/** Fresh stores for one contained shell. */
+export declare function createNavStores(
+  containerWidth: Readable<number | undefined>,
+  contentId: string,
+): NavStores;
+
+/** The nav stores for the shell a component belongs to. Call during init. */
+export declare function getNavStores(): NavStores;

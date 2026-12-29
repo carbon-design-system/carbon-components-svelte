@@ -12,10 +12,16 @@
   export let labelText = "Skip to main content";
 
   import { tabindexAttribute } from "../utils/tabindex.js";
+  import { getNavStores } from "./nav-store.js";
+
+  const { contained, contentId } = getNavStores();
+
+  $: resolvedHref =
+    contained && href === "#main-content" ? `#${contentId}` : href;
 </script>
 
 <a
-  {href}
+  href={resolvedHref}
   tabindex={tabindexAttribute(tabindex)}
   class:bx--skip-to-content={true}
   {...$$restProps}

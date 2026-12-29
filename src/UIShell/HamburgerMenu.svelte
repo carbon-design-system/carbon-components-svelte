@@ -37,7 +37,9 @@
   import BuiltinClose from "../icons/Close.svelte";
   import BuiltinMenu from "../icons/MenuIcon.svelte";
   import { getIconContext } from "../utils/icon-context.js";
-  import { bottomNavMoreRef, hamburgerMenuRef } from "./nav-store.js";
+  import { getNavStores } from "./nav-store.js";
+
+  const { bottomNavMoreRef, hamburgerMenuRef } = getNavStores();
 
   $: hamburgerMenuRef.set(ref);
 
