@@ -105,7 +105,7 @@ Inline vs framed:
 
 Use a framed example whenever the demo contains script logic (state, handlers, async work). The full source shows in the docs, so keep it readable:
 
-- Every button does something. In a dialog, Cancel and Close close it, since a component only sends the event. [`docs-examples.svelte5.test.ts`](../tests/docs-examples.svelte5.test.ts) presses them, and checks that Enter does what a click does.
+- Every button does something. In a dialog, Cancel and Close close it, since a component only sends the event.
 - Do not add JSDoc to framed examples. They are usage demos, not the public API. Save typed JSDoc for the components under `src/`.
 - Add short, concise, high-value code comments only where they earn their place, such as flagging that demo code is not production guidance: `// For demo purposes only: NEVER hardcode secrets in production.` Skip comments that restate the code.
 - Simulate API or async behavior with `await new Promise((resolve) => setTimeout(resolve, 300))` rather than wiring up a real network call. See [`CopyInputAsync.svelte`](../docs/src/pages/framed/CopyInput/CopyInputAsync.svelte).
