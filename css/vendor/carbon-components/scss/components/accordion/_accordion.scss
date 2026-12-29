@@ -407,6 +407,15 @@
   .#{$prefix}--accordion--flush .#{$prefix}--accordion__heading:focus {
     z-index: 2;
   }
+
+  // High contrast draws the transparent item borders and clears the fill of
+  // the inset lines, which would cover them.
+  @media (forced-colors: active) {
+    .#{$prefix}--accordion--flush .#{$prefix}--accordion__item::before,
+    .#{$prefix}--accordion--flush .#{$prefix}--accordion__item::after {
+      display: none;
+    }
+  }
 }
 
 @include exports("accordion-flush") {
