@@ -1,5 +1,6 @@
 ---
 description: Skeleton placeholders indicate that content is loading, with support for custom sizing.
+keywords: ["shimmer"]
 ---
 
 <script>

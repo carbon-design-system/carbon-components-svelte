@@ -165,6 +165,12 @@ export const CASES: [query: string, id: string, place: number][] = [
   ["path", "Breadcrumb-page", 3],
   ["pager", "PaginationNav-page", 3],
   ["paging", "Pagination-page", 3],
+  ["404", "FullPageError-page", 3],
+  ["500", "FullPageError-page", 3],
+  ["not found", "FullPageError-page", 3],
+  ["no results", "EmptyState-page", 3],
+  ["shimmer", "SkeletonText-page", 3],
+  ["shimmer", "SkeletonPlaceholder-page", 3],
   // A section of a page.
   ["multiselect basic", "MultiSelectbasic", 1],
   ["data table sorting", "DataTablesorting", 1],
