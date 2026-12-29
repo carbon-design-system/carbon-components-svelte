@@ -187,6 +187,7 @@
   import { formReset } from "../utils/form-reset.js";
   import { getIconContext } from "../utils/icon-context.js";
   import { useId } from "../utils/id-scope.js";
+  import { isImeComposition } from "../utils/ime-composition.js";
   import { localeDirection } from "../utils/locale-direction.js";
   import { preserveFocusSelection } from "../utils/preserve-focus-selection.js";
   import { normalizeFieldSize } from "../utils/size-aliases.js";
@@ -443,6 +444,7 @@
    * @param {KeyboardEvent} event
    */
   function handleKeydown(index, event) {
+    if (isImeComposition(event)) return;
     if (event.altKey || event.ctrlKey || event.metaKey) return;
     const editable = !readonly && !effectiveDisabled;
     const digit = asciiDigits(event.key);

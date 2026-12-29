@@ -263,6 +263,7 @@
   import { formReset } from "../utils/form-reset.js";
   import { getIconContext } from "../utils/icon-context.js";
   import { useId } from "../utils/id-scope.js";
+  import { isImeComposition } from "../utils/ime-composition.js";
   import { getNumberFormatter } from "../utils/intl-formatter-cache.js";
   import {
     getLayoutDirection,
@@ -624,7 +625,11 @@
   function handleKeydown(event) {
     if (readonly || effectiveDisabled) return;
 
-    if (useTextMode && (event.key === "ArrowUp" || event.key === "ArrowDown")) {
+    if (
+      useTextMode &&
+      !isImeComposition(event) &&
+      (event.key === "ArrowUp" || event.key === "ArrowDown")
+    ) {
       event.preventDefault();
       updateValue(event.key === "ArrowUp");
       return;
