@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { spreadLabels } from "../../../src/viz/utils/spread-labels.js";
 
 describe("spreadLabels", () => {

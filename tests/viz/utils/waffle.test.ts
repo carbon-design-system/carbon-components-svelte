@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { allocateCells, layoutCells } from "../../../src/viz/utils/waffle.js";
 
 describe("allocateCells", () => {

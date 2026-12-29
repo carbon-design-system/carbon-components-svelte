@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { getHistogramGeometry } from "../../../src/viz/utils/histogram.js";
 
 const bins = [

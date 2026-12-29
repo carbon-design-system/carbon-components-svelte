@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { groupBy, toAccessor } from "../../../src/viz/utils/accessor.js";
 
 describe("toAccessor", () => {

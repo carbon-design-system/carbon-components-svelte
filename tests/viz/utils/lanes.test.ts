@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { getLaneLayout } from "carbon-components-svelte/viz/utils/lanes.js";
 
 const lanes = [

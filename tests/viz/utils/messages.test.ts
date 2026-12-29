@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { layoutMessages } from "carbon-components-svelte/viz/utils/messages.js";
 
 const people = (...ids: string[]) => ids.map((id) => ({ id, label: id }));

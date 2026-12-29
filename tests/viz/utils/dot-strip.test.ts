@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { getDotStripGeometry } from "../../../src/viz/utils/dot-strip.js";
 
 const pcts = (input: Parameters<typeof getDotStripGeometry>[0]) =>

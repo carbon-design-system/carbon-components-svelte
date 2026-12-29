@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { getFunnelStats } from "../../../src/viz/utils/funnel.js";
 
 type Stage = { id: string; label: string; value: number };

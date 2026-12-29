@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { bin } from "../../../src/viz/utils/bin.js";
 
 describe("bin", () => {

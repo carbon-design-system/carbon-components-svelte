@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { niceDomain, ticks, tickStep } from "../../../src/viz/utils/ticks.js";
 
 describe("ticks", () => {

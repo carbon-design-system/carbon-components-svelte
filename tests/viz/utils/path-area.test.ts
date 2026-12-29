@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { pathArea } from "../../../src/viz/utils/path-area.js";
 
 describe("pathArea", () => {

@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { scaleLinear } from "../../../src/viz/utils/scale-linear.js";
 import { seeded } from "../../utils/fuzz";
 

@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { pathArc, pieAngles } from "../../../src/viz/utils/path-arc.js";
 
 describe("pathArc", () => {
