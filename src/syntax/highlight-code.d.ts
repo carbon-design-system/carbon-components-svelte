@@ -9,7 +9,8 @@ export interface HighlightCodeOptions {
  * `node`, or `node` itself. Sets `data-ccs-highlight` on `node`, which
  * scopes the `::highlight()` rules in `syntax.css`. A Svelte action:
  * `<pre use:highlightCode={"ts"}>`.
- * Does nothing where `CSS.highlights` is unsupported.
+ * Does nothing where `CSS.highlights` is unsupported, and leaves the code in
+ * the system's text color in forced colors.
  */
 export function highlightCode(
   node: HTMLElement,
