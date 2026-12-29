@@ -37,10 +37,18 @@
    */
   export let month = value ?? today;
 
-  /** @type {Date | null} */
+  /**
+   * The first day that can be picked. The calendar doesn't go back past
+   * its month.
+   * @type {Date | null}
+   */
   export let minDate = null;
 
-  /** @type {Date | null} */
+  /**
+   * The last day that can be picked. The calendar doesn't go on past its
+   * month.
+   * @type {Date | null}
+   */
   export let maxDate = null;
 
   /**
