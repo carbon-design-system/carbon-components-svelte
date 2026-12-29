@@ -1,4 +1,5 @@
 import type { Config } from "bivium";
+import { bunfigNarrower } from "./scripts/lib/bunfig-narrower.ts";
 import { cssNarrower } from "./scripts/lib/css-narrower.ts";
 
 // Types only, so `bivium plan` runs before an install: CI's changes job
@@ -26,15 +27,17 @@ export default {
         "**/tsconfig.compat-check.json",
         "tests/env.d.ts",
       ],
-      // bunfig.toml's `[test]` sets up `bun test`, and also holds the
-      // `bun lint` and `bun fmt` options. The Svelte 3/4 harnesses run the
-      // same unit tests with bunfig.toml files of their own. Bun reads
-      // tests/tsconfig.json to transform the tests.
-      wiring: ["bunfig.toml", "tests-svelte{3,4}/**", "tests/tsconfig.json"],
+      // The Svelte 3/4 harnesses run the same unit tests with bunfig.toml
+      // files of their own. Bun reads tests/tsconfig.json to transform the
+      // tests.
+      wiring: ["tests-svelte{3,4}/**", "tests/tsconfig.json"],
       // `bun test` loads them before every test file, so every test depends
       // on them and on what they import. bunfig.toml names the packages: its
       // preload compiles the components, and its `environment` is jsdom.
       setup: [
+        // In `setup`, not `wiring`, which no narrower can cut: it also holds
+        // the `bun lint` and `bun fmt` options (bunfig-narrower.ts).
+        "bunfig.toml",
         "pkg:svelte-bun",
         "pkg:jsdom",
         "tests/bun/*.ts",
@@ -91,6 +94,7 @@ export default {
     "docs/src/code-view-height.ts",
     "docs/scripts/cache-prune.ts",
     "crassus.config.ts",
+    "bunfig.toml",
     "codemods",
     "i18n",
   ],
@@ -129,6 +133,7 @@ export default {
   self: [
     "bivium.config.ts",
     "scripts/lib/css-narrower.ts",
+    "scripts/lib/bunfig-narrower.ts",
     "scripts/lib/css-delta.ts",
   ],
   // An importer left pointing at a deleted component can't resolve it, so it
@@ -160,5 +165,5 @@ export default {
     // Compiles nothing: it reads only the temporary sheets it writes.
     "tests/scripts/css-cache.test.ts",
   ],
-  narrowers: [cssNarrower],
+  narrowers: [bunfigNarrower, cssNarrower],
 } satisfies Config<"unit" | "e2e">;
