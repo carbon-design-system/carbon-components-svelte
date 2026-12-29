@@ -106,6 +106,7 @@ maxWarnings = 0
 "unicorn/prefer-string-slice" = "error"
 "unicorn/prefer-string-starts-ends-with" = "error"
 "unicorn/prefer-structured-clone" = "error"
+"unicorn/require-number-to-fixed-digits-argument" = "error"
 "vitest/no-alias-methods" = "error"
 "vitest/no-disabled-tests" = "error"
 "vitest/no-focused-tests" = "error"

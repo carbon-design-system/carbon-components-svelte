@@ -185,7 +185,7 @@ export function timelineLines(span) {
         .map((day) => dayPercent(span, day))
         .map(
           (at) =>
-            `var(--bx-viz-side) calc(${at}% + ${at.toFixed()}px / 100) top`,
+            `var(--bx-viz-side) calc(${at}% + ${at.toFixed(0)}px / 100) top`,
         )
         .join(", "),
     };
