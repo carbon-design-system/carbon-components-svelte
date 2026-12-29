@@ -20,7 +20,7 @@
   <svelte:fragment slot="skipToContent"><SkipToContent /></svelte:fragment>
 </Header>
 
-<SideNav bind:isOpen={isSideNavOpen} border>
+<SideNav bind:isOpen={isSideNavOpen} hideBorder>
   <SideNavItems>
     <SideNavLink
       icon={Dashboard}
