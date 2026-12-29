@@ -1,0 +1,10 @@
+# GitHub collapses these in a diff and leaves them out of the language stats.
+css/syntax/_carbon-tokens.scss linguist-generated
+e2e/__plautus__/** linguist-generated
+i18n/strings.json linguist-generated
+scripts/lib/carbon-v11.json linguist-generated
+src/flags/*.js linguist-generated
+src/flags/*.d.ts linguist-generated
+src/tokens/index.js linguist-generated
+src/tokens/index.d.ts linguist-generated
+css/vendor/** linguist-vendored
