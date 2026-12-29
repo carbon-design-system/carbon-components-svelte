@@ -1,0 +1,299 @@
+{
+  "accessible-names.html": [
+    "bx--overflow-menu-options",
+    "bx--text-input",
+    "bx--tooltip",
+    "div"
+  ],
+  "accordion-container.html": ["p"],
+  "ai-label-list-box.html": ["bx--ai-label"],
+  "ai-label.html": ["bx--ai-label", "bx--tag__decorator"],
+  "badge-indicator.html": ["bx--badge-indicator"],
+  "bidi-names.html": [
+    "bx--icon-indicator--in-progress",
+    "bx--meter__bar",
+    "bx--meter__label-text",
+    "bx--meter__value-text",
+    "bx--shape-indicator--stable",
+    "bx--table-cell",
+    "bx--table-column--number",
+    "bx--tabs__nav-item",
+    "bx--type-body-compact-01",
+    "bx--type-label-01",
+    "bx--viz-chart__heading",
+    "bx--viz-donut__legend",
+    "bx--viz-donut__plot",
+    "bx--viz-funnel-bars__label",
+    "bx--viz-funnel-bars__rate",
+    "bx--viz-funnel-bars__track-cell",
+    "bx--viz-funnel-bars__value",
+    "bx--viz-funnel-compare__cell",
+    "bx--viz-funnel-compare__head",
+    "bx--viz-funnel-compare__label",
+    "bx--viz-legend__item",
+    "bx--viz-rank-bars__label",
+    "bx--viz-rank-bars__rank",
+    "bx--viz-rank-bars__track-cell",
+    "bx--viz-rank-bars__value",
+    "bx--viz-stacked-bar__item",
+    "bx--viz-stacked-bar__segment",
+    "bx--viz-waffle__cell",
+    "bx--viz-waffle__item",
+    "span",
+    "th",
+    "tr"
+  ],
+  "big-number.html": [
+    "bx--big-number__action",
+    "bx--big-number__delta-value",
+    "bx--big-number__denominator",
+    "bx--big-number__label-text",
+    "bx--big-number__tooltip",
+    "bx--big-number__trend-icon",
+    "bx--big-number__value"
+  ],
+  "changes.html": [
+    "bx--value-change__arrow",
+    "bx--value-change__from",
+    "bx--value-change__to"
+  ],
+  "chart-brush.html": ["bx--viz-brush__handle"],
+  "chat-approval.html": [
+    "bx--btn",
+    "bx--chat-approval__warning",
+    "bx--checkbox",
+    "bx--checkbox-label",
+    "bx--label",
+    "bx--type-body-compact-01",
+    "bx--type-label-01",
+    "span"
+  ],
+  "chat-bubble.html": ["li", "span"],
+  "chat-plain.html": [
+    "bx--copy-btn",
+    "bx--table-cell",
+    "bx--table-column--align-end",
+    "li",
+    "th"
+  ],
+  "chat-steps.html": [
+    "bx--chat-steps__chevron",
+    "bx--chat-steps__duration",
+    "bx--chat-steps__icon",
+    "bx--chat-steps__line",
+    "bx--chat-steps__text"
+  ],
+  "chat-task.html": ["bx--chat-task__progress"],
+  "citation.html": ["bx--citation"],
+  "coachmark.html": ["bx--toggletip-popover", "span"],
+  "code-snippet-preview-contents.html": ["pre"],
+  "code-snippet-preview.html": ["pre"],
+  "code-snippet.html": ["pre"],
+  "column-profile.html": [
+    "bx--table-header-label",
+    "bx--table-sort__icon-unsorted"
+  ],
+  "context-menu.html": ["bx--menu"],
+  "copy-text.html": ["bx--copy-btn", "bx--copy-text__value"],
+  "data-table-edit.html": [
+    "bx--table-header-label",
+    "bx--table-sort__icon-unsorted"
+  ],
+  "data-table-filters.html": ["bx--search-magnifier-icon"],
+  "data-table-layout.html": [
+    "bx--table-cell",
+    "bx--table-column--align-end",
+    "bx--table-column--number",
+    "col",
+    "th"
+  ],
+  "data-table-numbers.html": [
+    "bx--table-cell",
+    "bx--table-column--number",
+    "bx--table-header--menu",
+    "th"
+  ],
+  "data-table-rtl.html": [
+    "bx--child-row-inner-container",
+    "bx--data-table-header__title",
+    "bx--table-cell",
+    "bx--table-column--align-end",
+    "bx--table-column-checkbox",
+    "bx--table-expand",
+    "th"
+  ],
+  "data-table-stacked.html": [
+    "bx--table-header-label",
+    "bx--table-sort__icon-unsorted"
+  ],
+  "date-picker.html": ["draws other boxes in RTL"],
+  "disabled-fields.html": ["bx--text-input"],
+  "due-line.html": [
+    "bx--due-line__left",
+    "bx--due-line__now",
+    "bx--due-line__waited",
+    "bx--due-scale__hour",
+    "bx--due-scale__now"
+  ],
+  "error-summary.html": ["bx--text-input"],
+  "field-dir.html": [
+    "bx--date-picker",
+    "bx--form-requirement",
+    "bx--label",
+    "bx--list-box__menu-icon",
+    "bx--list-box__selection",
+    "bx--number__controls",
+    "bx--search-close",
+    "bx--search-magnifier-icon",
+    "bx--text-area__invalid-icon",
+    "bx--text-input--password__visibility__toggle",
+    "bx--text-input__invalid-icon",
+    "bx--time-picker"
+  ],
+  "field-line.html": ["bx--text-input"],
+  "fluid-label.html": ["bx--text-input"],
+  "focus-ring.html": ["div"],
+  "forced-colors.html": [
+    "bx--header__search",
+    "bx--overflow-menu-options",
+    "bx--progress-line",
+    "bx--tabs__nav-item-label",
+    "bx--text-input",
+    "bx--tooltip"
+  ],
+  "form-reset.html": ["bx--text-input"],
+  "full-page-error.html": [
+    "bx--full-page-error__body",
+    "bx--full-page-error__title"
+  ],
+  "header-full.html": ["bx--header__search"],
+  "header-narrow.html": ["bx--header__search"],
+  "hover-card.html": ["bx--hover-card__trigger"],
+  "icon-tooltip-side-edge.html": ["div"],
+  "image-compare-server.html": [
+    "bx--image-compare__label",
+    "bx--image-compare__track"
+  ],
+  "image-viewer.html": ["bx--image-viewer__mark"],
+  "inline-icons.html": ["bx--toggletip-container"],
+  "inline-loading.html": [
+    "bx--inline-loading__animation",
+    "bx--inline-loading__text"
+  ],
+  "layout-direction.html": [
+    "bx--label",
+    "bx--list-box__label",
+    "bx--list-box__menu-icon",
+    "bx--slider-container"
+  ],
+  "link.html": ["bx--toggletip-popover"],
+  "linkified-text.html": ["span"],
+  "markdown.html": ["a", "code", "li", "p"],
+  "mentions-open.html": ["div"],
+  "menu-shortcut.html": ["bx--menu", "bx--overflow-menu-options"],
+  "menu-soft-shortcut.html": ["bx--menu", "bx--overflow-menu-options"],
+  "motion-header-search.html": ["bx--header__search"],
+  "notifications-panel.html": ["bx--badge-indicator"],
+  "pin-code-input.html": ["bx--text-input"],
+  "popover-directions.html": ["bx--popover"],
+  "prose.html": ["a", "bx--prose", "pre"],
+  "resource-explorer.html": ["bx--menu", "bx--tree-node__status__word"],
+  "rtl-fields.html": ["bx--header__search", "bx--text-input"],
+  "rtl-nested.html": [
+    "bx--date-picker",
+    "bx--form-requirement",
+    "bx--label",
+    "bx--search-close",
+    "bx--search-magnifier-icon",
+    "bx--select__arrow",
+    "bx--select__invalid-icon",
+    "bx--text-input--password__visibility__toggle",
+    "bx--text-input__invalid-icon"
+  ],
+  "rtl-placement.html": ["bx--menu", "div"],
+  "rtl-tooltips.html": [
+    "bx--operational-tag__popover",
+    "bx--popover",
+    "bx--text-input",
+    "bx--toggletip-popover",
+    "bx--tooltip",
+    "bx--tooltip__caret",
+    "div"
+  ],
+  "rtl.html": ["pre", "span"],
+  "select-text-on-focus.html": ["bx--header__search", "bx--text-input"],
+  "shell-banner.html": ["draws other boxes in RTL"],
+  "side-nav-rail.html": ["draws other boxes in RTL"],
+  "skeleton-swap.html": [
+    "bx--big-number__skeleton-bar",
+    "bx--page-header__skeleton-bar",
+    "bx--pin-code-input__field",
+    "bx--slider__thumb",
+    "bx--tabs__nav-item-label",
+    "bx--text-input",
+    "bx--toggle__text--left",
+    "code",
+    "pre",
+    "span"
+  ],
+  "slider-fit.html": ["bx--slider__invalid-icon"],
+  "slider-server.html": ["bx--label", "bx--slider-container"],
+  "ssr-layout.html": [
+    "bx--hover-card-popover",
+    "bx--overflow-menu-options",
+    "bx--toggletip-popover"
+  ],
+  "star-rating.html": ["bx--label", "bx--star-rating__row"],
+  "status-icons.html": ["bx--text-input"],
+  "step-grid.html": [
+    "bx--step-grid__box",
+    "bx--step-grid__heads",
+    "bx--step-grid__squares",
+    "bx--step-grid__step"
+  ],
+  "submenu-aim.html": ["div"],
+  "tabs-dismissible.html": ["bx--tabs__nav-item-label"],
+  "tabs-variants.html": [
+    "bx--tabs__nav-item--icon-left",
+    "bx--tabs__nav-item-label"
+  ],
+  "tile-decorator.html": ["div"],
+  "time-range-picker-open.html": ["bx--time-range-picker__popover"],
+  "toolbar-sizes.html": ["bx--search-magnifier-icon"],
+  "toolbar-sort-by.html": [
+    "bx--table-header-label",
+    "bx--table-sort__icon",
+    "bx--table-sort__position"
+  ],
+  "toolbar-views.html": [
+    "bx--table-header-label",
+    "bx--table-sort__icon-unsorted"
+  ],
+  "tooltip-aligns.html": ["bx--tooltip"],
+  "tooltip-definition-inline.html": ["bx--tooltip--a11y"],
+  "tooltip-edge.html": ["div"],
+  "tooltip-hover.html": ["bx--btn"],
+  "tooltip-matrix.html": ["bx--tooltip__trigger", "pre"],
+  "tree-edit.html": ["bx--menu"],
+  "tree-long-names.html": ["bx--label", "bx--tree-node__label__text"],
+  "tree-menu.html": ["bx--menu"],
+  "tree-move.html": ["bx--menu"],
+  "uishell-variants.html": ["draws other boxes in RTL"],
+  "uishell.html": ["bx--header__search"],
+  "user-avatar-group.html": ["bx--user-avatar"],
+  "virtual-list-spacer.html": ["bx--list--unordered"],
+  "viz-charts.html": ["bx--viz-chart__skeleton", "bx--viz-zoom__track"],
+  "viz-press-strip.html": [
+    "bx--viz-spans__axis",
+    "bx--viz-spans__track",
+    "bx--viz-uptime__period",
+    "bx--viz-winloss__result"
+  ],
+  "viz-small-graphics.html": [
+    "bx--viz-heat-strip__cell",
+    "bx--viz-uptime__period",
+    "bx--viz-winloss__result"
+  ],
+  "viz-spans.html": ["bx--viz-spans__axis", "bx--viz-spans__track"],
+  "warning-icon-glyph.html": ["bx--slider__invalid-icon"]
+}
