@@ -2,7 +2,7 @@
   /**
    * @restProps {div}
    * @slot {{}} icon - Replaces the status icon.
-   * @event close
+   * @event close - Dispatched when the user or the timeout closes the notification. Cancelable: call `preventDefault()` to keep it open.
    * @property {boolean} timeout
    * @property {"close-button" | "escape-key" | "timeout"} trigger
    */
