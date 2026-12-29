@@ -1,5 +1,6 @@
 ---
 description: Portals render content into document.body to escape parent overflow and z-index stacking contexts.
+keywords: ["teleport"]
 ---
 
 <script>

@@ -1,5 +1,6 @@
 ---
 description: Box applies Carbon fill, inset, and border tokens to any container, for panels, callouts, and padded sections.
+keywords: ["padding"]
 ---
 
 <script>
