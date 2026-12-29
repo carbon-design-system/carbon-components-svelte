@@ -65,6 +65,7 @@ export default {
       wiring: [
         "e2e/{build,serve,dev,dev-plugin,bun-plugins}.ts",
         "e2e/bunfig.toml",
+        "scripts/e2e-port.ts",
         "scripts/lib/carbon-alias.ts",
       ],
       // The perf harnesses and the dev server they start, which no e2e test
@@ -93,8 +94,8 @@ export default {
     "docs/src/pages/framed/ResourceExplorer",
     "docs/src/code-view-height.ts",
     "docs/scripts/cache-prune.ts",
-    "crassus.config.ts",
     "bunfig.toml",
+    "crassus.config.ts",
     "codemods",
     "i18n",
   ],
@@ -132,8 +133,8 @@ export default {
   },
   self: [
     "bivium.config.ts",
-    "scripts/lib/css-narrower.ts",
     "scripts/lib/bunfig-narrower.ts",
+    "scripts/lib/css-narrower.ts",
     "scripts/lib/css-delta.ts",
   ],
   // An importer left pointing at a deleted component can't resolve it, so it

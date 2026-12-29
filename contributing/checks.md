@@ -70,7 +70,7 @@ Other runs that pass in CI but fail locally are stale local state too:
 
 | Symptom | Fix |
 | --- | --- |
-| Local E2E runs another checkout's code, or can't find a fixture | Another checkout's server holds port 4173, and a `--no-daemon` run reuses it. Check `lsof -iTCP:4173 -sTCP:LISTEN`, or pass `--base-url http://localhost:<free port>` |
+| Local E2E can't start its server | Something else holds this checkout's port, which `bun scripts/e2e-port.ts` prints. Check `lsof -iTCP:<port> -sTCP:LISTEN`, or pass `--base-url http://localhost:<free port>` |
 | Svelte 3/4 tests run against Svelte 5 | Install each harness: `cd tests-svelte3 && bun ci`, and the same in `tests-svelte4` |
 
 ## What CI runs on a pull request
