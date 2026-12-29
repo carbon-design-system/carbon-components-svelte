@@ -73,6 +73,13 @@
     <Pagination totalItems={20} />
   </Tile>
   <CodeSnippet data-testid="snippet" type="multi" {code} />
+  <CodeSnippet
+    data-testid="snippet-lines"
+    type="multi"
+    {code}
+    lineNumbers
+    highlightLines="1-2"
+  />
   <CodeSnippet data-testid="snippet-files" type="multi" {files} />
   <CodeSnippet data-testid="snippet-preview" type="multi" {code}>
     <svelte:fragment slot="preview">Preview</svelte:fragment>

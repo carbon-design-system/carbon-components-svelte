@@ -69,7 +69,7 @@ const UNSTABLE: Record<string, SweepIgnore[]> = {
       variant: "320",
       rule: "fits",
       kind: "overflows box",
-      path: /snippet__line/,
+      path: /code-line/,
       reason:
         "the space a wrapped line breaks at hangs past it, on another line on Linux",
     },

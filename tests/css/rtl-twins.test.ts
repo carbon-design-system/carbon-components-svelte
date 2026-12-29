@@ -12,6 +12,7 @@ const NEAREST_DIR = /var\(--ccs-(ltr|mirror-rtl),/;
 const SAME_BOTH_WAYS = new Set([
   "[dir=rtl] .bx--snippet--multi.bx--snippet--no-copy>.bx--snippet-container pre padding-left",
   "[dir=rtl] .bx--snippet--multi.bx--snippet--has-header>.bx--snippet-container pre padding-left",
+  "[dir=rtl] .bx--snippet--multi.bx--snippet--lines>.bx--snippet-container>.bx--code-lines padding-left",
   // A number runs left to right in an LTR region too (#5740).
   "[dir=rtl] .bx--number input[type=number] direction",
   // An address does too, as its dots and slash have no direction.

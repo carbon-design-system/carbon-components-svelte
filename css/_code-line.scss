@@ -1,0 +1,162 @@
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/helper-mixins";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+@import "carbon-components/scss/globals/scss/layout";
+@import "carbon-components/scss/globals/scss/typography";
+
+/// The lines of code of a component that draws one element for each: a
+/// number, the room at both edges, and a tint. Each line is a full-width
+/// inline block with its line break as text beside it, not inside it: block
+/// lines with their own breaks double or drop blank lines in the selection
+/// and the accessible value. The gutter (number and diff marker) is generated
+/// content from `data-gutter`, so it is never selected or copied.
+/// @access private
+/// @group components
+@mixin code-line {
+  .#{$prefix}--code-lines {
+    @include type-style("code-01");
+
+    --ccs-code-line-gutter: #{$carbon--spacing-05};
+  }
+
+  // Room for a marker.
+  .#{$prefix}--code-lines--diff {
+    --ccs-code-line-gutter: #{$carbon--spacing-05 + $carbon--spacing-06};
+  }
+
+  // Room for a number of up to four digits, and a marker after it.
+  .#{$prefix}--code-lines--numbered {
+    --ccs-code-line-gutter: calc(
+      max(
+          #{$carbon--spacing-09},
+          var(--ccs-code-line-digits) * 1ch + #{$carbon--spacing-05}
+        ) +
+        #{$carbon--spacing-06}
+    );
+
+    @include carbon--breakpoint-down("md") {
+      --ccs-code-line-gutter: calc(
+        var(--ccs-code-line-digits) * 1ch + #{$carbon--spacing-04 +
+          $carbon--spacing-06}
+      );
+    }
+  }
+
+  .#{$prefix}--code-line {
+    --ccs-code-line-start: calc(
+      var(--ccs-code-line-before, 0px) + var(--ccs-code-line-gutter)
+    );
+    // The gutter hangs, so a wrapped line continues at its own indent. `ch`
+    // leaves out the code's letter-spacing.
+    --ccs-code-line-hang: calc(
+      var(--ccs-code-line-start) + var(--ccs-code-line-indent, 0) *
+        (1ch + 0.32px)
+    );
+
+    display: inline-block;
+    box-sizing: border-box;
+    width: 100%;
+    // An empty line keeps its row.
+    min-height: to-rem(16px);
+    padding-inline: var(--ccs-code-line-hang)
+      var(--ccs-code-line-end, #{$carbon--spacing-05});
+    background-color: var(--ccs-code-line-tint, #{$field});
+    text-indent: calc(-1 * var(--ccs-code-line-hang));
+    vertical-align: top;
+
+    // Opaque and sticky, so a long line scrolls under its number.
+    &::before {
+      position: sticky;
+      display: inline-block;
+      box-sizing: border-box;
+      width: var(--ccs-code-line-start);
+      height: to-rem(16px);
+      background-color: inherit;
+      color: $text-secondary;
+      content: attr(data-gutter);
+      inset-inline-start: 0;
+      text-align: end;
+      text-indent: 0;
+      user-select: none;
+      vertical-align: top;
+      white-space: pre;
+
+      // Empty alternative text keeps the gutter out of the accessibility tree.
+      @supports (content: "a" / "b") {
+        content: attr(data-gutter) / "";
+      }
+    }
+
+    // `css/syntax-tokens.css` sets the tints its colors are readable on.
+    // Without it they are opaque mixes, so each follows its token in every
+    // theme and covers the code that scrolls under the gutter.
+    &--highlighted {
+      --ccs-code-line-tint: var(
+        --ccs-code-selected,
+        color-mix(in srgb, #{$highlight}, #{$field})
+      );
+    }
+
+    &--added {
+      --ccs-code-line-tint: var(
+        --ccs-code-added,
+        color-mix(in srgb, #{$support-success} 14%, #{$field})
+      );
+    }
+
+    &--removed {
+      --ccs-code-line-tint: var(
+        --ccs-code-removed,
+        color-mix(in srgb, #{$support-error} 14%, #{$field})
+      );
+    }
+
+    &--highlighted::before {
+      color: $text-primary;
+      font-weight: 600;
+    }
+
+    &--added .#{$prefix}--code-line__change {
+      background-color: var(
+        --ccs-code-added-word,
+        color-mix(in srgb, $support-success 26%, $field)
+      );
+    }
+
+    &--removed .#{$prefix}--code-line__change {
+      background-color: var(
+        --ccs-code-removed-word,
+        color-mix(in srgb, $support-error 26%, $field)
+      );
+    }
+  }
+
+  .#{$prefix}--code-lines--numbered .#{$prefix}--code-line::before {
+    padding-inline-end: $carbon--spacing-06;
+  }
+
+  // The marker takes the end of the gutter's gap.
+  .#{$prefix}--code-lines--diff .#{$prefix}--code-line::before {
+    padding-inline-end: $carbon--spacing-03;
+  }
+
+  // Forced colors drop the tints.
+  @media (forced-colors: active) {
+    // One bar along marked lines, on the gutter, which stays in place while
+    // the code scrolls. Forced colors leave out a gradient unless told not to.
+    .#{$prefix}--code-line--highlighted::before {
+      background: linear-gradient(CanvasText, CanvasText) $carbon--spacing-02
+        0 / #{$carbon--spacing-02} 100% no-repeat Canvas;
+      color: CanvasText;
+      forced-color-adjust: none;
+    }
+
+    .#{$prefix}--code-line__change {
+      text-decoration: underline;
+    }
+  }
+}
+
+@include exports("code-line") {
+  @include code-line;
+}

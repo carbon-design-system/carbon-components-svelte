@@ -114,6 +114,11 @@ test("draws every side of a multi-line snippet's ring", async ({ page }) => {
   await code.focus();
   expect(await coveredSides(page, snippet)).toEqual([]);
 
+  // The numbers stay in place while the code scrolls under them.
+  const lines = page.getByTestId("snippet-lines");
+  await lines.getByRole("textbox").focus();
+  expect.soft(await coveredSides(page, lines)).toEqual([]);
+
   // With a header or a preview, the ring goes around the code under it.
   const files = page.getByTestId("snippet-files");
   await files.getByRole("tabpanel").focus();

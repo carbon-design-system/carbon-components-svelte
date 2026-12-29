@@ -8,7 +8,7 @@ const code = "const a = 1;\n\n  return a;\n";
 const diff = " keep\n-gone\n+came\n keep too";
 
 const lines = (container: HTMLElement) => [
-  ...container.querySelectorAll<HTMLElement>(".bx--snippet__line"),
+  ...container.querySelectorAll<HTMLElement>(".bx--code-line"),
 ];
 
 describe("CodeSnippet lines", () => {
@@ -16,7 +16,7 @@ describe("CodeSnippet lines", () => {
     const { container } = render(CodeSnippet, {
       props: { type: "multi", code },
     });
-    expect(container.querySelector(".bx--snippet__line")).toBeNull();
+    expect(container.querySelector(".bx--code-line")).toBeNull();
     expect(container.querySelector(".bx--snippet--lines")).toBeNull();
   });
 
@@ -59,8 +59,8 @@ describe("CodeSnippet lines", () => {
     });
     expect(
       lines(container).map((line) => [
-        line.classList.contains("bx--snippet__line--added"),
-        line.classList.contains("bx--snippet__line--removed"),
+        line.classList.contains("bx--code-line--added"),
+        line.classList.contains("bx--code-line--removed"),
         line.dataset.gutter,
       ]),
     ).toEqual([
@@ -126,7 +126,7 @@ describe("CodeSnippet lines", () => {
       lines(container).map((line) => [
         line.dataset.gutter,
         line.textContent,
-        line.classList.contains("bx--snippet__line--highlighted"),
+        line.classList.contains("bx--code-line--highlighted"),
       ]);
     expect(drawn()).toEqual([
       ["1", "a", false],
@@ -141,7 +141,7 @@ describe("CodeSnippet lines", () => {
 
   it("leaves the default slot's content as it was", () => {
     const { container } = render(CodeSnippetLinesSlot);
-    expect(container.querySelector(".bx--snippet__line")).toBeNull();
+    expect(container.querySelector(".bx--code-line")).toBeNull();
     expect(container.querySelector("pre")).toHaveTextContent("from the slot");
   });
 });
