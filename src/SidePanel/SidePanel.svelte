@@ -12,9 +12,9 @@
 
 <script>
   /**
-   * @event close
+   * @event close - Dispatched when the dialog closes. Cancelable unless `trigger` is `"programmatic"`: call `preventDefault()` to keep it open.
    * @property {"escape-key" | "outside-click" | "close-button" | "programmatic"} trigger
-   * @event {null} open
+   * @event {null} open - Dispatched when the dialog opens.
    * @event {null} back - Fires when the back button is clicked. It shows while `currentStep` is greater than `0`.
    * @event {{ width: number | undefined }} resize - Fires once the user finishes resizing (drag release, key press or double click) and the width changed. `width` is `undefined` after a double click restores the `size` width.
    * @restProps {div | aside}
