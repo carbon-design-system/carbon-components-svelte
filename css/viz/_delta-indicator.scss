@@ -54,7 +54,7 @@
 
   @media (forced-colors: active) {
     .#{$prefix}--viz-delta {
-      color: CanvasText;
+      color: var(--ccs-forced-text, CanvasText);
     }
   }
 }

@@ -115,7 +115,7 @@
     .#{$prefix}--shape-indicator .#{$prefix}--shape-indicator--medium path:first-of-type,
     .#{$prefix}--shape-indicator .#{$prefix}--shape-indicator--low path:nth-of-type(2),
     .#{$prefix}--shape-indicator .#{$prefix}--shape-indicator--cautious path:first-of-type {
-      fill: CanvasText;
+      fill: var(--ccs-forced-text, CanvasText);
     }
   }
 }

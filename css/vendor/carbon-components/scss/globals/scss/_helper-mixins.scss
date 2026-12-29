@@ -548,7 +548,7 @@ $ccs-footer-gap: var(--ccs-footer-gap, 0px);
 @mixin high-contrast-mode($type: '') {
   @media (forced-colors: active) {
     @if ($type == 'icon-fill') {
-      fill: ButtonText;
+      fill: var(--ccs-forced-text, ButtonText);
     }
 
     @if ($type == 'focus') {

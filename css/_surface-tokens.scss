@@ -121,6 +121,69 @@
   @include surface-selected-text;
 }
 
+/// A selected row fills with `Highlight` in forced colors, and its cells opt
+/// out of forcing, so what they hold draws from the theme. Its tokens follow
+/// the fill. A tag or a solid button has colors of its own and keeps them.
+/// @access private
+/// @group components
+@mixin surface-selected-row-forced-colors {
+  $fill:
+    background, background-hover, background-active, field, field-02,
+    field-hover, layer, layer-02, layer-hover, layer-active, layer-accent,
+    layer-accent-hover, border-subtle;
+  $text:
+    text-error, text-placeholder, link-primary, link-primary-hover,
+    link-secondary, link-visited, icon-interactive, interactive,
+    button-tertiary, button-danger-secondary, border-interactive,
+    border-strong, support-error, support-success, support-warning,
+    support-info, status-red, status-orange,
+    status-orange-outline, status-yellow, status-yellow-outline, status-purple,
+    status-green, status-blue, status-gray;
+
+  @media (forced-colors: active) {
+    .#{$prefix}--data-table--selected {
+      --ccs-selected-text: HighlightText;
+      --ccs-selected-color: Highlight;
+      --ccs-forced-text: HighlightText;
+      --ccs-forced-fill: Highlight;
+
+      @each $token in $fill {
+        --cds-#{$token}: Highlight;
+      }
+
+      @each $token in $text {
+        --cds-#{$token}: HighlightText;
+      }
+    }
+
+    .#{$prefix}--data-table--selected :is(.#{$prefix}--tag, .#{$prefix}--btn) {
+      --ccs-forced-text: currentColor;
+    }
+
+    // What opens from the row in place is a surface of its own.
+    .#{$prefix}--data-table--selected
+      :is(.#{$prefix}--overflow-menu-options, .#{$prefix}--menu, .#{$prefix}--popover-contents, .#{$prefix}--list-box__menu) {
+      --ccs-forced-text: initial;
+      --ccs-forced-fill: initial;
+      --ccs-text-success: CanvasText;
+      forced-color-adjust: auto;
+      color: CanvasText;
+
+      @each $token in $fill {
+        --cds-#{$token}: Canvas;
+      }
+
+      @each $token in $text {
+        --cds-#{$token}: CanvasText;
+      }
+    }
+  }
+}
+
+@include exports("surface-selected-row-forced-colors") {
+  @include surface-selected-row-forced-colors;
+}
+
 /// The fill of a field in focus. Set as the token of its fill, so a field
 /// that has another one keeps it, and its buttons follow.
 /// @access private

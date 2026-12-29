@@ -1,1 +1,58 @@
-[]
+[
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div[data-testid=\"charts\"] > div.bx--viz-radial:nth-of-type(5)",
+    "message": "div[data-testid=\"charts\"] > div.bx--viz-radial:nth-of-type(5): 4px outline inside 1px outline div:nth-of-type(4) > div.bx--data-table-container > div > div.bx--data-table-content, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div[data-testid=\"charts\"] > div.bx--viz-range:nth-of-type(3)",
+    "message": "div[data-testid=\"charts\"] > div.bx--viz-range:nth-of-type(3): 4px outline inside 1px outline div:nth-of-type(4) > div.bx--data-table-container > div > div.bx--data-table-content, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div[data-testid=\"charts\"] > div.bx--viz-segments:nth-of-type(2)",
+    "message": "div[data-testid=\"charts\"] > div.bx--viz-segments:nth-of-type(2): 4px outline inside 1px outline div:nth-of-type(4) > div.bx--data-table-container > div > div.bx--data-table-content, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div[data-testid=\"charts\"] > div.bx--viz-variance.bx--viz-variance--favorable:nth-of-type(4)",
+    "message": "div[data-testid=\"charts\"] > div.bx--viz-variance.bx--viz-variance--favorable:nth-of-type(4): 4px outline inside 1px outline div:nth-of-type(4) > div.bx--data-table-container > div > div.bx--data-table-content, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div[data-testid=\"charts\"] > span.bx--viz-micro-funnel.bx--viz-micro-funnel--completion:nth-of-type(2)",
+    "message": "div[data-testid=\"charts\"] > span.bx--viz-micro-funnel.bx--viz-micro-funnel--completion:nth-of-type(2): 4px outline inside 1px outline div:nth-of-type(4) > div.bx--data-table-container > div > div.bx--data-table-content, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div[data-testid=\"charts\"] > span.bx--viz-share:nth-of-type(1)",
+    "message": "div[data-testid=\"charts\"] > span.bx--viz-share:nth-of-type(1): 4px outline inside 1px outline div:nth-of-type(4) > div.bx--data-table-container > div > div.bx--data-table-content, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div[data-testid=\"over\"]",
+    "message": "div[data-testid=\"over\"]: 4px outline inside 1px outline div:nth-of-type(4) > div.bx--data-table-container > div > div.bx--data-table-content, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div[data-testid=\"under\"]",
+    "message": "div[data-testid=\"under\"]: 4px outline inside 1px outline div:nth-of-type(4) > div.bx--data-table-container > div > div.bx--data-table-content, both on rgb(255, 255, 255)"
+  }
+]

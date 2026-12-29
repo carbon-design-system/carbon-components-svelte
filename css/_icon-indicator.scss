@@ -92,12 +92,12 @@
   // the triangle, reads as the page behind it so it shows on either Canvas.
   @media (forced-colors: active) {
     .#{$prefix}--icon-indicator svg {
-      fill: CanvasText;
+      fill: var(--ccs-forced-text, CanvasText);
     }
 
     .#{$prefix}--icon-indicator--caution-major path:first-of-type,
     .#{$prefix}--icon-indicator--caution-minor path:first-of-type {
-      fill: Canvas;
+      fill: var(--ccs-forced-fill, Canvas);
     }
   }
 }

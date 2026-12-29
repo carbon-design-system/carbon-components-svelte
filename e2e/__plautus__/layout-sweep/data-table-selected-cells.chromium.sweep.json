@@ -1,0 +1,44 @@
+[
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div[data-testid=\"Charts\"] > div.bx--viz-bullet:nth-of-type(1)",
+    "message": "div[data-testid=\"Charts\"] > div.bx--viz-bullet:nth-of-type(1): 4px outline inside 1px outline div#app > div.bx--data-table-container > div > div.bx--data-table-content, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div[data-testid=\"Charts\"] > div.bx--viz-range:nth-of-type(2)",
+    "message": "div[data-testid=\"Charts\"] > div.bx--viz-range:nth-of-type(2): 4px outline inside 1px outline div#app > div.bx--data-table-container > div > div.bx--data-table-content, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div[data-testid=\"Charts\"] > div.bx--viz-uptime:nth-of-type(3)",
+    "message": "div[data-testid=\"Charts\"] > div.bx--viz-uptime:nth-of-type(3): 4px outline inside 1px outline div#app > div.bx--data-table-container > div > div.bx--data-table-content, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div[data-testid=\"Charts\"] > div.bx--viz-variance.bx--viz-variance--favorable:nth-of-type(5)",
+    "message": "div[data-testid=\"Charts\"] > div.bx--viz-variance.bx--viz-variance--favorable:nth-of-type(5): 4px outline inside 1px outline div#app > div.bx--data-table-container > div > div.bx--data-table-content, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div[data-testid=\"Charts\"] > div.bx--viz-winloss:nth-of-type(4)",
+    "message": "div[data-testid=\"Charts\"] > div.bx--viz-winloss:nth-of-type(4): 4px outline inside 1px outline div#app > div.bx--data-table-container > div > div.bx--data-table-content, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div[data-testid=\"Charts\"] > span.bx--viz-heat-strip",
+    "message": "div[data-testid=\"Charts\"] > span.bx--viz-heat-strip: 4px outline inside 1px outline div#app > div.bx--data-table-container > div > div.bx--data-table-content, both on rgb(255, 255, 255)"
+  }
+]
