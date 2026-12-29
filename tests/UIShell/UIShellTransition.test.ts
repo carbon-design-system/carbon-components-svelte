@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/svelte";
 import type { TransitionProp } from "../../src/motion/resolve-transition.js";
-import { type SlideParams } from "../../src/motion/transitions.js";
+import type { SlideParams } from "../../src/motion/transitions.js";
 import {
   advance,
   FRAME,

@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/svelte";
 import { tick } from "svelte";
 import type { TransitionProp } from "../../src/motion/resolve-transition.js";
-import { type FadeParams } from "../../src/motion/transitions.js";
+import type { FadeParams } from "../../src/motion/transitions.js";
 import {
   advance,
   FRAME,
