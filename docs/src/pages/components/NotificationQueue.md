@@ -1,6 +1,7 @@
 ---
 components: ["NotificationQueue"]
 description: Notification queues provide an imperative API for managing toast notifications — handling positioning, deduplication, and overflow from anywhere in your app.
+keywords: ["snackbar"]
 ---
 
 <script>

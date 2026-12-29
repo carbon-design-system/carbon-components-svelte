@@ -1,6 +1,7 @@
 ---
 components: ["InlineNotification", "NotificationActionButton"]
 description: Inline notifications display contextual messages inline with content. They support multiple types (error, warning, success, info) and can include actions.
+keywords: ["alert"]
 ---
 
 <script>

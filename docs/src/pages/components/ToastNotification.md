@@ -1,6 +1,7 @@
 ---
 components: ["ToastNotification", "NotificationActionButton"]
 description: Toast notifications are non-modal, time-based messages that appear briefly and dismiss automatically. They support multiple types and custom content.
+keywords: ["snackbar", "alert"]
 ---
 
 <script>

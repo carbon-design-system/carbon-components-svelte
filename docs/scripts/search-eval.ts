@@ -83,6 +83,13 @@ export const CASES: [query: string, id: string, place: number][] = [
   ["drawer", "SidePanel-page", 3],
   ["dark mode", "Theme-page", 3],
   ["navigation", "UIShell-page", 5],
+  ["snackbar", "ToastNotification-page", 3],
+  ["alert", "ToastNotification-page", 3],
+  ["snackbar", "NotificationQueue-page", 3],
+  ["alert", "InlineNotification-page", 3],
+  ["admonition", "Callout-page", 3],
+  ["note", "Callout-page", 3],
+  ["announcement", "ShellBanner-page", 3],
   // A section of a page.
   ["multiselect basic", "MultiSelectbasic", 1],
   ["data table sorting", "DataTablesorting", 1],
