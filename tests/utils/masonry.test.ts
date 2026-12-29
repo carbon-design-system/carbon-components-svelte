@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { countTracks, placeMasonry, snap } from "../../src/utils/masonry.js";
 import { seeded } from "./fuzz";
 

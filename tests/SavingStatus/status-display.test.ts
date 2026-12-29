@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { createStatusDisplay } from "../../src/SavingStatus/status-display.js";
 
 function setup() {

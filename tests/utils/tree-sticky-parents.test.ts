@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { getStickyParents } from "../../src/utils/tree-sticky-parents.js";
 import { createTreeVirtualIndex } from "../../src/utils/tree-virtual-index.js";
 

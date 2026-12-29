@@ -1,3 +1,4 @@
+// @vitest-environment node
 import type { TreePlaces } from "carbon-components-svelte/utils/tree-move.js";
 import {
   applyTreeMove,

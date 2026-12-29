@@ -1,3 +1,4 @@
+// @vitest-environment node
 import {
   showAs,
   type ShowAsColumn,

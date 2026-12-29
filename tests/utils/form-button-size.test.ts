@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { formButtonSize } from "../../src/utils/form-button-size.js";
 
 describe("formButtonSize", () => {

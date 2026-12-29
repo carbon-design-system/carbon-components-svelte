@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { withChanges } from "../../src/DataTable/row-edit.js";
 
 describe("withChanges", () => {

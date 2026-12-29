@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { flags, getFlag } from "carbon-components-svelte/flags/all";
 import { JP } from "carbon-components-svelte/flags/index.js";
 
