@@ -1,6 +1,7 @@
 ---
 components: ["Accordion", "AccordionItem", "AccordionSkeleton"]
 description: Accordions stack expandable sections vertically to show or hide content, with custom titles, multiple sizes, and disabled and skeleton states.
+keywords: ["collapse", "collapsible", "faq"]
 ---
 
 <script>

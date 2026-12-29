@@ -112,6 +112,12 @@ export const CASES: [query: string, id: string, place: number][] = [
   ["gauge", "RadialProgress-page", 3],
   ["busy", "Loading-page", 3],
   ["spinner", "InlineLoading-page", 3],
+  ["collapse", "Accordion-page", 3],
+  ["collapsible", "Accordion-page", 3],
+  ["faq", "Accordion-page", 3],
+  ["collapse", "Disclosure-page", 3],
+  ["collapsible", "Disclosure-page", 3],
+  ["show more", "Disclosure-page", 3],
   // A section of a page.
   ["multiselect basic", "MultiSelectbasic", 1],
   ["data table sorting", "DataTablesorting", 1],
