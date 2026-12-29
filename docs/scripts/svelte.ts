@@ -351,7 +351,7 @@ export const options = {
     {
       markup({ content, filename }: { content: string; filename: string }) {
         if (NODE_MODULES_REGEX.test(filename)) return null;
-        if (!filename.match(PAGES_COMPONENTS_REGEX)) {
+        if (!PAGES_COMPONENTS_REGEX.test(filename)) {
           return filename.endsWith(PAGE_EXTENSION)
             ? { code: importPageHelpers(content, filename) }
             : null;

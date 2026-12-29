@@ -98,6 +98,7 @@ maxWarnings = 0
 "unicorn/prefer-node-protocol" = "error"
 "unicorn/prefer-number-properties" = "error"
 "unicorn/prefer-optional-catch-binding" = "error"
+"unicorn/prefer-regexp-test" = "error"
 "unicorn/prefer-string-slice" = "error"
 "vitest/no-alias-methods" = "error"
 "vitest/no-disabled-tests" = "error"
