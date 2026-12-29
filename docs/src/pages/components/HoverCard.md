@@ -1,6 +1,7 @@
 ---
 components: ["HoverCard"]
 description: Hover cards show an interactive card of supplementary detail, such as a profile, an issue, or a link preview, when the pointer rests on a trigger or keyboard focus reaches it.
+keywords: ["popup"]
 ---
 
 <script>

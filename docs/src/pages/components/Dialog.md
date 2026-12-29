@@ -1,5 +1,6 @@
 ---
 description: Dialog provides a lightweight, native browser primitive for building custom modal and non-modal overlays.
+keywords: ["popup"]
 ---
 
 ## When to use

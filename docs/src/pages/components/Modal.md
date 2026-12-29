@@ -1,5 +1,6 @@
 ---
 description: Modals provide a focused dialog for user interactions, confirmations, or data entry, with various sizes and states.
+keywords: ["popup", "overlay"]
 ---
 
 ## Choosing an overlay
