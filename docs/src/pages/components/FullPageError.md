@@ -1,6 +1,7 @@
 ---
 components: ["FullPageError"]
 description: A full-page error notifies the user that a requested page is unavailable, typically due to an invalid URL or insufficient access permissions.
+keywords: ["404", "500", "not found"]
 ---
 
 <script>

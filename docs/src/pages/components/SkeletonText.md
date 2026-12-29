@@ -1,5 +1,6 @@
 ---
 description: Skeleton text provides a loading placeholder for text content, with support for headings, paragraphs, custom line counts, and widths.
+keywords: ["shimmer"]
 ---
 
 <script>

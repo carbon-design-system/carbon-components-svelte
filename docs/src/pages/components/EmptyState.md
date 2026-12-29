@@ -1,6 +1,7 @@
 ---
 components: ["EmptyState"]
 description: Empty states fill a panel, card or table that has nothing to show yet, with an illustration, a title, a line of explanation and the action that fills it.
+keywords: ["no results", "zero state"]
 ---
 
 <script>
