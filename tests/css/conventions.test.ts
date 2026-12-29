@@ -32,7 +32,7 @@ const NO_EXPORTS = new Set([
 ]);
 
 /** `file:line` of every non-comment line in a partial matching `pattern`. */
-function offenders(pattern: RegExp, skip: Set<string> = new Set()): string[] {
+function offenders(pattern: RegExp, skip = new Set<string>()): string[] {
   return PARTIALS.filter((name) => !skip.has(name)).flatMap((name) =>
     readFileSync(join(CSS_DIR, name), "utf8")
       .split("\n")
