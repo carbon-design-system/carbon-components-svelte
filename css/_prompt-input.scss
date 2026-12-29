@@ -20,6 +20,79 @@
     @include field-edge;
   }
 
+  .#{$prefix}--prompt-input[hidden],
+  .#{$prefix}--prompt-input__opener[hidden] {
+    display: none;
+  }
+
+  // Stands in for a collapsed composer.
+  .#{$prefix}--prompt-input__opener {
+    @include button-reset(
+      $width: false,
+      $omit: (display, padding, border, cursor)
+    );
+    @include type-style("body-compact-01");
+
+    display: inline-flex;
+    max-width: 100%;
+    min-height: $size-medium;
+    align-items: center;
+    align-self: flex-start;
+    padding: $carbon--spacing-02 $carbon--spacing-04;
+    border: 1px solid $border-subtle;
+    background-color: $background;
+    color: $text-primary;
+    cursor: pointer;
+    gap: $carbon--spacing-04;
+    justify-self: start;
+    transition: background-color $duration--fast-01 motion(standard, productive);
+  }
+
+  .#{$prefix}--prompt-input__opener:focus {
+    @include focus-outline("outline");
+  }
+
+  .#{$prefix}--prompt-input__opener:active {
+    background-color: $background-active;
+  }
+
+  .#{$prefix}--prompt-input__opener:disabled {
+    background-color: $background;
+    color: $text-disabled;
+    cursor: not-allowed;
+  }
+
+  .#{$prefix}--prompt-input__opener:disabled .#{$prefix}--kbd__key {
+    color: $text-disabled;
+  }
+
+  .#{$prefix}--prompt-input__opener-start {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: $carbon--spacing-01;
+    margin-inline-end: calc(-1 * #{$carbon--spacing-04});
+  }
+
+  // The space before the label is on the last item, so that there is none
+  // while the slot renders nothing.
+  .#{$prefix}--prompt-input__opener-start > :last-child {
+    margin-inline-end: $carbon--spacing-04;
+  }
+
+  .#{$prefix}--prompt-input__opener-label {
+    overflow: hidden;
+    min-width: 0;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  @media (any-hover: hover) {
+    .#{$prefix}--prompt-input__opener:hover:not(:disabled):not(:active) {
+      background-color: $background-hover;
+    }
+  }
+
   // The composer shows the ring, so the text area inside takes the surface
   // and leaves its own border and ring off.
   .#{$prefix}--prompt-input .#{$prefix}--text-area {

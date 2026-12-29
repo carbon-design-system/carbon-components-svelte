@@ -567,3 +567,108 @@ describe("PromptInput queue", () => {
     expect(log()).toBe('queue "Read this" [plan.pdf]');
   });
 });
+
+describe("PromptInput collapsible", () => {
+  const opener = () => screen.queryByRole("button", { name: "Message" });
+  const composer = () => screen.queryByRole("textbox", { name: "Message" });
+
+  it("opens from its button and gives focus back to it on Escape", async () => {
+    render(PromptInput, { collapsible: true });
+    expect(composer()).toBeNull();
+
+    await user.click(opener() as HTMLElement);
+    expect(field()).toHaveFocus();
+    expect(opener()).toBeNull();
+
+    await user.type(field(), "Bend the antennae{Escape}");
+    expect(composer()).toBeNull();
+    expect(opener()).toHaveFocus();
+
+    await user.click(opener() as HTMLElement);
+    expect(field()).toHaveValue("Bend the antennae");
+  });
+
+  it("opens with the shortcut and gives focus back to where it was", async () => {
+    render(PromptInput, { collapsible: true, shortcut: "/" });
+    const elsewhere = screen.getByRole("button", { name: "Elsewhere" });
+    elsewhere.focus();
+
+    await user.keyboard("/");
+    expect(field()).toHaveFocus();
+    expect(field()).toHaveValue("");
+
+    await user.click(screen.getByRole("button", { name: "Collapse" }));
+    expect(elsewhere).toHaveFocus();
+  });
+
+  it("leaves the shortcut's key to another field", async () => {
+    render(PromptInput, { collapsible: true, shortcut: "/" });
+    const other = screen.getByRole("textbox", { name: "Other field" });
+
+    await user.type(other, "a/b");
+
+    expect(other).toHaveValue("a/b");
+    expect(composer()).toBeNull();
+  });
+
+  it("collapses once a message is sent", async () => {
+    render(PromptInput, { collapsible: true, collapsed: false });
+
+    await user.type(field(), "Go{Enter}");
+
+    expect(log()).toBe('submit "Go" []');
+    expect(composer()).toBeNull();
+    expect(opener()).toHaveFocus();
+  });
+
+  it("stays open after sending when `collapseOnSubmit` is off", async () => {
+    render(PromptInput, {
+      collapsible: true,
+      collapsed: false,
+      collapseOnSubmit: false,
+    });
+
+    await user.type(field(), "Go{Enter}");
+
+    expect(log()).toBe('submit "Go" []');
+    expect(field()).toHaveFocus();
+  });
+
+  it("describes the button with what stands before its label", () => {
+    render(PromptInput, { collapsible: true });
+
+    expect(opener()).toHaveAccessibleName("Message");
+    expect(opener()).toHaveAccessibleDescription("2 running");
+  });
+
+  it("stops a response with the first Escape, and collapses with the next", async () => {
+    const { rerender } = render(PromptInput, {
+      collapsible: true,
+      collapsed: false,
+      status: "streaming",
+    });
+    field().focus();
+
+    await user.keyboard("{Escape}");
+    expect(log()).toBe("stop");
+    expect(field()).toHaveFocus();
+
+    await rerender({ status: "ready" });
+    await user.keyboard("{Escape}");
+    expect(composer()).toBeNull();
+  });
+
+  it("leaves focus alone when the app collapses it from outside", async () => {
+    const { rerender } = render(PromptInput, {
+      collapsible: true,
+      collapsed: false,
+    });
+    const elsewhere = screen.getByRole("button", { name: "Elsewhere" });
+    elsewhere.focus();
+
+    await rerender({ collapsed: true });
+
+    expect(composer()).toBeNull();
+    expect(elsewhere).toHaveFocus();
+  });
+});
