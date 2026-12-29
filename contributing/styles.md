@@ -155,7 +155,7 @@ The failing run prints a trailer with the measured amounts. The trailer applies 
 
 ## What belongs in tests/css
 
-`tests/css/` holds checks that apply to the whole sheet: a rule about how every partial is written or how the compiled output is shaped. A fix or feature that changes one component's CSS does not get a test there. Confirm it with `check:css:compare` (approve the intended cards) or the Playwright computed-style recipe below.
+`tests/css/` holds checks that apply to the whole sheet: a rule about how every partial is written or how the compiled output is shaped. A fix or feature that changes one component's CSS does not get a test there. Confirm it with `check:css:compare` (approve the intended cards) or the computed-style recipe below.
 
 | Do | Why |
 | --- | --- |
@@ -169,7 +169,7 @@ When `check:css:overrides` reports a pair, work out which of the two values is t
 
 Delete a selector family only after confirming no component in `src/` renders the class, including classes built from interpolated strings. If a vendored re-sync brings the class back, `tests/css/unrendered-classes.test.ts` fails. It skips a class that starts with a prefix `src/` interpolates, such as `bx--btn--`: add a pattern for one of those to `tests/css/unrendered-selectors.test.ts`.
 
-jsdom does not resolve `::before`/`::after` or `:hover` cascades. To confirm one, load the built `css/carbon.css` and `css/all.css` into Playwright with `page.setContent(...)` (a page with no URL can't resolve `all.css`'s `@import`) and a minimal copy of the component markup, `page.hover()` the trigger, and read `getComputedStyle(el, "::before")`. Record the values before your change and compare them after.
+jsdom does not resolve `::before`/`::after` or `:hover` cascades. To confirm one, load the built `css/carbon.css` and `css/all.css` and a minimal copy of the component markup into a statius page with `page.setContent(...)`, as [`slider-server.test.ts`](../e2e/slider-server.test.ts) does (a page with no URL can't resolve `all.css`'s `@import`), then `page.hover()` the trigger, and read `getComputedStyle(el, "::before")`. Record the values before your change and compare them after.
 
 ## Rebuild
 
