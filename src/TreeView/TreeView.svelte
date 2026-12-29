@@ -323,52 +323,52 @@
    */
 
   /**
-   * @event select
+   * @event select - The user selected a node.
    * @type {Node & { expanded: boolean; leaf: boolean; selected: boolean; checked: boolean; indeterminate: boolean }}
    */
 
   /**
-   * @event toggle
+   * @event toggle - The user expanded or collapsed a node.
    * @type {Node & { expanded: boolean; leaf: boolean; selected: boolean; checked: boolean; indeterminate: boolean }}
    */
 
   /**
-   * @event toggle:change
+   * @event toggle:change - `expandedIds` changed, by the user or from outside.
    * @type {TreeViewExpandedChange<Node["id"]>}
    */
 
   /**
-   * @event focus
+   * @event focus - A node got focus.
    * @type {Node & { expanded: boolean; leaf: boolean; selected: boolean; checked: boolean; indeterminate: boolean }}
    */
 
   /**
-   * @event select:change
+   * @event select:change - `selectedIds` changed, by the user or from outside.
    * @type {TreeViewSelectionChange<Node["id"]>}
    */
 
   /**
-   * @event check
+   * @event check - The user checked or unchecked a node.
    * @type {Node & { expanded: boolean; leaf: boolean; selected: boolean; checked: boolean; indeterminate: boolean }}
    */
 
   /**
-   * @event check:change
+   * @event check:change - `checkedIds` changed, by the user or from outside.
    * @type {TreeViewCheckChange<Node["id"]>}
    */
 
   /**
-   * @event rename
+   * @event rename - The user renamed a node. Change `nodes` to match.
    * @type {TreeViewRename<Node["id"]>}
    */
 
   /**
-   * @event add
+   * @event add - The user named a new node. Add it to `nodes`.
    * @type {TreeViewAdd<Node["id"]>}
    */
 
   /**
-   * @event delete
+   * @event delete - The user deleted a node. Remove it from `nodes`.
    * @type {TreeViewDelete<Node["id"]>}
    */
 
