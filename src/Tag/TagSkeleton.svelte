@@ -1,5 +1,8 @@
 <script>
-  /** @type {"xs" | "sm" | "default" | "lg" | "md"} */
+  /**
+   * Set to the `size` of the tag it stands in for.
+   * @type {"xs" | "sm" | "default" | "lg" | "md"}
+   */
   export let size = "default";
 </script>
 
