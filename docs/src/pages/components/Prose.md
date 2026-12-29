@@ -349,7 +349,7 @@ Items with the `task-list-item` class, as GitHub and remark-gfm render task list
 
 ### Highlighted code
 
-Prose sets the padding, type, and surface of `pre`. For token colors, render `highlight` from `carbon-components-svelte/syntax` inside it, and load `syntax-tokens.css` and `syntax.css` as for [CodeSnippet](/components/CodeSnippet#syntax-highlighting). The colors are Carbon's syntax tokens, so code follows the theme.
+Prose sets the padding, type, and surface of `pre`. For token colors, render `highlight` from `carbon-components-svelte/syntax` inside it, and load `syntax-tokens.css` and `syntax.css` as for [CodeSnippet](/components/CodeSnippet#syntax-highlighting). The colors follow the theme.
 
 <FileSource src="/framed/Prose/ProseHighlightedCode" />
 
