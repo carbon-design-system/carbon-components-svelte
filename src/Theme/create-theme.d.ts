@@ -29,7 +29,17 @@ export interface ThemeCorners {
   mark?: Radius;
   /** Tags. */
   tag?: Radius;
-  /** A `corner-shape` such as `"bevel"`. Chrome and Edge only. */
+  /** Notifications, when theirs differ from `container`. */
+  notification?: Radius;
+  /** Content switchers, when theirs differ from `small`. */
+  switcher?: Radius;
+  /** The track of a progress bar and slider. */
+  groove?: Radius;
+  /**
+   * A `corner-shape` such as `"bevel"`. Chrome and Edge only. With
+   * `"squircle"`, other browsers draw a radius of 8px and more 4px smaller,
+   * since a round corner looks rounder than a squircle.
+   */
   shape?: string;
 }
 
@@ -86,6 +96,76 @@ export interface ThemeTags extends Partial<
   edge?: string;
 }
 
+export interface ThemeFields {
+  /** @default "filled" */
+  kind?: "filled" | "outlined" | "underlined";
+  /** A `box-shadow`, such as an inset one that makes the field look sunk. */
+  shadow?: string;
+  /** Color of the field in focus. */
+  focus?: string;
+}
+
+/** What is off is the color, edge and shadow of a mark that isn't checked. */
+export interface ThemeChoices {
+  /** Color of a checked checkbox, radio button and toggle. */
+  color?: string;
+  /** Color of the check mark, and of the handle of a toggle. */
+  mark?: string;
+  /** A `box-shadow` of a checked checkbox and radio button. */
+  shadow?: string;
+  /** Color of a checked checkbox that is disabled. */
+  disabled?: string;
+  /** Color of the edge of a checkbox and radio button that is off. */
+  offEdge?: string;
+  /** Color inside that edge. */
+  offFill?: string;
+  /** Its `box-shadow`. */
+  offShadow?: string;
+  /** Color behind the dot of a checked radio button. */
+  radioFill?: string;
+  /** Color of that dot. */
+  radioDot?: string;
+  /** Color of a toggle that is off. */
+  toggleFill?: string;
+  /** A `box-shadow` of a toggle, on and off. */
+  toggleShadow?: string;
+  /** Color of the handle of a toggle that is on, when not `mark`. */
+  toggleKnob?: string;
+  /** A `box-shadow` of the handle. */
+  toggleKnobShadow?: string;
+}
+
+export interface ThemeNotifications {
+  /** Width in pixels of the thick edge at the start, 0 to 3. */
+  edge?: number;
+  /** Strength of the thin line around a low contrast one, 0 to 1. */
+  line?: number;
+  /** Color of a disc behind the icon of a low contrast one. */
+  disc?: string;
+  /** A `box-shadow` of the disc. */
+  discShadow?: string;
+}
+
+export interface ThemeProgress {
+  /** Color of the track of a progress bar and slider. */
+  fill?: string;
+  /** Its `box-shadow`. */
+  shadow?: string;
+  /** A `box-shadow` of the bar of a progress bar. */
+  barShadow?: string;
+  /** Height in pixels of the track of a slider. */
+  track?: number;
+  /** The handle of a slider. */
+  handle?: {
+    /** Its size in pixels. It then keeps that size on hover and in focus. */
+    size?: number;
+    /** A `background`, such as a color or a gradient. */
+    fill?: string;
+    /** A `box-shadow`. */
+    shadow?: string;
+  };
+}
+
 export interface ThemeSwitcher {
   /** Color of the selected switch. */
   selected?: string;
@@ -93,6 +173,15 @@ export interface ThemeSwitcher {
   text?: string;
   /** Color of the line around the switches and between them. */
   line?: string;
+  /** A `box-shadow` of the selected switch. */
+  shadow?: string;
+  /**
+   * Color of a tray that the switches lie in. It takes the place of the line,
+   * leaves 3px around each switch and centers the labels.
+   */
+  tray?: string;
+  /** A `box-shadow` of the tray. */
+  trayShadow?: string;
 }
 
 export interface ThemeFont {
@@ -123,13 +212,15 @@ export interface ThemeTextSurface extends ThemeSurface {
 /** The options of `createTheme` that change the shape and not the colors. */
 export interface ThemeWords {
   /**
-   * Corners: `"soft"` is 4px, `"round"` 8px and 12px, `"pill"` 20px, and
-   * `"cut"` takes them off at an angle where the browser can. Over 4px,
+   * Corners: `"soft"` is 4px, `"round"` 8px and 12px, `"pill"` 20px,
+   * `"squircle"` 12px and 16px with a softer start, and `"cut"` takes them
+   * off at an angle, both where the browser can. Over 4px,
    * `filled` fields become `outlined`, since a line below can't follow the
    * corner, and tiles and the buttons of a footer or toolbar get room.
    * @default "square"
    */
-  corners?: "square" | "soft" | "round" | "pill" | "cut" | ThemeCorners;
+  corners?:
+    "square" | "soft" | "round" | "pill" | "cut" | "squircle" | ThemeCorners;
   /**
    * Height of controls and the space beside their text: `"compact"` is 24px
    * to 56px, `"usual"` 24px to 64px, `"roomy"` 32px to 72px.
@@ -137,10 +228,11 @@ export interface ThemeWords {
    */
   size?: "usual" | "compact" | "roomy" | ThemeSize;
   /**
-   * A fill with a line below, a line around, or only the line below.
+   * A fill with a line below, a line around, or only the line below. An
+   * object adds a shadow and a color in focus.
    * @default "filled"
    */
-  fields?: "filled" | "outlined" | "underlined";
+  fields?: "filled" | "outlined" | "underlined" | ThemeFields;
   /**
    * The label at the start and the icon in the far corner, both centered, or
    * centered with the icon in front.
@@ -178,10 +270,22 @@ export interface ThemeWords {
   switcher?: "inverse" | "brand" | ThemeSwitcher;
   /**
    * A checked checkbox, radio button and toggle in Carbon's colors, or in
-   * the color of `mark`.
+   * the color of `mark`. An object sets the parts one by one.
    * @default "neutral"
    */
-  choices?: "neutral" | "brand";
+  choices?: "neutral" | "brand" | ThemeChoices;
+  /**
+   * Notifications with a thick edge at the start, or with a line and a disc
+   * of their own.
+   * @default "bar"
+   */
+  notifications?: "bar" | ThemeNotifications;
+  /**
+   * The track of a progress bar and slider: flat, or with a fill, a shadow
+   * and a handle of its own.
+   * @default "flat"
+   */
+  progress?: "flat" | ThemeProgress;
   /**
    * Tags with a fill, or with a line in the color of their text as well. An
    * object sets the line and the colors.
