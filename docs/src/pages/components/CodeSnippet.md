@@ -312,11 +312,11 @@ CodeSnippet does not ship a syntax highlighter. Pass the plain source to `code` 
 
 ### Syntax subpackage
 
-`carbon-components-svelte/syntax` has a small highlighter for JavaScript, TypeScript, Svelte 4 and 5, HTML, CSS, SCSS, JSON, shell, and diffs, colored with Carbon's syntax tokens. Its styles are separate stylesheets, so apps that don't highlight code don't load them.
+`carbon-components-svelte/syntax` has a small highlighter for JavaScript, TypeScript, Svelte 4 and 5, HTML, CSS, SCSS, JSON, shell, and diffs, colored through Carbon's syntax tokens. Its styles are separate stylesheets, so apps that don't highlight code don't load them.
 
 | Stylesheet | Contains | Load with |
 | --- | --- | --- |
-| `css/syntax-tokens.css` | `--cds-syntax-*` custom properties for Carbon's 88 syntax tokens, switched by `<html theme>` | `all.css` |
+| `css/syntax-tokens.css` | `--cds-syntax-*` custom properties for Carbon's 88 syntax tokens and `--ccs-code-*` for [what is behind them](#behind-the-code), switched by `<html theme>` | `all.css` |
 | `css/syntax-tokens-<theme>.css` | The same properties for one theme | `<theme>.css` |
 | `css/syntax.css` | `.tok-*` classes and `::highlight(syntax-*)` rules that read the properties | Either tokens stylesheet |
 
@@ -344,14 +344,30 @@ import "carbon-components-svelte/css/syntax.css";
 
 <FileSource src="/framed/CodeSnippet/CodeSnippetSyntaxHighlightApi" />
 
-### Carbon syntax tokens
+### Token colors
 
-`syntax-tokens.css` declares Carbon's values: one set for white and g10, and one for g80, g90, and g100 (Carbon defines no g80 values). Carbon tunes its dark set for g100, so on g80's and g90's lighter snippet backgrounds the tokens below 4.5:1 move to the next lighter step of the same color, such as blue 50 to blue 40 for `keyword` in g90. Each token `x` has a `--cds-syntax-x` property, and `syntax.css` adds a `.tok-x` class and a `::highlight(syntax-x)` rule. The highlighter emits these types:
+`syntax-tokens.css` declares a `--cds-syntax-x` property for each of Carbon's 88 syntax tokens, and `syntax.css` adds a `.tok-x` class and a `::highlight(syntax-x)` rule that read it. Carbon gives the tokens 11 text colors. Here they have five, by the role of the text, so what matters stands out:
+
+| Role | White, Gray 10 | Gray 80, Gray 90, Gray 100 | Also |
+| --- | --- | --- | --- |
+| Name | Gray 100 | Gray 10 | |
+| Declared name | Gray 100 | Gray 10 | Semibold |
+| Keyword | Purple 70 | Purple 30 | |
+| Text | Teal 70 | Teal 30 | |
+| Value | Magenta 70 | Magenta 30 | |
+| Comment | Gray 70 | Gray 30 | Italic |
+| Punctuation | Gray 70 | Gray 30 | |
+
+The Highlight API can't change the weight or the slant of text, so semibold and italic show only with `.tok-*` spans.
+
+`link` and `url` are underlined, `strikethrough` has a line through it, `invalid` a wave below it, and `inserted` and `deleted` a background. They leave the color of the text.
+
+The highlighter emits these types:
 
 | Group | Token types |
 | --- | --- |
 | Keywords | `keyword` (including runes such as `$state`, `$:`, and directive prefixes such as `on`), `control-keyword` (including `{#each}` and `{@html}`), `definition-keyword`, `module-keyword` (including `export default`) |
-| Names | `variable-name`, `definition` (including parameters, imports, and the names that blocks and destructuring declare), `function`, `property-name`, `type-name`, `class-name`, `self`, `special` (including `$store` references and template `${}` delimiters), `annotation` (decorators) |
+| Names | `definition` (functions, classes, types, and variables at the top of a script), `local` (parameters, imports, and the variables of a function or block), `variable-name`, `function`, `property-name`, `type-name`, `class-name`, `self`, `special` (including `$store` references and template `${}` delimiters), `annotation` (decorators) |
 | Literals | `string`, `special-string` (module specifiers such as `"carbon-components-svelte"`), `escape` (escape sequences in strings), `number`, `bool`, `null`, `regexp`, `color`, `unit` |
 | Markup | `tag-name`, `attribute-name`, `attribute-value`, `angle-bracket`, `modifier` (directive modifiers such as `preventDefault`), `character` (HTML character references) |
 | Punctuation | `operator`, `punctuation`, `paren`, `brace`, `bracket` |
@@ -360,27 +376,34 @@ import "carbon-components-svelte/css/syntax.css";
 
 The other Carbon tokens, such as `heading-1`, `emphasis`, `link`, and `doc-comment`, are there for highlighters that emit them.
 
+### Behind the code
+
+`syntax-tokens.css` also declares colors for what is behind a line or a word. Every token color has a contrast of at least 4.5:1 on each of them.
+
+| Property | For |
+| --- | --- |
+| `--ccs-code-selected` | The selected line |
+| `--ccs-code-use` | Other uses of the name at the cursor |
+| `--ccs-code-use-selected` | Such a use on the selected line |
+| `--ccs-code-match` | A search match |
+| `--ccs-code-added`, `--ccs-code-added-word` | An added line, and the words that changed in it |
+| `--ccs-code-removed`, `--ccs-code-removed-word` | A removed line, and the words that changed in it |
+
 ### Custom token colors
 
-Override a `--cds-syntax-*` property to change a token's color. Match the selectors in `syntax-tokens.css`, load your CSS after it, and keep 4.5:1 contrast on each theme's snippet background. Carbon leaves strings in the text color; this site colors them magenta:
+Override a `--cds-syntax-*` property to change a token's color. Match the selectors in `syntax-tokens.css`, load your CSS after it, and keep 4.5:1 contrast on each theme's snippet background:
 
 ```css
 :root,
 :root[theme="white"],
 :root[theme="g10"] {
-  --cds-syntax-string: #9f1853; /* magenta 70 */
-  --cds-syntax-attribute-value: #9f1853;
+  --cds-syntax-comment: #0e6027; /* green 70 */
 }
 
+:root[theme="g80"],
 :root[theme="g90"],
 :root[theme="g100"] {
-  --cds-syntax-string: #ff7eb6; /* magenta 40 */
-  --cds-syntax-attribute-value: #ff7eb6;
-}
-
-:root[theme="g80"] {
-  --cds-syntax-string: #ffafd2; /* magenta 30 */
-  --cds-syntax-attribute-value: #ffafd2;
+  --cds-syntax-comment: #6fdc8c; /* green 30 */
 }
 ```
 
