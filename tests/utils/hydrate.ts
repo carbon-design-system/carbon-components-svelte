@@ -146,7 +146,7 @@ function captureConsole<T>(fn: () => T) {
 }
 
 const REPO = fileURLToPath(new URL("../..", import.meta.url));
-const DEPENDS_ON = /^\s*\/\/\s*@depends-on\s+(.+)$/gm;
+const DEPENDS_ON = /^\s*\/\/\s*@depends-on(?:-each)?\s+(.+)$/gm;
 
 /**
  * bivium can't follow the paths a test passes here, so CI selects a

@@ -1,4 +1,4 @@
-// @depends-on src/**
+// @depends-on-each src/**/*.svelte
 /* eslint-disable no-await-in-loop -- the mounts share one page */
 
 // What every component owes its user, whatever it does. Each public component
@@ -9,7 +9,7 @@ import { tick } from "svelte";
 import { KNOWN } from "./component-laws.data";
 import { SETUPS } from "./prop-changes.data";
 import { stubIntersectionObserver } from "./utils/intersection-observer-mock";
-import { publicComponents } from "./utils/public-components";
+import { publicComponents, sweptComponents } from "./utils/public-components";
 
 type Component = (typeof publicComponents)[number];
 type Props = Record<string, unknown>;
@@ -427,7 +427,7 @@ describe("component laws", () => {
   });
 
   describe.each(Object.entries(LAWS))("%s", (law, check) => {
-    it.each(publicComponents)(
+    it.each(sweptComponents("tests/component-laws.svelte5.test.ts"))(
       "$name",
       async (component) => {
         expect(await check(component)).toEqual(
