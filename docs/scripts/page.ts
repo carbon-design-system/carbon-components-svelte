@@ -5,9 +5,9 @@ import { visit } from "./visit.ts";
 
 type File = { filename: string };
 type Transformer = (tree: Root, file: File) => void | Promise<void>;
-export type Plugin = () => Transformer;
+type Plugin = () => Transformer;
 
-export type PageOptions = {
+type PageOptions = {
   remarkPlugins?: Plugin[];
   rehypePlugins?: Plugin[];
   highlight: (code: string, lang: string | null, meta: string | null) => string;
@@ -108,7 +108,7 @@ function children(node: Node): HastNode[] {
   });
 }
 
-export function toHast(node: Node): HastNode | null {
+function toHast(node: Node): HastNode | null {
   switch (node.type) {
     case "root":
       return { type: "root", children: wrap(children(node)) };

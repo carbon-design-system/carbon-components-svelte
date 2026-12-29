@@ -22,7 +22,7 @@ const FRAMED_ENTRY =
   /[\\/]src[\\/]pages[\\/]framed[\\/]([^\\/]+)[\\/][^\\/]+\.svelte$/;
 const CLASS_TOKEN = /bx--[\w-]+/g;
 
-export type FramedSheets = {
+type FramedSheets = {
   /** Root-relative, ending in `/`: a page links `<dir><Page>.css`. */
   dir: string;
   count: number;

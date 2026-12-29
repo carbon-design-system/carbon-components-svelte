@@ -50,7 +50,7 @@ export type ComponentApiEntry = {
   rest_props?: { type: string; name: string };
 };
 
-export type ComponentApiFile = {
+type ComponentApiFile = {
   components: ComponentApiEntry[];
 };
 
@@ -450,7 +450,7 @@ function stripHtmlComments(text: string) {
  * `<FileSource>` is inlined and `<DocKbd>` is converted, so the code
  * examples stay as fences and `<kbd>` stays as prose.
  */
-export function stripRenderedMarkup(body: string) {
+function stripRenderedMarkup(body: string) {
   const out: string[] = [];
   let inFence = false;
   /** The lines of the demo being dropped, kept until its markup closes. */

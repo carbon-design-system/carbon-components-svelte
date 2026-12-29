@@ -60,7 +60,7 @@ const GLOB_CALL = /import\.meta\.glob(?:<[^()]*?>)?\(\s*(\[[\s\S]*?\])\s*\)/g;
  * imports, keyed as Vite keys them: relative to `file`, sorted. A pattern
  * starting with `!` excludes what it matches.
  */
-export function expandGlobs(code: string, file: string): string {
+function expandGlobs(code: string, file: string): string {
   return code.replace(GLOB_CALL, (_, list: string) => {
     const patterns: string[] = JSON.parse(list.replace(/,\s*\]$/, "]"));
     const dir = path.dirname(file);
