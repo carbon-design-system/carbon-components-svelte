@@ -229,12 +229,14 @@ export function matchesShortcut(event, shortcut, options = {}) {
  * Option, Shift, Command on Apple platforms, and Ctrl, Meta, Alt, Shift
  * elsewhere, then the key. Modifiers are `"ctrl"`, `"alt"`, `"shift"` and
  * `"meta"`; the key is lowercased with aliases resolved (`"escape"`).
+ * Modifiers on their own (`"alt"`, `"ctrl+shift"`) show as just those
+ * keys, for hints such as "hold Alt to copy".
  * @param {string} shortcut
  * @param {{ apple?: boolean }} [options]
  * @returns {string[]}
  */
 export function shortcutKeys(shortcut, options = {}) {
-  const parsed = parseShortcut(shortcut);
+  const parsed = parseShortcut(shortcut) ?? parseModifiersOnly(shortcut);
   if (!parsed) return [];
   const apple = options.apple ?? isApplePlatform();
   const meta = parsed.meta || (parsed.mod && apple);
@@ -245,8 +247,38 @@ export function shortcutKeys(shortcut, options = {}) {
   if (parsed.alt) keys.push("alt");
   if (parsed.shift) keys.push("shift");
   if (apple && meta) keys.push("meta");
-  keys.push(parsed.key);
+  if (parsed.key) keys.push(parsed.key);
   return keys;
+}
+
+/**
+ * Modifiers with no key after them, such as `"alt"` or `"ctrl+shift"`, for
+ * display only: a hint can ask the user to hold Alt on its own. This is
+ * not a shortcut `parseShortcut` accepts, so it never matches a key press
+ * and never reaches `aria-keyshortcuts`.
+ * @param {string} shortcut
+ * @returns {null | { key: null; mod: boolean; meta: boolean; ctrl: boolean; alt: boolean; shift: boolean }}
+ */
+function parseModifiersOnly(shortcut) {
+  const raw = String(shortcut ?? "")
+    .trim()
+    .toLowerCase();
+  if (raw === "") return null;
+
+  const parsed = {
+    key: null,
+    mod: false,
+    meta: false,
+    ctrl: false,
+    alt: false,
+    shift: false,
+  };
+  for (const part of raw.split("+")) {
+    const modifier = MODIFIERS[part.trim()];
+    if (!modifier) return null;
+    parsed[modifier] = true;
+  }
+  return parsed;
 }
 
 // Read only by `formatShortcut`, for keys `parseShortcut` accepted. As a
@@ -291,8 +323,12 @@ export function formatShortcut(shortcut, options = {}) {
   const apple = options.apple ?? isApplePlatform();
   const keys = shortcutKeys(shortcut, { apple });
   return keys.map((key, index) => {
+    // A modifier can also be the last (or only) key shown, when the
+    // shortcut is modifiers alone.
     const named =
-      index < keys.length - 1 ? MODIFIER_LABELS[key] : KEY_LABELS[key];
+      index < keys.length - 1
+        ? MODIFIER_LABELS[key]
+        : (MODIFIER_LABELS[key] ?? KEY_LABELS[key]);
     if (named) return named[apple ? 0 : 1];
     // A letter pressed alone shows in lowercase, as keyboard help pages
     // show it: "J" reads as Shift+J. With a modifier it's a capital, as
