@@ -195,6 +195,7 @@
   ],
   "link.html": ["bx--toggletip-popover"],
   "linkified-text.html": ["span"],
+  "log-viewer.html": ["bx--log-viewer__source"],
   "markdown.html": ["a", "code", "li", "p"],
   "mentions-open.html": ["div"],
   "menu-shortcut.html": ["bx--menu", "bx--overflow-menu-options"],

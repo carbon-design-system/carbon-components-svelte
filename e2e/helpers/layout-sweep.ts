@@ -117,6 +117,15 @@ const UNSTABLE: Record<string, SweepIgnore[]> = {
       reason: MACOS_FOCUS,
     },
   ],
+  "log-viewer.html": [
+    {
+      variant: "672",
+      rule: "fits",
+      path: /log-viewer__(?:text|source)/,
+      reason:
+        "characters are a whole pixel wide on Linux, so a line is cut elsewhere",
+    },
+  ],
 };
 
 /**

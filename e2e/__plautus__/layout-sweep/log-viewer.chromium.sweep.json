@@ -1,0 +1,9 @@
+[
+  {
+    "variant": "1280",
+    "rule": "focus",
+    "kind": "focus covered",
+    "path": "div[data-testid=\"empty\"] > div.bx--log-viewer__lines.bx--virtual-list",
+    "message": "div[data-testid=\"empty\"] > div.bx--log-viewer__lines.bx--virtual-list: focused, and div[data-testid=\"empty\"] > p.bx--log-viewer__empty covers all of it"
+  }
+]

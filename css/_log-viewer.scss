@@ -1,0 +1,210 @@
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/helper-mixins";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+@import "carbon-components/scss/globals/scss/typography";
+
+/// LogViewer: rows of monospace text whose columns are inline blocks with a
+/// space between them, so a selection of rows copies as lines of text. Each
+/// column is a number of characters wide, so they line up in every row.
+/// @access private
+/// @group components
+@mixin log-viewer {
+  .#{$prefix}--log-viewer {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    container: #{$prefix}--log-viewer / inline-size;
+    padding-block: $carbon--spacing-02;
+  }
+
+  .#{$prefix}--log-viewer__lines {
+    flex: 1;
+
+    &:focus {
+      @include focus-outline("outline");
+    }
+
+    &:focus:not(:focus-visible) {
+      outline: none;
+    }
+  }
+
+  .#{$prefix}--log-viewer__focus {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+
+    .#{$prefix}--log-viewer__lines:focus-visible + & {
+      @include focus-outline("outline");
+    }
+  }
+
+  .#{$prefix}--log-viewer__row {
+    @include carbon--font-family("mono");
+
+    overflow: hidden;
+    border-inline-start: 3px solid transparent;
+    color: $text-primary;
+    font-size: to-rem(12px);
+    // The columns are counted in `ch`, which leaves out letter spacing.
+    letter-spacing: 0;
+    line-height: to-rem(24px);
+    min-block-size: to-rem(24px);
+    padding-inline: to-rem(13px) $carbon--spacing-05;
+    white-space: pre;
+  }
+
+  .#{$prefix}--log-viewer__row--error {
+    border-inline-start-color: $support-error;
+  }
+
+  .#{$prefix}--log-viewer__row--warn {
+    border-inline-start-color: $support-warning;
+  }
+
+  .#{$prefix}--log-viewer__time,
+  .#{$prefix}--log-viewer__level,
+  .#{$prefix}--log-viewer__source,
+  .#{$prefix}--log-viewer__source-start,
+  .#{$prefix}--log-viewer__text {
+    display: inline-block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    vertical-align: top;
+  }
+
+  .#{$prefix}--log-viewer__time,
+  .#{$prefix}--log-viewer__level,
+  .#{$prefix}--log-viewer__source {
+    color: $text-secondary;
+  }
+
+  // One character less than the gap between columns, which has a space.
+  .#{$prefix}--log-viewer__time {
+    inline-size: 13ch;
+  }
+
+  .#{$prefix}--log-viewer__level {
+    inline-size: calc((var(--ccs-log-viewer-level) + 1) * 1ch);
+  }
+
+  .#{$prefix}--log-viewer__source {
+    // A little more, or rounding leaves no room for a cut source's last letter.
+    inline-size: calc((var(--ccs-log-viewer-source) + 0.1) * 1ch);
+    margin-inline-end: 0.9ch;
+  }
+
+  // The start of a long source gives way, and its end always shows.
+  .#{$prefix}--log-viewer__source-start {
+    max-inline-size: calc(100% - var(--ccs-log-viewer-source-end) * 1ch);
+  }
+
+  .#{$prefix}--log-viewer__row--error .#{$prefix}--log-viewer__level {
+    color: $text-error;
+    font-weight: 600;
+  }
+
+  .#{$prefix}--log-viewer__row--warn .#{$prefix}--log-viewer__level {
+    color: $text-primary;
+    font-weight: 600;
+  }
+
+  .#{$prefix}--log-viewer__text {
+    inline-size: calc(100% - var(--ccs-log-viewer-indent) * 1ch);
+  }
+
+  // The row is indented, since its text can run the other way.
+  .#{$prefix}--log-viewer__row--more {
+    color: $text-secondary;
+    padding-inline-start: calc(
+      #{to-rem(13px)} + var(--ccs-log-viewer-indent) * 1ch
+    );
+
+    .#{$prefix}--log-viewer__text {
+      inline-size: 100%;
+    }
+  }
+
+  .#{$prefix}--log-viewer--wrap .#{$prefix}--log-viewer__text {
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+
+  .#{$prefix}--log-viewer__empty {
+    @include type-style("body-compact-01");
+
+    position: absolute;
+    color: $text-secondary;
+    inset: $carbon--spacing-05;
+  }
+
+  .#{$prefix}--log-viewer__new {
+    position: absolute;
+    inset-block-end: $carbon--spacing-05;
+    inline-size: max-content;
+    inset-inline: 0;
+    margin-inline: auto;
+  }
+
+  @container #{$prefix}--log-viewer (width < #{to-rem(672px)}) {
+    .#{$prefix}--log-viewer__row {
+      line-height: to-rem(20px);
+      min-block-size: to-rem(20px);
+    }
+
+    // The rest of the first line, after the time and the level.
+    .#{$prefix}--log-viewer__source {
+      inline-size: calc(
+        100% - (var(--ccs-log-viewer-indent) - var(--ccs-log-viewer-source) - 2) *
+          1ch
+      );
+      margin-inline-end: 0;
+    }
+
+    .#{$prefix}--log-viewer__text {
+      display: block;
+      inline-size: auto;
+      overflow-wrap: anywhere;
+      white-space: pre-wrap;
+    }
+
+    .#{$prefix}--log-viewer__row--more {
+      padding-inline-start: to-rem(13px);
+    }
+
+    // The time and the level stand above the text.
+    .#{$prefix}--log-viewer--entries {
+      .#{$prefix}--log-viewer__row {
+        padding-block-start: to-rem(10px);
+      }
+
+      .#{$prefix}--log-viewer__row--more {
+        padding-block-start: 0;
+      }
+
+      .#{$prefix}--log-viewer__row--last {
+        border-block-end: 1px solid $border-subtle;
+        padding-block-end: to-rem(10px);
+      }
+    }
+  }
+
+  // Two shapes, since the colors are gone.
+  @media (forced-colors: active) {
+    .#{$prefix}--log-viewer__row {
+      border-inline-start-color: Canvas;
+    }
+
+    .#{$prefix}--log-viewer__row--error {
+      border-inline-start-color: CanvasText;
+    }
+
+    .#{$prefix}--log-viewer__row--warn {
+      border-inline-start: 3px double CanvasText;
+    }
+  }
+}
+
+@include exports("log-viewer") {
+  @include log-viewer;
+}
