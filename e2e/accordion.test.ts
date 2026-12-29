@@ -1,3 +1,5 @@
+import { pixels } from "plautus";
+import { cssColor } from "./helpers/colors";
 import { expect, test } from "./helpers/host";
 
 test.describe("Accordion", () => {
@@ -84,4 +86,22 @@ test.describe("Accordion", () => {
       .boundingBox();
     expect(end?.x).toBeGreaterThan((first?.x ?? 0) + (first?.width ?? 0));
   });
+});
+
+test("a flush accordion keeps the line between items in forced colors", async ({
+  page,
+}) => {
+  await page.emulateMedia({ forcedColors: "active" });
+  await page.goto("/accordion.html");
+  const item = page
+    .getByTestId("accordion-flush")
+    .locator(".bx--accordion__item")
+    .nth(1);
+  await item.scrollIntoViewIfNeeded();
+  const box = await item.boundingBox();
+  if (!box) throw new Error("no item");
+  const image = await pixels(
+    await page.screenshot({ clip: { ...box, height: 4 } }),
+  );
+  expect(image.at(box.width / 2, 0)).toBe(await cssColor(page, "CanvasText"));
 });

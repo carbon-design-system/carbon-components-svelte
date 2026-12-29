@@ -26,3 +26,8 @@
     <p>Content for end 2</p>
   </AccordionItem>
 </Accordion>
+
+<Accordion flush data-testid="accordion-flush">
+  <AccordionItem title="Flush 1" />
+  <AccordionItem title="Flush 2" />
+</Accordion>
