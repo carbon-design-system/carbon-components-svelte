@@ -741,7 +741,13 @@
   {#if name}
     <!-- eslint-disable-next-line svelte/no-index-key -- tags are strings and may repeat -->
     {#each value as tag, index (index)}
-      <input type="hidden" {name} value={tag} disabled={effectiveDisabled} />
+      <input
+        type="hidden"
+        {name}
+        form={$$restProps.form}
+        value={tag}
+        disabled={effectiveDisabled}
+      />
     {/each}
   {/if}
   <span id={instructionsId} class:bx--visually-hidden={true}

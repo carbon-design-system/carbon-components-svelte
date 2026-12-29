@@ -1259,6 +1259,7 @@
       <input
         type="hidden"
         {name}
+        form={$$restProps.form}
         value={person.invited ? person.email : person.id}
         disabled={effectiveDisabled}
       />

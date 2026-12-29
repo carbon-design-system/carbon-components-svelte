@@ -348,7 +348,7 @@
 </script>
 
 {#if name}
-  <input type="hidden" {name} {value} {disabled} />
+  <input type="hidden" {name} form={$$restProps.form} {value} {disabled} />
 {/if}
 <!-- A slot cannot sit inside an `{#if}`, so each branch renders the field
      whole. A label slot that is always present would add an empty label. -->
