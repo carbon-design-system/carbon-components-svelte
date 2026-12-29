@@ -21,7 +21,7 @@ The shortest loop, in order:
 
 Don't run `bun run test` or `bun run test:e2e` to check a change. CI runs the same selection on the PR, and master runs everything after a merge.
 
-`bun lint` needs a [canary build](https://bun.com/docs/installation#canary-builds) of Bun until it ships in a stable release: `bun upgrade --canary`. `bun fmt` formats JavaScript, TypeScript, JSON, HTML and Svelte; Sass, Markdown and YAML are left as written. `bun lint` lints JavaScript and TypeScript, and skips `.svelte` files, which it can't parse without ESLint. [svelte-lint](https://github.com/metonym/svelte-lint) (`bun lint:svelte`) lints those: it hands their scripts and markup expressions to `bun lint`, with the same rules, and checks their markup with its own rules and the Svelte compiler's a11y warnings. The options for all three live in [`bunfig.toml`](../bunfig.toml): `[lint]` for the scripts and `[svelte-lint]` for the markup.
+`bun lint` and `bun fmt` need Bun 1.5.0 or later, the version in [`.bun-version`](../.bun-version): `bun upgrade`. `bun fmt` formats JavaScript, TypeScript, JSON, HTML and Svelte; Sass, Markdown and YAML are left as written. `bun lint` lints JavaScript and TypeScript, and skips `.svelte` files, which it can't parse without ESLint. [svelte-lint](https://github.com/metonym/svelte-lint) (`bun lint:svelte`) lints those: it hands their scripts and markup expressions to `bun lint`, with the same rules, and checks their markup with its own rules and the Svelte compiler's a11y warnings. The options for all three live in [`bunfig.toml`](../bunfig.toml): `[lint]` for the scripts and `[svelte-lint]` for the markup.
 
 ```sh
 # Specific paths: whatever is on disk now
