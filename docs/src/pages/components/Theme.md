@@ -9,7 +9,7 @@ keywords: ["dark mode", "light mode"]
 
 ## Setup
 
-Theme supports five built-in themes and custom token overrides. Import `all.css` for dynamic theming, which uses [CSS variables](https://developer.mozilla.org/en-US/docs/Web/CSS/Using_CSS_custom_properties).
+Theme supports five built-in themes and custom token overrides. Import `all.css` for dynamic theming, which uses [CSS variables](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Cascading_variables/Using_custom_properties).
 
 ```css
 import "carbon-components-svelte/css/all.css";

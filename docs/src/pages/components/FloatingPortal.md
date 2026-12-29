@@ -161,7 +161,7 @@ to be portalled. Pass an explicit target to override this behavior.
 ### Native popover
 
 When the anchor is inside an element with a
-[popover](https://developer.mozilla.org/en-US/docs/Web/HTML/Global_attributes/popover)
+[popover](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/popover)
 attribute (see the
 [Popover API](https://developer.mozilla.org/en-US/docs/Web/API/Popover_API)), the
 same default target applies: floating content mounts into that popover element so

@@ -211,7 +211,7 @@ By default, the button renders a `button` or `a` element. Set `href` to render a
 
 ### Link
 
-Set `href` to render an [anchor element](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/a) instead of a button element.
+Set `href` to render an [anchor element](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/a) instead of a button element.
 
 <Button href="#">Link button</Button>
 
