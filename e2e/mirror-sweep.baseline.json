@@ -196,6 +196,7 @@
   "notifications-panel.html": ["bx--badge-indicator"],
   "pin-code-input.html": ["bx--text-input"],
   "popover-directions.html": ["bx--popover"],
+  "print.html": ["p"],
   "prose.html": ["a", "bx--prose", "pre"],
   "resource-explorer.html": ["bx--menu", "bx--tree-node__status__word"],
   "rtl-fields.html": ["bx--header__search", "bx--text-input"],

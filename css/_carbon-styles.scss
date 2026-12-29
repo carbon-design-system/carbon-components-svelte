@@ -293,3 +293,5 @@ $ccs-theme-switching: false !default;
 @import "./time-range-picker";
 // Last: ties with the disabled rules of the fields above.
 @import "./field-disabled-forced-colors";
+// Last: ties with the screen rules it replaces.
+@import "./print";
