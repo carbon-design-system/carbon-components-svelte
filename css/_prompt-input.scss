@@ -18,6 +18,10 @@
     flex-direction: column;
     background-color: $field;
     @include field-edge;
+
+    &:focus-within {
+      background-color: var(--ccs-field-focus-fill, $field);
+    }
   }
 
   .#{$prefix}--prompt-input[hidden],
@@ -94,13 +98,15 @@
   }
 
   // The composer shows the ring, so the text area inside takes the surface
-  // and leaves its own border and ring off.
+  // and leaves its own border, shadow and ring off.
   .#{$prefix}--prompt-input .#{$prefix}--text-area {
     min-height: $size-large;
     border: none;
     background-color: transparent;
     outline: none;
     resize: none;
+
+    --ccs-field-shadow: initial;
   }
 
   .#{$prefix}--prompt-input .#{$prefix}--text-area:focus,

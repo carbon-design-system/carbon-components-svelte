@@ -31,18 +31,18 @@
 
   .#{$prefix}--progress-bar__track {
     position: relative;
+    // ccs: clips the indeterminate segment, which slides past the track's
+    // ends, and the bar in a theme's round corners
+    overflow: hidden;
     width: 100%;
     min-width: to-rem(48px);
     height: to-rem(8px);
-    background-color: $border-subtle; // ccs: v11's higher-contrast track
+    background: ccs-groove($border-subtle); // ccs: v11's higher-contrast track
+    border-radius: $ccs-groove-radius;
+    box-shadow: $ccs-groove-shadow;
 
     // ccs: the whole track, so the indeterminate segment mirrors too
     @include ccs-mirror-rtl;
-  }
-
-  // ccs: clips the indeterminate segment, which slides past the track's ends
-  .#{$prefix}--progress-bar--indeterminate .#{$prefix}--progress-bar__track {
-    overflow: hidden;
   }
 
   .#{$prefix}--progress-bar--big .#{$prefix}--progress-bar__track {
@@ -58,6 +58,8 @@
     width: 100%;
     height: 100%;
     background-color: currentColor;
+    border-radius: $ccs-groove-radius;
+    box-shadow: var(--ccs-progress-shadow, none);
     color: $interactive;
     transform: scaleX(0);
     transform-origin: 0 center #{'/*rtl:100% center*/'};

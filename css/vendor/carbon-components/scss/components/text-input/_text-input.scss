@@ -214,8 +214,6 @@
   .#{$prefix}--text-input--invalid {
     @include focus-outline('invalid');
 
-    box-shadow: none;
-
     .#{$prefix}--text-input--password__visibility__toggle {
       @include ccs-inset-inline($end: $carbon--spacing-08);
     }

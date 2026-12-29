@@ -113,6 +113,8 @@
     --ccs-field-line: initial;
     --ccs-field-pad: initial;
     --ccs-field-radius: 0;
+    --ccs-field-shadow: initial;
+    --ccs-field-focus-fill: initial;
     --ccs-focus-offset: initial;
     --ccs-corner-limit: 0px;
   }
@@ -203,11 +205,14 @@
 
   .#{$prefix}--tile,
   .#{$prefix}--card,
-  .#{$prefix}--inline-notification,
-  .#{$prefix}--toast-notification,
   .#{$prefix}--data-table-container,
   .#{$prefix}--pagination {
     border-radius: $container;
+  }
+
+  .#{$prefix}--inline-notification,
+  .#{$prefix}--toast-notification {
+    border-radius: var(--ccs-radius-notification, #{$container});
   }
 
   // Media runs to the card's edge. One corner can't take a token with several

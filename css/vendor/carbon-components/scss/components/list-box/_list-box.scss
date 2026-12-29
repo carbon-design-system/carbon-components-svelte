@@ -77,6 +77,10 @@ $list-box-width: 100%;
     transition: background-color $duration--fast-01 motion(standard, productive),
       border-color $duration--fast-01 motion(standard, productive);
 
+    &:focus-within {
+      background-color: var(--ccs-field-focus-fill, $field);
+    }
+
     &:hover {
       // ccs: v11 hovers a field with field-hover, which differs from
       // layer-hover in dark themes inside a Layer.
@@ -193,6 +197,7 @@ $list-box-width: 100%;
 
   .#{$prefix}--list-box.#{$prefix}--list-box--inline {
     --ccs-field-edge: 0px;
+    --ccs-field-shadow: initial;
     border-width: 0;
     background-color: transparent;
 
@@ -265,6 +270,9 @@ $list-box-width: 100%;
     vertical-align: top;
     white-space: nowrap;
     @include over-field-edge;
+
+    // The box around it has the shadow, not the input inside.
+    --ccs-field-shadow: initial;
   }
 
   .#{$prefix}--list-box__field:focus {

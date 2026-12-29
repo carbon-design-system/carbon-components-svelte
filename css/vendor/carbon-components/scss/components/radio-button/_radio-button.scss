@@ -81,12 +81,13 @@
     width: $ccs-mark-size;
     height: $ccs-mark-size;
     flex-shrink: 0;
-    border: $radio-border-width solid $icon-primary;
+    border: $radio-border-width solid $ccs-mark-edge;
     // ccs: logical margins here and below, so the gaps mirror in RTL
     margin-block: max(0px, #{ccs-mark(to-rem(1px))}) max(0px, #{ccs-mark(to-rem(2px))});
     margin-inline: to-rem(2px) $carbon--spacing-03;
-    background-color: transparent;
+    background-color: $ccs-mark-fill;
     border-radius: 50%;
+    box-shadow: $ccs-mark-shadow;
   }
 
   .#{$prefix}--radio-button:checked
@@ -96,13 +97,15 @@
     align-items: center;
     justify-content: center;
     border-color: ccs-choice($icon-primary);
+    background-color: var(--ccs-radio-fill, transparent);
+    box-shadow: $ccs-choice-shadow;
 
     &::before {
       position: relative;
       display: inline-block;
       width: 100%;
       height: 100%;
-      background-color: ccs-choice($icon-primary);
+      background-color: var(--ccs-radio-dot, ccs-choice($icon-primary));
       border-radius: 50%;
       content: '';
       transform: scale(0.5);
@@ -127,7 +130,9 @@
   .#{$prefix}--radio-button:is(:disabled, [aria-disabled='true']):checked
     + .#{$prefix}--radio-button__label
     .#{$prefix}--radio-button__appearance {
+    --ccs-radio-fill: initial;
     border-color: $disabled;
+    box-shadow: none;
 
     &::before {
       background-color: $disabled;
@@ -212,6 +217,9 @@
     .#{$prefix}--radio-button
     + .#{$prefix}--radio-button__label
     .#{$prefix}--radio-button__appearance {
+    --ccs-radio-fill: initial;
+    --ccs-radio-dot: initial;
+    --ccs-choice-shadow: initial;
     border-color: $icon-secondary;
   }
 

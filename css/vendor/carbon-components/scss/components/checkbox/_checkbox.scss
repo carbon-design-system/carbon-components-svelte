@@ -109,13 +109,14 @@
     // different checkbox states.
     width: calc(#{$ccs-mark-size} - #{to-rem(2px)});
     height: calc(#{$ccs-mark-size} - #{to-rem(2px)});
-    border: 1px solid $icon-primary;
+    border: 1px solid $ccs-mark-edge;
     // increase left margin for #6480
     margin-block: to-rem(1px) to-rem(2px);
     margin-inline: to-rem(3px) to-rem(2px);
 
     // Checkboxes with a background color look visually off against a parent container.
-    background-color: transparent;
+    background-color: $ccs-mark-fill;
+    box-shadow: $ccs-mark-shadow;
     border-radius: var(--ccs-radius-mark, 2px);
     content: '';
     @include ccs-inset-inline($start: 0);
@@ -144,6 +145,7 @@
     border-width: 1px;
     border-color: ccs-choice($icon-primary);
     background-color: ccs-choice($icon-primary);
+    box-shadow: $ccs-choice-shadow;
   }
 
   .#{$prefix}--checkbox:checked + .#{$prefix}--checkbox-label::after,
@@ -186,6 +188,7 @@
   .#{$prefix}--checkbox:is(:disabled, [aria-disabled='true']) + .#{$prefix}--checkbox-label::before,
   .#{$prefix}--checkbox-label[data-contained-checkbox-disabled='true']::before {
     border-color: $icon-disabled;
+    box-shadow: none;
   }
 
   .#{$prefix}--checkbox:checked:is(:disabled, [aria-disabled='true']) + .#{$prefix}--checkbox-label::before,
@@ -193,7 +196,7 @@
     + .#{$prefix}--checkbox-label::before,
   .#{$prefix}--checkbox-label[data-contained-checkbox-state='true'][data-contained-checkbox-disabled='true']::before,
   .#{$prefix}--checkbox-label[data-contained-checkbox-state='mixed'][data-contained-checkbox-disabled='true']::before {
-    background-color: $button-disabled;
+    background-color: var(--ccs-choice-disabled, $button-disabled);
   }
 
 
@@ -241,6 +244,7 @@
     + .#{$prefix}--checkbox-label::before {
     border: 1px solid $icon-secondary;
     background: transparent;
+    box-shadow: none;
   }
 
   .#{$prefix}--checkbox-wrapper--readonly
@@ -298,7 +302,7 @@
     .#{$prefix}--checkbox-wrapper--invalid
     .#{$prefix}--checkbox:checked
     + .#{$prefix}--checkbox-label::before {
-    border: 1px solid $icon-primary;
+    border: 1px solid $ccs-mark-edge;
   }
 
   .#{$prefix}--checkbox-group__validation-msg,

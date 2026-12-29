@@ -114,7 +114,7 @@
     position: absolute;
     top: 0;
     height: 100%;
-    fill: $layer-selected-inverse;
+    fill: $icon-primary;
     pointer-events: none;
     @include ccs-inset-inline($end: $spacing-05);
 

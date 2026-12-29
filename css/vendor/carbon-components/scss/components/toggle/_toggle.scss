@@ -12,6 +12,9 @@
 @import '../../globals/scss/vendor/@carbon/elements/scss/import-once/import-once';
 @import '../form/form';
 
+// ccs: after the focus ring, so the ring stays above it.
+$ccs-toggle-shadow: var(--ccs-toggle-shadow, #{$ccs-no-shadow});
+
 /// Toggle styles
 /// @access private
 /// @group toggle
@@ -190,10 +193,11 @@
         width: to-rem(48px);
         height: to-rem(24px);
         box-sizing: border-box;
-        background-color: $border-strong;
+        background-color: var(--ccs-toggle-fill, $border-strong);
         border-radius: to-rem(15px);
         // Corresponds to the double-border for focused state (`0 0 0 1px $layer-02, 0 0 0 3px $focus`)
-        box-shadow: 0 0 0 1px transparent, 0 0 0 3px transparent;
+        box-shadow: 0 0 0 1px transparent, 0 0 0 3px transparent,
+          $ccs-toggle-shadow;
         content: '';
         // ccs: no `box-shadow`, which draws the focus ring, so the ring snaps
         transition: background-color $duration--fast-01 motion(exit, productive);
@@ -212,6 +216,7 @@
         box-sizing: border-box;
         background-color: $icon-on-color;
         border-radius: 50%;
+        box-shadow: var(--ccs-toggle-knob-shadow, none);
         content: '';
         transition: transform $duration--fast-01 motion(exit, productive);
 
@@ -260,7 +265,7 @@
       }
 
       &::after {
-        background-color: ccs-choice-mark($icon-on-color);
+        background-color: var(--ccs-toggle-knob, ccs-choice-mark($icon-on-color));
         // ccs: travels toward the inline end
         transform: translateX(calc(#{to-rem(24px)} * var(--ccs-inline-sign, 1)));
       }
@@ -272,7 +277,7 @@
     .#{$prefix}--toggle-input:active
       + .#{$prefix}--toggle-input__label
       > .#{$prefix}--toggle__switch::before {
-      box-shadow: 0 0 0 1px $layer-02, 0 0 0 3px $focus;
+      box-shadow: 0 0 0 1px $layer-02, 0 0 0 3px $focus, $ccs-toggle-shadow;
     }
 
     .#{$prefix}--toggle-input:disabled + .#{$prefix}--toggle-input__label {
@@ -283,6 +288,8 @@
     .#{$prefix}--toggle-input:disabled
       + .#{$prefix}--toggle-input__label
       > .#{$prefix}--toggle__switch {
+      --ccs-toggle-shadow: initial;
+      --ccs-toggle-knob-shadow: initial;
       cursor: not-allowed;
 
       &::before {
@@ -433,6 +440,11 @@
 /// @access private
 /// @group toggle
 @mixin toggle-readonly {
+  .#{$prefix}--toggle--readonly {
+    --ccs-toggle-shadow: initial;
+    --ccs-toggle-knob-shadow: initial;
+  }
+
   .#{$prefix}--toggle--readonly .#{$prefix}--toggle-input__label,
   .#{$prefix}--toggle--readonly
     .#{$prefix}--toggle-input__label
