@@ -3,19 +3,19 @@
    * @restProps {div}
    * @slot {{}}
    * @slot {{}} titleChildren
-   * @event confirm
-   * @event {{ error: unknown }} confirm:error
-   * @event {{ text: string }} click:button--secondary
+   * @event confirm - Dispatched when the user confirms, before the `confirm` function runs.
+   * @event {{ error: unknown }} confirm:error - Dispatched when the `confirm` function throws or its promise rejects.
+   * @event {{ text: string }} click:button--secondary - Dispatched when the cancel button is clicked.
    */
 
   /**
-   * @event cancel
+   * @event cancel - Dispatched when the user backs out, with what they used.
    * @type {object}
    * @property {"escape-key" | "outside-click" | "close-button" | "cancel-button"} trigger
    */
 
   /**
-   * @event close
+   * @event close - Dispatched when the modal closes. Cancelable unless `trigger` is `"programmatic"`: call `preventDefault()` to keep it open.
    * @type {object}
    * @property {"escape-key" | "outside-click" | "close-button" | "programmatic"} trigger
    */
