@@ -61,6 +61,14 @@
   export let points = undefined;
 
   /**
+   * Set to `"sm"` for a grid of settings in a side panel: 32px rows and a
+   * 56px column for each point, so three points stay a grid down to 320px.
+   * `legendText` then shares the row of the headings.
+   * @type {"sm" | undefined}
+   */
+  export let size = undefined;
+
+  /**
    * Specify the question the statements answer, as the legend.
    * Alternatively, use the named slot "legendChildren".
    */
@@ -261,6 +269,11 @@
     helperId,
   });
   $: prefix = name ?? id;
+  $: small = size === "sm";
+  // Legend content of the consumer's own can't be drawn twice, so it stays
+  // above the grid.
+  $: legendInHeadings =
+    small && !!legendText && !hideLegend && !$$slots.legendChildren;
 
   /**
    * @param {import("../utils/survey-scale-points.js").ScalePoint} point
@@ -328,6 +341,7 @@
   {id}
   class:bx--form-item={true}
   class:bx--likert-matrix={true}
+  class:bx--likert-matrix--sm={small}
   class:bx--likert-matrix--invalid={showInvalid}
   class:bx--likert-matrix--warning={showWarn}
   class:bx--likert-matrix--disabled={effectiveDisabled}
@@ -366,6 +380,9 @@
         class:bx--label={true}
         class:bx--label--disabled={effectiveDisabled}
         class:bx--visually-hidden={hideLegend}
+        class={legendInHeadings
+          ? `bx--likert-matrix__legend--sm-${scalePoints.length}`
+          : undefined}
       >
         <slot name="legendChildren">{legendText}</slot>
       </legend>
@@ -374,11 +391,15 @@
          layout. The headings only draw the columns: each radio carries its
          point's name, shown under each option in a narrow container. -->
     <div
-      class="bx--likert-matrix__body bx--likert-matrix--points-{scalePoints.length}"
+      class="bx--likert-matrix__body bx--likert-matrix--{small
+        ? 'sm'
+        : 'points'}-{scalePoints.length}"
       style:--ccs-likert-matrix-points={scalePoints.length}
     >
       <div class:bx--likert-matrix__headings={true} aria-hidden="true">
-        <span class:bx--likert-matrix__corner={true}></span>
+        <span class:bx--likert-matrix__corner={true}
+          >{legendInHeadings ? legendText : ""}</span
+        >
         {#each scalePoints as point (point.value)}
           <span class:bx--likert-matrix__heading={true}>{heading(point)}</span>
         {/each}
