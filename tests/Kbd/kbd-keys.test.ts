@@ -41,6 +41,27 @@ describe("kbdKeys", () => {
     expect(kbdKeys("delete", false, translate)[0].label).toBe("Delete");
   });
 
+  it("shows a modifier on its own, per platform, with its name", () => {
+    expect(kbdKeys("alt", false, translate)).toEqual([
+      { label: "Alt", name: "Alt" },
+    ]);
+    expect(kbdKeys("alt", true, translate)).toEqual([
+      { label: "", name: "Option", icon: "option" },
+    ]);
+    expect(kbdKeys("shift", false, translate)).toEqual([
+      { label: "Shift", name: "Shift" },
+    ]);
+    expect(kbdKeys("ctrl", false, translate)).toEqual([
+      { label: "Ctrl", name: "Control" },
+    ]);
+    expect(kbdKeys("mod", true, translate)).toEqual([
+      { label: "", name: "Command", icon: "command" },
+    ]);
+    expect(kbdKeys("mod", false, translate)).toEqual([
+      { label: "Ctrl", name: "Control" },
+    ]);
+  });
+
   it("keeps words elsewhere", () => {
     expect(
       kbdKeys("mod+shift+tab", false, translate).map((key) => key.icon),

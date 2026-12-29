@@ -7,8 +7,9 @@
 
   /**
    * Specify the shortcut to show, such as `"mod+k"` or `"shift+?"`. `mod`
-   * shows Command on Apple platforms and Ctrl elsewhere. Leave it empty
-   * to show the default slot as one key.
+   * shows Command on Apple platforms and Ctrl elsewhere. A modifier can
+   * stand on its own, such as `"alt"`. Leave it empty to show the
+   * default slot as one key.
    */
   export let shortcut = "";
 

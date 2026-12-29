@@ -8,7 +8,7 @@ description: Kbd shows a key, or the keys of a keyboard shortcut, as key caps, w
 
 ## Basic
 
-Set `shortcut` to the keys joined by `+`. `mod` is Command on Apple platforms and Ctrl elsewhere, so one shortcut reads right on both. Here, `"mod+k"` shows <DocKbd shortcut="mod+k" />. Modifiers show in the platform's order, and screen readers hear the key names ("Command K"), not the symbols.
+Set `shortcut` to the keys joined by `+`. `mod` is Command on Apple platforms and Ctrl elsewhere, so one shortcut reads right on both. Here, `"mod+k"` shows <DocKbd shortcut="mod+k" />. Modifiers show in the platform's order, and screen readers hear the key names ("Command K"), not the symbols. A modifier can stand on its own, as in `"alt"` for "hold Alt to copy"; it shows that platform's key (Option on a Mac).
 
 <Stack orientation="horizontal" gap={5} align="center">
   <Kbd shortcut="mod+k" />

@@ -136,6 +136,31 @@ describe("shortcutKeys", () => {
     ]);
     expect(shortcutKeys("esc")).toEqual(["escape"]);
   });
+
+  it("shows modifiers on their own, in platform order", () => {
+    expect(shortcutKeys("alt", { apple: true })).toEqual(["alt"]);
+    expect(shortcutKeys("alt", { apple: false })).toEqual(["alt"]);
+    expect(shortcutKeys("shift+ctrl", { apple: false })).toEqual([
+      "ctrl",
+      "shift",
+    ]);
+    expect(shortcutKeys("mod", { apple: true })).toEqual(["meta"]);
+    expect(shortcutKeys("mod", { apple: false })).toEqual(["ctrl"]);
+    expect(shortcutKeys("option", { apple: true })).toEqual(["alt"]);
+  });
+
+  it("returns no keys for a modifier with an unknown key", () => {
+    expect(shortcutKeys("alt+save")).toEqual([]);
+    expect(shortcutKeys("alt+")).toEqual([]);
+  });
+
+  it("does not make a modifier alone a matchable shortcut", () => {
+    expect(parseShortcut("alt")).toBeNull();
+    expect(matchesShortcut(key({ key: "Alt", altKey: true }), "alt")).toBe(
+      false,
+    );
+    expect(ariaKeyShortcuts("alt")).toBe("");
+  });
 });
 
 describe("formatShortcut", () => {
@@ -148,6 +173,10 @@ describe("formatShortcut", () => {
     // A letter alone stays lowercase; "J" would read as Shift+J.
     ["j", false, ["j"]],
     ["shift+j", false, ["Shift", "J"]],
+    ["alt", true, ["⌥"]],
+    ["alt", false, ["Alt"]],
+    ["mod", true, ["⌘"]],
+    ["ctrl+shift", false, ["Ctrl", "Shift"]],
   ])("formats %s (apple: %s)", (shortcut, apple, expected) => {
     expect(formatShortcut(shortcut, { apple })).toEqual(expected);
   });
