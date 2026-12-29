@@ -1,6 +1,7 @@
 ---
 components: ["OrderedList", "ListItem"]
 description: Ordered lists display a numbered list of items, with support for nesting, links, and expressive typography.
+keywords: ["ol"]
 ---
 
 <script>

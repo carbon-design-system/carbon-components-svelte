@@ -1,6 +1,7 @@
 ---
 components: ["Heading", "Section"]
 description: Heading and Section automatically manage semantic heading hierarchy, adjusting each heading's level to its nesting depth for accessible documents.
+keywords: ["h1"]
 ---
 
 <script>
