@@ -24,7 +24,7 @@ function isNewComponent(name: string): boolean {
   return since !== undefined && versionRank(since) > PUBLISHED_VERSION_RANK;
 }
 
-export interface ComponentIndexEntry {
+interface ComponentIndexEntry {
   name: string;
   nameLower: string;
   category: string;

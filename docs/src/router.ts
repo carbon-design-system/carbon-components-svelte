@@ -73,7 +73,7 @@ export function beforeNavigate(callback: () => void): () => void {
   return () => beforeNavigateCallbacks.delete(callback);
 }
 
-export type NavigateOptions = {
+type NavigateOptions = {
   /** Query parameters; the current ones are dropped. */
   query?: Record<string, string>;
   replace?: boolean;
