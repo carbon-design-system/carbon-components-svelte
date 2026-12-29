@@ -68,6 +68,28 @@ Set `attachable` to `false` to leave out the attach button and ignore pasted and
 
 <PromptInput attachable={false} placeholder="Ask about your deployments" />
 
+## Open on demand
+
+Where the message is the exception, such as over an editor or a dashboard, set `collapsible`. A button with `labelText` stands in for the composer until someone wants it. The composer opens with focus in the field. <DocKbd label="Escape" />, the collapse button and a sent message collapse it again and move focus back to where it was. A draft and its attachments stay. While a response arrives, the first <DocKbd label="Escape" /> stops it.
+
+Bind `collapsed` to read or set which form shows; it starts as `true`. Set `shortcut` to open the composer from anywhere on the page, such as `"/"` or `"mod+j"`. The button shows the keys. A shortcut without a modifier doesn't fire while the user types in another field, and [ShortcutProvider](/components/ShortcutProvider) can turn such shortcuts off. Without `collapsible`, the shortcut focuses the field.
+
+The page places the composer. The example floats it over a canvas.
+
+<FileSource src="/framed/PromptInput/PromptInputCollapsible" />
+
+### Before the label
+
+Use the `collapsedStart` slot for what the reader should know while the composer is collapsed: the agents it reaches, that a response is running, or that a draft waits. It is inside a button, so it can't hold a control. The button keeps `labelText` as its name, and screen readers hear the slot as its description, so give a picture that says something a text alternative.
+
+<FileSource src="/framed/PromptInput/PromptInputCollapsedStart" />
+
+### Several messages
+
+Set `collapseOnSubmit` to `false` to keep the composer open after sending. <DocKbd label="Escape" /> and the collapse button still collapse it.
+
+<PromptInput collapsible collapseOnSubmit={false} labelText="Ask about this page" />
+
 ## Tools
 
 The `tools` slot follows the attach button, for a model or mode selector. The `end` slot comes before the hint and the send button, for a voice input button. Compose them from Carbon components, such as [MenuButton](/components/MenuButton).
@@ -96,7 +118,7 @@ Set `disabled` to `true` to prevent interaction with the field and every button,
 
 ## Translations
 
-Every string is a prop. Set `sendText`, `stopText`, `attachText`, `contextLabelText`, `attachmentsLabelText` and `dropText` for the labels. `removeText`, `attachmentText`, `statusDescription` and `overLimitDescription` are functions, so a translation controls the word order and plurals.
+Every string is a prop. Set `sendText`, `stopText`, `collapseText`, `attachText`, `contextLabelText`, `attachmentsLabelText` and `dropText` for the labels. `removeText`, `attachmentText`, `statusDescription` and `overLimitDescription` are functions, so a translation controls the word order and plurals.
 
 ```svelte
 <PromptInput
