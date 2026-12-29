@@ -71,7 +71,7 @@ export type SizeRow = {
   large?: boolean;
 };
 
-export type SizeGroup = { title: string; note?: string; rows: SizeRow[] };
+type SizeGroup = { title: string; note?: string; rows: SizeRow[] };
 
 /** Prints groups of rows, their columns aligned across groups. */
 export function logSizes(groups: SizeGroup[]): void {

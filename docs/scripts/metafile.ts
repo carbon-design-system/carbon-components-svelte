@@ -5,7 +5,7 @@ type Output = {
   imports: { path: string; kind: string }[];
 };
 
-export type Outputs = Map<string, Output>;
+type Outputs = Map<string, Output>;
 
 /** A build's outputs, by path from `outdir`. */
 export function readOutputs(result: BuildOutput): Outputs {
