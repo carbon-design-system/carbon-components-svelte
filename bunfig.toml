@@ -101,6 +101,7 @@ maxWarnings = 0
 "vitest/no-disabled-tests" = "error"
 "vitest/no-focused-tests" = "error"
 "vitest/no-importing-vitest-globals" = "error"
+"vitest/prefer-to-contain" = "error"
 "vitest/require-awaited-expect-poll" = "error"
 
 # The steps of a browser test run one after another.
