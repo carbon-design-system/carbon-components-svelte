@@ -87,7 +87,7 @@ Let users turn off a single-key shortcut such as `/`, or add a modifier to it. S
 
 ### Several shortcuts
 
-Pass an array to `shortcut` to bind more than one, such as <DocKbd label="/" /> and <DocKbd shortcut="mod+k" /> together. Each focuses the field, and the input announces them all. The first shows as the hint, so list the one to teach first.
+Pass an array to `shortcut` to bind more than one, such as `["/", "mod+k"]`. Each focuses the field, and the input announces them all. The first shows as the hint, so list the one to teach first.
 
 ```svelte
 <Search shortcut={["mod+k", "/"]} placeholder="Search components" />

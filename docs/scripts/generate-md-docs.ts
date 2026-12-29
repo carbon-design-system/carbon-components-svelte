@@ -10,7 +10,7 @@ import {
   RAW_COMPONENTS_OUT_DIR,
 } from "./constants";
 import { readFrontmatter, splitFrontmatter } from "./frontmatter.ts";
-import { missingImports } from "./package-exports.ts";
+import { missingImports, unknownTags } from "./package-exports.ts";
 import {
   asciiNormalizeGeneratedMarkdown,
   componentApi,
@@ -317,19 +317,31 @@ const generatedGuides = await Promise.all(
   }),
 );
 
-// A reader copies the samples, so each import has to resolve.
-const missing = [
+const pages = [
   ...componentDocs.map(({ componentName, md }) => ({
     page: componentName,
     md,
   })),
   ...generatedGuides.map(({ name, md }) => ({ page: name, md })),
-].flatMap(({ page, md }) =>
+];
+
+// A reader copies the samples, so each import has to resolve.
+const missing = pages.flatMap(({ page, md }) =>
   missingImports(md).map((missingImport) => `${page}: ${missingImport}`),
 );
 if (missing.length > 0) {
   throw new Error(
     `The Markdown pages import names that don't exist:\n${missing.join("\n")}`,
+  );
+}
+
+// A tag of the docs site has no text here, and reads as a library component.
+const unknown = pages.flatMap(({ page, md }) =>
+  unknownTags(md).map((name) => `${page}: <${name}>`),
+);
+if (unknown.length > 0) {
+  throw new Error(
+    `The Markdown pages hold tags the library doesn't export:\n${unknown.join("\n")}`,
   );
 }
 

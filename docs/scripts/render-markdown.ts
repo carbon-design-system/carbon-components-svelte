@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { markupVisitorKeys, parse, walk } from "svelte-ast";
+import { formatShortcut } from "../../src/utils/keyboard-shortcut.js";
 import { createFormatter } from "./format.ts";
 import { readFrontmatter, splitFrontmatter } from "./frontmatter.ts";
 import { parsesAsSvelte } from "./markdown.ts";
@@ -58,6 +59,8 @@ const TAG_LINE_RE = /^\s*</;
 const WHITESPACE_RE = /\s+/;
 
 const DOC_KBD_RE = /<DocKbd\b\s+label\s*=\s*(["'])(.*?)\1\s*\/>/g;
+const DOC_KBD_SHORTCUT_RE =
+  /<DocKbd\b\s+shortcut="([^"]+)"[^>]*\/>(?: on your platform)?/g;
 
 const KBD_HTML_ESCAPE_AMP = /&/g;
 const KBD_HTML_ESCAPE_LT = /</g;
@@ -98,11 +101,18 @@ function escapeKbdInnerText(label: string) {
     .replace(KBD_HTML_ESCAPE_GT, "&gt;");
 }
 
+const kbd = (label: string) => `<kbd>${escapeKbdInnerText(label)}</kbd>`;
+
+/** Markdown has no platform to read, so a shortcut names the keys of both. */
 export function convertDocKbdToKbdForMarkdown(body: string) {
-  return body.replace(
-    DOC_KBD_RE,
-    (_m, _quote, label: string) => `<kbd>${escapeKbdInnerText(label)}</kbd>`,
-  );
+  return body
+    .replace(DOC_KBD_RE, (_m, _quote, label: string) => kbd(label))
+    .replace(DOC_KBD_SHORTCUT_RE, (_m, shortcut: string) => {
+      const [apple, other] = [true, false].map((apple) =>
+        kbd(formatShortcut(shortcut, { apple }).join("+")),
+      );
+      return `${apple} on Apple platforms and ${other} elsewhere`;
+    });
 }
 
 function lineOpensKbdMarkdownHtml(line: string) {
