@@ -5,7 +5,6 @@
     "bx--tooltip",
     "div"
   ],
-  "accordion-container.html": ["p"],
   "ai-label-list-box.html": ["bx--ai-label"],
   "ai-label.html": ["bx--ai-label", "bx--tag__decorator"],
   "badge-indicator.html": ["bx--badge-indicator"],
@@ -196,7 +195,6 @@
   "notifications-panel.html": ["bx--badge-indicator"],
   "pin-code-input.html": ["bx--text-input"],
   "popover-directions.html": ["bx--popover"],
-  "print.html": ["p"],
   "prose.html": ["a", "bx--prose", "pre"],
   "resource-explorer.html": ["bx--menu", "bx--tree-node__status__word"],
   "rtl-fields.html": ["bx--header__search", "bx--text-input"],
