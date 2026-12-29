@@ -22,7 +22,7 @@ describe("tokenize", () => {
     ).toEqual([
       "module-keyword:import",
       "brace:{",
-      "definition:a",
+      "local:a",
       "brace:}",
       "module-keyword:from",
       'special-string:"x"',
@@ -315,7 +315,7 @@ describe("tokenize: keys, specifiers, and nesting", () => {
     );
   });
 
-  test("marks import bindings as definitions and components as types", () => {
+  test("marks import bindings as locals and components as types", () => {
     expect(
       types(
         'import Default, { a as b, type C } from "m";\nimport type { D } from "n";\nimport * as e from "o";\nimport type from "p";',
@@ -326,9 +326,9 @@ describe("tokenize: keys, specifiers, and nesting", () => {
       "type-name:Default",
       "punctuation:,",
       "brace:{",
-      "definition:a",
+      "local:a",
       "keyword:as",
-      "definition:b",
+      "local:b",
       "punctuation:,",
       "definition-keyword:type",
       "type-name:C",
@@ -347,12 +347,12 @@ describe("tokenize: keys, specifiers, and nesting", () => {
       "module-keyword:import",
       "operator:*",
       "keyword:as",
-      "definition:e",
+      "local:e",
       "module-keyword:from",
       'special-string:"o"',
       "punctuation:;",
       "module-keyword:import",
-      "definition:type",
+      "local:type",
       "module-keyword:from",
       'special-string:"p"',
       "punctuation:;",
@@ -391,45 +391,37 @@ describe("tokenize: keys, specifiers, and nesting", () => {
 describe("tokenize: Svelte 4 and 5", () => {
   test("declares the names blocks bind, not their expressions", () => {
     expect(types("{#each items as item, i (item.id)}{/each}")).toEqual(
-      expect.arrayContaining(["definition:item", "definition:i"]),
+      expect.arrayContaining(["local:item", "local:i"]),
     );
     expect(types("{#each items as item, i (item.id)}{/each}")).not.toContain(
       "function:i",
     );
     expect(types("{#each rows as { id, cells: [first] }}{/each}")).toEqual(
       expect.arrayContaining([
-        "definition:id",
+        "local:id",
         "property-name:cells",
-        "definition:first",
+        "local:first",
       ]),
     );
     // Svelte 5: no `as`.
-    expect(types("{#each { length: 3 }, i}{/each}")).toContain("definition:i");
+    expect(types("{#each { length: 3 }, i}{/each}")).toContain("local:i");
     expect(types("{#await p then value}{/await}")).toEqual(
-      expect.arrayContaining(["control-keyword:then", "definition:value"]),
+      expect.arrayContaining(["control-keyword:then", "local:value"]),
     );
     expect(types("{#await load() catch error}{/await}")).toEqual(
-      expect.arrayContaining(["control-keyword:catch", "definition:error"]),
+      expect.arrayContaining(["control-keyword:catch", "local:error"]),
     );
     expect(types("{#await p.then(f)}{/await}")).not.toContain(
       "control-keyword:then",
     );
     expect(types("{:then { data }}{:catch e}")).toEqual(
-      expect.arrayContaining(["definition:data", "definition:e"]),
+      expect.arrayContaining(["local:data", "local:e"]),
     );
     expect(types("{@const { a, b } = pair}{@const total = a + b}")).toEqual(
-      expect.arrayContaining([
-        "definition:a",
-        "definition:b",
-        "definition:total",
-      ]),
+      expect.arrayContaining(["local:a", "local:b", "local:total"]),
     );
     expect(types("{#snippet row(item, index = 0)}{/snippet}")).toEqual(
-      expect.arrayContaining([
-        "definition:row",
-        "definition:item",
-        "definition:index",
-      ]),
+      expect.arrayContaining(["definition:row", "local:item", "local:index"]),
     );
   });
 
@@ -632,10 +624,10 @@ describe("tokenize: precision", () => {
       "ts",
     );
     for (const name of ["a", "b", "rest", "x", "y", "w", "item", "err", "p"]) {
-      expect(tokens, name).toContain(`definition:${name}`);
+      expect(tokens, name).toContain(`local:${name}`);
     }
     for (const name of ["c", "z", "cond", "arg"]) {
-      expect(tokens, name).not.toContain(`definition:${name}`);
+      expect(tokens, name).not.toContain(`local:${name}`);
     }
     expect(tokens).toEqual(
       expect.arrayContaining([
@@ -651,13 +643,24 @@ describe("tokenize: precision", () => {
     );
     expect(members).toEqual(
       expect.arrayContaining([
-        "definition:id",
-        "definition:retries",
+        "local:id",
+        "local:retries",
         "keyword:readonly",
-        "definition:config",
+        "local:config",
       ]),
     );
-    expect(members).not.toContain("definition:x");
+    expect(members).not.toContain("local:x");
+  });
+
+  test("tells a local from a name that a script declares", () => {
+    const tokens = types(
+      "const { a, b: [c] } = d;\nexport let e = 1;\nfunction f() { const g = 1; let { h } = g; function i() {} }\nfor (const j of c) {}\nif (a) { var k; }",
+      "ts",
+    );
+    const named = (type: string) =>
+      tokens.filter((t) => t.startsWith(`${type}:`)).map((t) => t.slice(-1));
+    expect(named("definition")).toEqual(["a", "c", "e", "f", "i"]);
+    expect(named("local")).toEqual(["g", "h", "j", "k"]);
   });
 
   test("colors private names, decorators, and TypeScript type keywords", () => {
