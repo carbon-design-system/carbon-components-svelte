@@ -302,6 +302,12 @@
     >
   {/if}
   {#if name}
-    <input type="hidden" {name} value={limit ?? ""} {disabled} />
+    <input
+      type="hidden"
+      {name}
+      form={$$restProps.form}
+      value={limit ?? ""}
+      {disabled}
+    />
   {/if}
 </div>
