@@ -1,6 +1,6 @@
 <script>
   /**
-   * @event {string} delete
+   * @event {string} delete - Dispatched when the remove button is clicked, with the item's `id`.
    */
 
   /**

@@ -1,8 +1,8 @@
 <script>
   /**
-   * @event {ReadonlyArray<File>} add
-   * @event {ReadonlyArray<File>} change
-   * @event {Array<{ file: File; reason: "type" | "size" | "duplicate" | "invalid" | "count" | "folder" }>} rejected
+   * @event {ReadonlyArray<File>} add - Dispatched when files are dropped or picked, with all files, or only the new ones when the container wraps content.
+   * @event {ReadonlyArray<File>} change - Dispatched after `add`, with all files.
+   * @event {Array<{ file: File; reason: "type" | "size" | "duplicate" | "invalid" | "count" | "folder" }>} rejected - Dispatched with the files that were refused, and why.
    * @slot {{}} - Content that takes the files instead of a box of its own, such as a table.
    * @slot {{}} labelChildren
    * @restProps {div}

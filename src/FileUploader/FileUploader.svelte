@@ -16,11 +16,11 @@
 
 <script>
   /**
-   * @event {ReadonlyArray<File>} add
-   * @event {ReadonlyArray<File>} remove
-   * @event {ReadonlyArray<File>} change
-   * @event {void} clear
-   * @event {Array<{ file: File; reason: "size" | "duplicate" | "count" }>} rejected
+   * @event {ReadonlyArray<File>} add - Dispatched after files are added, with the new files.
+   * @event {ReadonlyArray<File>} remove - Dispatched after files are removed, with the removed files.
+   * @event {ReadonlyArray<File>} change - Dispatched when the user adds or removes files, and when the list is emptied, with all files.
+   * @event {void} clear - Dispatched when the last file is removed.
+   * @event {Array<{ file: File; reason: "size" | "duplicate" | "count" }>} rejected - Dispatched with the files that were refused, and why.
    * @restProps {div}
    */
 

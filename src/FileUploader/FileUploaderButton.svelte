@@ -1,8 +1,8 @@
 <script>
   /**
    * @template {import("../utils/icon-component.js").IconComponent} [Icon=any]
-   * @event {ReadonlyArray<File>} change
-   * @event {Array<{ file: File; reason: "size" | "duplicate" }>} rejected
+   * @event {ReadonlyArray<File>} change - Dispatched when the user picks files, with all files.
+   * @event {Array<{ file: File; reason: "size" | "duplicate" }>} rejected - Dispatched with the files that were refused, and why.
    * @restProps {input}
    */
 
