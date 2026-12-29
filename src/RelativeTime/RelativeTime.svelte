@@ -40,6 +40,8 @@
   export let numeric = "auto";
 
   /**
+   * How much of each word is written, as in `Intl.RelativeTimeFormat`:
+   * "3 minutes ago", "3 min. ago" or "3m ago" in English.
    * @type {"long" | "short" | "narrow"}
    */
   export let style = "long";
