@@ -22,11 +22,11 @@
 
   /**
    * @typedef {"increment" | "decrement"} NumberInputTranslationId
-   * @event {null | number} change
-   * @event {null | number} input
-   * @event {{ value: null | number, direction: "up" | "down" }} click:stepper
-   * @event {{ event: FocusEvent, value: null | number }} blur
-   * @event {{ event: FocusEvent, value: null | number, direction: "up" | "down" }} blur:stepper
+   * @event {null | number} change - Dispatched when a value is committed: on leaving the edited field, a step, or the end of a drag on the label.
+   * @event {null | number} input - Dispatched on every change of the value, while typing, stepping or dragging.
+   * @event {{ value: null | number, direction: "up" | "down" }} click:stepper - Dispatched when a stepper button is clicked, after the value changed.
+   * @event {{ event: FocusEvent, value: null | number }} blur - Dispatched when the field loses focus.
+   * @event {{ event: FocusEvent, value: null | number, direction: "up" | "down" }} blur:stepper - Dispatched when a stepper button loses focus.
    */
 
   /**
