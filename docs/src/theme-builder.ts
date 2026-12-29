@@ -41,7 +41,7 @@ export const shapes: Shape[] = [
   {
     key: "corners",
     label: "Corners",
-    words: ["square", "soft", "round", "pill", "cut"],
+    words: ["square", "soft", "round", "pill", "squircle", "cut"],
   },
   { key: "size", label: "Size", words: ["usual", "compact", "roomy"] },
   {
@@ -78,13 +78,23 @@ export const shapes: Shape[] = [
   { key: "switcher", label: "Switcher", words: ["inverse", "brand"] },
   { key: "choices", label: "Checked", words: ["neutral", "brand"] },
   { key: "tags", label: "Tags", words: ["filled", "outlined"] },
+  { key: "notifications", label: "Notifications", words: ["bar"] },
+  { key: "progress", label: "Progress and sliders", words: ["flat"] },
   { key: "header", label: "Header", words: ["page", "brand", "dark"] },
   { key: "motion", label: "Motion", words: ["quick", "soft", "none"] },
   { key: "surfaces", label: "Surfaces", words: ["plain"] },
 ];
 
-const lookOptions = (look: LookKey | ""): Partial<CreateThemeOptions> =>
-  look ? looks[look].options : {};
+const isLight = (theme: CarbonTheme) => theme === "white" || theme === "g10";
+
+function lookOptions(
+  look: LookKey | "",
+  theme: CarbonTheme = "white",
+): Partial<CreateThemeOptions> {
+  if (!look) return {};
+  const { options, dark }: Look = looks[look];
+  return isLight(theme) ? options : (dark ?? options);
+}
 
 /** The words of a control. `look` is what the look sets itself. */
 export const wordsOf = ({ key, words }: Shape, look: LookKey | "") =>
@@ -131,7 +141,7 @@ export const presets: { name: string; state: BuilderState }[] = [
   { name: "Carbon", state: carbon },
   { name: "Gray 100", state: { ...carbon, theme: "g100" } },
   ...(Object.keys(looks) as LookKey[]).map((look) => {
-    const { name, options, ...start }: Look = looks[look];
+    const { name, options, dark, ...start }: Look = looks[look];
     const heading = start.heading ?? start.font ?? carbon.heading;
     return {
       name,
@@ -144,7 +154,7 @@ export const presets: { name: string; state: BuilderState }[] = [
 export function themeOptions(state: BuilderState): CreateThemeOptions {
   const { theme, brand, neutral, mark, font, heading, shape, overrides } =
     state;
-  const look = lookOptions(state.look);
+  const look = lookOptions(state.look, theme);
   const words = shapes.flatMap(({ key, words: [usual], values }) => {
     const word = shape[key];
     if (word === usual) return [];
@@ -254,6 +264,9 @@ const FAULT_NAMES: Record<string, string> = {
   "text-placeholder": "Placeholders",
   "text-error": "Errors",
   "border-strong": "Edges of fields",
+  "--ccs-field-edge-color": "Edges of fields",
+  "--ccs-mark-edge": "Edges of choices",
+  field: "Fields",
   interactive: "Chosen things",
   focus: "Focus ring",
   "--ccs-header-text": "Header",

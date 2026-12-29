@@ -91,7 +91,46 @@ export type Look = {
   font?: FontKey;
   heading?: FontKey;
   options: Omit<CreateThemeOptions, "theme" | "brand" | "neutral" | "mark">;
+  /** The options in a dark theme, when they differ. */
+  dark?: Look["options"];
 };
+
+/** The words and sizes that Tactile has in light and dark. */
+const tactile = {
+  corners: {
+    control: 12,
+    container: 16,
+    overlay: 16,
+    small: 10,
+    mark: 5,
+    tag: 6,
+    switcher: 9,
+    notification: 12,
+    groove: 4,
+    shape: "squircle",
+  },
+  buttons: "centered",
+  tabs: "fill",
+  tags: {
+    edge: "inset 0 0 0 1px color-mix(in srgb, currentcolor 22%, transparent)",
+  },
+} satisfies Look["options"];
+
+const tactileButton = {
+  fill: "linear-gradient(180deg, #206cfe 0%, #0f62fe 100%)",
+  edge: "#0b52d6",
+  shadow:
+    "inset 0 1px 0 #ffffff60, inset 0 -1px 0 #00000026, 0 1px 2px #00000046",
+};
+
+const tactileWell =
+  "inset 0 1px 2px rgb(20 28 40 / 0.208), inset 0 0 1px rgb(20 28 40 / 0.16)";
+
+const tactileKnob =
+  "0 1px 2px rgb(0 0 0 / 0.56), inset 0 -1px 0 rgb(0 0 0 / 0.128)";
+
+const tactileRaised =
+  "inset 0 1px 0 rgb(255 255 255 / 0.4), 0 1px 1px rgb(20 28 40 / 0.288)";
 
 /** Whole themes, with values that no single word stands for. */
 export const looks = {
@@ -771,6 +810,182 @@ export const looks = {
         "--ccs-header-text-quiet": "#d5dadd",
         "--ccs-header-mark": "#ffffff",
         "--ccs-table-head": "#24282b",
+      },
+    },
+  },
+  tactile: {
+    name: "Tactile",
+    theme: "white",
+    brand: "#0f62fe",
+    neutral: "",
+    mark: "",
+    options: {
+      ...tactile,
+      fields: { kind: "outlined", shadow: tactileWell, focus: "#ffffff" },
+      surfaces: {
+        panel: {
+          fill: "#ffffff",
+          edge: "#dde0e4",
+          shadow:
+            "0 1px 2px rgb(20 28 40 / 0.105), 0 3px 8px -2px rgb(20 28 40 / 0.12)",
+        },
+        selected: {
+          fill: "#f0f5ff",
+          edge: "#0f62fe",
+          shadow: "inset 0 0 0 1px #0f62fe",
+        },
+        "button-primary": tactileButton,
+        "button-secondary": {
+          fill: "linear-gradient(180deg, #ffffff 0%, #f4f5f7 100%)",
+          edge: "#c3c8ce",
+          shadow: "inset 0 -1px 0 #00000010, 0 1px 2px #00000026",
+          text: "#161616",
+        },
+      },
+      switcher: {
+        selected: "#ffffff",
+        shadow:
+          "0 0 0 1px rgb(20 28 40 / 0.07), 0 1px 2px rgb(20 28 40 / 0.288)",
+        tray: "#e9ecef",
+        trayShadow: tactileWell,
+      },
+      choices: {
+        color: "#0f62fe",
+        shadow: tactileRaised,
+        disabled: "#c3c8ce",
+        offEdge: "#868b92",
+        offFill: "#f2f4f6",
+        offShadow: tactileWell,
+        radioFill: "#0f62fe",
+        radioDot: "#ffffff",
+        toggleFill: "#868b92",
+        toggleShadow: "inset 0 1px 2px rgb(0 0 0 / 0.448)",
+        toggleKnobShadow: tactileKnob,
+      },
+      notifications: {
+        edge: 0,
+        line: 0.14,
+        disc: "#ffffff",
+        discShadow: "0 1px 2px rgb(20 28 40 / 0.14)",
+      },
+      progress: {
+        fill: "#e3e6ea",
+        shadow:
+          "inset 0 1px 2px rgb(20 28 40 / 0.25), inset 0 0 1px rgb(20 28 40 / 0.192)",
+        barShadow: "inset 0 1px 0 rgb(255 255 255 / 0.48)",
+        track: 6,
+        handle: {
+          size: 20,
+          fill: "linear-gradient(180deg, #ffffff, #f1f3f5)",
+          shadow: "0 0 0 1px #868b92, 0 1px 3px rgb(20 28 40 / 0.48)",
+        },
+      },
+      tokens: {
+        background: "#ffffff",
+        layer: "#ffffff",
+        "layer-01": "#ffffff",
+        "layer-selected": "#f0f5ff",
+        "layer-selected-hover": "#e5eeff",
+        "layer-selected-inverse": "#0f62fe",
+        field: "#f2f4f6",
+        "field-01": "#f2f4f6",
+        "field-02": "#f2f4f6",
+        "field-hover": "#eaedf0",
+        "border-subtle": "#dde0e4",
+        "button-secondary-hover": "#eceff2",
+        "button-disabled": "#e9ecef",
+        "--ccs-field-edge-color": "#868b92",
+        "--ccs-focus-offset": "-1px",
+        "--ccs-table-row": "transparent",
+        "--ccs-table-head": "#f7f8fa",
+        "--ccs-button-lift": "#0000000a",
+        "--ccs-button-primary-shadow-active":
+          "inset 0 2px 3px #00000059, inset 0 -1px 0 #ffffff1f",
+        "--ccs-button-secondary-shadow-active": "inset 0 2px 3px #0000002e",
+      },
+    },
+    dark: {
+      ...tactile,
+      fields: {
+        kind: "outlined",
+        shadow: "inset 0 1px 2px #00000099",
+        focus: "#0c0e10",
+      },
+      surfaces: {
+        panel: {
+          fill: "#292c30",
+          edge: "#3a3e43",
+          shadow:
+            "inset 0 1px 0 rgb(255 255 255 / 0.09), 0 2px 6px rgb(0 0 0 / 0.525)",
+        },
+        selected: {
+          fill: "#1d2a44",
+          edge: "#78a9ff",
+          shadow: "inset 0 0 0 1px #78a9ff",
+        },
+        "button-primary": tactileButton,
+        "button-secondary": {
+          fill: "linear-gradient(180deg, #363a3f 0%, #2e3135 100%)",
+          edge: "#4a4f55",
+          shadow: "inset 0 1px 0 #ffffff20, 0 1px 2px #0000009f",
+          text: "#f4f4f4",
+        },
+      },
+      switcher: {
+        selected: "#3a3f45",
+        shadow: "inset 0 1px 0 #ffffff1a, 0 1px 2px #00000099",
+        tray: "#111315",
+        trayShadow: "inset 0 1px 2px #000000b3, inset 0 0 0 1px #2c3035",
+      },
+      choices: {
+        color: "#4589ff",
+        shadow: tactileRaised,
+        disabled: "#4a4f55",
+        offEdge: "#737981",
+        offFill: "#111315",
+        offShadow: "inset 0 1px 2px #000000b3",
+        radioFill: "#4589ff",
+        radioDot: "#0b0d10",
+        toggleFill: "#5b6168",
+        toggleShadow: "inset 0 1px 2px rgb(0 0 0 / 0.448)",
+        toggleKnobShadow: tactileKnob,
+      },
+      notifications: { edge: 0, line: 0.14, disc: "#00000040" },
+      progress: {
+        fill: "#0c0e10",
+        shadow: "inset 0 1px 2px #000000b3",
+        barShadow: "inset 0 1px 0 rgb(255 255 255 / 0.48)",
+        track: 6,
+        handle: {
+          size: 20,
+          fill: "linear-gradient(180deg, #e8eaec, #c6cace)",
+          shadow: "0 0 0 1px #000000, 0 1px 3px rgb(20 28 40 / 0.48)",
+        },
+      },
+      tokens: {
+        background: "#1b1d20",
+        layer: "#292c30",
+        "layer-01": "#292c30",
+        "layer-selected": "#1d2a44",
+        "layer-selected-hover": "#23324f",
+        "layer-selected-inverse": "#4589ff",
+        field: "#111315",
+        "field-01": "#111315",
+        "field-02": "#111315",
+        "field-hover": "#0c0e10",
+        "border-subtle": "#3a3e43",
+        "border-strong": "#737981",
+        "button-tertiary": "#a6c8ff",
+        "button-secondary-hover": "#3d4247",
+        "button-disabled": "#2a2d31",
+        "--ccs-field-edge-color": "#737981",
+        "--ccs-focus-offset": "-1px",
+        "--ccs-table-row": "transparent",
+        "--ccs-table-head": "#212428",
+        "--ccs-button-lift": "#0000000a",
+        "--ccs-button-primary-shadow-active":
+          "inset 0 2px 3px #00000059, inset 0 -1px 0 #ffffff1f",
+        "--ccs-button-secondary-shadow-active": "inset 0 2px 3px #00000099",
       },
     },
   },
