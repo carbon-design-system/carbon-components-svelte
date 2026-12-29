@@ -1,6 +1,7 @@
 ---
 components: ["NumberInput", "NumberInputSkeleton", "FluidNumberInputSkeleton"]
 description: Number inputs provide a controlled field for numeric values, with support for stepping, validation, and various states.
+keywords: ["spinbutton", "quantity"]
 ---
 
 <script>

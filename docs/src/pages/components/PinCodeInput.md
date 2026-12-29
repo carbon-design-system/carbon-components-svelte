@@ -1,6 +1,7 @@
 ---
 components: ["PinCodeInput", "PinCodeInputSkeleton", "FluidPinCodeInputSkeleton"]
 description: Pin code inputs collect a short verification code across a row of single-character segments, with shared validation, keyboard navigation, paste, and autofill support.
+keywords: ["otp", "one-time code", "2fa"]
 ---
 
 <script>

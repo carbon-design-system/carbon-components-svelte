@@ -118,6 +118,13 @@ export const CASES: [query: string, id: string, place: number][] = [
   ["collapse", "Disclosure-page", 3],
   ["collapsible", "Disclosure-page", 3],
   ["show more", "Disclosure-page", 3],
+  ["otp", "PinCodeInput-page", 3],
+  ["one-time code", "PinCodeInput-page", 3],
+  ["2fa", "PinCodeInput-page", 3],
+  ["login", "PasswordInput-page", 3],
+  ["multiline", "TextArea-page", 3],
+  ["spinbutton", "NumberInput-page", 3],
+  ["quantity", "NumberInput-page", 3],
   // A section of a page.
   ["multiselect basic", "MultiSelectbasic", 1],
   ["data table sorting", "DataTablesorting", 1],

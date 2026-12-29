@@ -1,6 +1,7 @@
 ---
 components: ["PasswordInput", "PasswordInputSkeleton"]
 description: Password inputs provide a secure text field with a visibility toggle, with support for validation and various states.
+keywords: ["login"]
 ---
 
 <script>

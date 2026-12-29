@@ -1,6 +1,7 @@
 ---
 components: ["TextArea", "TextAreaSkeleton", "FluidTextAreaSkeleton"]
 description: Text areas provide a multi-line field for longer text like descriptions, comments, or messages, with support for character counting and various states.
+keywords: ["multiline"]
 ---
 
 <script>
