@@ -182,7 +182,7 @@
               {/if}
             </StructuredListCell>
             <StructuredListCell>
-              {#each (prop.type || "").split(" | ") as type, i (type)}
+              {#each (prop.type || "").split(" | ") as type, i}
                 <div
                   class="cell"
                   style="z-index: {(prop.type || '').split(' | ').length - i}"
