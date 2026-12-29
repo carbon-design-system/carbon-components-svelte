@@ -8,6 +8,7 @@ The shortest loop, in order:
 
 | Step | Command | Cost |
 | --- | --- | --- |
+| Everything below that CI would fail on, before you push | `bun run verify` | About 6 s, then the unit tests your branch can reach. It prints one line per step and the output of the steps that fail. `--no-tests` leaves the tests out, `--e2e` adds the E2E tests, and `--base <ref>` compares with another branch, as in a stack |
 | Format and lint what you touched | `bun fmt <paths> && bun lint --fix <paths> && bun lint:svelte --fix <paths>` | Under a second |
 | Run the unit tests your branch can reach | `bun run test:changed` | Plans in under a second, then runs `bun run test` on the selection |
 | Rerun only the unit tests that just failed | `bun run test:failed` | Reruns the files the last `bun run test` reported a failure in, from its junit report in `node_modules/.cache/bun-test/`. Use it to tell a real failure from one that only fails under load |
@@ -52,7 +53,7 @@ The full suite (`bun run test`) is slow and can hit unrelated flaky UIShell focu
 
 `bun run test` starts one worker per two cores and per 4 GB of memory, whichever is fewer ([`test-workers.ts`](../scripts/lib/test-workers.ts)). On an 8 GB M2, a worker per core used twice the CPU of two workers, finished no sooner, and timed out tests that pass. Pass `--parallel=<n>` for another count, and a lower one if a run is killed for lack of memory (exit code 137).
 
-`bun run test:changed` runs every unit test your branch can affect, including uncommitted edits. CI uses the same selection for unit and E2E tests, on pull requests and on pushes to `master`. The selection comes from [bivium](https://github.com/metonym/bivium), configured in [`bivium.config.ts`](../bivium.config.ts). It follows imports, so a `Button` change also runs the `Modal` tests that render a `Button`. `bun run test:plan` prints the plan without running it.
+`bun run test:changed` runs every unit test your branch can affect, including uncommitted edits. CI uses the same selection for unit and E2E tests, on pull requests and on pushes to `master`. The selection comes from [bivium](https://github.com/metonym/bivium), configured in [`bivium.config.ts`](../bivium.config.ts). It follows imports, so a `Button` change also runs the `Modal` tests that render a `Button`. `bun run test:plan` prints the plan without running it. The sweeps that mount every component (`prop-changes`, `component-laws`, `hydrate-sweep` and `ssr-smoke`) mount only the ones your change reaches. A lint or format option in `bunfig.toml` selects no test ([`bunfig-narrower.ts`](../scripts/lib/bunfig-narrower.ts)).
 
 For the E2E selection (`test:changed:e2e`, `test:plan`, and CI), a `css/` change compiles the stylesheets E2E pages load at the merge base and on your branch, then selects only the E2E tests whose pages render a changed rule ([`css-narrower.ts`](../scripts/lib/css-narrower.ts) over [`css-delta.ts`](../scripts/lib/css-delta.ts)). A plain `bun run test:changed` skips that compile, since it runs unit tests only. crassus's `compileAt` caches each compile in `node_modules/.cache/crassus` by `css/` tree, so planning again after a commit is instant. It finds those pages by the classes a rule requires, so spell class names in source: literally (`"bx--tag--red"`) or as a prefix before an interpolation (`bx--tag--{type}`, `` `bx--btn--${kind}` ``). A rule that requires no class (`:root`, a theme token, `@keyframes`) or only classes no source spells runs every E2E test.
 
@@ -91,7 +92,7 @@ A PR runs a whole suite when the selection can't be trusted. `bun run test:plan`
 
 | Cause | Fix |
 | --- | --- |
-| A change to the selector (`bivium.config.ts`, `scripts/lib/css-narrower.ts`, `scripts/lib/css-delta.ts`) | None needed. The selector can't vouch for itself |
+| A change to the selector (`bivium.config.ts`, `scripts/lib/bunfig-narrower.ts`, `scripts/lib/css-narrower.ts`, `scripts/lib/css-delta.ts`) | None needed. The selector can't vouch for itself |
 | A changed file outside the graph's roots | Add the file's directory to `roots` in `bivium.config.ts` if tests import it |
 | A changed setup or helper file that no test imports | None needed. It's wired in through config, so the whole suite runs |
 | A test whose dependencies the graph can't read: a computed import path or `page.goto` URL, or a disk read without `// @depends-on <glob>` (or `// @reads <glob>` for files read as text) | Fix the test. It otherwise runs on every PR |

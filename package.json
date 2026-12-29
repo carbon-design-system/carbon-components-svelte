@@ -114,6 +114,7 @@
     "check:css:doctor": "crassus doctor",
     "check:fixtures": "svelte-typecheck --workspace e2e --tsconfig tsconfig.fixtures.json --baseline e2e/fixtures.baseline.json --strict-baseline --checker bun",
     "check:package": "bun scripts/check-package-contents.ts",
+    "verify": "bun scripts/verify.ts",
     "thumbnails": "bun scripts/thumbnails.ts",
     "release:screenshots": "bun scripts/release-screenshots.ts",
     "build:docs": "bun scripts/build-docs",
