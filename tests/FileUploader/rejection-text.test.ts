@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { fileLimitsText } from "../../src/FileUploader/limits-text.js";
 import {
   fileRejectionReason,

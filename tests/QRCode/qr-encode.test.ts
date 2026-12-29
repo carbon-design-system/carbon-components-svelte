@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { encodeQR, qrPath } from "../../src/QRCode/qr-encode.js";
 import { decodeGrid } from "./decoder";
 import { REFERENCE_MATRICES } from "./reference-matrices";

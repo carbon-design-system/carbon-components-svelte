@@ -1,3 +1,4 @@
+// @vitest-environment node
 import type { DataTableFilter } from "carbon-components-svelte/DataTable/column-filters.js";
 import {
   chosenOptions,

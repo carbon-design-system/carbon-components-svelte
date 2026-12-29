@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { reorderRows } from "carbon-components-svelte/DataTable/reorder-rows.js";
 
 const rows = ["a", "b", "c", "d", "e"].map((id) => ({ id }));

@@ -1,3 +1,4 @@
+// @vitest-environment node
 import type { Disambiguation } from "../../src/utils/zoned-time.js";
 import {
   addZoned,

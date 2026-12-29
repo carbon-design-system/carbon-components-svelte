@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { defineFacets } from "carbon-components-svelte/FilterPanel/filter-model.js";
 import {
   filtersFromText,

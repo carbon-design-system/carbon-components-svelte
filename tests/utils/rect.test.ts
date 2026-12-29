@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { rect } from "./rect";
 
 describe("rect", () => {

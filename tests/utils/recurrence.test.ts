@@ -1,3 +1,4 @@
+// @vitest-environment node
 // @depends-on src/utils/recurrence.js
 import { execFileSync } from "node:child_process";
 import { resolve } from "node:path";

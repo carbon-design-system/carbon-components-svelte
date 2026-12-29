@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { fitColumns } from "carbon-components-svelte/DataTable/column-fit.js";
 
 const columns = [

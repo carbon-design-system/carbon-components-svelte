@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { groupChatMessages } from "../../src/utils/group-chat-messages.js";
 
 const at = (iso: string) => new Date(iso);

@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { sharedStart } from "../../src/Truncate/shared-start.js";
 import { cutText } from "../../src/utils/cut-text.js";
 import { toGraphemes } from "../../src/utils/grapheme-count.js";

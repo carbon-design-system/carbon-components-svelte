@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { highlightSegments } from "../../src/utils/fuzzy-match.js";
 import { matchWords } from "../../src/utils/match-words.js";
 
