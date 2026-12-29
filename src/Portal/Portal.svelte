@@ -50,10 +50,8 @@
     return () => {
       mounted = false;
 
-      if (ref?.parentNode) {
-        // eslint-disable-next-line svelte/no-dom-manipulating -- teardown removes the portalled node
-        ref.parentNode.removeChild(ref);
-      }
+      // eslint-disable-next-line svelte/no-dom-manipulating -- teardown removes the portalled node
+      ref?.remove();
     };
   });
 

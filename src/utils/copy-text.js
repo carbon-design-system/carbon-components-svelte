@@ -31,7 +31,7 @@ function copyTextWithExecCommand(text) {
       throw new Error("Failed to copy");
     }
   } finally {
-    document.body.removeChild(textarea);
+    textarea.remove();
     // Removing the focused textarea drops focus to `body`, stranding
     // keyboard users after a fallback copy.
     if (
