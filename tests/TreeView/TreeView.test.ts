@@ -36,8 +36,8 @@ describe("TreeView", () => {
 
     await user.click(firstItem);
     expect(firstItem).toHaveAttribute("aria-selected", "true");
-    expect(onSelectedIds).toBeCalledWith([0]);
-    expect(onSelect).toBeCalledWith({
+    expect(onSelectedIds).toHaveBeenCalledWith([0]);
+    expect(onSelect).toHaveBeenCalledWith({
       checked: false,
       disabled: false,
       expanded: false,

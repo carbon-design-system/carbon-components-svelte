@@ -97,6 +97,7 @@ maxWarnings = 0
 "unicorn/prefer-number-properties" = "error"
 "unicorn/prefer-optional-catch-binding" = "error"
 "unicorn/prefer-string-slice" = "error"
+"vitest/no-alias-methods" = "error"
 "vitest/no-disabled-tests" = "error"
 "vitest/no-focused-tests" = "error"
 "vitest/no-importing-vitest-globals" = "error"
