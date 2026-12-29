@@ -401,6 +401,10 @@ export const SETUPS: Record<string, Setup> = {
     to: { value: new Date(2026, 10, 9) },
   },
   DeltaIndicator: { props: { value: 0.123 }, to: { value: -0.4 } },
+  DiffViewer: {
+    props: { oldText: "a\nb", newText: "a\nc", fileName: "a.ts" },
+    to: { highlight: (text: string) => [{ type: "comment", text }] },
+  },
   DonutChart: {
     props: { data: SHARES, value: "value", category: "label" },
     to: { data: MORE_SHARES, highlight: ["Beta"] },

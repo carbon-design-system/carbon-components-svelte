@@ -49,7 +49,8 @@
     // The gutter hangs, so a wrapped line continues at its own indent. `ch`
     // leaves out the code's letter-spacing.
     --ccs-code-line-hang: calc(
-      var(--ccs-code-line-start) + var(--ccs-code-line-indent, 0) *
+      var(--ccs-code-line-start) +
+        (var(--ccs-code-line-indent, 0) + var(--ccs-code-line-continue, 0)) *
         (1ch + 0.32px)
     );
 
@@ -57,10 +58,10 @@
     box-sizing: border-box;
     width: 100%;
     // An empty line keeps its row.
-    min-height: to-rem(16px);
+    min-height: var(--ccs-code-line-size, #{to-rem(16px)});
     padding-inline: var(--ccs-code-line-hang)
       var(--ccs-code-line-end, #{$carbon--spacing-05});
-    background-color: var(--ccs-code-line-tint, #{$field});
+    background-color: var(--ccs-code-line-tint, var(--ccs-code-line-base, #{$field}));
     text-indent: calc(-1 * var(--ccs-code-line-hang));
     vertical-align: top;
 
@@ -70,7 +71,7 @@
       display: inline-block;
       box-sizing: border-box;
       width: var(--ccs-code-line-start);
-      height: to-rem(16px);
+      height: var(--ccs-code-line-size, #{to-rem(16px)});
       background-color: inherit;
       color: $text-secondary;
       content: attr(data-gutter);
@@ -93,21 +94,21 @@
     &--highlighted {
       --ccs-code-line-tint: var(
         --ccs-code-selected,
-        color-mix(in srgb, #{$highlight}, #{$field})
+        color-mix(in srgb, #{$highlight}, var(--ccs-code-line-base, #{$field}))
       );
     }
 
     &--added {
       --ccs-code-line-tint: var(
         --ccs-code-added,
-        color-mix(in srgb, #{$support-success} 14%, #{$field})
+        color-mix(in srgb, #{$support-success} 14%, var(--ccs-code-line-base, #{$field}))
       );
     }
 
     &--removed {
       --ccs-code-line-tint: var(
         --ccs-code-removed,
-        color-mix(in srgb, #{$support-error} 14%, #{$field})
+        color-mix(in srgb, #{$support-error} 14%, var(--ccs-code-line-base, #{$field}))
       );
     }
 
@@ -119,14 +120,14 @@
     &--added .#{$prefix}--code-line__change {
       background-color: var(
         --ccs-code-added-word,
-        color-mix(in srgb, $support-success 26%, $field)
+        color-mix(in srgb, #{$support-success} 26%, var(--ccs-code-line-base, #{$field}))
       );
     }
 
     &--removed .#{$prefix}--code-line__change {
       background-color: var(
         --ccs-code-removed-word,
-        color-mix(in srgb, $support-error 26%, $field)
+        color-mix(in srgb, #{$support-error} 26%, var(--ccs-code-line-base, #{$field}))
       );
     }
   }

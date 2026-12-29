@@ -1850,6 +1850,76 @@
       "defaultKind": "text"
     },
     {
+      "component": "DiffViewer",
+      "prop": "countText",
+      "type": "undefined | ((added: number, removed: number) => string)",
+      "default": null,
+      "defaultKind": "none"
+    },
+    {
+      "component": "DiffViewer",
+      "prop": "emptyText",
+      "type": "string",
+      "default": "No changes",
+      "defaultKind": "text"
+    },
+    {
+      "component": "DiffViewer",
+      "prop": "foldText",
+      "type": "(count: number) => string",
+      "default": "(count) => `${count} unchanged lines`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "DiffViewer",
+      "prop": "labelText",
+      "type": "string",
+      "default": "Changes",
+      "defaultKind": "text"
+    },
+    {
+      "component": "DiffViewer",
+      "prop": "lineDescription",
+      "type": "(change: \"added\" | \"removed\", number: number) => string",
+      "default": "(change, number) => `${change === \"added\" ? \"Added\" : \"Removed\"} line ${number}`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "DiffViewer",
+      "prop": "newText",
+      "type": "string | undefined",
+      "default": null,
+      "defaultKind": "none"
+    },
+    {
+      "component": "DiffViewer",
+      "prop": "noteText",
+      "type": "(note: DiffViewerNote) => string",
+      "default": "(note) => {\n  if (note.kind === \"binary\") return \"Binary file\";\n  if (note.kind === \"lineEndings\") {\n    return `Line endings, ${note.from} → ${note.to}`;\n  }\n  return note.added ? \"Final newline added\" : \"Final newline removed\";\n}",
+      "defaultKind": "function"
+    },
+    {
+      "component": "DiffViewer",
+      "prop": "oldText",
+      "type": "string | undefined",
+      "default": null,
+      "defaultKind": "none"
+    },
+    {
+      "component": "DiffViewer",
+      "prop": "statusText",
+      "type": "(status: DiffViewerStatus) => string",
+      "default": "(status) => ({ new: \"New\", deleted: \"Deleted\", renamed: \"Renamed\" })[status]",
+      "defaultKind": "function"
+    },
+    {
+      "component": "DiffViewer",
+      "prop": "wrapText",
+      "type": "boolean",
+      "default": "false",
+      "defaultKind": "text"
+    },
+    {
       "component": "DivergingBarChart",
       "prop": "emptyText",
       "type": "string",

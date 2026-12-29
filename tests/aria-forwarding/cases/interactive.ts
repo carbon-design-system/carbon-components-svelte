@@ -19,6 +19,7 @@ import CopyButton from "carbon-components-svelte/CopyButton/CopyButton.svelte";
 import CopyText from "carbon-components-svelte/CopyText/CopyText.svelte";
 import Countdown from "carbon-components-svelte/Countdown/Countdown.svelte";
 import Dialog from "carbon-components-svelte/Dialog/Dialog.svelte";
+import DiffViewer from "carbon-components-svelte/DiffViewer/DiffViewer.svelte";
 import Disclosure from "carbon-components-svelte/Disclosure/Disclosure.svelte";
 import Divider from "carbon-components-svelte/Divider/Divider.svelte";
 import EmptyState from "carbon-components-svelte/EmptyState/EmptyState.svelte";
@@ -272,6 +273,12 @@ export const interactive: AriaEntry[] = [
     name: "Divider",
     render: (attrs) => render(Divider, { props: attrs }),
     target: () => screen.getByRole("separator"),
+  },
+  {
+    name: "DiffViewer",
+    render: (attrs) =>
+      render(DiffViewer, { props: { "data-testid": "diff", ...attrs } }),
+    target: () => screen.getByTestId("diff"),
   },
   {
     name: "EmptyState",
