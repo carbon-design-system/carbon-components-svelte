@@ -168,5 +168,19 @@ export default {
     // Compiles nothing: it reads only the temporary sheets it writes.
     "tests/scripts/css-cache.test.ts",
   ],
+  deadGlobs: [
+    {
+      file: "tests/scripts/strings.test.ts",
+      glob: "docs/src/COMPONENT_API.json",
+      reason:
+        "build:docs writes it and git ignores it; named so a local rerun sees a rebuild",
+    },
+    {
+      file: "tests/dts-value-exports.test.ts",
+      glob: "src/index.d.ts",
+      reason:
+        "build:docs writes it and git ignores it; named so a local rerun sees a rebuild",
+    },
+  ],
   narrowers: [bunfigNarrower, cssNarrower],
 } satisfies Config<"unit" | "e2e">;

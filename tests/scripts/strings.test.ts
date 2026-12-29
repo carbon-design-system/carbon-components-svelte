@@ -1,5 +1,5 @@
 // @vitest-environment node
-// @reads src/**/*.svelte src/Kbd/kbd-keys.js i18n/strings.json
+// @reads src/**/*.svelte src/Kbd/kbd-keys.js i18n/strings.json docs/src/COMPONENT_API.json
 import { readFileSync } from "node:fs";
 import {
   buildStrings,
