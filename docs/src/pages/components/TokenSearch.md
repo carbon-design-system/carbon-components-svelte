@@ -66,7 +66,6 @@ Pass `now` to `filtersFromText` when the day of the server isn't the day of the 
 - The text stays the browser's own, so undo, selection and input methods work.
 - Text and list read from left to right in the field, also on a page that reads from right to left.
 
-<!-- prettier-ignore -->
 | Key | Action |
 | :--- | :--- |
 | <DocKbd label="↓" /> <DocKbd label="↑" /> | Opens the list, and moves in it |

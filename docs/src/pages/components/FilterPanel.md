@@ -90,7 +90,6 @@ A filter the panel can't edit, such as one with `negated`, shows as a tag in its
 - The panel announces the number of results 0.8 seconds after the last choice.
 - "Clear" moves the focus to the first control of its group, and a removed tag to the next one.
 
-<!-- prettier-ignore -->
 | Key | Action |
 | :--- | :--- |
 | <DocKbd label="Tab" /> | Moves to the next option, field or button |
