@@ -289,7 +289,6 @@ test.describe("DataGrid", () => {
       "ArrowLeft",
       "PageUp",
     ]) {
-      // biome-ignore lint/performance/noAwaitInLoops: one key at a time
       await page.keyboard.press(key);
       expect(await clear(), `after ${key}`).toBe(true);
     }

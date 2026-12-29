@@ -14,14 +14,12 @@
   .#{$prefix}--popover {
     // Specify the distance between the popover and the trigger. This value must
     // have a unit otherwise the `calc()` expression will not work
-    // stylelint-disable-next-line length-zero-no-unit
     --cds-popover-offset: 0rem;
 
     --cds-popover-caret-offset: 1rem;
 
     // How far Popover slid sideways to stay in the window. The caret takes it
     // back, to stay on the trigger. Reset here for a nested popover.
-    // stylelint-disable-next-line length-zero-no-unit
     --ccs-popover-shift: 0px;
 
     position: absolute;
