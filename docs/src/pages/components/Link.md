@@ -77,7 +77,7 @@ Use `OutboundLink` as a convenient alternative for external links. Because it op
 External links open in a new tab and append assistive text automatically for screen readers. Override `assistiveText` if needed, or set it to an empty string to opt out.
 
 <OutboundLink
-  href="https://www.ibm.com/support/pages/terms-use"
+  href="https://www.ibm.com/legal/terms"
   assistiveText="(opens in a new window)"
 >
   Terms of service
