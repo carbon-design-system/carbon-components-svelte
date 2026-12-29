@@ -218,9 +218,10 @@ if (WATCH) {
       });
   };
 
-  watch("css", { recursive: true }, (_event, filename) => {
+  const watcher = watch("css", { recursive: true }, (_event, filename) => {
     if (filename && !filename.endsWith(".scss")) return;
     clearTimeout(pending);
     pending = setTimeout(kick, 150);
   });
+  watcher.on("error", (error) => console.error(error));
 }

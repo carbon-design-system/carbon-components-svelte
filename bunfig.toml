@@ -31,6 +31,7 @@ maxWarnings = 0
 # which `maxWarnings = 0` fails; these add the stricter checks the project
 # enforces on top.
 [lint.rules]
+"bun/no-unhandled-emitter-errors" = "error"
 "@typescript-eslint/ban-ts-comment" = [
   "error",
   { "ts-expect-error" = false, "ts-nocheck" = false },
