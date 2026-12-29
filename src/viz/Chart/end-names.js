@@ -4,7 +4,7 @@
 import { spreadLabels } from "../utils/spread-labels.js";
 import { labelWidth } from "./label-layout.js";
 
-export const NAME_HEIGHT = 14;
+const NAME_HEIGHT = 14;
 export const NAME_GAP = 4;
 /** The space every chart leaves at its right edge. */
 const EDGE = 16;
