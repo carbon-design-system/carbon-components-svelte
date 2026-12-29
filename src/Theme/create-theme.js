@@ -472,6 +472,18 @@ function checkTheme(theme, tokens) {
     }
     if (at) check(foreground, fill, minimum, at);
   }
+  const fieldEdge = "--ccs-field-edge-color";
+  if (tokens[fieldEdge] === "transparent") {
+    // Only its fill tells a field from the page.
+    check("field", "background", 3);
+  } else if (tokens[fieldEdge]) {
+    for (const background of PAGE) check(fieldEdge, background, 3);
+  }
+  if (tokens["--ccs-mark-edge"]) {
+    check("--ccs-mark-edge", "background", 3);
+    check("--ccs-mark-edge", "layer", 3);
+  }
+
   const onSecondary = tokens["button-secondary-text"]
     ? "button-secondary-text"
     : "text-on-color";
@@ -541,8 +553,9 @@ function checkTheme(theme, tokens) {
  * `background`, `layer` and `field`.
  *
  * The other options change the shape: a word each for `corners`, `size`,
- * `fields`, `buttons`, `depth`, `table`, `chart`, `tabs`, `header` and
- * `motion`, a `font`, and `surfaces` as they are.
+ * `fields`, `buttons`, `depth`, `table`, `chart`, `tabs`, `switcher`,
+ * `choices`, `tags`, `notifications`, `progress`, `header` and `motion`, a
+ * `font`, and `surfaces` as they are.
  * @param {import("./create-theme.js").CreateThemeOptions} options
  * @returns {import("./create-theme.js").CreateThemeResult}
  * @example

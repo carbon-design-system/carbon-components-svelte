@@ -21,6 +21,8 @@ describe("createTheme words", () => {
         switcher: "inverse",
         choices: "neutral",
         tags: "filled",
+        notifications: "bar",
+        progress: "flat",
         header: "page",
         motion: "quick",
       }).tokens,
@@ -131,6 +133,71 @@ describe("createTheme words", () => {
     ).toMatchObject({
       "--ccs-switcher-selected": "#1f3a8f",
       "--ccs-switcher-line": "#b9c5de",
+    });
+  });
+
+  it("writes a smaller radius for browsers that draw no squircle", () => {
+    const { tokens } = make({
+      corners: { control: 12, small: 6, mark: 10, shape: "squircle" },
+      tabs: "fill",
+    });
+    const squircle = "calc(8px + 4px * var(--ccs-squircle, 0))";
+    expect(tokens).toMatchObject({
+      "--ccs-radius-control": squircle,
+      "--ccs-tab-radius": squircle,
+      "--ccs-radius-small": "6px",
+      "--ccs-radius-mark": "10px",
+      "--ccs-field-edge": "1px",
+    });
+  });
+
+  it("leaves room around a switch in a tray", () => {
+    const line = "--ccs-switcher-line";
+    expect(make({ switcher: { tray: "#e9ecef" } }).tokens).toMatchObject({
+      "--ccs-switcher-tray": "#e9ecef",
+      "--ccs-switcher-pad": "3px",
+      [line]: "transparent",
+    });
+    expect(
+      make({ switcher: { tray: "#e9ecef", line: "red" } }).tokens[line],
+    ).toBe("red");
+    expect(make({ switcher: { shadow: "none" } }).tokens).not.toHaveProperty(
+      "--ccs-switcher-pad",
+    );
+  });
+
+  it("gives a slider's handle a ring outside its own shadow", () => {
+    const ring = "--ccs-slider-handle-ring";
+    expect(make({ progress: { track: 6 } }).tokens).not.toHaveProperty(ring);
+    expect(
+      make({ progress: { handle: { size: 20, shadow: "0 1px 3px #000" } } })
+        .tokens,
+    ).toMatchObject({
+      [ring]: "0 0 0 2px var(--cds-background), 0 0 0 4px var(--cds-focus)",
+      "--ccs-slider-handle-size": "20px",
+      "--ccs-slider-handle-grow": "1",
+    });
+  });
+
+  it("keeps the kind of a field that has a shadow", () => {
+    const shadow = "inset 0 1px 2px #0003";
+    const { tokens } = make({ fields: { kind: "outlined", shadow } });
+    expect(tokens).toMatchObject({
+      "--ccs-field-shadow": shadow,
+      "--ccs-field-edge": "1px",
+    });
+    expect(make({ fields: { shadow } }).tokens).not.toHaveProperty(
+      "--ccs-field-edge",
+    );
+    expect(() =>
+      make({ fields: { kind: "sunk" } } as unknown as Options),
+    ).toThrow(/fields must be one of filled/);
+  });
+
+  it("removes the thick edge of a notification with 0", () => {
+    expect(make({ notifications: { edge: 0, line: 0 } }).tokens).toMatchObject({
+      "--ccs-notification-edge": "0px",
+      "--ccs-notification-line": "0",
     });
   });
 
@@ -265,6 +332,31 @@ describe("createTheme surfaces", () => {
       faults(selected("#140a02", { "--ccs-focus-offset": "3px" })),
     ).toEqual([]);
     expect(faults(selected("#dc9839"))).toContain("--ccs-selected-text");
+  });
+
+  it("warns about a field or mark with an edge that is hard to see", () => {
+    const faults = (tokens: Options["tokens"]) =>
+      make({ tokens }).warnings.map(({ foreground, background }) => [
+        foreground,
+        background,
+      ]);
+    const edge = "--ccs-field-edge-color";
+    expect(faults({ [edge]: "#868b92", "--ccs-mark-edge": "#868b92" })).toEqual(
+      [],
+    );
+    expect(faults({ [edge]: "#8d8d8d" })).toEqual([]);
+    expect(faults({ [edge]: "#c6c6c6" })).toEqual([
+      [edge, "background"],
+      [edge, "layer"],
+      [edge, "field"],
+    ]);
+    expect(faults({ [edge]: "transparent" })).toEqual([
+      ["field", "background"],
+    ]);
+    expect(faults({ "--ccs-mark-edge": "#c6c6c6" })).toEqual([
+      ["--ccs-mark-edge", "background"],
+      ["--ccs-mark-edge", "layer"],
+    ]);
   });
 
   it("warns about a control below 24px", () => {

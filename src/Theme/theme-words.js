@@ -19,7 +19,18 @@ const CORNERS = {
     mark: 2,
     shape: "bevel",
   },
+  squircle: {
+    control: 12,
+    container: 16,
+    overlay: 16,
+    small: 10,
+    mark: 5,
+    shape: "squircle",
+  },
 };
+
+/** How much rounder a round corner looks than a squircle, in pixels. */
+const SQUIRCLE_EXTRA = 4;
 
 /** @type {Record<string, null | (Omit<import("./create-theme.js").ThemeSize, "sizes"> & { sizes?: number[] })>} */
 const SIZES = {
@@ -37,6 +48,29 @@ const TABLES = {
 /** @type {Record<string, null | import("./create-theme.js").ThemeChart>} */
 const CHARTS = { flat: null };
 
+/** @type {Record<string, null | import("./create-theme.js").ThemeNotifications>} */
+const NOTIFICATIONS = { bar: null };
+
+/** @type {Record<string, null | import("./create-theme.js").ThemeProgress>} */
+const PROGRESS = { flat: null };
+
+/** Options of `choices`, with the token each one sets. */
+const CHOICE_TOKENS = {
+  color: "choice-color",
+  mark: "choice-mark",
+  shadow: "choice-shadow",
+  disabled: "choice-disabled",
+  offEdge: "mark-edge",
+  offFill: "mark-fill",
+  offShadow: "mark-shadow",
+  radioFill: "radio-fill",
+  radioDot: "radio-dot",
+  toggleFill: "toggle-fill",
+  toggleShadow: "toggle-shadow",
+  toggleKnob: "toggle-knob",
+  toggleKnobShadow: "toggle-knob-shadow",
+};
+
 /** @type {Record<string, null | import("./create-theme.js").ThemeTags>} */
 const TAGS = {
   filled: null,
@@ -44,6 +78,16 @@ const TAGS = {
     edge: "inset 0 0 0 1px color-mix(in srgb, currentcolor 55%, transparent)",
   },
 };
+
+/** The parts of `corners` that `corner-shape` shapes, or that follow them. */
+const SHAPED_PARTS = new Set([
+  "control",
+  "container",
+  "overlay",
+  "small",
+  "button",
+  "notification",
+]);
 
 /** @type {CarbonToken[]} */
 export const SIZE_TOKENS = [
@@ -225,11 +269,21 @@ export function wordTokens(options, { isDark, darkText, value, isSet }) {
   const table = pick("table", TABLES, options.table);
   const chart = pick("chart", CHARTS, options.chart);
   const tags = pick("tags", TAGS, options.tags);
+  const notifications = pick(
+    "notifications",
+    NOTIFICATIONS,
+    options.notifications,
+  );
+  const progress = pick("progress", PROGRESS, options.progress);
   const buttons = word("buttons", options.buttons);
   const depth = word("depth", options.depth);
   const motion = word("motion", options.motion);
   const header = word("header", options.header);
-  let fields = word("fields", options.fields);
+  const ownFields = typeof options.fields === "object" ? options.fields : null;
+  let fields = word(
+    "fields",
+    typeof options.fields === "object" ? options.fields.kind : options.fields,
+  );
 
   // Up to 4px, parts that touch can stay as they are.
   const isRound = largestRadius(corners?.control) > 4;
@@ -259,16 +313,30 @@ export function wordTokens(options, { isDark, darkText, value, isSet }) {
   const isWhitePage = !isDark && value("layer") !== "#ffffff";
   const isPlain = depth === "lines" || (depth === "raised" && isWhitePage);
 
+  /**
+   * Browsers that draw no squircle get the smaller radius that looks alike.
+   * @param {number | string} radius
+   */
+  function shaped(radius) {
+    if (corners?.shape !== "squircle" || typeof radius !== "number")
+      return radius;
+    const plain = radius - SQUIRCLE_EXTRA;
+    return plain < SQUIRCLE_EXTRA
+      ? radius
+      : `calc(${plain}px + ${SQUIRCLE_EXTRA}px * var(--ccs-squircle, 0))`;
+  }
+
   if (corners) {
-    for (const [part, radius] of Object.entries(corners)) {
+    for (const [part, given] of Object.entries(corners)) {
+      const radius = SHAPED_PARTS.has(part) ? shaped(given) : given;
       if (part === "shape") {
         tokens["--ccs-corner-shape"] = String(radius);
-      } else if (part === "control" && HAS_PARTS.test(length(radius))) {
+      } else if (part === "control" && HAS_PARTS.test(length(given))) {
         // Buttons compute with their radius, which has to be one length.
         tokens["--ccs-field-radius"] = length(radius);
         tokens["--ccs-radius-control"] = `${largestRadius(radius)}px`;
       } else if (part === "button") {
-        const name = HAS_PARTS.test(length(radius)) ? "corners" : "radius";
+        const name = HAS_PARTS.test(length(given)) ? "corners" : "radius";
         tokens[`--ccs-button-${name}`] = length(radius);
       } else {
         tokens[`--ccs-radius-${part}`] = length(radius);
@@ -349,6 +417,8 @@ export function wordTokens(options, { isDark, darkText, value, isSet }) {
       if (isWhitePage || isPlain) fill("field", background);
     }
   }
+  if (ownFields?.shadow) tokens["--ccs-field-shadow"] = ownFields.shadow;
+  if (ownFields?.focus) tokens["--ccs-field-focus-fill"] = ownFields.focus;
 
   if (buttons) {
     const side = rem(pad - 1);
@@ -367,7 +437,7 @@ export function wordTokens(options, { isDark, darkText, value, isSet }) {
     tokens["--ccs-tab-rail"] = "0px";
     tokens["--ccs-tab-line"] = "0px";
     tokens["--ccs-tab-fill"] = "var(--cds-layer-selected)";
-    tokens["--ccs-tab-radius"] = length(corners?.control ?? "0px");
+    tokens["--ccs-tab-radius"] = length(shaped(corners?.control ?? "0px"));
     tokens["--ccs-switcher-line"] = "var(--cds-border-subtle)";
     tokens["--ccs-switcher-selected"] = "var(--cds-layer-selected)";
     tokens["--ccs-switcher-text"] = "var(--cds-text-primary)";
@@ -376,19 +446,63 @@ export function wordTokens(options, { isDark, darkText, value, isSet }) {
   const mark = value("interactive");
   const onMark =
     (contrastRatio("#ffffff", mark) ?? 21) < 4.25 ? darkText : "#ffffff";
-  const { switcher } = options;
+  const { switcher, choices } = options;
   if (typeof switcher === "object") {
-    for (const [part, color] of Object.entries(switcher)) {
-      if (color) tokens[`--ccs-switcher-${part}`] = color;
+    if (switcher.tray) {
+      tokens["--ccs-switcher-pad"] = "3px";
+      tokens["--ccs-switcher-line"] = "transparent";
+      tokens["--ccs-switcher-align"] = "center";
+      tokens["--ccs-switcher-weight"] = "600";
+    }
+    for (const [part, given] of Object.entries(switcher)) {
+      const name = part === "trayShadow" ? "tray-shadow" : part;
+      if (given) tokens[`--ccs-switcher-${name}`] = given;
     }
   } else if (word("switcher", switcher)) {
     tokens["--ccs-switcher-selected"] = mark;
     tokens["--ccs-switcher-text"] = onMark;
     tokens["--ccs-switcher-line"] = "var(--cds-border-strong)";
   }
-  if (word("choices", options.choices)) {
+  if (typeof choices === "object") {
+    for (const [part, name] of Object.entries(CHOICE_TOKENS)) {
+      const given = choices[/** @type {keyof typeof CHOICE_TOKENS} */ (part)];
+      if (given) tokens[`--ccs-${name}`] = given;
+    }
+  } else if (word("choices", choices)) {
     tokens["--ccs-choice-color"] = mark;
     tokens["--ccs-choice-mark"] = onMark;
+  }
+
+  if (notifications?.edge !== undefined) {
+    tokens["--ccs-notification-edge"] = `${notifications.edge}px`;
+  }
+  if (notifications?.line !== undefined) {
+    tokens["--ccs-notification-line"] = String(notifications.line);
+  }
+  if (notifications?.disc) {
+    tokens["--ccs-notification-disc"] = notifications.disc;
+    tokens["--ccs-notification-disc-size"] = "30px";
+  }
+  if (notifications?.discShadow) {
+    tokens["--ccs-notification-disc-shadow"] = notifications.discShadow;
+  }
+
+  if (progress?.fill) tokens["--ccs-groove-fill"] = progress.fill;
+  if (progress?.shadow) tokens["--ccs-groove-shadow"] = progress.shadow;
+  if (progress?.barShadow) tokens["--ccs-progress-shadow"] = progress.barShadow;
+  if (progress?.track !== undefined) {
+    tokens["--ccs-slider-size"] = `${progress.track}px`;
+  }
+  const { handle } = progress ?? {};
+  if (handle?.fill) tokens["--ccs-slider-handle-fill"] = handle.fill;
+  if (handle?.shadow) tokens["--ccs-slider-handle-shadow"] = handle.shadow;
+  if (handle?.fill || handle?.shadow) {
+    tokens["--ccs-slider-handle-ring"] =
+      "0 0 0 2px var(--cds-background), 0 0 0 4px var(--cds-focus)";
+  }
+  if (handle?.size) {
+    tokens["--ccs-slider-handle-size"] = `${handle.size}px`;
+    tokens["--ccs-slider-handle-grow"] = "1";
   }
 
   for (const [part, given] of Object.entries(tags ?? {})) {
