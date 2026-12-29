@@ -1,11 +1,11 @@
 <script>
   /**
-   * @event click:outside
+   * @event click:outside - Dispatched when a click lands outside the open popover, whether or not it closes it.
    * @property {HTMLElement} target
    */
 
   /**
-   * @event close
+   * @event close - Dispatched when an outside click or Escape closes the popover, not when you set `open` to `false`.
    * @type {object}
    * @property {"outside-click" | "escape-key"} trigger
    */
