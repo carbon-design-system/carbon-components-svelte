@@ -32,7 +32,7 @@ export type EditableRow = {
   base: Record<CarbonTheme, string> | string;
 };
 
-export type EditableGroup = { id: string; label: string; rows: EditableRow[] };
+type EditableGroup = { id: string; label: string; rows: EditableRow[] };
 
 /**
  * Every token that components read: all colors, then the type and spacing
@@ -162,7 +162,7 @@ export function createThemeSnippet(
 }
 
 /** URL parameters that hold a theme builder state, for a shareable link. */
-export type BuilderState = {
+type BuilderState = {
   theme: CarbonTheme;
   brand: string;
   overrides: string;

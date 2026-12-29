@@ -25,7 +25,7 @@ const SASS_PREFIX_RE = /^\$/;
  * A group matches a token whose name is `prefix` or starts with `prefix-`,
  * or that is listed in `names`.
  */
-export interface TokenGroupDefinition {
+interface TokenGroupDefinition {
   id: string;
   label: string;
   prefix?: string;
@@ -122,7 +122,7 @@ export const COLOR_GROUPS: TokenGroupDefinition[] = [
   },
 ];
 
-export const COMPONENT_GROUPS: TokenGroupDefinition[] = [
+const COMPONENT_GROUPS: TokenGroupDefinition[] = [
   {
     id: "button",
     label: "Button",
@@ -150,7 +150,7 @@ export const COMPONENT_GROUPS: TokenGroupDefinition[] = [
   },
 ];
 
-export const TYPE_GROUPS: TokenGroupDefinition[] = [
+const TYPE_GROUPS: TokenGroupDefinition[] = [
   {
     id: "type-utility",
     label: "Utility",
@@ -182,14 +182,14 @@ export const TYPE_GROUPS: TokenGroupDefinition[] = [
   },
 ];
 
-export function groupMatches(group: TokenGroupDefinition, name: string) {
+function groupMatches(group: TokenGroupDefinition, name: string) {
   if (group.names?.includes(name)) return true;
   if (!group.prefix) return false;
   return name === group.prefix || name.startsWith(`${group.prefix}-`);
 }
 
 /** Returns the names no group matched, so a new token can't go missing. */
-export function groupNames(
+function groupNames(
   groups: TokenGroupDefinition[],
   names: string[],
 ): { groups: Map<string, string[]>; ungrouped: string[] } {
@@ -296,11 +296,7 @@ export function normalizeQuery(query: string) {
     .replace(SASS_PREFIX_RE, "");
 }
 
-export function matchesToken(
-  query: string,
-  name: string,
-  values: Iterable<string>,
-) {
+function matchesToken(query: string, name: string, values: Iterable<string>) {
   if (name.includes(query)) return true;
   for (const value of values) {
     if (compact(value).includes(query)) return true;

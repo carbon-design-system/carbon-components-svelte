@@ -1,4 +1,4 @@
-export interface ComponentCategory {
+interface ComponentCategory {
   label: string;
   components: string[];
 }
