@@ -19,6 +19,7 @@
     // deep path that an app can't resolve.
     "paths": {
       "carbon-components-svelte": ["../src"],
+      "carbon-components-svelte/boundary": ["../src/ErrorBoundary"],
       "carbon-components-svelte/flags": ["../src/flags"],
       "carbon-components-svelte/flags/all": ["../src/flags/all"],
       "carbon-components-svelte/motion": ["../src/motion"],
