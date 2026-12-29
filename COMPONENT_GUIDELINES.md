@@ -310,7 +310,7 @@ Rules for motion that Svelte's `transition:`, `in:`, `out:` and `animate:` direc
 
 ## UI text
 
-Follow [Carbon's content guidelines](https://carbondesignsystem.com/guidelines/content/overview/).
+Follow [Carbon's content guidelines](https://carbondesignsystem.com/building-blocks/foundations/content).
 
 - Use sentence case for labels, buttons, headings, menu items and tooltips.
 - Use text last. Show a fact with its position, a number or an icon first, then with a word, then with a sentence. A sorted column needs no "Newest first". What the layout shows goes in the accessible name.
