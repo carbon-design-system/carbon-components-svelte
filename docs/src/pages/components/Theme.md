@@ -173,7 +173,7 @@ Parts that touch share the corners of the whole: the buttons of a `ButtonSet`, t
 
 ### Fields
 
-By default a field has a fill and one line below it. Six CSS custom properties change that for every field, from `TextInput` to `DatePicker`.
+By default a field has a fill and one line below it. Eight CSS custom properties change that for every field, from `TextInput` to `DatePicker`.
 
 | Property | Default | What it sets |
 | :--- | :--- | :--- |
@@ -183,6 +183,8 @@ By default a field has a fill and one line below it. Six CSS custom properties c
 | `--ccs-field-edge-disabled` | `transparent` | Color of both lines when disabled |
 | `--ccs-field-pad` | `1rem` | Space beside the text of a field and its menu rows |
 | `--ccs-field-radius` | `--ccs-radius-control` | Corners |
+| `--ccs-field-shadow` | `none` | `box-shadow`, such as an inset one that makes the field look sunk |
+| `--ccs-field-focus-fill` | `--cds-field` | Color of the field in focus |
 
 ```css
 :root {
@@ -193,7 +195,7 @@ By default a field has a fill and one line below it. Six CSS custom properties c
 }
 ```
 
-Give each width a unit, also for zero: `0px`. A field keeps its height, and an open, read-only or invalid field keeps its own color. Fields that touch, such as those of an `InputGroup`, have one line between them. Fluid fields and fields in a toolbar, `Pagination`, `ConditionBuilder` or `ContainedList` keep the lines of their container.
+Give each width a unit, also for zero: `0px`. A field keeps its height, and an open, read-only or invalid field keeps its own color. Fields that touch, such as those of an `InputGroup`, have one line between them. Fluid fields and fields in a toolbar, `Pagination`, `ConditionBuilder` or `ContainedList` keep the lines of their container. A shadow is no edge: keep `--ccs-field-edge-color` at 3:1 on the page.
 
 ### Buttons
 
@@ -300,6 +302,34 @@ A fill is a `background`, so it can be a gradient. An edge is a `border`. A shad
 
 A fill replaces the hover color, so set a lift with it. For dark text on a light second button, set the `button-secondary-text` token. For a selected fill that the theme's text can't be read on, set `--ccs-selected-text`, and `--ccs-selected-color` to the darkest or lightest color of the fill. High contrast mode drops shadows, gradients and the edges you set, and draws Carbon's lines.
 
+### Checkboxes, radio buttons and toggles
+
+By default a checkbox and a radio button are an outline, and a toggle is a flat fill. These CSS custom properties give each a fill and a shadow. What is disabled or read-only stays flat.
+
+| Property | Default | What it sets |
+| :--- | :--- | :--- |
+| `--ccs-mark-edge` | `--cds-icon-primary` | Edge of a checkbox or radio button that is off |
+| `--ccs-mark-fill` | `transparent` | Color inside that edge |
+| `--ccs-mark-shadow` | `none` | Its `box-shadow` |
+| `--ccs-choice-shadow` | `none` | `box-shadow` of a checked checkbox or radio button, in the color of `--ccs-choice-color` |
+| `--ccs-choice-disabled` | `--cds-button-disabled` | Color of a checked checkbox that is disabled |
+| `--ccs-radio-fill` | `transparent` | Color behind the dot of a checked radio button |
+| `--ccs-radio-dot` | `--ccs-choice-color` | Color of that dot |
+| `--ccs-toggle-fill` | `--cds-border-strong` | Color of a toggle that is off |
+| `--ccs-toggle-shadow` | none | `box-shadow` of a toggle, on and off |
+| `--ccs-toggle-knob` | `--ccs-choice-mark` | Color of the handle of a toggle that is on |
+| `--ccs-toggle-knob-shadow` | `none` | `box-shadow` of the handle |
+
+```css
+:root {
+  --ccs-mark-edge: #868b92;
+  --ccs-mark-fill: #f2f4f6;
+  --ccs-mark-shadow: inset 0 1px 2px rgb(20 28 40 / 0.2);
+  --ccs-choice-color: #0f62fe;
+  --ccs-choice-shadow: inset 0 1px 0 rgb(255 255 255 / 0.4);
+}
+```
+
 ### Header, tabs and tables
 
 These CSS custom properties draw a `Header` and its `SubHeader`, line tabs, a `ContentSwitcher`, the rows of a `DataTable`, and the small parts in them. A header of its own color needs its own text. What opens from the header keeps the colors of the page.
@@ -320,6 +350,12 @@ These CSS custom properties draw a `Header` and its `SubHeader`, line tabs, a `C
 | `--ccs-switcher-line` | `--cds-border-inverse` | Line around a `ContentSwitcher`, and between its switches, which have `--cds-border-subtle` without it |
 | `--ccs-switcher-selected` | `--cds-layer-selected-inverse` | Color of the selected switch |
 | `--ccs-switcher-text` | `--cds-text-inverse` | Text of the selected switch |
+| `--ccs-switcher-shadow` | `none` | `box-shadow` of the selected switch |
+| `--ccs-switcher-tray` | `transparent` | Color behind all the switches |
+| `--ccs-switcher-tray-shadow` | `none` | `box-shadow` of that tray |
+| `--ccs-switcher-pad` | `0px` | Space around the switches in the tray. The switcher keeps its height |
+| `--ccs-switcher-align` | `normal` | `justify-content` of a switch, such as `center` |
+| `--ccs-switcher-weight` | `400` | `font-weight` of the selected switch |
 | `--ccs-table-head` | `--cds-layer-accent` | Color of the header and footer of a table |
 | `--ccs-table-sorted` | `--cds-layer-selected-hover` | Color of the header of a sorted column |
 | `--ccs-table-row` | `--cds-layer` | Color of a table's rows |
@@ -390,6 +426,50 @@ Four CSS custom properties draw the bars of the charts in `carbon-components-sve
 
 `currentcolor` is the color of each bar, so one value fits every series. `RankBars`, `StackedBar`, `SpanWaterfall`, `FunnelBars`, `FunnelCompare`, `ComparisonBar`, `ShareOfTotal` and `TargetIndicator` read them. `BarChart`, `ComboChart` and `Histogram` draw SVG, which takes the radius only. A failed span keeps its hatch in place of the sheen. High contrast mode drops the shadow and the sheen.
 
+### Notifications
+
+An `InlineNotification` and a `ToastNotification` have a thick edge at the start. With `lowContrast`, they also have a thin line around them, and can have a disc behind the icon.
+
+| Property | Default | What it sets |
+| :--- | :--- | :--- |
+| `--ccs-notification-edge` | `3px` | Width of the thick edge |
+| `--ccs-notification-line` | `0.4` | Strength of the thin line of an `InlineNotification`, from `0` to `1` |
+| `--ccs-notification-disc` | `transparent` | Color of the disc |
+| `--ccs-notification-disc-size` | `0px` | Size of the disc. The icon is `20px` |
+| `--ccs-notification-disc-shadow` | `none` | `box-shadow` of the disc |
+| `--ccs-radius-notification` | `--ccs-radius-container` | Corners |
+
+### Progress bars and sliders
+
+| Property | Default | What it sets |
+| :--- | :--- | :--- |
+| `--ccs-groove-fill` | The theme's track color | Track of a `ProgressBar`, `Slider` and range slider |
+| `--ccs-groove-shadow` | `none` | `box-shadow` of the track |
+| `--ccs-radius-groove` | `0` | Corners of the track and its bar |
+| `--ccs-progress-shadow` | `none` | `box-shadow` of the bar of a `ProgressBar` |
+| `--ccs-slider-size` | `2px` | Height of the track of a slider. At `6px` the mark at its start is gone |
+| `--ccs-slider-handle-size` | `14px` | Size of the handle |
+| `--ccs-slider-handle-grow` | `1.4286` | How much the handle grows on hover and in focus |
+| `--ccs-slider-handle-fill` | `--cds-layer-selected-inverse` | `background` of the handle |
+| `--ccs-slider-handle-shadow` | none | `box-shadow` of the handle |
+| `--ccs-slider-handle-ring` | Two inset lines | Focus ring of the handle, above its shadow |
+
+```css
+:root {
+  --ccs-groove-shadow: inset 0 1px 2px rgb(20 28 40 / 0.25);
+  --ccs-radius-groove: 4px;
+  --ccs-slider-size: 6px;
+  --ccs-slider-handle-size: 20px;
+  --ccs-slider-handle-grow: 1;
+  --ccs-slider-handle-fill: #ffffff;
+  --ccs-slider-handle-shadow: 0 0 0 1px #868b92, 0 1px 3px rgb(20 28 40 / 0.5);
+  --ccs-slider-handle-ring: 0 0 0 2px var(--cds-background),
+    0 0 0 4px var(--cds-focus);
+}
+```
+
+Give each length a unit, also for zero. High contrast mode draws both as Carbon does.
+
 ### Motion, focus and headings
 
 | Property | Default | What it sets |
@@ -405,7 +485,6 @@ Four CSS custom properties draw the bars of the charts in `carbon-components-sve
 | `--ccs-focus-width` | `2px` | Width of the focus outline, `2px` or more |
 | `--ccs-focus-offset` | `-2px` | Space between that outline and a field, tile or clickable card |
 | `--ccs-font-heading` | The font of the page | Font of headings, titles and large numbers |
-| `--ccs-notification-edge` | `3px` | Width of the colored edge of a notification |
 
 Each curve has an expressive one, such as `--ccs-ease-enter-expressive`. People who ask for less motion get none, whatever these are set to. A component's `transition` prop has a `duration` of its own.
 
@@ -467,22 +546,24 @@ createTheme({
 
 | Option | Values, the first is the default |
 | :--- | :--- |
-| `corners` | `"square"`, `"soft"` (4px), `"round"` (8px, containers 12px), `"pill"` (20px), `"cut"`, or a radius each for `control`, `button`, `container`, `overlay`, `small`, `mark` and `tag`, and a `shape` |
+| `corners` | `"square"`, `"soft"` (4px), `"round"` (8px, containers 12px), `"pill"` (20px), `"squircle"` (12px, containers 16px), `"cut"`, or a radius each for `control`, `button`, `container`, `overlay`, `small`, `mark`, `tag`, `notification`, `switcher` and `groove`, and a `shape` |
 | `size` | `"usual"`, `"compact"` (24px to 56px, 12px at the sides), `"roomy"` (32px to 72px, 20px at the sides), or `{ sizes, pad, header, mark }` in pixels |
-| `fields` | `"filled"`, `"outlined"`, `"underlined"` |
+| `fields` | `"filled"`, `"outlined"`, `"underlined"`, or `{ kind, shadow, focus }` with one of these as the `kind` |
 | `buttons` | `"spread"`, `"centered"`, `"icon-first"`. The last two also center the label of a tall button from top to bottom |
 | `depth` | `"filled"`, `"flat"` (menus have a line and no shadow), `"lines"`, `"raised"` |
 | `table` | `"lines"`, `"open"` (no lines between rows, no edge around), or `{ edge, line, pad }` |
 | `chart` | `"flat"`, or `{ radius, edge, shadow, sheen }` for [bars](#chart-bars) |
 | `tabs` | `"line"`, `"fill"` |
-| `switcher` | `"inverse"`, `"brand"`, or `{ selected, text, line }` |
-| `choices` | `"neutral"`, `"brand"`: a checked checkbox, radio button and toggle |
+| `switcher` | `"inverse"`, `"brand"`, or `{ selected, text, line, shadow, tray, trayShadow }`. A `tray` leaves room around each switch and centers the labels |
+| `choices` | `"neutral"`, `"brand"`: a checked checkbox, radio button and toggle. Or `color`, `mark` and `shadow` when on, `disabled` for a checked checkbox, `offEdge`, `offFill` and `offShadow` when off, `radioFill`, `radioDot`, `toggleFill`, `toggleShadow`, `toggleKnob` and `toggleKnobShadow` |
+| `notifications` | `"bar"`, or `{ edge, line, disc, discShadow }` for [notifications](#notifications) |
+| `progress` | `"flat"`, or `{ fill, shadow, barShadow, track, handle }` for [progress bars and sliders](#progress-bars-and-sliders). The `handle` has a `size`, a `fill` and a `shadow` |
 | `tags` | `"filled"`, `"outlined"`, or an `edge` and `{ fill, text }` for each color, such as `red` |
 | `header` | `"page"`, `"brand"`, `"dark"` |
 | `motion` | `"quick"`, `"soft"`, `"none"` |
 | `font` | `{ sans, heading, mono, weight }`. `weight` is for the label of a button: 300, 400 or 600 with the IBM Plex of the theme stylesheets, as another value shows the nearest of these. `sans` is for dates and times too |
 
-A control radius over 4px turns `filled` fields into `outlined`, since a line below can't follow the corner. `"cut"` takes the corners off in Chrome and Edge, and rounds them in other browsers. `choices: "brand"` is the color of `mark`, with white or dark on it. Set `mark` with a light brand, such as yellow, or the ring of a radio button is hard to see. Another `sans` font sets letter spacing to `0`, since Carbon's is for IBM Plex. [Load the fonts](/fonts) yourself.
+A control radius over 4px turns `filled` fields into `outlined`, since a line below can't follow the corner. `"cut"` takes the corners off in Chrome and Edge, and rounds them in other browsers. `"squircle"` starts the curve softly in the same two. Others draw a radius 4px smaller, since a round corner looks rounder. `choices: "brand"` is the color of `mark`, with white or dark on it. Set `mark` with a light brand, such as yellow, or the ring of a radio button is hard to see. Another `sans` font sets letter spacing to `0`, since Carbon's is for IBM Plex. [Load the fonts](/fonts) yourself.
 
 `tokens` wins over every word. Beside Carbon's token names it takes the `--ccs-*` properties above with their whole name, and so do `Theme` and `themeScript`:
 
@@ -529,7 +610,9 @@ The tokens suit their base theme only. If users can switch themes, call `createT
 | :--- | :--- | :--- |
 | `button-primary-text`, or `text-on-color` without it | `button-primary`, `button-primary-hover` | 4.5:1 |
 | `link-primary`, `text-secondary`, `text-helper`, `text-placeholder`, `text-error` | `background`, `layer`, `field` | 4.5:1 |
-| `border-strong`, `interactive`, `focus` | `background`, `layer`, `field` | 3:1 |
+| `border-strong`, `interactive`, `focus`, and `--ccs-field-edge-color` when set | `background`, `layer`, `field` | 3:1 |
+| `--ccs-mark-edge` | `background`, `layer` | 3:1 |
+| `field`, when `--ccs-field-edge-color` is `transparent` | `background` | 3:1 |
 | The text above, and `text-primary` | The fill of a page, panel or selected panel in `surfaces` | 4.5:1 |
 | `selected.text` in place of them | The fill of `selected`, or `layer-selected` without one | 4.5:1 |
 | The text of a header or button | Its fill in `surfaces`, or the `header` color | 4.5:1 |
