@@ -6,6 +6,7 @@ import { stubResizeObserver } from "../utils/stub-resize-observer";
 import { user } from "../utils/user";
 import TextArea from "./TextArea.test.svelte";
 import TextAreaCustom from "./TextAreaCustom.test.svelte";
+
 const getTextarea = () => {
   const textarea = screen.getByRole("textbox");
   assert(textarea instanceof HTMLTextAreaElement);
