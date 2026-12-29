@@ -293,7 +293,7 @@ describe("filterTreeNodes", () => {
         nodes: [{ id: 2, text: "Child" }],
       },
     ];
-    const originalCopy = JSON.parse(JSON.stringify(original));
+    const originalCopy = structuredClone(original);
 
     filterTreeById(original, 2);
 

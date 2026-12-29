@@ -105,6 +105,7 @@ maxWarnings = 0
 "unicorn/prefer-regexp-test" = "error"
 "unicorn/prefer-string-slice" = "error"
 "unicorn/prefer-string-starts-ends-with" = "error"
+"unicorn/prefer-structured-clone" = "error"
 "vitest/no-alias-methods" = "error"
 "vitest/no-disabled-tests" = "error"
 "vitest/no-focused-tests" = "error"
