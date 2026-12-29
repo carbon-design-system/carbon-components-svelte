@@ -1,7 +1,7 @@
 <script>
   /**
    * @restProps {div}
-   * @event {{ toggled: boolean; }} toggle
+   * @event {{ toggled: boolean; }} toggle - Dispatched when the user flips the toggle.
    */
 
   /**

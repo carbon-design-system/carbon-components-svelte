@@ -1,7 +1,7 @@
 <script>
   /**
    * @restProps {div}
-   * @event {number} change
+   * @event {number} change - Dispatched when the user picks another rating.
    * @slot {{ value: number }} - Text beside the stars, such as a word for the rating or a review count. `value` previews a hovered star.
    * @slot {{}} legendChildren
    */
