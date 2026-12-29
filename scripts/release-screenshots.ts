@@ -177,7 +177,8 @@ const build = await Bun.build({
     },
   ],
 });
-if (!build.success) throw new AggregateError(build.logs);
+if (!build.success)
+  throw new AggregateError(build.logs, "The snippets failed to build");
 const files = new Map(
   build.outputs.map((output) => [output.path.replace(LEADING_DOT, ""), output]),
 );
