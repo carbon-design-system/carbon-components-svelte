@@ -30,6 +30,7 @@
 
   let selectedId = "App.svelte";
   let coloredId = "main.ts";
+  let narrowId = "notification-preferences.test.ts";
   let changes: string[] = [];
 </script>
 
@@ -81,6 +82,11 @@
 </div>
 
 <div data-testid="narrow" style="width: 320px">
+  <button
+    type="button"
+    on:click={() => (narrowId = "NotificationPreferences.svelte")}
+    >Show first file</button
+  >
   <CodeSnippet
     type="multi"
     title="packages/notifications/src/preferences/NotificationPreferences.svelte"
@@ -94,6 +100,7 @@
       { title: "notification-store.ts", code: files[1].code },
       { title: "notification-preferences.test.ts", code: files[1].code },
     ]}
+    selectedId={narrowId}
     data-testid="snippet-long-tabs"
   />
 </div>
