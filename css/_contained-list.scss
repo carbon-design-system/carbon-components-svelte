@@ -327,16 +327,13 @@
   .#{$prefix}--contained-list-item__action {
     position: absolute;
     display: flex;
+    align-items: center;
     justify-content: flex-end;
     top: 0;
+    bottom: 0;
     left: 0;
     right: 0;
     pointer-events: none;
-  }
-
-  .#{$prefix}--contained-list__action {
-    bottom: 0;
-    align-items: center;
   }
 
   .#{$prefix}--contained-list__action > *,
