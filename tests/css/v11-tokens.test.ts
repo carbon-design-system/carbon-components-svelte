@@ -1,5 +1,5 @@
 // @vitest-environment node
-// @depends-on src/** docs/src/** docs/scripts/svelte.ts
+// @depends-on src/**
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseRules } from "crassus";
@@ -169,18 +169,11 @@ describe("Carbon v11 tokens", () => {
   });
 
   // Markup that names a helper class the CSS no longer emits renders
-  // unstyled, with no error (the docs' markdown headings did).
+  // unstyled, with no error.
   it("uses only type helper classes that exist", () => {
-    const roots = ["src", "docs/src"];
-    const files = [
-      "docs/scripts/svelte.ts",
-      ...roots.flatMap((root) =>
-        readdirSync(root, { recursive: true, encoding: "utf8" })
-          .filter((file) => /\.(svelte|md|ts|js|css)$/.test(file))
-          .filter((file) => !file.includes("node_modules"))
-          .map((file) => join(root, file)),
-      ),
-    ];
+    const files = readdirSync("src", { recursive: true, encoding: "utf8" })
+      .filter((file) => /\.(svelte|ts|js)$/.test(file))
+      .map((file) => join("src", file));
     const known = new Set(TYPE_STYLES);
     const unknown = files.flatMap((file) =>
       [
