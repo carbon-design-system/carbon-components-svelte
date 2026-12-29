@@ -132,7 +132,7 @@ Other patterns:
 
 ## Writing style
 
-Follow [Carbon's writing style](https://carbondesignsystem.com/guidelines/content/writing-style/): direct, concise, present tense. Section descriptions explain what a prop does and when to use it, not what the component "allows."
+Follow [Carbon's writing style](https://carbondesignsystem.com/building-blocks/foundations/content): direct, concise, present tense. Section descriptions explain what a prop does and when to use it, not what the component "allows."
 
 ## Prose and inline code
 
