@@ -1,31 +1,27 @@
-@import "./carbon-tokens";
+@import "./roles";
 
-/// Declares a `--cds-syntax-<name>` custom property for each of Carbon's 88
-/// syntax tokens in one color scheme, with `$theme`'s contrast adjustments.
+/// Declares `--cds-syntax-<name>` for each of Carbon's 88 syntax tokens.
 /// @param {String} $scheme - `light` (white, g10) or `dark` (g80, g90, g100)
-/// @param {String} $theme [null] - a theme in `$ccs-syntax-contrast-adjustments`
 /// @access private
 /// @group syntax
-@mixin syntax-tokens($scheme, $theme: null) {
-  $tokens: map-get($ccs-syntax-tokens, $scheme);
-  @if $theme and map-has-key($ccs-syntax-contrast-adjustments, $theme) {
-    $tokens: map-merge(
-      $tokens,
-      map-get($ccs-syntax-contrast-adjustments, $theme)
-    );
+@mixin syntax-colors($scheme) {
+  @each $role, $options in $ccs-syntax-roles {
+    @each $name in map-get($options, tokens) {
+      --cds-syntax-#{$name}: #{map-get($options, $scheme)};
+    }
   }
 
-  @each $name, $color in $tokens {
-    --cds-syntax-#{$name}: #{$color};
+  @each $name, $colors in $ccs-syntax-marks {
+    --cds-syntax-#{$name}: #{map-get($colors, $scheme)};
   }
 }
 
-/// Declares only `$theme`'s contrast adjustments, on top of its scheme.
-/// @param {String} $theme - a key of `$ccs-syntax-contrast-adjustments`
+/// Declares `--ccs-code-<name>` for what can be behind the code.
+/// @param {String} $ground - `light`, `dark` (g80, g90) or `darkest` (g100)
 /// @access private
 /// @group syntax
-@mixin syntax-contrast-adjustments($theme) {
-  @each $name, $color in map-get($ccs-syntax-contrast-adjustments, $theme) {
-    --cds-syntax-#{$name}: #{$color};
+@mixin code-grounds($ground) {
+  @each $name, $color in map-get($ccs-code-grounds, $ground) {
+    --ccs-code-#{$name}: #{$color};
   }
 }

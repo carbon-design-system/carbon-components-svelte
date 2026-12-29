@@ -1,36 +1,34 @@
-// Carbon's syntax theme tokens as `--cds-syntax-*` custom properties, for any
-// highlighter. Pairs with `all.css` and its `<html theme>` switching; with a
-// single-theme stylesheet, load the matching `syntax-tokens-<theme>.css`.
+// Carbon's syntax tokens as `--cds-syntax-*` custom properties, for any
+// highlighter, and `--ccs-code-*` for what is behind the code. Pairs with
+// `all.css` and its `<html theme>` switching; with a single-theme
+// stylesheet, load the matching `syntax-tokens-<theme>.css`.
 @import "./syntax/tokens";
 
 // Each block also names the theme zone classes (`ThemeZone`), so code in a
 // zone takes the zone's scheme. Every block declares the full set.
 
-// Default: white. g10 shares the light values.
+// Default: white. g10 shares its values.
 :root,
 .bx--white,
 .bx--g10,
 .bx--system {
-  @include syntax-tokens(light);
+  @include syntax-colors(light);
+  @include code-grounds(light);
 }
 
-// Carbon gives the dark themes one set; v11 has no g80, which takes it too.
 :root[theme="g80"],
 :root[theme="g90"],
 :root[theme="g100"],
 .bx--g80,
 .bx--g90,
 .bx--g100 {
-  @include syntax-tokens(dark);
+  @include syntax-colors(dark);
+  @include code-grounds(dark);
 }
 
-// Carbon tunes its dark set for g100's snippet background. On g80's and
-// g90's lighter ones, a few tokens move a palette step lighter to keep 4.5:1.
-@each $theme, $tokens in $ccs-syntax-contrast-adjustments {
-  :root[theme="#{$theme}"],
-  .bx--#{$theme} {
-    @include syntax-contrast-adjustments($theme);
-  }
+:root[theme="g100"],
+.bx--g100 {
+  @include code-grounds(darkest);
 }
 
 // <html theme="system"> takes the dark set when the operating system
@@ -38,6 +36,7 @@
 @media (prefers-color-scheme: dark) {
   :root[theme="system"],
   .bx--system {
-    @include syntax-tokens(dark);
+    @include syntax-colors(dark);
+    @include code-grounds(darkest);
   }
 }

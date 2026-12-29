@@ -1,8 +1,7 @@
 /**
- * Writes scripts/lib/carbon-v11.json: the Carbon v11 values the syntax
- * tokens are built from and the tests compare against. Installs the
- * packages in a temporary folder, so the repo needs none of them. Run it to
- * take a Carbon upgrade, then `bun run build:syntax-tokens`.
+ * Writes scripts/lib/carbon-v11.json: the Carbon v11 values the tests
+ * compare against. Installs the packages in a temporary folder, so the repo
+ * needs none of them. Run it to take a Carbon upgrade.
  *
  *   bun run build:carbon-v11
  */

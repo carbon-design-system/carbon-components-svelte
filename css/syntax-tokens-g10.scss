@@ -2,5 +2,6 @@
 @import "./syntax/tokens";
 
 :root {
-  @include syntax-tokens(light, g10);
+  @include syntax-colors(light);
+  @include code-grounds(light);
 }
