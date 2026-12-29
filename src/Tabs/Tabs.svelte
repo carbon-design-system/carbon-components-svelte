@@ -1,7 +1,7 @@
 <script>
   /**
-   * @event {number} change
-   * @event {{ id: string; label: string; disabled: boolean; hasSecondaryLabel: boolean; index: number }} dismiss
+   * @event {number} change - Dispatched when the selected tab changes, with its index.
+   * @event {{ id: string; label: string; disabled: boolean; hasSecondaryLabel: boolean; index: number }} dismiss - Dispatched when the user dismisses a tab. Remove it from your tabs.
    * @restProps {div}
    * @slot {{}} actions - Buttons at the inline end of the tab bar, outside the tab list. They are not tabs: Tab moves to them after the tab list, and arrow keys skip them.
    */

@@ -1,6 +1,6 @@
 <script>
   /**
-   * @event {number} change
+   * @event {number} change - Dispatched when the selected tab changes, with its index.
    * @restProps {div}
    */
 

@@ -2,7 +2,7 @@
   /**
    * @restProps {div}
    * @template {string | number} [Value=string | number]
-   * @event {ReadonlyArray<Value>} change
+   * @event {ReadonlyArray<Value>} change - Dispatched when the user presses a button, with the values of the pressed buttons.
    */
 
   /**
