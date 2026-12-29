@@ -36,8 +36,8 @@ tooling:
       - any-glob-to-any-file:
           - "scripts/**"
           - "bench/**"
-          - "bunfig.toml"
-          - "ostia.config.ts"
+          - "{bunfig.toml,.bun-version}"
+          - "{bivium,crassus,ostia,svelte}.config.ts"
           - "tsconfig*.json"
 
 "svelte 3/4 compat":
