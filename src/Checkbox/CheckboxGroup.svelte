@@ -2,7 +2,7 @@
   /**
    * @restProps {div}
    * @template {string | number} [Value=string | number]
-   * @event {ReadonlyArray<Value>} change
+   * @event {ReadonlyArray<Value>} change - Dispatched when the selection changes, with all selected values.
    */
 
   /**

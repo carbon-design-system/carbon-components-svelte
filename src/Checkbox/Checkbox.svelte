@@ -2,7 +2,7 @@
   /**
    * @template [T=any]
    * @restProps {div}
-   * @event {boolean} check
+   * @event {boolean} check - Dispatched when the checked state changes, also from outside.
    */
 
   /**
