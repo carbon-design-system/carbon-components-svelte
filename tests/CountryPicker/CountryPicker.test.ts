@@ -11,12 +11,11 @@ describe("CountryPicker", () => {
     render(CountryPicker, { props: { virtualize: false } });
     await open();
 
-    expect(screen.getAllByRole("option").length).toBeGreaterThan(240);
-    expect(
-      screen.getByRole("option", { name: /Switzerland/ }),
-    ).toBeInTheDocument();
-    expect(screen.queryByRole("option", { name: /Unknown Region/ })).toBeNull();
-    expect(screen.queryByRole("option", { name: /European Union/ })).toBeNull();
+    const names = optionNames();
+    expect(names.length).toBeGreaterThan(240);
+    expect(names).toContain("Switzerland");
+    expect(names).not.toContain("Unknown Region");
+    expect(names).not.toContain("European Union");
   });
 
   describe("flag", () => {
