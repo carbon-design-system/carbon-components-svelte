@@ -51,17 +51,17 @@
    */
 
   /**
-   * @event select
+   * @event select - Dispatched when `selectedIds` changes, also from outside.
    * @type {object}
    * @property {Item["id"][]} selectedIds
    * @property {Item[]} selected
    * @property {Item[]} unselected
-   * @event {KeyboardEvent | MouseEvent} clear
+   * @event {KeyboardEvent | MouseEvent} clear - Dispatched when the user clears the selection, with the DOM event.
    * @event {string} create - The typed text, when the user chooses the "create" row or presses Enter on text no item has. Requires `allowCustomValue`. Add the new item to `items`, and its id to `selectedIds`.
-   * @event {FocusEvent | CustomEvent<FocusEvent>} blur
-   * @event {{ trigger: "click" | "keydown" | "input" | "focus" | "programmatic" }} open
-   * @event {{ trigger: "escape-key" | "outside-click" }} close
-   * @event {{ scrollTop: number; scrollHeight: number; clientHeight: number }} scrollend
+   * @event {FocusEvent | CustomEvent<FocusEvent>} blur - Dispatched when the field loses focus.
+   * @event {{ trigger: "click" | "keydown" | "input" | "focus" | "programmatic" }} open - Dispatched when the menu opens, with what opened it.
+   * @event {{ trigger: "escape-key" | "outside-click" }} close - Dispatched when Escape or an outside click closes the menu, not when you set `open` to `false`.
+   * @event {{ scrollTop: number; scrollHeight: number; clientHeight: number }} scrollend - Dispatched when the menu is scrolled near the bottom, to load more items. Not the browser's native `scrollend`.
    * @slot {{ item: Item; index: number; selected: boolean; highlighted: boolean; indices: number[]; }}
    * @slot {{ group: string; items: ReadonlyArray<Item & { checked: boolean }>; }} group
    * @slot {{ item: Item; index: number; props: { filter: boolean; disabled: boolean; value: Item["id"]; title: string; maxWidth: string; }; }} tag
