@@ -26,11 +26,9 @@
   import { onMount, tick } from "svelte";
   import BuiltinMenu from "../icons/MenuIcon.svelte";
   import { getIconContext } from "../utils/icon-context.js";
-  import {
-    bottomNavMoreRef,
-    hamburgerMenuRef,
-    shellFocusMode,
-  } from "./nav-store.js";
+  import { getNavStores } from "./nav-store.js";
+
+  const { bottomNavMoreRef, hamburgerMenuRef, shellFocusMode } = getNavStores();
 
   const { Menu = BuiltinMenu } = getIconContext();
 

@@ -1,17 +1,31 @@
 <script>
-  /** Specify the id for the main element */
+  /**
+   * @restProps {main | div}
+   */
+
+  /**
+   * Specify the id for the content element: a `main`, or a `div` inside a
+   * `UIShellContainer`. Inside a container the default is unique to it.
+   */
   export let id = "main-content";
 
   import { onMount, setContext } from "svelte";
   import { CONTENT_CONTEXT_KEY } from "../constants/context-keys.js";
-  import {
+  import { getNavStores } from "./nav-store.js";
+
+  const {
     contentRef,
     isSideNavCollapsed,
     isSideNavMobile,
     isSideNavRail,
     shellFocusMode,
     sideNavWidth,
-  } from "./nav-store.js";
+    contained,
+    contentId,
+  } = getNavStores();
+
+  // Two contained shells on a page can't both be `#main-content`.
+  $: resolvedId = contained && id === "main-content" ? contentId : id;
 
   setContext(CONTENT_CONTEXT_KEY, { main: true });
 
@@ -56,9 +70,11 @@
   });
 </script>
 
-<main
+<!-- A page has one main landmark, and a contained shell is part of a page. -->
+<svelte:element
+  this={contained ? "div" : "main"}
   bind:this={ref}
-  {id}
+  id={resolvedId}
   class:bx--content={true}
   class:bx--content--focus-mode={$shellFocusMode}
   style:margin-inline-start={marginInlineStart}
@@ -66,4 +82,4 @@
   {...$$restProps}
 >
   <slot />
-</main>
+</svelte:element>

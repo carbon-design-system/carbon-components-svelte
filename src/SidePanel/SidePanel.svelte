@@ -188,7 +188,7 @@
   import ActionSet from "../ActionSet/ActionSet.svelte";
   import Button from "../Button/Button.svelte";
   import Heading from "../Heading/Heading.svelte";
-  import { headerOffset } from "../UIShell/nav-store.js";
+  import { getNavStores } from "../UIShell/nav-store.js";
   import {
     LAYER_CONTEXT_KEY,
     MODAL_CONTEXT_KEY,
@@ -221,6 +221,7 @@
   const { ArrowLeft = BuiltinArrowLeft, Close = BuiltinClose } =
     getIconContext();
 
+  const { headerOffset } = getNavStores();
   const dispatch = createEventDispatcher();
   const focusReturn = restoreFocus();
   const layoutDirection = getLayoutDirection();

@@ -141,7 +141,9 @@
     EXPANSION_BREAKPOINT,
     isExpansionWidth,
   } from "./expansion-breakpoint.js";
-  import {
+  import { getNavStores } from "./nav-store.js";
+
+  const {
     contentRef,
     hamburgerMenuRef,
     isHeaderNavCrowded,
@@ -154,7 +156,9 @@
     shellPeek,
     shouldRenderHamburgerMenu,
     sideNavWidth,
-  } from "./nav-store.js";
+    containerWidth,
+    contained,
+  } = getNavStores();
 
   /** @param {Event} event */
   function handleEscape(event) {
@@ -230,7 +234,8 @@
     // A router that is still loading the page keeps the old one's scroll
     // position for the Back button, and scrolls by itself.
     if (!event.defaultPrevented || location.href === link.href) {
-      window.scrollTo({ top: 0, behavior: "instant" });
+      const scroller = contained ? $contentRef : window;
+      scroller?.scrollTo({ top: 0, behavior: "instant" });
     }
   }
 
@@ -399,7 +404,11 @@
   /** @type {null | HTMLElement} */
   let navRef;
   /** @type {undefined | number} */
+  let windowWidth;
+  // A contained shell goes by its container's width.
+  /** @type {undefined | number} */
   let winWidth;
+  $: winWidth = contained ? $containerWidth : windowWidth;
 
   /** @type {import("svelte/store").Writable<number>} */
   const sharedExpansionBreakpoint = writable(expansionBreakpoint);
@@ -474,7 +483,7 @@
   // The handle unmounts with `resizeEnabled`, taking its pointer capture
   // (and any `pointerup`) with it; end the drag instead of leaving it on.
   $: if (!resizeEnabled) stopResizing();
-  $: wide = isExpansionWidth(winWidth, breakpoint);
+  $: wide = isExpansionWidth(winWidth, breakpoint, contained);
   $: $isSideNavMobile = winWidth !== undefined && !wide && !fixed;
   // A nav kept open beside the page would cover a small one, so it closes
   // there and comes back with the width.
@@ -506,9 +515,11 @@
   // Lock body scroll when SideNav is open on mobile (below breakpoint).
   // Only applies to non-fixed, non-rail variants. Uses the shared ref-counted
   // lock so a Modal opened concurrently is not affected by this toggle.
+  // A contained nav covers its container, not the page.
   let holdsBodyLock = false;
   $: {
-    const shouldLockScroll = isOpen && !fixed && !rail && $isSideNavMobile;
+    const shouldLockScroll =
+      isOpen && !fixed && !rail && $isSideNavMobile && !contained;
     if (shouldLockScroll && !holdsBodyLock) {
       holdsBodyLock = true;
       acquireBodyScrollLock();
@@ -601,7 +612,7 @@
   });
 </script>
 
-<svelte:window bind:innerWidth={winWidth} />
+<svelte:window bind:innerWidth={windowWidth} />
 
 {#if !fixed}
   <!-- svelte-ignore a11y-click-events-have-key-events -->

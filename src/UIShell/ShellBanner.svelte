@@ -154,9 +154,10 @@
   import { sticky as stickyAction } from "../utils/sticky.js";
   import { addPooledListener } from "../utils/window-listener-pool.js";
   import ShellBannerBody from "./ShellBannerBody.svelte";
-  import { shellOffset } from "./nav-store.js";
+  import { getNavStores } from "./nav-store.js";
   import { orderBanners } from "./shell-banner-items.js";
 
+  const { shellOffset, contained } = getNavStores();
   const dispatch = createEventDispatcher();
   const owner = useId("shell-banner-owner");
 
@@ -271,8 +272,8 @@
   }
 
   /**
-   * Publish the banner's height as `--ccs-shell-offset` on `<html>`, which
-   * the fixed shell parts read. Only the banner that set the property
+   * Publish the banner's height as `--ccs-shell-offset` on `<html>`, or on
+   * its `UIShellContainer`, which the fixed shell parts read. Only the banner that set the property
    * clears it.
    * @param {null | HTMLElement} node
    */
@@ -282,7 +283,10 @@
       stopOffset = () => {};
       return;
     }
-    const root = document.documentElement;
+    /** @type {HTMLElement} */
+    const root =
+      (contained && node.closest(".bx--ui-shell-container")) ||
+      document.documentElement;
     /** @param {number} height */
     const publish = (height) => {
       root.style.setProperty("--ccs-shell-offset", `${height}px`);

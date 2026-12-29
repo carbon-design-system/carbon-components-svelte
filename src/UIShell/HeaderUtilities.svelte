@@ -26,10 +26,9 @@
     isInFlow,
     overshoot,
   } from "./header-overflow.js";
-  import {
-    isHeaderNavCrowded,
-    shouldRenderHamburgerMenu,
-  } from "./nav-store.js";
+  import { getNavStores } from "./nav-store.js";
+
+  const { isHeaderNavCrowded, shouldRenderHamburgerMenu } = getNavStores();
 
   /**
    * @typedef {import("./header-overflow.js").HeaderOverflowEntry} HeaderOverflowEntry
