@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="320px" height="180px" viewBox="0 0 320 180" version="1.1" xmlns="http://www.w3.org/2000/svg">
+    <title>log-viewer</title>
+    <g id="log-viewer" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <rect id="time-1" fill="var(--cds-text-disabled, #c6c6c6)" x="52" y="32" width="34" height="4"></rect>
+        <rect id="level-1" fill="var(--cds-layer-accent-active, #a8a8a8)" x="94" y="32" width="16" height="4"></rect>
+        <rect id="text-1" fill="var(--cds-border-strong, #8d8d8d)" x="118" y="32" width="110" height="4"></rect>
+        <rect id="time-2" fill="var(--cds-text-disabled, #c6c6c6)" x="52" y="48" width="34" height="4"></rect>
+        <rect id="level-2" fill="var(--cds-layer-accent-active, #a8a8a8)" x="94" y="48" width="16" height="4"></rect>
+        <rect id="text-2" fill="var(--cds-border-strong, #8d8d8d)" x="118" y="48" width="86" height="4"></rect>
+        <rect id="edge-3" fill="var(--cds-support-warning, #f1c21b)" x="40" y="58" width="3" height="16"></rect>
+        <rect id="time-3" fill="var(--cds-text-disabled, #c6c6c6)" x="52" y="64" width="34" height="4"></rect>
+        <rect id="level-3" fill="var(--cds-layer-accent-active, #a8a8a8)" x="94" y="64" width="16" height="4"></rect>
+        <rect id="text-3" fill="var(--cds-border-strong, #8d8d8d)" x="118" y="64" width="132" height="4"></rect>
+        <rect id="edge-4" fill="var(--cds-support-error, #da1e28)" x="40" y="74" width="3" height="16"></rect>
+        <rect id="time-4" fill="var(--cds-text-disabled, #c6c6c6)" x="52" y="80" width="34" height="4"></rect>
+        <rect id="level-4" fill="var(--cds-support-error, #da1e28)" x="94" y="80" width="16" height="4"></rect>
+        <rect id="text-4" fill="var(--cds-border-strong, #8d8d8d)" x="118" y="80" width="124" height="4"></rect>
+        <rect id="edge-5" fill="var(--cds-support-error, #da1e28)" x="40" y="90" width="3" height="16"></rect>
+        <rect id="text-5" fill="var(--cds-text-disabled, #c6c6c6)" x="118" y="96" width="92" height="4"></rect>
+        <rect id="edge-6" fill="var(--cds-support-error, #da1e28)" x="40" y="106" width="3" height="16"></rect>
+        <rect id="text-6" fill="var(--cds-text-disabled, #c6c6c6)" x="128" y="112" width="72" height="4"></rect>
+        <rect id="time-7" fill="var(--cds-text-disabled, #c6c6c6)" x="52" y="128" width="34" height="4"></rect>
+        <rect id="level-7" fill="var(--cds-layer-accent-active, #a8a8a8)" x="94" y="128" width="16" height="4"></rect>
+        <rect id="text-7" fill="var(--cds-border-strong, #8d8d8d)" x="118" y="128" width="118" height="4"></rect>
+        <rect id="time-8" fill="var(--cds-text-disabled, #c6c6c6)" x="52" y="144" width="34" height="4"></rect>
+        <rect id="level-8" fill="var(--cds-layer-accent-active, #a8a8a8)" x="94" y="144" width="16" height="4"></rect>
+        <rect id="text-8" fill="var(--cds-border-strong, #8d8d8d)" x="118" y="144" width="98" height="4"></rect>
+    </g>
+</svg>
