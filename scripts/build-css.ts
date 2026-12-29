@@ -27,6 +27,11 @@ const DEFAULT_ENTRIES = [
 // `BUILD_CSS_MINIFY=0` keeps the output readable for debugging.
 const MINIFY = process.env.BUILD_CSS_MINIFY !== "0";
 
+// The tests compile the expanded style (tests/css/compile.ts), so a local
+// build shares their 8 s compile of carbon.scss. What ships stays compressed:
+// lightningcss keeps the spaces in a `var()` fallback, about 0.5 kB.
+const STYLE = process.env.CI || FULL_THEMES ? "compressed" : "expanded";
+
 /**
  * Lowers the CSS to the browser targets (vendor prefixes such as
  * `-webkit-user-select`) and minifies it. It runs locally as in CI, so
@@ -94,6 +99,7 @@ async function sharedInputs(): Promise<string> {
     await hashGlob("vendor/**/*.scss", "css"),
     packageJson.devDependencies?.lightningcss ?? "",
     JSON.stringify(targets),
+    STYLE,
     MINIFY ? "lightningcss-minify" : "lightningcss-targets",
     "stat-cache-v1",
   ].join("\0");
@@ -156,7 +162,7 @@ async function build(): Promise<void> {
       const css = await compileCached(base, {
         cssDir: "css",
         sourceHash,
-        style: "compressed",
+        style: STYLE,
       });
       const code = postprocessCss(css, outFile);
 
