@@ -9,7 +9,7 @@ description: Inline notifications display contextual messages inline with conten
 
 ## Basic
 
-Display a basic error notification with title and subtitle by default. See [detailed usage](https://carbondesignsystem.com/components/notification/usage) and the related [ToastNotification](ToastNotification).
+Display a basic error notification with title and subtitle by default. See [detailed usage](https://carbondesignsystem.com/building-blocks/core/components/notification/guidelines) and the related [ToastNotification](ToastNotification).
 
 <InlineNotification title="Access denied:" subtitle="You do not have permission to edit this record." />
 

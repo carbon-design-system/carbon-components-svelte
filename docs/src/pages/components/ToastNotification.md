@@ -9,7 +9,7 @@ description: Toast notifications are non-modal, time-based messages that appear 
 
 ## Basic
 
-Display a basic error notification with title, subtitle, and timestamp by default. See [detailed usage](https://carbondesignsystem.com/components/notification/usage) and the related [InlineNotification](InlineNotification). For an imperative API to manage multiple toasts with automatic queue management, see [NotificationQueue](NotificationQueue).
+Display a basic error notification with title, subtitle, and timestamp by default. See [detailed usage](https://carbondesignsystem.com/building-blocks/core/components/notification/guidelines) and the related [InlineNotification](InlineNotification). For an imperative API to manage multiple toasts with automatic queue management, see [NotificationQueue](NotificationQueue).
 
 <ToastNotification title="Session expired" subtitle="Your session has ended. Please sign in again to continue." caption="{new Date().toLocaleString()}" />
 
