@@ -454,10 +454,10 @@
   $: if (!pressRail) peeking = false;
 
   $: if (prevIsOpen !== isOpen) {
-    dispatch(isOpen ? "open" : "close");
+    prevIsOpen = isOpen;
     if (rail && !isOpen) collapseRailNow();
     if (!isOpen || !$isSideNavMobile) peeking = false;
-    prevIsOpen = isOpen;
+    dispatch(isOpen ? "open" : "close");
   }
   // Only update the collapsed store after hydration (winWidth is known).
   // During SSR, defer to Carbon CSS media queries to handle visibility
