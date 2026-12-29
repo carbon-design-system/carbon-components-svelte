@@ -216,7 +216,7 @@
     }
 
     &:disabled {
-      border-bottom-color: $ccs-field-edge-disabled;
+      border-bottom-color: transparent;
       color: $disabled;
       cursor: not-allowed;
     }

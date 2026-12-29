@@ -11,6 +11,13 @@
 @import '../../globals/scss/css--reset';
 @import '../../globals/scss/vendor/@carbon/elements/scss/import-once/import-once';
 
+// ccs: a theme can lay the switches in a tray. It leaves room around them, so
+// each has all its corners.
+$ccs-switcher-radius: var(--ccs-radius-switcher, var(--ccs-radius-small, #{to-rem(4px)}));
+$ccs-switcher-pad: var(--ccs-switcher-pad, 0px);
+$ccs-switch-line: max(0px, #{to-rem(1px)} - #{$ccs-switcher-pad});
+$ccs-switch-radius: calc(#{$ccs-switcher-radius} - #{$ccs-switcher-pad});
+
 /// Content switcher styles
 /// @access private
 /// @group content-switcher
@@ -24,7 +31,11 @@
     justify-content: flex-start;
     // ccs: v11's 1px outline around the switcher. The switches' own borders
     // cover it, except above and below the selected switch's rounded fill.
-    border-radius: var(--ccs-radius-small, #{to-rem(4px)});
+    box-sizing: border-box;
+    padding: $ccs-switcher-pad;
+    background-color: var(--ccs-switcher-tray, transparent);
+    border-radius: $ccs-switcher-radius;
+    box-shadow: var(--ccs-switcher-tray-shadow, none);
     outline: 1px solid var(--ccs-switcher-line, $border-inverse);
     outline-offset: -1px;
     // ccs: keeps the switches' layers, up to 3, below a sticky bar's 1.
@@ -58,10 +69,12 @@
     overflow: hidden;
     width: 100%;
     align-items: center;
+    justify-content: var(--ccs-switcher-align, normal);
     padding: $carbon--spacing-03 $spacing-05;
     border: none;
-    border-top: to-rem(1px) solid var(--ccs-switcher-line, $border-inverse);
-    border-bottom: to-rem(1px) solid var(--ccs-switcher-line, $border-inverse);
+    border-top: $ccs-switch-line solid var(--ccs-switcher-line, $border-inverse);
+    border-bottom: $ccs-switch-line solid var(--ccs-switcher-line, $border-inverse);
+    border-radius: min(#{$ccs-switch-radius}, #{$ccs-switcher-pad} * 999);
     margin: 0;
     background-color: transparent;
     color: $text-secondary;
@@ -83,7 +96,8 @@
       width: 100%;
       height: 100%;
       background-color: var(--ccs-switcher-selected, $layer-selected-inverse);
-      border-radius: var(--ccs-radius-small, #{to-rem(4px)});
+      border-radius: $ccs-switch-radius;
+      box-shadow: var(--ccs-switcher-shadow, none);
       content: '';
       transform: scaleY(0);
     }
@@ -130,15 +144,15 @@
   }
 
   .#{$prefix}--content-switcher-btn:first-child {
-    border-inline-start: to-rem(1px) solid var(--ccs-switcher-line, $border-inverse);
-    border-end-start-radius: var(--ccs-radius-small, #{to-rem(4px)});
-    border-start-start-radius: var(--ccs-radius-small, #{to-rem(4px)});
+    border-inline-start: $ccs-switch-line solid var(--ccs-switcher-line, $border-inverse);
+    border-end-start-radius: $ccs-switch-radius;
+    border-start-start-radius: $ccs-switch-radius;
   }
 
   .#{$prefix}--content-switcher-btn:last-child {
-    border-inline-end: to-rem(1px) solid var(--ccs-switcher-line, $border-inverse);
-    border-end-end-radius: var(--ccs-radius-small, #{to-rem(4px)});
-    border-start-end-radius: var(--ccs-radius-small, #{to-rem(4px)});
+    border-inline-end: $ccs-switch-line solid var(--ccs-switcher-line, $border-inverse);
+    border-end-end-radius: $ccs-switch-radius;
+    border-start-end-radius: $ccs-switch-radius;
   }
 
   // `border-color: transparent` (not `border: 0`) keeps the 1px border-width
@@ -156,7 +170,7 @@
     z-index: 2;
     @include ccs-inset-inline($start: 0);
     display: block;
-    width: to-rem(1px);
+    width: $ccs-switch-line;
     height: to-rem(16px);
     background-color: var(--ccs-switcher-line, $border-subtle);
     content: '';
@@ -216,6 +230,14 @@
     // would square its corners, and show behind it on hover.
     background-color: transparent;
     color: var(--ccs-switcher-text, $text-inverse);
+    font-weight: var(--ccs-switcher-weight, 400);
+    // The part of the shadow outside, which a switch clips off its `::after`.
+    box-shadow: var(--ccs-switcher-shadow, none);
+
+    &:focus {
+      box-shadow: inset 0 0 0 2px $focus, inset 0 0 0 3px $focus-inset,
+        var(--ccs-switcher-shadow, #{$ccs-no-shadow});
+    }
 
     &::after {
       transform: scaleY(1);
@@ -401,6 +423,11 @@
   $selected: get-token-value($content-switcher-colors, "content-switcher-selected");
 
   .#{$prefix}--content-switcher--low-contrast {
+    // It has a container and a card of its own.
+    --ccs-switcher-tray-shadow: initial;
+    --ccs-switcher-pad: initial;
+    --ccs-switcher-shadow: initial;
+
     // Match the end switches' 4px corners so the gray fill doesn't show
     // outside a selected end card's rounded ring.
     border-radius: var(--ccs-radius-small, #{to-rem(4px)});

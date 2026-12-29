@@ -56,6 +56,10 @@
     list-style: none;
     transition: background-color $duration--fast-01 motion(standard, productive);
 
+    &:focus-within {
+      background-color: var(--ccs-field-focus-fill, $field);
+    }
+
     &:hover {
       background-color: $field-hover;
     }

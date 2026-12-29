@@ -73,3 +73,28 @@
     fill: $support-warning;
   }
 }
+
+/// ccs: a disc behind the icon, which stays where it is from top to bottom. An
+/// inverse notification has icons that only read on its own fill.
+/// @param {Number} $top - The space above the icon
+/// @access private
+/// @group notification
+@mixin notification--disc($top) {
+  $room: max(0px, (var(--ccs-notification-disc-size, 0px) - #{to-rem(20px)}) / 2);
+
+  // An `svg` clips to its round corners.
+  overflow: visible;
+  box-sizing: content-box;
+  padding: $room;
+  margin-top: calc(#{$top} - #{$room});
+  background-color: var(--ccs-notification-disc, transparent);
+  border-radius: 50%;
+  box-shadow: var(--ccs-notification-disc-shadow, none);
+
+  .#{$prefix}--inline-notification--high-contrast &,
+  .#{$prefix}--toast-notification--high-contrast & {
+    --ccs-notification-disc: initial;
+    --ccs-notification-disc-shadow: initial;
+    --ccs-notification-disc-size: initial;
+  }
+}

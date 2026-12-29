@@ -109,12 +109,13 @@
       height: 100%;
       box-sizing: border-box;
       border-width: 1px;
-      border-inline-start-width: 0;
+      // The thick edge is the line there, until a theme leaves it out.
+      border-inline-start-width: max(0px, 1px - var(--ccs-notification-edge, 3px));
       border-style: solid;
       border-radius: inherit;
       corner-shape: inherit;
       content: '';
-      filter: opacity(0.4);
+      filter: opacity(var(--ccs-notification-line, 0.4));
       pointer-events: none;
     }
   }
@@ -210,8 +211,9 @@
   }
 
   .#{$prefix}--inline-notification__icon {
+    @include notification--disc(to-rem(14px));
+
     flex-shrink: 0;
-    margin-top: to-rem(14px);
     margin-inline-end: $spacing-05;
   }
 

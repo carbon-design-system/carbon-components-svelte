@@ -151,8 +151,9 @@
   }
 
   .#{$prefix}--toast-notification__icon {
+    @include notification--disc($carbon--spacing-05);
+
     flex-shrink: 0;
-    margin-top: $carbon--spacing-05;
     margin-inline-end: $spacing-05;
   }
 

@@ -13,6 +13,22 @@
 @import '../form/form';
 @import '../text-input/text-input';
 
+// ccs: what a theme can change about the track and handle of a slider.
+$ccs-slider-size: var(--ccs-slider-size, #{to-rem(2px)});
+$ccs-handle-size: var(--ccs-slider-handle-size, #{to-rem(14px)});
+$ccs-handle-shadow: var(--ccs-slider-handle-shadow, #{$ccs-no-shadow});
+// 20px / 14px = 1.4286
+$ccs-handle-grow: scale(var(--ccs-slider-handle-grow, 1.4286));
+
+/// The fill of a slider's handle
+/// @param {String} $color - The color when a theme sets none
+/// @return {String} The fill
+/// @access private
+/// @group slider
+@function ccs-handle-fill($color) {
+  @return var(--ccs-slider-handle-fill, #{$color});
+}
+
 /// Slider styles
 /// @access private
 /// @group slider
@@ -59,13 +75,13 @@
   // gap in RTL.
   .#{$prefix}--slider-container--no-range-labels:not(.#{$prefix}--slider-container--two-handles):not(.#{$prefix}--slider-container--vertical)
     > .#{$prefix}--slider {
-    margin-inline-start: to-rem(7px);
+    margin-inline-start: calc(#{$ccs-handle-size} / 2);
   }
 
   .#{$prefix}--slider-container--no-range-labels.#{$prefix}--slider-container--no-text-input:not(.#{$prefix}--slider-container--vertical)
     > .#{$prefix}--slider {
-    margin-right: to-rem(7px);
-    margin-left: to-rem(7px);
+    margin-right: calc(#{$ccs-handle-size} / 2);
+    margin-left: calc(#{$ccs-handle-size} / 2);
   }
 
   .#{$prefix}--slider__range-label {
@@ -85,8 +101,10 @@
   .#{$prefix}--slider__track {
     position: absolute;
     width: 100%;
-    height: to-rem(2px);
-    background: $layer-accent;
+    height: $ccs-slider-size;
+    background: ccs-groove($layer-accent);
+    border-radius: $ccs-groove-radius;
+    box-shadow: $ccs-groove-shadow;
     transform: translate(0%, -50%);
   }
 
@@ -96,7 +114,8 @@
     left: 50%;
     display: inline-block;
     width: to-rem(2px);
-    height: to-rem(4px);
+    // ccs: a thicker track takes its place
+    height: max(0px, #{to-rem(6px)} - #{$ccs-slider-size});
     background: $layer-accent;
     content: '';
     transform: translate(-50%, 0);
@@ -105,8 +124,9 @@
   .#{$prefix}--slider__filled-track {
     position: absolute;
     width: 100%;
-    height: to-rem(2px);
+    height: $ccs-slider-size;
     background: $layer-selected-inverse;
+    border-radius: $ccs-groove-radius;
     pointer-events: none;
     transform: translate(0%, -50%);
     transform-origin: left;
@@ -116,26 +136,32 @@
   .#{$prefix}--slider__thumb {
     position: absolute;
     z-index: 3;
-    width: to-rem(14px);
-    height: to-rem(14px);
-    background: $layer-selected-inverse;
+    width: $ccs-handle-size;
+    height: $ccs-handle-size;
+    background: ccs-handle-fill($layer-selected-inverse);
     border-radius: 50%;
-    box-shadow: inset 0 0 0 1px transparent, inset 0 0 0 2px transparent;
+    box-shadow: inset 0 0 0 1px transparent, inset 0 0 0 2px transparent,
+      $ccs-handle-shadow;
     outline: none;
     transform: translate(-50%, -50%);
     transition: transform $duration--fast-02 motion(standard, productive),
       background $duration--fast-02 motion(standard, productive);
 
     &:focus {
-      background-color: $interactive;
-      box-shadow: inset 0 0 0 2px $interactive, inset 0 0 0 3px $layer;
-      // 20px / 14px = 1.4286
-      transform: translate(-50%, -50%) scale(1.4286);
+      background: ccs-handle-fill($interactive);
+      // ccs: the ring is above a theme's shadow, not in its place
+      box-shadow: var(
+          --ccs-slider-handle-ring,
+          #{inset 0 0 0 2px $interactive, inset 0 0 0 3px $layer}
+        ),
+        $ccs-handle-shadow;
+      transform: translate(-50%, -50%) $ccs-handle-grow;
     }
 
     &:active {
-      box-shadow: inset 0 0 0 2px $interactive;
-      transform: translate(-50%, -50%) scale(1.4286);
+      box-shadow: var(--ccs-slider-handle-ring, #{inset 0 0 0 2px $interactive}),
+        $ccs-handle-shadow;
+      transform: translate(-50%, -50%) $ccs-handle-grow;
     }
   }
 
@@ -167,6 +193,10 @@
   }
 
   .#{$prefix}--slider--disabled.#{$prefix}--slider {
+    --ccs-groove-fill: initial;
+    --ccs-groove-shadow: initial;
+    --ccs-slider-handle-fill: initial;
+    --ccs-slider-handle-shadow: initial;
     cursor: not-allowed;
   }
 
@@ -194,8 +224,7 @@
   // disabled text input's hover repeats its :active/:focus values.
   @media (any-hover: hover) {
     .#{$prefix}--slider__thumb:hover {
-      // 20px / 14px = 1.4286
-      transform: translate(-50%, -50%) scale(1.4286);
+      transform: translate(-50%, -50%) $ccs-handle-grow;
     }
 
     .#{$prefix}--slider--disabled .#{$prefix}--slider__thumb:hover {
@@ -333,6 +362,7 @@
   }
 
   .#{$prefix}--slider-container--readonly .#{$prefix}--slider__thumb {
+    --ccs-slider-handle-shadow: initial;
     height: 0;
     width: 0;
 
@@ -345,8 +375,8 @@
   // A read-only thumb stays focusable, so give it back its size while
   // focused; the shared thumb focus styles then show where focus is.
   .#{$prefix}--slider-container--readonly .#{$prefix}--slider__thumb:focus {
-    height: to-rem(14px);
-    width: to-rem(14px);
+    height: $ccs-handle-size;
+    width: $ccs-handle-size;
   }
 
   // Range handles fill their wrapper instead, with the connector line that
@@ -449,10 +479,10 @@
       z-index: -1;
       display: block;
       background: $background;
-      height: 2px;
+      height: $ccs-slider-size;
       content: "";
       width: 6px;
-      top: calc(50% - 1px);
+      top: calc(50% - #{$ccs-slider-size} / 2);
     }
 
     &:hover {
@@ -727,7 +757,7 @@
   .#{$prefix}--slider--vertical .#{$prefix}--slider__track {
     top: 0;
     left: 50%;
-    width: to-rem(2px);
+    width: $ccs-slider-size;
     height: 100%;
     transform: translate(-50%, 0);
   }
@@ -735,7 +765,7 @@
   // The center tick sits on the inline start side, away from the labels.
   .#{$prefix}--slider--vertical .#{$prefix}--slider__track:before {
     top: 50%;
-    width: to-rem(4px);
+    width: max(0px, #{to-rem(6px)} - #{$ccs-slider-size});
     height: to-rem(2px);
     transform: translate(0, -50%);
     @include ccs-inset-inline($start: to-rem(-5px));
@@ -744,7 +774,7 @@
   .#{$prefix}--slider--vertical .#{$prefix}--slider__filled-track {
     top: 0;
     left: 50%;
-    width: to-rem(2px);
+    width: $ccs-slider-size;
     height: 100%;
     transform-origin: bottom;
   }

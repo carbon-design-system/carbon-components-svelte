@@ -3,10 +3,17 @@
 
 /// The corners a theme rounds with `--ccs-radius-*` can have another shape,
 /// such as `bevel`. Chrome and Edge 139 have `corner-shape`; elsewhere the
-/// corner stays round.
+/// corner stays round. A round corner looks rounder than a squircle with the
+/// same radius, so `createTheme` adds to it where `--ccs-squircle` is 1.
 /// @access private
 /// @group components
 @mixin surface-corner-shape {
+  @supports (corner-shape: squircle) {
+    :root {
+      --ccs-squircle: 1;
+    }
+  }
+
   .#{$prefix}--btn,
   .#{$prefix}--tile,
   .#{$prefix}--card,
@@ -26,11 +33,22 @@
   .#{$prefix}--select-input,
   .#{$prefix}--list-box,
   .#{$prefix}--list-box__field,
+  .#{$prefix}--list-box__field--wrapper,
   .#{$prefix}--search-input,
   .#{$prefix}--search-close,
   .#{$prefix}--date-picker__input,
   .#{$prefix}--number input,
   .#{$prefix}--number__control-btn,
+  .#{$prefix}--tag-input,
+  .#{$prefix}--prompt-input,
+  .#{$prefix}--file-field,
+  .#{$prefix}--file__drop-container,
+  .#{$prefix}--file__selected-file,
+  .#{$prefix}--toggle-button,
+  .#{$prefix}--copy-btn,
+  .#{$prefix}--overflow-menu,
+  .#{$prefix}--snippet--single,
+  .#{$prefix}--snippet--multi,
   .#{$prefix}--list-box__menu,
   .#{$prefix}--list-box__menu > *,
   .#{$prefix}--search-menu__menu,
@@ -103,6 +121,26 @@
   @include surface-selected-text;
 }
 
+/// The fill of a field in focus. Set as the token of its fill, so a field
+/// that has another one keeps it, and its buttons follow.
+/// @access private
+/// @group components
+@mixin surface-field-focus {
+  .#{$prefix}--text-input:focus,
+  .#{$prefix}--text-area:focus,
+  .#{$prefix}--select-input:focus,
+  .#{$prefix}--search-input:focus,
+  .#{$prefix}--search-input:focus ~ .#{$prefix}--search-close,
+  .#{$prefix}--date-picker__input:focus,
+  .#{$prefix}--number__input-wrapper:focus-within {
+    --cds-field: var(--ccs-field-focus-fill, inherit);
+  }
+}
+
+@include exports("surface-field-focus") {
+  @include surface-field-focus;
+}
+
 /// Forced colors replace a fill's color but keep its gradient, and an edge of
 /// `0` would leave a surface without its line. So each goes back to what it
 /// has without a theme.
@@ -143,6 +181,48 @@
       --ccs-button-primary-edge: initial;
       --ccs-button-secondary-fill: initial;
       --ccs-button-secondary-edge: initial;
+    }
+
+    .#{$prefix}--checkbox-label,
+    .#{$prefix}--radio-button__appearance {
+      --ccs-choice-color: initial;
+      --ccs-choice-mark: initial;
+      --ccs-choice-disabled: initial;
+      --ccs-mark-fill: initial;
+      --ccs-radio-fill: initial;
+      --ccs-radio-dot: initial;
+    }
+
+    .#{$prefix}--content-switcher {
+      --ccs-switcher-tray: initial;
+      --ccs-switcher-pad: initial;
+      --ccs-switcher-line: initial;
+      --ccs-switcher-shadow: initial;
+      --ccs-switcher-align: initial;
+      --ccs-switcher-weight: initial;
+    }
+
+    .#{$prefix}--inline-notification,
+    .#{$prefix}--toast-notification {
+      --ccs-notification-edge: initial;
+      --ccs-notification-line: initial;
+      --ccs-notification-disc: initial;
+      --ccs-notification-disc-shadow: initial;
+      --ccs-notification-disc-size: initial;
+    }
+
+    .#{$prefix}--progress-bar__track,
+    .#{$prefix}--slider-container {
+      --ccs-groove-fill: initial;
+      --ccs-slider-size: initial;
+      --ccs-slider-handle-size: initial;
+      --ccs-slider-handle-fill: initial;
+      --ccs-slider-handle-grow: initial;
+    }
+
+    // The line below a tab that isn't open would bend up in round corners.
+    .#{$prefix}--tabs {
+      --ccs-tab-radius: initial;
     }
   }
 }

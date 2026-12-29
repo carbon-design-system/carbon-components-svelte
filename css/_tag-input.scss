@@ -25,6 +25,10 @@
 
     background-color: $field;
     cursor: text;
+
+    &:focus-within {
+      background-color: var(--ccs-field-focus-fill, $field);
+    }
   }
 
   // 4px around the 16px `xs` tag, less the border.
