@@ -2,8 +2,8 @@
 
 /**
  * A small, dependency-free syntax highlighter for JavaScript/TypeScript,
- * Svelte/HTML, CSS, JSON, shell, and diffs. Adapted from
- * carbon-preprocess-svelte's `markdown()` highlighter.
+ * Svelte/HTML, CSS, JSON, shell, diffs, YAML, SQL, Java, Go, and PromQL.
+ * Adapted from carbon-preprocess-svelte's `markdown()` highlighter.
  *
  * `tokenize` is pure and runs anywhere, so the same tokens serve two
  * renderers: `highlight` emits `<span class="tok-…">` at build time, and in
@@ -11,6 +11,15 @@
  * Highlight API with no DOM changes. Token types are Carbon's `syntax-*`
  * token names: `tok-keyword` is colored by `--cds-syntax-keyword`.
  */
+
+import { lexGo, lexJava, lexPromql, lexSql, lexYaml } from "./languages.js";
+import {
+  lastSignificant,
+  LINE,
+  punctuationType,
+  pushString,
+  sticky,
+} from "./lexer.js";
 
 /**
  * @typedef {"angle-bracket"
@@ -24,6 +33,7 @@
  *   | "class-name"
  *   | "color"
  *   | "comment"
+ *   | "constant"
  *   | "control-keyword"
  *   | "definition"
  *   | "definition-keyword"
@@ -36,6 +46,7 @@
  *   | "meta"
  *   | "modifier"
  *   | "module-keyword"
+ *   | "namespace"
  *   | "null"
  *   | "number"
  *   | "operator"
@@ -190,8 +201,6 @@ const KEYWORDS = new Set(
 );
 const JS_COMMENT = /\/\/[^\n]*|\/\*[\s\S]*?(?:\*\/|$)/y;
 const JS_STRING = /"(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?/y;
-const STRING_ESCAPE =
-  /\\(?:u\{[\da-fA-F]+\}|u[\da-fA-F]{4}|x[\da-fA-F]{2}|[\s\S])/g;
 const DECORATOR = /@[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)*/y;
 const PRIVATE_NAME = /#[A-Za-z_$][\w$]*/y;
 const HASHBANG = /#![^\n]*/y;
@@ -281,18 +290,6 @@ const NEXT_IS_ASSIGN = /\s*=(?![=>])/y;
 const NEXT_IS_MEMBER = /^\s*[.(]/;
 const LINE_INDENT = /[ \t]/;
 /**
- * Last non-plain token before `end`, for context-dependent identifiers.
- * @param {Token[]} out
- * @param {number} [end]
- * @returns {Token | undefined}
- */
-function lastSignificant(out, end = out.length) {
-  for (let i = end - 1; i >= 0; i--) {
-    if (out[i].type !== null || out[i].text.trim() !== "") return out[i];
-  }
-  return undefined;
-}
-/**
  * Whether the next token is in an `import` statement's bindings, before
  * `from`: `import a, { b as c, type D } from …`, `import * as e from …`.
  * @param {Token[]} out
@@ -342,17 +339,6 @@ function regexAllowed(previous) {
   );
 }
 /**
- * The match of sticky `pattern` at `at`, or `null`.
- * @param {RegExp} pattern
- * @param {string} code
- * @param {number} at
- */
-function sticky(pattern, code, at) {
-  pattern.lastIndex = at;
-  const match = pattern.exec(code);
-  return match ? match[0] : null;
-}
-/**
  * Run `rules` over `code`. The first matching rule wins; a character no rule
  * matches is plain text. `after` sees each token, to update the state.
  * @template S
@@ -392,16 +378,6 @@ function runRules(code, out, rules, state, after, lexAt) {
     after?.(token, state, pos);
     pos += token.text.length;
   }
-}
-/**
- * @param {string} c
- * @returns {TokenType | null}
- */
-function punctuationType(c) {
-  if (c === "{" || c === "}") return "brace";
-  if (c === "(" || c === ")") return "paren";
-  if (c === "[" || c === "]") return "bracket";
-  return ";,.:".includes(c) ? "punctuation" : null;
 }
 /** @type {Rule<ScriptState>[]} */
 const SCRIPT_RULES = [
@@ -474,27 +450,6 @@ function lexScript(code, out, svelte = false) {
       return at + text.length;
     },
   );
-}
-/**
- * A string's text as `type` runs with its escape sequences (`\\n`,
- * `\\u00e9`) split out as `escape`.
- * @param {string} text
- * @param {TokenType} type
- * @param {Token[]} out
- */
-function pushString(text, type, out) {
-  if (!text.includes("\\")) {
-    out.push({ type, text });
-    return;
-  }
-  let last = 0;
-  for (const match of text.matchAll(STRING_ESCAPE)) {
-    const at = match.index ?? 0;
-    if (at > last) out.push({ type, text: text.slice(last, at) });
-    out.push({ type: "escape", text: match[0] });
-    last = at + match[0].length;
-  }
-  if (last < text.length) out.push({ type, text: text.slice(last) });
 }
 /**
  * A template literal at `at`: its text as strings, each `\${…}` as
@@ -1202,7 +1157,6 @@ const JSON_RULES = [
 const lexJson = (code, out) => {
   runRules(code, out, JSON_RULES, { code });
 };
-const LINE = /[^\n]*\n?/g;
 // What starts a comment, a string over several lines, a flag or a here-document
 // hangs on what stands before it. No lookbehind, which Safari has from 16.4: in
 // an older one, the whole module doesn't load.
@@ -1269,7 +1223,7 @@ function shellStart(code, at) {
 // `\` at the end of a line is a space, so the line break after it doesn't
 // start a command.
 const SHELL_TOKEN =
-  /("[^"\\]*(?:\\[\s\S][^"\\]*)*"|"(?:\\.|[^"\\\n])*|'[^'\n]*'?)|(\$\{[^}\n]*\}?|\$[\w@*#?$!-]+)|([$<>]\(|\|\|?|&&|;|&(?!>))|(\)|&?>>?(?:&[\d-])?|<(?:&[\d-])?)|(\\\r?\n|[^\S\n]+)|(\n)|((?:[^\s"'$|&;<>#()\\]|\\.)+)|([\s\S])/g;
+  /("[^"\\]*(?:\\[\s\S][^"\\]*)*"|"(?:\\.|[^"\\\n])*|'[^'\n]*'?)|(\$\{\{[^{}\n]*\}\}|\$\{[^}\n]*\}?|\$[\w@*#?$!-]+)|([$<>]\(|\|\|?|&&|;|&(?!>))|(\)|&?>>?(?:&[\d-])?|<(?:&[\d-])?)|(\\\r?\n|[^\S\n]+)|(\n)|((?:[^\s"'$|&;<>#()\\]|\\.)+)|([\s\S])/g;
 const SHELL_ASSIGNMENT = /^([A-Za-z_]\w*)=([\s\S]*)$/;
 const HERE_DOCUMENT = /^(<<(-?)[^\S\n]*)["']?([\w.-]+)["']?$/;
 /**
@@ -1444,6 +1398,8 @@ function dispatchTable(rules) {
   }
   return table;
 }
+/** @type {Lexer} */
+const lexWorkflowYaml = (code, out) => lexYaml(code, out, lexShell);
 // No prototype, so `constructor` and `__proto__` are unknown languages.
 /** @type {Record<string, Lexer>} */
 const LEXERS = Object.assign(Object.create(null), {
@@ -1468,12 +1424,19 @@ const LEXERS = Object.assign(Object.create(null), {
   shell: lexShell,
   zsh: lexShell,
   diff: lexDiff,
+  java: lexJava,
+  go: lexGo,
+  golang: lexGo,
+  sql: lexSql,
+  promql: lexPromql,
+  yaml: lexWorkflowYaml,
+  yml: lexWorkflowYaml,
 });
 /**
  * Tokens for `code` in `lang`, or `undefined` for a language it doesn't know.
  * The tokens' text joins back to `code` exactly.
  * @param {string} code
- * @param {string} lang - `js`, `ts`, `svelte` (Svelte 4 and 5), `html`, `css`, `scss`, `json`, `bash`, `diff`, and aliases
+ * @param {string} lang - `js`, `ts`, `svelte` (Svelte 4 and 5), `html`, `css`, `scss`, `json`, `bash`, `diff`, `yaml`, `sql`, `java`, `go`, `promql`, and aliases
  * @returns {Token[] | undefined}
  */
 export function tokenize(code, lang) {

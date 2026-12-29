@@ -863,6 +863,26 @@ describe("tokenize: precision", () => {
         "a \\\n  -b 'c\nd' <<EOF <<-X\ne\nEOF\n\tf\n\tX\ng \"h\\\n\" \\",
       ],
       ["diff", "diff --git a/x b/x\n--- a/x\n+++ b/x\n@@ -1 +1 @@\n-a\n+b\n c"],
+      [
+        "java",
+        'import a.B;\n@D("x") enum E { F(1) { int g() { return 0x1L; } }; /* h */\n  String s = """\n  i "j\\"\n  """; char c = \'\\n\'; }',
+      ],
+      [
+        "go",
+        "package a\nfunc (b *C[D]) e(f, g int) (h error) {\n\ti, j := `k\nl`, '\\''\n\tm(n{o: 1.5e3i}, \"\\x41\") // p\n}",
+      ],
+      [
+        "sql",
+        "WITH a AS (SELECT b::int, 'c''d', E'\\'' FROM \"e\" WHERE f = $1 AND g = ?) -- h\nCREATE FUNCTION i() AS $j$ SELECT 1 $j$; /* k */ `l`",
+      ],
+      [
+        "promql",
+        "sum by (a) (rate(b:c{d=~\"e|f\", g!='h'}[5m:1m] offset 1h30m)) / 1.5e3 # i",
+      ],
+      [
+        "yaml",
+        '%A 1\n---\na: &b !c {d: [e, \'f\'\'g\'], "h":1}\ni: |-  # j\n  k\n\n  l\n- m: "n\\"\n  o"\n  run: p --q ${{ r }}\n  expr: |\n    s > 1\n? t: {{ u }}',
+      ],
     ];
     // Deterministic slices: unterminated strings, half tags, open braces.
     let seed = 1;
@@ -940,4 +960,378 @@ describe("tokenize: unterminated input", () => {
       expect(rejoined(code, lang)).toBe(code);
     },
   );
+});
+
+describe("tokenize: Java", () => {
+  test("marks what a class declares, and what a method does as local", () => {
+    const tokens = types(
+      `class Pay extends Base {
+  private static final int MAX = 3;
+  int a, b;
+  Map<String, List<Integer>> byId = new HashMap<>();
+  Pay(Clock clock) { this.clock = clock; }
+  <T> List<T> find(String id, int... rest) throws IOException {
+    var found = byId.get(id);
+    for (Item item : items) use(item);
+    return found;
+  }
+}`,
+      "java",
+    );
+    const named = (type: string) =>
+      tokens
+        .filter((token) => token.startsWith(`${type}:`))
+        .map((token) => token.slice(type.length + 1));
+    expect(named("definition")).toEqual([
+      "Pay",
+      "MAX",
+      "a",
+      "b",
+      "byId",
+      "Pay",
+      "find",
+    ]);
+    expect(named("local")).toEqual(["clock", "id", "rest", "found", "item"]);
+    expect(named("function")).toEqual(["get", "use"]);
+  });
+
+  test("tells the body of an anonymous class and of a method apart", () => {
+    const tokens = types(
+      "class A { Runnable r = new Runnable() { public void run() { int n = 1; } }; void after() {} }",
+      "java",
+    );
+    expect(tokens).toContain("definition:run");
+    expect(tokens).toContain("local:n");
+    expect(tokens).toContain("definition:after");
+  });
+
+  test("reads record, sealed, permits and yield as names too", () => {
+    expect(
+      types("sealed interface S permits R {} record R(int a) {}", "java"),
+    ).toEqual(
+      expect.arrayContaining([
+        "keyword:sealed",
+        "keyword:permits",
+        "definition-keyword:record",
+        "definition:R",
+      ]),
+    );
+    const names = types("record.sealed(); int yield = permits;", "java");
+    expect(names.filter((token) => token.includes("keyword"))).toEqual([
+      "keyword:int",
+    ]);
+  });
+
+  test("lexes text blocks, annotations, enum constants and lambdas", () => {
+    expect(types('"""\n a "b" \\"""\n"""', "java").join("")).toBe(
+      'string:"""\n a "b" escape:\\"string:""\n"""',
+    );
+    const tokens = types(
+      "@A(b = 1) enum E { ONE, TWO(2); int n; } f((x, y) -> x, z -> E.ONE);",
+      "java",
+    );
+    expect(tokens).toEqual(
+      expect.arrayContaining([
+        "annotation:@A",
+        "definition:ONE",
+        "definition:TWO",
+        "definition:n",
+        "local:x",
+        "local:y",
+        "local:z",
+        "constant:ONE",
+      ]),
+    );
+  });
+});
+
+describe("tokenize: Go", () => {
+  test("marks functions, methods, parameters and results", () => {
+    expect(
+      types(
+        "func (s *Server) Run(ctx context.Context, a, b int) (err error) {",
+        "go",
+      ),
+    ).toEqual([
+      "definition-keyword:func",
+      "paren:(",
+      "local:s",
+      "operator:*",
+      "type-name:Server",
+      "paren:)",
+      "definition:Run",
+      "paren:(",
+      "local:ctx",
+      "punctuation:.",
+      "property-name:Context",
+      "punctuation:,",
+      "local:a",
+      "punctuation:,",
+      "local:b",
+      "type-name:int",
+      "paren:)",
+      "paren:(",
+      "local:err",
+      "type-name:error",
+      "paren:)",
+      "brace:{",
+    ]);
+  });
+
+  test("marks every name before := as local", () => {
+    const tokens = types(
+      "func f() {\n\tvalue, err := g()\n\tfor i, v := range list {\n\t}\n}",
+      "go",
+    );
+    expect(tokens.filter((token) => token.startsWith("local:"))).toEqual([
+      "local:value",
+      "local:err",
+      "local:i",
+      "local:v",
+    ]);
+  });
+
+  test("marks grouped declarations, fields and keys", () => {
+    const tokens = types(
+      "const (\n\tA = iota\n\tB\n)\ntype T struct {\n\tName string\n}\nvar t, u = T{Name: `a\\n`}, nil",
+      "go",
+    );
+    expect(tokens.filter((token) => token.startsWith("definition:"))).toEqual([
+      "definition:A",
+      "definition:B",
+      "definition:T",
+      "definition:t",
+      "definition:u",
+    ]);
+    expect(
+      tokens.filter((token) => token === "property-name:Name"),
+    ).toHaveLength(2);
+    // A raw string has no escapes.
+    expect(tokens).toContain("string:`a\\n`");
+    expect(tokens).toContain("constant:iota");
+  });
+});
+
+describe("tokenize: SQL", () => {
+  test("reads keywords in either case and names what is created", () => {
+    expect(
+      types(
+        "create table if not exists app.users (id bigint primary key, name text)",
+        "sql",
+      ),
+    ).toEqual([
+      "keyword:create",
+      "keyword:table",
+      "keyword:if",
+      "keyword:not",
+      "keyword:exists",
+      "definition:app",
+      "punctuation:.",
+      "definition:users",
+      "paren:(",
+      "keyword:bigint",
+      "keyword:primary",
+      "keyword:key",
+      "punctuation:,",
+      "keyword:text",
+      "paren:)",
+    ]);
+  });
+
+  test("reads words like date, key and first as names out of their context", () => {
+    expect(
+      types("select date, u.key, first from t where user = 1", "sql"),
+    ).toEqual([
+      "keyword:select",
+      "punctuation:,",
+      "punctuation:.",
+      "property-name:key",
+      "punctuation:,",
+      "keyword:from",
+      "keyword:where",
+      "operator:=",
+      "number:1",
+    ]);
+    expect(
+      types("order by a desc nulls first, date '2026-01-01'", "sql"),
+    ).toEqual(expect.arrayContaining(["keyword:first", "keyword:date"]));
+  });
+
+  test("marks the queries of WITH, aliases, parameters and casts", () => {
+    const tokens = types(
+      "WITH a AS (SELECT left(b, 2) AS c), d(e) AS (SELECT $1::int, :id) SELECT * FROM a LEFT JOIN d ON x ? 'y'",
+      "sql",
+    );
+    expect(tokens).toEqual(
+      expect.arrayContaining([
+        "definition:a",
+        "function:left",
+        "local:c",
+        "definition:d",
+        "special:$1",
+        "operator:::",
+        "keyword:int",
+        "special::id",
+        "keyword:LEFT",
+        "operator:?",
+      ]),
+    );
+  });
+
+  test("lexes the body of a function, and other dollar quotes as text", () => {
+    expect(types("AS $fn$ SELECT 'a''b' $fn$", "sql")).toEqual([
+      "keyword:AS",
+      "string:$fn$",
+      "keyword:SELECT",
+      "string:'a''b'",
+      "string:$fn$",
+    ]);
+    expect(types("= $$ select $$", "sql")).toEqual([
+      "operator:=",
+      "string:$$",
+      "string: select ",
+      "string:$$",
+    ]);
+  });
+});
+
+describe("tokenize: PromQL", () => {
+  test("tells metrics, labels, functions and durations apart", () => {
+    expect(
+      types(
+        'sum by (job) (rate(http:requests{code=~"5.."}[5m:1m] offset 1h30m)) > 0',
+        "promql",
+      ),
+    ).toEqual([
+      "function:sum",
+      "keyword:by",
+      "paren:(",
+      "property-name:job",
+      "paren:)",
+      "paren:(",
+      "function:rate",
+      "paren:(",
+      "variable-name:http:requests",
+      "brace:{",
+      "property-name:code",
+      "operator:=~",
+      'string:"5.."',
+      "brace:}",
+      "bracket:[",
+      "number:5m",
+      "punctuation::",
+      "number:1m",
+      "bracket:]",
+      "keyword:offset",
+      "number:1h30m",
+      "paren:)",
+      "paren:)",
+      "operator:>",
+      "number:0",
+    ]);
+  });
+});
+
+describe("tokenize: YAML", () => {
+  test("tells keys and the kinds of values apart", () => {
+    expect(
+      types(
+        "a: b c # d\nurl: http://x#y\n- on: 30s\n  e: true\n  f: ~\n  g: v1.2",
+        "yaml",
+      ),
+    ).toEqual([
+      "property-name:a",
+      "punctuation::",
+      "string:b c",
+      "comment:# d",
+      "property-name:url",
+      "punctuation::",
+      "string:http://x#y",
+      "punctuation:-",
+      "property-name:on",
+      "punctuation::",
+      "number:30s",
+      "property-name:e",
+      "punctuation::",
+      "bool:true",
+      "property-name:f",
+      "punctuation::",
+      "null:~",
+      "property-name:g",
+      "punctuation::",
+      "string:v1.2",
+    ]);
+  });
+
+  test("ends a block scalar at the indent of its key", () => {
+    expect(types("- a: |\n    b: c\n\n    # d\n  e: f", "yml")).toEqual([
+      "punctuation:-",
+      "property-name:a",
+      "punctuation::",
+      "operator:|",
+      "string:    b: c\n\n    # d\n",
+      "property-name:e",
+      "punctuation::",
+      "string:f",
+    ]);
+  });
+
+  test("lexes flow collections, anchors, tags and templates", () => {
+    expect(
+      types('a: &b {c: [1, d], "e":!f g}\nh: *b\ni: x-${{ j }}', "yaml"),
+    ).toEqual([
+      "property-name:a",
+      "punctuation::",
+      "special:&b",
+      "brace:{",
+      "property-name:c",
+      "punctuation::",
+      "bracket:[",
+      "number:1",
+      "punctuation:,",
+      "string:d",
+      "bracket:]",
+      "punctuation:,",
+      'property-name:"e"',
+      "punctuation::",
+      "special:!f",
+      "string:g",
+      "brace:}",
+      "property-name:h",
+      "punctuation::",
+      "special:*b",
+      "property-name:i",
+      "punctuation::",
+      "string:x-",
+      "special:${{ j }}",
+    ]);
+  });
+
+  test("reads a workflow's scripts as shell and a rule's expression as PromQL", () => {
+    expect(
+      types(
+        "- run: |\n    npm ci --quiet\n  if: a\n- expr: up\n    == 0\n  for: 5m",
+        "yaml",
+      ),
+    ).toEqual([
+      "punctuation:-",
+      "property-name:run",
+      "punctuation::",
+      "operator:|",
+      "function:npm",
+      "attribute-name:--quiet",
+      "property-name:if",
+      "punctuation::",
+      "string:a",
+      "punctuation:-",
+      "property-name:expr",
+      "punctuation::",
+      "variable-name:up",
+      "operator:==",
+      "number:0",
+      "property-name:for",
+      "punctuation::",
+      "number:5m",
+    ]);
+  });
 });

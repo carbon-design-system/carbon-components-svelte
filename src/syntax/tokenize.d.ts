@@ -15,6 +15,7 @@ export type TokenType =
   | "class-name"
   | "color"
   | "comment"
+  | "constant"
   | "control-keyword"
   | "definition"
   | "definition-keyword"
@@ -27,6 +28,7 @@ export type TokenType =
   | "meta"
   | "modifier"
   | "module-keyword"
+  | "namespace"
   | "null"
   | "number"
   | "operator"
@@ -53,7 +55,8 @@ export interface Token {
  * Tokens for `code` in `lang`, or `undefined` for a language it doesn't know.
  * The tokens' text joins back to `code` exactly. Languages: `js`, `ts`,
  * `jsx`, `tsx`, `svelte` (Svelte 4 and 5), `html`, `xml`, `svg`, `css`,
- * `scss`, `json`, `jsonc`, `sh`, `bash`, `shell`, `zsh`, and `diff`.
+ * `scss`, `json`, `jsonc`, `sh`, `bash`, `shell`, `zsh`, `diff`, `yaml`,
+ * `yml`, `sql`, `java`, `go`, `golang`, and `promql`.
  */
 export function tokenize(code: string, lang: string): Token[] | undefined;
 
