@@ -90,7 +90,6 @@ export default {
     "docs/src/pages/framed/ResourceExplorer",
     "docs/src/code-view-height.ts",
     "docs/scripts/cache-prune.ts",
-    "docs/scripts/filter-sheet.ts",
     "crassus.config.ts",
     "codemods",
     "i18n",
@@ -154,9 +153,8 @@ export default {
     // in `@depends-on-each`.
     "e2e/helpers/fixture-pages.ts",
     // The docs' cache pruner reads only the cache directory its caller
-    // passes, and its test only the temporary one it makes.
+    // passes.
     "docs/scripts/cache-prune.ts",
-    "tests/scripts/docs-cache-prune.test.ts",
     // Compiles nothing: it reads only the temporary sheets it writes.
     "tests/scripts/css-cache.test.ts",
   ],
