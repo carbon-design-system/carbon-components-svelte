@@ -56,7 +56,7 @@
     <Button
       on:click={() => {
         treeview?.collapseNodes();
-        treeview?.expandNodes((node) => /^IBM/.test(node.text));
+        treeview?.expandNodes((node) => node.text.startsWith("IBM"));
       }}
     >
       Expand nodes starting with "IBM"

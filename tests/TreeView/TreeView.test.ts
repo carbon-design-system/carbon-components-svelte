@@ -80,7 +80,7 @@ describe("TreeView", () => {
 
     noExpandedItems();
 
-    component.expandNodes((node) => /^IBM/.test(node.text));
+    component.expandNodes((node) => node.text.startsWith("IBM"));
     await tick();
 
     expect(getAllExpandedItems()).toHaveLength(2);
@@ -107,7 +107,7 @@ describe("TreeView", () => {
     component.expandAll();
     await tick();
 
-    component.collapseNodes((node) => /^IBM/.test(node.text));
+    component.collapseNodes((node) => node.text.startsWith("IBM"));
     await tick();
 
     expect(getAllExpandedItems()).toHaveLength(4);

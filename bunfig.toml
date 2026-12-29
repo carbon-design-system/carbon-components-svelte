@@ -101,6 +101,7 @@ maxWarnings = 0
 "unicorn/prefer-optional-catch-binding" = "error"
 "unicorn/prefer-regexp-test" = "error"
 "unicorn/prefer-string-slice" = "error"
+"unicorn/prefer-string-starts-ends-with" = "error"
 "vitest/no-alias-methods" = "error"
 "vitest/no-disabled-tests" = "error"
 "vitest/no-focused-tests" = "error"

@@ -18,7 +18,8 @@ test("a heat color fills its cell up to the row line, under hover and selection"
       const { boxShadow, borderBottomWidth } = getComputedStyle(td);
       return {
         fill:
-          boxShadow.startsWith("rgb(69, 137, 255)") && /inset$/.test(boxShadow),
+          boxShadow.startsWith("rgb(69, 137, 255)") &&
+          boxShadow.endsWith("inset"),
         line: borderBottomWidth,
         height: td.getBoundingClientRect().height,
         color: getComputedStyle(td.firstElementChild as Element).color,
