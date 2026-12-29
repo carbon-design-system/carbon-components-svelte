@@ -229,18 +229,18 @@
 @mixin progress-bar-forced-colors {
   @media (forced-colors: active) {
     .#{$prefix}--progress-bar__track {
-      outline: 1px solid CanvasText;
+      outline: 1px solid var(--ccs-forced-text, CanvasText);
     }
 
     .#{$prefix}--progress-bar .#{$prefix}--progress-bar__bar {
-      background-color: Highlight;
+      background-color: var(--ccs-forced-text, Highlight);
     }
 
     // The indeterminate segment is a box, which forced colors repaints as
     // Canvas: paint it with a system color.
     .#{$prefix}--progress-bar.#{$prefix}--progress-bar--indeterminate
       .#{$prefix}--progress-bar__track::after {
-      background-color: Highlight;
+      background-color: var(--ccs-forced-text, Highlight);
     }
   }
 }

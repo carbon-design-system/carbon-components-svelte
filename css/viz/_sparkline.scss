@@ -32,7 +32,7 @@
   // Forced colors leave the inside of an svg alone.
   @media (forced-colors: active) {
     .#{$prefix}--sparkline {
-      color: CanvasText;
+      color: var(--ccs-forced-text, CanvasText);
     }
   }
 }

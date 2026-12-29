@@ -90,7 +90,7 @@
   // so the check stays the color of the page behind it.
   @media (forced-colors: active) {
     .#{$prefix}--inline-loading__checkmark {
-      stroke: Canvas;
+      stroke: var(--ccs-forced-fill, Canvas);
     }
   }
 

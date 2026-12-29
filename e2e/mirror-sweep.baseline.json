@@ -123,6 +123,11 @@
     "bx--table-expand",
     "th"
   ],
+  "data-table-selected-cells.html": [
+    "bx--viz-heat-strip__cell",
+    "bx--viz-uptime__period",
+    "bx--viz-winloss__result"
+  ],
   "data-table-stacked.html": [
     "bx--table-header-label",
     "bx--table-sort__icon-unsorted"

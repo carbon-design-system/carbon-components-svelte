@@ -121,11 +121,11 @@
   // or high-contrast `Canvas`. The arc reads as text, the track as disabled.
   @media (forced-colors: active) {
     .#{$prefix}--loading__stroke {
-      stroke: CanvasText;
+      stroke: var(--ccs-forced-text, CanvasText);
     }
 
     .#{$prefix}--loading__background {
-      stroke: GrayText;
+      stroke: var(--ccs-forced-fill, GrayText);
     }
   }
 }

@@ -21,6 +21,32 @@
       --cds-border-subtle: #{$border-subtle-selected};
     }
   }
+
+  // Their marks are drawn in `CanvasText` and `Highlight` for a `Canvas`, so
+  // they bring one to a selected row, which fills with `Highlight`.
+  @media (forced-colors: active) {
+    .#{$prefix}--data-table--selected
+      :is(.#{$prefix}--viz-bullet, .#{$prefix}--viz-comparison-bar, .#{$prefix}--viz-dot-strip, .#{$prefix}--viz-heat-strip, .#{$prefix}--viz-micro-donut, .#{$prefix}--viz-micro-funnel, .#{$prefix}--viz-micro-histogram, .#{$prefix}--viz-radial, .#{$prefix}--viz-range, .#{$prefix}--viz-segments, .#{$prefix}--viz-share, .#{$prefix}--viz-stacked-bar, .#{$prefix}--viz-target, .#{$prefix}--viz-timeline-bar, .#{$prefix}--viz-uptime, .#{$prefix}--viz-variance, .#{$prefix}--viz-winloss) {
+      --cds-background: Canvas;
+      --cds-layer-accent: Canvas;
+      --ccs-text-success: CanvasText;
+      background: Canvas;
+      color: CanvasText;
+      forced-color-adjust: auto;
+
+      @each $token
+        in text-primary, text-secondary, text-error, border-inverse, border-strong, border-interactive, viz-interactive
+      {
+        --cds-#{$token}: CanvasText;
+      }
+    }
+
+    // A mark at the edge would run into the row. `StackedBar` has a line.
+    .#{$prefix}--data-table--selected
+      :is(.#{$prefix}--viz-bullet, .#{$prefix}--viz-comparison-bar, .#{$prefix}--viz-dot-strip, .#{$prefix}--viz-heat-strip, .#{$prefix}--viz-micro-donut, .#{$prefix}--viz-micro-funnel, .#{$prefix}--viz-micro-histogram, .#{$prefix}--viz-radial, .#{$prefix}--viz-range, .#{$prefix}--viz-segments, .#{$prefix}--viz-share, .#{$prefix}--viz-target, .#{$prefix}--viz-timeline-bar, .#{$prefix}--viz-uptime, .#{$prefix}--viz-variance, .#{$prefix}--viz-winloss) {
+      outline: 4px solid Canvas;
+    }
+  }
 }
 
 @include exports("viz-table-row") {
