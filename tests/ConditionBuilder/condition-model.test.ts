@@ -60,7 +60,7 @@ describe("condition model", () => {
     const keys = createItemKeys();
     const before = keys.sync(rule).items?.map(({ key }) => key);
     keys.remove([0]);
-    const copy = JSON.parse(JSON.stringify(removeAt(rule, [0])));
+    const copy = structuredClone(removeAt(rule, [0]));
     expect(keys.sync(copy).items?.map(({ key }) => key)).toEqual(
       before?.slice(1),
     );

@@ -385,7 +385,7 @@ describe("createChatSession", () => {
       const { all, messages } = get(session);
 
       const restored = counted({
-        messages: JSON.parse(JSON.stringify(all)),
+        messages: structuredClone(all),
         current: messages[messages.length - 1].id,
       });
 
