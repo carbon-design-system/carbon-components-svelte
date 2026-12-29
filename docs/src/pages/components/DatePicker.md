@@ -371,7 +371,7 @@ When the date picker is inside a [Dialog](/components/Dialog) opened as a modal,
 
 ### Native popover
 
-When the date picker is inside an open element with a [popover](https://developer.mozilla.org/en-US/docs/Web/HTML/Global_attributes/popover) attribute (see the [Popover API](https://developer.mozilla.org/en-US/docs/Web/API/Popover_API)), portalMenu mounts the calendar into that ancestor so it stays in the popover top layer.
+When the date picker is inside an open element with a [popover](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/popover) attribute (see the [Popover API](https://developer.mozilla.org/en-US/docs/Web/API/Popover_API)), portalMenu mounts the calendar into that ancestor so it stays in the popover top layer.
 
 <FileSource src="/framed/DatePicker/DatePickerPopover" />
 
