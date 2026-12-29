@@ -99,7 +99,7 @@ describe("theme entry files", () => {
         !UNREGISTERED_PARTIALS.includes(file),
     );
     for (const partial of partials) {
-      expect(registered.includes(partial), partial).toBe(true);
+      expect(registered).toContain(partial);
     }
   });
 
