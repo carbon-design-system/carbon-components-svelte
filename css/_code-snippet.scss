@@ -260,143 +260,90 @@
   @include code-snippet-preview;
 }
 
-/// Line-structured snippets (`lineNumbers`, `highlightLines`, `diff`). Each
-/// line is a full-width inline block with its line break as text beside it, not
-/// inside it: block lines with their own breaks double or drop blank lines in
-/// the selection and the accessible value. The gutter (number and diff marker)
-/// is generated content from `data-gutter`, so it is never selected or copied.
+/// Line-structured snippets (`lineNumbers`, `highlightLines`, `diff`), made of
+/// the lines in `_code-line`. The lines hold the snippet's padding, so their
+/// tints run to its edges, and the code area fills the snippet.
 /// @access private
 /// @group components
 @mixin code-snippet-lines {
-  .#{$prefix}--snippet--lines > .#{$prefix}--snippet-container > pre {
-    --ccs-code-snippet-gutter: 0px;
-  }
+  // A grid, so the focus ring can take the code's row, under a header.
+  .#{$prefix}--snippet--multi.#{$prefix}--snippet--lines {
+    display: grid;
+    padding: 0;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr;
 
-  // Room for a marker, and for a number of up to four digits before it.
-  .#{$prefix}--snippet--diff > .#{$prefix}--snippet-container > pre {
-    --ccs-code-snippet-gutter: #{$carbon--spacing-06};
-  }
+    > .#{$prefix}--snippet__header {
+      margin: 0;
+      grid-column: 1;
+      grid-row: 2;
+    }
 
-  .#{$prefix}--snippet--numbered > .#{$prefix}--snippet-container > pre {
-    --ccs-code-snippet-gutter: calc(
-      max(
-          #{$carbon--spacing-09},
-          var(--ccs-code-snippet-digits) * 1ch + #{$carbon--spacing-05}
-        ) +
-        #{$carbon--spacing-06}
-    );
-  }
+    > .#{$prefix}--snippet-container {
+      // The row counts set the height of the rows alone.
+      box-sizing: content-box;
+      margin: 0;
+      grid-column: 1;
+      grid-row: 3;
+      padding-block: $carbon--spacing-05;
 
-  .#{$prefix}--snippet--lines > .#{$prefix}--snippet-container code {
-    @include type-style("code-02");
-  }
+      &:focus {
+        outline-offset: -2px;
+      }
 
-  .#{$prefix}--snippet__line {
-    display: inline-block;
-    box-sizing: border-box;
-    width: 100%;
-    // An empty line keeps its row.
-    min-height: to-rem(20px);
-    // The gutter hangs, so a wrapped line continues at its own indent. `ch`
-    // leaves out the code's letter-spacing.
-    --ccs-code-snippet-hang: calc(
-      var(--ccs-code-snippet-gutter) + var(--ccs-code-snippet-indent, 0) *
-        (1ch + 0.32px)
-    );
-    padding-inline-start: var(--ccs-code-snippet-hang);
-    background-color: var(--ccs-code-snippet-tint, #{$field});
-    // The tint goes on through the room kept for the copy button.
-    box-shadow: $carbon--spacing-08 0 var(--ccs-code-snippet-tint, transparent);
-    text-indent: calc(-1 * var(--ccs-code-snippet-hang));
-    vertical-align: top;
+      > .#{$prefix}--code-lines {
+        padding-right: 0;
 
-    // Opaque and sticky, so a long line scrolls under its number.
-    &[data-gutter]::before {
-      position: sticky;
-      display: inline-block;
-      box-sizing: border-box;
-      width: var(--ccs-code-snippet-gutter);
-      height: to-rem(20px);
-      background-color: inherit;
-      color: $text-secondary;
-      content: attr(data-gutter);
-      inset-inline-start: 0;
-      padding-inline-end: $carbon--spacing-06;
-      text-align: end;
-      text-indent: 0;
-      user-select: none;
-      vertical-align: top;
-      white-space: pre;
-
-      // Empty alternative text keeps the gutter out of the accessibility tree.
-      @supports (content: "a" / "b") {
-        content: attr(data-gutter) / "";
+        [dir="rtl"] & {
+          padding-left: 0;
+        }
       }
     }
+  }
 
-    // Opaque mixes, so each tint follows its token in every theme and covers
-    // the code that scrolls under the gutter.
-    &--highlighted {
-      --ccs-code-snippet-tint: color-mix(in srgb, #{$highlight}, #{$field});
-    }
+  // The numbers stay in place while the code scrolls, so they cover the
+  // code's own ring. This one is drawn over them, in the same place.
+  .#{$prefix}--snippet-container:focus-visible + .#{$prefix}--snippet__focus {
+    @include focus-outline("outline");
 
-    &--added {
-      --ccs-code-snippet-tint: color-mix(
-        in srgb,
-        #{$support-success} 14%,
-        #{$field}
-      );
-    }
+    position: absolute;
+    z-index: 1;
+    grid-column: 1;
+    grid-row: 3;
+    inset: 0;
+    pointer-events: none;
+  }
 
-    &--removed {
-      --ccs-code-snippet-tint: color-mix(
-        in srgb,
-        #{$support-error} 14%,
-        #{$field}
-      );
-    }
+  // The copy button stands over the first lines, at the start in RTL, where
+  // the code is still LTR. In a header it needs no room.
+  .#{$prefix}--snippet--lines:not(
+      .#{$prefix}--snippet--no-copy,
+      .#{$prefix}--snippet--has-header
+    )
+    > .#{$prefix}--snippet-container {
+    --ccs-code-line-end: #{$carbon--spacing-09};
 
-    &--highlighted[data-gutter]::before {
-      color: $text-primary;
-      font-weight: 600;
-    }
-
-    &--added .#{$prefix}--snippet__change {
-      background-color: color-mix(in srgb, $support-success 26%, $field);
-    }
-
-    &--removed .#{$prefix}--snippet__change {
-      background-color: color-mix(in srgb, $support-error 26%, $field);
+    [dir="rtl"] & {
+      --ccs-code-line-before: #{ccs-dir(0px, $carbon--spacing-07)};
+      --ccs-code-line-end: #{ccs-dir($carbon--spacing-09, $carbon--spacing-05)};
     }
   }
 
-  // The marker takes the end of the gutter's gap.
-  .#{$prefix}--snippet--diff .#{$prefix}--snippet__line[data-gutter]::before {
-    padding-inline-end: $carbon--spacing-03;
+  // A tinted line shows through the button, unless code is under it. In RTL
+  // the button is over the gutter, which code scrolls behind. `:where()` lets
+  // the button's hover win.
+  :where(
+      .#{$prefix}--snippet--lines
+        > .#{$prefix}--snippet-container:not(
+          .#{$prefix}--snippet-container--fade-right
+        )
+    )
+    ~ .#{$prefix}--copy-btn {
+    background-color: transparent;
   }
 
-  .#{$prefix}--snippet--disabled .#{$prefix}--snippet__line[data-gutter]::before {
+  .#{$prefix}--snippet--disabled .#{$prefix}--code-line::before {
     color: $text-disabled;
-  }
-
-  // Forced colors drop the tints.
-  @media (forced-colors: active) {
-    .#{$prefix}--snippet__line--highlighted {
-      position: relative;
-
-      // Over the gutter, which would cover an outline.
-      &::after {
-        position: absolute;
-        border: 1px solid CanvasText;
-        content: "";
-        inset: 0;
-        pointer-events: none;
-      }
-    }
-
-    .#{$prefix}--snippet__change {
-      text-decoration: underline;
-    }
   }
 }
 

@@ -87,6 +87,10 @@ export function save(items) {
   />
 </div>
 
+<div data-testid="plain-16">
+  <CodeSnippet type="multi" code={rows(16)} data-testid="snippet-plain-16" />
+</div>
+
 <div data-testid="syntax" use:highlightCode={"ts"}>
   <CodeSnippet
     type="multi"

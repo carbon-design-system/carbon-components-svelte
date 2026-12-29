@@ -482,12 +482,6 @@
   let atBottom = true;
   let showRightFade = false;
 
-  /**
-   * A row is the code's line height, in rem, so the row-count props follow
-   * the reader's font size as the text does.
-   */
-  $: rowHeightInRem = lineMode ? 1.25 : 1;
-
   /** @type {string | undefined} */
   let minHeight;
   /** @type {string | undefined} */
@@ -561,8 +555,7 @@
     const remInPixels =
       Number.parseFloat(getComputedStyle(document.documentElement).fontSize) ||
       16;
-    const collapsedMaxHeight =
-      maxCollapsedNumberOfRows * rowHeightInRem * remInPixels;
+    const collapsedMaxHeight = maxCollapsedNumberOfRows * remInPixels;
     measured = true;
     const next = canExpand && height > collapsedMaxHeight;
     cancelAnimationFrame(thresholdFrame);
@@ -653,20 +646,18 @@
     if (shownExpanded) {
       minHeight =
         minExpandedNumberOfRows > 0
-          ? `${minExpandedNumberOfRows * rowHeightInRem}rem`
+          ? `${minExpandedNumberOfRows}rem`
           : undefined;
       maxHeight =
-        maxExpandedNumberOfRows > 0
-          ? `${maxExpandedNumberOfRows * rowHeightInRem}rem`
-          : "none";
+        maxExpandedNumberOfRows > 0 ? `${maxExpandedNumberOfRows}rem` : "none";
     } else {
       minHeight =
         minCollapsedNumberOfRows > 0
-          ? `${minCollapsedNumberOfRows * rowHeightInRem}rem`
+          ? `${minCollapsedNumberOfRows}rem`
           : undefined;
       maxHeight =
         maxCollapsedNumberOfRows > 0
-          ? `${maxCollapsedNumberOfRows * rowHeightInRem}rem`
+          ? `${maxCollapsedNumberOfRows}rem`
           : undefined;
     }
     // Without the show-more control, overflowing content must remain reachable
@@ -788,12 +779,10 @@
 {#if skeleton}
   <CodeSnippetSkeleton
     {type}
-    rows={code
-      ? code.replace(/\n$/, "").split("\n").length * rowHeightInRem
-      : undefined}
+    rows={code ? code.replace(/\n$/, "").split("\n").length : undefined}
     chars={code ? code.length : undefined}
-    minCollapsedNumberOfRows={minCollapsedNumberOfRows * rowHeightInRem}
-    maxCollapsedNumberOfRows={maxCollapsedNumberOfRows * rowHeightInRem}
+    {minCollapsedNumberOfRows}
+    {maxCollapsedNumberOfRows}
     {...$$restProps}
     on:click
     on:mouseover
@@ -898,8 +887,6 @@
     class:bx--snippet--no-copy={hideCopyButton}
     class:bx--snippet--wraptext={wrapText}
     class:bx--snippet--lines={lineMode}
-    class:bx--snippet--numbered={lineMode && lineNumbers}
-    class:bx--snippet--diff={lineMode && diff}
     class:bx--snippet--single={type === "single"}
     class:bx--snippet--multi={type === "multi"}
     class:bx--snippet--has-expand={showExpandButton}
@@ -1018,18 +1005,21 @@
       {#if lines}
         <pre
           bind:this={ref}
-          style:--ccs-code-snippet-digits={lines.digits}><code
+          class:bx--code-lines={true}
+          class:bx--code-lines--numbered={lineNumbers}
+          class:bx--code-lines--diff={diff}
+          style:--ccs-code-line-digits={lines.digits}><code
             >{#each lines.rows as row (row.position)}<span
-              class:bx--snippet__line={true}
-              class:bx--snippet__line--highlighted={row.highlighted}
-              class:bx--snippet__line--added={row.change === "added"}
-              class:bx--snippet__line--removed={row.change === "removed"}
-              style:--ccs-code-snippet-indent={wrapText && row.indent
+              class:bx--code-line={true}
+              class:bx--code-line--highlighted={row.highlighted}
+              class:bx--code-line--added={row.change === "added"}
+              class:bx--code-line--removed={row.change === "removed"}
+              style:--ccs-code-line-indent={wrapText && row.indent
                 ? row.indent
                 : undefined}
-              data-gutter={row.gutter || undefined}
+              data-gutter={row.gutter}
               >{#if row.segments}{#each row.segments as segment (segment.start)}{#if segment.changed}<span
-                class:bx--snippet__change={true}>{segment.text}</span
+                class:bx--code-line__change={true}>{segment.text}</span
               >{:else}{segment.text}{/if}{/each}{:else}{row.text}{/if}</span
             >{row.eol ? "\n" : ""}{/each}</code
           ></pre>
@@ -1037,6 +1027,9 @@
         <pre bind:this={ref}><code><slot>{activeCode}</slot></code></pre>
       {/if}
     </div>
+    {#if lines}
+      <span class:bx--snippet__focus={true}></span>
+    {/if}
     {#if linesText}
       <span id="{id}-lines" class:bx--visually-hidden={true}>{linesText}</span>
     {/if}

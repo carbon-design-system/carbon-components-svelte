@@ -47,27 +47,25 @@ test.describe("CodeSnippet line features", () => {
   });
 
   test("draws the gutter and the highlight", async ({ page }) => {
-    const lines = page
-      .getByTestId("snippet-lines")
-      .locator(".bx--snippet__line");
+    const lines = page.getByTestId("snippet-lines").locator(".bx--code-line");
     await expect(lines).toHaveCount(7);
-    await expect(lines.nth(2)).toHaveClass(/bx--snippet__line--highlighted/);
+    await expect(lines.nth(2)).toHaveClass(/bx--code-line--highlighted/);
     expect(
       await lines
         .nth(0)
         .evaluate((line) => getComputedStyle(line, "::before").content),
     ).toContain("1");
-    // Each line is one 1.25rem row, highlighted or not.
+    // Each line is one 1rem row, highlighted or not, as in a plain snippet.
     const heights = await lines.evaluateAll((all) =>
       all.map((line) => line.getBoundingClientRect().height),
     );
-    expect(new Set(heights)).toEqual(new Set([20]));
+    expect(new Set(heights)).toEqual(new Set([16]));
   });
 
   test("wraps under the code, not the number", async ({ page }) => {
     const wrapped = page
       .getByTestId("snippet-lines-wrapped")
-      .locator(".bx--snippet__line")
+      .locator(".bx--code-line")
       .nth(4);
     const [lineHeight, left, textLeft] = await wrapped.evaluate((line) => {
       const range = document.createRange();
@@ -84,7 +82,7 @@ test.describe("CodeSnippet line features", () => {
         Math.round(rects[0].left),
       ];
     });
-    expect(lineHeight).toBeGreaterThan(20);
+    expect(lineHeight).toBeGreaterThan(16);
     // Both rows start at the first one's indent, not under the number.
     expect(left).toBe(textLeft);
   });
@@ -123,7 +121,59 @@ test.describe("CodeSnippet line features", () => {
     expect(await crop(await container.screenshot())).toBe(await crop(before));
   });
 
-  test("counts expandable rows from the taller lines", async ({ page }) => {
+  test("runs a line to both edges of the snippet", async ({ page }) => {
+    for (const id of ["snippet-lines", "snippet-diff", "snippet-diff-result"]) {
+      const edges = await page.getByTestId(id).evaluate((snippet) => {
+        const line = snippet.querySelector(".bx--code-line") as HTMLElement;
+        const box = snippet.getBoundingClientRect();
+        const { left, right } = line.getBoundingClientRect();
+        // A long line goes on past the edge.
+        return [left - box.left, Math.min(right, box.right) - box.right];
+      });
+      expect(edges, id).toEqual([0, 0]);
+    }
+  });
+
+  test("shows a tint through the copy button once no code is under it", async ({
+    page,
+  }) => {
+    const background = (id: string) =>
+      page
+        .getByTestId(id)
+        .getByRole("button", { name: "Copy to clipboard" })
+        .evaluate((button) => getComputedStyle(button).backgroundColor);
+    expect(await background("snippet-diff")).toBe("rgba(0, 0, 0, 0)");
+    // The long line goes on under the button.
+    expect(await background("snippet-lines")).not.toBe("rgba(0, 0, 0, 0)");
+  });
+
+  test("fits a number's gutter to its digits on a phone", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 800 });
+    const gutter = (id: string) =>
+      page
+        .getByTestId(id)
+        .locator(".bx--code-line")
+        .first()
+        .evaluate((line) =>
+          Number.parseFloat(getComputedStyle(line, "::before").width),
+        );
+    const one = await gutter("snippet-lines");
+    expect(one).toBeLessThan(50);
+    expect(await gutter("snippet-lines-wrapped")).toBeGreaterThan(one);
+  });
+
+  test("shows as many rows as a plain snippet", async ({ page }) => {
+    const heights = await Promise.all(
+      ["snippet-rows-16", "snippet-plain-16"].map((id) =>
+        page
+          .getByTestId(id)
+          .evaluate((snippet) => snippet.getBoundingClientRect().height),
+      ),
+    );
+    expect(heights[0]).toBe(heights[1]);
+  });
+
+  test("counts expandable rows from the lines", async ({ page }) => {
     const numbered = page.getByTestId("snippet-rows-15");
     await expect(
       page
@@ -179,17 +229,18 @@ test.describe("CodeSnippet line features", () => {
     await page.emulateMedia({ forcedColors: "active" });
     const highlighted = page
       .getByTestId("snippet-lines")
-      .locator(".bx--snippet__line--highlighted")
+      .locator(".bx--code-line--highlighted")
       .first();
+    // On the line's number, which covers the line's own.
     expect(
       await highlighted.evaluate(
-        (line) => getComputedStyle(line, "::after").borderTopStyle,
+        (line) => getComputedStyle(line, "::before").backgroundImage,
       ),
-    ).toBe("solid");
+    ).toContain("linear-gradient");
     // The diff's markers are text, so they stay.
     const marker = await page
       .getByTestId("snippet-diff")
-      .locator(".bx--snippet__line--added")
+      .locator(".bx--code-line--added")
       .evaluate((line) => getComputedStyle(line, "::before").content);
     expect(marker).toContain("+");
   });
@@ -206,7 +257,7 @@ test.describe("CodeSnippet line features", () => {
       await container.evaluate((el) => getComputedStyle(el).direction),
     ).toBe("ltr");
     const [textLeft, lineLeft, copyLeft] = await snippet
-      .locator(".bx--snippet__line")
+      .locator(".bx--code-line")
       .first()
       .evaluate((line) => {
         const range = document.createRange();
@@ -220,10 +271,10 @@ test.describe("CodeSnippet line features", () => {
           button.getBoundingClientRect().left,
         ];
       });
-    // The gutter's 72px, before the code.
-    expect(Math.round(textLeft - lineLeft)).toBe(72);
-    // The copy button is chrome: it moves to the start side, the left.
-    expect(copyLeft).toBeLessThan(lineLeft);
+    // The copy button is chrome: it moves to the start side, the left, and
+    // the gutter's 72px start after it.
+    expect(copyLeft - lineLeft).toBe(8);
+    expect(Math.round(textLeft - lineLeft)).toBe(32 + 72);
   });
 
   test("colors the code through the syntax subpackage, line by line", async ({
@@ -246,7 +297,7 @@ test.describe("CodeSnippet line features", () => {
   test("renders 5,000 lines", async ({ page }) => {
     await page.getByTestId("show-big").click();
     const snippet = page.getByTestId("snippet-big");
-    await expect(snippet.locator(".bx--snippet__line")).toHaveCount(5000);
+    await expect(snippet.locator(".bx--code-line")).toHaveCount(5000);
     await expect(
       snippet.getByRole("button", { name: "Show more" }),
     ).toBeVisible();
