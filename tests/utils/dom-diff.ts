@@ -258,7 +258,7 @@ export function brokenRefs(root: Element) {
   return broken;
 }
 
-export type FormControlState = { control: string; value: string };
+type FormControlState = { control: string; value: string };
 
 /**
  * The state of every `input`, `textarea` and `select` under `root`, read

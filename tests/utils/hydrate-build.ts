@@ -7,12 +7,12 @@ import { carbonAlias } from "../../scripts/lib/carbon-alias.ts";
 
 const REPO = fileURLToPath(new URL("../..", import.meta.url));
 
-export type BuildOptions = {
+type BuildOptions = {
   /** `.svelte` files to compile. One build covers all of them. */
   fixtures: string[];
 };
 
-export type BuildResult = {
+type BuildResult = {
   /** Holds `runtime.js` plus one `<entry>.js` per fixture. */
   serverDir: string;
   clientDir: string;

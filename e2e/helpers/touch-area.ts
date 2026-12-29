@@ -1,6 +1,6 @@
 import type { Page } from "statius/test";
 
-export type TouchArea = {
+type TouchArea = {
   /** The control's class names, or its tag. */
   control: string;
   /** The size it draws at, and the size that answers to a press. */

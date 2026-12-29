@@ -4,14 +4,13 @@ import type { RenderResult } from "@testing-library/svelte";
  * The consumer naming and description attributes. Each must land on the
  * element that takes focus or carries the role, never on a wrapper.
  */
-export type AriaAttribute =
-  "aria-label" | "aria-labelledby" | "aria-describedby";
+type AriaAttribute = "aria-label" | "aria-labelledby" | "aria-describedby";
 
 /**
  * Other `aria-*` attributes a case can opt into with `also`. A dialog's role
  * description belongs on the dialog, not the presentation wrapper around it.
  */
-export type AriaExtraAttribute = "aria-roledescription";
+type AriaExtraAttribute = "aria-roledescription";
 
 export const CONSUMER_ROLE_DESCRIPTION = "gallery";
 export const CONSUMER_LABEL = "Contract label";
@@ -44,7 +43,7 @@ export type AriaCase = {
 };
 
 /** A component that takes no part in the contract, with the reason. */
-export type AriaExempt = { name: string; exempt: string };
+type AriaExempt = { name: string; exempt: string };
 
 export type AriaEntry = AriaCase | AriaExempt;
 
