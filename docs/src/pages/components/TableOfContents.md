@@ -1,5 +1,6 @@
 ---
 description: A table of contents lists the sections of a page as links and highlights the section the reader is on.
+keywords: ["toc", "scrollspy"]
 ---
 
 <script>

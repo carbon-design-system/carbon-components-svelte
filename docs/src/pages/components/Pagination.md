@@ -1,6 +1,7 @@
 ---
 components: ["Pagination", "PaginationSkeleton"]
 description: Pagination provides navigation controls for large data sets, showing the current page and total items, with configurable page sizes.
+keywords: ["paging"]
 ---
 
 <script>

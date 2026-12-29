@@ -1,5 +1,6 @@
 ---
 description: Pagination nav provides a compact navigation interface for paginated content, with page numbers, navigation buttons, and overflow menus.
+keywords: ["pager"]
 ---
 
 <script>

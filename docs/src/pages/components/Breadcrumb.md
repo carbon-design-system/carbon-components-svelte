@@ -1,6 +1,7 @@
 ---
 components: ["Breadcrumb", "BreadcrumbItem", "BreadcrumbSkeleton"]
 description: Breadcrumbs display a hierarchical navigation trail showing the user's location, with current-page indication and overflow handling.
+keywords: ["path"]
 ---
 
 <script>
