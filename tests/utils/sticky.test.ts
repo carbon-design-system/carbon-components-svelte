@@ -1,5 +1,5 @@
 import { sticky } from "../../src/utils/sticky.js";
-import { stubIntersectionObserver } from "../utils/intersection-observer-mock";
+import { stubIntersectionObserver } from "./intersection-observer-mock";
 import { rect } from "./rect";
 
 function setup(parentDisplay = "block") {

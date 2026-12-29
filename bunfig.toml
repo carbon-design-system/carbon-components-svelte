@@ -84,6 +84,7 @@ maxWarnings = 0
 "require-await" = "error"
 "import/no-commonjs" = "error"
 "import/no-cycle" = "error"
+"import/no-useless-path-segments" = "error"
 "unicorn/no-invalid-remove-event-listener" = "error"
 "unicorn/no-lonely-if" = "error"
 "unicorn/no-negated-condition" = "error"
