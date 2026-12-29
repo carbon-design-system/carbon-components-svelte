@@ -1,9 +1,4 @@
-@import "./carbon-tokens";
-
-/// Diff tokens color the line's background, not its text.
-/// @access private
-/// @group syntax
-$syntax-background-tokens: ("inserted", "deleted");
+@import "./roles";
 
 /// Colors each token through its `--cds-syntax-<name>` property: a
 /// `.tok-<name>` class for highlighters that wrap tokens in spans, and a
@@ -12,25 +7,74 @@ $syntax-background-tokens: ("inserted", "deleted");
 /// @access private
 /// @group syntax
 @mixin syntax-highlight {
-  @each $name, $color in map-get($ccs-syntax-tokens, light) {
-    $property: if(
-      index($syntax-background-tokens, $name),
-      background-color,
-      color
-    );
-
-    .tok-#{$name} {
-      #{$property}: var(--cds-syntax-#{$name});
+  @each $role, $options in $ccs-syntax-roles {
+    @each $name in map-get($options, tokens) {
+      @include syntax-token($name) {
+        color: var(--cds-syntax-#{$name});
+      }
     }
+  }
 
-    // Kept apart from the `.tok-*` rules: a browser without the Highlight API
-    // drops any selector list that contains `::highlight()`.
-    // Scoped to `[data-ccs-highlight]`, which `highlightCode` sets. Unscoped,
-    // each rule is tested against every element on the page in each style
-    // pass, which tripled style time on a large docs page.
-    [data-ccs-highlight]::highlight(syntax-#{$name}),
-    [data-ccs-highlight] ::highlight(syntax-#{$name}) {
-      #{$property}: var(--cds-syntax-#{$name});
+  @each $name in ("link", "url") {
+    @include syntax-token($name) {
+      color: var(--cds-syntax-#{$name});
+      text-decoration: underline;
     }
+  }
+
+  @include syntax-token("strikethrough") {
+    color: var(--cds-syntax-strikethrough);
+    text-decoration: line-through;
+  }
+
+  @include syntax-token("invalid") {
+    text-decoration: underline wavy var(--cds-syntax-invalid);
+  }
+
+  @each $name in ("inserted", "deleted") {
+    @include syntax-token($name) {
+      background-color: var(--cds-syntax-#{$name});
+    }
+  }
+
+  // A highlight can't change the weight or the slant of its text.
+  @include syntax-role(declared) {
+    font-weight: 600;
+  }
+
+  @include syntax-role(comment) {
+    font-style: italic;
+  }
+}
+
+/// @access private
+/// @group syntax
+@mixin syntax-token($name) {
+  .tok-#{$name} {
+    @content;
+  }
+
+  // Kept apart from the `.tok-*` rules: a browser without the Highlight API
+  // drops any selector list that contains `::highlight()`.
+  // Scoped to `[data-ccs-highlight]`, which `highlightCode` sets. Unscoped,
+  // each rule is tested against every element on the page in each style
+  // pass, which tripled style time on a large docs page.
+  [data-ccs-highlight]::highlight(syntax-#{$name}),
+  [data-ccs-highlight] ::highlight(syntax-#{$name}) {
+    @content;
+  }
+}
+
+/// @access private
+/// @group syntax
+@mixin syntax-role($role) {
+  $selector: ();
+
+  @each $name in map-get(map-get($ccs-syntax-roles, $role), tokens) {
+    $selector: append($selector, ".tok-#{$name}", comma);
+  }
+
+  #{$selector} {
+    @content;
   }
 }

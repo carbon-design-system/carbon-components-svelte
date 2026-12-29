@@ -97,7 +97,6 @@
     "build:css:watch": "bun scripts/build-css --watch",
     "build:css:themes": "bun scripts/build-css --themes",
     "build:carbon-v11": "bun scripts/build-carbon-v11.ts",
-    "build:syntax-tokens": "bun scripts/build-syntax-tokens.ts",
     "build:flags": "bun scripts/build-flags.ts",
     "build:tokens": "bun scripts/build-tokens.ts",
     "build:strings": "bun scripts/generate-strings.ts",

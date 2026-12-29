@@ -1,0 +1,130 @@
+@import "carbon-components/scss/globals/scss/vars";
+
+/// Carbon's `syntax-*` tokens by the role of the text. Carbon gives them 11
+/// text colors, too many for one to stand out. The steps are 70 on light and
+/// 30 on dark, so each reads on every ground in `$ccs-code-grounds`.
+/// @access private
+/// @group syntax
+/// @type Map
+$ccs-syntax-roles: (
+  name: (
+    light: $carbon--gray-100,
+    dark: $carbon--gray-10,
+    tokens: (
+      "atom", "attribute", "attribute-name", "class-name", "content",
+      "function", "label-name", "list", "literal", "local", "macro-name",
+      "monospace", "name", "namespace", "property-name", "standard", "type",
+      "type-name", "variable", "variable-name"
+    ),
+  ),
+  declared: (
+    light: $carbon--gray-100,
+    dark: $carbon--gray-10,
+    tokens: (
+      "definition", "heading", "heading-1", "heading-2", "heading-3",
+      "heading-4", "heading-5", "heading-6", "strong"
+    ),
+  ),
+  keyword: (
+    light: $carbon--purple-70,
+    dark: $carbon--purple-30,
+    tokens: (
+      "control-keyword", "control-operator", "definition-keyword",
+      "definition-operator", "keyword", "modifier", "module-keyword",
+      "operator-keyword", "self", "special", "tag", "tag-name",
+      "type-operator"
+    ),
+  ),
+  text: (
+    light: $carbon--teal-70,
+    dark: $carbon--teal-30,
+    tokens: (
+      "attribute-value", "character", "doc-string", "regexp",
+      "special-string", "string"
+    ),
+  ),
+  value: (
+    light: $carbon--magenta-70,
+    dark: $carbon--magenta-30,
+    tokens: (
+      "bool", "color", "constant", "float", "integer", "null", "number",
+      "unit"
+    ),
+  ),
+  comment: (
+    light: $carbon--gray-70,
+    dark: $carbon--gray-30,
+    tokens: (
+      "block-comment", "comment", "doc-comment", "document-meta", "emphasis",
+      "line-comment", "meta", "quote"
+    ),
+  ),
+  punctuation: (
+    light: $carbon--gray-70,
+    dark: $carbon--gray-30,
+    tokens: (
+      "angle-bracket", "annotation", "arithmetic-operator",
+      "bitwise-operator", "brace", "bracket", "compare-operator",
+      "content-separator", "deref-operator", "escape", "logic-operator",
+      "operator", "paren", "processing-instruction", "punctuation",
+      "separator", "square-bracket", "update-operator"
+    ),
+  ),
+);
+
+/// Tokens that mark their text and leave its color. The value is the color of
+/// the mark.
+/// @access private
+/// @group syntax
+/// @type Map
+$ccs-syntax-marks: (
+  "link": (light: currentcolor, dark: currentcolor),
+  "url": (light: currentcolor, dark: currentcolor),
+  "strikethrough": (light: currentcolor, dark: currentcolor),
+  "invalid": (light: $carbon--red-60, dark: $carbon--red-40),
+  "inserted": (
+    light: var(--ccs-code-added-word),
+    dark: var(--ccs-code-added-word),
+  ),
+  "deleted": (
+    light: var(--ccs-code-removed-word),
+    dark: var(--ccs-code-removed-word),
+  ),
+);
+
+/// What can be behind a line or a word of code, as `--ccs-code-<name>`.
+/// @access private
+/// @group syntax
+/// @type Map
+$ccs-code-grounds: (
+  light: (
+    "selected": $carbon--blue-10,
+    "use": $carbon--gray-20,
+    "use-selected": $carbon--blue-20,
+    "match": $carbon--yellow-20,
+    "added": $carbon--green-10,
+    "added-word": $carbon--green-20,
+    "removed": $carbon--red-10,
+    "removed-word": $carbon--red-20,
+  ),
+  dark: (
+    "selected": $carbon--blue-90,
+    "use": $carbon--gray-70,
+    "use-selected": $carbon--blue-80,
+    "match": $carbon--yellow-70,
+    "added": $carbon--green-90,
+    "added-word": $carbon--green-70,
+    "removed": $carbon--red-90,
+    "removed-word": $carbon--red-70,
+  ),
+  darkest: (
+    "selected": $carbon--blue-100,
+    "use": $carbon--gray-70,
+    "use-selected": $carbon--blue-80,
+    "match": $carbon--yellow-80,
+    "added": $carbon--green-100,
+    "added-word": $carbon--green-80,
+    "removed": $carbon--red-100,
+    "removed-word": $carbon--red-80,
+  ),
+);

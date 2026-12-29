@@ -1,20 +1,28 @@
 // @vitest-environment node
 import { parseRules } from "crassus";
-import {
-  contrast,
-  MIN_CONTRAST,
-  SNIPPET_BACKGROUNDS,
-} from "../../scripts/lib/syntax-tokens";
+import carbon from "../../scripts/lib/carbon-v11.json";
+import { contrastRatio } from "../../src/utils/color-contrast.js";
 import { compileEntry, compileResolved } from "./compile";
 
 const THEMES = ["white", "g10", "g80", "g90", "g100"] as const;
+/** Tokens that mark the text and leave its color. */
+const MARKS = [
+  "link",
+  "url",
+  "strikethrough",
+  "invalid",
+  "inserted",
+  "deleted",
+];
 
-/** `--cds-syntax-*` declarations of the unconditional rule for `selector`. */
-function syntaxTokens(css: string, selector: string) {
-  const decls = parseRules(css)
-    .filter((rule) => rule.selector === selector && rule.context === "")
-    .flatMap((rule) => [...rule.decls]);
-  return new Map(decls.filter(([prop]) => prop.startsWith("--cds-syntax-")));
+/** Declarations of the unconditional rules for `selector`. */
+function declarations(css: string, selector: string) {
+  return Object.fromEntries(
+    parseRules(css)
+      .filter((rule) => rule.selector === selector && rule.context === "")
+      .flatMap((rule) => [...rule.decls])
+      .map(([prop, value]) => [prop, value.toString()]),
+  );
 }
 
 describe("syntax stylesheets", () => {
@@ -24,69 +32,38 @@ describe("syntax stylesheets", () => {
     expect(css).not.toContain(".tok-");
   }, 30_000);
 
-  it("syntax-tokens.css declares all 88 tokens, light on :root and dark once", async () => {
-    const css = await compileEntry("syntax-tokens.scss");
-    const light = syntaxTokens(css, ":root");
-    expect(light.size).toBe(88);
-    expect(light.get("--cds-syntax-keyword")).toBe("#0f62fe");
-    expect(light.get("--cds-syntax-null")).toBe("#161616");
-
-    // One dark set for g80, g90, and g100, then g80's and g90's contrast
-    // adjustments in their own later rules.
-    const dark = parseRules(css).find(
-      (rule) => rule.selector === ":root[theme=g100]" && rule.context === "",
+  it("declares each of Carbon's syntax tokens", async () => {
+    const root = declarations(
+      await compileEntry("syntax-tokens.scss"),
+      ":root",
     );
-    expect(dark?.decls.size).toBe(88);
-    expect(dark?.decls.get("--cds-syntax-keyword")?.toString()).toBe("#4589ff");
-    expect(
-      syntaxTokens(css, ":root[theme=g80]").get("--cds-syntax-keyword"),
-    ).toBe("#a6c8ff");
-    expect(
-      syntaxTokens(css, ":root[theme=g90]").get("--cds-syntax-keyword"),
-    ).toBe("#78a9ff");
-    // v11 gives g10 the same values as white, so it inherits `:root`'s.
-    expect(syntaxTokens(css, ":root[theme=g10]").size).toBe(0);
-    // Tokens only: no rules that style anything.
-    expect(css).not.toContain(".tok-");
+    const names = Object.keys(root).filter((prop) =>
+      prop.startsWith("--cds-syntax-"),
+    );
+    expect(names.sort()).toEqual(
+      Object.keys(carbon.syntax)
+        .map((name) => `--cds-syntax-${name}`)
+        .sort(),
+    );
   }, 30_000);
 
-  // A ThemeZone takes its theme's full syntax set, whatever page it sits on.
-  it("syntax-tokens.css gives each theme zone its theme's tokens", async () => {
+  // A ThemeZone takes its theme's full set, whatever page it sits on.
+  it("gives a page, a zone and a static sheet the same set", async () => {
     const css = await compileEntry("syntax-tokens.scss");
-    const page = (theme: string) =>
-      new Map([
-        ...syntaxTokens(css, ":root"),
-        ...syntaxTokens(css, `:root[theme=${theme}]`),
-      ]);
-    for (const theme of THEMES) {
-      const zone = syntaxTokens(css, `.bx--${theme}`);
-      expect(zone.size, theme).toBe(88);
-      expect(Object.fromEntries(zone), theme).toEqual(
-        Object.fromEntries(page(theme)),
-      );
-    }
-  }, 30_000);
-
-  it("each static syntax-tokens-<theme>.css declares its theme's scheme", async () => {
-    const themes = [
-      ["white", "#198038"],
-      ["g10", "#198038"],
-      // green-40 is 3.3:1 on g80's snippet background.
-      ["g80", "#6fdc8c"],
-      ["g90", "#42be65"],
-      ["g100", "#42be65"],
-    ];
     const sheets = await Promise.all(
-      themes.map(([theme]) => compileEntry(`syntax-tokens-${theme}.scss`)),
+      THEMES.map((theme) => compileEntry(`syntax-tokens-${theme}.scss`)),
     );
-    for (const [i, [theme, comment]] of themes.entries()) {
-      const tokens = syntaxTokens(sheets[i], ":root");
-      expect(tokens.size, theme).toBe(88);
-      expect(tokens.get("--cds-syntax-comment"), theme).toBe(comment);
+    for (const [i, theme] of THEMES.entries()) {
+      const zone = declarations(css, `.bx--${theme}`);
+      expect(zone, theme).toEqual({
+        ...declarations(css, ":root"),
+        ...declarations(css, `:root[theme=${theme}]`),
+      });
+      expect(declarations(sheets[i], ":root"), theme).toEqual(zone);
     }
   }, 60_000);
 
-  it("every token reaches AA on its theme's CodeSnippet background", async () => {
+  it("keeps every token readable on whatever is behind it", async () => {
     const sheets = await Promise.all(
       THEMES.flatMap((theme) => [
         compileResolved(`${theme}.scss`),
@@ -94,7 +71,7 @@ describe("syntax stylesheets", () => {
       ]),
     );
     for (const [i, theme] of THEMES.entries()) {
-      const background = parseRules(sheets[i * 2])
+      const snippet = parseRules(sheets[i * 2])
         .find(
           (rule) =>
             rule.selector === ".bx--snippet--multi" &&
@@ -103,46 +80,45 @@ describe("syntax stylesheets", () => {
         )
         ?.decls.get("background-color")
         ?.toString()
-        // Contextual tokens read their custom property, with the compiled
-        // value as the fallback, so a Layer can re-point them.
         .replace(/^var\(--cds-[\w-]+,\s*(.+)\)$/, "$1");
-      // The generator's backgrounds match the compiled themes.
-      expect(background, theme).toBe(SNIPPET_BACKGROUNDS[theme]);
-      const failing = [...syntaxTokens(sheets[i * 2 + 1], ":root")]
-        .filter(([prop]) => !/-(inserted|deleted)$/.test(prop))
-        .map(
-          ([prop, value]) => [prop, contrast(value, background ?? "")] as const,
+      const tokens = Object.entries(declarations(sheets[i * 2 + 1], ":root"));
+      const grounds = tokens.filter(([prop]) => prop.startsWith("--ccs-code-"));
+      const failing = tokens
+        .filter(
+          ([prop]) =>
+            prop.startsWith("--cds-syntax-") &&
+            !MARKS.includes(prop.slice("--cds-syntax-".length)),
         )
-        .filter(([, ratio]) => ratio < MIN_CONTRAST);
+        .flatMap(([prop, color]) =>
+          [["snippet", snippet ?? ""], ...grounds].flatMap(
+            ([ground, behind]) => {
+              const ratio = contrastRatio(color, behind) ?? 0;
+              return ratio < 4.5 ? [`${prop} on ${ground}: ${ratio}`] : [];
+            },
+          ),
+        );
       expect(failing, theme).toEqual([]);
     }
   }, 120_000);
 
-  it("syntax.css colors every token through its custom property", async () => {
+  it("syntax.css reads every token through its custom property", async () => {
     const css = await compileEntry("syntax.scss");
-    const declared = syntaxTokens(
-      await compileEntry("syntax-tokens.scss"),
-      ":root",
-    );
     const rules = parseRules(css);
-    // `.tok-x`, plus `[data-ccs-highlight]::highlight(syntax-x)` and its
-    // descendant form, which the parser lists as separate rules. An unscoped
-    // `::highlight()` would be tested against every element on the page.
-    expect(rules).toHaveLength(88 * 3);
-
-    for (const { selector, decls } of rules) {
-      const type = selector.match(
-        /^(?:\.tok-|\[data-ccs-highlight\] ?::highlight\(syntax-)([\w-]+)/,
-      )?.[1];
-      expect(type, selector).toBeDefined();
-      const property = ["inserted", "deleted"].includes(type ?? "")
-        ? "background-color"
-        : "color";
-      expect([...decls.keys()], selector).toEqual([property]);
-      expect(decls.get(property)?.toString(), selector).toContain(
-        `var(--cds-syntax-${type})`,
-      );
-      expect(declared.has(`--cds-syntax-${type}`), selector).toBe(true);
+    for (const name of Object.keys(carbon.syntax)) {
+      // An unscoped `::highlight()` would be tested against every element on
+      // the page.
+      for (const selector of [
+        `.tok-${name}`,
+        `[data-ccs-highlight]::highlight(syntax-${name})`,
+        `[data-ccs-highlight] ::highlight(syntax-${name})`,
+      ]) {
+        const values = rules
+          .filter((rule) => rule.selector === selector)
+          .flatMap((rule) => [...rule.decls.values()].map(String));
+        expect(values.join(" "), selector).toContain(
+          `var(--cds-syntax-${name})`,
+        );
+      }
     }
     // No theme values: the same sheet serves every theme.
     expect(css).not.toMatch(/#[0-9a-f]{3,8}\b/i);
