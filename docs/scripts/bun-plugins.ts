@@ -17,6 +17,7 @@ const CARBON = path.resolve(DOCS, "..");
  */
 const CARBON_ALIASES: [RegExp, string][] = [
   [/^carbon-components-svelte$/, "src/index.js"],
+  [/^carbon-components-svelte\/boundary$/, "src/ErrorBoundary/index.js"],
   [/^carbon-components-svelte\/syntax$/, "src/syntax/index.js"],
   [/^carbon-components-svelte\/motion$/, "src/motion/index.js"],
   [/^carbon-components-svelte\/flags$/, "src/flags/index.js"],

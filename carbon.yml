@@ -922,6 +922,19 @@ assets:
         name: Documentation
         action: link
         url: https://svelte.carbondesignsystem.com/components/EmptyState
+  error-boundary:
+    name: Error boundary
+    description: Catches an error thrown while its content renders and shows a fallback with a retry button.
+    status: experimental
+    type: component
+    platform: web
+    framework: svelte
+    thumbnailPath: './thumbnails/error-boundary.svg'
+    demoLinks:
+      - type: other
+        name: Documentation
+        action: link
+        url: https://svelte.carbondesignsystem.com/components/ErrorBoundary
   error-summary:
     name: Error summary
     status: stable

@@ -59,8 +59,8 @@
         role="alert"
         kind="error"
         fullWidth
-        title={titleText}
-        subtitle={subtitleText}
+        {titleText}
+        {subtitleText}
         {...$$restProps}
       >
         {#if showError && messageOf(error)}

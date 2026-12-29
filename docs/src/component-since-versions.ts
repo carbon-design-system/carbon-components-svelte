@@ -73,6 +73,7 @@ export const COMPONENT_SINCE_VERSIONS: Record<string, string> = {
   DueLine: "0.115.0",
   DurationInput: "0.115.0",
   EmptyState: "0.114.0",
+  ErrorBoundary: "0.115.0",
   ErrorSummary: "0.115.0",
   ExpandableTile: "0.2.0",
   FileField: "0.115.0",
