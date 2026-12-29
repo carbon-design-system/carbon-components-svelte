@@ -491,7 +491,9 @@ describe("createMenuWindow: measured heights", () => {
 
     // Nothing is observed at all: below the threshold the browser lays every
     // option out itself, so there is no offset for a height to sharpen.
-    expect(() => observer.deliverAll()).toThrow();
+    expect(() => observer.deliverAll()).toThrow(
+      "no ResizeObserver was constructed",
+    );
 
     const next = update(harness, items);
     expect(next.totalHeight).toBe(50 * ITEM_HEIGHT);
@@ -564,7 +566,9 @@ describe("createMenuWindow: wrapping is the only thing that measures", () => {
     // No deferral: the reconciliation is over by the time `sync` returns.
     expect(menu.sync()).toBeUndefined();
     expect(getKey).not.toHaveBeenCalled();
-    expect(() => observer.deliverAll()).toThrow();
+    expect(() => observer.deliverAll()).toThrow(
+      "no ResizeObserver was constructed",
+    );
   });
 });
 
