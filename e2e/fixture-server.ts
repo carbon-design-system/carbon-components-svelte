@@ -24,7 +24,7 @@ export async function fixtures(only?: string): Promise<string[]> {
     .sort();
 }
 
-export async function waitForServer(url: string): Promise<void> {
+async function waitForServer(url: string): Promise<void> {
   for (let i = 0; i < 100; i++) {
     try {
       const res = await fetch(url);

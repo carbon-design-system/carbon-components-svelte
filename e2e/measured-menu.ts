@@ -142,9 +142,7 @@ export function readOptionBoxes(page: Page) {
   });
 }
 
-export type OptionBoxes = NonNullable<
-  Awaited<ReturnType<typeof readOptionBoxes>>
->;
+type OptionBoxes = NonNullable<Awaited<ReturnType<typeof readOptionBoxes>>>;
 
 /** Whether the option is wholly inside its menu's scroll viewport. */
 export function isFullyInView(option: Locator) {
@@ -191,7 +189,7 @@ async function hoverBottomEdge(page: Page) {
 }
 
 /** Options must abut one another: no blank gap, no overlap. */
-export function expectContiguous(boxes: OptionBoxes) {
+function expectContiguous(boxes: OptionBoxes) {
   expect(boxes.options.length).toBeGreaterThan(1);
   for (let index = 1; index < boxes.options.length; index++) {
     const gap = boxes.options[index].top - boxes.options[index - 1].bottom;
@@ -201,7 +199,7 @@ export function expectContiguous(boxes: OptionBoxes) {
 }
 
 /** Rendered options must reach both edges of the viewport, leaving no blank. */
-export function expectViewportCovered(boxes: OptionBoxes) {
+function expectViewportCovered(boxes: OptionBoxes) {
   const first = boxes.options[0];
   const last = boxes.options[boxes.options.length - 1];
   expect(first.top).toBeLessThanOrEqual(boxes.menu.top + SLACK);

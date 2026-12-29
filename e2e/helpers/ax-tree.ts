@@ -1,6 +1,6 @@
 import type { CDPSession, Page } from "statius/test";
 
-export type AXControl = {
+type AXControl = {
   role: string;
   name: string;
   description: string;

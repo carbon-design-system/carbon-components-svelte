@@ -4,7 +4,7 @@ import { focusQuietly } from "../../src/utils/focus.js";
 import { cssShowsTooltip } from "./css-shows-tooltip";
 import { pressEscape } from "./tooltip-escape";
 
-export type TooltipHoverSetup = () => {
+type TooltipHoverSetup = () => {
   /** Element that opens the tooltip on hover and focus. */
   trigger: HTMLElement;
   /** `true` while the tooltip shows. */

@@ -3,7 +3,7 @@
 // a dark module, quiet zone removed. Regenerate on macOS with a script that
 // renders the filter and thresholds each pixel.
 
-export interface ReferenceMatrix {
+interface ReferenceMatrix {
   text: string;
   ecc: "L" | "M" | "Q" | "H";
   note: string;

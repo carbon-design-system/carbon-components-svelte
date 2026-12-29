@@ -1,4 +1,4 @@
-export type StepConfig = {
+type StepConfig = {
   label: string;
   description: string;
   complete: boolean;

@@ -8,7 +8,7 @@ export function pressEscape(init: KeyboardEventInit = {}) {
   });
 }
 
-export type TooltipEscapeSetup = () => {
+type TooltipEscapeSetup = () => {
   /** Element that opens the tooltip on hover and focus. */
   trigger: HTMLElement;
   /** Another focusable element outside the trigger. */

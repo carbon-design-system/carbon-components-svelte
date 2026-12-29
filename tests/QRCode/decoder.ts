@@ -8,12 +8,12 @@
 
 export type Grid = ArrayLike<ArrayLike<number>>;
 
-export interface Structure {
+interface Structure {
   blocks: number;
   eccPerBlock: number;
 }
 
-export interface Decoded {
+interface Decoded {
   text: string;
   version: number;
   ecc: "L" | "M" | "Q" | "H";
