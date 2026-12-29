@@ -86,6 +86,7 @@
   "chat-task.html": ["bx--chat-task__progress"],
   "citation.html": ["bx--citation"],
   "coachmark.html": ["bx--toggletip-popover", "span"],
+  "code-snippet-lines.html": ["pre"],
   "code-snippet-preview-contents.html": ["pre"],
   "code-snippet-preview.html": ["pre"],
   "code-snippet.html": ["pre"],
