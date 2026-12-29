@@ -165,7 +165,7 @@ const LOWER_WORD = /^[a-z0-9]+$/;
  * Carbon's sentence case: the first letter upper case, the rest lower case,
  * except all-caps acronyms ("UI shell header", "PIN code input").
  */
-export function isSentenceCase(name: string): boolean {
+function isSentenceCase(name: string): boolean {
   return name
     .split(" ")
     .every(
