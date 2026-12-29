@@ -5,13 +5,13 @@
    */
 
   /**
-   * @event open
+   * @event open - Dispatched when the user opens the panel.
    * @type {object}
    * @property {"toggle"} trigger
    */
 
   /**
-   * @event close
+   * @event close - Dispatched when the user closes the panel, with how, not when you set `isOpen` to `false`.
    * @type {object}
    * @property {"outside-click" | "toggle" | "escape-key" | "select"} trigger
    */
