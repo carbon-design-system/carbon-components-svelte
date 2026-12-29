@@ -29,6 +29,8 @@ The name of a filter is its `key`, and a value is its label.
 
 A part that isn't understood never filters. It gets a line below it once the caret leaves it, and the field says what is wrong and offers a correction. The other parts still filter. An unknown name that is close to no filter, as in `Re: invoice 12`, is text.
 
+In a [flush ActionBar](/components/ActionBar#flush), the menu of the field shows this in place of the line below it. A suggestion for the word being typed comes first. <DocKbd label="Tab" /> takes the first option once something is typed, or the chosen one, and <DocKbd label="Esc" /> closes the menu.
+
 ## With a panel
 
 The text is a second view of the same filters, for people who come every day. Bind one `filters` to the field and to a [FilterPanel](/components/FilterPanel), and each follows the other. A filter that has no facet isn't in the text, and stays.

@@ -243,7 +243,7 @@ Set `flush` for a bar from edge to edge of what it is above, such as a log, a di
 
 <FileSource src="/framed/ActionBar/ActionBarFlush" />
 
-A flush bar has no room for the message below a `TokenSearch`. A mistake is still underlined in the field and announced.
+A flush bar has no room below a `TokenSearch`, so the menu of the field says what is wrong and offers a correction. The sentence that says how the text was read does not show. Show the number of results in an `ActionBarText`.
 
 ## Orientation
 
