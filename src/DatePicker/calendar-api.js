@@ -43,7 +43,7 @@ export function createCalendarApi(engine) {
       return new Date(engine.currentYear, engine.currentMonth, 1);
     },
     get selectedDates() {
-      return engine.selectedDates.map((date) => new Date(date.getTime()));
+      return engine.selectedDates.map((date) => new Date(date));
     },
   };
 }

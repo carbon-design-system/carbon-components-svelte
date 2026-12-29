@@ -201,7 +201,7 @@ export function getCalendarLocale(locale) {
  * @param {Date} givenDate
  */
 export function isoWeek(givenDate) {
-  const date = new Date(givenDate.getTime());
+  const date = new Date(givenDate);
   date.setHours(0, 0, 0, 0);
   date.setDate(date.getDate() + 3 - ((date.getDay() + 6) % 7));
   const week1 = new Date(date.getFullYear(), 0, 4);
@@ -454,7 +454,7 @@ export function parseDate(value, context, givenFormat, timeless = false) {
   let zeroTime = timeless;
 
   if (value instanceof Date) {
-    parsed = new Date(value.getTime());
+    parsed = new Date(value);
   } else if (typeof value === "number") {
     parsed = new Date(value);
   } else if (typeof value === "string") {

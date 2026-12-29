@@ -1849,13 +1849,13 @@ export function createCalendarEngine(element, userConfig = {}) {
       }
       cursor.setDate(cursor.getDate() + 1);
     }
-    latestSelectedDate = new Date(date.getTime());
+    latestSelectedDate = new Date(date);
     return latestSelectedDate;
   }
 
   /** @param {Date} date */
   function selectDateValue(date) {
-    const selected = new Date(date.getTime());
+    const selected = new Date(date);
     latestSelectedDate = selected;
     if (isMultiple) {
       const index = selectedIndex(selected);
