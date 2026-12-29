@@ -653,6 +653,10 @@ export const SETUPS: Record<string, Setup> = {
     props: { data: [{ status: "up" }, { status: "down", label: "May 2" }] },
     to: { data: [{ status: "up" }] },
   },
+  LogViewer: {
+    props: { items: [{ text: "Alpha", level: "info", time: 0 }] },
+    to: { height: "10rem", items: [{ text: "Beta", level: "warn" }] },
+  },
   VirtualList: {
     props: { items: ITEMS, itemHeight: 40, height: 200 },
     to: { items: MORE_ITEMS },

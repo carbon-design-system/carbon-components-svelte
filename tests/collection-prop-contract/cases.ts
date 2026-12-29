@@ -7,6 +7,7 @@ import ErrorSummary from "carbon-components-svelte/ErrorSummary/ErrorSummary.sve
 import FileUploader from "carbon-components-svelte/FileUploader/FileUploader.svelte";
 import AppliedFilters from "carbon-components-svelte/FilterPanel/AppliedFilters.svelte";
 import FilterPanel from "carbon-components-svelte/FilterPanel/FilterPanel.svelte";
+import LogViewer from "carbon-components-svelte/LogViewer/LogViewer.svelte";
 import MultiSelect from "carbon-components-svelte/MultiSelect/MultiSelect.svelte";
 import PromptInput from "carbon-components-svelte/PromptInput/PromptInput.svelte";
 import TileGrid from "carbon-components-svelte/TileGrid/TileGrid.svelte";
@@ -95,6 +96,17 @@ export const cases: CollectionCase[] = [
     replacement: () => [{ line: 2, text: "Charlie" }],
     check: () => {
       expect(screen.getAllByText("Charlie")).not.toHaveLength(0);
+      expect(screen.queryByText("Alpha")).not.toBeInTheDocument();
+    },
+  },
+  {
+    name: "LogViewer",
+    component: LogViewer,
+    prop: "items",
+    initial: () => [{ text: "Alpha" }, { text: "Bravo" }],
+    replacement: () => [{ text: "Charlie" }, { text: "Bravo" }],
+    check: () => {
+      expect(screen.getByText("Charlie")).toBeInTheDocument();
       expect(screen.queryByText("Alpha")).not.toBeInTheDocument();
     },
   },

@@ -35,6 +35,7 @@ import ImageLoader from "carbon-components-svelte/ImageLoader/ImageLoader.svelte
 import ImageViewer from "carbon-components-svelte/ImageViewer/ImageViewer.svelte";
 import InlineLoading from "carbon-components-svelte/InlineLoading/InlineLoading.svelte";
 import Loading from "carbon-components-svelte/Loading/Loading.svelte";
+import LogViewer from "carbon-components-svelte/LogViewer/LogViewer.svelte";
 import MenuDivider from "carbon-components-svelte/Menu/MenuDivider.svelte";
 import MenuItemGroup from "carbon-components-svelte/Menu/MenuItemGroup.svelte";
 import MenuItemRadioGroup from "carbon-components-svelte/Menu/MenuItemRadioGroup.svelte";
@@ -1198,6 +1199,11 @@ export const interactive: AriaEntry[] = [
     render: (attrs) =>
       render(TimelineItem, { props: { titleText: "Ordered", ...attrs } }),
     target: () => screen.getByRole("listitem"),
+  },
+  {
+    name: "LogViewer",
+    render: (attrs) => render(LogViewer, { props: attrs }),
+    target: () => screen.getByRole("log"),
   },
   {
     name: "VirtualList",

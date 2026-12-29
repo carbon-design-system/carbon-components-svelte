@@ -3159,6 +3159,41 @@
       "defaultKind": "text"
     },
     {
+      "component": "LogViewer",
+      "prop": "emptyText",
+      "type": "string",
+      "default": "No lines",
+      "defaultKind": "text"
+    },
+    {
+      "component": "LogViewer",
+      "prop": "labelText",
+      "type": "string",
+      "default": "Log",
+      "defaultKind": "text"
+    },
+    {
+      "component": "LogViewer",
+      "prop": "levelText",
+      "type": "(level: LogViewerLevel) => string",
+      "default": "(level) => ({ error: \"Error\", warn: \"Warn\", info: \"Info\", debug: \"Debug\" })[level]",
+      "defaultKind": "function"
+    },
+    {
+      "component": "LogViewer",
+      "prop": "newItemsText",
+      "type": "(count: number) => string",
+      "default": "(count) => `${count} new`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "LogViewer",
+      "prop": "wrapText",
+      "type": "boolean",
+      "default": "false",
+      "defaultKind": "text"
+    },
+    {
       "component": "LollipopChart",
       "prop": "emptyText",
       "type": "string",
