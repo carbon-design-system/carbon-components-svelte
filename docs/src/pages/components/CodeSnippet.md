@@ -332,6 +332,22 @@ import "carbon-components-svelte/css/syntax.css";
 | `highlightCode` | Svelte action that colors code with the CSS Custom Highlight API, without changing the DOM |
 | `tokenize(code, language)` | `{ type, text }` runs, for your own renderer |
 
+| Language | Names |
+| --- | --- |
+| JavaScript and TypeScript | `js`, `javascript`, `mjs`, `cjs`, `jsx`, `ts`, `typescript`, `tsx` |
+| Svelte and HTML | `svelte`, `html`, `xml`, `svg` |
+| CSS | `css`, `scss` |
+| JSON | `json`, `jsonc` |
+| Shell | `sh`, `bash`, `shell`, `zsh` |
+| Diff | `diff` |
+| YAML | `yaml`, `yml` |
+| SQL | `sql` |
+| Java | `java` |
+| Go | `go`, `golang` |
+| PromQL | `promql` |
+
+In YAML, the value of `run`, `command`, or `script` is read as shell, and the value of `expr` as PromQL. In any other language, `highlight` and `tokenize` return `undefined`, and `highlightCode` leaves the code plain.
+
 ### Build-time spans
 
 `highlight` returns HTML with each token in a `tok-*` span. Render it in the default slot.
