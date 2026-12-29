@@ -1,6 +1,7 @@
 ---
 components: ["Callout", "NotificationActionButton"]
 description: Callouts show static guidance next to the content it describes. They stay on the page, can't be dismissed, and screen readers don't announce them.
+keywords: ["admonition", "note"]
 ---
 
 <script>

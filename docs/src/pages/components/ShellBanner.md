@@ -1,6 +1,7 @@
 ---
 components: ["ShellBanner"]
 description: Shell banners show an app-wide state, such as staging, impersonation, an incident, or being offline, above the UI Shell header or at the top of the page content.
+keywords: ["announcement"]
 ---
 
 <script>
