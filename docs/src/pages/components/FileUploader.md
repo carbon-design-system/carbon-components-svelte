@@ -1,6 +1,7 @@
 ---
 components: ["FileUploaderButton", "FileUploader", "FileUploaderDropContainer", "FileUploaderRejections", "FileUploaderItem", "FileDownloadItem", "FileUploaderSkeleton"]
 description: File uploaders handle file uploads with a button trigger, drag-and-drop container, and file list, with validation and various states.
+keywords: ["dropzone", "attachment"]
 ---
 
 <script>

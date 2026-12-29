@@ -1,5 +1,6 @@
 ---
 description: Breakpoint declaratively reports the current Carbon responsive breakpoint size, or hides an element outside a breakpoint range with the hideAtBreakpoint action.
+keywords: ["media query"]
 ---
 
 <script>
