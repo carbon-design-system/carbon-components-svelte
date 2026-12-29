@@ -37,7 +37,7 @@ function collapse(text: string | null) {
 
 function removeComments(node: Node) {
   for (const child of [...node.childNodes]) {
-    if (child.nodeType === COMMENT_NODE) node.removeChild(child);
+    if (child.nodeType === COMMENT_NODE) (child as Comment).remove();
     else removeComments(child);
   }
 }

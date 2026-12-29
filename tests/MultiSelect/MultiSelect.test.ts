@@ -501,7 +501,7 @@ describe("MultiSelect", () => {
       expect(document.activeElement).toBe(nextInput);
       expect(combobox).toHaveAttribute("aria-expanded", "false");
 
-      document.body.removeChild(nextInput);
+      nextInput.remove();
     });
 
     it("re-filters options when the filter value is updated externally, not just by typing", async () => {

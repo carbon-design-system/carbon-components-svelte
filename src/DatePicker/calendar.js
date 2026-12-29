@@ -2967,7 +2967,7 @@ export function createCalendarEngine(element, userConfig = {}) {
     anchor = undefined;
     if (self.altInput) {
       self.input.type = "text";
-      self.altInput.parentNode?.removeChild(self.altInput);
+      self.altInput.remove();
       self.altInput = undefined;
     }
     if (secondInput) detachCalendar(secondInput);

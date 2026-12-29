@@ -104,7 +104,7 @@ describe("Menu", () => {
 
     expect(outsideInput).toHaveFocus();
 
-    document.body.removeChild(outsideInput);
+    outsideInput.remove();
   });
 
   it("navigates items with arrow keys, wrapping at either end", async () => {

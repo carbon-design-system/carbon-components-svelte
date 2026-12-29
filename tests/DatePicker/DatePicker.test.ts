@@ -1900,7 +1900,7 @@ describe("DatePicker", () => {
     await user.click(outside);
     expect(document.activeElement).toBe(outside);
 
-    document.body.removeChild(outside);
+    outside.remove();
   });
 
   describe("portalMenu", () => {
