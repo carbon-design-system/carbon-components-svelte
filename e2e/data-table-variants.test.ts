@@ -1,4 +1,5 @@
 import { pixels } from "plautus";
+import { cssColor } from "./helpers/colors";
 import { expect, test } from "./helpers/host";
 
 // A collapsed expandable ToolbarSearch is a 32px square in a small
@@ -140,4 +141,29 @@ test("keeps checked row links and highlighted fill readable in forced colors", a
   expect(result.barWidth).toBe("3px");
   expect(result.barContent).toBe('""');
   expect(result.barBg).toBe(result.checkedColor);
+});
+
+test("fills a checked zebra or expandable row in forced colors, also on hover", async ({
+  page,
+}) => {
+  await page.emulateMedia({ forcedColors: "active" });
+  await page.goto("/data-table-variants.html");
+  const expected = {
+    fill: await cssColor(page, "Highlight"),
+    link: await cssColor(page, "HighlightText"),
+  };
+  const links = page
+    .getByTestId("checked-links")
+    .locator(".bx--data-table--selected td:last-child a");
+  await expect(links).toHaveCount(2);
+  for (const link of await links.all()) {
+    const colors = () =>
+      link.evaluate((link) => ({
+        fill: getComputedStyle(link.closest("td") as Element).backgroundColor,
+        link: getComputedStyle(link).color,
+      }));
+    expect(await colors()).toEqual(expected);
+    await link.hover();
+    expect(await colors()).toEqual(expected);
+  }
 });

@@ -160,6 +160,22 @@
   </DataTable>
 </section>
 
+<section data-testid="checked-links">
+  {#each [{ zebra: true }, { expandable: true }] as props}
+    <DataTable
+      {...props}
+      batchSelection
+      selectedRowIds={["a"]}
+      {headers}
+      rows={rows.slice(0, 2)}
+    >
+      <svelte:fragment slot="cell" let:cell>
+        <Link href="#x">{cell.value}</Link>
+      </svelte:fragment>
+    </DataTable>
+  {/each}
+</section>
+
 <section data-testid="sortable">
   <DataTable
     sortable
