@@ -18,7 +18,7 @@ issue, affected versions, and, if known, mitigations for the issue. Our team
 aims to respond to all new vulnerability reports within 7 business days.
 
 Additional information on reporting vulnerabilities to IBM is available at
-https://www.ibm.com/trust/security-psirt
+https://www.ibm.com/trust/security-vulnerability-management
 
 ## Preferred languages
 
