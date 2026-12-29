@@ -8,7 +8,7 @@ description: Breakpoint declaratively reports the current Carbon responsive brea
 
 ## Breakpoints
 
-The Carbon Design System [grid implementation](https://carbondesignsystem.com/guidelines/2x-grid/implementation#responsive-options) defines five responsive breakpoints. This utility component uses the [Window.matchMedia API](https://developer.mozilla.org/en-US/docs/Web/API/Window/matchMedia) to declaratively determine the current Carbon breakpoint size.
+The Carbon Design System [grid implementation](https://carbondesignsystem.com/building-blocks/foundations/2x-grid/overview#breakpoints) defines five responsive breakpoints. This utility component uses the [Window.matchMedia API](https://developer.mozilla.org/en-US/docs/Web/API/Window/matchMedia) to declaratively determine the current Carbon breakpoint size.
 
 | Breakpoint   | Width range           |
 | ------------ | --------------------- |
