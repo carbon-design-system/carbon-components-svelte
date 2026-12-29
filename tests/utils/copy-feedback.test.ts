@@ -191,7 +191,7 @@ describe("createCopyFeedbackState", () => {
 
     await expect(
       state.onClick(() => Promise.reject(new Error("no")), 100),
-    ).rejects.toThrow();
+    ).rejects.toThrow("no");
     const retry = state.onClick(slowCopy, 100);
 
     // A click while the retry is in flight is ignored.
