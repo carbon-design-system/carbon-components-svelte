@@ -1,6 +1,6 @@
 ---
 description: Progress bars indicate the progress of an operation, such as a file upload or data processing, with determinate and indeterminate states, sizes, and status indicators.
-keywords: ["percent"]
+keywords: ["percent", "progress"]
 ---
 
 <script>
