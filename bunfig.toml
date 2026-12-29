@@ -73,6 +73,7 @@ maxWarnings = 0
 "no-useless-assignment" = "off"
 "no-useless-constructor" = "error"
 "no-useless-rename" = "error"
+"no-useless-return" = "error"
 "object-shorthand" = "error"
 "one-var" = ["error", "never"]
 "oxc/no-accumulating-spread" = "error"

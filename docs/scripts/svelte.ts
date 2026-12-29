@@ -238,7 +238,6 @@ function carbonify() {
               }
             }
           }
-          return;
         }
       }
     });
