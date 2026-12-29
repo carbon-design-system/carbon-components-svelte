@@ -11,6 +11,7 @@ import os from "node:os";
 import path from "node:path";
 import { Glob } from "bun";
 import { markRead, pruneUnread } from "../../docs/scripts/cache-prune.ts";
+import { type Chunk, joinChunks, splitCarbon } from "./css-chunks";
 import { compileSass, SASS_VERSION } from "./sass";
 
 const POLL_MS = 100;
@@ -90,6 +91,43 @@ async function claim(cached: string, lock: string, waited = 0): Promise<void> {
   await claim(cached, lock, waited + POLL_MS);
 }
 
+function store(cached: string, css: string) {
+  const partial = `${cached}.${process.pid}.tmp`;
+  writeFileSync(partial, css);
+  renameSync(partial, cached);
+}
+
+function chunkKey({ source, files }: Chunk): string {
+  const hash = createHash("sha256").update(`${SASS_VERSION}\0${source}\0`);
+  for (const file of files) hash.update(readFileSync(file)).update("\0");
+  return hash.digest("hex");
+}
+
+/**
+ * `carbon.scss` from its chunks, of which an edit to a partial compiles one
+ * or a few. CI compiles the sheet whole, and checks that the two match
+ * (tests/css/carbon-chunks.test.ts).
+ */
+export async function compileChunks(
+  cssDir: string,
+  { quiet, cacheDir = CACHE_DIR }: { quiet?: boolean; cacheDir?: string } = {},
+): Promise<string> {
+  const sheets = splitCarbon(cssDir).map(async (chunk) => {
+    const key = chunkKey(chunk);
+    const cached = path.join(cacheDir, `${key}.css`);
+    const hit = read(cached);
+    if (hit !== undefined) return hit;
+    const { css } = await compileSass(path.join(cssDir, "carbon.scss"), {
+      loadPath: path.join(cssDir, "vendor"),
+      source: chunk.source,
+      quiet,
+    });
+    if (chunkKey(chunk) === key) store(cached, css);
+    return css;
+  });
+  return joinChunks(await Promise.all(sheets));
+}
+
 type CachedCompile = {
   cssDir: string;
   /** From `hashScss(cssDir)`, so a caller with many entries hashes once. */
@@ -132,17 +170,28 @@ export async function compileCached(
   try {
     const waitedFor = read(cached);
     if (waitedFor !== undefined) return waitedFor;
-    const { css } = await compile(path.join(cssDir, entry), {
-      loadPath: path.join(cssDir, "vendor"),
-      style,
-      quiet,
-    });
+    const inChunks =
+      entry === "carbon.scss" &&
+      style === "expanded" &&
+      compile === compileSass &&
+      !process.env.CI;
+    const chunked = inChunks
+      ? await compileChunks(cssDir, { quiet, cacheDir }).catch(() => undefined)
+      : undefined;
+    // Whole when a chunk fails: it names the file and line of a Sass error.
+    const css =
+      chunked ??
+      (
+        await compile(path.join(cssDir, entry), {
+          loadPath: path.join(cssDir, "vendor"),
+          style,
+          quiet,
+        })
+      ).css;
     // A rebase or an edit during the compile would store the new sources'
     // CSS under the old ones' hash, for every checkout.
     if (hashScss(cssDir) === sourceHash) {
-      const partial = `${cached}.${process.pid}.tmp`;
-      writeFileSync(partial, css);
-      renameSync(partial, cached);
+      store(cached, css);
       pruneUnread(cacheDir);
     }
     return css;
