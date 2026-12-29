@@ -15,9 +15,7 @@ function mount() {
     restore: vi.fn(),
   };
   canvas.getContext = (() => context) as unknown as typeof canvas.getContext;
-  vi.spyOn(canvas, "toDataURL").mockImplementation(
-    () => "data:image/png;base64,AAAA",
-  );
+  vi.spyOn(canvas, "toDataURL").mockReturnValue("data:image/png;base64,AAAA");
   return { canvas, context };
 }
 
