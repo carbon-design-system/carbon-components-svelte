@@ -286,8 +286,17 @@
   /** @type {"bottom" | "top" | "left" | "right" | null} */
   let lockedDirection = null;
 
+  // A box in the page scrolls along with an anchor past the window's side, as
+  // in a table that scrolls, and would make the page scroll sideways too.
+  let anchorPastSide = false;
+
   function updatePosition() {
     if (!mounted || !anchor || !ref) return;
+
+    const anchorRect = anchor.getBoundingClientRect();
+    anchorPastSide =
+      anchorRect.left < 0 ||
+      anchorRect.right > document.documentElement.clientWidth;
 
     fixedOffset =
       useFixedPosition && effectiveTarget
@@ -295,7 +304,7 @@
         : { x: 0, y: 0 };
 
     pos = floatingPosition({
-      anchorRect: anchor.getBoundingClientRect(),
+      anchorRect,
       floatingRect: ref.getBoundingClientRect(),
       viewport: {
         innerWidth: window.innerWidth,
@@ -305,7 +314,7 @@
       },
       direction,
       lockedDirection: lockedDirection ?? undefined,
-      useFixedPosition,
+      useFixedPosition: useFixedPosition || anchorPastSide,
       intrinsicWidth,
       intrinsicAlign,
       gapTop,
@@ -374,7 +383,9 @@
     : null;
 
   $: portalStyle = [
-    useFixedPosition ? "position: fixed" : "position: absolute",
+    useFixedPosition || anchorPastSide
+      ? "position: fixed"
+      : "position: absolute",
     `top: ${pos.top - fixedOffset.y}px`,
     `left: ${pos.left - fixedOffset.x}px`,
     intrinsicTranslateX,
