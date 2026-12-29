@@ -23,6 +23,7 @@ export type TokenType =
   | "function"
   | "inserted"
   | "keyword"
+  | "local"
   | "meta"
   | "modifier"
   | "module-keyword"

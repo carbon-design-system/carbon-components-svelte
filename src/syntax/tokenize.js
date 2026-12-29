@@ -32,6 +32,7 @@
  *   | "function"
  *   | "inserted"
  *   | "keyword"
+ *   | "local"
  *   | "meta"
  *   | "modifier"
  *   | "module-keyword"
@@ -181,6 +182,7 @@ const MODULE = new Set(["import", "export", "from"]);
 const DEFINITION = new Set(
   "const let var function class interface type enum".split(" "),
 );
+const VARIABLES = new Set(["const", "let", "var"]);
 const KEYWORDS = new Set(
   "new typeof instanceof in of delete void async as satisfies keyof readonly declare implements public private protected static get set abstract extends infer is asserts override accessor namespace unique".split(
     " ",
@@ -308,7 +310,7 @@ function inImportClause(out) {
       text === "{" ||
       text === "," ||
       text === "*" ||
-      type === "definition" ||
+      type === "local" ||
       type === "type-name" ||
       type === "definition-keyword" ||
       type === "keyword"
@@ -602,6 +604,16 @@ function opensBlock(previous) {
   );
 }
 /**
+ * A variable is a declared name at the top of a script, and a local in a
+ * function, a block or a `for`.
+ * @param {string[]} brackets - the open ones
+ */
+function variableType(brackets) {
+  return brackets.every((open) => open === "{pattern" || open === "[pattern")
+    ? "definition"
+    : "local";
+}
+/**
  * @param {string} name
  * @param {number} pos
  * @param {ScriptState} state
@@ -624,7 +636,7 @@ function classifyIdentifier(name, pos, { code, out, brackets, svelte }) {
       return "definition-keyword";
     }
     // A component or class keeps its tag and type color; others are bindings.
-    return UPPERCASE.test(name) ? "type-name" : "definition";
+    return UPPERCASE.test(name) ? "type-name" : "local";
   }
   const inBraces = bracket === "{" || bracket === "{pattern";
   if (previous?.text === "." || previous?.text === "?.") {
@@ -648,7 +660,7 @@ function classifyIdentifier(name, pos, { code, out, brackets, svelte }) {
       !KEYWORDS.has(name) &&
       name !== "this"
     ) {
-      return "definition";
+      return "local";
     }
   } else if (
     // A name a destructuring pattern declares, not a default value after `=`.
@@ -656,7 +668,7 @@ function classifyIdentifier(name, pos, { code, out, brackets, svelte }) {
     previous?.text !== "=" &&
     !NEXT_IS_MEMBER.test(code.slice(end, end + 2))
   ) {
-    return "definition";
+    return variableType(brackets);
   }
   // `$: doubled = count * 2` declares `doubled`.
   if (previous?.text === "$:" && sticky(NEXT_IS_ASSIGN, code, end)) {
@@ -673,9 +685,11 @@ function classifyIdentifier(name, pos, { code, out, brackets, svelte }) {
   if (name === "true" || name === "false") return "bool";
   if (name === "null" || name === "undefined") return "null";
   if (name === "this" || name === "super") return "self";
-  if (previous?.type === "definition-keyword") return "definition";
+  if (previous?.type === "definition-keyword") {
+    return VARIABLES.has(previous.text) ? variableType(brackets) : "definition";
+  }
   // A single arrow parameter, `x => x * 2`.
-  if (sticky(NEXT_IS_ARROW, code, end)) return "definition";
+  if (sticky(NEXT_IS_ARROW, code, end)) return "local";
   if (sticky(NEXT_IS_CALL, code, end)) return "function";
   // A template tag, html`…`.
   if (sticky(NEXT_IS_TEMPLATE, code, end)) return "function";
@@ -862,7 +876,7 @@ function definePattern(tokens, from, to) {
       IDENTIFIER_TEXT.test(token.text) &&
       lastSignificant(tokens, i)?.text !== "="
     ) {
-      token.type = "definition";
+      token.type = "local";
     }
   }
 }
@@ -921,6 +935,8 @@ function defineBlockNames(block, tokens, from) {
       definePattern(tokens, then + 1, end);
     }
   } else if (block === "#snippet") {
+    const name = findTopLevel(tokens, from, (t) => t.type === "function");
+    if (name < end) tokens[name].type = "definition";
     definePattern(tokens, from, end);
   } else if (block === "@const") {
     const equals = findTopLevel(tokens, from, (t) => t.text === "=");
