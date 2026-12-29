@@ -1,5 +1,6 @@
 ---
 description: Truncate handles single-line and multiline text overflow, as a component or with the truncate action.
+keywords: ["ellipsis", "clamp"]
 ---
 
 <script>

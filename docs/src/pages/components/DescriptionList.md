@@ -1,6 +1,7 @@
 ---
 components: ["DescriptionList", "DescriptionListItem", "CopyText"]
 description: Description lists display term and detail pairs, such as metadata or properties, using native dl, dt, and dd elements.
+keywords: ["dl", "key value"]
 ---
 
 <script>

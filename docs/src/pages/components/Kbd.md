@@ -1,5 +1,6 @@
 ---
 description: Kbd shows a key, or the keys of a keyboard shortcut, as key caps, with the platform's modifier keys and names a screen reader can read.
+keywords: ["hotkey"]
 ---
 
 <script>

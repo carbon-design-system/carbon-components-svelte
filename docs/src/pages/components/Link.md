@@ -1,6 +1,7 @@
 ---
 components: ["Link", "OutboundLink", "LinkDownload"]
 description: Links provide styled hyperlinks with multiple sizes, states, and icons, including outbound and download variants.
+keywords: ["anchor", "href"]
 ---
 
 <script>

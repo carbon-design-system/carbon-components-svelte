@@ -1,6 +1,7 @@
 ---
 components: ["UnorderedList", "ListItem"]
 description: Unordered lists display a bulleted list of items, with support for nesting, links, and expressive typography.
+keywords: ["ul", "bullets"]
 ---
 
 <script>
