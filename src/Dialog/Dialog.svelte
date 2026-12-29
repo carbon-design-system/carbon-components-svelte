@@ -3,8 +3,8 @@
    * @typedef {"escape-key" | "backdrop" | "close-button" | "programmatic"} DialogCloseTrigger
    * @restProps {dialog}
    * @slot {{}}
-   * @event {null} open
-   * @event {{ trigger: DialogCloseTrigger }} close
+   * @event {null} open - Dispatched when the dialog opens.
+   * @event {{ trigger: DialogCloseTrigger }} close - Dispatched after the dialog closes, with what closed it.
    */
 
   /**
