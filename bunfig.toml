@@ -16,6 +16,11 @@ preload = [
   "./tests/setup-tests.ts",
 ]
 
+# Shared by every checkout, so a new worktree starts with the components
+# the others compiled.
+[svelte-bun]
+cache = { dir = "~/.cache/svelte-bun" }
+
 # A `*.async.svelte5.test.svelte` fixture compiles with Svelte 5's
 # `experimental.async`, which turns on the async runtime for the whole test
 # file, library components included. `test:async` compiles every component

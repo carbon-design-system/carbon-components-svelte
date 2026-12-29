@@ -433,7 +433,7 @@ jobs:
       # keyed by source, options and side, so an older cache only misses.
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: node_modules/.cache/svelte-bun
+          path: ~/.cache/svelte-bun
           key: svelte-bun-5-${{ matrix.shard }}-${{ hashFiles('src/**/*.svelte', 'tests/**/*.svelte', 'bun.lock') }}
           restore-keys: svelte-bun-5-${{ matrix.shard }}-
 
