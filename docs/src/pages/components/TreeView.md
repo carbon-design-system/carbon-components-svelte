@@ -194,7 +194,7 @@ Call `TreeView.deleteNode` to delete a node with everything inside it. `delete` 
 
 Both work with `detail.waitUntil`: a new node keeps its field until the request ends, and a deleted one comes back if the request fails.
 
-A tree changes in many small steps, so offer a way back rather than ask first. Here, the toast and <DocKbd label="CMD" /> or <DocKbd label="Ctrl" /> + <DocKbd label="Z" /> undo the last change. If a delete can't be undone, ask with a [danger modal](/components/Modal#danger-modal) before you call `deleteNode`.
+A tree changes in many small steps, so offer a way back rather than ask first. Here, the toast and <DocKbd label="CMD" /> or <DocKbd label="Ctrl" /> + <DocKbd label="Z" /> undo the last change. If a delete can't be undone, ask with a [danger modal](/components/Modal#danger) before you call `deleteNode`.
 
 <FileSource src="/framed/TreeView/TreeViewAddDelete" />
 
