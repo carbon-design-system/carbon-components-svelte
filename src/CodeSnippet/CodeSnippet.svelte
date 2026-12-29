@@ -10,6 +10,8 @@
    * @property {string} [id] - Unique key that `selectedId` matches. Defaults to `title`
    * @property {string} title - Label of the file's tab, which names the code while it is selected
    * @property {string} code - Text shown and copied while the file is selected
+   * @property {string} [highlightLines] - Lines to highlight in this file. Defaults to the `highlightLines` prop
+   * @property {number} [lineNumberStart] - Number of this file's first line. Defaults to the `lineNumberStart` prop
    */
 
   /**
@@ -118,6 +120,72 @@
    */
   export let previewLabelText = "Preview";
 
+  /**
+   * Set to `true` to number the lines in a gutter. The numbers are drawn by
+   * CSS, so they are never selected, copied, or read as part of the code.
+   *
+   * NOTE: line features (`lineNumbers`, `highlightLines`, `diff`) only work
+   * with the `type="multi"` variant and `code` or `files`. They are off when the
+   * default slot is used.
+   */
+  export let lineNumbers = false;
+
+  /**
+   * Set the number of the first line, for a snippet that starts partway
+   * through a file. `highlightLines` and the description of the lines use
+   * the same numbers, with or without `lineNumbers`.
+   */
+  export let lineNumberStart = 1;
+
+  /**
+   * Set the number of the first line in the file before the change, for a
+   * `diff`. Removed lines are numbered from it, and the others from
+   * `lineNumberStart`. Defaults to `lineNumberStart`.
+   *
+   * NOTE: this prop only works with `diff`.
+   * @type {number | undefined}
+   */
+  export let previousLineNumberStart = undefined;
+
+  /**
+   * Specify the lines to highlight by their numbers, counted from
+   * `lineNumberStart`: `"2,4-6"`. In a `diff`, these are the numbers after
+   * the change, so removed lines are never highlighted. The description of the highlighted lines is announced with
+   * the snippet; see `linesDescription`.
+   * @type {string | undefined}
+   */
+  export let highlightLines = undefined;
+
+  /**
+   * Set to `true` to read `code` as a diff body: a line that starts with `+`
+   * is added, `-` is removed, and any other first character is context. The
+   * first column is drawn in the gutter as a marker and is not part of the
+   * rendered text. The words that differ between a removed line and the
+   * added line in its place get a stronger tint. Pass the body of a hunk, without `---`, `+++`, or `@@`
+   * lines.
+   */
+  export let diff = false;
+
+  /**
+   * Specify what the copy button copies from a `diff` snippet.
+   * `"diff"` copies `code` as written, markers included. `"result"` copies
+   * the text after the change: removed lines dropped and the marker column
+   * taken off.
+   *
+   * NOTE: this prop only works with `diff`.
+   * @type {"diff" | "result"}
+   */
+  export let diffCopy = "diff";
+
+  /**
+   * Specify the description of a kind of line that is announced with the
+   * snippet. Called for each of `"highlighted"`, `"added"`, and
+   * `"removed"` that has lines, with the lines as `[from, to]` runs.
+   * Replace it to translate.
+   * @type {(kind: "highlighted" | "added" | "removed", runs: Array<[number, number]>) => string}
+   */
+  export let linesDescription = defaultLinesDescription;
+
   /** Set to `true` to display the skeleton state */
   export let skeleton = false;
 
@@ -186,7 +254,8 @@
    * Set to `0` for no maximum.
    *
    * NOTE: this prop only works with the `type="multi"` variant.
-   * A row is 1rem, the code's line height (16px by default).
+   * A row is the code's line height: 1rem (16px by default), or 1.25rem
+   * with line features.
    * @type {number}
    */
   export let maxCollapsedNumberOfRows = 15;
@@ -196,7 +265,8 @@
    * Set to `0` for no maximum (default).
    *
    * NOTE: this prop only works with the `type="multi"` variant.
-   * A row is 1rem, the code's line height (16px by default).
+   * A row is the code's line height: 1rem (16px by default), or 1.25rem
+   * with line features.
    * @type {number}
    */
   export let maxExpandedNumberOfRows = 0;
@@ -206,7 +276,8 @@
    * Set to `0` for no minimum.
    *
    * NOTE: this prop only works with the `type="multi"` variant.
-   * A row is 1rem, the code's line height (16px by default).
+   * A row is the code's line height: 1rem (16px by default), or 1.25rem
+   * with line features.
    * @type {number}
    */
   export let minCollapsedNumberOfRows = 3;
@@ -216,7 +287,8 @@
    * Set to `0` for no minimum.
    *
    * NOTE: this prop only works with the `type="multi"` variant.
-   * A row is 1rem, the code's line height (16px by default).
+   * A row is the code's line height: 1rem (16px by default), or 1.25rem
+   * with line features.
    * @type {number}
    */
   export let minExpandedNumberOfRows = 16;
@@ -302,6 +374,11 @@
   import { titleWhenTruncated } from "../utils/title-when-truncated.js";
   import { tooltipPlacement } from "../utils/tooltip-align.js";
   import CodeSnippetSkeleton from "./CodeSnippetSkeleton.svelte";
+  import {
+    buildRows,
+    copyDiffText,
+    defaultLinesDescription,
+  } from "./code-lines.js";
 
   const { ChevronDown = BuiltinChevronDown } = getIconContext();
 
@@ -406,10 +483,10 @@
   let showRightFade = false;
 
   /**
-   * A row is the code's line height, 1rem, so the row-count props follow
+   * A row is the code's line height, in rem, so the row-count props follow
    * the reader's font size as the text does.
    */
-  const rowHeightInRem = 1;
+  $: rowHeightInRem = lineMode ? 1.25 : 1;
 
   /** @type {string | undefined} */
   let minHeight;
@@ -450,7 +527,9 @@
    * @returns {string}
    */
   function getCopyText() {
-    if (activeCode !== undefined) return activeCode;
+    if (activeCode !== undefined) {
+      return lineMode && diff ? copyDiffText(activeCode, diffCopy) : activeCode;
+    }
     // The inline <code> pads the slot with template spaces; trim only there.
     // Single/multi read the <pre>, where leading indentation is content.
     if (type === "inline") return inlineCodeRef?.textContent?.trim() ?? "";
@@ -599,6 +678,33 @@
     overflowY = undefined;
   }
 
+  // Line features render one element per line, with the gutter in generated
+  // content, so the elements' text is only the code.
+  $: activeHighlightLines = activeFile?.highlightLines ?? highlightLines;
+  $: lineMode =
+    type === "multi" &&
+    typeof activeCode === "string" &&
+    !$$slots.default &&
+    (lineNumbers || !!activeHighlightLines || diff);
+
+  $: lines =
+    lineMode && typeof activeCode === "string"
+      ? buildRows(activeCode, {
+          diff,
+          numbers: lineNumbers,
+          start: activeFile?.lineNumberStart ?? lineNumberStart,
+          previousStart: previousLineNumberStart,
+          highlight: activeHighlightLines,
+        })
+      : undefined;
+
+  $: linesText = lines
+    ? /** @type {const} */ (["highlighted", "added", "removed"])
+        .filter((kind) => lines.runs[kind].length > 0)
+        .map((kind) => linesDescription(kind, lines.runs[kind]))
+        .join(" ")
+    : "";
+
   function onResize() {
     measureHeight();
     updateScrollState();
@@ -682,10 +788,12 @@
 {#if skeleton}
   <CodeSnippetSkeleton
     {type}
-    rows={code ? code.replace(/\n$/, "").split("\n").length : undefined}
+    rows={code
+      ? code.replace(/\n$/, "").split("\n").length * rowHeightInRem
+      : undefined}
     chars={code ? code.length : undefined}
-    {minCollapsedNumberOfRows}
-    {maxCollapsedNumberOfRows}
+    minCollapsedNumberOfRows={minCollapsedNumberOfRows * rowHeightInRem}
+    maxCollapsedNumberOfRows={maxCollapsedNumberOfRows * rowHeightInRem}
     {...$$restProps}
     on:click
     on:mouseover
@@ -789,6 +897,9 @@
     class:bx--snippet--expand={shownExpanded}
     class:bx--snippet--no-copy={hideCopyButton}
     class:bx--snippet--wraptext={wrapText}
+    class:bx--snippet--lines={lineMode}
+    class:bx--snippet--numbered={lineMode && lineNumbers}
+    class:bx--snippet--diff={lineMode && diff}
     class:bx--snippet--single={type === "single"}
     class:bx--snippet--multi={type === "multi"}
     class:bx--snippet--has-expand={showExpandButton}
@@ -890,7 +1001,9 @@
       aria-multiline={type === "multi" && !hasFiles ? "true" : undefined}
       aria-label={ariaLabel ?? (headerLabelledBy ? undefined : codeLabel)}
       aria-labelledby={ariaLabelledBy ?? headerLabelledBy}
-      aria-describedby={ariaDescribedBy}
+      aria-describedby={linesText
+        ? joinDescribedBy(`${id}-lines`, ariaDescribedBy)
+        : ariaDescribedBy}
       class:bx--snippet-container={true}
       class:bx--snippet-container--fade-top={showTopFade}
       class:bx--snippet-container--fade-bottom={showBottomFade}
@@ -902,8 +1015,31 @@
       bind:this={containerRef}
       on:scroll={updateScrollState}
     >
-      <pre bind:this={ref}><code><slot>{activeCode}</slot></code></pre>
+      {#if lines}
+        <pre
+          bind:this={ref}
+          style:--ccs-code-snippet-digits={lines.digits}><code
+            >{#each lines.rows as row (row.position)}<span
+              class:bx--snippet__line={true}
+              class:bx--snippet__line--highlighted={row.highlighted}
+              class:bx--snippet__line--added={row.change === "added"}
+              class:bx--snippet__line--removed={row.change === "removed"}
+              style:--ccs-code-snippet-indent={wrapText && row.indent
+                ? row.indent
+                : undefined}
+              data-gutter={row.gutter || undefined}
+              >{#if row.segments}{#each row.segments as segment (segment.start)}{#if segment.changed}<span
+                class:bx--snippet__change={true}>{segment.text}</span
+              >{:else}{segment.text}{/if}{/each}{:else}{row.text}{/if}</span
+            >{row.eol ? "\n" : ""}{/each}</code
+          ></pre>
+      {:else}
+        <pre bind:this={ref}><code><slot>{activeCode}</slot></code></pre>
+      {/if}
     </div>
+    {#if linesText}
+      <span id="{id}-lines" class:bx--visually-hidden={true}>{linesText}</span>
+    {/if}
     {#if !hideCopyButton}
       <CopyButton
         size="md"

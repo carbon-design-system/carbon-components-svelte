@@ -64,6 +64,16 @@ const MACOS_FOCUS =
  * and the baseline, with its reason.
  */
 const UNSTABLE: Record<string, SweepIgnore[]> = {
+  "code-snippet-lines.html": [
+    {
+      variant: "320",
+      rule: "fits",
+      kind: "overflows box",
+      path: /snippet__line/,
+      reason:
+        "the space a wrapped line breaks at hangs past it, on another line on Linux",
+    },
+  ],
   "date-picker.html": [
     {
       rule: "fits",
