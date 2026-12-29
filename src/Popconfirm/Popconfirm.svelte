@@ -3,14 +3,14 @@
    * @restProps {div}
    * @slot {{ open: boolean; toggle: () => void }}
    * @slot {{}} descriptionChildren - Custom markup for the description. `description` is the fallback.
-   * @event {null} open
-   * @event {null} close
-   * @event confirm
-   * @event {{ error: unknown }} confirm:error
+   * @event {null} open - Dispatched when the popconfirm opens.
+   * @event {null} close - Dispatched when the popconfirm closes, for any reason.
+   * @event confirm - Dispatched when the user confirms, before the `confirm` function runs.
+   * @event {{ error: unknown }} confirm:error - Dispatched when the `confirm` function throws or its promise rejects.
    */
 
   /**
-   * @event cancel
+   * @event cancel - Dispatched when the user backs out, with what they used.
    * @type {object}
    * @property {"cancel-button" | "escape-key" | "outside-click" | "trigger"} trigger
    */
