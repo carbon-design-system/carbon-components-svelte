@@ -21,7 +21,7 @@ description: Callouts show static guidance next to the content it describes. The
 ## Basic
 
 Place a callout next to the content it explains. The default kind is
-`"info"`. See [detailed usage](https://carbondesignsystem.com/components/notification/usage)
+`"info"`. See [detailed usage](https://carbondesignsystem.com/building-blocks/core/components/notification/guidelines)
 for Carbon's guidance.
 
 Long titles and subtitles wrap onto more lines. They don't truncate.
