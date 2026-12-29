@@ -1,13 +1,12 @@
 // @vitest-environment node
-import { parseRules } from "crassus";
-import { compileEntry } from "./compile";
+import { compileRules } from "./compile";
 
 describe("UI shell header colors", () => {
   // What inherits the header's text color (an icon-only action's
   // `currentColor` icon on hover) follows the header's theme, not the
   // page's, so it stays light on a classic Gray 100 header.
   it("sets the header's own text color", async () => {
-    const rules = parseRules(await compileEntry("all.scss"));
+    const rules = await compileRules("all.scss");
     const header = rules.find(
       (r) => r.selector === ".bx--header" && r.decls.has("background-color"),
     );
@@ -19,7 +18,7 @@ describe("UI shell header colors", () => {
   // the page's inverse colors, captured at the root before the header
   // re-declares them.
   it("gives classic header tooltips the page's inverse colors", async () => {
-    const rules = parseRules(await compileEntry("all.scss"));
+    const rules = await compileRules("all.scss");
     const root = rules.find((r) => r.decls.has("--ccs-page-text-inverse"));
     expect(root?.selector).toBe("html");
     const tooltip = rules.find(

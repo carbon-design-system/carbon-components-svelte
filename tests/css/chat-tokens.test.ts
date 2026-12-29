@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { parseRules } from "crassus";
-import { compileEntry, compileResolved } from "./compile";
+import { compileResolved, compileRules } from "./compile";
 import { themeTokens } from "./helpers";
 
 // A chat UI reads the v11 chat-* tokens. In the dark themes the chat shell
@@ -39,7 +39,7 @@ describe("chat button tokens", () => {
       ?.decls.get(name);
 
   it("reads every chat-button token in all.css", async () => {
-    const rules = parseRules(await compileEntry("all.scss"));
+    const rules = await compileRules("all.scss");
     const hover = "@media (any-hover:hover)";
 
     expect(decl(rules, QUICK, "border")).toBe(
@@ -77,7 +77,7 @@ describe("chat button tokens", () => {
   );
 
   it("gives a selected quick action the system highlight in forced colors", async () => {
-    const rules = parseRules(await compileEntry("all.scss"));
+    const rules = await compileRules("all.scss");
     const forced = "@media (forced-colors:active)";
     for (const selector of [
       `${QUICK}${SELECTED}:not([disabled])`,
