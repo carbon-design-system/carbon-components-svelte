@@ -318,8 +318,7 @@ function snippetLayouts(page: Page) {
           : null;
 
       const text = code.textContent ?? "";
-      const lineEnd =
-        text.indexOf("\n") === -1 ? text.length : text.indexOf("\n");
+      const lineEnd = text.includes("\n") ? text.indexOf("\n") : text.length;
       const first = text.search(/\S/);
       const last = text.slice(0, lineEnd).trimEnd().length - 1;
       const second = text.slice(lineEnd + 1).search(/\S/);
