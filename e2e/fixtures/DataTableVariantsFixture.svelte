@@ -161,7 +161,7 @@
 </section>
 
 <section data-testid="checked-links">
-  {#each [{ zebra: true }, { expandable: true }] as props}
+  {#each [{ zebra: true }, { expandable: true }, { expandable: true, expandedRowIds: ["a"] }] as props}
     <DataTable
       {...props}
       batchSelection

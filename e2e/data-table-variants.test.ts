@@ -149,17 +149,23 @@ test("fills a checked zebra or expandable row in forced colors, also on hover", 
   await page.emulateMedia({ forcedColors: "active" });
   await page.goto("/data-table-variants.html");
   const expected = {
-    fill: await cssColor(page, "Highlight"),
+    fills: [await cssColor(page, "Highlight")],
     link: await cssColor(page, "HighlightText"),
   };
   const links = page
     .getByTestId("checked-links")
     .locator(".bx--data-table--selected td:last-child a");
-  await expect(links).toHaveCount(2);
+  await expect(links).toHaveCount(3);
   for (const link of await links.all()) {
     const colors = () =>
       link.evaluate((link) => ({
-        fill: getComputedStyle(link.closest("td") as Element).backgroundColor,
+        fills: [
+          ...new Set(
+            [...(link.closest("tr") as Element).children].map(
+              (cell) => getComputedStyle(cell).backgroundColor,
+            ),
+          ),
+        ],
         link: getComputedStyle(link).color,
       }));
     expect(await colors()).toEqual(expected);
