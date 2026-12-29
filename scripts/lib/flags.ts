@@ -25,7 +25,7 @@ export const PALETTE = {
 } as const;
 
 export type Color = keyof typeof PALETTE;
-export type Stripe = Color | readonly [Color, number];
+type Stripe = Color | readonly [Color, number];
 export type Point = readonly [number, number];
 
 export type Layer =
@@ -54,7 +54,7 @@ export const FRAME = { w: 32, h: 24 } as const;
 type Box = { x: number; y: number; w: number; h: number };
 type Piece = { fill: Color; d: string; hard: boolean };
 
-export type CompiledFlag = {
+type CompiledFlag = {
   body: string;
   /** Layer kinds used, for coverage. */
   kinds: Set<string>;

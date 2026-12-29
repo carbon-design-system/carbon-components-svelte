@@ -44,7 +44,7 @@ const REQUIRED: [string, RegExp][] = [
  * The budget leaves room for real source growth while still tripping on an
  * artifact the size of the parse cache.
  */
-export const UNPACKED_SIZE_BUDGET = 11_000_000;
+const UNPACKED_SIZE_BUDGET = 11_000_000;
 
 export function packageContentProblems(
   files: PackedFile[],

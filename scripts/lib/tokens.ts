@@ -22,7 +22,7 @@ const TYPE_PROPERTIES = [
   "letter-spacing",
 ] as const;
 
-export type TokenData = {
+type TokenData = {
   color: Record<string, Record<Theme, string>>;
   component: Record<string, Record<Theme, string>>;
   type: Record<

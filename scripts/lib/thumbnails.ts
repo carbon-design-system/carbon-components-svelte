@@ -5,7 +5,7 @@
  */
 
 /** Allowed `var(--cds-<token>, <hex>)` pairs; the hex is the white-theme value. */
-export const THUMBNAIL_TOKENS: Record<string, string> = {
+const THUMBNAIL_TOKENS: Record<string, string> = {
   "layer-02": "#ffffff",
   "field-01": "#f4f4f4",
   "border-subtle": "#e0e0e0",
@@ -41,9 +41,9 @@ export const RAW_COLOR_EXCEPTIONS = new Set([
  * Thumbnails with no docs page of their own: `tabs-vertical` backs the
  * `carbon.yml` entry for TabsVertical, which is documented on the Tabs page.
  */
-export const PAGELESS_THUMBNAILS = new Set(["tabs-vertical"]);
+const PAGELESS_THUMBNAILS = new Set(["tabs-vertical"]);
 
-export const THUMBNAIL_SIZE_BUDGET = 8_000;
+const THUMBNAIL_SIZE_BUDGET = 8_000;
 
 const UI_SHELL = /UIShell/;
 const CASE_BOUNDARY = /([a-z0-9])([A-Z])/g;
