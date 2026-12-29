@@ -19,6 +19,26 @@ async function open(page: Page, query = `now=${NOW}&tz=America/New_York`) {
 }
 
 test.describe("TimeRangePicker", () => {
+  test("keeps focus in the panel in a box that clips it", async ({ page }) => {
+    await open(page);
+    await trigger(page).evaluate((node) => {
+      const box = node.closest<HTMLElement>(
+        ".bx--time-range-picker",
+      )?.parentElement;
+      if (box) box.style.cssText = "overflow: hidden; block-size: 40px";
+    });
+    await trigger(page).click();
+    await expect(
+      page
+        .locator(".bx--popover--portal .bx--time-range-picker__range")
+        .first(),
+    ).toBeVisible();
+    await expect(button(page, "Last 15 minutes")).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(button(page, "Last 15 minutes")).toHaveCount(0);
+    await expect(trigger(page)).toBeFocused();
+  });
+
   test("works from the keyboard alone", async ({ page }) => {
     await open(page);
     await trigger(page).focus();

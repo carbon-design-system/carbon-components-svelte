@@ -1016,9 +1016,15 @@
     else openPanel();
   }
 
+  // The popover draws the panel again when it moves out of a box that clips
+  // it, and the new one has no focus.
+  let panelTakesFocus = false;
+  $: if (!open) panelTakesFocus = false;
+  $: if (panelTakesFocus && panelRef) tick().then(focusPanel);
+
   function openPanel() {
     open = true;
-    tick().then(focusPanel);
+    panelTakesFocus = true;
   }
 
   function closePanel() {
