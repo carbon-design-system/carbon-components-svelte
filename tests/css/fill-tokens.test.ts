@@ -1,6 +1,5 @@
 // @vitest-environment node
-import { parseRules } from "crassus";
-import { compileEntry } from "./compile";
+import { compileRules } from "./compile";
 
 // Box `fill` and ScrollGradient `color` names are Carbon v11 tokens, so each
 // one paints with the token of the same name.
@@ -21,7 +20,7 @@ describe("fill tokens", () => {
   ])(
     "Box fill %s reads the %s token",
     async (name, token) => {
-      const rules = parseRules(await compileEntry("all.scss"));
+      const rules = await compileRules("all.scss");
       const rule = rules.find((r) => r.selector === `.bx--box-fill-${name}`);
       expect(rule?.decls.get("background-color")).toBe(`var(--cds-${token})`);
     },
@@ -31,7 +30,7 @@ describe("fill tokens", () => {
   it.each(fills)(
     "ScrollGradient color %s reads the token of the same name",
     async (name) => {
-      const rules = parseRules(await compileEntry("all.scss"));
+      const rules = await compileRules("all.scss");
       const rule = rules.find(
         (r) => r.selector === `.bx--scroll-gradient--color-${name}`,
       );

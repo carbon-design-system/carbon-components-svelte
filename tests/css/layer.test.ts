@@ -1,7 +1,12 @@
 // @vitest-environment node
 import { parseRules } from "crassus";
 import { withContextualTokens } from "../../src/Theme/contextual-tokens.js";
-import { compileEntry, resolveTokens, rootTokens } from "./compile";
+import {
+  compileEntry,
+  compileRules,
+  resolveTokens,
+  rootTokens,
+} from "./compile";
 
 // Layer re-points each contextual token to its numbered token for the
 // level, as @carbon/styles does. border-subtle starts at -00.
@@ -16,7 +21,7 @@ describe("Layer tokens", () => {
   ])(
     ".bx--layer-%s sets %s to %s",
     async (level, prop, value) => {
-      const rules = parseRules(await compileEntry("all.scss"));
+      const rules = await compileRules("all.scss");
       const rule = rules.find((r) => r.selector === `.bx--layer-${level}`);
       expect(rule?.decls.get(prop)).toBe(value);
     },
@@ -46,7 +51,7 @@ describe("Layer tokens", () => {
     /var\(--cds-((?:layer|field|border-(?:subtle|strong|tile))[a-z-]*-0[0-3])\)/g;
 
   it("reads numbered layer tokens only where a level is pinned", async () => {
-    const reads = parseRules(await compileEntry("all.scss")).flatMap((rule) =>
+    const reads = (await compileRules("all.scss")).flatMap((rule) =>
       [...rule.decls]
         // Skip the theme and Layer blocks that define the tokens.
         .filter(([prop]) => !/^--cds-(layer|field|border-)/.test(prop))
@@ -76,7 +81,7 @@ describe("Layer tokens", () => {
   // v11 draws zebra stripes with layer-accent. It steps up with the Layer
   // as the rows do, so the stripes stay visible at every level.
   it("draws every zebra stripe with layer-accent", async () => {
-    const stripes = parseRules(await compileEntry("all.scss")).filter(
+    const stripes = (await compileRules("all.scss")).filter(
       (rule) =>
         /zebra/.test(rule.selector) &&
         !/:hover|selected|highlighted|--hover/.test(rule.selector) &&
@@ -98,7 +103,7 @@ describe("Layer tokens", () => {
   // token from a map in JS. It must name the same pairs as .bx--layer-one,
   // and a deeper level's token must not set a contextual token.
   it("matches Theme's contextual-token map", async () => {
-    const rules = parseRules(await compileEntry("all.scss"));
+    const rules = await compileRules("all.scss");
     const pairsAt = (level: string) => {
       const rule = rules.find((r) => r.selector === `.bx--layer-${level}`);
       return [...(rule?.decls ?? [])].flatMap(([prop, value]) => {

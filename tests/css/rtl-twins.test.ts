@@ -1,6 +1,5 @@
 // @vitest-environment node
-import { parseRules } from "crassus";
-import { compileEntry } from "./compile";
+import { compileRules } from "./compile";
 
 // A `[dir="rtl"]` twin matches any RTL ancestor, so it also matches inside
 // a `dir="ltr"` region in an RTL page. Each value in a twin reads the
@@ -26,7 +25,7 @@ const SAME_BOTH_WAYS = new Set([
 
 describe("[dir=rtl] twins", () => {
   it("read the nearest dir", async () => {
-    const decls = parseRules(await compileEntry("all.scss"))
+    const decls = (await compileRules("all.scss"))
       .filter((rule) => /\[dir=rtl\][\s>+~]/.test(rule.selector))
       .flatMap((rule) =>
         [...rule.decls].map(([property, value]) => ({
@@ -56,7 +55,7 @@ const RTL_QUALIFIER = /\[dir=rtl\]|:dir\(rtl\)/;
 
 describe("ccs-dir()", () => {
   it("only appears in a [dir=rtl] twin", async () => {
-    const rules = parseRules(await compileEntry("all.scss")).filter((rule) =>
+    const rules = (await compileRules("all.scss")).filter((rule) =>
       [...rule.decls.values()].some((value) => DIR_SWITCH.test(value)),
     );
 

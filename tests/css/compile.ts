@@ -1,5 +1,6 @@
 // @depends-on css/**
 import { join } from "node:path";
+import { parseRules, type Rule } from "crassus";
 import { compileCached, hashScss } from "../../scripts/lib/css-cache";
 
 export const CSS_DIR = join(__dirname, "../../css");
@@ -14,6 +15,18 @@ let sourceHash: string | undefined;
  */
 export async function compileEntry(entry: string): Promise<string> {
   return inlineImports(await compileSheet(entry));
+}
+
+const entryRules = new Map<string, Promise<Rule[]>>();
+
+/** The entry's rules, parsed once per test file: all.css takes 60 ms. */
+export function compileRules(entry: string): Promise<Rule[]> {
+  let rules = entryRules.get(entry);
+  if (!rules) {
+    rules = compileEntry(entry).then(parseRules);
+    entryRules.set(entry, rules);
+  }
+  return rules;
 }
 
 const SHEET_IMPORT = /@import\s+"\.\/([\w-]+)\.css";\n?/g;
