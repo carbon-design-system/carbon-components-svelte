@@ -279,7 +279,7 @@
             Carbon Pictograms Svelte
           </HeaderPanelLink>
           <HeaderPanelLink
-            href="https://github.com/carbon-design-system/carbon-charts/tree/master/packages/svelte"
+            href="https://github.com/carbon-design-system/carbon-charts/tree/main/packages/svelte"
           >
             Carbon Charts Svelte
           </HeaderPanelLink>

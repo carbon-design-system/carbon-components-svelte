@@ -299,5 +299,5 @@ The Carbon Svelte collection includes packages for icons, pictograms, and data v
 - **Carbon Components Svelte** — 150+ components — [GitHub](https://github.com/carbon-design-system/carbon-components-svelte)
 - **Carbon Icons Svelte** — 2,700+ icons — [GitHub](https://github.com/carbon-design-system/carbon-icons-svelte)
 - **Carbon Pictograms Svelte** — 1,500+ pictograms — [GitHub](https://github.com/carbon-design-system/carbon-pictograms-svelte)
-- **Carbon Charts Svelte** — 25+ charts, powered by d3 — [GitHub](https://github.com/carbon-design-system/carbon-charts/tree/master/packages/svelte)
+- **Carbon Charts Svelte** — 25+ charts, powered by d3 — [GitHub](https://github.com/carbon-design-system/carbon-charts/tree/main/packages/svelte)
 - **Carbon Preprocess Svelte** — Svelte preprocessors and build plugins — [GitHub](https://github.com/carbon-design-system/carbon-preprocess-svelte)
