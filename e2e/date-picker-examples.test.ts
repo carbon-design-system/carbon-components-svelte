@@ -1,6 +1,5 @@
 import { readdirSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { join } from "node:path";
 import type { Page } from "statius/test";
 import { expect, test } from "./helpers/host";
 import { parity } from "./helpers/parity";
@@ -15,10 +14,7 @@ const PAGE_RULES = ["landmark-one-main", "page-has-heading-one", "region"];
 
 // @depends-on docs/src/pages/framed/DatePicker/*.svelte
 const EXAMPLES = readdirSync(
-  join(
-    dirname(fileURLToPath(import.meta.url)),
-    "../docs/src/pages/framed/DatePicker",
-  ),
+  join(import.meta.dirname, "../docs/src/pages/framed/DatePicker"),
 )
   .filter((file) => file.endsWith(".svelte"))
   .map((file) => file.slice(0, -".svelte".length));
