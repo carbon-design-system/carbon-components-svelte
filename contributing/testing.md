@@ -134,6 +134,8 @@ Skip or avoid:
 
 - A case another test already covers. Search the component's folder before adding one, since behaviors such as close events often have a dedicated file (`OverflowMenuClose.test.ts`) beside the main one. Extend the existing test or add a row to its table instead.
 - A compiled-CSS test for a CSS-only change. See [What belongs in tests/css](styles.md#what-belongs-in-testscss).
+- The docs site, or a script only maintainers run, such as the thumbnail audit. When one breaks, whoever runs it sees it. Test a script that shapes the package (`strip-comments`, the upgrade CLI) or chooses which tests CI runs (`css-delta`), since those fail in silence.
+- A convention nothing breaks without, such as a prop with no description. Write it in the docs instead.
 - `toBeEmptyDOMElement` to test that an element is empty. Svelte 3 and 4 keep whitespace text nodes in an element that looks empty. Use `expectNoContent`.
 - `el.matches(":empty")` on a wrapper around a slot or a block that the stylesheet hides with `:empty`. jsdom counts the zero-length text nodes Svelte leaves there as content, and browsers don't. Assert `expectNoContent`, and check the style in e2e, as the SelectionBar tests do.
 - A wall-clock limit on how long code takes. It fails under load: a 1,000 ms limit took 1,064 ms on a busy machine ([#5841](https://github.com/carbon-design-system/carbon-components-svelte/pull/5841)). Assert the work done instead: `countReads` and `expectLinear` in [`fuzz.ts`](../tests/utils/fuzz.ts) count the characters a parser reads, and [Counting redundant work](performance.md#counting-redundant-work) counts calls.
