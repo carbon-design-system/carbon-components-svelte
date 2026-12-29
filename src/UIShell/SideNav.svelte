@@ -52,12 +52,14 @@
    */
   export let theme = undefined;
 
+  /** Set to `true` to hide the line between the side nav and the page. */
+  export let hideBorder = false;
+
   /**
-   * Set to `true` to render a border between the side nav and its content.
-   * Useful when the side nav and content share the same background and
-   * otherwise blend together.
+   * Set to `false` to hide the line between the side nav and the page.
+   * @deprecated use `hideBorder`
    */
-  export let border = false;
+  export let border = true;
 
   /**
    * Specify the scroll alignment used to bring the active item into view on mount.
@@ -665,7 +667,7 @@
   class:bx--side-nav--over-page={$overPage}
   class:bx--side-nav--fixed={fixed}
   class:bx--side-nav--ui-shell-classic={theme === "classic"}
-  class:bx--side-nav--border={border}
+  class:bx--side-nav--border={border && !hideBorder}
   class:bx--side-nav--resizable={resizeEnabled}
   class:bx--side-nav--resizing={resizing}
   class:bx--side-nav--focus-mode={$shellFocusMode}

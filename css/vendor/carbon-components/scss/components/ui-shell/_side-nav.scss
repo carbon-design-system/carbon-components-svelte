@@ -105,8 +105,7 @@
     @include ccs-inset-inline($start: 0);
   }
 
-  // ccs: opt-in border separating the side nav from its content, since both
-  // typically share the same background and otherwise blend together.
+  // ccs: the side nav and the page share a background, so a line parts them.
   .#{$prefix}--side-nav--border {
     border-inline-end: 1px solid $border-subtle;
   }
