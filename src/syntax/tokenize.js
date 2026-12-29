@@ -298,7 +298,11 @@ function lastSignificant(out, end = out.length) {
 function inImportClause(out) {
   for (let i = out.length - 1; i >= 0; i--) {
     const { type, text } = out[i];
-    if (type === null) continue;
+    if (type === null) {
+      // A name outside an import: stop, or a long list takes quadratic time.
+      if (text.trim()) return false;
+      continue;
+    }
     if (type === "module-keyword") return text === "import";
     if (!(
       text === "{" ||

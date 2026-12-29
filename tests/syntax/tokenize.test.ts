@@ -884,6 +884,14 @@ describe("tokenize: precision", () => {
   });
 });
 
+test("tokenizes a long list of names in linear time", () => {
+  const code = `f(${"name, ".repeat(40_000)}name)`;
+  const start = performance.now();
+  tokenize(code, "js");
+  // About 20 ms, and 4 s when each name reads the list again.
+  expect(performance.now() - start).toBeLessThan(1000);
+});
+
 describe("tokenize: unterminated input", () => {
   test.each([
     ["js", '"abc', ['string:"abc']],
