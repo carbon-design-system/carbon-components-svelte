@@ -42,11 +42,11 @@
    */
 
   /**
-   * @event select
+   * @event select - Dispatched when another item is selected, by the user or through `selectedId`. Clearing dispatches `clear` instead.
    * @type {object}
    * @property {Item["id"]} selectedId
    * @property {Item} selectedItem
-   * @event {KeyboardEvent | MouseEvent | Event} clear
+   * @event {KeyboardEvent | MouseEvent | Event} clear - Dispatched when the user clears the field, with the DOM event.
    * @slot {{ item: Item; index: number; selected: boolean; highlighted: boolean; indices: number[]; }}
    * @slot {{ item: Item; index: number; selected: boolean; highlighted: boolean; }} icon
    * @slot {{ item: Item; index: number; selected: boolean; highlighted: boolean; }} iconEnd - Content at the end of each item. Replaces the checkmark on the selected item.
@@ -57,13 +57,13 @@
    */
 
   /**
-   * @event open
+   * @event open - Dispatched when the menu opens, with what opened it.
    * @type {object}
    * @property {"click" | "keydown" | "input" | "focus" | "programmatic"} trigger
    */
 
   /**
-   * @event close
+   * @event close - Dispatched when Escape, an outside click or a choice closes the menu, not when you set `open` to `false`.
    * @type {object}
    * @property {"escape-key" | "outside-click" | "select"} trigger
    */
