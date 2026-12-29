@@ -6,6 +6,8 @@ import { createUnsavedChanges } from "../src/UnsavedChanges/unsaved-changes.js";
  */
 type Setup = { props?: Record<string, unknown>; to?: Record<string, unknown> };
 
+/** None where `hydrate-sweep.hydrate.test.ts` renders on the server. */
+const BODY = globalThis.document?.body;
 const HEADERS = [
   { key: "name", value: "Name" },
   { key: "size", value: "Size", kind: "number" },
@@ -71,11 +73,11 @@ const CHART_TO = {
 export const SETUPS: Record<string, Setup> = {
   ActivityLanes: {
     props: {
-      lanes: [{ id: "a", text: "Alpha" }],
+      lanes: [{ id: "a", name: "Alpha" }],
       events: [{ id: 1, lane: "a", start: DAY, end: DAY + HOUR, text: "Run" }],
       now: DAY + 2 * HOUR,
     },
-    to: { lanes: [{ id: "a", text: "Beta" }] },
+    to: { lanes: [{ id: "a", name: "Beta" }] },
   },
   AppliedFilters: {
     props: { facets: FACETS, filters: FILTERS },
@@ -194,7 +196,7 @@ export const SETUPS: Record<string, Setup> = {
     props: { facets: FACETS, filters: FILTERS },
     to: { filters: MORE_FILTERS },
   },
-  FloatingPortal: { props: { anchor: document.body } },
+  FloatingPortal: { props: { anchor: BODY } },
   FunnelBars: {
     props: { stages: STAGES },
     to: { stages: STAGES.slice(0, 1) },
@@ -230,7 +232,7 @@ export const SETUPS: Record<string, Setup> = {
   },
   LineChart: { props: CHART, to: { ...CHART_TO, dashed: ["west"] } },
   Markdown: { props: { source: "**Hi** [there](https://ibm.com)" } },
-  Menu: { props: { anchor: document.body } },
+  Menu: { props: { anchor: BODY } },
   MicroDonut: { props: { data: SHARES }, to: { data: MORE_SHARES } },
   MicroFunnel: {
     props: { stages: STAGES },
