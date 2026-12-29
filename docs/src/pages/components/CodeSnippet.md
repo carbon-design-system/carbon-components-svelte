@@ -53,7 +53,7 @@ Toggle the example below to grow the content past the threshold and reveal the e
 
 ### Collapsed row count
 
-Set `maxCollapsedNumberOfRows` to shorten the collapsed preview. Each row is 1rem tall, the code's line height (1.25rem with [line features](#lines)), so the row counts hold at any text size; the default is `15`. Use `minCollapsedNumberOfRows`, `minExpandedNumberOfRows`, and `maxExpandedNumberOfRows` for the matching minimum and expanded limits.
+Set `maxCollapsedNumberOfRows` to shorten the collapsed preview. Each row is 1rem tall, the code's line height, so the row counts hold at any text size; the default is `15`. Use `minCollapsedNumberOfRows`, `minExpandedNumberOfRows`, and `maxExpandedNumberOfRows` for the matching minimum and expanded limits.
 
 <FileSource src="/framed/CodeSnippet/CodeSnippetRowCounts" />
 
@@ -102,14 +102,14 @@ A multi-line snippet that mounts inside a hidden container (for example, `displa
 
 ## Lines
 
-Line numbers, highlighted lines, and diffs work on a `type="multi"` snippet with `code` or `files`. They are off when the default slot is used. The numbers and markers are never selected, copied, or read as part of the code. The code is a step larger than in a plain snippet, on 1.25rem rows, and the row-count props and the "Show more" button still count lines of code.
+Line numbers, highlighted lines, and diffs work on a `type="multi"` snippet with `code` or `files`. They are off when the default slot is used. The numbers and markers are never selected, copied, or read as part of the code. The code, its rows and the row-count props are the same as in a plain snippet.
 
 | Do | Why |
 | --- | --- |
 | Pass the source to `code` | The lines come from `code`. Slot content renders as before, without line features |
 | Number the lines of an excerpt with `lineNumberStart` | The numbers, `highlightLines`, and the spoken description all match the file |
 | Describe the change in the surrounding text as well | Highlights and diffs mark lines for sighted readers; assistive tech hears a summary, not the lines' colors |
-| Don't rely on color alone to tell lines apart | In forced colors the tints are dropped; a highlighted line gets a border, and the diff markers stay |
+| Don't rely on color alone to tell lines apart | In forced colors the tints are dropped; highlighted lines get a bar at their start, and the diff markers stay |
 
 ### Line numbers
 
