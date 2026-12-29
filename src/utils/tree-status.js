@@ -51,7 +51,7 @@ function isLoaded(node) {
  * @returns {number} 0 for the worst, `Infinity` for a kind that doesn't rise
  */
 export function statusRank(status) {
-  const rank = RISING.findIndex((kind) => kind === status);
+  const rank = RISING.indexOf(status);
   return rank < 0 ? Number.POSITIVE_INFINITY : rank;
 }
 
