@@ -101,7 +101,7 @@ export function serializeSvg(svg, options = {}) {
     image.setAttribute("y", "0");
     image.setAttribute("width", String(innerWidth));
     image.setAttribute("height", String(innerHeight));
-    clone.insertBefore(image, clone.firstChild);
+    clone.prepend(image);
   }
 
   const font =

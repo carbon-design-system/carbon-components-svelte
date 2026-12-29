@@ -69,7 +69,7 @@ describe("trapFocus", () => {
     option.href = "/docs";
     option.tabIndex = -1;
     stubVisibleGeometry(option);
-    container.insertBefore(option, buttons[1]);
+    buttons[1].before(option);
     buttons[0].focus();
     const { event } = tabEvent();
 
@@ -142,7 +142,7 @@ describe("trapFocus", () => {
       const { container, buttons } = setup(3);
       const heading = document.createElement("h2");
       heading.tabIndex = -1;
-      container.insertBefore(heading, buttons[1]);
+      buttons[1].before(heading);
       return { container, buttons, heading };
     }
 

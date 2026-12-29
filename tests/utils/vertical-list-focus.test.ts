@@ -63,10 +63,10 @@ describe("verticalListFocus", () => {
   });
 
   it("follows DOM order for items inserted later", () => {
-    const { container, items } = setup(["a", "c"]);
+    const { items } = setup(["a", "c"]);
     const inserted = document.createElement("button");
     inserted.setAttribute("role", "menuitem");
-    container.insertBefore(inserted, items[1]);
+    items[1].before(inserted);
     items[0].focus();
     press(items[0], "ArrowDown");
     expect(inserted).toHaveFocus();
