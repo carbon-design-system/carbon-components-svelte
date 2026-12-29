@@ -2,7 +2,7 @@
   /**
    * @typedef {{ file: File; reason: "type" | "size" | "duplicate" | "invalid" | "count" | "folder" }} FileRejection
    * @typedef {{ accept?: string | ReadonlyArray<string>; minFileSize?: number; maxFileSize?: number; maxFiles?: number; multiple?: boolean }} FileLimits
-   * @event {null} close
+   * @event {null} close - Dispatched when the user closes the list, after `rejected` is emptied.
    * @restProps {div}
    */
 
