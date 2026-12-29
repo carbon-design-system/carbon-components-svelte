@@ -3,6 +3,7 @@
     Button,
     ContainedList,
     ContainedListItem,
+    ItemLabel,
     Search,
   } from "carbon-components-svelte";
 
@@ -36,4 +37,11 @@
 <ContainedList data-testid="small-action" labelText="New since Friday">
   <Button slot="action" kind="ghost" size="small">See all</Button>
   <ContainedListItem>orders-nightly stopped</ContainedListItem>
+</ContainedList>
+
+<ContainedList data-testid="tall-row" labelText="Reviewers">
+  <ContainedListItem>
+    <ItemLabel titleText="Lena Voss" subtitleText="Design" />
+    <Button slot="action" kind="ghost">Pause</Button>
+  </ContainedListItem>
 </ContainedList>

@@ -69,15 +69,18 @@ test("clickable rows start under the title in right-to-left", async ({
   expect(rows).toEqual([title, title, title]);
 });
 
-test("a small header action is centered on the label", async ({ page }) => {
-  await page.goto("/contained-list.html");
-  const list = page.getByTestId("small-action");
-  const middle = async (selector: string) => {
-    const box = await list.locator(selector).boundingBox();
-    if (!box) throw new Error(`no ${selector}`);
-    return box.y + box.height / 2;
-  };
-  expect(await middle(".bx--btn")).toBe(
-    await middle(".bx--contained-list__label"),
-  );
-});
+for (const [name, testId, text] of [
+  ["a small header action", "small-action", ".bx--contained-list__label"],
+  ["the action of a tall row", "tall-row", ".bx--item-label"],
+]) {
+  test(`${name} is centered on the text`, async ({ page }) => {
+    await page.goto("/contained-list.html");
+    const list = page.getByTestId(testId);
+    const middle = async (selector: string) => {
+      const box = await list.locator(selector).boundingBox();
+      if (!box) throw new Error(`no ${selector}`);
+      return box.y + box.height / 2;
+    };
+    expect(await middle(".bx--btn")).toBeCloseTo(await middle(text), 1);
+  });
+}
