@@ -18,6 +18,7 @@
    * @property {PromptRejectReason} [reason]
    *
    * @restProps {textarea}
+   * @slot {{}} collapsedStart - Before the label of the button that stands in for a collapsed composer, such as avatars, a running state or a draft mark. It is inside a button, so it can't hold a control. Screen readers hear it as the button's description.
    * @slot {{}} context - Above the attachments, for what the assistant can see besides the message, such as a filter `Tag` for the open page. Removing one moves focus to the field.
    * @slot {{}} tools - After the attach button, such as a model or mode selector.
    * @slot {{}} end - Before the hint and the send button, such as a voice input button.
@@ -72,6 +73,31 @@
 
   /** Specify the number of rows the field grows to before it scrolls */
   export let maxRows = 8;
+
+  /**
+   * Set to `true` for a composer that opens on demand, such as over an
+   * editor. A button with `labelText` stands in for it while `collapsed`.
+   * Escape, a button in the toolbar and a sent message collapse it again,
+   * and a draft stays. Set `collapseOnSubmit` to `false` to stay open after
+   * a message.
+   */
+  export let collapsible = false;
+
+  /**
+   * Set to `false` to open a `collapsible` composer, which moves focus to
+   * the field. Collapsing it moves focus back to where it was.
+   * @bindable writable
+   */
+  export let collapsed = true;
+
+  /**
+   * Specify a keyboard shortcut that focuses the field from anywhere on the
+   * page, such as `"/"` or `"mod+j"`, or a list of them. It opens a
+   * collapsed composer, whose button shows the first one. A shortcut without
+   * a modifier doesn't fire while the user types in another field.
+   * @type {string | ReadonlyArray<string>}
+   */
+  export let shortcut = "";
 
   /** Set to `true` to disable the composer */
   export let disabled = false;
@@ -139,11 +165,20 @@
   /** Set to `false` to keep the message and the attachments after sending */
   export let clearOnSubmit = true;
 
+  /**
+   * Set to `false` to keep a `collapsible` composer open after sending, for
+   * a conversation of several messages.
+   */
+  export let collapseOnSubmit = true;
+
   /** Specify the label of the send button */
   export let sendText = "Send";
 
   /** Specify the label of the stop button */
   export let stopText = "Stop";
+
+  /** Specify the label of the button that collapses the composer */
+  export let collapseText = "Collapse";
 
   /** Specify the label of the attach button */
   export let attachText = "Attach files";
@@ -221,11 +256,14 @@
   import { createEventDispatcher, onMount, tick } from "svelte";
   import Button from "../Button/Button.svelte";
   import { hasFiles } from "../FileUploader/file-drop-area.js";
+  import Kbd from "../Kbd/Kbd.svelte";
+  import ShortcutBinding from "../Kbd/ShortcutBinding.svelte";
   import TextArea from "../TextArea/TextArea.svelte";
   import BuiltinArrowUp from "../icons/ArrowUp.svelte";
   import BuiltinAttachment from "../icons/Attachment.svelte";
   import BuiltinClose from "../icons/Close.svelte";
   import BuiltinDocument from "../icons/Document.svelte";
+  import BuiltinMinimize from "../icons/Minimize.svelte";
   import BuiltinStopFilledAlt from "../icons/StopFilledAlt.svelte";
   import { createAnnouncerChannel } from "../utils/announcer.js";
   import { filterIncomingFiles } from "../utils/filter-incoming-files.js";
@@ -235,6 +273,10 @@
   import { getIconContext } from "../utils/icon-context.js";
   import { createIdScope, useId } from "../utils/id-scope.js";
   import { isImeComposition } from "../utils/ime-composition.js";
+  import {
+    applePlatform,
+    ariaKeyShortcuts,
+  } from "../utils/keyboard-shortcut.js";
   import { LIMIT_ANNOUNCEMENT_DELAY_MS } from "../utils/limit-announcement.js";
 
   const {
@@ -242,6 +284,7 @@
     Attachment = BuiltinAttachment,
     Close = BuiltinClose,
     Document = BuiltinDocument,
+    Minimize = BuiltinMinimize,
     StopFilledAlt = BuiltinStopFilledAlt,
   } = getIconContext();
 
@@ -255,6 +298,10 @@
 
   /** @type {null | HTMLInputElement} */
   let fileInput = null;
+  /** @type {null | HTMLDivElement} */
+  let rootRef = null;
+  /** @type {null | HTMLButtonElement} */
+  let openerRef = null;
   let mounted = false;
   let dragDepth = 0;
   let fileCount = 0;
@@ -276,6 +323,64 @@
     [hint && hintId, $$restProps["aria-describedby"]]
       .filter(Boolean)
       .join(" ") || undefined;
+
+  $: small = collapsible && collapsed;
+  // The first of several shortcuts is the one the button shows.
+  $: hintShortcut =
+    typeof shortcut === "string" ? shortcut : (shortcut?.find(Boolean) ?? "");
+  $: ariaShortcut = shortcut
+    ? ariaKeyShortcuts(shortcut, { apple: $applePlatform }) || undefined
+    : undefined;
+
+  /**
+   * What had focus when the composer opened, unless it was the button.
+   * @type {null | HTMLElement}
+   */
+  let openedFrom = null;
+  let wasSmall = small;
+  $: if (small !== wasSmall) {
+    wasSmall = small;
+    if (mounted) moveFocus(small);
+  }
+
+  // Called before the DOM updates, while focus is still where it was.
+  /** @param {boolean} closing */
+  async function moveFocus(closing) {
+    const active = document.activeElement;
+    if (!closing) {
+      openedFrom =
+        active instanceof HTMLElement &&
+        active !== openerRef &&
+        active !== document.body
+          ? active
+          : null;
+      await tick();
+      ref?.focus();
+      return;
+    }
+    if (!rootRef?.contains(active)) return;
+    const target = openedFrom;
+    openedFrom = null;
+    await tick();
+    target?.focus();
+    if (!target || document.activeElement !== target) openerRef?.focus();
+  }
+
+  function open() {
+    if (small) collapsed = false;
+    else ref?.focus();
+  }
+
+  // On the whole composer, after a menu, a tooltip or the field took its own
+  // Escape.
+  /** @param {KeyboardEvent} event */
+  function handleEscape(event) {
+    if (event.key !== "Escape" || !collapsible) return;
+    if (event.defaultPrevented || isImeComposition(event)) return;
+    event.stopPropagation();
+    event.preventDefault();
+    collapsed = true;
+  }
 
   // A paste that takes the message past the limit holds Send with no
   // sound, so say it once on the way over. The pause lets a screen reader
@@ -308,6 +413,7 @@
     }
     dispatch(busy ? "queue" : "submit", detail);
     ref?.focus();
+    if (collapsible && collapseOnSubmit) collapsed = true;
   }
 
   function stop() {
@@ -531,8 +637,35 @@
   });
 </script>
 
+{#if collapsible}
+  <button
+    bind:this={openerRef}
+    type="button"
+    hidden={!small}
+    {disabled}
+    aria-labelledby={$$slots.collapsedStart ? `${id}-opener` : undefined}
+    aria-describedby={$$slots.collapsedStart ? `${id}-opener-start` : undefined}
+    aria-keyshortcuts={ariaShortcut}
+    class:bx--prompt-input__opener={true}
+    on:click={open}
+  >
+    {#if $$slots.collapsedStart}
+      <span id="{id}-opener-start" class:bx--prompt-input__opener-start={true}>
+        <slot name="collapsedStart" />
+      </span>
+    {/if}
+    <span id="{id}-opener" class:bx--prompt-input__opener-label={true}
+      >{labelText}</span
+    >
+    {#if hintShortcut}
+      <Kbd shortcut={hintShortcut} aria-hidden="true" />
+    {/if}
+  </button>
+{/if}
 <!-- svelte-ignore a11y-no-static-element-interactions -->
 <div
+  bind:this={rootRef}
+  hidden={small || undefined}
   class:bx--prompt-input={true}
   class:bx--prompt-input--disabled={disabled}
   class:bx--prompt-input--dragging={dragDepth > 0}
@@ -541,6 +674,7 @@
   on:dragover={handleDragOver}
   on:dragleave={handleDragLeave}
   on:drop={handleDrop}
+  on:keydown={handleEscape}
 >
   {#if $$slots.context}
     <!-- svelte-ignore a11y-click-events-have-key-events a11y-no-noninteractive-element-interactions -->
@@ -627,6 +761,7 @@
     {maxRows}
     {disabled}
     aria-invalid={over ? "true" : undefined}
+    aria-keyshortcuts={ariaShortcut}
     {...$$restProps}
     aria-describedby={describedBy}
     on:change
@@ -674,6 +809,17 @@
           class:bx--prompt-input__hint--over={over}>{hint}</span
         >
       {/if}
+      {#if collapsible}
+        <Button
+          kind="ghost"
+          size="sm"
+          icon={Minimize}
+          iconDescription={collapseText}
+          tooltipPosition="top"
+          tooltipAlignment="end"
+          on:click={() => (collapsed = true)}
+        />
+      {/if}
       <!-- One button for send and stop, so focus stays on it when it turns. -->
       <span
         class:bx--prompt-input__send={true}
@@ -699,3 +845,7 @@
     </div>
   {/if}
 </div>
+
+{#if hintShortcut}
+  <ShortcutBinding node={small ? openerRef : ref} {shortcut} run={open} />
+{/if}

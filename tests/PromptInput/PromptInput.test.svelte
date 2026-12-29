@@ -19,6 +19,11 @@
   export let maxFileSize: number | undefined = undefined;
   export let attachable = true;
 
+  export let collapsible = false;
+  export let collapsed: boolean | undefined = undefined;
+  export let shortcut = "";
+  export let collapseOnSubmit = true;
+
   let log: string[] = [];
   const record = (line: string) => (log = [...log, line]);
 </script>
@@ -39,6 +44,10 @@
   {maxFiles}
   {maxFileSize}
   {attachable}
+  {collapsible}
+  bind:collapsed
+  {shortcut}
+  {collapseOnSubmit}
   on:submit={(event) =>
     record(
       `submit ${JSON.stringify(event.detail.text)} [${event.detail.attachments.map((a) => a.name)}]`,
@@ -54,6 +63,7 @@
   on:reject={(event) =>
     record(`reject ${event.detail.file.name} ${event.detail.reason}`)}
 >
+  <span slot="collapsedStart">2 running</span>
   <svelte:fragment slot="context">
     {#each sees as item (item)}
       <Tag
@@ -66,5 +76,7 @@
   </svelte:fragment>
   <button slot="tools" type="button">Model</button>
 </PromptInput>
+<button type="button">Elsewhere</button>
+<input aria-label="Other field" />
 <output data-testid="log">{log.join("\n")}</output>
 <output data-testid="value">{value}</output>

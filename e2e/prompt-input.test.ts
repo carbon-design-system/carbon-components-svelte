@@ -1,6 +1,6 @@
 import type { Locator, Page } from "statius/test";
 import { expect, test } from "./helpers/host";
-import { layoutSettled } from "./helpers/timers";
+import { layoutSettled, nextFrames } from "./helpers/timers";
 
 const field = (page: Page) => page.getByRole("textbox", { name: "Message" });
 const log = (page: Page) => page.getByTestId("log");
@@ -247,5 +247,52 @@ test.describe("PromptInput", () => {
     expect(await animation()).toBe("prompt-input-spin");
     await page.emulateMedia({ reducedMotion: "reduce" });
     expect(await animation()).toBe("none");
+  });
+});
+
+test.describe("PromptInput collapsible", () => {
+  const opener = (page: Page) =>
+    page.getByRole("button", { name: "Tell 5 agents" });
+  const message = (page: Page) =>
+    page.getByRole("textbox", { name: "Tell 5 agents" });
+
+  test.beforeEach(async ({ page }) => {
+    await page.goto("/prompt-input-collapsible.html");
+    await expect(opener(page)).toBeVisible();
+  });
+
+  test("opens as tall as its draft, and Escape goes back to the page", async ({
+    page,
+  }) => {
+    const canvas = page.getByRole("button", { name: "Canvas" });
+    await canvas.focus();
+    await page.keyboard.press("/");
+
+    await expect(message(page)).toBeFocused();
+    await expect(opener(page)).toBeHidden();
+    await expect
+      .poll(() =>
+        message(page).evaluate(
+          (field) => field.scrollHeight - field.clientHeight,
+        ),
+      )
+      .toBe(0);
+
+    await page.keyboard.press("Escape");
+    await expect(message(page)).toBeHidden();
+    await expect(canvas).toBeFocused();
+  });
+
+  test("leaves the Escape that closes a menu to the menu", async ({ page }) => {
+    await opener(page).click();
+    // The field grows to its draft on the next frame, which moves the menu.
+    await nextFrames(page);
+    await page.getByRole("button", { name: "Model" }).click();
+    await expect(page.getByRole("menu")).toBeVisible();
+
+    await page.keyboard.press("Escape");
+
+    await expect(page.getByRole("menu")).toBeHidden();
+    await expect(message(page)).toBeVisible();
   });
 });

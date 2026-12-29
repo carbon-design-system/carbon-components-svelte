@@ -3881,6 +3881,13 @@
     },
     {
       "component": "PromptInput",
+      "prop": "collapseText",
+      "type": "string",
+      "default": "Collapse",
+      "defaultKind": "text"
+    },
+    {
+      "component": "PromptInput",
       "prop": "contextLabelText",
       "type": "string",
       "default": "What the assistant can see",
