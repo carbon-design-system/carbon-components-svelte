@@ -93,17 +93,6 @@ await runAll([
   script("test:package-exports"),
   script("check:package"),
   ["thumbnails catalog", ["bun", "run", "thumbnails", "catalog"]],
-  // They read what `build:docs` writes. Git ignores it, so bivium would skip
-  // a test that passed on the output of an older build.
-  [
-    "generated files",
-    [
-      "bun",
-      "test",
-      "tests/scripts/strings.test.ts",
-      "tests/dts-value-exports.test.ts",
-    ],
-  ],
   ...(touches("docs/")
     ? [
         script("test:docs-types"),

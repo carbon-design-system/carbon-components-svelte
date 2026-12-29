@@ -1,5 +1,5 @@
 // @vitest-environment node
-// @depends-on src/**
+// @depends-on src/** src/index.d.ts
 
 // A hand-written `.d.ts` next to a `.js` module is the module's public
 // type: `./src/*` is a public export. Each side must cover the other's
