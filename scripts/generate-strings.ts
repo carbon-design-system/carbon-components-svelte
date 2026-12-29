@@ -20,7 +20,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const ROOT = join(import.meta.dirname, "..");
-export const API_PATH = join(ROOT, "docs/src/COMPONENT_API.json");
+const API_PATH = join(ROOT, "docs/src/COMPONENT_API.json");
 export const STRINGS_PATH = join(ROOT, "i18n/strings.json");
 
 type ApiProp = {
@@ -38,7 +38,7 @@ type ApiComponent = {
 };
 
 /** How to read a `default`. */
-export type DefaultKind =
+type DefaultKind =
   /** The English text. */
   | "text"
   /** The source of the function that builds the English text. */
@@ -48,7 +48,7 @@ export type DefaultKind =
   /** No default: the prop is unset. */
   | "none";
 
-export type TextEntry = {
+type TextEntry = {
   component: string;
   prop: string;
   type: string;
@@ -56,7 +56,7 @@ export type TextEntry = {
   defaultKind: DefaultKind;
 };
 
-export type TranslateWithIdEntry = {
+type TranslateWithIdEntry = {
   component: string;
   prop: string;
   type: string;
@@ -238,7 +238,7 @@ export function buildStrings(
   };
 }
 
-export function renderStrings(strings: Strings): string {
+function renderStrings(strings: Strings): string {
   return `${JSON.stringify(strings, null, 2)}\n`;
 }
 

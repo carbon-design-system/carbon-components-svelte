@@ -91,10 +91,7 @@ function removable(code: string, comment: ScriptComment): boolean {
 }
 
 /** The comments to remove from `code`, in source order. */
-export function removableComments(
-  code: string,
-  kind: SourceKind = "js",
-): Removal[] {
+function removableComments(code: string, kind: SourceKind = "js"): Removal[] {
   const ast =
     kind === "svelte" ? parse(code, { css: false }) : parseModule(code);
   const removals: Removal[] = [];

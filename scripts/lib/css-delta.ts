@@ -19,7 +19,7 @@ type StyleSeeds = { files: string[] } | { reason: string };
  * rule (`@font-face`), or a rule whose required classes no source spells
  * (ones a dependency adds).
  */
-export type StyleChange = { selectors: string[] } | { reason: string };
+type StyleChange = { selectors: string[] } | { reason: string };
 
 /** At-rules whose blocks hold style rules, which `parseRules` reads. */
 const GROUPING = new Set([
