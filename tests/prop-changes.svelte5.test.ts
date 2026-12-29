@@ -1,4 +1,5 @@
-// @depends-on src/**
+// @depends-on-each src/**/*.svelte
+// @glob-registry
 
 // A prop changed after mount leaves the page as if the component had started
 // with it. Each component is mounted twice per prop: once with the prop
@@ -8,6 +9,7 @@
 import { render } from "@testing-library/svelte";
 import { type ComponentType, type SvelteComponent, tick } from "svelte";
 import type { Expression } from "svelte-ast";
+import { biviumCases } from "../e2e/helpers/bivium-cases";
 import barrel from "../src/index.js?raw";
 import vizBarrel from "../src/viz/index.js?raw";
 import { KEPT, SETUPS } from "./prop-changes.data";
@@ -40,6 +42,11 @@ const components = Object.entries({
     })),
   )
   .filter(({ name }) => !NEEDS_PARENT.has(name));
+
+const cases = biviumCases("tests/prop-changes.svelte5.test.ts");
+const swept = components.filter(
+  ({ path }) => !cases || cases.has(path.slice("../".length)),
+);
 
 /** A later value for a prop whose type or default doesn't tell one. */
 const BY_NAME: Props = {
@@ -144,7 +151,7 @@ describe("prop changes", () => {
     ).toEqual([]);
   });
 
-  it.each(components)(
+  it.each(swept)(
     "$name follows its props",
     async ({ name, path }) => {
       const load = modules[path];

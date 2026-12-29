@@ -1,10 +1,10 @@
 // @vitest-environment node
-// @depends-on src/**/*.svelte
+// @depends-on-each src/**/*.svelte
 import { fileURLToPath } from "node:url";
 import { SETUPS } from "./prop-changes.data";
 import type { Diff } from "./utils/dom-diff";
 import { hydrateFixtures, type HydrateResult } from "./utils/hydrate";
-import { publicComponents } from "./utils/public-components";
+import { sweptComponents } from "./utils/public-components";
 
 // The server's markup is what the page shows, and what a screen reader
 // reads, until the script loads. Each public component renders on the server
@@ -43,20 +43,21 @@ const KNOWN: Record<string, string> = {
   VirtualList: MEASURED,
 };
 
+const components = sweptComponents("tests/hydrate-sweep.hydrate.test.ts");
 let results: Map<string, HydrateResult>;
 
 beforeAll(async () => {
   const list = await hydrateFixtures(
-    publicComponents.map(({ name, file }) => ({
+    components.map(({ name, file }) => ({
       fixture: fileURLToPath(new URL(`../${file}`, import.meta.url)),
       props: SETUPS[name]?.props,
     })),
   );
-  results = new Map(publicComponents.map(({ name }, i) => [name, list[i]]));
+  results = new Map(components.map(({ name }, i) => [name, list[i]]));
 }, 120_000);
 
 describe("hydration", () => {
-  it.each(publicComponents)("keeps the server markup of $name", ({ name }) => {
+  it.each(components)("keeps the server markup of $name", ({ name }) => {
     const result = results.get(name);
     assert(result);
     const found = {

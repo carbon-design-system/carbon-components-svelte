@@ -1,4 +1,6 @@
+// @glob-registry
 import type { ComponentType, SvelteComponent } from "svelte";
+import { biviumCases } from "../../e2e/helpers/bivium-cases";
 import barrel from "../../src/index.js?raw";
 import vizBarrel from "../../src/viz/index.js?raw";
 import { NEEDS_PARENT } from "./needs-parent";
@@ -32,3 +34,12 @@ export const publicComponents = Object.entries({
     }),
   )
   .filter(({ name }) => !NEEDS_PARENT.has(name));
+
+/**
+ * The components a sweep mounts: the ones bivium lists for `testFile`, which
+ * names them in `@depends-on-each`, or all of them without a list.
+ */
+export function sweptComponents(testFile: string) {
+  const cases = biviumCases(testFile);
+  return publicComponents.filter(({ file }) => !cases || cases.has(file));
+}

@@ -1,7 +1,10 @@
 // @vitest-environment node
+// @depends-on-each src/**/*.svelte
+// @glob-registry
 import { JSDOM } from "jsdom";
 import type { ComponentType, SvelteComponent } from "svelte";
 import { render } from "svelte/server";
+import { biviumCases } from "../e2e/helpers/bivium-cases";
 import barrel from "../src/index.js?raw";
 import vizBarrel from "../src/viz/index.js?raw";
 import { SETUPS } from "./prop-changes.data";
@@ -31,6 +34,11 @@ const components = Object.entries({
     const path = `${dir}${file}`;
     return { name, path, open: OPEN_PROP.test(sources[path] ?? "") };
   }),
+);
+
+const cases = biviumCases("tests/ssr-smoke.ssr.test.ts");
+const swept = components.filter(
+  ({ path }) => !cases || cases.has(path.slice("../".length)),
 );
 
 /** Attribute values and text that a missing or wrong prop renders. */
@@ -65,7 +73,7 @@ it("flags undefined, [object Object], and NaN", () => {
   ]);
 });
 
-describe.each(components)("$name", ({ name, path, open }) => {
+describe.each(swept)("$name", ({ name, path, open }) => {
   const load = () => {
     const loadModule = modules[path];
     assert(loadModule);

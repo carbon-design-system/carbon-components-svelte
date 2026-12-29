@@ -95,6 +95,7 @@ jobs:
       # The fixture pages the sweep tests run, space-separated; empty for
       # every page. Only a PR that reaches some pages and not others has it.
       e2e-cases: ${{ steps.select.outputs.e2e-cases }}
+      unit-cases: ${{ steps.select.outputs.unit-cases }}
       # One entry per e2e shard, `{"shard":n,"files":"a b","cases":{}}`,
       # balanced by recorded durations; empty when bivium didn't plan.
       # `cases` maps each sweep split across shards to its pages here.
@@ -449,8 +450,15 @@ jobs:
       - name: Test (Svelte 5)
         env:
           TESTS: ${{ needs.changes.outputs.unit-tests }}
+          CASES: ${{ needs.changes.outputs.unit-cases }}
           SHARD: ${{ matrix.shard }}/${{ strategy.job-total }}
         run: |
+          # The components the change reaches, for the sweeps that mount
+          # every one (tests/utils/public-components.ts).
+          if [ -n "$CASES" ]; then
+            printf '%s\n' $CASES > "$RUNNER_TEMP/cases.txt"
+            export BIVIUM_CASES="$RUNNER_TEMP/cases.txt"
+          fi
           timings=(--timings="$RUNNER_TEMP/unit-timings.json" --timings=.timings/unit.json --update-timings)
           report=(--reporter-outfile="$RUNNER_TEMP/reports/unit.xml")
           case "$TESTS" in
