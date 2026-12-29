@@ -35,6 +35,7 @@ maxWarnings = 0
   "error",
   { "ts-expect-error" = false, "ts-nocheck" = false },
 ]
+"@typescript-eslint/consistent-generic-constructors" = "error"
 "@typescript-eslint/no-useless-empty-export" = "error"
 "array-callback-return" = "error"
 "default-param-last" = "error"
