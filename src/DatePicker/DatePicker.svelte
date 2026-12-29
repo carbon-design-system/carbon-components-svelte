@@ -1007,7 +1007,7 @@
   function buildCalendarDetail() {
     const dates = engine?.selectedDates || [];
     return {
-      selectedDates: dates.map((date) => new Date(date.getTime())),
+      selectedDates: dates.map((date) => new Date(date)),
       dateStr: currentDateStr(),
     };
   }

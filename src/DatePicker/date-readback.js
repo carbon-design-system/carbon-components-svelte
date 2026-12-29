@@ -106,7 +106,7 @@ export function swapDayAndMonth(date) {
   const day = date.getDate();
   const month = date.getMonth() + 1;
   if (day > 12 || day === month) return undefined;
-  const swapped = new Date(date.getTime());
+  const swapped = new Date(date);
   swapped.setMonth(day - 1, month);
   return swapped;
 }
