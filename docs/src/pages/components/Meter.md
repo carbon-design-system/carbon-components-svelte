@@ -1,6 +1,7 @@
 ---
 components: ["Meter"]
 description: Meter shows usage against a fixed capacity, with optional warning and error thresholds. It is not a progress bar; nothing is in progress and nothing finishes.
+keywords: ["gauge", "quota"]
 ---
 
 <script>

@@ -1,6 +1,7 @@
 ---
 components: ["Loading"]
 description: Loading indicators display a full-screen or inline spinner, ideal for showing progress during page loads or data fetching.
+keywords: ["busy"]
 ---
 
 <script>

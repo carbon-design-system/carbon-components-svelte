@@ -1,6 +1,7 @@
 ---
 components: ["InlineLoading"]
 description: Inline loading indicators are compact, embeddable indicators ideal for showing progress during inline operations like form submissions or data updates.
+keywords: ["spinner"]
 ---
 
 <script>
