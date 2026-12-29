@@ -1,6 +1,7 @@
 ---
 components: ["ProgressIndicator", "ProgressStep", "ProgressIndicatorSkeleton"]
 description: Progress indicators show progress through a sequence of steps, with horizontal and vertical layouts and step states.
+keywords: ["wizard", "stepper"]
 ---
 
 <script>

@@ -1,6 +1,7 @@
 ---
 components: ["RadialProgress"]
 description: Radial progress shows a value on a circular, three-quarter, or half arc, with room for a number in the center.
+keywords: ["gauge"]
 ---
 
 <script>

@@ -1,6 +1,7 @@
 ---
 components: ["Stepper"]
 description: Steppers walk through a multi-step flow, such as a checkout or sign-up, with progress, one step's content at a time, Back and Continue, and a final submit.
+keywords: ["wizard"]
 ---
 
 ## Basic
