@@ -100,6 +100,9 @@ export const CASES: [query: string, id: string, place: number][] = [
   ["help", "Toggletip-page", 3],
   ["lightbox", "ImageViewer-page", 3],
   ["gallery", "ImageViewer-page", 3],
+  ["switch", "Toggle-page", 3],
+  ["segmented control", "ContentSwitcher-page", 3],
+  ["segmented control", "ToggleButtonGroup-page", 3],
   // A section of a page.
   ["multiselect basic", "MultiSelectbasic", 1],
   ["data table sorting", "DataTablesorting", 1],

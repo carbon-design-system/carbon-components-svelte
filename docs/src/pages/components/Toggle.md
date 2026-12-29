@@ -1,6 +1,7 @@
 ---
 components: ["Toggle", "ToggleSkeleton"]
 description: Toggles are a switch-like control for turning options on or off, with support for custom labels, sizes, and states.
+keywords: ["switch"]
 ---
 
 <script>

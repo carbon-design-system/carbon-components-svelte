@@ -1,6 +1,7 @@
 ---
 components: ["ContentSwitcher", "Switch", "SwitchPanel", "ContentSwitcherSkeleton"]
 description: Content switchers let users switch between views or sections of content, organizing related content into distinct categories.
+keywords: ["segmented control"]
 ---
 
 <script>

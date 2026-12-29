@@ -1,6 +1,7 @@
 ---
 components: ["ToggleButtonGroup", "ToggleButton"]
 description: A group of pressable buttons where zero, one, or many can be pressed at once, for immediate-effect on/off commands like text formatting, map-layer toggles, or chart-series toggles.
+keywords: ["segmented control"]
 ---
 
 <script>
