@@ -159,3 +159,82 @@ describe("TokenSearch", () => {
     },
   );
 });
+
+describe("TokenSearch in a flush ActionBar", () => {
+  const barField = () =>
+    screen.getByRole<HTMLInputElement>("combobox", { name: "In a bar" });
+  const menu = () => document.querySelector(".bx--token-search__menu");
+
+  async function type(text: string) {
+    render(TokenSearch, { props: { flush: true } });
+    await user.click(barField());
+    await user.keyboard(text);
+  }
+
+  it("offers a correction in the menu once the caret leaves the mistake", async () => {
+    await type("status:hedl");
+    expect(screen.queryByRole("group")).toBeNull();
+
+    await user.keyboard(" ");
+    const group = screen.getByRole("group", { name: "Status has no “hedl”." });
+    expect(group).toContainElement(
+      screen.getByRole("option", { name: "Did you mean Held?" }),
+    );
+
+    await user.keyboard("{Tab}");
+    expect(barField()).toHaveFocus();
+    expect(barField().value.trim()).toBe("status:held");
+    expect(screen.queryByRole("group")).toBeNull();
+  });
+
+  it("lists the suggestions first, and Tab takes only those", async () => {
+    await type("status:hedl amo");
+    expect(options()).toEqual([
+      expect.stringMatching(/^Amount amount:/),
+      "Did you mean Held?",
+    ]);
+    await user.keyboard("{Tab}");
+    expect(barField()).toHaveValue("status:hedl amount:");
+
+    await user.keyboard("{ArrowDown}{Enter}");
+    expect(barField().value).toMatch(/^status:held amount:/);
+  });
+
+  it("stays closed after Escape until focus comes back", async () => {
+    await type("status:hedl {Escape}");
+    expect(menu()).toBeNull();
+    expect(barField()).toHaveValue("status:hedl ");
+
+    await user.tab();
+    expect(barField()).not.toHaveFocus();
+    await user.click(barField());
+    expect(menu()).not.toBeNull();
+  });
+
+  it("leaves an old mistake alone when Tab only passes through", async () => {
+    await type("status:hedl ");
+    await user.click(document.body);
+    barField().focus();
+    expect(await screen.findByRole("option")).toBeVisible();
+
+    await user.keyboard("{Tab}");
+    expect(barField()).not.toHaveFocus();
+    expect(barField()).toHaveValue("status:hedl ");
+
+    barField().focus();
+    await user.keyboard("{ArrowDown}{Tab}");
+    expect(barField().value.trim()).toBe("status:held");
+  });
+
+  it("is no list without an option", async () => {
+    await type("status:zzzzzz ");
+    expect(menu()).toHaveTextContent("Status has no “zzzzzz”.");
+    expect(screen.queryByRole("listbox")).toBeNull();
+    expect(barField()).toHaveAttribute("aria-expanded", "false");
+  });
+
+  it("says how to write the value being typed", async () => {
+    await type("amount:abc");
+    expect(menu()).toHaveTextContent("Write Amount as 10..50, 10.. or ..50.");
+  });
+});

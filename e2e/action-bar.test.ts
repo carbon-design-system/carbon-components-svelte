@@ -1,3 +1,4 @@
+import AxeBuilder from "statius/axe";
 import type { Page } from "statius/test";
 import { expect, test } from "./helpers/host";
 import { parity } from "./helpers/parity";
@@ -468,4 +469,34 @@ test.describe("ActionBar flush", () => {
         .evaluate((node) => getComputedStyle(node).backgroundColor);
     expect(await fill("Approve")).not.toBe(await fill("Request changes"));
   });
+});
+
+test("a flush bar shows a mistake in the menu of its field, not below it", async ({
+  page,
+}) => {
+  await page.goto("/action-bar-flush.html");
+  const bar = page.getByRole("toolbar", { name: "Logs" });
+  const query = page.getByRole("combobox", { name: "Query" });
+  const height = async () => (await bar.boundingBox())?.height;
+  const before = await height();
+
+  await query.fill("servce:pgpool levl:warn lev");
+  await expect(page.getByRole("option")).toHaveCount(3);
+  await expect(page.getByRole("group", { name: /servce/ })).toBeVisible();
+  expect(await height()).toBe(before);
+
+  const { violations } = await new AxeBuilder({ page })
+    .include(".bx--token-search__menu")
+    .include("#logs")
+    .analyze();
+  expect(violations).toEqual([]);
+
+  await query.fill("zzz:pgpool level:zzzzz ");
+  await expect(page.locator(".bx--token-search__menu")).toBeVisible();
+  await expect(page.getByRole("option")).toHaveCount(0);
+  const { violations: alone } = await new AxeBuilder({ page })
+    .include(".bx--token-search__menu")
+    .include("#logs")
+    .analyze();
+  expect(alone).toEqual([]);
 });

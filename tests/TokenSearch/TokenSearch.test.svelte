@@ -1,4 +1,6 @@
 <script lang="ts">
+  import ActionBar from "carbon-components-svelte/ActionBar/ActionBar.svelte";
+  import ActionBarItem from "carbon-components-svelte/ActionBar/ActionBarItem.svelte";
   import type { DataTableFilter } from "carbon-components-svelte/DataTable/column-filters.js";
   import { defineFacets } from "carbon-components-svelte/FilterPanel/filter-model.js";
   import TokenSearch from "carbon-components-svelte/TokenSearch/TokenSearch.svelte";
@@ -8,6 +10,7 @@
   export let query = "";
   export let resultCount: number | undefined = undefined;
   export let props = {};
+  export let flush = false;
   export let onchange: (detail: unknown) => void = () => {};
   export let onsearch: (text: string) => void = () => {};
   export let onclear: () => void = () => {};
@@ -41,6 +44,13 @@
   on:search={({ detail }) => onsearch(detail)}
   on:clear={() => onclear()}
 />
+{#if flush}
+  <ActionBar flush labelText="Payments">
+    <ActionBarItem grow>
+      <TokenSearch labelText="In a bar" {facets} bind:value />
+    </ActionBarItem>
+  </ActionBar>
+{/if}
 <button type="button" on:click={() => (filters = [])}>Clear all</button>
 <button
   type="button"

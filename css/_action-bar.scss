@@ -371,8 +371,8 @@
     --ccs-time-range-height: 100%;
   }
 
-  // No room for the line below the field. It still describes the field, and
-  // a mistake is underlined in it.
+  // No room for the line below the field. It still describes the field, whose
+  // menu shows a mistake.
   .#{$prefix}--action-bar--flush .#{$prefix}--token-search__line {
     @include hidden;
 

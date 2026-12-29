@@ -98,7 +98,8 @@
   export let readonly = false;
 
   /**
-   * Whether the suggestions are open.
+   * Whether the menu is open. It holds the suggestions and, in a flush
+   * ActionBar, what is wrong with the text.
    * @type {boolean}
    * @bindable readonly
    */
@@ -166,8 +167,8 @@
    */
   export let ref = null;
 
-  import { createEventDispatcher, onMount, tick } from "svelte";
-  import { writable } from "svelte/store";
+  import { createEventDispatcher, getContext, onMount, tick } from "svelte";
+  import { readable, writable } from "svelte/store";
   import { facetFilterText } from "../FilterPanel/facet-filter-text.js";
   import Kbd from "../Kbd/Kbd.svelte";
   import { createStatusAnnouncer } from "../ListBox/menu-status.js";
@@ -187,6 +188,10 @@
 
   const dispatch = createEventDispatcher();
   const translate = getTranslateContext();
+  /** A flush bar has no room below the field, so its menu has the messages. */
+  /** @type {import("svelte/store").Readable<boolean>} */
+  const hasMenuMessages =
+    getContext("carbon:ActionBar")?.edgeToEdge ?? readable(false);
 
   /** @type {Record<TokenSearchTranslationId, string>} */
   const defaultTranslations = {
@@ -234,6 +239,7 @@
   /** @type {number | null} */
   let caret = null;
   let wanted = false;
+  let typed = false;
 
   $: words = facetWords(facets);
   $: sync(value, filters, words);
@@ -285,8 +291,10 @@
           dateText: (id) => translateWithId(id, {}),
         })
       : null;
-  $: rows = withoutTyped(suggestions);
-  $: open = rows.length > 0;
+  // Between two words, a correction is more use than the name of each filter.
+  $: hasOnlyNames = Boolean(suggestions?.isName && !suggestions.prefix);
+  $: rows =
+    hasOnlyNames && menuMistakes.length > 0 ? [] : withoutTyped(suggestions);
   $: menuId = `${id}-menu`;
   $: menuSize = normalizeSearchSize(size ?? "lg");
 
@@ -323,6 +331,38 @@
         translateWithId,
       );
   $: lineId = `${id}-line`;
+
+  let dismissed = false;
+  $: hasMessages = $hasMenuMessages && caret !== null && !dismissed;
+  $: menuHint = hasMessages && hint;
+  $: menuMistakes = hasMessages
+    ? mistakes.map((mistake) => ({
+        ...mistake,
+        message: translateWithId(mistake.code, mistake),
+        canFix: mistake.fix !== undefined && !readonly && !disabled,
+      }))
+    : [];
+  $: fixes = menuMistakes.filter(({ canFix }) => canFix);
+  $: hasOptions = rows.length > 0 || fixes.length > 0;
+  $: open = hasOptions || menuMistakes.length > 0 || Boolean(menuHint);
+
+  // Escape closes the menu until something else is wrong.
+  $: problemKey = [...mistakes, hint]
+    .map((problem) => problem && `${problem.code} ${problem.start}`)
+    .join();
+  $: if (problemKey !== undefined) dismissed = false;
+
+  /**
+   * The text cut around the correction, to show it in bold.
+   * @param {string} text
+   * @param {string} fix
+   */
+  function splitFix(text, fix) {
+    const at = text.indexOf(fix);
+    return at < 0
+      ? [text, "", ""]
+      : [text.slice(0, at), fix, text.slice(at + fix.length)];
+  }
 
   /**
    * The text cut where a filter starts and ends.
@@ -458,11 +498,14 @@
     createOptionListNavigator({ getMenuRef: () => menuRef, highlightedId });
   $: if (!open) highlightedId.set(null);
   $: optionId = (/** @type {number} */ index) => `${id}-option-${index}`;
-  // Tab takes the first row once a part of it is typed. Before that it leaves
-  // the field, as it does everywhere.
+  // Tab takes the first row once a part of it is typed, or the first
+  // correction once anything is. Before that it leaves the field, as it does
+  // everywhere.
   $: tabIndex = Math.max(
-    rows.findIndex((_, index) => optionId(index) === $highlightedId),
-    suggestions?.prefix ? 0 : -1,
+    [...rows, ...fixes].findIndex(
+      (_, index) => optionId(index) === $highlightedId,
+    ),
+    (rows.length === 0 ? typed : suggestions?.prefix) ? 0 : -1,
   );
 
   function readCaret() {
@@ -472,6 +515,8 @@
 
   function handleInput() {
     wanted = true;
+    typed = true;
+    dismissed = false;
     highlightedId.set(null);
     readCaret();
     alignSoon();
@@ -486,6 +531,8 @@
     readCaret();
     caret ??= value.length;
     wanted = value === "";
+    typed = false;
+    dismissed = false;
     alignSoon();
   }
 
@@ -514,6 +561,7 @@
           event.preventDefault();
           readCaret();
           wanted = true;
+          dismissed = false;
         }
         break;
       case "Enter": {
@@ -526,9 +574,10 @@
         break;
       }
       case "Tab":
-        if (open && tabIndex >= 0 && !event.shiftKey) {
+        if (hasOptions && tabIndex >= 0 && !event.shiftKey) {
           event.preventDefault();
-          choose(rows[tabIndex]);
+          if (tabIndex < rows.length) choose(rows[tabIndex]);
+          else correct(fixes[tabIndex - rows.length].fix ?? "");
         }
         break;
       case "Escape":
@@ -537,6 +586,7 @@
           event.preventDefault();
           event.stopImmediatePropagation();
           wanted = false;
+          dismissed = true;
         }
         break;
     }
@@ -604,8 +654,8 @@
     tabindex={0}
     aria-autocomplete="list"
     aria-haspopup="listbox"
-    aria-expanded={open}
-    aria-controls={open ? menuId : undefined}
+    aria-expanded={hasOptions}
+    aria-controls={hasOptions ? menuId : undefined}
     aria-activedescendant={$highlightedId ?? undefined}
     aria-invalid={mistakes.length > 0 ? "true" : undefined}
     {...$$restProps}
@@ -678,9 +728,11 @@
     <div
       bind:this={menuRef}
       id={menuId}
-      role="listbox"
+      role={hasOptions ? "listbox" : undefined}
       tabindex="-1"
-      aria-label={suggestions?.name || translateWithId("filterNames", {})}
+      aria-label={hasOptions
+        ? suggestions?.name || translateWithId("filterNames", {})
+        : undefined}
       class="bx--search-menu__menu bx--search-menu__menu--{menuSize} bx--token-search__menu"
       on:mousedown|preventDefault
     >
@@ -712,6 +764,59 @@
             <bdi class:bx--token-search__count={true}
               >{row.count.toLocaleString(locale ?? "en-US")}</bdi
             >
+          {/if}
+        </div>
+      {/each}
+      {#if menuHint}
+        <div role="presentation" class:bx--search-menu-group__header={true}>
+          {translateWithId(menuHint.code, menuHint)}
+        </div>
+      {/if}
+      {#each menuMistakes as mistake, position (mistake.start)}
+        {@const messageId = `${menuId}-${mistake.start}`}
+        <div
+          role={hasOptions ? "group" : undefined}
+          aria-labelledby={hasOptions ? messageId : undefined}
+          class:bx--search-menu-group--divider={position > 0 ||
+            rows.length > 0 ||
+            menuHint}
+        >
+          <div
+            id={messageId}
+            role="presentation"
+            class:bx--search-menu-group__header={true}
+            class:bx--token-search__problem={true}
+          >
+            {mistake.message}
+          </div>
+          {#if mistake.canFix}
+            {@const index =
+              rows.length +
+              fixes.findIndex(({ start }) => start === mistake.start)}
+            {@const [before, fix, after] = splitFix(
+              translateWithId("didYouMean", { fix: mistake.fixName }),
+              mistake.fixName ?? "",
+            )}
+            <!-- svelte-ignore a11y-click-events-have-key-events -->
+            <div
+              id={optionId(index)}
+              role="option"
+              tabindex="-1"
+              aria-selected={$highlightedId === optionId(index)}
+              class:bx--search-menu-item={true}
+              class:bx--search-menu-item--highlighted={$highlightedId ===
+                optionId(index)}
+              on:click={() => correct(mistake.fix ?? "")}
+              on:mouseenter={() => setPointerActive(optionId(index))}
+              on:mouseleave={() => setPointerActive(null)}
+            >
+              <span class:bx--token-search__label={true}
+                >{before}<strong>{fix}</strong>{after}</span
+              >
+              {#if index === tabIndex}
+                <Kbd size="sm" shortcut="Tab" aria-hidden="true" />
+              {/if}
+            </div>
           {/if}
         </div>
       {/each}
