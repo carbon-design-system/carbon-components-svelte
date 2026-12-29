@@ -1,6 +1,7 @@
 ---
 components: ["Select", "SelectItem", "SelectItemGroup", "SelectSkeleton", "FluidSelectSkeleton"]
 description: Selects provide a dropdown menu for selecting a single option, with various states, sizes, validation, and helper text.
+keywords: ["dropdown"]
 ---
 
 <script>

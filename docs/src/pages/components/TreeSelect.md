@@ -1,6 +1,7 @@
 ---
 components: ["TreeSelect"]
 description: Tree selects pick one node, or many with checkboxes, from a hierarchy in a dropdown menu, with search, counts per branch, and lazy loading.
+keywords: ["cascader"]
 ---
 
 <script>

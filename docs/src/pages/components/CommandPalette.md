@@ -1,6 +1,7 @@
 ---
 components: ["CommandPalette"]
 description: Command palette is one search for pages, commands and resources, opened from the header or with a shortcut.
+keywords: ["cmdk", "spotlight", "quick actions"]
 ---
 
 ## Basic

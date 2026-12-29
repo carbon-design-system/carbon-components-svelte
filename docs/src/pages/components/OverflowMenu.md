@@ -1,6 +1,7 @@
 ---
 components: ["OverflowMenu", "OverflowMenuItem"]
 description: Overflow menus present a list of actions in a compact dropdown, ideal for secondary or overflow actions.
+keywords: ["kebab", "three dots", "ellipsis"]
 ---
 
 <script>
