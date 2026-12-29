@@ -979,7 +979,7 @@ $list-box-width: 100%;
   .#{$prefix}--list-box[data-invalid] .#{$prefix}--list-box__selection::before,
   .#{$prefix}--list-box--warning .#{$prefix}--list-box__selection::before {
     position: absolute;
-    top: to-rem(4px);
+    top: calc(50% - #{to-rem(8px)});
     width: 1px;
     height: $carbon--spacing-05;
     background-color: $border-subtle;

@@ -382,8 +382,8 @@
 
   .#{$prefix}--btn--primary.#{$prefix}--batch-summary__cancel::before {
     position: absolute;
-    //visually 16px spacing is 1px too low
-    top: to-rem(15px);
+    inset-block: 0;
+    margin-block: auto;
     @include ccs-inset-inline($start: 0); // ccs: the divider sits at the button's inline start
     display: block;
     width: to-rem(1px);
@@ -548,7 +548,7 @@
   // V11: remove --small selector block
   .#{$prefix}--table-toolbar--small
     .#{$prefix}--btn--primary.#{$prefix}--batch-summary__cancel::before {
-    top: to-rem(8px);
+    top: to-rem(2px);
   }
 
   // V11: remove --small selector block
@@ -693,7 +693,7 @@
 
   .#{$prefix}--table-toolbar--xs
     .#{$prefix}--btn--primary.#{$prefix}--batch-summary__cancel::before {
-    top: to-rem(4px);
+    top: to-rem(2px);
   }
 
   .#{$prefix}--table-toolbar--xs
