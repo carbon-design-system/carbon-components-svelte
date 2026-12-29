@@ -12,8 +12,8 @@
    * @property {string} last The last address, such as `"10.240.0.255"`.
    * @property {bigint} count The number of addresses in the block.
    * @typedef {{ code: "format" } | { code: "host-bits"; suggestion: string } | { code: "outside"; within: string } | { code: "overlap"; block: CidrInputBlock }} CidrInputIssue
-   * @event {{ value: string; valid: boolean; range: CidrInputRange | null; issue: CidrInputIssue | null }} input
-   * @event {{ value: string; valid: boolean; range: CidrInputRange | null; issue: CidrInputIssue | null }} change
+   * @event {{ value: string; valid: boolean; range: CidrInputRange | null; issue: CidrInputIssue | null }} input - Dispatched on every edit.
+   * @event {{ value: string; valid: boolean; range: CidrInputRange | null; issue: CidrInputIssue | null }} change - Dispatched when the user commits an edit, such as by leaving the field.
    * @slot {{}} labelChildren
    * @restProps {input}
    */

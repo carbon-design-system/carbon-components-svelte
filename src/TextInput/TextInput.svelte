@@ -2,8 +2,8 @@
   /** @restProps {input} */
 
   /**
-   * @event {null | number | string} change
-   * @event {null | number | string} input
+   * @event {null | number | string} change - Dispatched when the user commits an edit, such as by leaving the field, with the value.
+   * @event {null | number | string} input - Dispatched on every edit, with the value.
    * @slot {{}} decorator - Render an `AILabel` or another decorator at the end of the field.
    */
 
