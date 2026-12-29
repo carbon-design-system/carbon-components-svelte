@@ -10,6 +10,7 @@ import { highlight, tokenize } from "../src/syntax/tokenize.js";
 const component = readFileSync("src/DataTable/DataTable.svelte", "utf8");
 const script = readFileSync("src/syntax/tokenize.js", "utf8");
 const styles = readFileSync("css/_popover.scss", "utf8");
+const workflow = readFileSync(".github/workflows/checks.yml", "utf8");
 
 group("tokenize a Svelte component, repeated", () => {
   for (const copies of range(1, 16)) {
@@ -22,6 +23,7 @@ group("tokenize by language", () => {
   task("svelte (DataTable.svelte)", () => tokenize(component, "svelte"));
   task("js (tokenize.js)", () => tokenize(script, "js"));
   task("scss (_popover.scss)", () => tokenize(styles, "scss"));
+  task("yaml (checks.yml)", () => tokenize(workflow, "yaml"));
 });
 
 group("highlight to HTML spans", () => {
