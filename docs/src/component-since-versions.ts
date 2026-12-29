@@ -143,6 +143,7 @@ export const COMPONENT_SINCE_VERSIONS: Record<string, string> = {
   LiveSparkline: "0.115.0",
   Loading: "0.2.0",
   LocalStorage: "0.30.0",
+  LogViewer: "0.115.0",
   LollipopChart: "0.115.0",
   MarimekkoChart: "0.115.0",
   Markdown: "0.115.0",
