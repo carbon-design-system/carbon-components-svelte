@@ -21,7 +21,8 @@ import { tokenize } from "./tokenize.js";
  * element on the page.
  *
  * A Svelte action: `<pre use:highlightCode={"ts"}>`.
- * Without Highlight API support (`CSS.highlights`) it does nothing.
+ * Without Highlight API support (`CSS.highlights`) it does nothing, and in
+ * forced colors the code keeps the system's text color.
  * @param {HTMLElement} node
  * @param {string | HighlightCodeOptions} options - a language, or options
  * @returns {{ update: (options: string | HighlightCodeOptions) => void; destroy: () => void }}
@@ -37,6 +38,7 @@ export function highlightCode(node, options) {
   let owned = new Map();
   const target = () => node.querySelector("code") ?? node;
   let root = target();
+  const forcedColors = window.matchMedia?.("(forced-colors: active)");
 
   const clear = () => {
     for (const [name, ranges] of owned) {
@@ -53,6 +55,9 @@ export function highlightCode(node, options) {
     observer.takeRecords();
     clear();
     root = target();
+    // The browser paints every registered highlight in its selection colors,
+    // which CSS can't undo.
+    if (forcedColors?.matches) return;
     const texts = textNodes(root);
     const tokens = tokenize(texts.map((text) => text.data).join(""), language);
     if (!tokens) return;
@@ -112,6 +117,7 @@ export function highlightCode(node, options) {
     childList: true,
     subtree: true,
   });
+  forcedColors?.addEventListener("change", paint);
 
   paint();
 
@@ -122,6 +128,7 @@ export function highlightCode(node, options) {
     },
     destroy: () => {
       observer.disconnect();
+      forcedColors?.removeEventListener("change", paint);
       clear();
       node.removeAttribute("data-ccs-highlight");
     },

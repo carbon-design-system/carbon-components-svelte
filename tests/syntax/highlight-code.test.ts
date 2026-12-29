@@ -134,6 +134,26 @@ describe("highlightCode", () => {
     expect(registry().size).toBe(0);
   });
 
+  it("leaves the code plain while colors are forced", () => {
+    const forcedColors = Object.assign(new EventTarget(), { matches: true });
+    vi.stubGlobal("matchMedia", () => forcedColors);
+    const force = (matches: boolean) => {
+      forcedColors.matches = matches;
+      forcedColors.dispatchEvent(new Event("change"));
+    };
+    const action = highlightCode(mount("<code>true</code>"), "js");
+    expect(registry().size).toBe(0);
+
+    force(false);
+    expect(painted()).toEqual(["syntax-bool: true"]);
+    force(true);
+    expect(registry().size).toBe(0);
+
+    action.destroy();
+    force(false);
+    expect(registry().size).toBe(0);
+  });
+
   it("leaves the code plain without the Highlight API or a known language", () => {
     const code = mount("<code>let a</code>");
     highlightCode(code, "cobol");
