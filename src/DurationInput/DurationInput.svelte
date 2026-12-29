@@ -1,6 +1,6 @@
 <script>
   /**
-   * @event {{ value: number | null }} change
+   * @event {{ value: number | null }} change - Dispatched when the user changes the duration, with the total or `null`.
    * @slot {{}} labelChildren
    * @restProps {div}
    */

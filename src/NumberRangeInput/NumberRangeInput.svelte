@@ -3,8 +3,8 @@
    * @typedef {"belowMin" | "aboveMax" | "step" | "crossedMin" | "crossedMax" | "requiredMin" | "requiredMax" | "misplacedSeparator"} NumberRangeInputTranslationId
    * @typedef {number | null} NumberRangeInputEnd
    * @typedef {[NumberRangeInputEnd, NumberRangeInputEnd]} NumberRangeInputValue
-   * @event {{ value: NumberRangeInputValue; valid: boolean }} input
-   * @event {{ value: NumberRangeInputValue; valid: boolean }} change
+   * @event {{ value: NumberRangeInputValue; valid: boolean }} input - Dispatched on every edit of either end.
+   * @event {{ value: NumberRangeInputValue; valid: boolean }} change - Dispatched when the user commits an edit of either end, such as by leaving the field.
    * @slot {{}} labelChildren
    * @restProps {div}
    */
