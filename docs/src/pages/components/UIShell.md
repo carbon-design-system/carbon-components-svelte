@@ -32,6 +32,7 @@ components:
     "HeaderGlobalAction",
   ]
 description: The UI shell provides components for building application shells and navigation — header, side navigation, and content areas.
+keywords: ["navbar", "sidebar", "hamburger", "topbar"]
 ---
 
 ## Header
