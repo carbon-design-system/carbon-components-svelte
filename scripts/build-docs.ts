@@ -4,6 +4,7 @@ import { sveld } from "sveld";
 
 const API_FILE = "docs/src/COMPONENT_API.json";
 const VIZ_API_FILE = "docs/src/.COMPONENT_API_VIZ.json";
+const BOUNDARY_API_FILE = "docs/src/.COMPONENT_API_BOUNDARY.json";
 
 const SVELD_OPTIONS = {
   // Parse each `@example`'s markup, so a broken one fails static-checks
@@ -65,26 +66,38 @@ const SVELD_VIZ_OPTIONS = {
   },
 };
 
+// `carbon-components-svelte/boundary` needs Svelte 5, so its components stay
+// out of the root barrel. The first pass already wrote their types.
+const SVELD_BOUNDARY_OPTIONS = {
+  checkExamples: "syntax" as const,
+  entry: "src/ErrorBoundary/index.js",
+  types: false,
+  json: true,
+  jsonOptions: {
+    outFile: BOUNDARY_API_FILE,
+  },
+};
+
 type ComponentApi = {
   total: number;
   components: { moduleName: string }[];
 };
 
-/** Adds the `viz` components to the one API file the docs read. */
-async function mergeVizApi() {
+/** Adds a subpath's components to the one API file the docs read. */
+async function mergeApi(file: string, entry: string) {
   const api: ComponentApi = await Bun.file(API_FILE).json();
-  const viz: ComponentApi = await Bun.file(VIZ_API_FILE).json();
-  await rm(VIZ_API_FILE);
+  const extra: ComponentApi = await Bun.file(file).json();
+  await rm(file);
 
   const names = new Set(api.components.map((c) => c.moduleName));
-  const clash = viz.components.find((c) => names.has(c.moduleName));
+  const clash = extra.components.find((c) => names.has(c.moduleName));
   if (clash) {
     throw new Error(
-      `[build-docs] ${clash.moduleName} is exported from both src/index.js and src/viz/index.js`,
+      `[build-docs] ${clash.moduleName} is exported from both src/index.js and ${entry}`,
     );
   }
 
-  api.components = [...api.components, ...viz.components].sort((a, b) =>
+  api.components = [...api.components, ...extra.components].sort((a, b) =>
     a.moduleName.localeCompare(b.moduleName),
   );
   api.total = api.components.length;
@@ -104,7 +117,9 @@ const strict = !process.argv.includes("--no-strict");
 const format = process.env.GITHUB_ACTIONS ? "github" : "text";
 const { exitCode } = await sveld({ ...SVELD_OPTIONS, strict, format });
 const viz = await sveld({ ...SVELD_VIZ_OPTIONS, strict, format });
-await mergeVizApi();
+await mergeApi(VIZ_API_FILE, SVELD_VIZ_OPTIONS.entry);
+const boundary = await sveld({ ...SVELD_BOUNDARY_OPTIONS, strict, format });
+await mergeApi(BOUNDARY_API_FILE, SVELD_BOUNDARY_OPTIONS.entry);
 
 console.timeEnd("[build-docs]");
-process.exitCode = exitCode || viz.exitCode;
+process.exitCode = exitCode || viz.exitCode || boundary.exitCode;
