@@ -84,6 +84,7 @@ maxWarnings = 0
 "prefer-object-has-own" = "error"
 "prefer-template" = "error"
 "require-await" = "error"
+"import/newline-after-import" = "error"
 "import/no-commonjs" = "error"
 "import/no-cycle" = "error"
 "import/no-useless-path-segments" = "error"

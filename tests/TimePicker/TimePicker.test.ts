@@ -9,6 +9,7 @@ import TimePicker from "./TimePicker.test.svelte";
 import TimePickerCustom from "./TimePickerCustom.test.svelte";
 import TimePickerSelectDefault from "./TimePickerSelect.default.test.svelte";
 import TimePickerSelectEvents from "./TimePickerSelectEvents.test.svelte";
+
 const UTC_OFFSETS = [
   { value: 0, text: "UTC" },
   { value: -7, text: "PDT" },
