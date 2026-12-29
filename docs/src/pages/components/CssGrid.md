@@ -5,7 +5,7 @@ description: CssGrid lays out a page on Carbon's 2x grid with CSS Grid, so colum
 
 ## Basic
 
-`CssGrid` is the CSS Grid mode of the [Carbon grid](https://carbondesignsystem.com/elements/2x-grid/overview/). It uses the same breakpoints, column counts, gutters and margins as the flexbox [Grid](/components/Grid). Each `CssColumn` is a grid item, so there is no `Row`. Columns wrap to a new row when the current one is full.
+`CssGrid` is the CSS Grid mode of the [Carbon grid](https://carbondesignsystem.com/building-blocks/foundations/2x-grid/overview). It uses the same breakpoints, column counts, gutters and margins as the flexbox [Grid](/components/Grid). Each `CssColumn` is a grid item, so there is no `Row`. Columns wrap to a new row when the current one is full.
 
 Set `sm`, `md`, `lg`, `xlg` or `max` to the number of columns to span from that breakpoint up.
 

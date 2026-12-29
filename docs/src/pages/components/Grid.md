@@ -5,7 +5,7 @@ description: The Carbon grid system provides a responsive layout structure using
 
 ## Basic
 
-The [Carbon grid system](https://carbondesignsystem.com/elements/2x-grid/overview/) uses a responsive column structure where the total number of columns changes based on screen size. Column spans are relative to the total columns at each breakpoint — to create a full-width column, use `sm={4} md={8} lg={16}` instead of the same value across all breakpoints.
+The [Carbon grid system](https://carbondesignsystem.com/building-blocks/foundations/2x-grid/overview) uses a responsive column structure where the total number of columns changes based on screen size. Column spans are relative to the total columns at each breakpoint — to create a full-width column, use `sm={4} md={8} lg={16}` instead of the same value across all breakpoints.
 
 Create a basic grid layout with equal-width columns.
 
