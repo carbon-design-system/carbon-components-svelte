@@ -1,0 +1,287 @@
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/helper-mixins";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+@import "carbon-components/scss/globals/scss/typography";
+@import "./text-tokens";
+
+/// A line that wraps has its edge along all of its rows.
+/// @access private
+/// @group components
+@mixin diff-viewer-wrapped-line {
+  overflow-wrap: anywhere;
+  border-left: var(--ccs-diff-viewer-edge);
+  white-space: pre-wrap;
+
+  &::before {
+    border-left: 0;
+  }
+}
+
+/// DiffViewer: the lines of `code-line` with two numbers and a sign.
+/// @access private
+/// @group components
+@mixin diff-viewer {
+  .#{$prefix}--diff-viewer {
+    container: #{$prefix}--diff-viewer / inline-size;
+    background-color: $background;
+    color: $text-primary;
+  }
+
+  .#{$prefix}--diff-viewer__header {
+    @include type-style("body-compact-01");
+
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    border-block-end: 1px solid $border-subtle;
+    gap: $carbon--spacing-02 $carbon--spacing-04;
+    min-block-size: to-rem(40px);
+    padding: $carbon--spacing-03 $carbon--spacing-05;
+
+    .#{$prefix}--tag {
+      margin: 0;
+    }
+  }
+
+  .#{$prefix}--diff-viewer__name {
+    @include type-style("heading-compact-01");
+
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .#{$prefix}--diff-viewer__folder,
+  .#{$prefix}--diff-viewer__note {
+    color: $text-secondary;
+    font-weight: 400;
+  }
+
+  .#{$prefix}--diff-viewer__actions {
+    display: flex;
+    align-items: center;
+    gap: $carbon--spacing-05;
+    margin-inline-start: auto;
+
+    // Its margin below would lift it off the line of the name.
+    > .#{$prefix}--form-item.#{$prefix}--checkbox-wrapper {
+      margin: 0;
+    }
+  }
+
+  .#{$prefix}--diff-viewer__empty {
+    @include type-style("body-compact-01");
+
+    color: $text-secondary;
+    padding: $carbon--spacing-05;
+  }
+
+  .#{$prefix}--diff-viewer__body {
+    position: relative;
+  }
+
+  .#{$prefix}--diff-viewer__scroller {
+    overflow-x: auto;
+
+    &:focus {
+      @include focus-outline("outline");
+    }
+
+    &:focus:not(:focus-visible) {
+      outline: none;
+    }
+  }
+
+  .#{$prefix}--diff-viewer__focus {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    pointer-events: none;
+
+    .#{$prefix}--diff-viewer__scroller:focus-visible + & {
+      @include focus-outline("outline");
+    }
+  }
+
+  // Two numbers and a sign, with two spaces between them.
+  .#{$prefix}--diff-viewer__lines {
+    --ccs-code-line-digits: var(--ccs-diff-viewer-digits);
+    --ccs-code-line-gutter: calc(
+      (var(--ccs-diff-viewer-digits) * 2 + 5) * (1ch + 0.32px) + #{$carbon--spacing-06}
+    );
+    --ccs-code-line-size: #{to-rem(20px)};
+    // The rest of a wrapped line can't be taken for a line of its own.
+    --ccs-code-line-continue: 2;
+
+    inline-size: max-content;
+    line-height: to-rem(20px);
+    min-inline-size: 100%;
+    tab-size: 4;
+  }
+
+  .#{$prefix}--diff-viewer__lines--whole {
+    --ccs-code-line-gutter: calc(
+      var(--ccs-diff-viewer-digits) * (1ch + 0.32px) + #{$carbon--spacing-07}
+    );
+  }
+
+  .#{$prefix}--diff-viewer__lines .#{$prefix}--code-line {
+    --ccs-code-line-base: #{$background};
+    --ccs-diff-viewer-edge: 3px solid transparent;
+
+    white-space: pre;
+
+    // On the gutter, which stays in place while a long line scrolls.
+    &::before {
+      border-left: var(--ccs-diff-viewer-edge);
+      padding-inline-end: $carbon--spacing-04;
+
+      // `data-previous` is the number before the change.
+      content: attr(data-previous) attr(data-gutter);
+
+      @supports (content: "a" / "b") {
+        content: attr(data-previous) attr(data-gutter) / "";
+      }
+    }
+
+    &--added,
+    &--removed {
+      --ccs-diff-viewer-edge: 3px solid #{$support-success};
+
+      &::before {
+        color: $text-primary;
+      }
+    }
+
+    &--removed {
+      --ccs-diff-viewer-edge: 3px solid #{$support-error};
+    }
+
+    &:focus:not(:focus-visible) {
+      outline: none;
+    }
+
+    &:focus-visible {
+      @include focus-outline("outline");
+    }
+  }
+
+  .#{$prefix}--diff-viewer__change {
+    user-select: none;
+  }
+
+  // As wide as what is in view, and it stays there while the lines scroll.
+  .#{$prefix}--diff-viewer__fold {
+    @include type-style("label-01");
+    @include carbon--font-family("sans");
+
+    position: sticky;
+    display: flex;
+    box-sizing: border-box;
+    align-items: center;
+    border: 0;
+    background-color: $layer;
+    block-size: to-rem(32px);
+    border-block: 1px solid $border-subtle;
+    color: $text-secondary;
+    cursor: pointer;
+    gap: $carbon--spacing-04;
+    inline-size: 100%;
+    inset-inline-start: 0;
+    max-inline-size: 100cqi;
+    padding-inline: $carbon--spacing-05;
+    text-align: start;
+    user-select: none;
+    white-space: nowrap;
+
+    > * {
+      flex: none;
+    }
+
+    &:first-child {
+      border-block-start: 0;
+    }
+
+    &:last-child {
+      border-block-end: 0;
+    }
+
+    &:focus {
+      @include focus-outline("outline");
+    }
+
+    &:focus:not(:focus-visible) {
+      outline: none;
+    }
+  }
+
+  .#{$prefix}--diff-viewer__scope {
+    @include carbon--font-family("mono");
+
+    overflow: hidden;
+    flex: 1;
+    min-inline-size: 0;
+    text-overflow: ellipsis;
+  }
+
+  .#{$prefix}--diff-viewer--wrap {
+    .#{$prefix}--diff-viewer__lines {
+      inline-size: auto;
+    }
+
+    .#{$prefix}--diff-viewer__lines .#{$prefix}--code-line {
+      @include diff-viewer-wrapped-line;
+    }
+  }
+
+  @media (any-hover: hover) {
+    .#{$prefix}--diff-viewer__fold:hover {
+      background-color: $layer-hover;
+      color: $text-primary;
+    }
+  }
+
+  // The number after the change is enough, and long lines wrap.
+  @container #{$prefix}--diff-viewer (width < #{to-rem(672px)}) {
+    .#{$prefix}--diff-viewer__lines {
+      inline-size: auto;
+
+      &:not(.#{$prefix}--diff-viewer__lines--whole) {
+        --ccs-code-line-gutter: calc(
+          (var(--ccs-diff-viewer-digits) + 3) * (1ch + 0.32px) +
+            #{$carbon--spacing-06}
+        );
+      }
+    }
+
+    .#{$prefix}--diff-viewer__lines .#{$prefix}--code-line {
+      @include diff-viewer-wrapped-line;
+
+      &::before {
+        content: attr(data-gutter);
+
+        @supports (content: "a" / "b") {
+          content: attr(data-gutter) / "";
+        }
+      }
+    }
+  }
+
+  // The tints are gone: a line at the edge, double where one was removed.
+  @media (forced-colors: active) {
+    .#{$prefix}--diff-viewer__lines .#{$prefix}--code-line {
+      --ccs-diff-viewer-edge: 3px solid Canvas;
+
+      &--added {
+        --ccs-diff-viewer-edge: 3px solid CanvasText;
+      }
+
+      &--removed {
+        --ccs-diff-viewer-edge: 3px double CanvasText;
+      }
+    }
+  }
+}
+
+@include exports("diff-viewer") {
+  @include diff-viewer;
+}

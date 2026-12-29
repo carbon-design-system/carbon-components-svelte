@@ -1,0 +1,326 @@
+<script>
+  /**
+   * @typedef {"new" | "deleted" | "renamed"} DiffViewerStatus
+   * @typedef {{ kind: "binary" } | { kind: "lineEndings"; from: "LF" | "CRLF"; to: "LF" | "CRLF" } | { kind: "finalNewline"; added: boolean }} DiffViewerNote
+   * @typedef {{ type: string | null; text: string }} DiffViewerToken
+   */
+
+  /**
+   * @slot {{}} actions - Controls at the end of the header, such as a "Viewed" checkbox
+   * @restProps {div}
+   */
+
+  /**
+   * Specify the text before the change. Leave it out for a new file.
+   * @type {string | undefined}
+   */
+  export let oldText = undefined;
+
+  /**
+   * Specify the text after the change. Leave it out for a deleted file.
+   * @type {string | undefined}
+   */
+  export let newText = undefined;
+
+  /** Specify the name of the file. It names the diff for screen readers too. */
+  export let fileName = "";
+
+  /**
+   * Specify the name before the change, for a file that was renamed.
+   * @type {string | undefined}
+   */
+  export let previousFileName = undefined;
+
+  /** Specify the accessible name of a diff without a `fileName` */
+  export let labelText = "Changes";
+
+  /**
+   * Specify the level of the heading with the file's name. Defaults to one
+   * below the enclosing `Section`, otherwise to 3.
+   * @type {1 | 2 | 3 | 4 | 5 | 6 | undefined}
+   */
+  export let headingLevel = undefined;
+
+  /**
+   * Specify what else changed, after the file's name, such as "Executable"
+   * or the sizes of a binary file.
+   * @type {string | undefined}
+   */
+  export let note = undefined;
+
+  /**
+   * Specify a function that returns the tokens of each text, such as
+   * `tokenize` from `carbon-components-svelte/syntax`, to color the code.
+   * Load `css/syntax.css` and `css/syntax-tokens.css` for the colors.
+   * @type {undefined | ((code: string, language: string) => ReadonlyArray<DiffViewerToken> | undefined)}
+   */
+  export let highlight = undefined;
+
+  /** Specify the language that `highlight` gets, such as `"ts"` */
+  export let language = "";
+
+  /**
+   * Specify how many unchanged lines to show before and after a change. The
+   * others are folded. Set it to `Infinity` to show the whole file.
+   */
+  export let contextLines = 3;
+
+  /**
+   * Set to `true` to wrap long lines. Otherwise the lines scroll sideways.
+   * In a narrow diff they always wrap.
+   */
+  export let wrapText = false;
+
+  /** @type {(status: DiffViewerStatus) => string} */
+  const defaultStatusText = (status) =>
+    ({ new: "New", deleted: "Deleted", renamed: "Renamed" })[status];
+
+  /**
+   * Specify the word for what happened to the file.
+   * @type {(status: DiffViewerStatus) => string}
+   */
+  export let statusText = defaultStatusText;
+
+  /** @type {(note: DiffViewerNote) => string} */
+  const defaultNoteText = (note) => {
+    if (note.kind === "binary") return "Binary file";
+    if (note.kind === "lineEndings") {
+      return `Line endings, ${note.from} → ${note.to}`;
+    }
+    return note.added ? "Final newline added" : "Final newline removed";
+  };
+
+  /**
+   * Specify the text for a change that isn't in the lines.
+   * @type {(note: DiffViewerNote) => string}
+   */
+  export let noteText = defaultNoteText;
+
+  /**
+   * Specify what screen readers hear in place of the counts, such as
+   * "+4 −2". Defaults to "4 added, 2 removed".
+   * @type {undefined | ((added: number, removed: number) => string)}
+   */
+  export let countText = undefined;
+
+  /** @type {(count: number) => string} */
+  const defaultFoldText = (count) => `${count} unchanged lines`;
+
+  /**
+   * Specify the text of the button that shows folded lines.
+   * @type {(count: number) => string}
+   */
+  export let foldText = defaultFoldText;
+
+  /** @type {(change: "added" | "removed", number: number) => string} */
+  const defaultLineDescription = (change, number) =>
+    `${change === "added" ? "Added" : "Removed"} line ${number}`;
+
+  /**
+   * Specify what screen readers say before a line that was added or removed.
+   * @type {(change: "added" | "removed", number: number) => string}
+   */
+  export let lineDescription = defaultLineDescription;
+
+  /** Specify the text for two texts that are equal */
+  export let emptyText = "No changes";
+
+  import { getContext, tick } from "svelte";
+  import ChangeCount from "../ChangeCount/ChangeCount.svelte";
+  import Tag from "../Tag/Tag.svelte";
+  import BuiltinRowExpand from "../icons/RowExpand.svelte";
+  import { getIconContext } from "../utils/icon-context.js";
+  import { useId } from "../utils/id-scope.js";
+  import { titleWhenTruncated } from "../utils/title-when-truncated.js";
+  import {
+    buildDiff,
+    foldRows,
+    tokenizeLines,
+    toSegments,
+  } from "./diff-rows.js";
+
+  const { RowExpand = BuiltinRowExpand } = getIconContext();
+
+  /** @type {Record<DiffViewerStatus, "green" | "red" | "gray">} */
+  const STATUS_TAGS = { new: "green", deleted: "red", renamed: "gray" };
+  const SIGNS = { added: "+", removed: "−" };
+
+  const nameId = useId("diff-viewer");
+
+  // Undefined outside a `Section`; `$sectionLevel` is read only when it is set.
+  /** @type {import("svelte/store").Readable<1 | 2 | 3 | 4 | 5 | 6>} */
+  const sectionLevel = getContext("carbon:Section");
+
+  /** @type {null | HTMLElement} */
+  let codeRef = null;
+
+  $: headingTag = `h${
+    headingLevel ?? (sectionLevel ? Math.min($sectionLevel + 1, 6) : 3)
+  }`;
+
+  $: diff = buildDiff(oldText, newText);
+  $: isWhole = (oldText === undefined) !== (newText === undefined);
+  $: folder = fileName.slice(0, fileName.lastIndexOf("/") + 1);
+  $: isRenamed = !!previousFileName && previousFileName !== fileName;
+  $: status = getStatus(oldText, newText, isRenamed);
+  $: notes = [
+    ...new Set([...(note ? [note] : []), ...diff.notes.map(noteText)]),
+  ];
+  $: hasChanges = diff.added + diff.removed > 0;
+  $: isEmpty = !hasChanges && !status && notes.length === 0;
+
+  $: opened = closeFolds(oldText, newText);
+  $: rows = hasChanges ? foldRows(diff.rows, contextLines, opened) : [];
+  $: oldTokens = tokenizeLines(oldText, highlight, language);
+  $: newTokens = tokenizeLines(newText, highlight, language);
+
+  /**
+   * @param {string | undefined} oldText
+   * @param {string | undefined} newText
+   * @param {boolean} isRenamed
+   * @returns {DiffViewerStatus | undefined}
+   */
+  function getStatus(oldText, newText, isRenamed) {
+    if (oldText === undefined && newText !== undefined) return "new";
+    if (oldText !== undefined && newText === undefined) return "deleted";
+    return isRenamed ? "renamed" : undefined;
+  }
+
+  /**
+   * Other texts have other folds.
+   * @param {unknown[]} _texts
+   * @returns {Set<number>}
+   */
+  function closeFolds(..._texts) {
+    return new Set();
+  }
+
+  /** @param {number} index */
+  async function openFold(index) {
+    opened = new Set([...opened, index]);
+    await tick();
+    // The button is gone, so the focus moves to the first line it showed.
+    const line = codeRef?.querySelector(`[data-line="${index}"]`);
+    if (!(line instanceof HTMLElement)) return;
+    line.tabIndex = -1;
+    line.focus({ preventScroll: true });
+  }
+
+  /**
+   * @param {number | undefined} number
+   * @param {number} digits
+   */
+  const pad = (number, digits) => String(number ?? "").padStart(digits);
+
+  /**
+   * @param {import("./diff-rows.js").DiffRow} row
+   * @param {import("./diff-rows.js").DiffToken[][]} oldTokens
+   * @param {import("./diff-rows.js").DiffToken[][]} newTokens
+   */
+  function segmentsOf(row, oldTokens, newTokens) {
+    const tokens =
+      row.number === undefined
+        ? oldTokens[(row.previousNumber ?? 0) - 1]
+        : newTokens[row.number - 1];
+    return toSegments(row, tokens);
+  }
+</script>
+
+<div
+  class:bx--diff-viewer={true}
+  class:bx--diff-viewer--wrap={wrapText}
+  {...$$restProps}
+>
+  {#if fileName || status || notes.length > 0 || hasChanges || $$slots.actions}
+    <div class:bx--diff-viewer__header={true}>
+      {#if fileName}
+        <svelte:element
+          this={headingTag}
+          id={nameId}
+          class:bx--diff-viewer__name={true}
+        >
+          <bdi dir="ltr"
+            >{#if isRenamed}<span class:bx--diff-viewer__folder={true}
+                >{previousFileName} →</span
+              >{" "}{/if}{#if folder}<span class:bx--diff-viewer__folder={true}
+                >{folder}</span
+              >{/if}{fileName.slice(folder.length)}</bdi
+          >
+        </svelte:element>
+      {/if}
+      {#if status}
+        <Tag size="sm" type={STATUS_TAGS[status]}>{statusText(status)}</Tag>
+      {/if}
+      {#if hasChanges}
+        <ChangeCount added={diff.added} removed={diff.removed} {countText} />
+      {/if}
+      {#each notes as text (text)}
+        <span class:bx--diff-viewer__note={true}>{text}</span>
+      {/each}
+      {#if $$slots.actions}
+        <div class:bx--diff-viewer__actions={true}><slot name="actions" /></div>
+      {/if}
+    </div>
+  {/if}
+  {#if isEmpty}
+    <p class:bx--diff-viewer__empty={true}>{emptyText}</p>
+  {/if}
+  {#if hasChanges}
+    <div class:bx--diff-viewer__body={true}>
+      <!-- svelte-ignore a11y-no-noninteractive-tabindex -->
+      <div
+        class:bx--diff-viewer__scroller={true}
+        role="region"
+        dir="ltr"
+        aria-label={fileName ? undefined : labelText}
+        aria-labelledby={fileName ? nameId : undefined}
+        tabindex="0"
+      >
+        <pre
+          class:bx--code-lines={true}
+          class:bx--diff-viewer__lines={true}
+          class:bx--diff-viewer__lines--whole={isWhole}
+          style:--ccs-diff-viewer-digits={diff.digits}><code bind:this={codeRef}
+            >{#each rows as row (row.index)}{#if "rows" in row}<button
+              type="button"
+              class:bx--diff-viewer__fold={true}
+              on:click={() => openFold(row.index)}
+              ><RowExpand /><span dir="auto">{foldText(row.rows.length)}</span
+              >{#if row.scope}<span
+                use:titleWhenTruncated
+                class:bx--diff-viewer__scope={true}>{row.scope}</span
+              >{/if}</button
+            >{:else}<span
+              class:bx--code-line={true}
+              class:bx--code-line--added={!isWhole && row.change === "added"}
+              class:bx--code-line--removed={!isWhole &&
+                row.change === "removed"}
+              style:--ccs-code-line-indent={row.indent || undefined}
+              data-line={row.index}
+              data-previous={isWhole
+                ? undefined
+                : `${pad(row.previousNumber, diff.digits)}  `}
+              data-gutter={isWhole
+                ? pad(row.number ?? row.previousNumber, diff.digits)
+                : `${pad(row.number, diff.digits)}  ${row.change ? SIGNS[row.change] : " "}`}
+              >{#if row.change && !isWhole}<span
+                class:bx--visually-hidden={true}
+                class:bx--diff-viewer__change={true}
+                dir="auto"
+                >{lineDescription(
+                  row.change,
+                  row.number ?? row.previousNumber ?? 0,
+                )}{" "}</span
+              >{/if}{#each segmentsOf(row, oldTokens, newTokens) as segment (segment.start)}{#if segment.type || segment.changed}<span
+                class={segment.type ? `tok-${segment.type}` : undefined}
+                class:bx--code-line__change={segment.changed}
+                >{segment.text}</span
+              >{:else}{segment.text}{/if}{/each}</span
+            >{"\n"}{/if}{/each}</code
+          ></pre>
+      </div>
+      <!-- The lines cover a ring on the scroller itself. -->
+      <span class:bx--diff-viewer__focus={true}></span>
+    </div>
+  {/if}
+</div>
