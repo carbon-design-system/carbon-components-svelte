@@ -138,11 +138,19 @@ maxWarnings = 0
 "unicorn/require-number-to-fixed-digits-argument" = "error"
 "vitest/no-alias-methods" = "error"
 "vitest/no-disabled-tests" = "error"
+"vitest/no-duplicate-hooks" = "error"
 "vitest/no-focused-tests" = "error"
+"vitest/no-identical-title" = "error"
 "vitest/no-importing-vitest-globals" = "error"
+"vitest/no-interpolation-in-snapshots" = "error"
+"vitest/no-test-return-statement" = "error"
+"vitest/no-unneeded-async-expect-function" = "error"
+"vitest/prefer-comparison-matcher" = "error"
 "vitest/prefer-mock-return-shorthand" = "error"
 "vitest/prefer-to-contain" = "error"
 "vitest/require-awaited-expect-poll" = "error"
+"vitest/valid-describe-callback" = "error"
+"vitest/valid-expect-in-promise" = "error"
 
 # The steps of a browser test run one after another.
 [[lint.overrides]]
