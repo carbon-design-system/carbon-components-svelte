@@ -95,6 +95,28 @@ The matrix measures its own container, not the window. While the statements colu
   <LikertMatrix legendText="How much do you agree with each statement about setting up?" {statements} />
 </Box>
 
+## Small size
+
+Set `size` to `"sm"` for a grid of settings in a side panel. Rows are 32px, each point takes 56px, and `legendText` shares the row of the headings, so three points stay a grid down to 320px. A point's label wraps when it is wider than its column, so keep labels to a word. Content in the `legendChildren` slot stays above the grid.
+
+<Box maxWidth="24rem">
+  <LikertMatrix
+    size="sm"
+    legendText="May"
+    statements={[
+      { id: "draw", text: "Change a drawing" },
+      { id: "size", text: "Add a size" },
+      { id: "file", text: "Make a file" },
+    ]}
+    points={[
+      { value: "alone", label: "Alone" },
+      { value: "asks", label: "Asks" },
+      { value: "never", label: "Never" },
+    ]}
+    value={{ draw: "asks", size: "alone", file: "never" }}
+  />
+</Box>
+
 ## Value
 
 Bind `value` to read the answers as a record keyed by statement `id`. A statement with no answer has no key. The `change` event carries the statement's `id` and the value just chosen.
