@@ -150,9 +150,6 @@
     "svelte-lint": "^0.11.0",
     "svelte-typecheck": "^0.10.0"
   },
-  "overrides": {
-    "bun-types": "1.4.5-canary.20261129T141056"
-  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/carbon-design-system/carbon-components-svelte.git"

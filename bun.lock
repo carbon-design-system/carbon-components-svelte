@@ -39,9 +39,6 @@
       },
     },
   },
-  "overrides": {
-    "bun-types": "1.4.5-canary.20261129T141056",
-  },
   "packages": {
     "@adobe/css-tools": ["@adobe/css-tools@4.4.3", "", {}, "sha512-VQKMkwriZbaOgVCby1UDY/LDk5fIjhQicCvVPFqfe+69fWaPWydbWJ3wRt59/YzIwda1I81loas3oCoHxnqvdA=="],
 
@@ -123,7 +120,7 @@
 
     "bivium": ["bivium@0.18.0", "", { "bin": { "bivium": "cli.js" } }, "sha512-sqER9ACIfxLyn4RJ8twjXo2bwlza7YbHXdCJbK5StLbGLt0SHtEDc8u2NCV5DUdTlCirOSkYC9AeVlnDPvlaWw=="],
 
-    "bun-types": ["bun-types@1.4.5-canary.20261129T141056", "", { "dependencies": { "@types/node": "*", "undici-types": "*" } }, "sha512-3KFUmF67WH/r0vqZSVB8rP0ZSgzYEb1qgG3T8Lwoxo/juiByt+nd6ouvgqQCGCcCx9BjBeNFEipGHsi1az4Ouw=="],
+    "bun-types": ["bun-types@1.5.0", "", { "dependencies": { "@types/node": "*", "undici-types": "*" } }, "sha512-HRxf3tNMrtEtkN0nxmBQYyMGxXufB67mFDxuDqxjvBsPsl7w1sdegPZbB7m8I57YhK+wMCNQt3yaKI4NFATr6w=="],
 
     "carbon-icons-svelte": ["carbon-icons-svelte@13.18.2", "", {}, "sha512-PrCD7TzKZNzGVBmUIy7tex/42tJ4mTRvqUpE5vpv3S1KL463dwiE6E3BnaBZVKaDMNLIp/NT4dIdAfnY7vTEGA=="],
 
