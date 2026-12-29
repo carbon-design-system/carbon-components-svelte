@@ -1,8 +1,8 @@
 <script>
   /**
-   * @event {null} open
+   * @event {null} open - Fires when the side nav opens.
    * @event {null} close - Fires when the side nav closes. Cancelable when a press on a link closes the nav that covers the page: call `preventDefault()` to keep it open.
-   * @event {null} click:overlay
+   * @event {null} click:overlay - Fires when the overlay beside the side nav is clicked, before the side nav closes.
    * @event {{ width: number }} resize - Fires once the user finishes resizing the side nav (drag release, key press or double click) and the width changed.
    */
 

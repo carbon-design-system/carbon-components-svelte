@@ -6,7 +6,7 @@
   /** @restProps {a} */
 
   /**
-   * @event close
+   * @event close - Dispatched when Escape, an outside click or moving focus away closes the menu.
    * @type {object}
    * @property {"escape-key" | "outside-click" | "blur"} trigger
    */
