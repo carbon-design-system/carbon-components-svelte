@@ -1,6 +1,7 @@
 ---
 components: ["Dropdown", "DropdownSkeleton", "FluidDropdownSkeleton"]
 description: Dropdowns provide a select input with a dropdown menu, with multiple states, sizes, and customization options.
+keywords: ["listbox"]
 ---
 
 <script>

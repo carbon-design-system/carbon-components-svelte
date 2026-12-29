@@ -1,6 +1,7 @@
 ---
 components: ["TimezonePicker"]
 description: Timezone pickers choose an IANA time zone from the zones the browser knows, grouped by area and labeled with the current UTC offset.
+keywords: ["tz", "gmt", "utc"]
 ---
 
 <script>
