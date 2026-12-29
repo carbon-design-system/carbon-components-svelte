@@ -13,7 +13,7 @@
  * `sheet` needs rsvg-convert (`brew install librsvg`). `themes` inlines
  * the SVGs into pages that load css/all.css (`bun run build:css`), the
  * only way their `var(--cds-*)` colors resolve, and screenshots them
- * with Playwright.
+ * with statius.
  */
 import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";

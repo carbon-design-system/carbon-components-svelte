@@ -9,7 +9,7 @@ import "carbon-components-svelte/css/prose.css";
 import "carbon-components-svelte/css/viz.css";
 
 /**
- * One page per Playwright worker that swaps fixtures in place, so a test
+ * One page per test worker that swaps fixtures in place, so a test
  * skips the navigation, stylesheet parse and Svelte boot a fresh page costs.
  * e2e/helpers/host.ts routes a test's navigation to `/<fixture>.html` here.
  */

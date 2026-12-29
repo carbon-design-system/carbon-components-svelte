@@ -1,6 +1,6 @@
 // @lists e2e/fixtures/*.html
 /**
- * Fixture discovery and the e2e dev server (e2e/dev.ts), for the Playwright
+ * Fixture discovery and the e2e dev server (e2e/dev.ts), for the
  * perf harnesses (e2e/selector-stats.ts, e2e/transition-perf.ts).
  * Computed-style snapshots and cascade usage run on crassus instead
  * (`crassus capture`, `crassus usage`), over a static build of the same
