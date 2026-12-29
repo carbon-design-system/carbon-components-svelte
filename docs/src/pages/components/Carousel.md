@@ -1,5 +1,6 @@
 ---
 description: Carousels show one slide at a time from a set, with previous and next controls.
+keywords: ["slideshow"]
 ---
 
 <script>

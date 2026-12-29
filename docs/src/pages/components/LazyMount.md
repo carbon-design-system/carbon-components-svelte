@@ -1,5 +1,6 @@
 ---
 description: LazyMount defers rendering content until it nears the viewport or the browser is idle, holding a placeholder that reserves its space.
+keywords: ["intersection observer"]
 ---
 
 <script>

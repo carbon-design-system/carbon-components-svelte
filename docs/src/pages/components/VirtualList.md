@@ -1,5 +1,6 @@
 ---
 description: VirtualList renders only the rows in view for long lists of arbitrary data, with optional measured row heights and a load-more signal.
+keywords: ["windowing", "infinite scroll"]
 ---
 
 <script>

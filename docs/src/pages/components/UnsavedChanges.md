@@ -1,6 +1,7 @@
 ---
 components: ["UnsavedChangesPrompt"]
 description: createUnsavedChanges tracks unsaved form changes, and UnsavedChangesPrompt asks before the user closes a dialog, navigates in the app or leaves the page.
+keywords: ["beforeunload", "dirty form"]
 ---
 
 ## Basic
