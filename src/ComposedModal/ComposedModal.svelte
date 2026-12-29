@@ -1,9 +1,9 @@
 <script>
   /**
-   * @event close
+   * @event close - Dispatched when the dialog closes. Cancelable unless `trigger` is `"programmatic"`: call `preventDefault()` to keep it open.
    * @property {"escape-key" | "outside-click" | "close-button" | "programmatic"} trigger
-   * @event {null} open
-   * @event transitionend
+   * @event {null} open - Dispatched when the dialog opens.
+   * @event transitionend - Dispatched when the open or close transition ends. `open` tells which.
    * @property {boolean} open
    * @restProps {div}
    */

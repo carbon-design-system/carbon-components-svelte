@@ -2,21 +2,21 @@
   /** @template {import("../utils/icon-component.js").IconComponent} [Icon=any] */
 
   /**
-   * @event close
+   * @event close - Dispatched when the dialog closes. Cancelable unless `trigger` is `"programmatic"`: call `preventDefault()` to keep it open.
    * @type {object}
    * @property {"escape-key" | "outside-click" | "close-button" | "programmatic"} trigger
    */
 
-  /** @event {null} open */
+  /** @event {null} open - Dispatched when the dialog opens. */
 
   /**
-   * @event transitionend
+   * @event transitionend - Dispatched when the open or close transition ends. `open` tells which.
    * @type {object}
    * @property {boolean} open
    */
 
   /**
-   * @event click:button--secondary
+   * @event click:button--secondary - Dispatched when a secondary button is clicked.
    * @type {object}
    * @property {string} text
    */
