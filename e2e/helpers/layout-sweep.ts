@@ -1,8 +1,7 @@
 // The layout sweep, which e2e/layout-sweep-{1..4}.test.ts register a
 // quarter each of, so the e2e runner can spread it over workers.
 // @reads e2e/__plautus__/layout-sweep/**
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { join } from "node:path";
 import {
   type RuleName,
   sweep,
@@ -23,7 +22,7 @@ import { test } from "./host";
  * See "Layout sweep" in contributing/testing.md.
  */
 
-const E2E = join(dirname(fileURLToPath(import.meta.url)), "..");
+const E2E = join(import.meta.dirname, "..");
 
 const WIDTH_CHECKS: RuleName[] = ["overflow", "borders", "fits"];
 

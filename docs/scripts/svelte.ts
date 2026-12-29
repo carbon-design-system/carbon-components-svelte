@@ -1,6 +1,5 @@
 import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { svelte, type SvelteBunOptions } from "svelte-bun";
 import { highlight } from "../../src/syntax/index.js";
 import { warningFilter } from "../../svelte.config.ts";
@@ -288,10 +287,7 @@ function localImports(file: string, seen = new Set<string>()): Set<string> {
  * preview code.
  */
 const PREPROCESS_INPUTS = Bun.hash(
-  [
-    fileURLToPath(import.meta.url),
-    ...localImports(fileURLToPath(import.meta.url)),
-  ]
+  [import.meta.filename, ...localImports(import.meta.filename)]
     .sort()
     .map((file) => `${file}\0${fs.readFileSync(file, "utf8")}`)
     .concat(Bun.version)
