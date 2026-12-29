@@ -180,9 +180,9 @@ Screen readers read the badge's own text after the item's name, such as "Data 2"
 
 ### Border
 
-Set `border` on the side nav to render a border between it and the content. Useful when both share the same background and would otherwise blend together. Composes with `theme="classic"`, using a themed gray instead of white.
+A line separates the side nav from the page, since both have the same background. Set `hideBorder` to leave it out when something else separates them, such as a page with a background of its own.
 
-<FileSource src="/framed/UIShell/SideNavBorder" />
+<FileSource src="/framed/UIShell/SideNavHideBorder" />
 
 ### Current page
 
