@@ -164,7 +164,7 @@ git rebase upstream/master
 
 Two PRs can each pass and still break master together. After a rebase over a PR that renames or moves a class, search `css/`, `src/` and `e2e/` for selectors that name it.
 
-A branch older than the `bun fmt` reformat (0dedc0007) conflicts in almost every file it touches. Rebase it onto 2ef731752, which adds the `bun fmt` config but not the reformat, run `bun fmt` on the files each commit changes, then rebase onto `master`.
+A branch older than the `bun fmt` reformat (0dedc0007) conflicts in almost every file it touches. Rebase it onto 2ef731752, which adds the `bun fmt` config but not the reformat, run `bun fmt` on the files each commit changes, then rebase onto `master`. `git blame` skips it after `git config blame.ignoreRevsFile .git-blame-ignore-revs`.
 
 ### Resolve conflicts in shared test files
 

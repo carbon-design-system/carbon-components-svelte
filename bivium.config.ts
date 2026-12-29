@@ -106,6 +106,7 @@ export default {
     "telemetry.yml",
     "LICENSE",
     ".gitignore",
+    ".git-blame-ignore-revs",
     ".github/FUNDING.yml",
     // Workflows that run no tests, and config only they read. checks.yml is
     // left out: a change to it has to run the suites it runs.

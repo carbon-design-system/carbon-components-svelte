@@ -1,0 +1,7 @@
+# Commits that only reformat. GitHub's blame skips them; to skip them locally:
+# git config blame.ignoreRevsFile .git-blame-ignore-revs
+
+# style: format with bun fmt
+0dedc0007c3d4a3a9ba37e1d169a4755aeae8745
+# chore: apply safe Biome formatting changes
+8a55f7e75ec5bb21a4ab89e08708adc7f5786c95
