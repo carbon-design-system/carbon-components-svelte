@@ -4,10 +4,12 @@ import type { ComponentType, SvelteComponent } from "svelte";
 import { render } from "svelte/server";
 import barrel from "../src/index.js?raw";
 import vizBarrel from "../src/viz/index.js?raw";
+import { SETUPS } from "./prop-changes.data";
 import { NEEDS_PARENT } from "./utils/needs-parent";
 import { RANDOM_ID, renderSSR } from "./utils/ssr";
 
 const BARREL_EXPORT = /default as (\w+) } from "\.\/(.+\.svelte)"/g;
+const SWITCH = /export let (\w+) = (false|true);/g;
 const OPEN_PROP = /export let open\b/;
 const BAD_VALUE = /\bundefined\b|\[object Object\]|\bNaN\b/;
 
@@ -83,6 +85,21 @@ describe.each(components)("$name", ({ name, path, open }) => {
     const { document } = renderSSR(await load());
 
     expect(findBadValues(document)).toEqual([]);
+  });
+
+  // Each switch on its own, with the data the component needs to draw much.
+  it("renders with each switch turned", async () => {
+    const component = await load();
+    const props = SETUPS[name]?.props;
+    const switches = (sources[path] ?? "").matchAll(SWITCH);
+    const found = [...switches].flatMap(([, prop, value]) => {
+      const turned = { ...props, [prop]: value === "false" };
+      return findBadValues(renderSSR(component, turned).document).map(
+        (bad) => `${prop}: ${bad}`,
+      );
+    });
+
+    expect(found).toEqual([]);
   });
 
   if (open) {
