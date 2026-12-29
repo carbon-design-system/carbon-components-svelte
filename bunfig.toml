@@ -39,14 +39,18 @@ maxWarnings = 0
 "@typescript-eslint/no-import-type-side-effects" = "error"
 "@typescript-eslint/no-useless-empty-export" = "error"
 "array-callback-return" = "error"
+"default-case-last" = "error"
 "default-param-last" = "error"
 "dot-notation" = "error"
 "eqeqeq" = ["error", "smart"]
 "no-await-in-loop" = "error"
 "no-else-return" = "error"
 "no-empty" = ["error", { allowEmptyCatch = true }]
+"no-extend-native" = "error"
 "no-extra-label" = "error"
+"no-implied-eval" = "error"
 "no-lone-blocks" = "error"
+"no-new-wrappers" = "error"
 "no-param-reassign" = "error"
 "no-restricted-imports" = [
   "error",
@@ -64,10 +68,12 @@ maxWarnings = 0
   { selector = ":function Literal[regex]:not([regex.flags=/[gy]/])", message = "Hoist the regular expression to the top level so it compiles once." },
   { selector = "AssignmentExpression[right.type!='Literal'] > MemberExpression.left[computed=true][property.type!='Literal'] > MemberExpression.object[computed=true]:not([property.type=/^(Literal|ConditionalExpression)$/])", message = "This writes to a prototype when the outer key is \"__proto__\". Use a Map, or check that the key is a number and say so in a disable comment." },
 ]
+"no-self-compare" = "error"
 "no-sequences" = "error"
 "no-template-curly-in-string" = "error"
 "no-throw-literal" = "error"
 "no-undef-init" = "error"
+"no-unreachable-loop" = "error"
 "no-unused-vars" = [
   "error",
   { args = "all", argsIgnorePattern = "^_", caughtErrors = "none" },
@@ -78,12 +84,16 @@ maxWarnings = 0
 "no-useless-return" = "error"
 "object-shorthand" = "error"
 "one-var" = ["error", "never"]
+"oxc/bad-min-max-func" = "error"
+"oxc/missing-throw" = "error"
 "oxc/no-accumulating-spread" = "error"
+"oxc/uninvoked-array-callback" = "error"
 "operator-assignment" = "error"
 "prefer-arrow-callback" = "error"
 "prefer-exponentiation-operator" = "error"
 "prefer-object-has-own" = "error"
 "prefer-template" = "error"
+"radix" = "error"
 "require-await" = "error"
 "import/newline-after-import" = "error"
 "import/no-commonjs" = "error"
@@ -91,9 +101,12 @@ maxWarnings = 0
 "import/no-useless-path-segments" = "error"
 "unicorn/consistent-date-clone" = "error"
 "unicorn/error-message" = "error"
+"unicorn/no-accessor-recursion" = "error"
+"unicorn/no-array-fill-with-reference-type" = "error"
 "unicorn/no-invalid-remove-event-listener" = "error"
 "unicorn/no-lonely-if" = "error"
 "unicorn/no-negated-condition" = "error"
+"unicorn/no-thenable" = "error"
 "unicorn/no-useless-switch-case" = "error"
 "unicorn/prefer-array-find" = "error"
 "unicorn/prefer-array-index-of" = "error"
