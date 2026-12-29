@@ -1,5 +1,6 @@
 ---
 description: Disclosures show and hide a section of content from a single, always-visible trigger.
+keywords: ["collapse", "collapsible", "show more"]
 ---
 
 <script>
