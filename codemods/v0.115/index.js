@@ -90,6 +90,7 @@ export const SUMMARY = [
   "Arrow keys in Menu, MenuButton, ComboButton and ContextMenu now wrap focus at either end. Code that relied on them stopping must handle keydown itself.",
   'Each theme sheet now does `@import "./carbon.css"` for the component CSS. Tooling that reads a sheet\'s text, or copies one sheet on its own, needs carbon.css too.',
   "A Checkbox that starts checked through CheckboxGroup or `bind:group` no longer fires `check` as it mounts. Code that relied on that first event must read `selected` or `group`.",
+  "SideNav draws a line between it and the page. Set `hideBorder` to leave it out. `border` is deprecated: remove it.",
   "`css/syntax-tokens*.css` colors code by role, in five colors. `tokenize` calls parameters, imports and variables in a function `local`, not `definition`.",
 ];
 
