@@ -1,6 +1,7 @@
 ---
 components: ["Toggletip", "ToggletipFooter"]
 description: Toggletips display contextual content in a popover that is toggled open and closed by clicking the trigger button.
+keywords: ["info", "help"]
 ---
 
 <script>

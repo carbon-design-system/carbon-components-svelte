@@ -1,6 +1,7 @@
 ---
 components: ["Tooltip", "TooltipFooter"]
 description: Tooltips display contextual information on hover or focus, with support for directions, alignments, and interactive content.
+keywords: ["hint"]
 ---
 
 <script>

@@ -1,5 +1,6 @@
 ---
 description: Popovers display floating content relative to a trigger element, with support for alignments, a caret, and visual variants.
+keywords: ["popup", "flyout"]
 ---
 
 <script>

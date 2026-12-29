@@ -1,6 +1,7 @@
 ---
 components: ["ImageViewer"]
 description: Image viewer gives scans, photos and plans a closer look, with zoom, moving, a map of what is in view, and marks for the places that matter.
+keywords: ["lightbox", "gallery"]
 ---
 
 <script>
