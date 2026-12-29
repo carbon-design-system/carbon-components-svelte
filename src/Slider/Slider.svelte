@@ -1,8 +1,8 @@
 <script>
   /**
    * @restProps {div}
-   * @event {number} change
-   * @event {number} input
+   * @event {number} change - Dispatched when a value is committed: at the end of a drag, on a key press, or from the text field.
+   * @event {number} input - Dispatched on every change of the value during a drag, and on a key press.
    */
 
   /**

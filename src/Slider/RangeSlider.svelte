@@ -1,10 +1,10 @@
 <script>
   /**
    * @restProps {div}
-   * @event {{ value: number; valueUpper: number }} change
-   * @event {{ value: number; valueUpper: number }} input
-   * @event {{ value: number; valueUpper: number; handle: "lower" | "upper" }} focus
-   * @event {{ value: number; valueUpper: number; handle: "lower" | "upper" }} blur
+   * @event {{ value: number; valueUpper: number }} change - Dispatched when a value is committed: at the end of a drag, on a key press, or from a text field.
+   * @event {{ value: number; valueUpper: number }} input - Dispatched on every change of a value during a drag, and on a key press.
+   * @event {{ value: number; valueUpper: number; handle: "lower" | "upper" }} focus - Dispatched when a handle's text field gets focus.
+   * @event {{ value: number; valueUpper: number; handle: "lower" | "upper" }} blur - Dispatched when a handle's text field loses focus.
    */
 
   /**
