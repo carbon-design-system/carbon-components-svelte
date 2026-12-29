@@ -57,7 +57,7 @@ describe("prose", () => {
   it("takes each theme's values with prose-<theme>.css and its theme sheet", async () => {
     const surface = async (theme: string) =>
       parseRules(await compileResolved(`prose-${theme}.scss`, `${theme}.scss`))
-        .find((r) => /^\.bx--prose pre:where/.test(r.selector))
+        .find((r) => r.selector.startsWith(".bx--prose pre:where"))
         ?.decls.get("background-color");
 
     expect(await surface("white")).toBe("#f4f4f4");

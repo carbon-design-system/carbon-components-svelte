@@ -5,7 +5,9 @@ import DatePickerStandIn from "./DatePickerStandIn.test.svelte";
 /** The tags and classes, without the label: it is hidden and takes no room. */
 function outline(element: Element | null | undefined): string {
   if (!element) return "";
-  const classes = [...element.classList].filter((name) => /^bx--/.test(name));
+  const classes = [...element.classList].filter((name) =>
+    name.startsWith("bx--"),
+  );
   const children = [...element.children]
     .filter((child) => child.tagName !== "LABEL")
     .map(outline);
