@@ -2,7 +2,7 @@
   /**
    * @restProps {fieldset}
    * @template {string} [T=string]
-   * @event {T} select
+   * @event {T} select - Dispatched when the user selects a tile, with its value.
    */
 
   /**

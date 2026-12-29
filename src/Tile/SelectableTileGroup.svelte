@@ -2,8 +2,8 @@
   /**
    * @restProps {fieldset}
    * @template {string} [T=string]
-   * @event {T} select
-   * @event {T} deselect
+   * @event {T} select - Dispatched for each tile the user selects, with its value.
+   * @event {T} deselect - Dispatched for each tile the user deselects, with its value.
    * @event {T[]} change - Fires once per user toggle or range, after `select` and `deselect`, with every selected value.
    */
 

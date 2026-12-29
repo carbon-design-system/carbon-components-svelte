@@ -1,8 +1,8 @@
 <script>
   /**
    * @restProps {label}
-   * @event {string} "select"
-   * @event {string} "deselect"
+   * @event {string} "select" - Dispatched when the user selects the tile, with its `id`. In a `SelectableTileGroup`, the group dispatches instead.
+   * @event {string} "deselect" - Dispatched when the user deselects the tile, with its `id`. In a `SelectableTileGroup`, the group dispatches instead.
    */
 
   /**
