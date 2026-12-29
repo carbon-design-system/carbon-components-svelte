@@ -138,6 +138,39 @@ test.describe("LikertMatrix", () => {
     expect(await display()).toBe("block");
   });
 
+  test("keeps a small matrix a grid at 320px, its legend in the headings", async ({
+    page,
+  }) => {
+    const matrix = page.getByTestId("small");
+    const measure = () =>
+      matrix.evaluate((node) => {
+        const box = (selector: string) =>
+          (node.querySelector(selector) as Element).getBoundingClientRect();
+        return {
+          row: box(".bx--likert-matrix__row").height,
+          option: box(".bx--likert-matrix__option").width,
+          legend: box("legend").width > 1,
+          corner: box(".bx--likert-matrix__corner").width > 1,
+        };
+      });
+    const setWidth = (width: number) =>
+      matrix.evaluate((node, width) => {
+        (node as HTMLElement).style.width = `${width}px`;
+      }, width);
+
+    await setWidth(320);
+    expect(await measure()).toEqual({
+      row: 32,
+      option: 56,
+      legend: false,
+      corner: true,
+    });
+    await expect(matrix.getByRole("group", { name: "May" })).toBeVisible();
+
+    await setWidth(319);
+    expect(await measure()).toMatchObject({ legend: true, corner: false });
+  });
+
   test("starts at the right under RTL and follows the arrow keys", async ({
     page,
   }) => {

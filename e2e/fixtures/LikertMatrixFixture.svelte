@@ -63,6 +63,23 @@
     />
   </div>
 
+  <div data-testid="small">
+    <LikertMatrix
+      size="sm"
+      legendText="May"
+      statements={[
+        { id: "draw", text: "Change a drawing" },
+        { id: "size", text: "Add a size" },
+      ]}
+      points={[
+        { value: "alone", label: "Alone" },
+        { value: "asks", label: "Asks" },
+        { value: "never", label: "Never" },
+      ]}
+      name="rights"
+    />
+  </div>
+
   <button type="reset" data-testid="reset">Reset</button>
 </form>
 
