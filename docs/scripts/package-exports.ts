@@ -59,6 +59,21 @@ export const iconPackages = new Map(
   ),
 );
 
+const CODE_RE = /^( *)(`{3,})[\s\S]*?^\1\2|(`+)[^`][\s\S]*?\3/gm;
+const COMPONENT_TAG_RE = /(?<!\w)<([A-Z]\w*)\b/g;
+
+/** Tags in a page's prose that no package has, such as a docs component. */
+export function unknownTags(markdown: string): string[] {
+  return [...markdown.replace(CODE_RE, "").matchAll(COMPONENT_TAG_RE)]
+    .map(([, name]) => name)
+    .filter(
+      (name) =>
+        !libraryExports(".").has(name) &&
+        !libraryExports("./viz").has(name) &&
+        !iconPackages.has(name),
+    );
+}
+
 /** The imports of a page's code samples that their package doesn't have. */
 export function missingImports(markdown: string): string[] {
   const missing: string[] = [];
