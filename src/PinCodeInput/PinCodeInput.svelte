@@ -1,9 +1,9 @@
 <script>
   /**
-   * @event {{ value: string; code: string[] }} change
-   * @event {{ value: string; code: string[] }} complete
-   * @event {null} clear
-   * @event {{ value: string }} paste
+   * @event {{ value: string; code: string[] }} change - Dispatched when a segment changes, also on a paste or `clear()`.
+   * @event {{ value: string; code: string[] }} complete - Dispatched once when every segment is filled.
+   * @event {null} clear - Dispatched once when every segment is empty again.
+   * @event {{ value: string }} paste - Dispatched before a paste fills the segments, with the pasted text without spaces.
    * @slot {{}} labelChildren
    * @restProps {div}
    */
