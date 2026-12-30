@@ -11,20 +11,29 @@ export const NEEDS_PARENT = new Set([
   "ChartBand", // Chart
   "ChartBars", // Chart
   "ChartBins", // Chart
+  "ChartBoxes", // Chart
   "ChartBrush", // Chart
+  "ChartContours", // Chart
   "ChartDataTable", // Chart
   "ChartDumbbells", // Chart
+  "ChartErrorBars", // Chart
   "ChartGrid", // Chart
+  "ChartHexbin", // Chart
   "ChartLegend", // Chart
   "ChartLine", // Chart
   "ChartLollipops", // Chart
   "ChartMarker", // Chart
   "ChartPoints", // Chart
+  "ChartQuadrants", // Chart
   "ChartReadout", // Chart
   "ChartRuler", // Chart
+  "ChartSlotGroups", // Chart
+  "ChartSwarm", // Chart
   "ChartThreshold", // Chart
   "ChartToolbar", // Chart
   "ChartTooltip", // Chart
+  "ChartTrend", // Chart
+  "ChartViolins", // Chart
   "ChartWaterfall", // Chart
   "ChartZoomBar", // Chart
   "ColumnProfile", // DataTable

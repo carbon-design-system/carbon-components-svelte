@@ -30,11 +30,16 @@ function field(value, delimiter) {
  *
  * @param {ReadonlyArray<import("../Chart/model.js").ChartGroup<any>>} groups
  * @param {import("./to-csv.d.ts").CsvOptions} [options]
- * @returns {Array<{ x: string | number; series: string | number; y: number | null }>}
+ * @returns {Array<{ x: string | number; series: string | number; y: number | null; low?: number | null; high?: number | null }>}
  */
 export function groupsToRows(groups, options = {}) {
-  const { kind = "linear", categories = [], range = null } = options;
-  /** @type {Array<{ x: string | number; series: string | number; y: number | null }>} */
+  const {
+    kind = "linear",
+    categories = [],
+    range = null,
+    ranges = new Map(),
+  } = options;
+  /** @type {Array<{ x: string | number; series: string | number; y: number | null; low?: number | null; high?: number | null }>} */
   const rows = [];
   for (const group of groups) {
     if (group.hidden || group.ghost !== undefined) continue;
@@ -42,6 +47,7 @@ export function groupsToRows(groups, options = {}) {
       const raw = group.xs[i];
       if (range && (raw < range[0] || raw > range[1])) continue;
       const y = group.ys[i];
+      const own = ranges.get(`${group.key}:${i}`);
       rows.push({
         x:
           kind === "time"
@@ -51,6 +57,10 @@ export function groupsToRows(groups, options = {}) {
               : raw,
         series: group.key,
         y: Number.isFinite(y) ? y : null,
+        ...(ranges.size > 0 && {
+          low: own?.low ?? null,
+          high: own?.high ?? null,
+        }),
       });
     }
   }
@@ -71,9 +81,16 @@ export function groupsToRows(groups, options = {}) {
 export function groupsToCsv(groups, options = {}) {
   const { header = ["x", "series", "y"], delimiter = "," } = options;
   const cell = (/** @type {unknown} */ value) => field(value, delimiter);
-  const lines = [header.map(cell).join(delimiter)];
+  const ends = options.ranges?.size
+    ? /** @type {const} */ (["low", "high"])
+    : [];
+  const lines = [[...header, ...ends].map(cell).join(delimiter)];
   for (const row of groupsToRows(groups, options)) {
-    lines.push([row.x, row.series, row.y ?? ""].map(cell).join(delimiter));
+    lines.push(
+      [row.x, row.series, row.y, ...ends.map((end) => row[end])]
+        .map(cell)
+        .join(delimiter),
+    );
   }
   return `${lines.join("\r\n")}\r\n`;
 }

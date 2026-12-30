@@ -117,6 +117,7 @@
   /** @type {import("./context.js").ChartToolbarContext} */
   const context = {
     groups: readable([]),
+    ranges: readable(new Map()),
     scales: readable(/** @type {any} */ ({})),
     zoom: readable(null),
     highlight: readable([]),

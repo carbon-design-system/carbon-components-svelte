@@ -22,6 +22,7 @@
   /** @type {import("./context.js").ChartContext<any>} */
   const {
     groups,
+    ranges,
     scales,
     title,
     xHeader: chartXHeader,
@@ -32,6 +33,26 @@
   $: secondaryKeys = new Set(
     $groups.filter((group) => group.axis === "y2").map((group) => group.key),
   );
+  // By x, as a row of the table has no index.
+  $: rangeAt = new Map(
+    $groups.flatMap((group) =>
+      Array.from(group.xs, (x, i) => [
+        `${group.key}:${x}`,
+        $ranges.get(`${group.key}:${i}`),
+      ]),
+    ),
+  );
+
+  /**
+   * @param {number} value
+   * @param {(value: number) => string} write
+   * @param {import("./context.js").ChartRange | undefined} range
+   */
+  function writeCell(value, write, range) {
+    return range
+      ? `${write(value)} (${range.write(write(range.low), write(range.high))})`
+      : write(value);
+  }
 </script>
 
 <ChartTableView
@@ -42,9 +63,13 @@
     name: $scales.xLabel(x),
     cells: values.map((value, i) =>
       value !== undefined && Number.isFinite(value)
-        ? (secondaryKeys.has(table.series[i])
-            ? $scales.y2Value
-            : $scales.yValue)(value)
+        ? writeCell(
+            value,
+            secondaryKeys.has(table.series[i])
+              ? $scales.y2Value
+              : $scales.yValue,
+            rangeAt.get(`${table.series[i]}:${x}`),
+          )
         : emptyText,
     ),
   }))}

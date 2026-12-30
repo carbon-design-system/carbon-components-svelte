@@ -132,6 +132,7 @@
   /** @type {import("./context.js").ChartContext<any>} */
   const {
     groups,
+    ranges,
     scales,
     view,
     setView,
@@ -218,6 +219,7 @@
           kind: $scales.kind,
           categories: $scales.categories,
           range: $zoom,
+          ranges: $ranges,
         });
   }
 
@@ -229,6 +231,7 @@
           kind: $scales.kind,
           categories: $scales.categories,
           range: $zoom,
+          ranges: $ranges,
           delimiter,
         });
   }

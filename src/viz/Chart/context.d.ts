@@ -52,6 +52,9 @@ export type ChartOverlay = {
   props: { startLabel: string; endLabel: string };
 };
 
+/** A place in the drawing, in pixels. */
+export type ChartRect = { x: number; y: number; width: number; height: number };
+
 /** The label over a vertical rule at `at` pixels. */
 export type ChartMarkerLabel = { key: object; at: number; text: string };
 
@@ -104,6 +107,8 @@ export type ChartContext<T> = {
   }>;
   /** `clip-path` value that keeps a mark inside the plot. Set while data lies outside. */
   clip: Readable<string | undefined>;
+  /** The same for a mark that is larger than its data, and always reaches past the plot. */
+  plotClip: string;
   /** The shared canvas behind the SVG, for marks that paint pixels. */
   canvas: import("./canvas-layer.js").CanvasLayer;
   /** Show an x range, or everything with `null`. */
@@ -182,6 +187,27 @@ export type ChartContext<T> = {
     >,
     kind: "symbol" | "pattern",
   ): void;
+  /** Where marks have written text, which the labels of points keep clear of. */
+  written: Readable<ReadonlyArray<ChartRect>>;
+  /** Say where a mark, by a key of its own, writes text. Empty takes it back. */
+  keepClear(key: object, boxes: ReadonlyArray<ChartRect>): void;
+  /** The ranges that marks draw around data, by `"series:index"`. */
+  ranges: Readable<ReadonlyMap<string, ChartRange>>;
+  /**
+   * Say the ranges a mark draws, by a key of its own, so the tooltip, the
+   * table, the downloads and a screen reader have them. `null` takes them back.
+   */
+  setRanges(key: object, own: ReadonlyMap<string, ChartRange> | null): void;
+};
+
+/** How far the value of a datum may be off. */
+export type ChartRange = {
+  low: number;
+  high: number;
+  /** The name of the range, for the tooltip. */
+  label: string;
+  /** Both ends in one text, from their written values. */
+  write: (low: string, high: string) => string;
 };
 
 /** What the tooltip of a chart without axes says, and where. */
@@ -198,6 +224,7 @@ export type ChartTip = {
 export type ChartToolbarContext = Pick<
   ChartContext<any>,
   | "groups"
+  | "ranges"
   | "scales"
   | "view"
   | "setView"

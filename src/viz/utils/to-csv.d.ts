@@ -12,6 +12,11 @@ export type CsvOptions = {
   header?: readonly [string, string, string];
   /** Keep to this x range, the zoom window. @default null */
   range?: readonly [number, number] | null;
+  /**
+   * How far a value may be off, by `"series:index"`. With one, every row has
+   * a `low` and a `high`.
+   */
+  ranges?: ReadonlyMap<string, { low: number; high: number }>;
   /** The field separator: a comma, or a tab for TSV. @default "," */
   delimiter?: string;
 };
@@ -24,7 +29,13 @@ export type CsvOptions = {
 export function groupsToRows(
   groups: ReadonlyArray<ChartGroup<unknown>>,
   options?: CsvOptions,
-): Array<{ x: string | number; series: string | number; y: number | null }>;
+): Array<{
+  x: string | number;
+  series: string | number;
+  y: number | null;
+  low?: number | null;
+  high?: number | null;
+}>;
 
 /**
  * CSV text with one row per x and series. Values are unformatted so the file

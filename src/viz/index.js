@@ -3,6 +3,8 @@
 export { default as ActivityLanes } from "./ActivityLanes/ActivityLanes.svelte";
 export { default as AreaChart } from "./AreaChart/AreaChart.svelte";
 export { default as BarChart } from "./BarChart/BarChart.svelte";
+export { default as BeeswarmChart } from "./BeeswarmChart/BeeswarmChart.svelte";
+export { default as BoxplotChart } from "./BoxplotChart/BoxplotChart.svelte";
 export { default as BreakdownTree } from "./BreakdownTree/BreakdownTree.svelte";
 export { default as BulletChart } from "./BulletChart/BulletChart.svelte";
 export { default as BumpChart } from "./BumpChart/BumpChart.svelte";
@@ -14,21 +16,29 @@ export { default as ChartAxis } from "./Chart/ChartAxis.svelte";
 export { default as ChartBand } from "./Chart/ChartBand.svelte";
 export { default as ChartBars } from "./Chart/ChartBars.svelte";
 export { default as ChartBins } from "./Chart/ChartBins.svelte";
+export { default as ChartBoxes } from "./Chart/ChartBoxes.svelte";
 export { default as ChartBrush } from "./Chart/ChartBrush.svelte";
+export { default as ChartContours } from "./Chart/ChartContours.svelte";
 export { default as ChartDataTable } from "./Chart/ChartDataTable.svelte";
 export { default as ChartDumbbells } from "./Chart/ChartDumbbells.svelte";
+export { default as ChartErrorBars } from "./Chart/ChartErrorBars.svelte";
 export { default as ChartGrid } from "./Chart/ChartGrid.svelte";
+export { default as ChartHexbin } from "./Chart/ChartHexbin.svelte";
 export { default as ChartLegend } from "./Chart/ChartLegend.svelte";
 export { default as ChartLine } from "./Chart/ChartLine.svelte";
 export { default as ChartLollipops } from "./Chart/ChartLollipops.svelte";
 export { default as ChartMarker } from "./Chart/ChartMarker.svelte";
 export { default as ChartPoints } from "./Chart/ChartPoints.svelte";
+export { default as ChartQuadrants } from "./Chart/ChartQuadrants.svelte";
 export { default as ChartReadout } from "./Chart/ChartReadout.svelte";
 export { default as ChartRuler } from "./Chart/ChartRuler.svelte";
+export { default as ChartSwarm } from "./Chart/ChartSwarm.svelte";
 export { default as ChartThreshold } from "./Chart/ChartThreshold.svelte";
 export { default as ChartToolbar } from "./Chart/ChartToolbar.svelte";
 export { default as ChartTooltip } from "./Chart/ChartTooltip.svelte";
 export { default as ChartTooltipRow } from "./Chart/ChartTooltipRow.svelte";
+export { default as ChartTrend } from "./Chart/ChartTrend.svelte";
+export { default as ChartViolins } from "./Chart/ChartViolins.svelte";
 export { default as ChartWaterfall } from "./Chart/ChartWaterfall.svelte";
 export { default as ChartZoomBar } from "./Chart/ChartZoomBar.svelte";
 export { CHART_CONTEXT } from "./Chart/context.js";
@@ -77,6 +87,7 @@ export { timelineSpan } from "./TimelineBar/timeline.js";
 export { default as ThresholdSlider } from "./ThresholdSlider/ThresholdSlider.svelte";
 // eslint-disable-next-line no-restricted-syntax -- types only: sveld keeps this line in index.d.ts.
 export * from "./types.js";
+export { boxStats } from "./utils/quantiles.js";
 export {
   categoricalColors,
   onColor,
@@ -90,6 +101,7 @@ export {
 export { default as UnitChart } from "./UnitChart/UnitChart.svelte";
 export { default as UptimeBar } from "./UptimeBar/UptimeBar.svelte";
 export { default as VarianceIndicator } from "./VarianceIndicator/VarianceIndicator.svelte";
+export { default as ViolinPlot } from "./ViolinPlot/ViolinPlot.svelte";
 export { default as WaffleChart } from "./WaffleChart/WaffleChart.svelte";
 export { default as WaterfallChart } from "./WaterfallChart/WaterfallChart.svelte";
 export { default as WinLoss } from "./WinLoss/WinLoss.svelte";

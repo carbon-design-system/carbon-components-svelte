@@ -54,6 +54,7 @@
     hoverOrigin,
     banded,
     pinned,
+    ranges,
     tooltipTiming: timing,
   } = getContext(CHART_CONTEXT);
 
@@ -138,10 +139,13 @@
   $: estimate = $hover
     ? estimateTooltipSize(
         xLabel,
-        points.map((point) => ({
-          label: String(point.series),
-          value: point.value,
-        })),
+        points.flatMap((point) => {
+          const range = rangeOf(point, $ranges, $scales);
+          return [
+            { label: String(point.series), value: point.value },
+            ...(range ? [range] : []),
+          ];
+        }),
       )
     : { width: 0, height: 0 };
   $: flipped =
@@ -162,6 +166,22 @@
             ) - 16,
           )
     : 0;
+
+  /**
+   * How far a mark says that the value may be off.
+   * @param {{ series: string | number; index: number; axis?: "y" | "y2" }} point
+   * @param {typeof $ranges} all
+   * @param {typeof $scales} scales
+   */
+  function rangeOf(point, all, scales) {
+    const range = all.get(`${point.series}:${point.index}`);
+    if (!range) return null;
+    const format = point.axis === "y2" ? scales.y2Value : scales.yValue;
+    return {
+      label: range.label,
+      value: range.write(format(range.low), format(range.high)),
+    };
+  }
 
   /**
    * The prior value, and the change from it as a signed percentage.
@@ -214,11 +234,15 @@
         {xLabel}
       </div>
       {#each points as point (point.series)}
+        {@const range = rangeOf(point, $ranges, $scales)}
         <ChartTooltipRow
           color={point.color}
           label={String(point.series)}
           value={point.value}
         />
+        {#if range}
+          <ChartTooltipRow indent label={range.label} value={range.value} />
+        {/if}
         {#if priors.has(point.series)}
           {@const prior = priors.get(point.series)}
           <ChartTooltipRow
