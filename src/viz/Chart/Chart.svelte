@@ -392,12 +392,8 @@
   import { toAccessor } from "../utils/accessor.js";
   import { afterFirstPaint } from "../utils/after-first-paint.js";
   import { describeChart, SUMMARY_WORDS } from "../utils/describe.js";
-  import {
-    backgroundBehind,
-    rasterizeSvg,
-    resolveColor,
-    serializeSvg,
-  } from "../utils/export-svg.js";
+  import { exportPlot } from "../utils/export-svg.js";
+  import { heightLeft, toggleFullscreen } from "../utils/fullscreen.js";
   import { bisectNearest, createGridIndex } from "../utils/nearest-point.js";
   import { observeResize } from "../utils/resize-pool.js";
   import { createSampleWindow } from "../utils/sample-window.js";
@@ -789,12 +785,6 @@
   /** @type {HTMLDivElement | null} */
   let plot = null;
 
-  function toggleFullscreen() {
-    if (!ref) return;
-    if (document.fullscreenElement === ref) document.exitFullscreen();
-    else ref.requestFullscreen?.();
-  }
-
   // The plot takes whatever the title, toolbar, and legend leave of the screen.
   function onFullscreenChange() {
     const on = ref !== null && document.fullscreenElement === ref;
@@ -802,23 +792,11 @@
     fitFullscreen(on);
   }
 
-  /**
-   * The chrome is the figure's children other than the plot and the table,
-   * so the measure holds in table view too, where the plot is hidden.
-   * @param {boolean} on
-   */
-  function fitFullscreen(on) {
-    if (!on || !ref || !plot) {
-      fullscreenHeight = 0;
-      return;
-    }
-    let chrome = 0;
-    for (const child of ref.children) {
-      if (child === plot || child.classList.contains("bx--viz-chart__table"))
-        continue;
-      chrome += /** @type {HTMLElement} */ (child).offsetHeight;
-    }
-    fullscreenHeight = Math.max(200, window.innerHeight - chrome);
+  /** @param {boolean} on */
+  async function fitFullscreen(on) {
+    // The padding of a fullscreen figure comes with its class.
+    await tick();
+    fullscreenHeight = on && ref && plot ? heightLeft(ref, plot) : 0;
   }
   $: if ($fullscreenStore && view) fitFullscreen(true);
 
@@ -831,26 +809,13 @@
     if (!svg || !ref) {
       return Promise.reject(new Error("The chart is not mounted"));
     }
-    const snapshot = canvasLayer.snapshot();
-    const {
-      markup,
-      width: w,
-      height: h,
-    } = serializeSvg(svg, {
+    return exportPlot(svg, ref, format, {
       title,
-      underlay: snapshot ?? undefined,
+      underlay: canvasLayer.snapshot() ?? undefined,
       legend: get(groups)
         .filter((group) => !group.hidden)
-        .map((group) => ({
-          label: String(group.key),
-          color: ref ? resolveColor(group.color, ref) : group.color,
-        })),
-      background: backgroundBehind(ref),
-      color: getComputedStyle(ref).color,
+        .map((group) => ({ label: String(group.key), color: group.color })),
     });
-    return format === "svg"
-      ? Promise.resolve(markup)
-      : rasterizeSvg(markup, w, h);
   }
 
   // Typed as the published context, so marks and the generated types agree.
@@ -880,7 +845,7 @@
     setView(next) {
       view = next;
     },
-    toggleFullscreen,
+    toggleFullscreen: () => toggleFullscreen(ref),
     exportImage,
     /**
      * @param {number} value

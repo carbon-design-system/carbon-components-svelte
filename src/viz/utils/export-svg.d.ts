@@ -22,6 +22,17 @@ export function serializeSvg(
   options?: ExportSvgOptions,
 ): { markup: string; width: number; height: number };
 
+/**
+ * The plot of a chart as an image, with the title above and the series below,
+ * in the colors the page gives it.
+ */
+export function exportPlot(
+  svg: SVGSVGElement,
+  figure: HTMLElement,
+  format: "svg" | "png",
+  options: Pick<ExportSvgOptions, "title" | "legend" | "underlay">,
+): Promise<string | Blob>;
+
 /** Draw serialized SVG `markup` onto a canvas and encode it as a PNG. */
 export function rasterizeSvg(
   markup: string,
