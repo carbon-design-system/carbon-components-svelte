@@ -141,7 +141,7 @@
   import { overflowTitle } from "../../utils/overflow-title.js";
   import { toAccessor } from "../utils/accessor.js";
   import { resolveFormat } from "../utils/format-compact.js";
-  import { buildHeatGrid, heatColor } from "../utils/heat-grid.js";
+  import { buildHeatGrid, heatColor, isPale } from "../utils/heat-grid.js";
   import { rovingButtons } from "../utils/roving-buttons.js";
   import { scrollRegion } from "../utils/scroll-region.js";
 
@@ -292,6 +292,8 @@
                   <td
                     class:bx--viz-heatmap__cell={true}
                     class:bx--viz-heatmap__cell--circle={shape === "circle"}
+                    class:bx--viz-heatmap__cell--pale={shape === "cell" &&
+                      isPale(cell.value, grid.domain, palette)}
                     class:bx--viz-heatmap__cell--selected={key === selectedKey}
                     style:--bx-viz-color={cell.color}
                     style:--bx-viz-on-color={cell.textColor}
