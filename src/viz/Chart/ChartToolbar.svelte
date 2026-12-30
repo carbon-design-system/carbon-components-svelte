@@ -106,7 +106,12 @@
   import { downloadFile } from "../../utils/download-file.js";
   import { getIconContext } from "../../utils/icon-context.js";
   import { playValues } from "../utils/sonify.js";
-  import { groupsToCsv, groupsToRows } from "../utils/to-csv.js";
+  import {
+    groupsToCsv,
+    groupsToRows,
+    tableToCsv,
+    tableToRows,
+  } from "../utils/to-csv.js";
   import { CHART_CONTEXT } from "./context.js";
 
   const dispatch = createEventDispatcher();
@@ -136,6 +141,7 @@
     exportImage,
     highlight,
     showAt,
+    readTable,
   } = getContext(CHART_CONTEXT);
 
   // Browsers without the Fullscreen API, such as Safari on iPhone, get no button.
@@ -205,21 +211,35 @@
   let copiedTimer;
   onMount(() => () => clearTimeout(copiedTimer));
 
+  function currentRows() {
+    return readTable
+      ? tableToRows(readTable())
+      : groupsToRows($groups, {
+          kind: $scales.kind,
+          categories: $scales.categories,
+          range: $zoom,
+        });
+  }
+
+  /** @param {string} delimiter */
+  function delimited(delimiter) {
+    return readTable
+      ? tableToCsv(readTable(), delimiter)
+      : groupsToCsv($groups, {
+          kind: $scales.kind,
+          categories: $scales.categories,
+          range: $zoom,
+          delimiter,
+        });
+  }
+
   async function copyData() {
-    const options = {
-      kind: $scales.kind,
-      categories: $scales.categories,
-      range: $zoom,
-    };
     try {
-      const rows = groupsToRows($groups, options);
+      const rows = currentRows();
       const text =
         copyFormat === "json"
           ? JSON.stringify(rows, null, 2)
-          : groupsToCsv($groups, {
-              ...options,
-              delimiter: copyFormat === "tsv" ? "\t" : ",",
-            });
+          : delimited(copyFormat === "tsv" ? "\t" : ",");
       await copyText(text);
       copied = true;
       clearTimeout(copiedTimer);
@@ -234,15 +254,7 @@
 
   function download() {
     try {
-      downloadFile(
-        groupsToCsv($groups, {
-          kind: $scales.kind,
-          categories: $scales.categories,
-          range: $zoom,
-        }),
-        `${filename}.csv`,
-        "text/csv;charset=utf-8",
-      );
+      downloadFile(delimited(","), `${filename}.csv`, "text/csv;charset=utf-8");
     } catch (error) {
       dispatch("export:error", { kind: "csv", error });
     }
@@ -262,7 +274,7 @@
       on:click={() => setView($view === "table" ? "chart" : "table")}
     />
   {/if}
-  {#if sound && $view === "chart"}
+  {#if sound && !readTable && $view === "chart"}
     <Button
       kind="ghost"
       size="small"

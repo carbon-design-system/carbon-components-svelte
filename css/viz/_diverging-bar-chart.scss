@@ -1,0 +1,141 @@
+/// DivergingBarChart: bars that grow to both sides of one line, in a table, so
+/// names and sums line up without measuring.
+/// @access private
+/// @group viz
+@mixin viz-diverging-bar-chart {
+  .#{$prefix}--viz-diverging {
+    border-collapse: collapse;
+    inline-size: 100%;
+
+    @include type-style("label-01");
+  }
+
+  .#{$prefix}--viz-diverging th {
+    color: $text-secondary;
+    font-weight: inherit;
+    text-align: start;
+    vertical-align: middle;
+  }
+
+  .#{$prefix}--viz-diverging .#{$prefix}--viz-diverging__name {
+    padding-block: $carbon--spacing-02;
+    padding-inline-end: $carbon--spacing-05;
+  }
+
+  // The bars take what is left, so a name says how wide it wants to be.
+  .#{$prefix}--viz-diverging__name > span {
+    display: block;
+    inline-size: max-content;
+    max-inline-size: to-rem(200px);
+  }
+
+  .#{$prefix}--viz-diverging .#{$prefix}--viz-diverging__name--strong {
+    color: $text-primary;
+    font-weight: 600;
+  }
+
+  .#{$prefix}--viz-diverging .#{$prefix}--viz-diverging__sum {
+    padding-block: 0;
+    padding-inline: $carbon--spacing-03 0;
+    font-variant-numeric: tabular-nums;
+    text-align: start;
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+
+  .#{$prefix}--viz-diverging .#{$prefix}--viz-diverging__sum--start {
+    padding-inline: 0 $carbon--spacing-03;
+    text-align: end;
+  }
+
+  .#{$prefix}--viz-diverging td {
+    font-weight: 600;
+  }
+
+  .#{$prefix}--viz-diverging__cell {
+    padding: $carbon--spacing-02 0;
+    inline-size: 100%;
+    vertical-align: middle;
+  }
+
+  .#{$prefix}--viz-diverging__track {
+    position: relative;
+    display: flex;
+    block-size: to-rem(24px);
+    font-weight: 400;
+  }
+
+  // The line both sides grow from, over the middle part too.
+  .#{$prefix}--viz-diverging__track::after {
+    position: absolute;
+    background: $border-inverse;
+    content: "";
+    inline-size: to-rem(1px);
+    inset-block: to-rem(-4px);
+    inset-inline-start: var(--bx-viz-zero);
+  }
+
+  .#{$prefix}--viz-diverging__part {
+    display: flex;
+    overflow: hidden;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    align-items: center;
+    justify-content: center;
+    background: var(--bx-viz-color);
+    box-shadow: inset 1px 0 0 var(--bx-viz-surface, #{$background});
+    color: var(--bx-viz-on);
+    // Its number must not widen the table.
+    container-type: inline-size;
+    font-variant-numeric: tabular-nums;
+  }
+
+  // Fills the first line, so a number without room wraps out of sight.
+  .#{$prefix}--viz-diverging__part::before {
+    block-size: 100%;
+    content: "";
+  }
+
+  .#{$prefix}--viz-diverging__value {
+    margin-inline: $carbon--spacing-02;
+  }
+
+  // The line runs through the middle part, so its number is in the tooltip.
+  .#{$prefix}--viz-diverging__part--middle {
+    background: $border-subtle;
+  }
+
+  .#{$prefix}--viz-diverging__part--context {
+    background: $border-strong;
+  }
+
+  .#{$prefix}--viz-diverging__part--middle > .#{$prefix}--viz-diverging__value,
+  .#{$prefix}--viz-diverging__part--context
+    > .#{$prefix}--viz-diverging__value {
+    display: none;
+  }
+
+  .#{$prefix}--viz-diverging-room {
+    container-type: inline-size;
+  }
+
+  @container (max-width: 540px) {
+    .#{$prefix}--viz-diverging__name > span {
+      max-inline-size: 36cqi;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .#{$prefix}--viz-diverging__part {
+      forced-color-adjust: none;
+    }
+
+    .#{$prefix}--viz-diverging__track::after {
+      background: CanvasText;
+    }
+  }
+}
+
+@include exports("viz-diverging-bar-chart") {
+  @include viz-diverging-bar-chart;
+}

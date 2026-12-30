@@ -77,3 +77,32 @@ export function groupsToCsv(groups, options = {}) {
   }
   return `${lines.join("\r\n")}\r\n`;
 }
+
+/**
+ * The table of a chart that has no series over an x, as `groupsToCsv` writes
+ * the others.
+ *
+ * @param {import("./to-csv.d.ts").ChartTable} table
+ * @param {string} [delimiter]
+ * @returns {string}
+ */
+export function tableToCsv({ columns, rows }, delimiter = ",") {
+  return [columns, ...rows]
+    .map(
+      (cells) =>
+        `${cells.map((cell) => field(cell, delimiter)).join(delimiter)}\r\n`,
+    )
+    .join("");
+}
+
+/**
+ * One object per row, with the columns as its keys.
+ *
+ * @param {import("./to-csv.d.ts").ChartTable} table
+ * @returns {Array<Record<string, string | number | null>>}
+ */
+export function tableToRows({ columns, rows }) {
+  return rows.map((cells) =>
+    Object.fromEntries(columns.map((column, i) => [column, cells[i]])),
+  );
+}

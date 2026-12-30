@@ -90,6 +90,11 @@ export type ChartContext<T> = {
    * series below: SVG markup, or a PNG blob at twice the pixel density.
    */
   exportImage(format: "svg" | "png"): Promise<string | Blob>;
+  /**
+   * The rows of a chart that has no series over an x, unformatted, for the
+   * downloads. The toolbar reads `groups` without it.
+   */
+  readTable?: () => import("../utils/to-csv.js").ChartTable;
   /** The visible x range, or `null` when everything shows. */
   zoom: Readable<[number, number] | null>;
   /** The x range with no zoom applied, and how x values are read. */
@@ -178,6 +183,32 @@ export type ChartContext<T> = {
     kind: "symbol" | "pattern",
   ): void;
 };
+
+/** What the tooltip of a chart without axes says, and where. */
+export type ChartTip = {
+  /** Where along the plot, as a share of its width. */
+  x: number;
+  /** The top and the bottom of what it is about, in pixels of the plot. */
+  y: [top: number, bottom: number];
+  title: string;
+  rows: ReadonlyArray<{ label: string; value: string; color?: string }>;
+};
+
+/** The part of the context that `ChartToolbar` reads. */
+export type ChartToolbarContext = Pick<
+  ChartContext<any>,
+  | "groups"
+  | "scales"
+  | "view"
+  | "setView"
+  | "zoom"
+  | "fullscreen"
+  | "toggleFullscreen"
+  | "exportImage"
+  | "highlight"
+  | "showAt"
+  | "readTable"
+>;
 
 export const CHART_CONTEXT: "carbon:viz:Chart";
 

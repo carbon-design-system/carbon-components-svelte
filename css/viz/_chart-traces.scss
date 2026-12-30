@@ -1,0 +1,128 @@
+/// SlopeChart and BumpChart: a line per series between columns or ranks, with
+/// its name at both ends.
+/// @access private
+/// @group viz
+@mixin viz-chart-traces {
+  .#{$prefix}--viz-traces {
+    --bx-viz-trace-width: 1.5px;
+    --bx-viz-trace-strong: 3px;
+  }
+
+  .#{$prefix}--viz-traces--thick {
+    --bx-viz-trace-width: 2.5px;
+    --bx-viz-trace-strong: 4px;
+  }
+
+  .#{$prefix}--viz-traces__period,
+  .#{$prefix}--viz-trace__name,
+  .#{$prefix}--viz-trace__rank {
+    fill: $text-primary;
+
+    @include type-style("label-01");
+  }
+
+  .#{$prefix}--viz-traces__period {
+    fill: $text-secondary;
+    font-weight: 600;
+  }
+
+  .#{$prefix}--viz-traces__guide {
+    shape-rendering: crispEdges;
+    stroke: $border-subtle;
+  }
+
+  .#{$prefix}--viz-trace {
+    cursor: pointer;
+    transition: opacity $duration--fast-02 carbon--motion(standard, productive);
+  }
+
+  // Keeps a thin line easy to point at.
+  .#{$prefix}--viz-trace__hit {
+    fill: none;
+    stroke: transparent;
+    stroke-width: 14;
+  }
+
+  .#{$prefix}--viz-trace__line {
+    fill: none;
+    stroke: var(--bx-viz-color);
+    stroke-linecap: round;
+    stroke-width: var(--bx-viz-trace-width);
+  }
+
+  .#{$prefix}--viz-trace__dot {
+    fill: var(--bx-viz-color);
+    stroke: var(--bx-viz-surface, #{$background});
+    stroke-width: 1.5;
+  }
+
+  .#{$prefix}--viz-trace__value {
+    fill: $text-secondary;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .#{$prefix}--viz-trace__rank {
+    fill: var(--bx-viz-on, #{$text-on-color});
+    font-weight: 600;
+  }
+
+  // White on the gray of the context is under 4.5:1, so its dots are open.
+  .#{$prefix}--viz-traces--thick
+    .#{$prefix}--viz-trace--context
+    > .#{$prefix}--viz-trace__dot {
+    fill: var(--bx-viz-surface, #{$background});
+    stroke: var(--bx-viz-color);
+  }
+
+  .#{$prefix}--viz-trace--context > .#{$prefix}--viz-trace__rank {
+    fill: $text-secondary;
+  }
+
+  .#{$prefix}--viz-trace--active > .#{$prefix}--viz-trace__line,
+  .#{$prefix}--viz-trace--selected > .#{$prefix}--viz-trace__line {
+    stroke-width: var(--bx-viz-trace-strong);
+  }
+
+  .#{$prefix}--viz-trace--strong > .#{$prefix}--viz-trace__name {
+    font-weight: 600;
+  }
+
+  .#{$prefix}--viz-traces--emphasis
+    .#{$prefix}--viz-trace:not(.#{$prefix}--viz-trace--active) {
+    opacity: 0.3;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .#{$prefix}--viz-trace {
+      transition: none;
+    }
+  }
+
+  // The lines and dots keep their colors, as in a LineChart.
+  @media (forced-colors: active) {
+    .#{$prefix}--viz-traces {
+      --bx-viz-surface: Canvas;
+    }
+
+    .#{$prefix}--viz-traces__period,
+    .#{$prefix}--viz-trace__name,
+    .#{$prefix}--viz-trace__value,
+    .#{$prefix}--viz-trace--context > .#{$prefix}--viz-trace__rank {
+      fill: CanvasText;
+    }
+
+    // Not `GrayText`, which is a bright green or red in many themes.
+    .#{$prefix}--viz-traces__guide {
+      stroke: CanvasText;
+      stroke-opacity: 0.25;
+    }
+
+    .#{$prefix}--viz-trace--selected > .#{$prefix}--viz-trace__line {
+      stroke: Highlight;
+    }
+  }
+}
+
+@include exports("viz-chart-traces") {
+  @include viz-chart-traces;
+}

@@ -57,5 +57,8 @@ export function placeMarkerLabels<K>(
   >;
 };
 
+/** A label cut to its room with an ellipsis, or whole when it fits. */
+export function fitLabel(text: string, room: number): string;
+
 /** Estimated width of a label in the 12px label style, with padding. */
 export function labelWidth(text: string, glyph?: number): number;

@@ -184,6 +184,20 @@
       "defaultKind": "function"
     },
     {
+      "component": "BumpChart",
+      "prop": "emptyText",
+      "type": "string",
+      "default": "No data",
+      "defaultKind": "text"
+    },
+    {
+      "component": "BumpChart",
+      "prop": "errorText",
+      "type": "string",
+      "default": "Could not load this chart",
+      "defaultKind": "text"
+    },
+    {
       "component": "Button",
       "prop": "iconDescription",
       "type": "string | undefined",
@@ -1630,6 +1644,20 @@
       "prop": "toText",
       "type": "string",
       "default": "To",
+      "defaultKind": "text"
+    },
+    {
+      "component": "DivergingBarChart",
+      "prop": "emptyText",
+      "type": "string",
+      "default": "No data",
+      "defaultKind": "text"
+    },
+    {
+      "component": "DivergingBarChart",
+      "prop": "errorText",
+      "type": "string",
+      "default": "Could not load this chart",
       "defaultKind": "text"
     },
     {
@@ -4598,6 +4626,20 @@
       "prop": "warnText",
       "type": "string",
       "default": "",
+      "defaultKind": "text"
+    },
+    {
+      "component": "SlopeChart",
+      "prop": "emptyText",
+      "type": "string",
+      "default": "No data",
+      "defaultKind": "text"
+    },
+    {
+      "component": "SlopeChart",
+      "prop": "errorText",
+      "type": "string",
+      "default": "Could not load this chart",
       "defaultKind": "text"
     },
     {
