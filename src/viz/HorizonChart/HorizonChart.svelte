@@ -173,7 +173,7 @@
   import { sequentialColor } from "../utils/color-scale.js";
   import { describeChart, SUMMARY_WORDS } from "../utils/describe.js";
   import { resolveFormat } from "../utils/format-compact.js";
-  import { bisectNearest } from "../utils/nearest-point.js";
+  import { bisectNearest, halfSampleInterval } from "../utils/nearest-point.js";
   import { CONTEXT_COLOR, contextColors } from "../utils/page-colors.js";
   import { ticks } from "../utils/ticks.js";
   import { momentFormat, timeAxis } from "../utils/time-ticks.js";
@@ -202,6 +202,11 @@
   let room = 0;
   /** Index of the x under the pointer or the keys, or -1. */
   let active = -1;
+  /**
+   * The x another chart is at, where this one may have no value.
+   * @type {number | null}
+   */
+  let shared = null;
   /**
    * What moved it there last.
    * @type {"pointer" | "touch" | "keyboard" | "sync"}
@@ -292,14 +297,19 @@
     color: colorOf(level),
   }));
 
-  $: at = active >= 0 ? horizon.xs[active] : undefined;
+  $: at = shared ?? (active >= 0 ? horizon.xs[active] : undefined);
   $: selectedAt =
     selected !== null &&
     selected >= horizon.domain[0] &&
     selected <= horizon.domain[1]
       ? map(selected)
       : null;
-  $: points = at === undefined ? [] : pointsAt(horizon, at);
+  $: points =
+    shared === null
+      ? at === undefined
+        ? []
+        : pointsAt(horizon, at)
+      : pointsNear(horizon, shared);
   $: tooltipRows = points.map(({ series: name, value }) => ({
     label: name,
     value: writeValue(value),
@@ -310,7 +320,11 @@
   $: flipped =
     tooltipX > layoutWidth * 0.6 &&
     tooltipX - estimateTooltipSize(heading, tooltipRows).width - 12 >= 0;
-  $: timing.settle(at, origin);
+  $: hasTooltip =
+    shared === null
+      ? at !== undefined
+      : points.some(({ value }) => value !== null);
+  $: timing.settle(hasTooltip, origin);
   // Only the stop the keys are at is read, so only that one is written.
   $: stops = horizon.xs.map((_, i) =>
     i === active
@@ -385,20 +399,51 @@
     });
   }
 
+  /**
+   * The values close enough to an x of another chart to stand for it.
+   * @param {import("./horizon-geometry.js").Horizon} source
+   * @param {number} value
+   */
+  function pointsNear(source, value) {
+    return source.series.map(({ key, xs, ys }) => {
+      const index = bisectNearest(xs, value);
+      const isNear = Math.abs(xs[index] - value) <= halfSampleInterval(xs);
+      return {
+        series: key,
+        value: isNear && !Number.isNaN(ys[index]) ? ys[index] : null,
+      };
+    });
+  }
+
   /** @param {string | undefined} id */
   function join(id) {
     channel?.leave();
     channel = id
       ? joinSync(id, (message) => {
           if (message.kind !== "hover") return;
-          setActive(
-            message.x === null ? -1 : bisectNearest(horizon.xs, message.x),
-            // The tooltip waits as the other chart's does.
-            message.shown ? "sync" : "pointer",
-            true,
-          );
+          // The tooltip waits as the other chart's does.
+          follow(message.x, message.shown ? "sync" : "pointer");
         })
       : null;
+  }
+
+  /**
+   * Go where another chart is.
+   * @param {number | null} value
+   * @param {typeof origin} by
+   */
+  function follow(value, by) {
+    const [start, end] = horizon.domain;
+    if (value === null || value < start || value > end) {
+      setActive(-1, by, true);
+      return;
+    }
+    origin = by;
+    if (value === shared) return;
+    shared = value;
+    // Where the keys go on from.
+    active = bisectNearest(horizon.xs, value);
+    dispatch("hover", { x: value, points: pointsNear(horizon, value) });
   }
 
   /**
@@ -408,7 +453,8 @@
    */
   function setActive(index, by = origin, quiet = false) {
     origin = by;
-    if (index === active) return;
+    if (index === active && shared === null) return;
+    shared = null;
     active = index;
     const value = index >= 0 ? horizon.xs[index] : null;
     if (!quiet)
@@ -574,7 +620,7 @@
     />
   </g>
   <svelte:fragment slot="over">
-    {#if at !== undefined && $shown}
+    {#if at !== undefined && hasTooltip && $shown}
       <div
         class:bx--viz-chart-tooltip={true}
         class:bx--viz-chart-tooltip--flipped={flipped}

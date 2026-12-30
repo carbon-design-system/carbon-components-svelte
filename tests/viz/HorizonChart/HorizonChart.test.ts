@@ -70,4 +70,49 @@ describe("HorizonChart", () => {
     );
     other.leave();
   });
+
+  it("stands at the time of a linked chart where its own rows have a gap", async () => {
+    const onhover = vi.fn();
+    const row = (machine: string, hour: number) => ({
+      machine,
+      time: new Date(at(hour)),
+      kw: hour,
+    });
+    render(HorizonChart, {
+      onhover,
+      options: { syncId: "gap" },
+      data: [
+        ...[6, 7, 8, 12, 13].map((hour) => row("Press", hour)),
+        ...[6, 7, 8, 9, 12, 13].map((hour) => row("Welder", hour)),
+      ],
+    });
+    const other = joinSync("gap", () => {});
+    const ruler = () => {
+      const x1 = document.querySelector(".bx--viz-ruler")?.getAttribute("x1");
+      const track = document.querySelector(".bx--viz-horizon__track");
+      return Number(x1) / Number(track?.getAttribute("width"));
+    };
+
+    other.publish({ kind: "hover", x: at(9), shown: true });
+    await tick();
+    expect(ruler()).toBeCloseTo(3 / 7);
+    expect(tooltip()).toHaveTextContent(/Press\s*–\s*Welder\s*9/);
+
+    other.publish({ kind: "hover", x: at(10), shown: true });
+    await tick();
+    expect(ruler()).toBeCloseTo(4 / 7);
+    expect(tooltip()).toBeNull();
+    expect(onhover).toHaveBeenLastCalledWith({
+      x: at(10),
+      points: [
+        { series: "Press", value: null },
+        { series: "Welder", value: null },
+      ],
+    });
+
+    other.publish({ kind: "hover", x: null, shown: false });
+    await tick();
+    expect(document.querySelector(".bx--viz-ruler")).toBeNull();
+    other.leave();
+  });
 });
