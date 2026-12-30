@@ -399,6 +399,7 @@
   import { createSampleWindow } from "../utils/sample-window.js";
   import { createTooltipTiming } from "../utils/tooltip-timing.js";
   import ChartDataTable from "./ChartDataTable.svelte";
+  import ChartNoteMark from "./ChartNoteMark.svelte";
   import { createCanvasLayer } from "./canvas-layer.js";
   import {
     CHART_COLORS_CONTEXT,
@@ -415,7 +416,7 @@
     sameDomain,
     yScaleOf,
   } from "./model.js";
-  import { notesAt } from "./notes.js";
+  import { marksAt, notesAt } from "./notes.js";
   import { joinSync } from "./sync.js";
 
   const dispatch = createEventDispatcher();
@@ -2220,6 +2221,10 @@
         </clipPath>
       </defs>
       <slot />
+      <!-- The dot of the hovered point covers the mark in the slot. -->
+      {#each marksAt($notes, $hover) as mark (mark)}
+        <g aria-hidden="true"><ChartNoteMark {mark} /></g>
+      {/each}
     </svg>
     {#if $overlay}
       <svelte:component this={$overlay.component} {...$overlay.props} />

@@ -30,12 +30,12 @@
   width={600}
   height={240}
 >
-  <ChartLine />
   {#if items}
     <ChartAnnotations {items} data-testid="annotations" />
   {/if}
   {#if when}
     <ChartAnomalies {when} data-testid="anomalies" />
   {/if}
+  <ChartLine />
   <svelte:fragment slot="tooltip"><ChartTooltip /></svelte:fragment>
 </Chart>
