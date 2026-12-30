@@ -82,9 +82,22 @@
 
   /**
    * The names of a legend that shows and hides them, in place of `legend`.
-   * @type {ReadonlyArray<{ key: string; label: string; color: string; hidden: boolean }> | null}
+   * @type {ReadonlyArray<{ key: string; label: string; color: string; hidden: boolean; value?: string }> | null}
    */
   export let groups = null;
+
+  /**
+   * Set to `true` to list the names beside a round chart, each with its
+   * `value`. They go below it where there is no room.
+   */
+  export let beside = false;
+
+  /**
+   * The name under the pointer or the focus.
+   * @bindable readonly
+   * @type {string | number | null}
+   */
+  export let pointed = null;
 
   /** The accessible name of that legend. */
   export let groupsLabel = "Groups";
@@ -108,6 +121,7 @@
   import { createEventDispatcher, onMount, setContext, tick } from "svelte";
   import { readable, writable } from "svelte/store";
   import { useId } from "../../utils/id-scope.js";
+  import { overflowTitle } from "../../utils/overflow-title.js";
   import { exportPlot } from "../utils/export-svg.js";
   import { heightLeft, toggleFullscreen } from "../utils/fullscreen.js";
   import { observeResize } from "../utils/resize-pool.js";
@@ -125,6 +139,8 @@
   const isFullscreen = writable(false);
   /** @type {import("svelte/store").Writable<any[]>} */
   const groupStore = writable([]);
+  /** @type {import("svelte/store").Writable<string | number | null>} */
+  const emphasis = writable(null);
   const stateStore = writable(
     /** @type {"ready" | "loading" | "empty" | "error"} */ ("ready"),
   );
@@ -148,6 +164,7 @@
   let tipAbove = false;
 
   $: viewStore.set(view);
+  $: pointed = $emphasis;
   $: ready = !loading && !error && !empty;
   $: groupStore.set([...(groups ?? [])]);
   $: stateStore.set(
@@ -174,7 +191,7 @@
     state: stateStore,
     toggleSeries: (key) => dispatch("toggle", { key, isolate: false }),
     isolateSeries: (key) => dispatch("toggle", { key, isolate: true }),
-    emphasis: writable(null),
+    emphasis,
     named: writable(false),
     shapes: readable(new Map()),
     ranges: readable(new Map()),
@@ -288,6 +305,7 @@
 <figure
   bind:this={ref}
   class:bx--viz-chart={true}
+  class:bx--viz-chart--beside={beside}
   class:bx--viz-chart--fullscreen={$isFullscreen}
   aria-busy={loading ? "true" : undefined}
   aria-label={title || undefined}
@@ -422,10 +440,21 @@
     <p id={summaryId} class:bx--visually-hidden={true}>{summary}</p>
   {/if}
   {#if groups}
-    <ChartLegend label={groupsLabel} let:series
-      ><bdi>{groups.find(({ key }) => key === series)?.label ?? series}</bdi
-      ></ChartLegend
-    >
+    <ChartLegend label={groupsLabel} let:series>
+      {@const group = groups.find(({ key }) => key === series)}
+      {#if beside}
+        <span class:bx--viz-legend__label={true} use:overflowTitle
+          >{group?.label ?? series}</span
+        >
+        {#if group?.value}
+          <span class:bx--viz-legend__value={true}
+            ><bdi>{group.value}</bdi></span
+          >
+        {/if}
+      {:else}
+        <bdi>{group?.label ?? series}</bdi>
+      {/if}
+    </ChartLegend>
   {:else if legend.length > 0}
     <div class:bx--viz-legend={true} aria-hidden="true">
       {#each legend as { label, color, shape } (label)}

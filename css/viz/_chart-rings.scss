@@ -1,0 +1,238 @@
+/// SunburstChart and SequenceSunburst: parts of a whole as rings, with a list
+/// of names beside them.
+/// @access private
+/// @group viz
+@mixin viz-chart-rings {
+  .#{$prefix}--viz-rings--selectable .#{$prefix}--viz-rings__arc {
+    cursor: pointer;
+  }
+
+  .#{$prefix}--viz-rings__arc {
+    fill: var(--bx-viz-color, #{$border-strong});
+    // Two arcs share a line, in the color of the page.
+    stroke: var(--bx-viz-surface, #{$background});
+    transition: opacity $duration--fast-02 carbon--motion(standard, productive);
+  }
+
+  // Light, as in the other charts of a tree.
+  .#{$prefix}--viz-rings__whole {
+    fill: $border-subtle;
+  }
+
+  .#{$prefix}--viz-rings--dimmed .#{$prefix}--viz-rings__arc {
+    opacity: 0.3;
+  }
+
+  .#{$prefix}--viz-rings--dimmed .#{$prefix}--viz-rings__arc--lit {
+    opacity: 1;
+  }
+
+  .#{$prefix}--viz-rings__outline {
+    fill: none;
+    pointer-events: none;
+    stroke: $border-inverse;
+    stroke-width: 2;
+  }
+
+  // Keeps the line apart from an arc as dark as it is.
+  .#{$prefix}--viz-rings__outline--around {
+    stroke: var(--bx-viz-surface, #{$background});
+    stroke-width: 4;
+  }
+
+  .#{$prefix}--viz-rings__name {
+    fill: $text-secondary;
+
+    @include type-style("label-01");
+  }
+
+  .#{$prefix}--viz-rings__value {
+    fill: $text-primary;
+    font-variant-numeric: tabular-nums;
+
+    @include type-style("heading-03");
+  }
+
+  .#{$prefix}--viz-rings__name,
+  .#{$prefix}--viz-rings__value {
+    pointer-events: none;
+
+    tspan {
+      unicode-bidi: plaintext;
+    }
+  }
+
+  .#{$prefix}--viz-rings__center {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin: auto;
+    block-size: var(--bx-viz-hole);
+    inline-size: var(--bx-viz-hole);
+    inset: 0;
+    text-align: center;
+  }
+
+  .#{$prefix}--viz-rings__up {
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    appearance: none;
+    background: none;
+    cursor: pointer;
+  }
+
+  .#{$prefix}--viz-rings__up:focus-visible {
+    outline: $ccs-focus-width solid $focus;
+    outline-offset: -2px;
+  }
+
+  @media (any-hover: hover) {
+    .#{$prefix}--viz-rings__up:hover {
+      background: $background-hover;
+    }
+  }
+
+  .#{$prefix}--viz-chart--beside {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    align-items: center;
+    column-gap: $carbon--spacing-07;
+  }
+
+  .#{$prefix}--viz-chart--beside > * {
+    flex: 0 0 100%;
+  }
+
+  // As wide as the plot gets, and narrower where the place is.
+  .#{$prefix}--viz-chart--beside > .#{$prefix}--viz-chart__plot {
+    flex-shrink: 1;
+  }
+
+  .#{$prefix}--viz-chart--beside > .#{$prefix}--viz-legend {
+    flex: 1 1 to-rem(160px);
+    flex-flow: column;
+    margin-block: $carbon--spacing-03;
+    gap: 0;
+    max-inline-size: to-rem(320px);
+    min-inline-size: 0;
+  }
+
+  .#{$prefix}--viz-chart--beside .#{$prefix}--viz-legend__item {
+    display: flex;
+    padding: $carbon--spacing-02;
+    gap: $carbon--spacing-03;
+    text-align: start;
+
+    @include type-style("body-compact-01");
+  }
+
+  .#{$prefix}--viz-legend__label {
+    overflow: hidden;
+    min-inline-size: 0;
+    // A name reads in its own direction, so the ellipsis is at its own end.
+    text-overflow: ellipsis;
+    unicode-bidi: plaintext;
+    white-space: nowrap;
+  }
+
+  .#{$prefix}--viz-legend__value {
+    flex: none;
+    color: $text-primary;
+    font-variant-numeric: tabular-nums;
+    margin-inline-start: auto;
+    padding-inline-start: $carbon--spacing-05;
+  }
+
+  .#{$prefix}--viz-rings-trail {
+    display: flex;
+    align-items: center;
+    column-gap: $carbon--spacing-03;
+    margin-block-end: $carbon--spacing-03;
+    // As wide as its place, and never what makes that place wider.
+    inline-size: 0;
+    min-block-size: to-rem(24px);
+    min-inline-size: 100%;
+    white-space: nowrap;
+
+    @include type-style("label-01");
+  }
+
+  // One line, as a second one would move the chart away from the pointer.
+  .#{$prefix}--viz-rings-trail__way {
+    display: flex;
+    overflow: hidden;
+    min-inline-size: 0;
+    column-gap: $carbon--spacing-01;
+  }
+
+  .#{$prefix}--viz-rings-trail__step {
+    overflow: hidden;
+    padding-inline: $carbon--spacing-03;
+    background: $border-subtle;
+    line-height: to-rem(24px);
+    text-overflow: ellipsis;
+    unicode-bidi: plaintext;
+  }
+
+  .#{$prefix}--viz-rings-trail__step--last {
+    flex: none;
+    max-inline-size: 100%;
+    background: var(--bx-viz-color);
+    color: var(--bx-viz-on);
+  }
+
+  .#{$prefix}--viz-rings-trail__share {
+    flex: none;
+    color: $text-secondary;
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .#{$prefix}--viz-rings__arc {
+      transition: none;
+    }
+  }
+
+  // The arcs keep their colors, with the page between them.
+  @media (forced-colors: active) {
+    .#{$prefix}--viz-rings__arc {
+      fill-opacity: 1;
+    }
+
+    .#{$prefix}--viz-rings__arc,
+    .#{$prefix}--viz-rings__outline--around {
+      stroke: Canvas;
+    }
+
+    .#{$prefix}--viz-rings__whole {
+      fill: Canvas;
+      stroke: CanvasText;
+    }
+
+    .#{$prefix}--viz-rings__outline {
+      stroke: Highlight;
+    }
+
+    .#{$prefix}--viz-rings__name,
+    .#{$prefix}--viz-rings__value {
+      fill: CanvasText;
+    }
+
+    .#{$prefix}--viz-rings-trail__step {
+      outline: 1px solid CanvasText;
+      outline-offset: -1px;
+    }
+
+    .#{$prefix}--viz-rings-trail__step--last {
+      forced-color-adjust: none;
+    }
+  }
+}
+
+@include exports("viz-chart-rings") {
+  @include viz-chart-rings;
+}

@@ -32,6 +32,14 @@ export function nextHidden(
   isolate: boolean,
 ): string[];
 
+/** The same, with an event for each group that changes. */
+export function toggleHidden(
+  keys: ReadonlyArray<string>,
+  hidden: ReadonlyArray<string | number>,
+  key: string,
+  isolate: boolean,
+): { hidden: string[]; changes: Array<{ series: string; hidden: boolean }> };
+
 /** The branch of a row of a tree, or an empty string for the top. */
 export function branchAccessor<T>(
   rows: ReadonlyArray<T>,

@@ -202,23 +202,16 @@
 
   import { createEventDispatcher } from "svelte";
   import ChartBlocks from "../Chart/ChartBlocks.svelte";
-  import { toAccessor } from "../utils/accessor.js";
   import { PART_WORDS } from "../utils/describe-parts.js";
   import { fitText } from "../utils/fit-text.js";
   import {
     formatPartialShare,
     resolveFormat,
   } from "../utils/format-compact.js";
-  import {
-    branchAccessor,
-    colorGroups,
-    dropGroups,
-    listGroups,
-    nextHidden,
-  } from "../utils/group-legend.js";
+  import { toggleHidden } from "../utils/group-legend.js";
   import { getPageColors } from "../utils/page-colors.js";
-  import { partition } from "../utils/partition.js";
   import { onColor } from "../utils/tokens.js";
+  import { largestPart, treeParts } from "../utils/tree-parts.js";
 
   const dispatch = createEventDispatcher();
   const pageColors = getPageColors();
@@ -236,62 +229,42 @@
   let room = 0;
 
   $: width = measured || 640;
-  $: idOf = toAccessor(id);
-  $: parentOf = toAccessor(parent);
-  $: labelOf = toAccessor(label ?? id);
-  $: groupOf =
-    group === undefined
-      ? branchAccessor(data, idOf, parentOf, root)
-      : toAccessor(group);
-  $: names = new Map(
-    data.map((row, i) => [String(idOf(row, i)), String(labelOf(row, i))]),
-  );
-  $: nameOf = (/** @type {string} */ key) =>
-    group === undefined ? (names.get(key) ?? key) : key;
-  $: keys = listGroups(data, groupOf);
-  $: groupColors = colorGroups(
-    keys,
-    palette,
-    { ...$pageColors, ...colors },
-    nameOf,
-  );
   $: hiddenKeys = new Set(hidden.map(String));
   // Depends on the data and the options only, so hover never lays the blocks
   // out again.
-  $: tree = partition(
-    dropGroups(data, groupOf, hiddenKeys, { id: idOf, parent: parentOf }),
-    {
-      id: idOf,
-      parent: parentOf,
-      value: toAccessor(value),
-      label: labelOf,
-      sort,
-      root: root ?? undefined,
-      maxDepth,
-    },
-  );
-  $: nodes = tree.nodes.filter((node) => node.value > 0);
+  $: tree = treeParts(data, {
+    id,
+    parent,
+    value,
+    label,
+    group,
+    root,
+    sort,
+    maxDepth,
+    hidden: hiddenKeys,
+    palette,
+    pinned: { ...$pageColors, ...colors },
+  });
+  $: ({ nodes, keys, groups } = tree);
   $: levels = nodes.length > 0 ? tree.depth + 1 : placeholderRows;
   $: row = Math.max(rowHeight, Math.min(MAX_ROW, room / levels));
   $: write = resolveFormat(format, locale);
   $: writeShare = (/** @type {number} */ share) =>
     formatPartialShare(share, { locale, digits: 0 });
-  $: paths = pathsOf(nodes);
-  $: blocks = nodes.map((node) => {
-    const color = groupColors.get(groupKey(node, groupOf));
-    const text = write(node.value);
-    const share = writeShare(node.share);
+  $: blocks = nodes.map(({ item, x0, x1, color, path }) => {
+    const text = write(item.value);
+    const share = writeShare(item.share);
     // The chart lines up with its title, so its outer edges have no line.
-    const from = (node.x0 / 100) * width + (node.x0 > 0 ? LINE : 0);
-    const to = (node.x1 / 100) * width - (node.x1 < 100 - 1e-6 ? LINE : 0);
-    const level = direction === "up" ? tree.depth - node.depth : node.depth;
+    const from = (x0 / 100) * width + (x0 > 0 ? LINE : 0);
+    const to = (x1 / 100) * width - (x1 < 100 - 1e-6 ? LINE : 0);
+    const level = direction === "up" ? tree.depth - item.depth : item.depth;
     return {
-      id: node.id,
-      name: node.label,
+      id: item.id,
+      name: item.label,
       text: { value: text, percent: share, none: "" }[valueType],
       value: text,
       share,
-      path: (paths.get(node.id) ?? []).slice(0, -1),
+      path,
       x: from,
       y: level * row + LINE,
       width: Math.max(0.5, to - from),
@@ -312,7 +285,7 @@
       ));
   $: words = { ...PART_WORDS, ...(typeof summary === "object" && summary) };
   $: size = words.size(blocks.length, write(tree.total));
-  $: largest = largestOf(nodes, tree.ancestors);
+  $: largest = largestPart(tree);
   $: headers = {
     label: "Name",
     level: "Level",
@@ -323,62 +296,11 @@
   $: columns = [headers.label, headers.level, headers.value, headers.share];
 
   /**
-   * @param {import("../utils/partition.js").PartitionNode<T>} node
-   * @param {(row: T, index: number) => unknown} read
-   */
-  function groupKey(node, read) {
-    return String(read(node.datum, node.index) ?? "");
-  }
-
-  /**
-   * The names from the top down to each node. The top has none, as it is above
-   * them all.
-   * @param {ReadonlyArray<import("../utils/partition.js").PartitionNode<T>>} all
-   */
-  function pathsOf(all) {
-    /** @type {Map<string, string[]>} */
-    const found = new Map();
-    // A node comes after the ones above it.
-    for (const node of all) {
-      const up = found.get(node.parent ?? "");
-      found.set(node.id, up ? [...up, node.label] : []);
-    }
-    return found;
-  }
-
-  /**
-   * The largest child of the node the chart starts from.
-   * @param {ReadonlyArray<import("../utils/partition.js").PartitionNode<T>>} all
-   * @param {number} top
-   */
-  function largestOf(all, top) {
-    const tops = all.filter((node) => node.depth === top);
-    const branches =
-      tops.length === 1 ? all.filter((node) => node.depth === top + 1) : tops;
-    return branches.reduce(
-      (most, node) => (most && most.value >= node.value ? most : node),
-      branches[0],
-    );
-  }
-
-  /** @param {number} index */
-  function detail(index) {
-    const {
-      x0: _x0,
-      x1: _x1,
-      children: _children,
-      ancestor: _ancestor,
-      ...item
-    } = nodes[index];
-    return item;
-  }
-
-  /**
    * @param {number} index
    * @param {Event} originalEvent
    */
   function select(index, originalEvent) {
-    const item = detail(index);
+    const { item } = nodes[index];
     selected = selected === item.id ? null : item.id;
     dispatch("select", { ...item, originalEvent });
   }
@@ -388,13 +310,9 @@
    * @param {boolean} isolate
    */
   function toggle(key, isolate) {
-    const next = nextHidden(keys, hidden, key, isolate);
-    const before = hiddenKeys;
-    hidden = next;
-    for (const name of keys) {
-      if (before.has(name) !== next.includes(name))
-        dispatch("legend:toggle", { series: name, hidden: !before.has(name) });
-    }
+    const next = toggleHidden(keys, hidden, key, isolate);
+    hidden = next.hidden;
+    for (const change of next.changes) dispatch("legend:toggle", change);
   }
 </script>
 
@@ -420,30 +338,23 @@
   summary={summary && largest
     ? `${size} ${words.largest(largest.label, write(largest.value))}`
     : ""}
-  groups={isLegendShown
-    ? keys.map((key) => ({
-        key,
-        label: nameOf(key),
-        color: groupColors.get(key) ?? "",
-        hidden: hiddenKeys.has(key),
-      }))
-    : null}
+  groups={isLegendShown ? groups : null}
   groupsLabel={legendLabel}
   table={() => ({
     columns,
     rows: blocks.map((block, i) => ({
       key: block.id,
       name: block.name,
-      cells: [String(nodes[i].depth + 1), block.value, block.share],
+      cells: [String(nodes[i].item.depth + 1), block.value, block.share],
     })),
   })}
   read={() => ({
     columns,
-    rows: nodes.map((node) => [
-      node.label,
-      node.depth + 1,
-      node.value,
-      node.share,
+    rows: nodes.map(({ item }) => [
+      item.label,
+      item.depth + 1,
+      item.value,
+      item.share,
     ]),
   })}
   {...$$restProps}
@@ -452,7 +363,7 @@
     room = next.height;
   }}
   on:hover={({ detail: { index } }) =>
-    dispatch("hover", index < 0 ? null : detail(index))}
+    dispatch("hover", index < 0 ? null : nodes[index].item)}
   on:select={({ detail: { index, originalEvent } }) =>
     select(index, originalEvent)}
   on:toggle={({ detail: { key, isolate } }) => toggle(String(key), isolate)}

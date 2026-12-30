@@ -11,6 +11,16 @@ export const PART_WORDS = {
   selected: "selected",
 };
 
+/** The same for a chart of the ways that people take. */
+export const SEQUENCE_WORDS = {
+  /** @param {number} count @param {string} total */
+  size: (count, total) =>
+    `${count} ${count === 1 ? "step" : "steps"}, ${total} in all.`,
+  /** @param {string} name @param {string} value */
+  largest: (name, value) => `Most start at ${name}, ${value}.`,
+  selected: "selected",
+};
+
 /** The same for a chart whose parts stand in columns. */
 export const COLUMN_WORDS = {
   /** @param {number} columns @param {number} series */

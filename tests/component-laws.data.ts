@@ -74,6 +74,8 @@ export const KNOWN: Known = {
     BumpChart: arrowsOn("input.bx--viz-chart__slider"),
     TreemapChart: arrowsOn("input.bx--viz-chart__slider"),
     MarimekkoChart: arrowsOn("input.bx--viz-chart__slider"),
+    SequenceSunburst: arrowsOn("input.bx--viz-chart__slider"),
+    SunburstChart: arrowsOn("input.bx--viz-chart__slider"),
     CirclePackChart: arrowsOn("input.bx--viz-chart__slider"),
     IcicleChart: arrowsOn("input.bx--viz-chart__slider"),
     FlameGraph: arrowsOn("input.bx--viz-chart__slider"),

@@ -96,6 +96,22 @@ export function nextHidden(keys, hidden, key, isolate) {
 }
 
 /**
+ * What a press on `key` hides, and an event for each group that changes.
+ * @param {ReadonlyArray<string>} keys
+ * @param {ReadonlyArray<string | number>} hidden
+ * @param {string} key
+ * @param {boolean} isolate
+ */
+export function toggleHidden(keys, hidden, key, isolate) {
+  const before = new Set(hidden.map(String));
+  const next = nextHidden(keys, hidden, key, isolate);
+  const changes = keys
+    .filter((name) => before.has(name) !== next.includes(name))
+    .map((name) => ({ series: name, hidden: !before.has(name) }));
+  return { hidden: next, changes };
+}
+
+/**
  * The branch of every row of a tree: the row just under the top, which gives
  * the rows below it their color. The top is `root`, or the only row without a
  * parent. It has no branch, and neither do rows outside of it. Without one
