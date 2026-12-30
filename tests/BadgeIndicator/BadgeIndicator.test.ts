@@ -1,5 +1,6 @@
 import { render } from "@testing-library/svelte";
 import BadgeIndicator from "carbon-components-svelte/BadgeIndicator/BadgeIndicator.svelte";
+import BadgeIndicatorInActionBar from "./BadgeIndicatorInActionBar.test.svelte";
 
 const renderBadge = (props: Record<string, unknown> = {}) => {
   const { container } = render(BadgeIndicator, { props });
@@ -22,6 +23,23 @@ describe("BadgeIndicator", () => {
     expect(badge?.classList.contains("bx--badge-indicator--count")).toBe(
       text !== "",
     );
+  });
+
+  it("follows the size of its ActionBar, unless it has its own", async () => {
+    const { container, rerender } = render(BadgeIndicatorInActionBar, {
+      props: { barSize: "sm" },
+    });
+    const isSmall = () =>
+      container
+        .querySelector(".bx--badge-indicator")
+        ?.classList.contains("bx--badge-indicator--sm");
+    expect(isSmall()).toBe(true);
+
+    await rerender({ barSize: "lg" });
+    expect(isSmall()).toBe(false);
+
+    await rerender({ barSize: "xs", size: "md" });
+    expect(isSmall()).toBe(false);
   });
 
   it("forwards rest props to the underlying element", () => {

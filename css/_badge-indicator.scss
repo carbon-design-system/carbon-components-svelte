@@ -14,7 +14,7 @@
     display: flex;
     padding: 0 $carbon--spacing-02 $carbon--spacing-01;
     border-radius: 100px;
-    background: $support-error;
+    background: var(--ccs-badge-indicator-error, #{$support-error});
     color: $text-on-color;
 
     inset-block-start: 0;
@@ -36,6 +36,31 @@
   .#{$prefix}--badge-indicator--info {
     background: $button-primary;
     color: ccs-on-brand();
+  }
+
+  // The line around it keeps the icon off a badge that covers a part of it.
+  // Only a bar knows the color behind the icon.
+  .#{$prefix}--badge-indicator--sm {
+    box-sizing: border-box;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    block-size: to-rem(6px);
+    box-shadow: 0 0 0 to-rem(1.5px) var(--ccs-badge-indicator-ground, transparent);
+    font-size: to-rem(10px);
+    font-weight: 600;
+    letter-spacing: 0;
+    min-block-size: 0;
+    min-inline-size: to-rem(6px);
+  }
+
+  .#{$prefix}--badge-indicator--sm.#{$prefix}--badge-indicator--count {
+    // The red of a dark theme is too light behind a text this small.
+    --ccs-badge-indicator-error: #{$button-danger-primary};
+
+    block-size: to-rem(12px);
+    min-inline-size: to-rem(12px);
+    padding-inline: to-rem(3px);
   }
 
   .#{$prefix}--btn__badge-wrapper {
@@ -66,6 +91,12 @@
       color: CanvasText;
       outline: 1px solid CanvasText;
       outline-offset: -1px;
+    }
+
+    .#{$prefix}--badge-indicator--sm {
+      --ccs-badge-indicator-ground: Canvas;
+
+      forced-color-adjust: none;
     }
   }
 }
