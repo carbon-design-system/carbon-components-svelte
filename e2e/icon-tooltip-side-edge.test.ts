@@ -55,6 +55,8 @@ interface Measure {
   text: Box;
   /** The slide the box carries, in px. */
   applied: number;
+  /** The size of the page on the sliding axis. */
+  scrollSize: number;
 }
 interface Box {
   left: number;
@@ -107,6 +109,9 @@ async function measure(page: import("statius/test").Page, name: Name) {
       })(),
       applied:
         Number.parseFloat(across ? content.style.left : content.style.top) || 0,
+      scrollSize: across
+        ? document.documentElement.scrollWidth
+        : document.documentElement.scrollHeight,
     };
   }, TRIGGERS[name]);
 }
@@ -174,6 +179,9 @@ function check(m: Measure, direction: string, edge: string, label: string) {
   expect
     .soft(content.end, `${label}: box end in window`)
     .toBeLessThanOrEqual(m.size + overEnd + 0.5);
+
+  // (f) The page doesn't grow, so it can't scroll to where the box was.
+  expect.soft(m.scrollSize, `${label}: page size`).toBe(m.size);
 
   // (e) Beside the trigger, the text itself, the box less its padding, is
   // fully in the window whenever the trigger is. Where the 1rem inset

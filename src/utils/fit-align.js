@@ -278,6 +278,8 @@ export function slideIntoWindow(node) {
   }
   const observer = new MutationObserver(slide);
   if (portal) {
+    // `FloatingPortal` reads it to keep the box left behind out of the page.
+    portal.setAttribute("data-floating-slides", "");
     observer.observe(portal, {
       attributes: true,
       attributeFilter: ["style", "data-floating-direction"],

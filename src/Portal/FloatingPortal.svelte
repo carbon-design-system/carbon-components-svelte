@@ -290,10 +290,31 @@
   // in a table that scrolls, and would make the page scroll sideways too.
   let anchorPastSide = false;
 
+  // Content that slides back into the window (`slideIntoWindow`) leaves its
+  // box behind, past the edge, where it would make the page scroll.
+  let slidPastEdge = false;
+
+  /**
+   * Whether the box, placed from the window's corner, reaches past the window
+   * on the axis its content slides along.
+   * @param {{ top: number, left: number, actualDirection: string }} placed
+   * @param {DOMRect} box
+   */
+  function pastEdge({ top, left, actualDirection }, box) {
+    const { clientWidth, clientHeight } = document.documentElement;
+    if (actualDirection === "left" || actualDirection === "right") {
+      return top < 0 || top + box.height > clientHeight;
+    }
+    const share = { start: 0, center: 0.5, end: 1 }[intrinsicAlign];
+    const start = left - (intrinsicWidth ? box.width * share : 0);
+    return start < 0 || start + box.width > clientWidth;
+  }
+
   function updatePosition() {
     if (!mounted || !anchor || !ref) return;
 
     const anchorRect = anchor.getBoundingClientRect();
+    const floatingRect = ref.getBoundingClientRect();
     anchorPastSide =
       anchorRect.left < 0 ||
       anchorRect.right > document.documentElement.clientWidth;
@@ -303,27 +324,33 @@
         ? fixedBlockOffset(effectiveTarget)
         : { x: 0, y: 0 };
 
-    pos = floatingPosition({
-      anchorRect,
-      floatingRect: ref.getBoundingClientRect(),
-      viewport: {
-        innerWidth: window.innerWidth,
-        innerHeight: window.innerHeight,
-        scrollX: window.scrollX,
-        scrollY: window.scrollY,
-      },
-      direction,
-      lockedDirection: lockedDirection ?? undefined,
-      useFixedPosition: useFixedPosition || anchorPastSide,
-      intrinsicWidth,
-      intrinsicAlign,
-      gapTop,
-      gapBottom,
-      horizontalGapLeft,
-      horizontalGapRight,
-      verticalAlignOffsetLeft,
-      verticalAlignOffsetRight,
-    });
+    /** @param {boolean} fixed */
+    const place = (fixed) =>
+      floatingPosition({
+        anchorRect,
+        floatingRect,
+        viewport: {
+          innerWidth: window.innerWidth,
+          innerHeight: window.innerHeight,
+          scrollX: window.scrollX,
+          scrollY: window.scrollY,
+        },
+        direction,
+        lockedDirection: lockedDirection ?? undefined,
+        useFixedPosition: fixed,
+        intrinsicWidth,
+        intrinsicAlign,
+        gapTop,
+        gapBottom,
+        horizontalGapLeft,
+        horizontalGapRight,
+        verticalAlignOffsetLeft,
+        verticalAlignOffsetRight,
+      });
+    slidPastEdge =
+      ref.hasAttribute("data-floating-slides") &&
+      pastEdge(place(true), floatingRect);
+    pos = place(useFixedPosition || anchorPastSide || slidPastEdge);
 
     // Latch the side only once it actually flips away from the preferred
     // direction. Until then keep recomputing, so the initial layout passes
@@ -383,7 +410,7 @@
     : null;
 
   $: portalStyle = [
-    useFixedPosition || anchorPastSide
+    useFixedPosition || anchorPastSide || slidPastEdge
       ? "position: fixed"
       : "position: absolute",
     `top: ${pos.top - fixedOffset.y}px`,
