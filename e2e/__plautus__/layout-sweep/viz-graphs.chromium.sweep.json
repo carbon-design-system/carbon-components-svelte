@@ -1,0 +1,716 @@
+[
+  {
+    "variant": "1280",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-chart__drawing > div.bx--viz-canvas > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(1)",
+    "message": "div.bx--viz-chart__drawing > div.bx--viz-canvas > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(1): bordered box inside bordered box figure[data-testid=\"graph-slot\"] > div.bx--viz-chart__plot:nth-of-type(2) > div.bx--viz-chart__drawing > div.bx--viz-canvas, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-chart__drawing > div.bx--viz-canvas > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(10)",
+    "message": "div.bx--viz-chart__drawing > div.bx--viz-canvas > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(10): bordered box inside bordered box figure[data-testid=\"graph-slot\"] > div.bx--viz-chart__plot:nth-of-type(2) > div.bx--viz-chart__drawing > div.bx--viz-canvas, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-chart__drawing > div.bx--viz-canvas > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(11)",
+    "message": "div.bx--viz-chart__drawing > div.bx--viz-canvas > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(11): bordered box inside bordered box figure[data-testid=\"graph-slot\"] > div.bx--viz-chart__plot:nth-of-type(2) > div.bx--viz-chart__drawing > div.bx--viz-canvas, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-chart__drawing > div.bx--viz-canvas > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(2)",
+    "message": "div.bx--viz-chart__drawing > div.bx--viz-canvas > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(2): bordered box inside bordered box figure[data-testid=\"graph-slot\"] > div.bx--viz-chart__plot:nth-of-type(2) > div.bx--viz-chart__drawing > div.bx--viz-canvas, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-chart__drawing > div.bx--viz-canvas > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(3)",
+    "message": "div.bx--viz-chart__drawing > div.bx--viz-canvas > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(3): bordered box inside bordered box figure[data-testid=\"graph-slot\"] > div.bx--viz-chart__plot:nth-of-type(2) > div.bx--viz-chart__drawing > div.bx--viz-canvas, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-chart__drawing > div.bx--viz-canvas > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(4)",
+    "message": "div.bx--viz-chart__drawing > div.bx--viz-canvas > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(4): bordered box inside bordered box figure[data-testid=\"graph-slot\"] > div.bx--viz-chart__plot:nth-of-type(2) > div.bx--viz-chart__drawing > div.bx--viz-canvas, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-chart__drawing > div.bx--viz-canvas > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(5)",
+    "message": "div.bx--viz-chart__drawing > div.bx--viz-canvas > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(5): bordered box inside bordered box figure[data-testid=\"graph-slot\"] > div.bx--viz-chart__plot:nth-of-type(2) > div.bx--viz-chart__drawing > div.bx--viz-canvas, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-chart__drawing > div.bx--viz-canvas > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(6)",
+    "message": "div.bx--viz-chart__drawing > div.bx--viz-canvas > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(6): bordered box inside bordered box figure[data-testid=\"graph-slot\"] > div.bx--viz-chart__plot:nth-of-type(2) > div.bx--viz-chart__drawing > div.bx--viz-canvas, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-chart__drawing > div.bx--viz-canvas > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(7)",
+    "message": "div.bx--viz-chart__drawing > div.bx--viz-canvas > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(7): bordered box inside bordered box figure[data-testid=\"graph-slot\"] > div.bx--viz-chart__plot:nth-of-type(2) > div.bx--viz-chart__drawing > div.bx--viz-canvas, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-chart__drawing > div.bx--viz-canvas > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(8)",
+    "message": "div.bx--viz-chart__drawing > div.bx--viz-canvas > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(8): bordered box inside bordered box figure[data-testid=\"graph-slot\"] > div.bx--viz-chart__plot:nth-of-type(2) > div.bx--viz-chart__drawing > div.bx--viz-canvas, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-chart__drawing > div.bx--viz-canvas > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(9)",
+    "message": "div.bx--viz-chart__drawing > div.bx--viz-canvas > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(9): bordered box inside bordered box figure[data-testid=\"graph-slot\"] > div.bx--viz-chart__plot:nth-of-type(2) > div.bx--viz-chart__drawing > div.bx--viz-canvas, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-chart__drawing > div.bx--viz-canvas > div.bx--viz-canvas__world > div.bx--viz-canvas__node.bx--viz-canvas__node--grouped:nth-of-type(1)",
+    "message": "div.bx--viz-chart__drawing > div.bx--viz-canvas > div.bx--viz-canvas__world > div.bx--viz-canvas__node.bx--viz-canvas__node--grouped:nth-of-type(1): bordered box inside bordered box figure[data-testid=\"graph\"] > div.bx--viz-chart__plot:nth-of-type(2) > div.bx--viz-chart__drawing > div.bx--viz-canvas, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-chart__drawing > div.bx--viz-canvas > div.bx--viz-canvas__world > div.bx--viz-canvas__node.bx--viz-canvas__node--grouped:nth-of-type(10)",
+    "message": "div.bx--viz-chart__drawing > div.bx--viz-canvas > div.bx--viz-canvas__world > div.bx--viz-canvas__node.bx--viz-canvas__node--grouped:nth-of-type(10): bordered box inside bordered box figure[data-testid=\"graph\"] > div.bx--viz-chart__plot:nth-of-type(2) > div.bx--viz-chart__drawing > div.bx--viz-canvas, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-chart__drawing > div.bx--viz-canvas > div.bx--viz-canvas__world > div.bx--viz-canvas__node.bx--viz-canvas__node--grouped:nth-of-type(11)",
+    "message": "div.bx--viz-chart__drawing > div.bx--viz-canvas > div.bx--viz-canvas__world > div.bx--viz-canvas__node.bx--viz-canvas__node--grouped:nth-of-type(11): bordered box inside bordered box figure[data-testid=\"graph\"] > div.bx--viz-chart__plot:nth-of-type(2) > div.bx--viz-chart__drawing > div.bx--viz-canvas, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-chart__drawing > div.bx--viz-canvas > div.bx--viz-canvas__world > div.bx--viz-canvas__node.bx--viz-canvas__node--grouped:nth-of-type(2)",
+    "message": "div.bx--viz-chart__drawing > div.bx--viz-canvas > div.bx--viz-canvas__world > div.bx--viz-canvas__node.bx--viz-canvas__node--grouped:nth-of-type(2): bordered box inside bordered box figure[data-testid=\"graph\"] > div.bx--viz-chart__plot:nth-of-type(2) > div.bx--viz-chart__drawing > div.bx--viz-canvas, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-chart__drawing > div.bx--viz-canvas > div.bx--viz-canvas__world > div.bx--viz-canvas__node.bx--viz-canvas__node--grouped:nth-of-type(3)",
+    "message": "div.bx--viz-chart__drawing > div.bx--viz-canvas > div.bx--viz-canvas__world > div.bx--viz-canvas__node.bx--viz-canvas__node--grouped:nth-of-type(3): bordered box inside bordered box figure[data-testid=\"graph\"] > div.bx--viz-chart__plot:nth-of-type(2) > div.bx--viz-chart__drawing > div.bx--viz-canvas, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-chart__drawing > div.bx--viz-canvas > div.bx--viz-canvas__world > div.bx--viz-canvas__node.bx--viz-canvas__node--grouped:nth-of-type(4)",
+    "message": "div.bx--viz-chart__drawing > div.bx--viz-canvas > div.bx--viz-canvas__world > div.bx--viz-canvas__node.bx--viz-canvas__node--grouped:nth-of-type(4): bordered box inside bordered box figure[data-testid=\"graph\"] > div.bx--viz-chart__plot:nth-of-type(2) > div.bx--viz-chart__drawing > div.bx--viz-canvas, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-chart__drawing > div.bx--viz-canvas > div.bx--viz-canvas__world > div.bx--viz-canvas__node.bx--viz-canvas__node--grouped:nth-of-type(5)",
+    "message": "div.bx--viz-chart__drawing > div.bx--viz-canvas > div.bx--viz-canvas__world > div.bx--viz-canvas__node.bx--viz-canvas__node--grouped:nth-of-type(5): bordered box inside bordered box figure[data-testid=\"graph\"] > div.bx--viz-chart__plot:nth-of-type(2) > div.bx--viz-chart__drawing > div.bx--viz-canvas, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-chart__drawing > div.bx--viz-canvas > div.bx--viz-canvas__world > div.bx--viz-canvas__node.bx--viz-canvas__node--grouped:nth-of-type(6)",
+    "message": "div.bx--viz-chart__drawing > div.bx--viz-canvas > div.bx--viz-canvas__world > div.bx--viz-canvas__node.bx--viz-canvas__node--grouped:nth-of-type(6): bordered box inside bordered box figure[data-testid=\"graph\"] > div.bx--viz-chart__plot:nth-of-type(2) > div.bx--viz-chart__drawing > div.bx--viz-canvas, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-chart__drawing > div.bx--viz-canvas > div.bx--viz-canvas__world > div.bx--viz-canvas__node.bx--viz-canvas__node--grouped:nth-of-type(7)",
+    "message": "div.bx--viz-chart__drawing > div.bx--viz-canvas > div.bx--viz-canvas__world > div.bx--viz-canvas__node.bx--viz-canvas__node--grouped:nth-of-type(7): bordered box inside bordered box figure[data-testid=\"graph\"] > div.bx--viz-chart__plot:nth-of-type(2) > div.bx--viz-chart__drawing > div.bx--viz-canvas, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-chart__drawing > div.bx--viz-canvas > div.bx--viz-canvas__world > div.bx--viz-canvas__node.bx--viz-canvas__node--grouped:nth-of-type(8)",
+    "message": "div.bx--viz-chart__drawing > div.bx--viz-canvas > div.bx--viz-canvas__world > div.bx--viz-canvas__node.bx--viz-canvas__node--grouped:nth-of-type(8): bordered box inside bordered box figure[data-testid=\"graph\"] > div.bx--viz-chart__plot:nth-of-type(2) > div.bx--viz-chart__drawing > div.bx--viz-canvas, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-chart__drawing > div.bx--viz-canvas > div.bx--viz-canvas__world > div.bx--viz-canvas__node.bx--viz-canvas__node--grouped:nth-of-type(9)",
+    "message": "div.bx--viz-chart__drawing > div.bx--viz-canvas > div.bx--viz-canvas__world > div.bx--viz-canvas__node.bx--viz-canvas__node--grouped:nth-of-type(9): bordered box inside bordered box figure[data-testid=\"graph\"] > div.bx--viz-chart__plot:nth-of-type(2) > div.bx--viz-chart__drawing > div.bx--viz-canvas, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(1)",
+    "message": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(1): bordered box inside bordered box figure[data-testid=\"graph-back\"] > div.bx--viz-chart__plot:nth-of-type(2) > div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(10)",
+    "message": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(10): bordered box inside bordered box figure[data-testid=\"graph-lanes\"] > div.bx--viz-chart__plot:nth-of-type(2) > div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(11)",
+    "message": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(11): bordered box inside bordered box figure[data-testid=\"graph-lanes\"] > div.bx--viz-chart__plot:nth-of-type(2) > div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(12)",
+    "message": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(12): bordered box inside bordered box figure[data-testid=\"graph-lanes\"] > div.bx--viz-chart__plot:nth-of-type(2) > div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(13)",
+    "message": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(13): bordered box inside bordered box figure[data-testid=\"graph-lanes\"] > div.bx--viz-chart__plot:nth-of-type(2) > div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(14)",
+    "message": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(14): bordered box inside bordered box figure[data-testid=\"graph-lanes\"] > div.bx--viz-chart__plot:nth-of-type(2) > div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(15)",
+    "message": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(15): bordered box inside bordered box figure[data-testid=\"graph-lanes\"] > div.bx--viz-chart__plot:nth-of-type(2) > div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(198)",
+    "message": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(198): bordered box inside bordered box figure[data-testid=\"graph-many\"] > div.bx--viz-chart__plot:nth-of-type(2) > div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(199)",
+    "message": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(199): bordered box inside bordered box figure[data-testid=\"graph-many\"] > div.bx--viz-chart__plot:nth-of-type(2) > div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(2)",
+    "message": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(2): bordered box inside bordered box figure[data-testid=\"graph-back\"] > div.bx--viz-chart__plot:nth-of-type(2) > div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(200)",
+    "message": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(200): bordered box inside bordered box figure[data-testid=\"graph-many\"] > div.bx--viz-chart__plot:nth-of-type(2) > div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(23)",
+    "message": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(23): bordered box inside bordered box figure[data-testid=\"graph-many\"] > div.bx--viz-chart__plot:nth-of-type(2) > div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(24)",
+    "message": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(24): bordered box inside bordered box figure[data-testid=\"graph-many\"] > div.bx--viz-chart__plot:nth-of-type(2) > div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(25)",
+    "message": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(25): bordered box inside bordered box figure[data-testid=\"graph-many\"] > div.bx--viz-chart__plot:nth-of-type(2) > div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(3)",
+    "message": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(3): bordered box inside bordered box figure[data-testid=\"graph-back\"] > div.bx--viz-chart__plot:nth-of-type(2) > div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(5)",
+    "message": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(5): bordered box inside bordered box figure[data-testid=\"graph-lanes\"] > div.bx--viz-chart__plot:nth-of-type(2) > div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(6)",
+    "message": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(6): bordered box inside bordered box figure[data-testid=\"graph-lanes\"] > div.bx--viz-chart__plot:nth-of-type(2) > div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(69)",
+    "message": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(69): bordered box inside bordered box figure[data-testid=\"graph-many\"] > div.bx--viz-chart__plot:nth-of-type(2) > div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(7)",
+    "message": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(7): bordered box inside bordered box figure[data-testid=\"graph-lanes\"] > div.bx--viz-chart__plot:nth-of-type(2) > div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(70)",
+    "message": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(70): bordered box inside bordered box figure[data-testid=\"graph-many\"] > div.bx--viz-chart__plot:nth-of-type(2) > div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(71)",
+    "message": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(71): bordered box inside bordered box figure[data-testid=\"graph-many\"] > div.bx--viz-chart__plot:nth-of-type(2) > div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(72)",
+    "message": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(72): bordered box inside bordered box figure[data-testid=\"graph-many\"] > div.bx--viz-chart__plot:nth-of-type(2) > div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(73)",
+    "message": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(73): bordered box inside bordered box figure[data-testid=\"graph-many\"] > div.bx--viz-chart__plot:nth-of-type(2) > div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(74)",
+    "message": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(74): bordered box inside bordered box figure[data-testid=\"graph-many\"] > div.bx--viz-chart__plot:nth-of-type(2) > div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(8)",
+    "message": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(8): bordered box inside bordered box figure[data-testid=\"graph-lanes\"] > div.bx--viz-chart__plot:nth-of-type(2) > div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(9)",
+    "message": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(9): bordered box inside bordered box figure[data-testid=\"graph-lanes\"] > div.bx--viz-chart__plot:nth-of-type(2) > div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node.bx--viz-canvas__node--grouped:nth-of-type(1)",
+    "message": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node.bx--viz-canvas__node--grouped:nth-of-type(1): bordered box inside bordered box figure[data-testid=\"graph-folded\"] > div.bx--viz-chart__plot:nth-of-type(2) > div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node.bx--viz-canvas__node--grouped:nth-of-type(2)",
+    "message": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node.bx--viz-canvas__node--grouped:nth-of-type(2): bordered box inside bordered box figure[data-testid=\"graph-folded\"] > div.bx--viz-chart__plot:nth-of-type(2) > div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node.bx--viz-canvas__node--grouped:nth-of-type(3)",
+    "message": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node.bx--viz-canvas__node--grouped:nth-of-type(3): bordered box inside bordered box figure[data-testid=\"graph-folded\"] > div.bx--viz-chart__plot:nth-of-type(2) > div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node.bx--viz-canvas__node--grouped:nth-of-type(4)",
+    "message": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node.bx--viz-canvas__node--grouped:nth-of-type(4): bordered box inside bordered box figure[data-testid=\"graph-folded\"] > div.bx--viz-chart__plot:nth-of-type(2) > div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node.bx--viz-canvas__node--grouped:nth-of-type(5)",
+    "message": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node.bx--viz-canvas__node--grouped:nth-of-type(5): bordered box inside bordered box figure[data-testid=\"graph-folded\"] > div.bx--viz-chart__plot:nth-of-type(2) > div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node.bx--viz-canvas__node--grouped:nth-of-type(7)",
+    "message": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node.bx--viz-canvas__node--grouped:nth-of-type(7): bordered box inside bordered box figure[data-testid=\"graph-folded\"] > div.bx--viz-chart__plot:nth-of-type(2) > div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280",
+    "rule": "fits",
+    "kind": "overflows box",
+    "path": "div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(2) > span.bx--viz-canvas__name",
+    "message": "div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(2) > span.bx--viz-canvas__name: text overflows its box by 14.3px (text 102.35px x 45.9px)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__lane:nth-of-type(1)",
+    "message": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__lane:nth-of-type(1): 1px outline inside bordered box figure[data-testid=\"graph-lanes\"] > div.bx--viz-chart__plot:nth-of-type(2) > div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__lane:nth-of-type(2)",
+    "message": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__lane:nth-of-type(2): 1px outline inside bordered box figure[data-testid=\"graph-lanes\"] > div.bx--viz-chart__plot:nth-of-type(2) > div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__lane:nth-of-type(3)",
+    "message": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__lane:nth-of-type(3): 1px outline inside bordered box figure[data-testid=\"graph-lanes\"] > div.bx--viz-chart__plot:nth-of-type(2) > div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__lane:nth-of-type(4)",
+    "message": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__lane:nth-of-type(4): 1px outline inside bordered box figure[data-testid=\"graph-lanes\"] > div.bx--viz-chart__plot:nth-of-type(2) > div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "320",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(1)",
+    "message": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(1): bordered box inside bordered box figure[data-testid=\"graph-back\"] > div.bx--viz-chart__plot:nth-of-type(2) > div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "320",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(2)",
+    "message": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(2): bordered box inside bordered box figure[data-testid=\"graph-back\"] > div.bx--viz-chart__plot:nth-of-type(2) > div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "320",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(3)",
+    "message": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(3): bordered box inside bordered box figure[data-testid=\"graph-slot\"] > div.bx--viz-chart__plot:nth-of-type(2) > div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "320",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(4)",
+    "message": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(4): bordered box inside bordered box figure[data-testid=\"graph-slot\"] > div.bx--viz-chart__plot:nth-of-type(2) > div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "320",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(5)",
+    "message": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(5): bordered box inside bordered box figure[data-testid=\"graph-lanes\"] > div.bx--viz-chart__plot:nth-of-type(2) > div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "320",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(6)",
+    "message": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(6): bordered box inside bordered box figure[data-testid=\"graph-lanes\"] > div.bx--viz-chart__plot:nth-of-type(2) > div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "320",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(7)",
+    "message": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(7): bordered box inside bordered box figure[data-testid=\"graph-lanes\"] > div.bx--viz-chart__plot:nth-of-type(2) > div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "320",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(8)",
+    "message": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(8): bordered box inside bordered box figure[data-testid=\"graph-lanes\"] > div.bx--viz-chart__plot:nth-of-type(2) > div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "320",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node.bx--viz-canvas__node--grouped:nth-of-type(1)",
+    "message": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node.bx--viz-canvas__node--grouped:nth-of-type(1): bordered box inside bordered box figure[data-testid=\"graph\"] > div.bx--viz-chart__plot:nth-of-type(2) > div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "320",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node.bx--viz-canvas__node--grouped:nth-of-type(2)",
+    "message": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node.bx--viz-canvas__node--grouped:nth-of-type(2): bordered box inside bordered box figure[data-testid=\"graph\"] > div.bx--viz-chart__plot:nth-of-type(2) > div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "320",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node.bx--viz-canvas__node--grouped:nth-of-type(3)",
+    "message": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node.bx--viz-canvas__node--grouped:nth-of-type(3): bordered box inside bordered box figure[data-testid=\"graph\"] > div.bx--viz-chart__plot:nth-of-type(2) > div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "320",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node.bx--viz-canvas__node--grouped:nth-of-type(4)",
+    "message": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node.bx--viz-canvas__node--grouped:nth-of-type(4): bordered box inside bordered box figure[data-testid=\"graph\"] > div.bx--viz-chart__plot:nth-of-type(2) > div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "320",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node.bx--viz-canvas__node--grouped:nth-of-type(5)",
+    "message": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node.bx--viz-canvas__node--grouped:nth-of-type(5): bordered box inside bordered box figure[data-testid=\"graph-folded\"] > div.bx--viz-chart__plot:nth-of-type(2) > div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "320",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node.bx--viz-canvas__node--grouped:nth-of-type(7)",
+    "message": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node.bx--viz-canvas__node--grouped:nth-of-type(7): bordered box inside bordered box figure[data-testid=\"graph-folded\"] > div.bx--viz-chart__plot:nth-of-type(2) > div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "320",
+    "rule": "fits",
+    "kind": "cut by ancestor",
+    "path": "div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(7) > span.bx--viz-canvas__name",
+    "message": "div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(7) > span.bx--viz-canvas__name: text is cut by figure[data-testid=\"graph-lanes\"] > div.bx--viz-chart__plot:nth-of-type(2) > div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut by 18.05px"
+  },
+  {
+    "variant": "320",
+    "rule": "fits",
+    "kind": "cut by ancestor",
+    "path": "div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(8) > span.bx--viz-canvas__name",
+    "message": "div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(8) > span.bx--viz-canvas__name: text is cut by figure[data-testid=\"graph-lanes\"] > div.bx--viz-chart__plot:nth-of-type(2) > div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut by 14.4px"
+  },
+  {
+    "variant": "320",
+    "rule": "fits",
+    "kind": "cut by ancestor",
+    "path": "div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node.bx--viz-canvas__node--grouped:nth-of-type(5) > span.bx--viz-canvas__name",
+    "message": "div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node.bx--viz-canvas__node--grouped:nth-of-type(5) > span.bx--viz-canvas__name: text is cut by figure[data-testid=\"graph-folded\"] > div.bx--viz-chart__plot:nth-of-type(2) > div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut by 46.35px"
+  },
+  {
+    "variant": "320",
+    "rule": "fits",
+    "kind": "overflows box",
+    "path": "div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(2) > span.bx--viz-canvas__name",
+    "message": "div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(2) > span.bx--viz-canvas__name: text overflows its box by 14.3px (text 102.35px x 45.9px)"
+  },
+  {
+    "variant": "672",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(1)",
+    "message": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(1): bordered box inside bordered box figure[data-testid=\"graph-back\"] > div.bx--viz-chart__plot:nth-of-type(2) > div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "672",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(10)",
+    "message": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(10): bordered box inside bordered box figure[data-testid=\"graph-lanes\"] > div.bx--viz-chart__plot:nth-of-type(2) > div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "672",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(11)",
+    "message": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(11): bordered box inside bordered box figure[data-testid=\"graph-lanes\"] > div.bx--viz-chart__plot:nth-of-type(2) > div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "672",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(12)",
+    "message": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(12): bordered box inside bordered box figure[data-testid=\"graph-lanes\"] > div.bx--viz-chart__plot:nth-of-type(2) > div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "672",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(2)",
+    "message": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(2): bordered box inside bordered box figure[data-testid=\"graph-back\"] > div.bx--viz-chart__plot:nth-of-type(2) > div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "672",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(23)",
+    "message": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(23): bordered box inside bordered box figure[data-testid=\"graph-many\"] > div.bx--viz-chart__plot:nth-of-type(2) > div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "672",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(24)",
+    "message": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(24): bordered box inside bordered box figure[data-testid=\"graph-many\"] > div.bx--viz-chart__plot:nth-of-type(2) > div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "672",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(25)",
+    "message": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(25): bordered box inside bordered box figure[data-testid=\"graph-many\"] > div.bx--viz-chart__plot:nth-of-type(2) > div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "672",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(3)",
+    "message": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(3): bordered box inside bordered box figure[data-testid=\"graph-back\"] > div.bx--viz-chart__plot:nth-of-type(2) > div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "672",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(4)",
+    "message": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(4): bordered box inside bordered box figure[data-testid=\"graph-slot\"] > div.bx--viz-chart__plot:nth-of-type(2) > div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "672",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(5)",
+    "message": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(5): bordered box inside bordered box figure[data-testid=\"graph-lanes\"] > div.bx--viz-chart__plot:nth-of-type(2) > div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "672",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(6)",
+    "message": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(6): bordered box inside bordered box figure[data-testid=\"graph-lanes\"] > div.bx--viz-chart__plot:nth-of-type(2) > div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "672",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(7)",
+    "message": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(7): bordered box inside bordered box figure[data-testid=\"graph-lanes\"] > div.bx--viz-chart__plot:nth-of-type(2) > div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "672",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(8)",
+    "message": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(8): bordered box inside bordered box figure[data-testid=\"graph-lanes\"] > div.bx--viz-chart__plot:nth-of-type(2) > div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "672",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(9)",
+    "message": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(9): bordered box inside bordered box figure[data-testid=\"graph-lanes\"] > div.bx--viz-chart__plot:nth-of-type(2) > div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "672",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node.bx--viz-canvas__node--grouped:nth-of-type(1)",
+    "message": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node.bx--viz-canvas__node--grouped:nth-of-type(1): bordered box inside bordered box figure[data-testid=\"graph\"] > div.bx--viz-chart__plot:nth-of-type(2) > div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "672",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node.bx--viz-canvas__node--grouped:nth-of-type(2)",
+    "message": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node.bx--viz-canvas__node--grouped:nth-of-type(2): bordered box inside bordered box figure[data-testid=\"graph\"] > div.bx--viz-chart__plot:nth-of-type(2) > div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "672",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node.bx--viz-canvas__node--grouped:nth-of-type(3)",
+    "message": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node.bx--viz-canvas__node--grouped:nth-of-type(3): bordered box inside bordered box figure[data-testid=\"graph\"] > div.bx--viz-chart__plot:nth-of-type(2) > div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "672",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node.bx--viz-canvas__node--grouped:nth-of-type(4)",
+    "message": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node.bx--viz-canvas__node--grouped:nth-of-type(4): bordered box inside bordered box figure[data-testid=\"graph\"] > div.bx--viz-chart__plot:nth-of-type(2) > div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "672",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node.bx--viz-canvas__node--grouped:nth-of-type(5)",
+    "message": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node.bx--viz-canvas__node--grouped:nth-of-type(5): bordered box inside bordered box figure[data-testid=\"graph\"] > div.bx--viz-chart__plot:nth-of-type(2) > div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "672",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node.bx--viz-canvas__node--grouped:nth-of-type(6)",
+    "message": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node.bx--viz-canvas__node--grouped:nth-of-type(6): bordered box inside bordered box figure[data-testid=\"graph\"] > div.bx--viz-chart__plot:nth-of-type(2) > div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "672",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node.bx--viz-canvas__node--grouped:nth-of-type(7)",
+    "message": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node.bx--viz-canvas__node--grouped:nth-of-type(7): bordered box inside bordered box figure[data-testid=\"graph\"] > div.bx--viz-chart__plot:nth-of-type(2) > div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "672",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node.bx--viz-canvas__node--grouped:nth-of-type(8)",
+    "message": "div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node.bx--viz-canvas__node--grouped:nth-of-type(8): bordered box inside bordered box figure[data-testid=\"graph\"] > div.bx--viz-chart__plot:nth-of-type(2) > div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "672",
+    "rule": "fits",
+    "kind": "cut by ancestor",
+    "path": "div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(12) > span.bx--viz-canvas__name",
+    "message": "div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(12) > span.bx--viz-canvas__name: text is cut by figure[data-testid=\"graph-lanes\"] > div.bx--viz-chart__plot:nth-of-type(2) > div.bx--viz-chart__drawing > div.bx--viz-canvas.bx--viz-canvas--cut by 33.3px"
+  },
+  {
+    "variant": "672",
+    "rule": "fits",
+    "kind": "overflows box",
+    "path": "div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(2) > span.bx--viz-canvas__name",
+    "message": "div.bx--viz-canvas.bx--viz-canvas--cut > div.bx--viz-canvas__world > div.bx--viz-canvas__node:nth-of-type(2) > span.bx--viz-canvas__name: text overflows its box by 14.3px (text 102.35px x 45.9px)"
+  }
+]

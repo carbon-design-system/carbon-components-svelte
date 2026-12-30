@@ -218,6 +218,35 @@ export const SETUPS: Record<string, Setup> = {
       hidden: ["x"],
     },
   },
+  GraphCanvas: {
+    props: {
+      nodes: [
+        { id: "a", kind: "x", team: "one" },
+        { id: "b", kind: "y", team: "two" },
+      ],
+      links: [{ from: "a", to: "b" }],
+      id: "id",
+      group: "kind",
+      source: "from",
+      target: "to",
+    },
+    to: {
+      nodes: [
+        { id: "b", kind: "y", team: "two" },
+        { id: "a", kind: "x", team: "one" },
+        { id: "c", kind: "x", team: "one" },
+      ],
+      links: [
+        { from: "b", to: "a" },
+        { from: "a", to: "c" },
+      ],
+      lane: "team",
+      lanes: ["two", "one"],
+      collapsed: ["a"],
+      selected: "b",
+      transform: { k: 1, tx: 10, ty: 10 },
+    },
+  },
   HivePlot: {
     props: {
       nodes: [

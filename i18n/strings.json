@@ -2508,6 +2508,20 @@
       "defaultKind": "text"
     },
     {
+      "component": "GraphCanvas",
+      "prop": "emptyText",
+      "type": "string",
+      "default": "No data",
+      "defaultKind": "text"
+    },
+    {
+      "component": "GraphCanvas",
+      "prop": "errorText",
+      "type": "string",
+      "default": "Could not load this chart",
+      "defaultKind": "text"
+    },
+    {
       "component": "Header",
       "prop": "exitFocusModeText",
       "type": "string",

@@ -81,6 +81,7 @@ export const KNOWN: Known = {
     AlluvialChart: arrowsOn("input.bx--viz-chart__slider"),
     ChordDiagram: arrowsOn("input.bx--viz-chart__slider"),
     ArcDiagram: arrowsOn("input.bx--viz-chart__slider"),
+    GraphCanvas: arrowsOn("input.bx--viz-chart__slider"),
     HivePlot: arrowsOn("input.bx--viz-chart__slider"),
     WordCloudChart: arrowsOn("input.bx--viz-chart__slider"),
     ChoroplethChart: arrowsOn("input.bx--viz-chart__slider"),

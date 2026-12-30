@@ -104,8 +104,8 @@ export function linkWidths(links, [thin, thick]) {
 function listEnds(node) {
   return node.links
     .map((link) => ({
-      isOut: link.source === node,
-      other: link.source === node ? link.target : link.source,
+      isOut: link.source.id === node.id,
+      other: link.source.id === node.id ? link.target : link.source,
       value: link.value,
     }))
     .sort((a, b) => b.value - a.value);

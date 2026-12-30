@@ -18,6 +18,7 @@ export { default as ChoroplethChart } from "./ChoroplethChart/ChoroplethChart.sv
 export { default as CirclePackChart } from "./CirclePackChart/CirclePackChart.svelte";
 export { default as FlameGraph } from "./FlameGraph/FlameGraph.svelte";
 export { default as ForestPlot } from "./ForestPlot/ForestPlot.svelte";
+export { default as GraphCanvas } from "./GraphCanvas/GraphCanvas.svelte";
 export { default as HivePlot } from "./HivePlot/HivePlot.svelte";
 export { default as RidgelineChart } from "./RidgelineChart/RidgelineChart.svelte";
 export { default as ScaleHeader } from "./CellGraphic/ScaleHeader.svelte";
