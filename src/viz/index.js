@@ -19,6 +19,7 @@ export { default as CirclePackChart } from "./CirclePackChart/CirclePackChart.sv
 export { default as EventTimeline } from "./EventTimeline/EventTimeline.svelte";
 export { default as FlameGraph } from "./FlameGraph/FlameGraph.svelte";
 export { default as ForestPlot } from "./ForestPlot/ForestPlot.svelte";
+export { default as GanttChart } from "./GanttChart/GanttChart.svelte";
 export { default as GraphCanvas } from "./GraphCanvas/GraphCanvas.svelte";
 export { default as HivePlot } from "./HivePlot/HivePlot.svelte";
 export { default as NodeEditor } from "./NodeEditor/NodeEditor.svelte";

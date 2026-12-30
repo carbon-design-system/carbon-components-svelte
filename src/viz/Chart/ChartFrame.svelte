@@ -529,6 +529,7 @@
               class:bx--viz-legend__swatch={true}
               class:bx--viz-shape--thin={shape === "thin"}
               class:bx--viz-shape--small={shape === "small"}
+              class:bx--viz-shape--half={shape === "half"}
               class:bx--viz-shape--striped={shape === "striped"}
               class:bx--viz-shape--hollow={shape === "hollow"}
               class:bx--viz-shape--outline={shape === "outline"}

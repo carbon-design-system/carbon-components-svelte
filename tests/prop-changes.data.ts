@@ -703,6 +703,19 @@ export const SETUPS: Record<string, Setup> = {
       selected: "1/0",
     },
   },
+  GanttChart: {
+    props: { data: POINTS, start: () => "2026-12-01", end: () => "2026-12-04" },
+    to: {
+      data: MORE_POINTS,
+      id: (_: unknown, i: number) => i,
+      group: "zone",
+      progress: () => 0.5,
+      dependsOn: () => 0,
+      today: "2026-12-08",
+      selectable: true,
+      selected: 1,
+    },
+  },
   StatusGrid: {
     props: { data: POINTS, id: (_: unknown, i: number) => i, state: "zone" },
     to: {
