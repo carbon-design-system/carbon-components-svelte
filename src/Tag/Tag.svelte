@@ -18,6 +18,13 @@
    */
   export let size = undefined;
 
+  /**
+   * Set to `true` for a tag that holds a small number, such as the number of
+   * problems in a file. The padding is tighter, so one digit is a circle.
+   * Has no effect on a filterable tag.
+   */
+  export let count = false;
+
   /** Set to `true` to use filterable variant */
   export let filter = false;
 
@@ -327,6 +334,7 @@
     class:bx--tag--disabled={disabled}
     class:bx--tag--truncate={maxWidth != null}
     class:bx--tag--with-icon={hasIcon}
+    class:bx--tag--count={count}
     class:bx--tag--xs={resolvedSize === "xs"}
     class:bx--tag--sm={resolvedSize === "sm"}
     class:bx--tag--lg={resolvedSize === "lg"}
@@ -378,6 +386,7 @@
     class:bx--tag--disabled={disabled}
     class:bx--tag--truncate={maxWidth != null}
     class:bx--tag--with-icon={hasIcon}
+    class:bx--tag--count={count}
     class:bx--tag--xs={resolvedSize === "xs"}
     class:bx--tag--sm={resolvedSize === "sm"}
     class:bx--tag--lg={resolvedSize === "lg"}
@@ -424,6 +433,7 @@
     class:bx--tag--disabled={disabled}
     class:bx--tag--truncate={maxWidth != null}
     class:bx--tag--with-icon={hasIcon}
+    class:bx--tag--count={count}
     class:bx--tag--xs={resolvedSize === "xs"}
     class:bx--tag--sm={resolvedSize === "sm"}
     class:bx--tag--lg={resolvedSize === "lg"}

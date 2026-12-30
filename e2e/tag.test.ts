@@ -45,6 +45,51 @@ test.describe("Tag", () => {
     expect(await ringed()).toEqual(["Beta"]);
   });
 
+  test("draws a count of one digit as a circle at every size", async ({
+    page,
+  }) => {
+    await page.evaluate(() => document.fonts.ready);
+
+    const boxes = await page
+      .getByTestId("tag-counts")
+      .locator("[data-testid]")
+      .evaluateAll((tags) =>
+        tags.map((tag) => {
+          const { width, height } = tag.getBoundingClientRect();
+          return [width, height];
+        }),
+      );
+    expect(boxes).toEqual([
+      [16, 16],
+      [18, 18],
+      [24, 24],
+      [32, 32],
+    ]);
+  });
+
+  test("keeps the sign of a count at its end in RTL", async ({ page }) => {
+    await page.evaluate(() => {
+      document.documentElement.dir = "rtl";
+    });
+    const [digit, sign] = await page
+      .getByTestId("tag-counts")
+      .getByText("99+")
+      .first()
+      .evaluate((label) => {
+        const text = document
+          .createTreeWalker(label, NodeFilter.SHOW_TEXT)
+          .nextNode();
+        const at = text?.textContent?.indexOf("99+") ?? -1;
+        return [at, at + 2].map((start) => {
+          const range = document.createRange();
+          range.setStart(text as Text, start);
+          range.setEnd(text as Text, start + 1);
+          return range.getBoundingClientRect().left;
+        });
+      });
+    expect(sign).toBeGreaterThan(digit);
+  });
+
   test("keeps the same space beside the icon in RTL as in LTR", async ({
     page,
   }) => {
