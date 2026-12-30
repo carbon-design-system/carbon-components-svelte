@@ -26,6 +26,23 @@ describe("CalendarHeatmap", () => {
     expect(tooltip()).toBeNull();
   });
 
+  it("moves by date, and stays in the year at its ends", async () => {
+    render(CalendarHeatmap, { options: { selectable: true } });
+    const day = () =>
+      document.activeElement?.closest("[data-day]")?.getAttribute("data-day");
+
+    await user.tab();
+    await user.keyboard("{End}");
+    expect(day()).toBe("2026-12-31");
+    await user.keyboard("{ArrowRight}{ArrowDown}");
+    expect(day()).toBe("2026-12-31");
+    await user.keyboard("{Home}{ArrowLeft}{ArrowUp}");
+    expect(day()).toBe("2026-01-01");
+    // From Saturday to Sunday, in the next column.
+    await user.keyboard("{ArrowDown}{ArrowDown}{ArrowDown}");
+    expect(day()).toBe("2026-01-04");
+  });
+
   it("starts at the last day with data, moves by day and week, and selects", async () => {
     const onselect = vi.fn();
     render(CalendarHeatmap, { onselect, options: { selectable: true } });
