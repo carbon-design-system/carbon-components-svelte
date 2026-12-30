@@ -182,6 +182,15 @@ When the tabs exceed the available width, the list scrolls horizontally and back
 
 <FileSource src="/framed/Tabs/TabsOverflowIconOnly" />
 
+### List of all tabs
+
+Set `overflow="list"` for many tabs, such as open files. When they don't
+fit, a button at the end of the row shows how many there are and opens a
+list of all of them to search in. The selected tab always scrolls into
+view. Set the list's texts with `listProps`, the props of a `Dropdown`.
+
+<FileSource src="/framed/Tabs/TabsOverflowList" />
+
 ### Vertical
 
 Below the medium breakpoint, vertical tabs collapse into the same horizontal, scrollable row with overflow buttons. Resize the viewport to see them.
@@ -511,6 +520,28 @@ the label; the close button stays on the right.
 Set `type="container"` and `dismissible` to `true` for dismissible container tabs.
 
 <FileSource src="/framed/Tabs/TabsDismissibleContainer" />
+
+### Open files
+
+Tabs for open files say more than a name:
+
+- `unsaved`: a dot takes the place of the dismiss button. The button is
+  back on hover and focus.
+- `pinned`: a pin, and no dismiss button. <DocKbd label="Delete" /> does nothing on the
+  tab. Put pinned tabs first in your data.
+- `badge` slot: a count at the end of the label, such as a small `Tag` with
+  `count`. It's part of the tab's name, so give it an `aria-label` that says
+  what it counts.
+- `secondaryLabelPosition="end"` on Tabs: puts each `secondaryLabel` beside
+  the label, for two files with one name.
+
+Screen readers hear "not saved" and "pinned" after the name. Set
+`unsavedText` and `pinnedText` on Tabs to translate them.
+
+A click with the middle button also dismisses a tab. For a preview or a
+deleted file, style the label.
+
+<FileSource src="/framed/Tabs/TabsFiles" />
 
 ## Custom label
 
