@@ -41,12 +41,12 @@ export function timeTickFormat(
 ): (ms: number) => string;
 
 /**
- * Tick label formatter for an axis: over more than a day, a tick at midnight
- * says the date.
+ * Tick label formatter for an axis: where a day ends within it, a tick at
+ * midnight says the date.
  */
 export function axisTimeFormat(
   interval: TimeInterval,
-  span: number,
+  domain: readonly [number, number],
   locale?: string,
   options?: { utc?: boolean },
 ): (ms: number) => string;

@@ -741,7 +741,7 @@ export function buildScales(domain, size, options = {}) {
       x = { map: (value) => time.map(Number(value)), invert: time.invert };
       xTicks = result.values;
       const span = domain.x[1] - domain.x[0];
-      xFormat = axisTimeFormat(result.interval, span, locale);
+      xFormat = axisTimeFormat(result.interval, domain.x, locale);
       xLabel = momentFormat(span, locale);
     } else {
       const linear = scaleLinear({ domain: domain.x, range });
