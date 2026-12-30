@@ -21,6 +21,22 @@ Set `text` to the string to copy. Use it when the copied value differs from what
 
 <CopyText text="f8a2c91d" />
 
+## Short form
+
+Set `short` to the number of characters to show of an id that is too long, such as a commit, an image digest or a trace. The button copies all of `text`. All of it is also in a tooltip on hover and focus, and screen readers hear it as the description of the short form. The value is set in monospace.
+
+<CopyText text="697189126cdfeb13f6f5f31f462ba2ff366cbe66" short={7} feedback="All 40 copied" />
+
+Count the part that says what kind of id it is, so that enough of the id shows.
+
+<CopyText text="sha256:6e1f3ab07c91d2e84f5b60a7c3d9184e2b7f05a6c8d1e39f42b07a5c6d8e9f10" short={19} />
+
+## Link
+
+Set `href` to make the value a link. With `short`, the tooltip belongs to the link.
+
+<CopyText text="697189126cdfeb13f6f5f31f462ba2ff366cbe66" short={7} href="#/commit" feedback="All 40 copied" />
+
 ## Masked value
 
 Show a masked value in the slot and set `text` to the secret. The button copies the full value, and the page shows only the mask.
