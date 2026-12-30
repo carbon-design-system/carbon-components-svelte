@@ -108,6 +108,10 @@ export const SETUPS: Record<string, Setup> = {
   },
   CheckboxGroup: { to: { selected: ["a"] } },
   Citation: { props: { sources: [1, 2] }, to: { sources: [3] } },
+  CodeEditor: {
+    props: { value: "a = 1", problems: [{ line: 1, text: "Unknown a" }] },
+    to: { height: "10rem", problems: [], value: "b = 1\n" },
+  },
   CodeSnippet: { props: { code: "npm install", type: "multi" } },
   ComboBox: {
     props: { items: ITEMS, open: true, value: "Al" },

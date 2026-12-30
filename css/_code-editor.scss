@@ -1,0 +1,297 @@
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/helper-mixins";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+@import "carbon-components/scss/globals/scss/typography";
+
+/// CodeEditor: a `<textarea>` with a transparent text, under the same text
+/// painted in color. Nothing painted may change the width of a letter, or it
+/// drifts from the caret. The field and the lines sit in a sheet as large as
+/// the text, which is what scrolls.
+/// @access private
+/// @group components
+@mixin code-editor {
+  .#{$prefix}--code-editor {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    background-color: $background;
+    color: $text-primary;
+    container: #{$prefix}--code-editor / inline-size;
+  }
+
+  .#{$prefix}--code-editor__scroller {
+    --ccs-code-editor-row: #{to-rem(20px)};
+    // The number, and the same room on both sides of it. Not in `ch`, since a
+    // number is smaller than the code.
+    --ccs-code-editor-gutter: calc(
+      var(--ccs-code-editor-digits) * #{to-rem(8px)} + #{$carbon--spacing-07}
+    );
+    --ccs-code-editor-pad: #{$carbon--spacing-03};
+
+    @include carbon--font-family("mono");
+
+    overflow: auto;
+    flex: 1;
+    font-size: to-rem(14px);
+    font-variant-ligatures: none;
+    letter-spacing: 0;
+    line-height: var(--ccs-code-editor-row);
+    min-block-size: 0;
+  }
+
+  .#{$prefix}--code-editor__sheet {
+    position: relative;
+    box-sizing: border-box;
+    block-size: calc(
+      var(--ccs-code-editor-lines) * var(--ccs-code-editor-row) + 2 *
+        var(--ccs-code-editor-pad)
+    );
+    inline-size: calc(
+      var(--ccs-code-editor-gutter) + var(--ccs-code-editor-columns) * 1ch +
+        #{$carbon--spacing-05}
+    );
+    min-block-size: 100%;
+    min-inline-size: 100%;
+  }
+
+  .#{$prefix}--code-editor__active,
+  .#{$prefix}--code-editor__lines {
+    position: absolute;
+    inset-block-start: calc(
+      var(--ccs-code-editor-pad) + var(--ccs-code-editor-line) *
+        var(--ccs-code-editor-row)
+    );
+    inset-inline: 0;
+  }
+
+  .#{$prefix}--code-editor__active {
+    background-color: $layer;
+    block-size: var(--ccs-code-editor-row);
+  }
+
+  .#{$prefix}--code-editor__field {
+    position: absolute;
+    overflow: hidden;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    margin: 0;
+    appearance: none;
+    background: none;
+    block-size: auto;
+    caret-color: $text-primary;
+    color: transparent;
+    font: inherit;
+    font-variant-ligatures: inherit;
+    inline-size: calc(100% - var(--ccs-code-editor-gutter));
+    inset-block: 0;
+    inset-inline: var(--ccs-code-editor-gutter) 0;
+    letter-spacing: inherit;
+    outline: none;
+    padding-block: var(--ccs-code-editor-pad);
+    resize: none;
+    tab-size: inherit;
+    white-space: pre;
+
+    &::selection {
+      background-color: $highlight;
+      color: transparent;
+    }
+  }
+
+  // The text on top leaves every press to the field.
+  .#{$prefix}--code-editor__lines {
+    pointer-events: none;
+  }
+
+  .#{$prefix}--code-editor__line {
+    display: flex;
+    block-size: var(--ccs-code-editor-row);
+  }
+
+  // Opaque and sticky, so a long line scrolls under its number.
+  .#{$prefix}--code-editor__number {
+    position: sticky;
+    z-index: 1;
+    box-sizing: border-box;
+    flex: none;
+    background-color: $background;
+    color: $text-secondary;
+    font-size: to-rem(12px);
+    font-variant-numeric: tabular-nums;
+    inline-size: var(--ccs-code-editor-gutter);
+    inset-inline-start: 0;
+    padding-inline-end: $carbon--spacing-05;
+    text-align: end;
+  }
+
+  .#{$prefix}--code-editor__text {
+    white-space: pre;
+  }
+
+  .#{$prefix}--code-editor__line--active .#{$prefix}--code-editor__number {
+    background-color: $layer;
+  }
+
+  .#{$prefix}--code-editor__line--active .#{$prefix}--code-editor__number,
+  .#{$prefix}--code-editor__line--problem .#{$prefix}--code-editor__number {
+    color: $text-primary;
+    font-weight: 600;
+  }
+
+  .#{$prefix}--code-editor__line--problem .#{$prefix}--code-editor__number {
+    box-shadow: inset 3px 0 0 $support-error;
+  }
+
+  .#{$prefix}--code-editor__mark {
+    text-decoration: underline wavy $support-error;
+    text-decoration-skip-ink: none;
+    text-underline-offset: 3px;
+  }
+
+  // At the end of its line, or of what is in view of it.
+  .#{$prefix}--code-editor__message {
+    @include type-style("label-01");
+    @include carbon--font-family("sans");
+
+    position: sticky;
+    z-index: 1;
+    display: flex;
+    flex: none;
+    align-items: center;
+    background-color: $background;
+    gap: $carbon--spacing-04;
+    inset-inline-end: 0;
+    margin-inline-start: auto;
+    max-inline-size: 60cqi;
+    padding-inline: $carbon--spacing-05;
+    pointer-events: auto;
+    white-space: nowrap;
+
+    .#{$prefix}--tag {
+      margin: 0;
+    }
+
+    .#{$prefix}--code-editor__line--active & {
+      background-color: $layer;
+    }
+  }
+
+  .#{$prefix}--code-editor__fix {
+    @include button-reset($width: false);
+
+    flex: none;
+    color: $link-primary;
+    font: inherit;
+    letter-spacing: inherit;
+    min-block-size: var(--ccs-code-editor-row, #{to-rem(24px)});
+
+    &:focus-visible {
+      @include focus-outline("outline");
+    }
+  }
+
+  .#{$prefix}--code-editor__foot,
+  .#{$prefix}--code-editor__leave {
+    @include type-style("label-01");
+
+    border-block-start: 1px solid $border-subtle;
+    padding: $carbon--spacing-03 $carbon--spacing-05;
+  }
+
+  .#{$prefix}--code-editor__leave {
+    color: $text-secondary;
+  }
+
+  .#{$prefix}--code-editor__foot {
+    display: none;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $carbon--spacing-02 $carbon--spacing-04;
+  }
+
+  // Only a field that can't be typed in has no caret to show the focus.
+  .#{$prefix}--code-editor--readonly:focus-within::after {
+    position: absolute;
+    content: "";
+    inset: 0;
+    pointer-events: none;
+
+    @include focus-outline("outline");
+  }
+
+  @media (any-hover: hover) {
+    .#{$prefix}--code-editor__fix:hover {
+      color: $link-primary-hover;
+      text-decoration: underline;
+    }
+  }
+
+  // Safari zooms into a field with smaller text.
+  @media (pointer: coarse) {
+    .#{$prefix}--code-editor__scroller {
+      --ccs-code-editor-row: #{to-rem(24px)};
+
+      font-size: to-rem(16px);
+    }
+
+    .#{$prefix}--code-editor__foot {
+      padding-block: 0;
+
+      .#{$prefix}--code-editor__fix {
+        min-block-size: to-rem(44px);
+        min-inline-size: to-rem(44px);
+      }
+    }
+  }
+
+  @container #{$prefix}--code-editor (width < #{to-rem(672px)}) {
+    .#{$prefix}--code-editor__message {
+      display: none;
+    }
+
+    .#{$prefix}--code-editor__foot {
+      display: flex;
+    }
+  }
+
+  // The field draws its own text here, so that a selection has its system
+  // colors. Of the painted text only the waves are left.
+  @media (forced-colors: active) {
+    .#{$prefix}--code-editor__field {
+      color: CanvasText;
+      forced-color-adjust: none;
+
+      &::selection {
+        background-color: Highlight;
+        color: HighlightText;
+      }
+    }
+
+    .#{$prefix}--code-editor__text {
+      forced-color-adjust: none;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .#{$prefix}--code-editor__mark {
+      text-decoration-color: CanvasText;
+    }
+
+    .#{$prefix}--code-editor__fix {
+      text-decoration: underline;
+    }
+
+    .#{$prefix}--code-editor__active {
+      outline: 1px solid GrayText;
+      outline-offset: -1px;
+    }
+
+    .#{$prefix}--code-editor__line--problem .#{$prefix}--code-editor__number {
+      border-inline-start: 3px double CanvasText;
+    }
+  }
+}
+
+@include exports("code-editor") {
+  @include code-editor;
+}

@@ -1,5 +1,6 @@
 import { screen } from "@testing-library/svelte";
 import Citation from "carbon-components-svelte/Citation/Citation.svelte";
+import CodeEditor from "carbon-components-svelte/CodeEditor/CodeEditor.svelte";
 import ConditionBuilder from "carbon-components-svelte/ConditionBuilder/ConditionBuilder.svelte";
 import DataTable from "carbon-components-svelte/DataTable/DataTable.svelte";
 import ErrorSummary from "carbon-components-svelte/ErrorSummary/ErrorSummary.svelte";
@@ -85,6 +86,18 @@ const treeNodes = () => [
 ];
 
 export const cases: CollectionCase[] = [
+  {
+    name: "CodeEditor",
+    component: CodeEditor,
+    prop: "problems",
+    props: { value: "a\nb" },
+    initial: () => [{ line: 1, text: "Alpha" }],
+    replacement: () => [{ line: 2, text: "Charlie" }],
+    check: () => {
+      expect(screen.getAllByText("Charlie")).not.toHaveLength(0);
+      expect(screen.queryByText("Alpha")).not.toBeInTheDocument();
+    },
+  },
   {
     name: "CheckboxGroup",
     component: CheckboxGroupField,
