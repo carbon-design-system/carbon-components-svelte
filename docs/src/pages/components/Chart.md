@@ -150,7 +150,7 @@ Set `secondary` to the series that belong on a second y axis, with its own domai
 
 ## Marks
 
-Every mark takes a `series` prop, so each can draw its own share of the data. `ChartMarker` stands at an x, such as the day a price changed.
+Every mark takes a `series` prop, so each can draw its own share of the data. `ChartMarker` stands at an x, such as the day a price changed. Set `to` to mark a [span](#spans).
 
 <Chart {data} x="date" y="revenue" series="region" title="EMEA filled, the others as lines" height={240}>
   <ChartAxis position="bottom" />
@@ -252,6 +252,20 @@ Where the data runs through the label, move it with `labelAlign` and `labelPosit
   <ChartBars />
   <ChartThreshold y={10} to={25} label="Target" kind="success" />
   <ChartThreshold y={-10} label="Alert" labelPosition="below" labelAlign="start" />
+</Chart>
+
+### Spans
+
+Set `to` on `ChartMarker` to shade the time from `x`, such as an outage, a maintenance window or a holiday. A rule stands at both ends, and the label beside the start, or beside the end where there is no room. A span that goes on past the chart is cut at its edge, with no rule there. Between bars, it covers the whole slots.
+
+Set `kind` to `"error"`, `"warning"`, `"success"`, or `"info"` for its color. It is gray without one. A screen reader hears the label and both ends in the chart's description.
+
+<Chart data={emea} x="date" y="revenue" title="EMEA" height={240}>
+  <ChartAxis position="bottom" />
+  <ChartAxis position="left" />
+  <ChartMarker x={emea[12].date} to={emea[16].date} label="Outage" kind="error" />
+  <ChartMarker x={emea[44].date} to={new Date(2027, 1, 1)} label="Freeze" />
+  <ChartLine />
 </Chart>
 
 ## Highlight
