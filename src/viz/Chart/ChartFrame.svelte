@@ -142,11 +142,10 @@
   import { createTooltipTiming } from "../utils/tooltip-timing.js";
   import ChartLegend from "./ChartLegend.svelte";
   import ChartTableView from "./ChartTableView.svelte";
+  import ChartTipBox from "./ChartTipBox.svelte";
   import ChartToolbar from "./ChartToolbar.svelte";
-  import ChartTooltipRow from "./ChartTooltipRow.svelte";
   import { CHART_CONTEXT } from "./context.js";
   import { symbolPath } from "./shapes.js";
-  import { estimateTooltipSize } from "./tooltip-placement.js";
 
   const dispatch = createEventDispatcher();
   const summaryId = useId("ccs-viz-summary");
@@ -179,8 +178,6 @@
   let measured = 0;
   /** Whether the keys are in the slider, and not in what is over the plot. */
   let isFocused = false;
-  let tipFlipped = false;
-  let tipAbove = false;
 
   $: viewStore.set(view);
   $: pointed = $emphasis;
@@ -197,7 +194,6 @@
   $: names = groups ? groups.filter((group) => !group.hidden) : legend;
   $: name = title || $$restProps["aria-label"] || undefined;
   $: timing.settle(tip);
-  $: if (tip) placeTip(tip);
   // A new `table` isn't always seen as one, but what it reads is in `stops`.
   $: tableRows = stops && view === "table" ? table() : null;
   // Cutting only a few pixels off the last row would look like a fault.
@@ -237,27 +233,6 @@
     readTable: () => read(),
   };
   setContext(CHART_CONTEXT, context);
-
-  // Toward the middle, so the box stays in the plot.
-  /** @param {NonNullable<typeof tip>} current */
-  function placeTip({ x, y: [top, bottom], away, title: heading, rows }) {
-    const box = estimateTooltipSize(heading, rows);
-    const room = measured || width;
-    if (away && ref && plot) {
-      const [right, down] = away;
-      // It can stand over the title. Sideways the styles keep it in the plot.
-      const above =
-        plot.getBoundingClientRect().top - ref.getBoundingClientRect().top;
-      if (down > 0 || above + top >= box.height) {
-        tipFlipped = right < 0;
-        tipAbove = down < 0;
-        return;
-      }
-    }
-    tipFlipped = x > 0.5 && x * room - box.width - 16 >= 0;
-    tipAbove =
-      top + bottom > (plot?.clientHeight ?? 0) && top - box.height >= 0;
-  }
 
   function announceSize() {
     dispatch("resize", {
@@ -446,32 +421,8 @@
         <slot />
       {/if}
     </div>
-    <!-- The slider or the table says the same to a screen reader. -->
     {#if tip && $tipShown}
-      <div
-        class:bx--viz-chart-tooltip={true}
-        class:bx--viz-chart-tooltip--flipped={tipFlipped}
-        class:bx--viz-chart-tooltip--above={tipAbove}
-        aria-hidden="true"
-        style:--bx-viz-before="{tip.x * (measured || width)}px"
-        style:--bx-viz-after="{(1 - tip.x) * (measured || width)}px"
-        style:left="{tip.x * 100}%"
-        style:top="{tip.y[tipAbove ? 0 : 1]}px"
-      >
-        {#if tip.title}
-          <div class:bx--viz-chart-tooltip__title={true}>{tip.title}</div>
-        {/if}
-        <!-- Two rows can say the same. -->
-        <!-- eslint-disable-next-line svelte/no-index-key -->
-        {#each tip.rows as { label, value, color }, i (i)}
-          <ChartTooltipRow
-            {label}
-            {value}
-            {color}
-            indent={tip.rows.some((row) => row.color)}
-          />
-        {/each}
-      </div>
+      <ChartTipBox {tip} {plot} figure={ref} width={measured || width} />
     {/if}
   </div>
   {#if ready && view === "chart"}
