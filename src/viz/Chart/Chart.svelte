@@ -462,10 +462,11 @@
   // Followers on the sync channel hear when the tooltip shows, so theirs
   // show then too rather than before.
   let tooltipShown = false;
+  let followingHover = false;
   tooltipTiming.shown.subscribe((value) => {
     tooltipShown = value;
     const current = get(hover);
-    if (value && current && get(hoverOrigin) !== "sync") {
+    if (value && current && !followingHover) {
       channel?.publish({ kind: "hover", x: current.x, shown: true });
     }
   });
@@ -556,9 +557,11 @@
   /** @param {boolean} [fromSync] A synced chart must not echo back. */
   function clearHover(fromSync = false) {
     if (get(hover) === null) return;
+    const publish = !fromSync && !followingHover;
+    followingHover = false;
     hover.set(null);
     dispatch("hover", null);
-    if (!fromSync) channel?.publish({ kind: "hover", x: null, shown: false });
+    if (publish) channel?.publish({ kind: "hover", x: null, shown: false });
   }
 
   // Marks that paint pixels share one canvas behind the SVG.
@@ -1310,18 +1313,19 @@
     // Publish a new domain only when it plots differently, so an in-range
     // append leaves the scales, axes, and grid alone.
     if (!sameDomain(get(domain), next)) domain.set(next);
-    // A hovered x that is still drawn stays hovered, with its new points; one
-    // the data no longer holds goes, so a streaming chart does not flicker.
+    // A local hover follows its row. A continuous synced hover follows the
+    // other chart's x, even when this update leaves it without a point.
     const hovered = get(hover);
     if (hovered) {
-      const still = built.groups.some(
-        (group) =>
-          !group.hidden &&
-          group.xs[bisectNearest(group.xs, hovered.x)] === hovered.x,
-      );
+      const still =
+        (followingHover && !category) ||
+        built.groups.some(
+          (group) =>
+            !group.hidden &&
+            group.xs[bisectNearest(group.xs, hovered.x)] === hovered.x,
+        );
       if (still) {
-        hover.set(null);
-        hoverAt(hovered.x, true);
+        hoverAt(hovered.x, { fromSync: followingHover, refresh: true });
       } else {
         clearHover(true);
       }
@@ -1413,7 +1417,7 @@
             // does, and shows when the source's has.
             hoverOrigin.set(message.shown ? "sync" : "pointer");
             if (message.x === null) clearHover(true);
-            else hoverAt(message.x, true);
+            else hoverAt(message.x, { fromSync: true });
           } else if (message.kind === "zoom" && sync.includes("zoom")) {
             zoom = message.range;
           } else if (message.kind === "brush" && sync.includes("brush")) {
@@ -1497,6 +1501,7 @@
     const group = get(groups)[entry.g];
     const previous = get(hover);
     if (
+      !followingHover &&
       previous &&
       previous.points.length === 1 &&
       previous.points[0].series === group.key &&
@@ -1509,18 +1514,16 @@
       series: group.key,
       datum: datumAt(group, entry.j),
       index: entry.j,
+      x: group.xs[entry.j],
       y: group.ys[entry.j],
       py: yScaleOf(current, group).map(group.ys[entry.j]),
       axis: group.axis,
       color: group.color,
     };
-    hover.set({
-      x: group.xs[entry.j],
-      px: current.x.map(group.xs[entry.j]),
-      points: [point],
-    });
+    followingHover = false;
+    hover.set({ x: point.x, px: current.x.map(point.x), points: [point] });
     dispatch("hover", {
-      x: group.xs[entry.j],
+      x: point.x,
       points: [
         {
           datum: point.datum,
@@ -1532,51 +1535,98 @@
     });
   }
 
+  /** @type {WeakMap<ReadonlyArray<number>, number>} */
+  const sampleReach = new WeakMap();
+
+  /**
+   * Half the median positive gap, computed once for a series' x values.
+   * Duplicate x values do not count as a sampling interval.
+   * @param {ReadonlyArray<number>} xs
+   */
+  function halfSampleInterval(xs) {
+    const cached = sampleReach.get(xs);
+    if (cached !== undefined) return cached;
+    const gaps = [];
+    for (let i = 1; i < xs.length; i++) {
+      const gap = xs[i] - xs[i - 1];
+      if (gap > 0 && Number.isFinite(gap)) gaps.push(gap);
+    }
+    gaps.sort((a, b) => a - b);
+    const middle = (gaps.length - 1) / 2;
+    const reach =
+      (gaps[Math.floor(middle)] ?? 0) / 4 + (gaps[Math.ceil(middle)] ?? 0) / 4;
+    sampleReach.set(xs, reach);
+    return reach;
+  }
+
   /**
    * @param {number} xValue
-   * @param {boolean} [fromSync] A synced chart must not echo back.
+   * @param {{ fromSync?: boolean; refresh?: boolean }} [options]
    */
-  function hoverAt(xValue, fromSync = false) {
+  function hoverAt(xValue, { fromSync = false, refresh = false } = {}) {
+    const current = get(scales);
+    const sharedX = fromSync && current.kind !== "category";
     const visible = get(groups).filter(
       (group) => !group.hidden && group.xs.length > 0,
     );
     /** @type {number | null} */
-    let nearest = null;
-    for (const group of visible) {
-      const candidate = group.xs[bisectNearest(group.xs, xValue)];
-      if (
-        nearest === null ||
-        Math.abs(candidate - xValue) < Math.abs(nearest - xValue)
-      ) {
-        nearest = candidate;
+    let x = sharedX ? xValue : null;
+    if (!sharedX) {
+      for (const group of visible) {
+        const candidate = group.xs[bisectNearest(group.xs, xValue)];
+        if (x === null || Math.abs(candidate - xValue) < Math.abs(x - xValue)) {
+          x = candidate;
+        }
       }
     }
-    if (nearest === null) return clearHover(fromSync);
-    const previous = get(hover);
-    if (previous && previous.x === nearest) return;
+    if (x === null) return clearHover(fromSync || refresh);
 
-    const current = get(scales);
+    const previous = get(hover);
+    if (!refresh && previous?.x === x && followingHover === fromSync) return;
+    const px = current.x.map(x);
+    if (sharedX) {
+      const { plot, horizontal } = current;
+      const lo = horizontal ? plot.y0 : plot.x0;
+      const hi = horizontal ? plot.y1 : plot.x1;
+      if (px < lo || px > hi) return clearHover(true);
+    }
+
+    const sampleXAt = sharedX ? preset.syncHoverSampleX : undefined;
+    const targetX = sampleXAt ? sampleXAt(x) : x;
     const points = [];
     for (const group of visible) {
-      const index = bisectNearest(group.xs, nearest);
-      if (group.xs[index] !== nearest || !Number.isFinite(group.ys[index])) {
+      if (targetX === undefined) break;
+      const index = bisectNearest(group.xs, targetX);
+      const sampleX = group.xs[index];
+      const y = group.ys[index];
+      if (!Number.isFinite(y)) continue;
+      if (
+        sampleX !== targetX &&
+        !(
+          sharedX &&
+          !sampleXAt &&
+          Math.abs(sampleX - x) <= halfSampleInterval(group.xs)
+        )
+      ) {
         continue;
       }
       points.push({
         series: group.key,
         datum: datumAt(group, index),
         index,
-        y: group.ys[index],
-        py: yScaleOf(current, group).map(group.ys[index]),
+        x: sampleX,
+        y,
+        py: yScaleOf(current, group).map(y),
         axis: group.axis,
         color: group.color,
       });
     }
-    hover.set({ x: nearest, px: current.x.map(nearest), points });
-    if (!fromSync)
-      channel?.publish({ kind: "hover", x: nearest, shown: tooltipShown });
+    followingHover = fromSync;
+    hover.set({ x, px, points });
+    if (!fromSync && !refresh)
+      channel?.publish({ kind: "hover", x, shown: tooltipShown });
     dispatch("hover", {
-      x: nearest,
+      x,
       points: points.map(({ datum, series: key, index, y: value }) => ({
         datum,
         series: key,

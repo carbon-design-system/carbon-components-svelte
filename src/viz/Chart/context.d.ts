@@ -15,6 +15,8 @@ export type ChartHoverPoint<T> = {
   datum: T;
   /** Index of the datum within its series. */
   index: number;
+  /** Data-space x of the sample. */
+  x: number;
   y: number;
   /** Pixel position of `y`, on the y scale its series is plotted on. */
   py: number;
@@ -24,7 +26,7 @@ export type ChartHoverPoint<T> = {
 };
 
 export type ChartHover<T> = {
-  /** Data-space x shared by every point. */
+  /** Data-space x of the ruler, which may fall between samples. */
   x: number;
   /** Pixel position of `x`. */
   px: number;
@@ -69,11 +71,13 @@ export type ChartNoteMark = {
   clip?: string;
 };
 
-/** What the marks of a preset register once they mount. */
+/** Configuration a preset gives its chart before its marks mount. */
 export type ChartSeed = {
   /** Values the first y axis has to hold. */
   include?: ReadonlyArray<number>;
   limits?: ReadonlyArray<ChartLimit>;
+  /** The sample x at a shared hover position, or undefined when none covers it. */
+  syncHoverSampleX?: (x: number) => number | undefined;
 };
 
 /** Controls over the plot, which can't be part of its drawing. */

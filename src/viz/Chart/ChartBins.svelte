@@ -14,6 +14,9 @@
 
   // Depends on groups and scales only, so hover never rebuilds a bin.
   $: bins = buildBins($groups, $scales, { gap });
+  $: hoveredXs = new Map(
+    $hover?.points.map((point) => [point.series, point.x]),
+  );
 </script>
 
 <g clip-path={$clip} class:bx--viz-bars={true} {...$$restProps}>
@@ -21,7 +24,7 @@
     <rect
       class:bx--viz-bars__bar={true}
       class:bx--viz-bars__bar--dimmed={($hover !== null &&
-        $hover.x !== bin.at) ||
+        hoveredXs.get(bin.series) !== bin.at) ||
         ($emphasis !== null && $emphasis !== bin.series)}
       class:bx--viz-bars__bar--selected={$selectedKeys.has(bin.key)}
       class:bx--viz-bars__bar--top={true}

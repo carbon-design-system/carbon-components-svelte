@@ -125,6 +125,7 @@
    */
   export let ref = null;
 
+  import { setContext } from "svelte";
   import Chart from "../Chart/Chart.svelte";
   import ChartAxis from "../Chart/ChartAxis.svelte";
   import ChartBins from "../Chart/ChartBins.svelte";
@@ -132,9 +133,11 @@
   import ChartMarker from "../Chart/ChartMarker.svelte";
   import ChartToolbar from "../Chart/ChartToolbar.svelte";
   import ChartTooltip from "../Chart/ChartTooltip.svelte";
+  import { CHART_SEED_CONTEXT } from "../Chart/context.js";
   import { toAccessor } from "../utils/accessor.js";
   import { bin } from "../utils/bin.js";
   import { formatCompact } from "../utils/format-compact.js";
+  import { bisectNearest } from "../utils/nearest-point.js";
 
   // The change from the first bin to the last says nothing here.
   const WORDS = {
@@ -142,6 +145,12 @@
     size: (_series, count, from, to) => `${count} bins, ${from} to ${to}.`,
     change: () => "",
   };
+
+  /** @type {() => import("../Chart/context.js").ChartSeed} */
+  const seed = () => ({
+    syncHoverSampleX: (at) => binMiddleAt(at, starts, ordered),
+  });
+  setContext(CHART_SEED_CONTEXT, seed);
 
   $: counted = count(data, x, bins, domain);
   $: rows = counted.map(({ x0, x1, count }) => ({
@@ -158,11 +167,36 @@
   $: header =
     xTitle ||
     (typeof x === "string" ? x.charAt(0).toUpperCase() + x.slice(1) : "Range");
-  // Hover lands on the middle of a bin, which is written as its range.
+  // A local hover lands on a midpoint and a shared hover can be anywhere in it.
+  $: ordered = rows.slice().sort((a, b) => a.x0 - b.x0);
+  $: starts = ordered.map((row) => row.x0);
   $: ranges = new Map(
     rows.map((row) => [row.x, writeRange(row, rangeFormat, locale)]),
   );
-  $: writeMiddle = (/** @type {number} */ middle) => ranges.get(middle) ?? "";
+  $: writeBin = (/** @type {number} */ at) => {
+    const range = ranges.get(at);
+    if (range !== undefined) return range;
+    const middle = binMiddleAt(at, starts, ordered);
+    return middle === undefined ? "" : (ranges.get(middle) ?? "");
+  };
+
+  /**
+   * @param {number} at
+   * @param {readonly number[]} edges
+   * @param {typeof rows} binsByStart
+   */
+  function binMiddleAt(at, edges, binsByStart) {
+    const nearest = bisectNearest(edges, at);
+    const index = edges[nearest] > at ? nearest - 1 : nearest;
+    const row = binsByStart[index];
+    // Bins are half-open, except that the last one includes its upper edge.
+    if (
+      row &&
+      (at < row.x1 || (at === row.x1 && index === binsByStart.length - 1))
+    ) {
+      return row.x;
+    }
+  }
 
   /** @param {typeof rows} list */
   function spanOf(list) {
@@ -208,7 +242,7 @@
   y="count"
   series={seriesOf}
   xDomain={span}
-  xLabelFormat={writeMiddle}
+  xLabelFormat={writeBin}
   summary={summary && words}
   {colors}
   {locale}

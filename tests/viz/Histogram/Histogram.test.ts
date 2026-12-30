@@ -1,13 +1,20 @@
 import { render, screen } from "@testing-library/svelte";
 import { rowTexts } from "../../utils/row-texts";
 import { user } from "../../utils/user";
+import SyncedHistogram from "./Histogram.sync.test.svelte";
 import Histogram from "./Histogram.test.svelte";
 
 const slider = () => screen.getByRole("slider", { name: "Latency" });
 const bars = () =>
   Array.from(document.querySelectorAll<SVGRectElement>(".bx--viz-bars__bar"));
+const highlightedBars = () =>
+  bars().filter((bar) => !bar.classList.contains("bx--viz-bars__bar--dimmed"));
 const size = (bar: SVGRectElement, name: string) =>
   Number(bar.getAttribute(name));
+const tooltipTitle = () =>
+  document.querySelector(".bx--viz-chart-tooltip__title");
+const tooltipCount = () =>
+  document.querySelector(".bx--viz-chart-tooltip__value");
 
 describe("Histogram", () => {
   it("counts values into bins that touch, over an axis from edge to edge", () => {
@@ -42,11 +49,7 @@ describe("Histogram", () => {
     slider().focus();
     await user.keyboard("{ArrowRight}{ArrowRight}");
     expect(slider()).toHaveAttribute("aria-valuetext", "2–4: Count 5");
-    expect(
-      bars().filter(
-        (bar) => !bar.classList.contains("bx--viz-bars__bar--dimmed"),
-      ),
-    ).toEqual([bars()[1]]);
+    expect(highlightedBars()).toEqual([bars()[1]]);
 
     await user.keyboard("{Enter}");
     expect(onselect).toHaveBeenCalledWith(
@@ -59,6 +62,70 @@ describe("Histogram", () => {
 
     await user.keyboard("{ArrowRight}{ArrowRight}");
     expect(slider()).toHaveAttribute("aria-valuetext", "6–8: Count 0");
+  });
+
+  it("highlights the containing bin and keeps the ruler at the shared x", async () => {
+    render(SyncedHistogram);
+
+    screen.getByRole("slider", { name: "Samples" }).focus();
+    await user.keyboard("{ArrowRight}");
+
+    expect(screen.getByTestId("histogram-ruler").getAttribute("x1")).toBe(
+      screen.getByTestId("samples-ruler").getAttribute("x1"),
+    );
+    expect(highlightedBars()).toEqual([bars()[1]]);
+  });
+
+  it("shows the containing bin's range and count for a shared x", async () => {
+    render(SyncedHistogram);
+
+    screen.getByRole("slider", { name: "Samples" }).focus();
+    await user.keyboard("{ArrowRight}");
+
+    expect(tooltipCount()).toHaveTextContent(/^17$/);
+    expect(tooltipTitle()).toHaveTextContent(/^50–60$/);
+  });
+
+  it("includes the lower edge of a bin and the upper edge of the last bin", async () => {
+    render(SyncedHistogram, {
+      rangeFormat: (from, to) => `${from} to ${to} ms`,
+    });
+
+    screen.getByRole("slider", { name: "Samples" }).focus();
+    await user.keyboard("{ArrowRight}{ArrowRight}");
+
+    expect(highlightedBars()).toEqual([bars()[2]]);
+    expect(tooltipCount()).toHaveTextContent(/^29$/);
+    expect(tooltipTitle()).toHaveTextContent(/^60 to 80 ms$/);
+
+    // At 61 the previous bin's midpoint is closer.
+    await user.keyboard("{ArrowRight}");
+    expect(highlightedBars()).toEqual([bars()[2]]);
+    expect(tooltipCount()).toHaveTextContent(/^29$/);
+
+    await user.keyboard("{End}");
+    expect(highlightedBars()).toEqual([bars()[2]]);
+    expect(tooltipCount()).toHaveTextContent(/^29$/);
+  });
+
+  it("refreshes the containing bin when the bins change during a shared hover", async () => {
+    const { rerender } = render(SyncedHistogram);
+
+    screen.getByRole("slider", { name: "Samples" }).focus();
+    await user.keyboard("{ArrowRight}");
+    expect(highlightedBars()).toEqual([bars()[1]]);
+
+    await rerender({
+      bins: [
+        { x0: 40, x1: 58, count: 23 },
+        { x0: 58, x1: 70, count: 12 },
+        { x0: 70, x1: 80, count: 8 },
+      ],
+    });
+
+    expect(highlightedBars()).toEqual([bars()[0]]);
+    expect(tooltipTitle()).toHaveTextContent(/^40–58$/);
+    expect(tooltipCount()).toHaveTextContent(/^23$/);
   });
 
   it("takes bins counted elsewhere, and lists them in the table", () => {

@@ -191,16 +191,18 @@
       )
     : [];
   $: fill = opacity ?? (stack === "none" ? 0.3 : 0.8);
-  $: dots =
-    points && $hover
-      ? layers
-          .map((layer) => ({
-            key: layer.key,
-            color: layer.color,
-            y: layer.tops.get($hover.x),
-          }))
-          .filter((dot) => dot.y !== undefined)
-      : [];
+  $: hoveredXs = new Map(
+    $hover?.points.map((point) => [point.series, point.x]),
+  );
+  $: dots = points
+    ? layers.flatMap((layer) => {
+        const x = hoveredXs.get(layer.key);
+        if (x === undefined) return [];
+        const y = layer.tops.get(x);
+        if (y === undefined) return [];
+        return [{ key: layer.key, color: layer.color, x: $scales.x.map(x), y }];
+      })
+    : [];
 
   onMount(() => () => {
     for (const release of releases) release();
@@ -261,7 +263,7 @@
     <circle
       class:bx--viz-line__point={true}
       class:bx--viz-line__point--hover={true}
-      cx={$hover?.px}
+      cx={dot.x}
       cy={dot.y}
       r="4"
       style:--bx-viz-color={dot.color}

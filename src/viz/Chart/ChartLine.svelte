@@ -288,11 +288,12 @@
     />
   {/each}
   {#each hovered as point (point.series)}
+    {@const px = $scales.x.map(point.x)}
     <circle
       class:bx--viz-line__point={true}
       class:bx--viz-line__point--hover={true}
-      cx={$scales.horizontal ? point.py : $hover?.px}
-      cy={$scales.horizontal ? $hover?.px : point.py}
+      cx={$scales.horizontal ? point.py : px}
+      cy={$scales.horizontal ? px : point.py}
       r="4"
       style:--bx-viz-color={point.color}
     />
