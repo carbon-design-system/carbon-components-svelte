@@ -223,7 +223,6 @@
   let marker = null;
   /** @type {null | HTMLElement} */
   let list = null;
-  let focused = false;
   // The content stays while the palette fades out.
   let shown = open;
 
@@ -567,10 +566,7 @@
     use:fitViewport
     on:keydown={handleKeydown}
   >
-    <div
-      class:bx--command-palette__header={true}
-      class:bx--command-palette__header--focus={focused}
-    >
+    <div class:bx--command-palette__header={true}>
       <IconSearch size={20} class="bx--command-palette__search-icon" />
       {#if asking}
         <Tag
@@ -603,12 +599,6 @@
         on:input={() => {
           activeKey = "";
           if (list) list.scrollTop = 0;
-        }}
-        on:focus={() => {
-          focused = true;
-        }}
-        on:blur={() => {
-          focused = false;
         }}
       />
       {#if query}
