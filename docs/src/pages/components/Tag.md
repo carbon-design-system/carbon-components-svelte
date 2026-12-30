@@ -57,6 +57,15 @@ Choose from a variety of color types to match your design system.
   <Tag type="outline">Draft</Tag>
 </Stack>
 
+## Count
+
+Set `count` for a tag that holds a small number beside a name, such as the number of problems in a file. The padding is tighter, so one digit is a circle. A number alone says nothing to a screen reader, so add the word in a visually hidden `span`. For a number on the corner of an icon, use a [BadgeIndicator](/components/BadgeIndicator).
+
+<Stack orientation="horizontal" gap={3}>
+  <span>routes.ts</span>
+  <Tag count type="red" size="xs">2<span class="bx--visually-hidden"> problems</span></Tag>
+</Stack>
+
 ## Spacing
 
 Tags have no outer margin, as in Carbon v11. Space them with their container: a horizontal `Stack` with `gap={3}` gives the 8px Carbon recommends between tags, and `TagSet` spaces its tags for you. The `inline` prop is deprecated and has no effect.
