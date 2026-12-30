@@ -207,9 +207,9 @@ Customize the ARIA labels used for accessibility. Which prop applies depends on 
 
 ### Copy label
 
-Set `copyLabel` to customize the ARIA label of the copy control. Applies to `"inline"` only; single and multi-line snippets use `codeLabel` and `copyButtonDescription` instead.
+An inline snippet is named "Copy", then its code, such as "Copy rm -rf node_modules/". Set `copyLabel` to replace the whole name, for example to translate it. Include the code, so voice control finds the snippet by the text it shows. Applies to `"inline"` only; single and multi-line snippets use `codeLabel` and `copyButtonDescription` instead.
 
-<CodeSnippet type="inline" code="rm -rf node_modules/" copyLabel="Delete node_modules" />
+<CodeSnippet type="inline" code="rm -rf node_modules/" copyLabel="Copiar rm -rf node_modules/" />
 
 ### Code label
 
