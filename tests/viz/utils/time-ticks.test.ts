@@ -1,5 +1,6 @@
 // @vitest-environment node
 import {
+  timeAxis,
   timeTickFormat,
   timeTicks,
 } from "../../../src/viz/utils/time-ticks.js";
@@ -131,6 +132,41 @@ describe("timeTicks", () => {
       expect(date.getHours()).toBe(0);
       expect(date.getMinutes()).toBe(0);
     }
+  });
+});
+
+describe("timeAxis", () => {
+  const labels = (from: string, to: string, width: number) =>
+    timeAxis([Date.parse(from), Date.parse(to)], width, {
+      measure: (text) => text.length * 6.5,
+      locale: "en-US",
+      utc: true,
+    }).map(({ label }) => label.replace(/\s/g, " "));
+
+  it("says the date at a midnight within the axis", () => {
+    expect(labels("2026-12-07T20:00Z", "2026-12-08T05:00Z", 300)).toEqual([
+      "9 PM",
+      "Dec 8",
+      "3 AM",
+    ]);
+    // At either end, there is one day only.
+    expect(labels("2026-12-08T00:00Z", "2026-12-09T00:00Z", 480)).toEqual([
+      "12 AM",
+      "6 AM",
+      "12 PM",
+      "6 PM",
+      "12 AM",
+    ]);
+  });
+
+  it("has two labels where the width has room for two", () => {
+    expect(labels("2026-12-08T00:00Z", "2026-12-14T14:00Z", 120)).toEqual([
+      "Dec 9",
+      "Dec 13",
+    ]);
+    expect(labels("2026-12-08T00:00Z", "2026-12-14T14:00Z", 30)).toHaveLength(
+      1,
+    );
   });
 });
 
