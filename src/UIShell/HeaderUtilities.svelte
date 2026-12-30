@@ -72,6 +72,9 @@
   $: badged = hiddenEntries
     .filter((entry) => entry.badge)
     .map((entry) => `${entryLabel(entry)} ${entry.badge?.count || ""}`.trim());
+  $: needsAttention = hiddenEntries.some(
+    (entry) => entry.badge?.kind === "error",
+  );
   $: moreLabel =
     badged.length > 0 ? `${moreText}: ${badged.join(", ")}` : undefined;
 
@@ -321,7 +324,7 @@
       <svelte:component this={OverflowMenuVertical} slot="icon" size={20} />
       <svelte:fragment slot="badge">
         {#if badged.length > 0}
-          <BadgeIndicator />
+          <BadgeIndicator kind={needsAttention ? "error" : "info"} />
         {/if}
       </svelte:fragment>
     </Button>
@@ -347,7 +350,11 @@
           disabled={entry.disabled}
           on:click={() => activate(entry)}
         >
-          <BadgeIndicator slot="shortcutChildren" count={entry.badge.count} />
+          <BadgeIndicator
+            slot="shortcutChildren"
+            count={entry.badge.count}
+            kind={entry.badge.kind}
+          />
         </MenuItem>
       {:else}
         <MenuItem

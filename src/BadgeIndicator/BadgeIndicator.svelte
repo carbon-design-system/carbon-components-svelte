@@ -9,6 +9,13 @@
   export let count = undefined;
 
   /**
+   * Specify what the badge tells. `"error"` is red, for what needs attention.
+   * `"info"` is blue, for a plain count.
+   * @type {"error" | "info"}
+   */
+  export let kind = "error";
+
+  /**
    * Obtain a reference to the HTML element.
    * @bindable readonly
    * @type {null | HTMLDivElement}
@@ -18,9 +25,9 @@
   import { getContext, onMount } from "svelte";
   import { HEADER_BADGE_CONTEXT_KEY } from "../constants/context-keys.js";
 
-  /** @type {undefined | import("svelte/store").Writable<undefined | { count: number | string | undefined }>} */
+  /** @type {undefined | import("svelte/store").Writable<undefined | { count: number | string | undefined; kind: "error" | "info" }>} */
   const headerBadge = getContext(HEADER_BADGE_CONTEXT_KEY);
-  $: headerBadge?.set({ count });
+  $: headerBadge?.set({ count, kind });
   onMount(() => () => headerBadge?.set(undefined));
 
   $: hasCount =
@@ -34,6 +41,7 @@
   {...$$restProps}
   class:bx--badge-indicator={true}
   class:bx--badge-indicator--count={hasCount}
+  class:bx--badge-indicator--info={kind === "info"}
 >
   {#if hasCount}
     {countLabel}

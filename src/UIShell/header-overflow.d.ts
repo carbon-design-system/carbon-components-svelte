@@ -17,7 +17,7 @@ export interface HeaderOverflowEntry {
   /** Has a shortcut hint, which goes before any control does. */
   hint?: boolean;
   /** Its `BadgeIndicator`, for "More" and the menu. */
-  badge?: { count: number | string | undefined };
+  badge?: { count: number | string | undefined; kind: "error" | "info" };
   /** Instead of a click on the node. */
   activate?: () => void;
   /** Stays in the header. */

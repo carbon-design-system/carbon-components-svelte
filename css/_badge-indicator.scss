@@ -33,6 +33,11 @@
     margin-right: $carbon--spacing-02;
   }
 
+  .#{$prefix}--badge-indicator--info {
+    background: $button-primary;
+    color: ccs-on-brand();
+  }
+
   .#{$prefix}--btn__badge-wrapper {
     position: relative;
     display: inline-flex;
@@ -52,6 +57,15 @@
   @media (forced-colors: active) {
     .#{$prefix}--badge-indicator:not(.#{$prefix}--badge-indicator--count) {
       background: CanvasText;
+    }
+
+    // The box that forced colors put behind a text has square corners.
+    .#{$prefix}--badge-indicator--count {
+      forced-color-adjust: none;
+      background: Canvas;
+      color: CanvasText;
+      outline: 1px solid CanvasText;
+      outline-offset: -1px;
     }
   }
 }
