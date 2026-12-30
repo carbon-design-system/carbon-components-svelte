@@ -20,6 +20,8 @@
   .#{$prefix}--copy-text__value {
     padding-inline-end: $carbon--spacing-02 + $carbon--spacing-06;
     overflow-wrap: anywhere;
+    // "1 of 8 pods" starts with the number in a right-to-left page.
+    unicode-bidi: plaintext;
   }
 
   // Carbon's link is a flex box, which would wrap as a whole and leave the

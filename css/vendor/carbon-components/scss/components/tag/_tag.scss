@@ -168,7 +168,12 @@
       --ccs-tag-label-max-width,
       calc(#{to-rem(208px)} - #{to-rem(16px)})
     );
+    // ccs: reads in its own direction, so "1 of 8 pods" starts with the
+    // number in a right-to-left page, and a long label is cut at its end.
+    text-align: match-parent;
+    text-align: -webkit-match-parent;
     text-overflow: ellipsis;
+    unicode-bidi: plaintext;
     white-space: nowrap;
   }
 
