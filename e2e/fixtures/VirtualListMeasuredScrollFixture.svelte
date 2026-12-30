@@ -3,16 +3,19 @@
 
   // Rows are taller than the 40px estimate, and the heights differ, so
   // measuring a row above the reader moves the rows below it.
-  const items = Array.from({ length: 2000 }, (_, i) => ({
+  // With `?wraps`, most rows match the estimate and a few are much taller, as
+  // in a log, so the average grows as they come into view.
+  const wraps = new URLSearchParams(location.search).has("wraps");
+  const items = Array.from({ length: wraps ? 5000 : 2000 }, (_, i) => ({
     id: i,
-    height: 60 + (i % 5) * 20,
+    height: wraps ? (i % 9 === 0 ? 60 : 20) : 60 + (i % 5) * 20,
   }));
 </script>
 
 <VirtualList
   data-testid="list"
   {items}
-  itemHeight={40}
+  itemHeight={wraps ? 20 : 40}
   containerHeight={300}
   measured
   getKey={(item) => item.id}
