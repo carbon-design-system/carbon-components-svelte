@@ -140,6 +140,18 @@ describe("TreemapChart", () => {
     ]);
   });
 
+  it("leaves a group hidden from an open table out of it", async () => {
+    render(TreemapChart, { options: { view: "table" } });
+    expect(cells()).toHaveLength(5);
+
+    await user.click(screen.getByRole("button", { name: "Platform" }));
+    expect(cells().map(([name]) => name)).toEqual([
+      "Name",
+      "Warehouse",
+      "Edge",
+    ]);
+  });
+
   it("shows the text or the slot of the error state, and of no data", async () => {
     const { rerender } = render(TreemapChart, { options: { data: [] } });
     expect(screen.getByText("No data")).toBeInTheDocument();

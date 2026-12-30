@@ -195,7 +195,8 @@
   $: name = title || $$restProps["aria-label"] || undefined;
   $: timing.settle(tip);
   $: if (tip) placeTip(tip);
-  $: tableRows = view === "table" ? table() : null;
+  // A new `table` isn't always seen as one, but what it reads is in `stops`.
+  $: tableRows = stops && view === "table" ? table() : null;
   // Cutting only a few pixels off the last row would look like a fault.
   $: tableHeight = Math.max(height, LEAST_TABLE);
   $: isTableScrolled =
