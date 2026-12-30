@@ -31,7 +31,7 @@ describe("formatDuration", () => {
     [90_000, "1m 30s"],
     [36 * 3_600_000, "1d 12h"],
     [4 * 86_400_000, "4d"],
-    [-90_000, "-1m 30s"],
+    [-90_000, "−1m 30s"],
   ])("formatDuration(%p) === %p", (ms, expected) => {
     expect(formatDuration(ms as number)).toBe(expected);
   });
@@ -61,6 +61,14 @@ describe("resolveFormat", () => {
     expect(resolveFormat({ style: "currency", currency: "USD" })(12.5)).toBe(
       "$12.50",
     );
+  });
+
+  test.each([
+    [undefined, -1_234_567, "−1.2M"],
+    [{ style: "currency", currency: "USD" }, -12.5, "−$12.50"],
+    [{ notation: "scientific" }, 0.000_01, "1E-5"],
+  ] as const)("%o writes %d as %s", (format, value, text) => {
+    expect(resolveFormat(format, "en-US")(value)).toBe(text);
   });
 
   test("a function passes through untouched", () => {

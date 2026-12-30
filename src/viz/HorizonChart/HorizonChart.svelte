@@ -172,7 +172,7 @@
   import { toAccessor } from "../utils/accessor.js";
   import { sequentialColor } from "../utils/color-scale.js";
   import { describeChart, SUMMARY_WORDS } from "../utils/describe.js";
-  import { resolveSigned } from "../utils/format-compact.js";
+  import { resolveFormat } from "../utils/format-compact.js";
   import { bisectNearest } from "../utils/nearest-point.js";
   import { CONTEXT_COLOR, contextColors } from "../utils/page-colors.js";
   import { ticks } from "../utils/ticks.js";
@@ -223,7 +223,7 @@
   $: if (mounted) join(syncId);
 
   $: layoutWidth = width === "auto" ? measured || 640 : width;
-  $: write = resolveSigned(format, locale);
+  $: write = resolveFormat(format, locale);
   $: writeValue = (/** @type {number | null} */ value) =>
     value === null ? MISSING : write(value);
   // Depends on neither the width nor the hover.

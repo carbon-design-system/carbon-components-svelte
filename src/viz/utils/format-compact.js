@@ -7,6 +7,24 @@ import { getNumberFormatter } from "../../utils/intl-formatter-cache.js";
 /** @typedef {import("./format-compact.d.ts").DurationOptions} DurationOptions */
 /** @typedef {import("./format-compact.d.ts").NumberFormat} NumberFormat */
 
+const MINUS = "\u2212";
+
+/**
+ * `Intl.NumberFormat` with a minus sign as wide as the plus, where most
+ * locales write a hyphen.
+ *
+ * @param {string | undefined} locale
+ * @param {Intl.NumberFormatOptions} [options]
+ * @returns {(value: number) => string}
+ */
+export function numberWriter(locale, options) {
+  const formatter = getNumberFormatter(locale, options);
+  return (value) => {
+    const text = formatter.format(value);
+    return value < 0 ? text.replace("-", MINUS) : text;
+  };
+}
+
 /**
  * Compact notation: `10K`, `1.2M`.
  *
@@ -15,11 +33,11 @@ import { getNumberFormatter } from "../../utils/intl-formatter-cache.js";
  * @returns {string}
  */
 export function formatCompact(value, { locale, digits = 1 } = {}) {
-  return getNumberFormatter(locale, {
+  return numberWriter(locale, {
     notation: "compact",
     compactDisplay: "short",
     maximumFractionDigits: digits,
-  }).format(value);
+  })(value);
 }
 
 /**
@@ -30,10 +48,10 @@ export function formatCompact(value, { locale, digits = 1 } = {}) {
  * @returns {string}
  */
 export function formatPercent(ratio, { locale, digits = 1 } = {}) {
-  return getNumberFormatter(locale, {
+  return numberWriter(locale, {
     style: "percent",
     maximumFractionDigits: digits,
-  }).format(ratio);
+  })(ratio);
 }
 
 /**
@@ -118,7 +136,7 @@ export function formatDuration(
   }
 
   const text = parts.join(" ");
-  return rounded < 0 ? `-${text}` : text;
+  return rounded < 0 ? `${MINUS}${text}` : text;
 }
 
 /**
@@ -131,25 +149,8 @@ export function formatDuration(
  */
 export function resolveFormat(format, locale) {
   if (typeof format === "function") return format;
-  if (format) {
-    const formatter = getNumberFormatter(locale, format);
-    return (value) => formatter.format(value);
-  }
+  if (format) return numberWriter(locale, format);
   return (value) => formatCompact(value, { locale });
-}
-
-/**
- * `resolveFormat` with a minus sign as wide as the plus, where `Intl` writes
- * a hyphen. A function writes its own.
- *
- * @param {NumberFormat | undefined} format
- * @param {string} [locale]
- * @returns {(value: number) => string}
- */
-export function resolveSigned(format, locale) {
-  const write = resolveFormat(format, locale);
-  if (typeof format === "function") return write;
-  return (value) => write(value).replace("-", "\u2212");
 }
 
 /**

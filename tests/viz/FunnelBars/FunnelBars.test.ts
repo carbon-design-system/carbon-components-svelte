@@ -92,11 +92,11 @@ describe("FunnelBars", () => {
     ).toBeInTheDocument();
     expect(
       within(signup as HTMLElement).getByRole("cell", {
-        name: "Largest drop -40%",
+        name: "Largest drop −40%",
       }),
     ).toBeInTheDocument();
     expect(activated).not.toHaveClass("bx--viz-funnel-bars__row--highlight");
-    expect(activated).toHaveTextContent("-50%");
+    expect(activated).toHaveTextContent("−50%");
   });
 
   it("shows the median time each stage took, blank for the first", () => {

@@ -21,6 +21,12 @@ export type DurationOptions = {
 export type NumberFormat =
   Intl.NumberFormatOptions | ((value: number) => string);
 
+/** `Intl.NumberFormat` with a minus sign where most locales write a hyphen. */
+export function numberWriter(
+  locale: string | undefined,
+  options?: Intl.NumberFormatOptions,
+): (value: number) => string;
+
 /** Compact notation: `10K`, `1.2M`. */
 export function formatCompact(value: number, options?: FormatOptions): string;
 
@@ -58,12 +64,6 @@ export function formatDuration(ms: number, options?: DurationOptions): string;
  * custom function, or nothing (compact notation).
  */
 export function resolveFormat(
-  format: NumberFormat | undefined,
-  locale?: string,
-): (value: number) => string;
-
-/** `resolveFormat` with a minus sign where `Intl` writes a hyphen. */
-export function resolveSigned(
   format: NumberFormat | undefined,
   locale?: string,
 ): (value: number) => string;

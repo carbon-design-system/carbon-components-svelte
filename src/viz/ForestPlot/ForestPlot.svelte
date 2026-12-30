@@ -184,11 +184,7 @@
   import { fitLabel, labelWidth as textWidth } from "../Chart/label-layout.js";
   import { toAccessor } from "../utils/accessor.js";
   import { replaceSummary, SUMMARY_WORDS } from "../utils/describe.js";
-  import {
-    resolveFormat,
-    resolveSigned,
-    sameDecimals,
-  } from "../utils/format-compact.js";
+  import { resolveFormat, sameDecimals } from "../utils/format-compact.js";
   import {
     CONTEXT_COLOR,
     contextColors,
@@ -258,8 +254,8 @@
     row.estimate,
     row.hi,
   ]);
-  $: writeTick = resolveSigned(format, locale);
-  $: writeValue = resolveSigned(
+  $: writeTick = resolveFormat(format, locale);
+  $: writeValue = resolveFormat(
     sameDecimals(format, decimalsOf(bounds)),
     locale,
   );

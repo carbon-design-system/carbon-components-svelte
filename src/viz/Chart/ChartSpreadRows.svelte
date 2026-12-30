@@ -18,13 +18,13 @@
   /** @type {string | undefined} */
   export let locale = undefined;
 
-  import { getNumberFormatter } from "../../utils/intl-formatter-cache.js";
+  import { numberWriter } from "../utils/format-compact.js";
   import { decimalsOf } from "../utils/spread.js";
   import ChartTooltipRow from "./ChartTooltipRow.svelte";
 
   $: digits = decimalsOf(points.map((point) => point.y));
   // The same decimals in each row, so the column lines up.
-  $: even = getNumberFormatter(locale, {
+  $: writeEven = numberWriter(locale, {
     minimumFractionDigits: digits,
     maximumFractionDigits: digits,
   });
@@ -33,7 +33,7 @@
 {#each points as point (point.series)}
   <ChartTooltipRow
     label={String(point.series)}
-    value={format ? point.value : even.format(point.y)}
+    value={format ? point.value : writeEven(point.y)}
   />
 {/each}
 <ChartTooltipRow label={countLabel} value={String(count ?? "")} />
