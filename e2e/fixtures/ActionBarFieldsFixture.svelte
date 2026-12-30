@@ -8,6 +8,7 @@
   } from "carbon-components-svelte";
   import Add from "carbon-icons-svelte/lib/Add.svelte";
   import Copy from "carbon-icons-svelte/lib/Copy.svelte";
+  import Play from "carbon-icons-svelte/lib/Play.svelte";
 
   let dropdownId = "a";
   let query = "";
@@ -42,3 +43,19 @@
 
 <!-- Safari tabs to a button only with an explicit tabindex. -->
 <button type="button" id="after" tabindex="0">After</button>
+
+<div id="toggles">
+  {#each [false, true] as flush (flush)}
+    <ActionBar {flush} labelText={flush ? "Log, flush" : "Log"}>
+      <ActionBarButton labelText="Wrap lines" pressed />
+      <ActionBarButton
+        labelText="Live"
+        icon={Play}
+        iconOnly={false}
+        iconPosition="start"
+        pressed
+      />
+      <ActionBarButton labelText="Clear" />
+    </ActionBar>
+  {/each}
+</div>

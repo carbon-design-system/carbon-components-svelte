@@ -109,6 +109,12 @@
     background-size: 100% to-rem(2px);
   }
 
+  // Link color is too light on the fill.
+  .#{$prefix}--action-bar
+    .#{$prefix}--action-bar__button--pressed:not(.#{$prefix}--btn--icon-only, [aria-disabled="true"], :disabled) {
+    color: $text-primary;
+  }
+
   .#{$prefix}--action-bar__button--pressed[aria-disabled="true"] {
     background-image: linear-gradient($icon-disabled, $icon-disabled);
   }
@@ -480,6 +486,11 @@
       background-color: Highlight;
       color: HighlightText;
       transition: none;
+    }
+
+    .#{$prefix}--action-bar
+      .#{$prefix}--action-bar__button--pressed:not(.#{$prefix}--btn--icon-only, [aria-disabled="true"], :disabled) {
+      color: HighlightText;
     }
 
     .#{$prefix}--action-bar__button--pressed .#{$prefix}--btn__icon,
