@@ -247,6 +247,7 @@ export const COMPONENT_CATEGORIES: ComponentCategory[] = [
       "FunnelBars",
       "FunnelChart",
       "FunnelCompare",
+      "GraphCanvas",
       "HeatCell",
       "HeatStrip",
       "Heatmap",

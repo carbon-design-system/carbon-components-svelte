@@ -102,6 +102,7 @@ export const COMPONENT_SINCE_VERSIONS: Record<string, string> = {
   FunnelBars: "0.115.0",
   FunnelChart: "0.115.0",
   FunnelCompare: "0.115.0",
+  GraphCanvas: "0.115.0",
   Grid: "0.8.4",
   Heading: "0.98.0",
   HeatCell: "0.115.0",

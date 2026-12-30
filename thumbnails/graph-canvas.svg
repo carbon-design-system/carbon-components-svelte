@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="320px" height="180px" viewBox="0 0 320 180" version="1.1" xmlns="http://www.w3.org/2000/svg">
+    <title>graph-canvas</title>
+    <g id="graph-canvas" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <rect id="stage" fill="var(--cds-field-01, #f4f4f4)" x="64" y="36" width="192" height="108"></rect>
+        <path id="edges" stroke="var(--cds-border-strong, #8d8d8d)" d="M110,90.5 L139,90.5 M179,90.5 L193.5,90.5 M208,66.5 L193.5,66.5 L193.5,114.5 L208,114.5"></path>
+        <rect id="node-1" fill="var(--cds-layer-02, #ffffff)" x="70" y="80" width="40" height="20"></rect>
+        <rect id="group-1" fill="var(--cds-border-strong, #8d8d8d)" x="70" y="80" width="3" height="20"></rect>
+        <rect id="node-2" fill="var(--cds-layer-02, #ffffff)" x="139" y="80" width="40" height="20"></rect>
+        <rect id="group-2" fill="var(--cds-background-brand, #0f62fe)" x="139" y="80" width="3" height="20"></rect>
+        <rect id="node-3" fill="var(--cds-layer-02, #ffffff)" x="208" y="56" width="40" height="20"></rect>
+        <rect id="group-3" fill="var(--cds-border-strong, #8d8d8d)" x="208" y="56" width="3" height="20"></rect>
+        <rect id="node-4" fill="var(--cds-layer-02, #ffffff)" x="208" y="104" width="40" height="20"></rect>
+        <rect id="group-4" fill="var(--cds-border-strong, #8d8d8d)" x="208" y="104" width="3" height="20"></rect>
+    </g>
+</svg>
