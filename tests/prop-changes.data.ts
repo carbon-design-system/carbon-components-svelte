@@ -40,6 +40,24 @@ const NODES_TREE = [
   { id: "b", parent: "all", size: 1 },
 ];
 const MORE_NODES_TREE = [...NODES_TREE, { id: "c", parent: "a", size: 2 }];
+const TILES = [
+  { id: "east", label: "East", row: 0, column: 1 },
+  { id: "west", label: "West", row: 0, column: 0 },
+];
+const FEATURES = [0, 10].map((x) => ({
+  id: x ? "east" : "west",
+  geometry: {
+    type: "Polygon",
+    coordinates: [
+      [
+        [x, 0],
+        [x + 10, 0],
+        [x + 10, 10],
+        [x, 10],
+      ],
+    ],
+  },
+}));
 const SHARES = [
   { id: "a", label: "Alpha", value: 1600 },
   { id: "b", label: "Beta", value: 40 },
@@ -138,6 +156,14 @@ export const SETUPS: Record<string, Setup> = {
   SunburstChart: {
     props: { data: NODES_TREE, id: "id", parent: "parent", value: "size" },
     to: { data: MORE_NODES_TREE, root: "a", maxDepth: 1, hidden: ["a"] },
+  },
+  ChoroplethChart: {
+    props: { data: POINTS, features: FEATURES, region: "zone", value: "load" },
+    to: { data: MORE_POINTS, projection: "equirectangular", selected: "east" },
+  },
+  TileGridMap: {
+    props: { data: POINTS, layout: TILES, region: "zone", value: "load" },
+    to: { data: MORE_POINTS, layout: "europe", selected: "east" },
   },
   OrgChart: {
     props: { data: NODES_TREE, id: "id", parent: "parent", group: "parent" },
