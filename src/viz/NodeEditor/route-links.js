@@ -397,8 +397,8 @@ function shareOf(points, to, laid) {
 }
 
 /**
- * How many lines that run back a line is on top of, but for where they leave
- * or reach the same port.
+ * How many lines that run back a line is on top of or too near to, but for
+ * where they leave or reach the same port.
  *
  * @param {ReadonlyArray<Point>} points
  * @param {Wire} wire
@@ -420,7 +420,8 @@ function countShared(points, wire, laid) {
         (end, i, own) =>
           i > 0 &&
           theirs.some(
-            (at, j) => j > 0 && isOnTop(own[i - 1], end, theirs[j - 1], at),
+            (at, j) =>
+              j > 0 && isOnTop(own[i - 1], end, theirs[j - 1], at, AROUND),
           ),
       );
   }).length;
@@ -452,17 +453,18 @@ function sideOf(points, from) {
  * @param {Point} b
  * @param {Point} c
  * @param {Point} d
+ * @param {number} [apart] What is far enough.
  */
-function isOnTop(a, b, c, d) {
+function isOnTop(a, b, c, d, apart = TO_LINE / 2) {
   /** @type {(from: number, to: number, start: number, end: number) => boolean} */
   const meet = (from, to, start, end) =>
     Math.min(Math.max(from, to), Math.max(start, end)) -
       Math.max(Math.min(from, to), Math.min(start, end)) >
     1;
   if (a.x === b.x && c.x === d.x)
-    return Math.abs(a.x - c.x) < TO_LINE / 2 && meet(a.y, b.y, c.y, d.y);
+    return Math.abs(a.x - c.x) < apart && meet(a.y, b.y, c.y, d.y);
   if (a.y === b.y && c.y === d.y)
-    return Math.abs(a.y - c.y) < TO_LINE / 2 && meet(a.x, b.x, c.x, d.x);
+    return Math.abs(a.y - c.y) < apart && meet(a.x, b.x, c.x, d.x);
   return false;
 }
 

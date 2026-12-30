@@ -110,6 +110,21 @@ describe("routes of links", () => {
     );
   });
 
+  it("takes the far side of a node without room for two runs back", () => {
+    const boxes = [box("a", 0, 60), box("b", 200, 60), box("c", 400, 0)];
+    const [short, long] = route(boxes, [
+      [1, 0],
+      [2, 0],
+    ]);
+    // 20px between the bottom of c and the top of b hold one run.
+    const levels = [short, long].map((points) =>
+      points.slice(1).flatMap(({ y }, i) => (y === points[i].y ? [y] : [])),
+    );
+    const longest = levels.map((ys) => ys[1]);
+    expect(Math.abs(longest[0] - longest[1])).toBeGreaterThanOrEqual(12);
+    expect(boxes.filter((each) => isBehind(long, each))).toEqual([]);
+  });
+
   it("turns a link ahead off the lines that run back", () => {
     const boxes = [box("a", 0, 0), box("b", 164, 0), box("c", 328, 100)];
     const [ahead, ...back] = route(boxes, [
