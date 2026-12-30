@@ -1183,14 +1183,73 @@ const lexJson = (code, out) => {
   runRules(code, out, JSON_RULES, { code });
 };
 const LINE = /[^\n]*\n?/g;
-// Comment (only at a word start), string, variable, flag, here-document
-// start, operator (a command follows), `)` or a redirect, line break, word, and any other
-// single character, so no text is dropped. A string can span lines when it's
-// closed. A `'` inside a word can't, as it's more often an apostrophe in
-// output than a quote. A `\` at the end of a line is an "other" character, so
-// the line break after it doesn't start a command.
+// What starts a comment, a string over several lines, a flag or a here-document
+// hangs on what stands before it. No lookbehind, which Safari has from 16.4: in
+// an older one, the whole module doesn't load.
+const WORD_CHAR = /\w/;
+const SHELL_COMMENT = /#.*/y;
+const SHELL_LONG_STRING = /'[^']*'/y;
+const SHELL_FLAG = /--?[\w-]+(?:=\S*)?/y;
+const SHELL_HERE_DOCUMENT = /<<-?[^\S\n]*(["']?)[A-Za-z_][\w.-]*\1/y;
+/** @type {Record<string, TokenType>} */
+const SHELL_START_TYPES = {
+  "#": "comment",
+  "'": "string",
+  "-": "attribute-name",
+};
+const ESCAPED_LINE_BREAK = /\\\r?\n$/;
+const OPEN_ARITHMETIC = /\(\([^)\n]*$/;
+/**
+ * @param {RegExp} pattern
+ * @param {string} code
+ * @param {number} at
+ */
+function matchAt(pattern, code, at) {
+  pattern.lastIndex = at;
+  return pattern.exec(code)?.[0];
+}
+/**
+ * The comment at a word start, the flag after a space, the here-document outside of
+ * `$((x << y))`, or the string that can span lines as it's closed. A `'` in a
+ * word can't, as it's more often an apostrophe in output than a quote.
+ * @param {string} code
+ * @param {number} at
+ */
+function shellStart(code, at) {
+  const before = at === 0 ? "\n" : code[at - 1];
+  switch (code[at]) {
+    case "#":
+      return WHITESPACE_CHAR.test(before)
+        ? matchAt(SHELL_COMMENT, code, at)
+        : undefined;
+    case "'":
+      return WORD_CHAR.test(before)
+        ? undefined
+        : matchAt(SHELL_LONG_STRING, code, at);
+    case "-":
+      return (
+        before === "\n"
+          ? ESCAPED_LINE_BREAK.test(code.slice(Math.max(0, at - 3), at))
+          : WHITESPACE_CHAR.test(before)
+      )
+        ? matchAt(SHELL_FLAG, code, at)
+        : undefined;
+    case "<":
+      return OPEN_ARITHMETIC.test(
+        code.slice(code.lastIndexOf("\n", at - 1) + 1, at),
+      )
+        ? undefined
+        : matchAt(SHELL_HERE_DOCUMENT, code, at);
+    default:
+      return undefined;
+  }
+}
+// String, variable, operator (a command follows), `)` or a redirect, space,
+// line break, word, and any other single character, so no text is dropped. A
+// `\` at the end of a line is a space, so the line break after it doesn't
+// start a command.
 const SHELL_TOKEN =
-  /((?<=^|\s)#.*)|("[^"\\]*(?:\\[\s\S][^"\\]*)*"|(?<!\w)'[^']*'|"(?:\\.|[^"\\\n])*|'[^'\n]*'?)|(\$\{[^}\n]*\}?|\$[\w@*#?$!-]+)|((?<=[^\S\n]|\\\r?\n)--?[\w-]+(?:=\S*)?)|(<<-?(?<!\(\([^)\n]*)[^\S\n]*(["']?)[A-Za-z_][\w.-]*\6)|([$<>]\(|\|\|?|&&|;|&(?!>))|(\)|&?>>?(?:&[\d-])?|<(?:&[\d-])?)|(\\\r?\n|[^\S\n]+)|(\n)|((?:[^\s"'$|&;<>#()\\]|\\.)+)|([\s\S])/g;
+  /("[^"\\]*(?:\\[\s\S][^"\\]*)*"|"(?:\\.|[^"\\\n])*|'[^'\n]*'?)|(\$\{[^}\n]*\}?|\$[\w@*#?$!-]+)|([$<>]\(|\|\|?|&&|;|&(?!>))|(\)|&?>>?(?:&[\d-])?|<(?:&[\d-])?)|(\\\r?\n|[^\S\n]+)|(\n)|((?:[^\s"'$|&;<>#()\\]|\\.)+)|([\s\S])/g;
 const SHELL_ASSIGNMENT = /^([A-Za-z_]\w*)=([\s\S]*)$/;
 const HERE_DOCUMENT = /^(<<(-?)[^\S\n]*)["']?([\w.-]+)["']?$/;
 /**
@@ -1215,25 +1274,29 @@ const lexShell = (code, out) => {
   let hereDocuments = [];
   let pos = 0;
   while (pos < code.length) {
+    const first = shellStart(code, pos);
+    if (first?.startsWith("<")) {
+      pos += first.length;
+      const [, start, dash, end] = HERE_DOCUMENT.exec(first) ?? [];
+      out.push({ type: "operator", text: start });
+      out.push({ type: "string", text: first.slice(start.length) });
+      hereDocuments.push({ word: end, tabs: dash === "-" });
+      continue;
+    }
+    if (first) {
+      pos += first.length;
+      out.push({ type: SHELL_START_TYPES[first[0]], text: first });
+      continue;
+    }
     SHELL_TOKEN.lastIndex = pos;
     const m = SHELL_TOKEN.exec(code);
     if (!m) break;
-    const [text, comment, string, variable, flag, here, , operator, close] = m;
-    const [space, newline, word] = m.slice(9);
+    const [text, string, variable, operator, close, space, newline, word] = m;
     pos += text.length;
-    if (comment !== undefined) {
-      out.push({ type: "comment", text });
-    } else if (string !== undefined) {
+    if (string !== undefined) {
       out.push({ type: "string", text });
     } else if (variable !== undefined) {
       out.push({ type: "variable-name", text });
-    } else if (flag !== undefined) {
-      out.push({ type: "attribute-name", text });
-    } else if (here !== undefined) {
-      const [, start, dash, end] = HERE_DOCUMENT.exec(here) ?? [];
-      out.push({ type: "operator", text: start });
-      out.push({ type: "string", text: here.slice(start.length) });
-      hereDocuments.push({ word: end, tabs: dash === "-" });
     } else if (operator !== undefined) {
       out.push({ type: "operator", text });
       command = true;
