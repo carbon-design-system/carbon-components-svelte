@@ -57,6 +57,21 @@
     }
   }
 
+  // ccs: an icon or a link in the slot is laid out by the item itself.
+  .#{$prefix}--breadcrumb-item__text {
+    display: contents;
+  }
+
+  // ccs: reads in its own direction, so "1 of 8 pods" starts with the number
+  // in a right-to-left page. The text stays at the page's edge.
+  .#{$prefix}--breadcrumb-item__text:not(:has(> *)) {
+    display: inline;
+    min-width: 0;
+    text-align: match-parent;
+    text-align: -webkit-match-parent;
+    unicode-bidi: plaintext;
+  }
+
   .#{$prefix}--breadcrumb-item .#{$prefix}--link:visited {
     color: $link-primary;
 

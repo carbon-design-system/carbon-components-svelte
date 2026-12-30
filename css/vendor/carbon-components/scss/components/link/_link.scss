@@ -189,7 +189,8 @@ $link-focus-text-color: var(--cds-link-focus-text-color, #{$focus});
 /// @access private
 /// @group components
 @mixin link-slot-icon {
-  .#{$prefix}--link > svg {
+  .#{$prefix}--link > svg,
+  .#{$prefix}--link > .#{$prefix}--breadcrumb-item__text > svg {
     flex-shrink: 0;
     align-self: flex-start;
     margin-block-start: 1px;

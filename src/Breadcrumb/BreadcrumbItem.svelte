@@ -154,7 +154,7 @@
           <slot name="icon"><svelte:component this={icon} /></slot>
         </div>
       {/if}
-      <slot />
+      <span class:bx--breadcrumb-item__text={true}><slot /></span>
     </Link>
     {#if hasMenu}
       <BreadcrumbMenu
@@ -185,7 +185,9 @@
           <slot name="icon"><svelte:component this={icon} /></slot>
         </div>
       {/if}
-      <slot props={{ "aria-current": undefined, class: "bx--link" }} />
+      <span class:bx--breadcrumb-item__text={true}
+        ><slot props={{ "aria-current": undefined, class: "bx--link" }} /></span
+      >
     </BreadcrumbMenu>
   {:else}
     {#if $$slots.icon || icon}
@@ -193,12 +195,14 @@
         <slot name="icon"><svelte:component this={icon} /></slot>
       </div>
     {/if}
-    <slot
-      props={{
-        "aria-current": current,
-        class: "bx--link",
-      }}
-    />
+    <span class:bx--breadcrumb-item__text={true}
+      ><slot
+        props={{
+          "aria-current": current,
+          class: "bx--link",
+        }}
+      /></span
+    >
   {/if}
   {#if typeof $separatorStore !== "string"}
     <span class:bx--breadcrumb-item__separator={true} aria-hidden="true">

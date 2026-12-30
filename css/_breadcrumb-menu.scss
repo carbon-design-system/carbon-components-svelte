@@ -27,7 +27,8 @@
       content: none;
     }
 
-    > svg {
+    > svg,
+    > .#{$prefix}--breadcrumb-item__text > svg {
       fill: currentColor;
     }
   }
