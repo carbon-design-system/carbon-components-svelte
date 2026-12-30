@@ -80,6 +80,31 @@ Set `measured` to `true` when rows vary in height, such as wrapping text. Each r
 | Set `itemHeight` close to the typical row height | The scrollbar is sized from estimates until rows are measured; a close guess keeps it from jumping. |
 | Pass `getKey` when items are reordered or removed | Rows are keyed by position by default, which is only stable when items are appended. Measured heights are always stored by position. |
 
+## Fill the parent
+
+Set `fill` to `true` to make the list as tall as its parent and to follow it when it resizes, such as a pane of a [Splitter](/components/Splitter). The parent needs a height of its own. In a parent without one, the list is `containerHeight` tall. With `scrollElement`, the list follows the height of that element.
+
+<Box height="240px">
+  <VirtualList fill labelText="Instances" items={instances} itemHeight={40} let:item>
+    <Box display="flex" align="center" justify="space-between" height="40px" paddingX={5} border="subtle" borderSide="bottom">
+      <span>{item.name}</span>
+      <span>{item.region}</span>
+    </Box>
+  </VirtualList>
+</Box>
+
+## Go to an item
+
+Bind the list with `bind:this` and call `scrollToIndex` to bring an item into view, whether it is rendered or not. By default the list scrolls no further than it has to. Set `block` to `"start"`, `"center"`, or `"end"` to choose where the item goes. The method returns a promise that resolves once the item is rendered. It does not move focus.
+
+<FileSource src="/framed/VirtualList/VirtualListScrollToIndex" />
+
+## Follow the end
+
+Set `followEnd` to `true` to start at the last item and stay there while items are added, such as in a log. The list stops following when the reader scrolls up, so what they read stays in place, also when the oldest items are dropped, and starts again when they scroll back to the end. Bind to `atEnd` to offer a way back when the end is out of view.
+
+<FileSource src="/framed/VirtualList/VirtualListFollowEnd" />
+
 ## Windowing threshold
 
 Every list is windowed by default. Set `threshold` to render lists shorter than it in full, which keeps every row in the DOM for find-in-page.
