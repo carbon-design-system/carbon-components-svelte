@@ -1,5 +1,5 @@
 ---
-components: ["Chart", "ChartAxis", "ChartGrid", "ChartLine", "ChartArea", "ChartBars", "ChartBins", "ChartPoints", "ChartBand", "ChartWaterfall", "ChartDumbbells", "ChartLollipops", "ChartBoxes", "ChartViolins", "ChartSwarm", "ChartErrorBars", "ChartTrend", "ChartQuadrants", "ChartHexbin", "ChartContours", "ChartThreshold", "ChartRuler", "ChartReadout", "ChartMarker", "ChartTooltip", "ChartTooltipRow", "ChartLegend", "ChartBrush", "ChartZoomBar", "ChartToolbar", "ChartDataTable"]
+components: ["Chart", "ChartAxis", "ChartGrid", "ChartLine", "ChartArea", "ChartBars", "ChartBins", "ChartPoints", "ChartBand", "ChartWaterfall", "ChartDumbbells", "ChartLollipops", "ChartBoxes", "ChartViolins", "ChartSwarm", "ChartErrorBars", "ChartTrend", "ChartQuadrants", "ChartHexbin", "ChartContours", "ChartThreshold", "ChartRuler", "ChartReadout", "ChartMarker", "ChartTooltip", "ChartTooltipRow", "ChartLegend", "ChartBrush", "ChartZoomBar", "ChartToolbar", "ChartDataTable", "ChartColors"]
 description: Chart is the root that chart marks compose inside. It turns long format rows into series, scales, and a plot box, and shares them with the marks you place in it.
 ---
 
@@ -12,6 +12,7 @@ description: Chart is the root that chart marks compose inside. It turns long fo
     ChartBand,
     ChartBars,
     ChartBrush,
+    ChartColors,
     ChartErrorBars,
     ChartGrid,
     ChartHexbin,
@@ -28,6 +29,7 @@ description: Chart is the root that chart marks compose inside. It turns long fo
     ChartTooltipRow,
     ChartTrend,
     ChartZoomBar,
+    DonutChart,
     LineChart,
   } from "carbon-components-svelte/viz";
 
@@ -430,6 +432,28 @@ Charts that share a `syncId` share hover. `sync` says what else travels: `"zoom"
 
 <LineChart data={quarters} x="quarter" y="revenue" series="region" title="Point at one chart" syncId="linked" sync={["hover", "hidden"]} height={200} />
 <LineChart data={quarters} x="quarter" y="revenue" series="region" title="The other follows" curve="step" syncId="linked" sync={["hover", "hidden"]} height={200} />
+
+## Colors across charts
+
+A chart hands out colors in the order it meets the names. Another chart on the page that leaves a name out, or sorts them differently, gives the rest other colors.
+
+Put the charts in `ChartColors` and list every name on the page in `names`. Each keeps one color in all of them: the name of a series, a slice or a part. A name that isn't listed gets its color from its chart, which may be the color of another name.
+
+Set `colors` for single names, for example `{ Other: "neutral" }`. A chart's own `colors` win over both.
+
+<ChartColors names={["EMEA", "APAC", "AMER"]}>
+  <LineChart data={quarters.filter((row) => row.region !== "EMEA")} x="quarter" y="revenue" series="region" title="Without EMEA" height={200} />
+  <DonutChart
+    data={[
+      { region: "AMER", revenue: 48 },
+      { region: "EMEA", revenue: 31 },
+      { region: "APAC", revenue: 21 },
+    ]}
+    category="region"
+    value="revenue"
+    title="Largest first"
+  />
+</ChartColors>
 
 ## Keyboard
 
