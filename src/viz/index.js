@@ -9,6 +9,8 @@ export { default as BreakdownTree } from "./BreakdownTree/BreakdownTree.svelte";
 export { default as BulletChart } from "./BulletChart/BulletChart.svelte";
 export { default as BumpChart } from "./BumpChart/BumpChart.svelte";
 export { default as CellGraphic } from "./CellGraphic/CellGraphic.svelte";
+export { default as ForestPlot } from "./ForestPlot/ForestPlot.svelte";
+export { default as RidgelineChart } from "./RidgelineChart/RidgelineChart.svelte";
 export { default as ScaleHeader } from "./CellGraphic/ScaleHeader.svelte";
 export { default as Chart } from "./Chart/Chart.svelte";
 export { default as ChartArea } from "./Chart/ChartArea.svelte";

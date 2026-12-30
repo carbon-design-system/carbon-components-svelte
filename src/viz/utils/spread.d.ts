@@ -83,6 +83,18 @@ export function hasShape(
   values: ReadonlyArray<number | null | undefined>,
 ): boolean;
 
+/**
+ * The words of a chart that shows how groups spread: how many there are, then
+ * the highest and the lowest median.
+ */
+export function medianWords(
+  groups: ReadonlyArray<{ x: string; median: number }>,
+  options: {
+    write: (value: number) => string;
+    words?: Partial<SummaryWords>;
+  },
+): SummaryWords;
+
 /** The most decimals any value is written with, two for all but tiny values. */
 export function decimalsOf(
   values: ReadonlyArray<number | null | undefined>,

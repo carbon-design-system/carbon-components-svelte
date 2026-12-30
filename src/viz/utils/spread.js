@@ -83,10 +83,6 @@ export function describeSpread(groups, { statLabels, color, summary, write }) {
       rows: group.rows,
     })),
   );
-  const say = { ...SUMMARY_WORDS, ...WORDS, ...summary };
-  const byMedian = [...groups].sort((a, b) => a.median - b.median);
-  const low = byMedian[0];
-  const high = byMedian[byMedian.length - 1];
   return {
     rows,
     series: (row) => labels[row.stat],
@@ -101,10 +97,10 @@ export function describeSpread(groups, { statLabels, color, summary, write }) {
     },
     counts: new Map(groups.map((group) => [group.x, group.count])),
     countLabel: labels.count,
-    summary: replaceSummary(say, [
-      low !== undefined && say.highest(write(round(high.median)), high.x),
-      low !== high && say.lowest(write(round(low.median)), low.x),
-    ]),
+    summary: medianWords(
+      groups.map((group) => ({ x: group.x, median: round(group.median) })),
+      { write, words: summary },
+    ),
   };
 }
 
@@ -126,6 +122,25 @@ const FEWEST = 5;
 /** @param {ReadonlyArray<number | null | undefined>} values */
 export function hasShape(values) {
   return values.filter((value) => Number.isFinite(value)).length >= FEWEST;
+}
+
+/**
+ * The words of a chart that shows how groups spread: how many there are, then
+ * the highest and the lowest median.
+ *
+ * @param {ReadonlyArray<{ x: string; median: number }>} groups
+ * @param {{ write: (value: number) => string; words?: Partial<import("./describe.d.ts").SummaryWords> }} options
+ * @returns {import("./describe.d.ts").SummaryWords}
+ */
+export function medianWords(groups, { write, words }) {
+  const say = { ...SUMMARY_WORDS, ...WORDS, ...words };
+  const byMedian = [...groups].sort((a, b) => a.median - b.median);
+  const low = byMedian[0];
+  const high = byMedian[byMedian.length - 1];
+  return replaceSummary(say, [
+    low !== undefined && say.highest(write(high.median), high.x),
+    low !== high && say.lowest(write(low.median), low.x),
+  ]);
 }
 
 /**

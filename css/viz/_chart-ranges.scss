@@ -1,0 +1,138 @@
+/// RidgelineChart and ForestPlot: a row per series or trial, over one axis
+/// of values.
+/// @access private
+/// @group viz
+@mixin viz-chart-ranges {
+  .#{$prefix}--viz-ridge,
+  .#{$prefix}--viz-forest__row {
+    cursor: pointer;
+  }
+
+  .#{$prefix}--viz-ridge__hit,
+  .#{$prefix}--viz-forest__hit {
+    fill: transparent;
+  }
+
+  .#{$prefix}--viz-ridge__cover {
+    fill: var(--bx-viz-surface, #{$background});
+  }
+
+  .#{$prefix}--viz-ridge__area {
+    fill: var(--bx-viz-color, #{$border-interactive});
+    fill-opacity: 0.35;
+  }
+
+  .#{$prefix}--viz-ridge__curve,
+  .#{$prefix}--viz-ridge__median {
+    fill: none;
+    stroke: var(--bx-viz-color, #{$border-interactive});
+  }
+
+  .#{$prefix}--viz-ridge__median {
+    stroke-width: 1.5;
+  }
+
+  .#{$prefix}--viz-ridge__dot {
+    fill: var(--bx-viz-color, #{$border-interactive});
+    fill-opacity: 0.85;
+  }
+
+  .#{$prefix}--viz-slot--selected > .#{$prefix}--viz-ridge__curve {
+    stroke: $focus;
+    stroke-width: 2;
+  }
+
+  .#{$prefix}--viz-slot--selected > .#{$prefix}--viz-ridge__dot {
+    fill-opacity: 1;
+    stroke: $focus;
+    stroke-width: 2;
+  }
+
+  .#{$prefix}--viz-forest__band {
+    fill: $layer-hover;
+  }
+
+  .#{$prefix}--viz-forest__band--selected {
+    fill: $layer-selected;
+  }
+
+  .#{$prefix}--viz-forest__estimate {
+    fill: $text-primary;
+  }
+
+  .#{$prefix}--viz-forest__range {
+    fill: none;
+    stroke: $icon-secondary;
+    stroke-width: 1.5;
+  }
+
+  // Open where the range holds the value of no effect, so that doesn't rest
+  // on where the line falls.
+  .#{$prefix}--viz-forest__marker,
+  .#{$prefix}--viz-forest__diamond {
+    fill: var(--bx-viz-surface, #{$background});
+    stroke: var(--bx-viz-color, #{$border-inverse});
+    stroke-width: 1.5;
+  }
+
+  .#{$prefix}--viz-forest__row--clear > g > .#{$prefix}--viz-forest__marker,
+  .#{$prefix}--viz-forest__diamond--clear {
+    fill: var(--bx-viz-color, #{$border-inverse});
+  }
+
+  @media (forced-colors: active) {
+    .#{$prefix}--viz-forest__band {
+      fill: Canvas;
+      stroke: CanvasText;
+    }
+
+    .#{$prefix}--viz-forest__band--selected {
+      stroke: Highlight;
+      stroke-width: 3;
+    }
+
+    .#{$prefix}--viz-forest__estimate {
+      fill: CanvasText;
+    }
+
+    .#{$prefix}--viz-ridge__cover {
+      fill: Canvas;
+    }
+
+    .#{$prefix}--viz-ridge__area {
+      fill: none;
+    }
+
+    .#{$prefix}--viz-slot--selected > .#{$prefix}--viz-ridge__curve,
+    .#{$prefix}--viz-slot--selected > .#{$prefix}--viz-ridge__dot {
+      stroke: Highlight;
+      stroke-width: 3;
+    }
+
+    // A row keeps its color, so a highlight still shows.
+    .#{$prefix}--viz-forest__range {
+      stroke: var(--bx-viz-color, CanvasText);
+    }
+
+    .#{$prefix}--viz-forest__marker {
+      fill: Canvas;
+    }
+
+    .#{$prefix}--viz-forest__row--clear > g > .#{$prefix}--viz-forest__marker {
+      fill: var(--bx-viz-color, CanvasText);
+    }
+
+    .#{$prefix}--viz-forest__diamond {
+      fill: Canvas;
+      stroke: CanvasText;
+    }
+
+    .#{$prefix}--viz-forest__diamond--clear {
+      fill: CanvasText;
+    }
+  }
+}
+
+@include exports("viz-chart-ranges") {
+  @include viz-chart-ranges;
+}

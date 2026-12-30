@@ -2284,6 +2284,20 @@
       "defaultKind": "none"
     },
     {
+      "component": "ForestPlot",
+      "prop": "emptyText",
+      "type": "string",
+      "default": "No data",
+      "defaultKind": "text"
+    },
+    {
+      "component": "ForestPlot",
+      "prop": "errorText",
+      "type": "string",
+      "default": "Could not load this chart",
+      "defaultKind": "text"
+    },
+    {
       "component": "FormGroup",
       "prop": "legendText",
       "type": "string",
@@ -4228,6 +4242,20 @@
       "type": "(rule: import(\"../utils/recurrence.js\").RecurrenceRule, context: import(\"./recurrence-text.js\").RecurrenceSummaryContext) => string",
       "default": "defaultSummary",
       "defaultKind": "described"
+    },
+    {
+      "component": "RidgelineChart",
+      "prop": "emptyText",
+      "type": "string",
+      "default": "No data",
+      "defaultKind": "text"
+    },
+    {
+      "component": "RidgelineChart",
+      "prop": "errorText",
+      "type": "string",
+      "default": "Could not load this chart",
+      "defaultKind": "text"
     },
     {
       "component": "RunPlan",

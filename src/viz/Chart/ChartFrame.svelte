@@ -97,6 +97,9 @@
 
   /** Room for a sentence where the content has no height of its own. */
   const STATE_HEIGHT = 160;
+  const TABLE_ROW = 32;
+  /** How much taller than the chart a table may be before it scrolls. */
+  const TABLE_SLACK = 16;
 
   /** @type {HTMLDivElement | null} */
   let plot = null;
@@ -113,6 +116,11 @@
   $: timing.settle(tip);
   $: if (tip) placeTip(tip);
   $: tableRows = view === "table" ? table() : null;
+  // Cutting only a few pixels off the last row would look like a fault.
+  $: isTableScrolled =
+    tableRows !== null &&
+    height > 0 &&
+    (tableRows.rows.length + 1) * TABLE_ROW > height + TABLE_SLACK;
 
   /** @type {import("./context.js").ChartToolbarContext} */
   const context = {
@@ -336,7 +344,7 @@
   {#if tableRows}
     <div
       class:bx--viz-chart__table={true}
-      style:max-height={height ? `${height}px` : undefined}
+      style:max-height={isTableScrolled ? `${height}px` : undefined}
     >
       <ChartTableView
         label={title ? `${title}, data table` : "data table"}

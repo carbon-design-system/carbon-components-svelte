@@ -61,3 +61,9 @@ export function resolveFormat(
   format: NumberFormat | undefined,
   locale?: string,
 ): (value: number) => string;
+
+/** The same decimals in every value, so a column lines up. */
+export function sameDecimals(
+  own: NumberFormat | undefined,
+  decimals: number,
+): NumberFormat | undefined;
