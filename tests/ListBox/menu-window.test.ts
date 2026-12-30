@@ -1077,6 +1077,7 @@ describe("createMenuWindow: the measured scroll position", () => {
 
     await menu.sync();
     await observer.deliverAll();
+    await tick();
 
     // The options above the viewport rendered taller than the seed assumed, so
     // everything below them moved; the position is corrected by the same
@@ -1094,6 +1095,7 @@ describe("createMenuWindow: the measured scroll position", () => {
 
     await menu.sync();
     await observer.deliverAll();
+    await tick();
     const held = container.scrollTop;
     expect(held).not.toBe(400);
 

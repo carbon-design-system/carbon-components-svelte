@@ -151,3 +151,29 @@ for (const optimizeFastScroll of [false, true]) {
     });
   });
 }
+
+test("options stay put on the way up from the end", async ({ page }) => {
+  await page.goto("/dropdown-measured.html?long");
+  await page.getByRole("combobox", { name: "Items" }).click();
+  await scrollToEnd(page);
+
+  for (let step = 0; step < 10; step++) {
+    const before = await readOptionBoxes(page);
+    const anchor = before?.options.find(
+      (option) => option.top >= before.menu.top,
+    );
+    if (!anchor) throw new Error("no option in view");
+    await page.getByRole("listbox").evaluate((menu) => {
+      menu.scrollTop -= 30;
+    });
+    await menuSettled(page);
+    const after = await readOptionBoxes(page);
+    const moved = after?.options.find((option) => option.text === anchor.text);
+    const message = `step ${step}, ${anchor.text}`;
+    expect(moved, message).toBeDefined();
+    expect(
+      Math.abs((moved?.top ?? 0) - anchor.top - 30),
+      message,
+    ).toBeLessThanOrEqual(1);
+  }
+});

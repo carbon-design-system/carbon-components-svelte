@@ -2,19 +2,21 @@
   import { Dropdown } from "carbon-components-svelte";
   import { label } from "./measured-label";
 
+  const params = new URLSearchParams(location.search);
+
   // Above the default virtualization threshold, so the menu is windowed and
-  // every offset has to come from somewhere.
-  const items = Array.from({ length: 300 }, (_, i) => ({
+  // every offset has to come from somewhere. With `?long`, only every ninth
+  // option wraps, so the average height grows as one comes into view.
+  const isLong = params.has("long");
+  const items = Array.from({ length: isLong ? 3000 : 300 }, (_, i) => ({
     id: i,
-    text: label(`Item ${i + 1}`, i),
+    text: label(`Item ${i + 1}`, isLong ? (i % 9 === 0 ? 2 : 0) : i),
   }));
 
   let selectedId: number | undefined;
 
   // `?optimizeFastScroll` runs the same suite with the option on.
-  const optimizeFastScroll = new URLSearchParams(location.search).has(
-    "optimizeFastScroll",
-  );
+  const optimizeFastScroll = params.has("optimizeFastScroll");
 </script>
 
 <!-- `wrapOptions` is the whole of the opt-in: wrapping is what leaves the
