@@ -2053,6 +2053,20 @@
       "defaultKind": "text"
     },
     {
+      "component": "EventTimeline",
+      "prop": "emptyText",
+      "type": "string",
+      "default": "No data",
+      "defaultKind": "text"
+    },
+    {
+      "component": "EventTimeline",
+      "prop": "errorText",
+      "type": "string",
+      "default": "Could not load this chart",
+      "defaultKind": "text"
+    },
+    {
       "component": "ExpandableTile",
       "prop": "tileCollapsedIconText",
       "type": "string",
@@ -5067,6 +5081,27 @@
       "prop": "errorText",
       "type": "string",
       "default": "Could not load this chart",
+      "defaultKind": "text"
+    },
+    {
+      "component": "StatusGrid",
+      "prop": "emptyText",
+      "type": "string",
+      "default": "No data",
+      "defaultKind": "text"
+    },
+    {
+      "component": "StatusGrid",
+      "prop": "errorText",
+      "type": "string",
+      "default": "Could not load this chart",
+      "defaultKind": "text"
+    },
+    {
+      "component": "StatusGrid",
+      "prop": "noValueText",
+      "type": "string",
+      "default": "No data",
       "defaultKind": "text"
     },
     {
