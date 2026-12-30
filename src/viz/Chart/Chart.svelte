@@ -532,6 +532,27 @@
   /** @type {ReturnType<typeof joinSync> | null} */
   let channel = null;
 
+  /**
+   * Keeps the cursor on its point when the plot changes size around it.
+   * @param {typeof $scales} current
+   */
+  function moveHover(current) {
+    const hovered = get(hover);
+    if (!hovered) return;
+    const px = current.x.map(hovered.x);
+    const points = hovered.points.map((point) => ({
+      ...point,
+      py: yScaleOf(current, point).map(point.y),
+    }));
+    if (
+      px === hovered.px &&
+      points.every(({ py }, i) => Object.is(py, hovered.points[i].py))
+    ) {
+      return;
+    }
+    hover.set({ ...hovered, px, points });
+  }
+
   /** @param {boolean} [fromSync] A synced chart must not echo back. */
   function clearHover(fromSync = false) {
     if (get(hover) === null) return;
@@ -1123,6 +1144,7 @@
     yTicks,
   );
   $: syncBrush(brush);
+  $: moveHover($scales);
 
   /**
    * The rows plus, under `compare`, a prior row per row: the same values

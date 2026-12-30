@@ -11,6 +11,7 @@
     { day: 2, region: "b", revenue: 65 },
   ];
   export let series: "region" | null = "region";
+  export let width: number | "auto" = 640;
   export let zero = false;
   export let grid = true;
   export let legend = true;
@@ -34,7 +35,7 @@
   y="revenue"
   series={series ?? undefined}
   title="Revenue"
-  width={640}
+  {width}
   height={240}
   {zero}
   {grid}
