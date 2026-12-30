@@ -179,6 +179,7 @@ export const SETUPS: Record<string, Setup> = {
     props: { from: DAY, to: DAY + 9 * HOUR, now: DAY + HOUR },
     to: { now: DAY + 2 * HOUR },
   },
+  DumbbellChart: { props: CHART, to: CHART_TO },
   ErrorSummary: {
     props: { errors: [{ fieldId: "a", message: "Enter a name" }] },
     to: { errors: [{ fieldId: "b", message: "Enter a size" }] },
@@ -231,6 +232,7 @@ export const SETUPS: Record<string, Setup> = {
     },
   },
   LineChart: { props: CHART, to: { ...CHART_TO, dashed: ["west"] } },
+  LollipopChart: { props: CHART, to: CHART_TO },
   Markdown: { props: { source: "**Hi** [there](https://ibm.com)" } },
   Menu: { props: { anchor: BODY } },
   MicroDonut: { props: { data: SHARES }, to: { data: MORE_SHARES } },
@@ -249,6 +251,10 @@ export const SETUPS: Record<string, Setup> = {
     to: { value: [1, 2] },
   },
   PaginationNav: { props: { total: 12 }, to: { total: 3 } },
+  ParetoChart: {
+    props: { data: POINTS, x: "day", y: "load" },
+    to: { ...CHART_TO, hidden: ["Cumulative"], highlight: ["2"] },
+  },
   PeoplePicker: {
     props: {
       open: true,
@@ -389,6 +395,10 @@ export const SETUPS: Record<string, Setup> = {
     to: { data: MORE_SHARES, highlight: ["b"] },
   },
   WinLoss: { props: { data: [1, -1, 0] }, to: { data: [1, 1] } },
+  WaterfallChart: {
+    props: { data: POINTS, x: "day", y: "load" },
+    to: { ...CHART_TO, highlight: ["2"], totals: ["2"] },
+  },
 };
 
 const KEEPS_DRAFT = "an open panel keeps what is being edited";

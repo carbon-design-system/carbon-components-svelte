@@ -1,0 +1,107 @@
+/// The marks that show a change: the parts of a waterfall that bars don't
+/// have, dumbbells, and lollipops.
+/// @access private
+/// @group viz
+@mixin viz-chart-change {
+  // The gap in a total whose foot is off the axis.
+  .#{$prefix}--viz-waterfall__cut {
+    fill: var(--bx-viz-surface, #{$background});
+    pointer-events: none;
+  }
+
+  .#{$prefix}--viz-waterfall__connector {
+    shape-rendering: crispEdges;
+    stroke: $border-strong;
+    stroke-dasharray: 2 2;
+  }
+
+  .#{$prefix}--viz-dumbbells__pair,
+  .#{$prefix}--viz-lollipops__pop {
+    transition: opacity $duration--fast-02 carbon--motion(standard, productive);
+  }
+
+  .#{$prefix}--viz-dumbbells__pair--dimmed,
+  .#{$prefix}--viz-dumbbells__ring--dimmed,
+  .#{$prefix}--viz-dumbbells__dot--dimmed,
+  .#{$prefix}--viz-lollipops__pop--dimmed {
+    opacity: 0.3;
+  }
+
+  // Gray, since the ends carry the colors of the series.
+  .#{$prefix}--viz-dumbbells__bar {
+    stroke: $border-strong;
+    stroke-width: 3;
+  }
+
+  .#{$prefix}--viz-dumbbells__ring {
+    fill: var(--bx-viz-surface, #{$background});
+    stroke: var(--bx-viz-color, #{$border-interactive});
+  }
+
+  // The gap to the bar lies outside the dot, so it is as large as the ring.
+  .#{$prefix}--viz-dumbbells__dot {
+    fill: var(--bx-viz-color, #{$border-interactive});
+    paint-order: stroke;
+    stroke: var(--bx-viz-surface, #{$background});
+    stroke-width: 3;
+  }
+
+  .#{$prefix}--viz-lollipops__stem {
+    shape-rendering: crispEdges;
+    stroke: var(--bx-viz-color, #{$border-interactive});
+    stroke-width: 2;
+  }
+
+  .#{$prefix}--viz-lollipops__head {
+    fill: var(--bx-viz-color, #{$border-interactive});
+  }
+
+  .#{$prefix}--viz-dumbbells__ring--selected,
+  .#{$prefix}--viz-dumbbells__dot--selected,
+  .#{$prefix}--viz-lollipops__pop--selected
+    > .#{$prefix}--viz-lollipops__head {
+    paint-order: normal;
+    stroke: $focus;
+    stroke-width: 2;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .#{$prefix}--viz-dumbbells__pair,
+    .#{$prefix}--viz-lollipops__pop {
+      transition: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .#{$prefix}--viz-waterfall__cut,
+    .#{$prefix}--viz-dumbbells__ring {
+      fill: Canvas;
+    }
+
+    // The colors of a theme may be too pale for the canvas.
+    .#{$prefix}--viz-waterfall__connector,
+    .#{$prefix}--viz-dumbbells__bar,
+    .#{$prefix}--viz-dumbbells__ring,
+    .#{$prefix}--viz-lollipops__stem {
+      stroke: CanvasText;
+    }
+
+    .#{$prefix}--viz-dumbbells__dot,
+    .#{$prefix}--viz-lollipops__head {
+      stroke: CanvasText;
+      stroke-width: 1;
+    }
+
+    .#{$prefix}--viz-dumbbells__ring--selected,
+    .#{$prefix}--viz-dumbbells__dot--selected,
+    .#{$prefix}--viz-lollipops__pop--selected
+      > .#{$prefix}--viz-lollipops__head {
+      stroke: Highlight;
+      stroke-width: 3;
+    }
+  }
+}
+
+@include exports("viz-chart-change") {
+  @include viz-chart-change;
+}

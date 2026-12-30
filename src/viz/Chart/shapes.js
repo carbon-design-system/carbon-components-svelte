@@ -58,6 +58,11 @@ export function symbolPath(symbol, r) {
       }
       return `${d}Z`;
     }
+    case "ring": {
+      // The inside runs the other way round, which leaves it open.
+      const inner = r * 0.6;
+      return `M${-r},0a${r},${r} 0 1,0 ${2 * r},0a${r},${r} 0 1,0 ${-2 * r},0ZM${-inner},0a${inner},${inner} 0 1,1 ${2 * inner},0a${inner},${inner} 0 1,1 ${-2 * inner},0Z`;
+    }
     default:
       return `M${-r},0a${r},${r} 0 1,0 ${2 * r},0a${r},${r} 0 1,0 ${-2 * r},0Z`;
   }
