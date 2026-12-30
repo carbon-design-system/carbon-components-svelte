@@ -360,6 +360,18 @@ assets:
         url: https://svelte.carbondesignsystem.com/components/Callout
     tags:
       - system-feedback
+  candlestick-chart:
+    name: Candlestick chart
+    status: stable
+    type: component
+    platform: web
+    framework: svelte
+    thumbnailPath: './thumbnails/candlestick-chart.svg'
+    demoLinks:
+      - type: other
+        name: Documentation
+        action: link
+        url: https://svelte.carbondesignsystem.com/components/CandlestickChart
   card:
     name: Card
     status: experimental
@@ -2556,6 +2568,18 @@ assets:
         name: Documentation
         action: link
         url: https://svelte.carbondesignsystem.com/components/Stepper
+  stock-chart:
+    name: Stock chart
+    status: stable
+    type: component
+    platform: web
+    framework: svelte
+    thumbnailPath: './thumbnails/stock-chart.svg'
+    demoLinks:
+      - type: other
+        name: Documentation
+        action: link
+        url: https://svelte.carbondesignsystem.com/components/StockChart
   structured-list:
     status: stable
     framework: svelte
