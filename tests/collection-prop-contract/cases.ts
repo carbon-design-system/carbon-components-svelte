@@ -711,6 +711,7 @@ export const cases: CollectionCase[] = [
 export const NO_REFERENCE_CHECK =
   "recomputed from the prop on every update, with no copy or reference check to go stale";
 const OUTPUT = "an output the component writes, not read back";
+const PASSED_TO_TREE = "passed to `TreeView`, which has the case";
 const INTERNAL = "internal, not exported; covered through its parent";
 const STARTING_VALUE = "read once, for the first render";
 
@@ -862,6 +863,11 @@ export const exempt: Exemptions = {
   "FileField.accept": NO_REFERENCE_CHECK,
   "FileField.files": NO_REFERENCE_CHECK,
   "FileField.uploads": OUTPUT,
+  "FileTree.checkedIds": PASSED_TO_TREE,
+  "FileTree.expandedIds": PASSED_TO_TREE,
+  "FileTree.matchIds": OUTPUT,
+  "FileTree.paths": NO_REFERENCE_CHECK,
+  "FileTree.selectedIds": PASSED_TO_TREE,
   "FileUploader.accept": NO_REFERENCE_CHECK,
   "FileUploaderButton.accept": NO_REFERENCE_CHECK,
   "FileUploaderButton.files": NO_REFERENCE_CHECK,

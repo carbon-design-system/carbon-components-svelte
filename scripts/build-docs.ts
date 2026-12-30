@@ -47,6 +47,11 @@ const SVELD_OPTIONS = {
         component: "./Chat/ChatButtonSkeleton.svelte",
         name: "size",
       },
+      // Its ids are paths, and its folders are nodes.
+      {
+        code: "sveld/extend-props-override",
+        component: "./FileTree/FileTree.svelte",
+      },
     ],
   },
 };

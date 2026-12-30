@@ -1,0 +1,71 @@
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+@import "./text-tokens";
+
+/// FileTree: the end of a row, with what changed and the problems.
+/// @access private
+/// @group components
+@mixin file-tree {
+  .#{$prefix}--file-tree__problems.#{$prefix}--tag {
+    margin-inline-end: $carbon--spacing-03;
+    cursor: inherit;
+  }
+
+  // One width for the letters and the counts, so they are in a column.
+  .#{$prefix}--file-tree__change {
+    min-width: to-rem(16px);
+    text-align: center;
+  }
+
+  // The matches in a closed folder end where the letters do.
+  .#{$prefix}--file-tree
+    .#{$prefix}--tree-node__badge:not(.#{$prefix}--tree-node__badge--slot) {
+    min-inline-size: to-rem(24px);
+    text-align: center;
+  }
+
+  .#{$prefix}--file-tree__change--added {
+    color: ccs-text-color("text-success");
+  }
+
+  .#{$prefix}--file-tree__change--modified {
+    color: $link-primary;
+  }
+
+  .#{$prefix}--file-tree__change--conflict {
+    color: $text-primary;
+    font-weight: 600;
+  }
+
+  .#{$prefix}--tree-node--selected
+    > .#{$prefix}--tree-node__label
+    .#{$prefix}--file-tree__change--added {
+    color: ccs-text-color("text-success-on-selected");
+  }
+
+  .#{$prefix}--tree-node--selected
+    > .#{$prefix}--tree-node__label
+    .#{$prefix}--file-tree__change--modified {
+    color: ccs-text-color("link-on-selected");
+  }
+
+  // The colors aren't forced on a selected row, which is filled.
+  @media (forced-colors: active) {
+    .#{$prefix}--tree-node--selected
+      > .#{$prefix}--tree-node__label
+      .#{$prefix}--file-tree__change {
+      color: inherit;
+    }
+
+    .#{$prefix}--tree-node--selected
+      > .#{$prefix}--tree-node__label
+      .#{$prefix}--file-tree__problems {
+      background-color: Canvas;
+      color: CanvasText;
+    }
+  }
+}
+
+@include exports("file-tree") {
+  @include file-tree;
+}
