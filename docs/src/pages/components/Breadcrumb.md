@@ -89,6 +89,24 @@ Omit `icon` from the current page to de-emphasize it relative to the navigable i
   <BreadcrumbItem href="/reports/2019" isCurrentPage>2019</BreadcrumbItem>
 </Breadcrumb>
 
+## Neighbors
+
+In an editor or a repository, a path is also the way to the file next door. Set `menu` on a `BreadcrumbItem` to list its neighbors, as `{ id, text, href, icon }`. An arrow after the link opens the list, and the neighbor with the same `href` is marked. An item with an empty `menu` has no arrow.
+
+<FileSource src="/framed/Breadcrumb/BreadcrumbMenu" />
+
+### In a bar
+
+Leave out `href` for a bar of 24px, such as the one above an editor. The text is then the button. Set `selectedId` to the neighbor to mark, and listen to `select` to open another one.
+
+<FileSource src="/framed/Breadcrumb/BreadcrumbMenuBar" />
+
+`select` is also dispatched for a neighbor with an `href`. Call `preventDefault()` to follow the link with your own router. With <DocKbd label="Ctrl" /> or <DocKbd label="Cmd" />, the browser opens it in a new tab and `select` is not dispatched.
+
+Screen readers hear "Beside services" for the arrow after "services". Use `menuText` to translate it.
+
+With `overflow="menu"`, an item that collapses into the overflow menu keeps only its link, so give every item an `href` there.
+
 ## Overflow and sizing
 
 Handle long breadcrumb trails with an overflow menu, a compact size, or both together.
