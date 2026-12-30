@@ -25,6 +25,7 @@ export const COMPONENT_CATEGORIES: ComponentCategory[] = [
       "DataGrid",
       "TreeView",
       "FileTree",
+      "ChangeCount",
       "TreeViewGrid",
       "StructuredList",
       "ContainedList",
