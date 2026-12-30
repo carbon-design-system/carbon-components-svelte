@@ -60,6 +60,7 @@ export { default as CidrInput } from "./CidrInput/CidrInput.svelte";
 export { default as Coachmark } from "./Coachmark/Coachmark.svelte";
 export { default as CoachmarkBeacon } from "./Coachmark/CoachmarkBeacon.svelte";
 export { default as CodeEditor } from "./CodeEditor/CodeEditor.svelte";
+export { default as CodeHint } from "./CodeHint/CodeHint.svelte";
 export { default as CodeSnippet } from "./CodeSnippet/CodeSnippet.svelte";
 export { default as CodeSnippetSkeleton } from "./CodeSnippet/CodeSnippetSkeleton.svelte";
 export { default as ComboBox } from "./ComboBox/ComboBox.svelte";

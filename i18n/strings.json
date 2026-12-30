@@ -898,6 +898,20 @@
       "defaultKind": "function"
     },
     {
+      "component": "CodeHint",
+      "prop": "labelText",
+      "type": "string",
+      "default": "Suggestions",
+      "defaultKind": "text"
+    },
+    {
+      "component": "CodeHint",
+      "prop": "resultsText",
+      "type": "(count: number) => string",
+      "default": "(count) => count === 1 ? \"1 suggestion\" : `${count} suggestions`",
+      "defaultKind": "function"
+    },
+    {
       "component": "CodeSnippet",
       "prop": "copyButtonDescription",
       "type": "string | undefined",

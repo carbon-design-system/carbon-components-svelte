@@ -362,6 +362,11 @@ export const interactive: AriaEntry[] = [
     target: () => screen.getByRole("main"),
   },
   {
+    name: "CodeHint",
+    exempt:
+      "the list it names opens only after typing; tests/CodeHint covers the naming",
+  },
+  {
     name: "Mentions",
     exempt:
       "the menu it names opens only after typing; tests/Mentions covers the naming",
