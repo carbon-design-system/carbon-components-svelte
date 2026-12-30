@@ -30,8 +30,11 @@ async function geometry(page: Page, trigger: Locator) {
       }),
     ),
   );
-  const width = await page.evaluate(() => document.documentElement.clientWidth);
-  return { content, caret, anchor, width };
+  const [width, scrollWidth] = await page.evaluate(() => {
+    const { clientWidth, scrollWidth } = document.documentElement;
+    return [clientWidth, scrollWidth];
+  });
+  return { content, caret, anchor, width, scrollWidth };
 }
 
 // icon-tooltip-side-edge.test.ts runs the portalled Button, TooltipIcon and
@@ -76,6 +79,7 @@ test("icon tooltips at the window's inline edges stay in the window", async ({
           expect
             .soft(Math.abs(g.caret.center - g.anchor.center), label)
             .toBeLessThan(2);
+          expect.soft(g.scrollWidth, `${label}: page width`).toBe(g.width);
           await trigger.blur();
           await expect(page.locator(".bx--tooltip-portal"), label).toHaveCount(
             0,
