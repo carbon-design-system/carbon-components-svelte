@@ -2358,7 +2358,7 @@
     const scroller = virtualize
       ? root
       : root && getScrollableAncestors(root)[0];
-    return scroller instanceof Element
+    return scroller && "scrollTop" in scroller
       ? { activeId, levelId, scroller, top: scroller.scrollTop }
       : { activeId, levelId, scroller: null, top: 0 };
   }
@@ -2492,6 +2492,7 @@
 
   /** @param {Node["id"]} id */
   async function scrollToRow(id) {
+    if (typeof document === "undefined") return;
     await tick();
     if (levels) {
       levelsView?.scrollToRow(id);

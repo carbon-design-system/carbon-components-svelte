@@ -29,6 +29,11 @@ describe("TreeView server render", () => {
     ]);
   });
 
+  it("marks the match of a search", () => {
+    const { document } = renderSSR(TreeViewSsr, { searchText: "arch" });
+    expect(document.querySelector("mark")?.textContent).toBe("Arch");
+  });
+
   it("renders an open branch as loading, without asking for it", () => {
     const loadChildren = vi.fn();
     const { document } = renderSSR(TreeViewLoadChildren, {
