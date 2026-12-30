@@ -481,13 +481,11 @@ describe("css partial conventions", () => {
     expect(offenders(/var\(--cds-[\w-]+,\s*(rgba?\(|#[0-9a-f])/i)).toEqual([]);
   });
 
-  it("positions the badge indicator with physical properties only", () => {
+  it("positions the badge indicator with logical properties only", () => {
     // `right: 0` beside `margin-inline-end` pinned the badge to the right
     // while its margin flipped under `dir="rtl"`.
     const source = readFileSync(join(CSS_DIR, "_badge-indicator.scss"), "utf8");
-    expect(source).not.toMatch(
-      /(inset|margin|padding)-(inline|block)|-(inline|block)-size/,
-    );
+    expect(source).not.toMatch(/\b(top|right|bottom|left|width|height):/);
   });
 
   it("does not pad specificity by repeating a class in one compound", () => {
