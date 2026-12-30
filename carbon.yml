@@ -2120,6 +2120,18 @@ assets:
         name: Documentation
         action: link
         url: https://svelte.carbondesignsystem.com/components/RelativeTime
+  retention-chart:
+    name: Retention chart
+    status: stable
+    type: component
+    platform: web
+    framework: svelte
+    thumbnailPath: './thumbnails/retention-chart.svg'
+    demoLinks:
+      - type: other
+        name: Documentation
+        action: link
+        url: https://svelte.carbondesignsystem.com/components/RetentionChart
   ridgeline-chart:
     name: Ridgeline chart
     status: stable
