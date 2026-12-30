@@ -1,5 +1,5 @@
 ---
-components: ["Chart", "ChartAxis", "ChartGrid", "ChartLine", "ChartArea", "ChartBars", "ChartBins", "ChartPoints", "ChartBand", "ChartWaterfall", "ChartDumbbells", "ChartLollipops", "ChartBoxes", "ChartViolins", "ChartSwarm", "ChartErrorBars", "ChartTrend", "ChartQuadrants", "ChartHexbin", "ChartContours", "ChartThreshold", "ChartRuler", "ChartReadout", "ChartMarker", "ChartAnnotations", "ChartAnomalies", "ChartTooltip", "ChartTooltipRow", "ChartLegend", "ChartBrush", "ChartZoomBar", "ChartToolbar", "ChartDataTable", "ChartColors"]
+components: ["Chart", "ChartAxis", "ChartGrid", "ChartLine", "ChartArea", "ChartBars", "ChartBins", "ChartPoints", "ChartBand", "ChartWaterfall", "ChartDumbbells", "ChartLollipops", "ChartBoxes", "ChartViolins", "ChartSwarm", "ChartCandles", "ChartErrorBars", "ChartTrend", "ChartQuadrants", "ChartHexbin", "ChartContours", "ChartThreshold", "ChartRuler", "ChartReadout", "ChartMarker", "ChartAnnotations", "ChartAnomalies", "ChartTooltip", "ChartTooltipRow", "ChartLegend", "ChartBrush", "ChartZoomBar", "ChartToolbar", "ChartDataTable", "ChartColors"]
 description: Chart is the root that chart marks compose inside. It turns long format rows into series, scales, and a plot box, and shares them with the marks you place in it.
 ---
 
@@ -225,6 +225,10 @@ Every mark takes a `series` prop, so each can draw its own share of the data. `C
   <ChartBars />
   <ChartErrorBars error="error" />
 </Chart>
+
+### Prices
+
+`ChartCandles` draws a candle per category from the four prices that you pass it. [CandlestickChart](/components/CandlestickChart) sets it up from your rows, and [StockChart](/components/StockChart) adds volume, averages, and indicators.
 
 ### Trend and quadrants
 
