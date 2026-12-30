@@ -34,7 +34,7 @@ kubectl version`;
 
 const snippetVariants = [
   { type: "single" as const, label: "Copy to clipboard" },
-  { type: "inline" as const, label: "Copy code" },
+  { type: "inline" as const, label: /^Copy \S/ },
 ];
 
 describe("CodeSnippet", () => {
@@ -69,20 +69,46 @@ describe("CodeSnippet", () => {
     const status = screen.getByRole("status");
     expect(status).toHaveTextContent("");
 
-    await user.click(screen.getByRole("button", { name: "Copy code" }));
+    await user.click(screen.getByRole("button", { name: /^Copy npm/ }));
     expect(status).toHaveTextContent("Copied!");
     expect(
-      screen.getByRole("button", { name: "Copy code" }),
+      screen.getByRole("button", { name: /^Copy npm/ }),
     ).not.toHaveAttribute("aria-live");
   });
 
-  it("describes the inline copy button with its code text", () => {
-    const { container } = render(CodeSnippet, { props: inlineProps });
-    const button = screen.getByRole("button", { name: "Copy code" });
-    expect(button).toHaveAccessibleDescription("npm install -g @carbon/cli");
-    expect(button).toHaveAttribute(
-      "aria-describedby",
-      container.querySelector("code")?.id,
+  it("names the inline copy button after its code", async () => {
+    const { rerender } = render(CodeSnippet, { props: inlineProps });
+    const button = screen.getByRole("button");
+    expect(button).toHaveAccessibleName("Copy npm install -g @carbon/cli");
+    expect(button).not.toHaveAccessibleDescription();
+
+    await rerender({ code: "10.240.2.31" });
+    expect(button).toHaveAccessibleName("Copy 10.240.2.31");
+  });
+
+  it("names the inline copy button after its slot", () => {
+    render(CodeSnippetSlotCopy, { props: { type: "inline" } });
+    expect(screen.getByRole("button")).toHaveAccessibleName("Copy npm i foo");
+  });
+
+  it.each([{ copyLabel: "Copy code" }, { "aria-label": "Copy code" }])(
+    "keeps a label that is set as the inline name, described by the code (%o)",
+    (label) => {
+      render(CodeSnippet, { props: { ...inlineProps, ...label } });
+      const button = screen.getByRole("button");
+      expect(button).toHaveAccessibleName("Copy code");
+      expect(button).toHaveAccessibleDescription("npm install -g @carbon/cli");
+    },
+  );
+
+  it.each([
+    { name: "copyLabel", props: { copyLabel: "" } },
+    { name: "aria-label", props: { "aria-label": undefined } },
+    { name: "aria-labelledby", props: { "aria-labelledby": undefined } },
+  ])("keeps the default inline name when $name is unset", ({ props }) => {
+    render(CodeSnippet, { props: { ...inlineProps, ...props } });
+    expect(screen.getByRole("button")).toHaveAccessibleName(
+      "Copy npm install -g @carbon/cli",
     );
   });
 
@@ -92,13 +118,13 @@ describe("CodeSnippet", () => {
         type: "inline",
         code: "x",
         id: "snippet-1",
+        "aria-labelledby": "label",
         "aria-describedby": "hint",
       },
     });
-    expect(screen.getByRole("button")).toHaveAttribute(
-      "aria-describedby",
-      "snippet-1 hint",
-    );
+    const button = screen.getByRole("button");
+    expect(button).toHaveAttribute("aria-labelledby", "label");
+    expect(button).toHaveAttribute("aria-describedby", "snippet-1 hint");
   });
 
   it.each(snippetVariants)(
@@ -114,7 +140,7 @@ describe("CodeSnippet", () => {
 
       render(CodeSnippetAsync, { props: { type, copy } });
 
-      const button = screen.getByLabelText(label);
+      const button = screen.getByRole("button", { name: label });
       // Feedback is portalled by default.
       expect(button).toHaveClass("bx--copy-btn--portal-active");
       fireEvent.click(button);
@@ -149,7 +175,7 @@ describe("CodeSnippet", () => {
         },
       });
 
-      const button = screen.getByLabelText(label);
+      const button = screen.getByRole("button", { name: label });
       await user.click(button);
 
       await waitFor(() => {
@@ -170,7 +196,7 @@ describe("CodeSnippet", () => {
         props: { type, copy, onCopyError },
       });
 
-      const button = screen.getByLabelText(label);
+      const button = screen.getByRole("button", { name: label });
       await user.click(button);
 
       expect(onCopyError).toHaveBeenCalledWith({ error });
@@ -198,7 +224,7 @@ describe("CodeSnippet", () => {
 
       render(CodeSnippetAsync, { props: { type, copy, onCopy } });
 
-      const button = screen.getByLabelText(label);
+      const button = screen.getByRole("button", { name: label });
       fireEvent.click(button);
       await Promise.resolve();
       await user.click(button);
@@ -456,7 +482,7 @@ describe("CodeSnippet", () => {
         props: { type, onMouseEnterCopyButton },
       });
 
-      fireEvent.mouseEnter(screen.getByLabelText(label));
+      fireEvent.mouseEnter(screen.getByRole("button", { name: label }));
 
       expect(onMouseEnterCopyButton).toHaveBeenCalledTimes(1);
       expect(onMouseEnterCopyButton.mock.calls[0][0]).toBeInstanceOf(
@@ -484,7 +510,7 @@ describe("CodeSnippet", () => {
       props: { type: "inline", onMouseEnter },
     });
 
-    fireEvent.mouseEnter(screen.getByLabelText("Copy code"));
+    fireEvent.mouseEnter(screen.getByRole("button"));
 
     expect(onMouseEnter).toHaveBeenCalledTimes(1);
   });
@@ -497,7 +523,7 @@ describe("CodeSnippet", () => {
         props: { type, onMouseleaveCopyButton },
       });
 
-      const button = screen.getByLabelText(label);
+      const button = screen.getByRole("button", { name: label });
       fireEvent.mouseEnter(button);
       fireEvent.mouseLeave(button);
 
@@ -523,7 +549,7 @@ describe("CodeSnippet", () => {
         props: { type, onCopyError },
       });
 
-      await user.click(screen.getByLabelText(label));
+      await user.click(screen.getByRole("button", { name: label }));
 
       expect(onCopyError).toHaveBeenCalledWith({
         error: expect.any(Error),
@@ -660,7 +686,7 @@ describe("CodeSnippet", () => {
         props: { type, code: singleCode, feedback: "Custom copied text!" },
       });
 
-      await user.click(screen.getByLabelText(label));
+      await user.click(screen.getByRole("button", { name: label }));
 
       expect(screen.getByRole("status")).toHaveTextContent(
         "Custom copied text!",
@@ -680,7 +706,7 @@ describe("CodeSnippet", () => {
         },
       });
 
-      await user.click(screen.getByLabelText(label));
+      await user.click(screen.getByRole("button", { name: label }));
 
       expect(screen.getByRole("status")).toHaveTextContent("Custom failure");
     },
@@ -705,7 +731,7 @@ describe("CodeSnippet", () => {
           feedbackTimeout: 100,
         },
       });
-      const button = screen.getByRole("button", { name: "Copy code" });
+      const button = screen.getByRole("button", { name: /^Copy npm/ });
 
       await fireEvent.click(button);
       await vi.advanceTimersByTimeAsync(100);
@@ -742,7 +768,7 @@ describe("CodeSnippet", () => {
         const onCopy = vi.fn();
         render(CodeSnippetSlotCopy, { props: { type, onCopy } });
 
-        await user.click(screen.getByLabelText(label));
+        await user.click(screen.getByRole("button", { name: label }));
 
         expect(writeText).toHaveBeenCalledWith("npm i foo");
         expect(onCopy).toHaveBeenCalledTimes(1);
@@ -757,7 +783,7 @@ describe("CodeSnippet", () => {
           props: { type, copy, code: "override" },
         });
 
-        await user.click(screen.getByLabelText(label));
+        await user.click(screen.getByRole("button", { name: label }));
 
         expect(copy).toHaveBeenCalledWith("override");
       },
@@ -777,7 +803,7 @@ describe("CodeSnippet", () => {
     it("copies an empty code string with the default copy", async () => {
       render(CodeSnippet, { props: { type: "inline", code: "" } });
 
-      await user.click(screen.getByLabelText("Copy code"));
+      await user.click(screen.getByRole("button"));
 
       expect(writeText).toHaveBeenCalledWith("");
     });
@@ -850,7 +876,7 @@ describe("CodeSnippet", () => {
   ])("disables the copy button when disabled ($type)", ({ type, label }) => {
     render(CodeSnippet, { props: { type, disabled: true, code: singleCode } });
 
-    expect(screen.getByLabelText(label)).toBeDisabled();
+    expect(screen.getByRole("button", { name: label })).toBeDisabled();
   });
 
   it.each([

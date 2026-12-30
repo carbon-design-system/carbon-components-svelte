@@ -133,7 +133,7 @@ test.describe("Tooltips with Escape in a native modal dialog", () => {
     },
     {
       name: "CodeSnippet feedback",
-      open: (page) => page.getByRole("button", { name: "Copy code" }).click(),
+      open: (page) => page.getByRole("button", { name: "Copy npm i" }).click(),
       isOpen: (page) => expect(portalTooltips(page)).toHaveText(["Copied!"]),
       isClosed: (page) => expect(portalTooltips(page)).toHaveCount(0),
     },
