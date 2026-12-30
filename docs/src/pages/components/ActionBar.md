@@ -120,7 +120,7 @@ Set `shortcut` to show the keys in the tooltip and set `aria-keyshortcuts`. The 
 
 ### Badge
 
-Compose a [BadgeIndicator](/components/BadgeIndicator) in the `badge` slot of an icon-only button. Screen readers skip it, so say the count in `labelText`, which is also what the More menu shows. In the `lg` size, a count of any length keeps clear of the icon. In `md`, keep it to one digit, and in a smaller bar use a dot.
+Compose a [BadgeIndicator](/components/BadgeIndicator) in the `badge` slot of an icon-only button. Screen readers skip it, so say the count in `labelText`, which is also what the More menu shows. In the `lg` size, a count of any length keeps clear of the icon. In `md`, keep it to one digit. In `sm` and `xs`, the badge is smaller, and has room for two digits in `sm` and one in `xs`. Use a dot for more.
 
 <ActionBar labelText="Views" size="lg">
   <ActionBarButton labelText="Changes, 12 files" icon={Branch}>

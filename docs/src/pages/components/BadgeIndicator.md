@@ -4,9 +4,11 @@ description: Badge indicators draw attention to unread counts and new activity o
 ---
 
 <script>
-  import { BadgeIndicator, Button, Stack } from "carbon-components-svelte";
+  import { ActionBar, ActionBarButton, BadgeIndicator, Button, Stack } from "carbon-components-svelte";
   import Branch from "carbon-icons-svelte/lib/Branch.svelte";
+  import Filter from "carbon-icons-svelte/lib/Filter.svelte";
   import Notification from "carbon-icons-svelte/lib/Notification.svelte";
+  import Warning from "carbon-icons-svelte/lib/WarningAlt.svelte";
 </script>
 
 ## Basic
@@ -74,7 +76,19 @@ A badge is red, for something that needs attention. Set `kind` to `"info"` for a
 
 ## In an ActionBar
 
-An [ActionBarButton](/components/ActionBar#badge) has a `badge` slot too.
+An [ActionBarButton](/components/ActionBar#badge) has a `badge` slot too. In a bar of size `xs` or `sm`, the badge is 12px high instead of 16px, so it covers less of the icon. Set `size` to `"sm"` or `"md"` to choose it yourself.
+
+<ActionBar labelText="Problems" size="sm">
+  <ActionBarButton labelText="Filter, 2 set" icon={Filter}>
+    <BadgeIndicator slot="badge" kind="info" count={2} />
+  </ActionBarButton>
+  <ActionBarButton labelText="Warnings, 14" icon={Warning}>
+    <BadgeIndicator slot="badge" count={14} />
+  </ActionBarButton>
+  <ActionBarButton labelText="Notifications, new" icon={Notification}>
+    <BadgeIndicator slot="badge" />
+  </ActionBarButton>
+</ActionBar>
 
 ## In UI Shell
 
