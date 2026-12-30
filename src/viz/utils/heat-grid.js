@@ -139,7 +139,7 @@ export function buildHeatGrid(rows, options) {
   /** @type {[number, number]} */
   const domain = options.domain
     ? [options.domain[0], options.domain[1]]
-    : [min, max];
+    : [...rampDomain([min, max], palette)];
 
   const columns = [...columnIndex.keys()];
   const grid = [...rowIndex.keys()].map((key, r) => ({

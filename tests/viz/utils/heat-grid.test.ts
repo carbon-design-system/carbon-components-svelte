@@ -106,6 +106,23 @@ describe("heatColor", () => {
   });
 });
 
+describe("buildHeatGrid with a diverging palette", () => {
+  test("gives a small gain the color of a gain beside a large one", () => {
+    const { domain, rows: grid } = buildHeatGrid(
+      [
+        { day: "Mon", block: "AM", n: -144 },
+        { day: "Tue", block: "AM", n: 300 },
+        { day: "Wed", block: "AM", n: 1100 },
+      ],
+      { ...accessors, palette: "red-cyan" },
+    );
+    expect(domain).toEqual([-1100, 1100]);
+    expect(grid[0].cells[1]?.color).toBe(
+      heatColor(300, [-1100, 1100], "red-cyan").color,
+    );
+  });
+});
+
 describe("rampDomain", () => {
   test.each([
     ["red-cyan", [-144, 1100], [-1100, 1100]],
