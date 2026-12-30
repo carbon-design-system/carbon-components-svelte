@@ -135,7 +135,7 @@
 
   const overflow = joinHeaderOverflow();
   const { collapsed } = overflow;
-  /** @type {import("svelte/store").Writable<undefined | { count: number | string | undefined }>} */
+  /** @type {import("svelte/store").Writable<undefined | { count: number | string | undefined; kind: "error" | "info" }>} */
   const badge = writable(undefined);
   setContext(HEADER_BADGE_CONTEXT_KEY, badge);
 

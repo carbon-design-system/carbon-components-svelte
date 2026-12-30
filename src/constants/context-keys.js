@@ -22,7 +22,7 @@ export const FORM_ITEM_CONTEXT_KEY = "carbon:FormItem";
 /**
  * Set by `HeaderGlobalAction`; written by the `BadgeIndicator` in its `badge`
  * slot, so `HeaderUtilities` can show it when the action is in the "More"
- * menu. Holds a writable store of the count.
+ * menu. Holds a writable store of the count and the kind.
  */
 export const HEADER_BADGE_CONTEXT_KEY = "carbon:HeaderBadge";
 
