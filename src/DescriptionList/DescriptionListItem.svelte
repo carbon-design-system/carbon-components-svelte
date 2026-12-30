@@ -24,12 +24,26 @@
    * enlarging it, such as to start a "Taxes and fees" section.
    */
   export let divider = false;
+
+  /**
+   * Set to `true` to mark a cell of a list with `dividers`, such as the one
+   * that is new. Say it in the detail too: the mark is only color and weight.
+   */
+  export let highlight = false;
+
+  /**
+   * Specify the color of `highlight`: blue, or red for an error.
+   * @type {"info" | "error"}
+   */
+  export let kind = "info";
 </script>
 
 <div
   class:bx--description-list-item={true}
   class:bx--description-list-item--divider={divider}
   class:bx--description-list-item--total={total}
+  class:bx--description-list-item--highlight={highlight}
+  class:bx--description-list-item--error={highlight && kind === "error"}
   {...$$restProps}
 >
   <dt class:bx--type-label-01={true}><slot name="term">{term ?? ""}</slot></dt>

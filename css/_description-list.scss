@@ -91,6 +91,74 @@
   .#{$prefix}--description-list-item.#{$prefix}--description-list-item--total dd {
     @include type-style("heading-03");
   }
+
+  // Each cell has the line at its end and below it, one pixel past its
+  // column and row. The list cuts off those at its own edge.
+  .#{$prefix}--description-list.#{$prefix}--description-list--dividers {
+    display: grid;
+    overflow: hidden;
+    gap: 0;
+    // At most `columns`, and fewer where they'd be under 7rem. A width just
+    // over the next count's share leaves no room for rounding to drop one.
+    grid-template-columns: repeat(
+      auto-fill,
+      minmax(
+        max(
+          min(100%, #{to-rem(112px)}),
+          100% / (var(--ccs-description-list-columns) + 1) + 1px
+        ),
+        1fr
+      )
+    );
+  }
+
+  .#{$prefix}--description-list--dividers .#{$prefix}--description-list-item {
+    position: relative;
+    border: solid $border-subtle;
+    border-width: 0;
+    border-block-end-width: 1px;
+    border-inline-end-width: 1px;
+    margin-block-end: -1px;
+    margin-inline-end: -1px;
+    padding-block: to-rem(11px);
+    padding-inline: $carbon--spacing-05;
+  }
+
+  .#{$prefix}--description-list--dividers .#{$prefix}--description-list-item dd {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .#{$prefix}--description-list--sm .#{$prefix}--description-list-item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    align-content: flex-start;
+    column-gap: $carbon--spacing-03;
+    padding-block: to-rem(7px);
+  }
+
+  .#{$prefix}--description-list--sm .#{$prefix}--description-list-item dt {
+    @include type-style("body-compact-01");
+  }
+
+  .#{$prefix}--description-list--dividers .#{$prefix}--description-list-item--highlight {
+    dd {
+      font-weight: 600;
+    }
+
+    // A border, which high contrast keeps.
+    &::before {
+      position: absolute;
+      border-inline-start: to-rem(3px) solid $border-interactive;
+      content: "";
+      inset-block: 0;
+      inset-inline-start: 0;
+    }
+
+    &.#{$prefix}--description-list-item--error::before {
+      border-color: $support-error;
+    }
+  }
 }
 
 @include exports("description-list") {
