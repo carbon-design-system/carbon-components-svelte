@@ -273,6 +273,18 @@ assets:
         name: Documentation
         action: link
         url: https://svelte.carbondesignsystem.com/components/BulletChart
+  bump-chart:
+    name: Bump chart
+    status: stable
+    type: component
+    platform: web
+    framework: svelte
+    thumbnailPath: './thumbnails/bump-chart.svg'
+    demoLinks:
+      - type: other
+        name: Documentation
+        action: link
+        url: https://svelte.carbondesignsystem.com/components/BumpChart
   button:
     status: stable
     externalDocsUrl: https://www.carbondesignsystem.com/components/button/usage
@@ -839,6 +851,18 @@ assets:
         name: Documentation
         action: link
         url: https://svelte.carbondesignsystem.com/components/Disclosure
+  diverging-bar-chart:
+    name: Diverging bar chart
+    status: stable
+    type: component
+    platform: web
+    framework: svelte
+    thumbnailPath: './thumbnails/diverging-bar-chart.svg'
+    demoLinks:
+      - type: other
+        name: Documentation
+        action: link
+        url: https://svelte.carbondesignsystem.com/components/DivergingBarChart
   divider:
     name: Divider
     status: stable
@@ -2292,6 +2316,18 @@ assets:
         name: Documentation
         action: link
         url: https://svelte.carbondesignsystem.com/components/Slider
+  slope-chart:
+    name: Slope chart
+    status: stable
+    type: component
+    platform: web
+    framework: svelte
+    thumbnailPath: './thumbnails/slope-chart.svg'
+    demoLinks:
+      - type: other
+        name: Documentation
+        action: link
+        url: https://svelte.carbondesignsystem.com/components/SlopeChart
   small-multiples:
     name: Small multiples
     status: stable
