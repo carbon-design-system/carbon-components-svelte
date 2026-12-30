@@ -131,6 +131,14 @@ export const SETUPS: Record<string, Setup> = {
     props: { data: NODES_TREE, id: "id", parent: "parent", value: "size" },
     to: { data: MORE_NODES_TREE, root: "a", maxDepth: 1, hidden: ["a"] },
   },
+  SequenceSunburst: {
+    props: { data: POINTS, steps: "zone", value: "load" },
+    to: { data: MORE_POINTS, trail: true, hidden: ["east"] },
+  },
+  SunburstChart: {
+    props: { data: NODES_TREE, id: "id", parent: "parent", value: "size" },
+    to: { data: MORE_NODES_TREE, root: "a", maxDepth: 1, hidden: ["a"] },
+  },
   TreemapChart: {
     props: { data: POINTS, value: "load", label: "day", group: "zone" },
     to: { data: MORE_POINTS, root: "west", hidden: ["east"] },

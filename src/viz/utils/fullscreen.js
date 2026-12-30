@@ -27,6 +27,12 @@ export function heightLeft(figure, plot) {
   for (const child of figure.children) {
     if (child === plot || child.classList.contains("bx--viz-chart__table"))
       continue;
+    // Beside the plot, or below one that is as wide as the screen.
+    if (
+      figure.classList.contains("bx--viz-chart--beside") &&
+      child.classList.contains("bx--viz-legend")
+    )
+      continue;
     const { position, marginTop, marginBottom } = getComputedStyle(child);
     if (position === "absolute") continue;
     chrome +=

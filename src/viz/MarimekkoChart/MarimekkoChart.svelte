@@ -173,7 +173,7 @@
     colorGroups,
     dropGroups,
     listGroups,
-    nextHidden,
+    toggleHidden,
   } from "../utils/group-legend.js";
   import { getPageColors } from "../utils/page-colors.js";
   import { onColor } from "../utils/tokens.js";
@@ -284,13 +284,9 @@
    * @param {boolean} isolate
    */
   function toggle(key, isolate) {
-    const next = nextHidden(keys, hidden, key, isolate);
-    const before = hiddenKeys;
-    hidden = next;
-    for (const name of keys) {
-      if (before.has(name) !== next.includes(name))
-        dispatch("legend:toggle", { series: name, hidden: !before.has(name) });
-    }
+    const next = toggleHidden(keys, hidden, key, isolate);
+    hidden = next.hidden;
+    for (const change of next.changes) dispatch("legend:toggle", change);
   }
 </script>
 

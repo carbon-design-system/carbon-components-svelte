@@ -4622,6 +4622,20 @@
       "defaultKind": "function"
     },
     {
+      "component": "SequenceSunburst",
+      "prop": "emptyText",
+      "type": "string",
+      "default": "No data",
+      "defaultKind": "text"
+    },
+    {
+      "component": "SequenceSunburst",
+      "prop": "errorText",
+      "type": "string",
+      "default": "Could not load this chart",
+      "defaultKind": "text"
+    },
+    {
       "component": "ShellBanner",
       "prop": "closeButtonDescription",
       "type": "string",
@@ -4983,6 +4997,20 @@
       "prop": "selectAllDescription",
       "type": "string",
       "default": "Select all rows",
+      "defaultKind": "text"
+    },
+    {
+      "component": "SunburstChart",
+      "prop": "emptyText",
+      "type": "string",
+      "default": "No data",
+      "defaultKind": "text"
+    },
+    {
+      "component": "SunburstChart",
+      "prop": "errorText",
+      "type": "string",
+      "default": "Could not load this chart",
       "defaultKind": "text"
     },
     {

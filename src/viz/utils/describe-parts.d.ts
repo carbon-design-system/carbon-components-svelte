@@ -8,6 +8,9 @@ export type PartWords = {
 
 export const PART_WORDS: PartWords;
 
+/** The same for a chart of the ways that people take. */
+export const SEQUENCE_WORDS: PartWords;
+
 /** What a screen reader hears about a chart whose parts stand in columns. */
 export type ColumnWords = {
   size: (columns: number, series: number) => string;
