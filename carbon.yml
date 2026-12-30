@@ -1112,6 +1112,18 @@ assets:
         url: https://svelte.carbondesignsystem.com/components/FluidForm
     tags:
       - form
+  forest-plot:
+    name: Forest plot
+    status: stable
+    type: component
+    platform: web
+    framework: svelte
+    thumbnailPath: './thumbnails/forest-plot.svg'
+    demoLinks:
+      - type: other
+        name: Documentation
+        action: link
+        url: https://svelte.carbondesignsystem.com/components/ForestPlot
   form:
     status: stable
     framework: svelte
@@ -2084,6 +2096,18 @@ assets:
         name: Documentation
         action: link
         url: https://svelte.carbondesignsystem.com/components/RelativeTime
+  ridgeline-chart:
+    name: Ridgeline chart
+    status: stable
+    type: component
+    platform: web
+    framework: svelte
+    thumbnailPath: './thumbnails/ridgeline-chart.svg'
+    demoLinks:
+      - type: other
+        name: Documentation
+        action: link
+        url: https://svelte.carbondesignsystem.com/components/RidgelineChart
   run-plan:
     name: Run plan
     status: stable

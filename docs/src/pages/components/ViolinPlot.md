@@ -21,7 +21,7 @@ keywords: ["density", "distribution", "spread"]
 
 Import `ViolinPlot` from `carbon-components-svelte/viz` and load `carbon-components-svelte/css/viz.css` after `all.css`. With a single-theme stylesheet such as `g100.css`, load the matching `viz-g100.css` instead.
 
-Use it when a group may have more than one peak, such as parts from a cold and a warm machine. It is a ready-made composition of the [Chart](/components/Chart) parts. With one peak, a [BoxplotChart](/components/BoxplotChart) says the same and is easier to read.
+Use it when a group may have more than one peak, such as parts from a cold and a warm machine. It is a ready-made composition of the [Chart](/components/Chart) parts. With one peak, a [BoxplotChart](/components/BoxplotChart) says the same and is easier to read. For many rows in an order, such as weeks, use a [RidgelineChart](/components/RidgelineChart).
 
 Pass one row per value, with its group in `x` and the value in `y`. A shape ends at the lowest and the highest value. All shapes share one scale, so equal areas are equal shares of a group. The bar inside goes from the lower to the upper quartile, with a dot at the median. A group of fewer than five values has no shape, so its values are drawn as dots.
 
