@@ -45,7 +45,7 @@ description: Heatmap colors the cells of a table by value, to show where two dim
 
 Import `Heatmap` from `carbon-components-svelte/viz` and load `carbon-components-svelte/css/viz.css` after `all.css`. With a single-theme stylesheet such as `g100.css`, load the matching `viz-g100.css` instead.
 
-Pass `data` with an `x`, a `y`, and a `value`, each a key or a function. Columns and rows keep the order of the data, and rows of data that land on the same cell are summed. A cell without a value is hatched, so it can't be read as a low one. For a single row of cells, use [HeatStrip](/components/HeatStrip), and to color the cells of your own table, [HeatCell](/components/HeatCell).
+Pass `data` with an `x`, a `y`, and a `value`, each a key or a function. Columns and rows keep the order of the data, and rows of data that land on the same cell are summed. A cell without a value is hatched, so it can't be read as a low one. For a single row of cells, use [HeatStrip](/components/HeatStrip), for the days of a year [CalendarHeatmap](/components/CalendarHeatmap), and to color the cells of your own table, [HeatCell](/components/HeatCell).
 
 <Heatmap data={requests} x="day" y="block" value="requests" title="Requests by day and time" rowHeader="Time" />
 

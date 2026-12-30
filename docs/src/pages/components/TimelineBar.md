@@ -14,6 +14,8 @@ Import `TimelineAxis`, `TimelineBar` and `timelineSpan` from `carbon-components-
 
 The table starts at today when today would be out of view. The dates of a bar stay at the edge of the table while the bar is out of view, so each row always says when it is.
 
+For rows with several spans, such as what a machine did all day, use a [StateTimeline](/components/StateTimeline).
+
 Use the start date as the `key` of the column, so that sorting it sorts by start.
 
 ## Dates
