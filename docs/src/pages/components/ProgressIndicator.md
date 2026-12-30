@@ -5,7 +5,7 @@ keywords: ["wizard", "stepper"]
 ---
 
 <script>
-  import { ProgressIndicator, ProgressStep, ProgressIndicatorSkeleton } from "carbon-components-svelte";
+  import { Box, ProgressIndicator, ProgressStep, ProgressIndicatorSkeleton } from "carbon-components-svelte";
   import CheckmarkFilled from "carbon-icons-svelte/lib/CheckmarkFilled.svelte";
   import InProgress from "carbon-icons-svelte/lib/InProgress.svelte";
   import Circle from "carbon-icons-svelte/lib/CircleDash.svelte";
@@ -212,11 +212,43 @@ Display steps in a vertical layout, for a narrow column or sidebar.
   />
 </ProgressIndicator>
 
+### Flush
+
+Set `flush` for steps that are part of a page's frame, like a toolbar, above the page of a release or an import. Each step is a cell, with a line between two. The steps draw only the line below them, so put them under an element with a line of its own, such as a header or a flush [ActionBar](/components/ActionBar#flush), or give their container a border.
+
+The icon says how a step goes: done, running, failed or not yet. The line on top and the fill say which step is open. By default that is the current step. A click opens an earlier step, and the current one goes on: bind `shownId` to show its content. Give each step a stable `id`.
+
+<FileSource src="/framed/ProgressIndicator/ProgressIndicatorFlush" />
+
+A step that hasn't started can't be opened. When the steps don't fit, the row scrolls and keeps the open step in view.
+
+Set `size` to `"sm"` for a row of 32px, with the secondary label at the end of the line.
+
+<Box border="subtle" borderSide="top">
+  <ProgressIndicator flush size="sm" currentIndex={2}>
+    <ProgressStep complete label="Build" secondaryLabel="1 min 14 s" />
+    <ProgressStep complete label="Tests" secondaryLabel="321 passed" />
+    <ProgressStep invalid label="Security scan" secondaryLabel="2 found" />
+    <ProgressStep label="All pods" />
+  </ProgressIndicator>
+</Box>
+
+With `vertical`, each step is a row, for a phone.
+
+<Box border="subtle" borderSide="top">
+  <ProgressIndicator flush vertical currentIndex={2}>
+    <ProgressStep complete label="Build" secondaryLabel="1 min 14 s" />
+    <ProgressStep complete label="Tests" secondaryLabel="321 passed" />
+    <ProgressStep label="1 of 8 pods" secondaryLabel="3 min left" />
+    <ProgressStep label="All pods" />
+  </ProgressIndicator>
+</Box>
+
 ## Events
 
 Respond to step selection changes.
 
-Use `on:change` to listen for the step becoming active. `change` dispatches when the user selects a completed step by click, <DocKbd label="Enter" />, or <DocKbd label="Space" />, with the new index as `event.detail`; updating `currentIndex` or `selectedId` from code does not dispatch it.
+Use `on:change` to listen for the step becoming active. `change` dispatches when the user selects a completed step by click, <DocKbd label="Enter" />, or <DocKbd label="Space" />, with the new index as `event.detail`; updating `currentIndex` or `selectedId` from code does not dispatch it. With `flush`, a click dispatches `show` instead, with the `id` and `index` of the step that was opened.
 
 <ProgressIndicator
   currentIndex={0}
@@ -253,6 +285,14 @@ Show a vertical loading state with the specified number of steps.
 Show a loading state with steps distributed evenly across the available space.
 
 <ProgressIndicatorSkeleton spaceEqually />
+
+### Flush
+
+Show a loading state for `flush` steps. Set `size` to match.
+
+<Box border="subtle" borderSide="top">
+  <ProgressIndicatorSkeleton flush />
+</Box>
 
 ### Step count
 
