@@ -212,7 +212,8 @@
   }
 
   .#{$prefix}--viz-funnel-chart .#{$prefix}--viz-chart__title {
-    margin-block-end: $carbon--spacing-05;
+    @include viz-title-room;
+
     color: $text-primary;
   }
 
