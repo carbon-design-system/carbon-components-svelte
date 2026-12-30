@@ -218,6 +218,7 @@ export const COMPONENT_CATEGORIES: ComponentCategory[] = [
     components: [
       "ActivityLanes",
       "AlluvialChart",
+      "ArcDiagram",
       "AreaChart",
       "BarChart",
       "BeeswarmChart",
@@ -250,6 +251,7 @@ export const COMPONENT_CATEGORIES: ComponentCategory[] = [
       "HeatStrip",
       "Heatmap",
       "Histogram",
+      "HivePlot",
       "HorizonChart",
       "IcicleChart",
       "KpiCard",

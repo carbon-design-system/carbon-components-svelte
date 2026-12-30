@@ -144,6 +144,18 @@ assets:
         name: Documentation
         action: link
         url: https://svelte.carbondesignsystem.com/components/Announcer
+  arc-diagram:
+    name: Arc diagram
+    status: stable
+    type: component
+    platform: web
+    framework: svelte
+    thumbnailPath: './thumbnails/arc-diagram.svg'
+    demoLinks:
+      - type: other
+        name: Documentation
+        action: link
+        url: https://svelte.carbondesignsystem.com/components/ArcDiagram
   area-chart:
     name: Area chart
     status: stable
@@ -1323,6 +1335,18 @@ assets:
         name: Documentation
         action: link
         url: https://svelte.carbondesignsystem.com/components/History
+  hive-plot:
+    name: Hive plot
+    status: stable
+    type: component
+    platform: web
+    framework: svelte
+    thumbnailPath: './thumbnails/hive-plot.svg'
+    demoLinks:
+      - type: other
+        name: Documentation
+        action: link
+        url: https://svelte.carbondesignsystem.com/components/HivePlot
   horizon-chart:
     name: Horizon chart
     status: stable
