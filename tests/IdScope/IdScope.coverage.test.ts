@@ -41,6 +41,7 @@ const EXEMPT: Record<string, string> = {
   // MultiSelect passes its own id to the field it renders.
   "MultiSelect/MultiSelect": "passes its id",
   // Pass their own id to the Chart they render.
+  "viz/Histogram/Histogram": "passes its id",
   "viz/ParetoChart/ParetoChart": "passes its id",
   "viz/WaterfallChart/WaterfallChart": "passes its id",
   // Toasts are pushed in the browser, never rendered on the server.

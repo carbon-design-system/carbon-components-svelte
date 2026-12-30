@@ -1,6 +1,9 @@
 <script lang="ts">
   import Chart from "carbon-components-svelte/viz/Chart/Chart.svelte";
+  import ChartArea from "carbon-components-svelte/viz/Chart/ChartArea.svelte";
   import ChartBrush from "carbon-components-svelte/viz/Chart/ChartBrush.svelte";
+  import ChartLine from "carbon-components-svelte/viz/Chart/ChartLine.svelte";
+  import ChartReadout from "carbon-components-svelte/viz/Chart/ChartReadout.svelte";
   import ChartRuler from "carbon-components-svelte/viz/Chart/ChartRuler.svelte";
   import ChartTooltip from "carbon-components-svelte/viz/Chart/ChartTooltip.svelte";
 
@@ -14,12 +17,23 @@
   export let brushB: [number | Date, number | Date] | null = null;
   export let onbrushA: (detail: unknown) => void = () => {};
 
-  const rows = (scale: number) =>
-    [0, 1, 2, 3].map((day) => ({ day, value: (day + 1) * scale }));
+  type Row = { day: number | Date; value: number | null; series?: string };
+
+  function rows(scale: number): Row[] {
+    return [0, 1, 2, 3].map((day) => ({ day, value: (day + 1) * scale }));
+  }
+
+  export let dataA: Row[] = rows(10);
+  export let dataB: Row[] = rows(3);
+  export let seriesB: "series" | undefined = undefined;
+  export let hiddenB: string[] = [];
+
+  const margin = { left: 40 };
 </script>
 
 <Chart
-  data={rows(10)}
+  data={dataA}
+  {margin}
   x="day"
   y="value"
   title="Traffic"
@@ -34,10 +48,13 @@
 </Chart>
 
 <Chart
-  data={rows(3)}
+  data={dataB}
+  {margin}
   x="day"
   y="value"
   title="Errors"
+  series={seriesB}
+  hidden={hiddenB}
   width={400}
   syncId={syncB}
   sync={share}
@@ -46,6 +63,9 @@
   on:hover={(e) => onhoverB(e.detail)}
 >
   <ChartRuler data-testid="ruler-b" />
+  <ChartLine points="hover" labels="none" data-testid="line-b" />
+  <ChartArea data-testid="area-b" />
+  <ChartReadout slot="actions" emptyText="No sample" data-testid="readout-b" />
   <ChartTooltip slot="tooltip" data-testid="tooltip-b" delay={80} />
 </Chart>
 
