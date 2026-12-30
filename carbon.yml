@@ -1855,6 +1855,18 @@ assets:
         url: https://svelte.carbondesignsystem.com/components/OrderedList
     tags:
       - data-display
+  org-chart:
+    name: Org chart
+    status: stable
+    type: component
+    platform: web
+    framework: svelte
+    thumbnailPath: './thumbnails/org-chart.svg'
+    demoLinks:
+      - type: other
+        name: Documentation
+        action: link
+        url: https://svelte.carbondesignsystem.com/components/OrgChart
   outbox:
     name: Outbox
     status: stable
@@ -3059,6 +3071,18 @@ assets:
         url: https://svelte.carbondesignsystem.com/components/TooltipIcon
     tags:
       - content-element
+  tree-chart:
+    name: Tree chart
+    status: stable
+    type: component
+    platform: web
+    framework: svelte
+    thumbnailPath: './thumbnails/tree-chart.svg'
+    demoLinks:
+      - type: other
+        name: Documentation
+        action: link
+        url: https://svelte.carbondesignsystem.com/components/TreeChart
   tree-select:
     status: stable
     framework: svelte
