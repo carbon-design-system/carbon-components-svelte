@@ -2,6 +2,7 @@ type Id = string | number;
 type TreeMoveNode = {
   id: Id;
   text?: any;
+  editText?: string;
   hasChildren?: boolean;
   nodes?: ReadonlyArray<any>;
 };
@@ -22,6 +23,9 @@ export function applyTreeMove<Nodes extends ReadonlyArray<TreeMoveNode>>(
     index?: number;
   },
 ): Nodes;
+
+/** Sorts names as the tree does, with numbers in order. */
+export const byName: Intl.Collator;
 
 /** Whether a node can hold others, even with none in it. */
 export function isBranch(node: TreeMoveNode): boolean;
@@ -69,6 +73,8 @@ export type TreeMoveModel = {
   getNode: (id: Id) => (TreeMoveNode & { disabled?: boolean }) | null;
   childrenOf: (id: Id | null) => ReadonlyArray<TreeMoveNode>;
   parentIdOf: (id: Id) => Id | null;
+  /** The id after a rename or a move, for ids that hold the name. */
+  currentId: (id: Id, parentId: Id | null, others: ReadonlyArray<Id>) => Id;
   /** The node of a row, or `undefined` for another row. */
   idOf: (row: Element) => Id | undefined;
   isOpen: (id: Id) => boolean;

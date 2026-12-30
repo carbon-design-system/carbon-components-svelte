@@ -186,6 +186,7 @@
    * @property {number} [count] - With `loadChildren`, the number of children the node will load, if known. The node keeps room for them while they load, so the rows below don't move
    * @property {string} [emptyText] - With `loadChildren`, the text for a node that turns out to have no children (e.g., "No backups yet")
    * @property {boolean} [editable] - Whether the node can be renamed inline. Defaults to the tree-level `editable` value; set `false` to opt a single node out.
+   * @property {string} [editText] - The part of `text` that the reader renames, when `text` says more (e.g., "writer" of "internal / writer"). Defaults to `text`
    * @property {TreeNode<Id>[]} [nodes]
    */
 
@@ -1295,6 +1296,7 @@
   import {
     afterUpdate,
     createEventDispatcher,
+    getContext,
     onMount,
     setContext,
     tick,
@@ -1302,6 +1304,7 @@
   import { writable } from "svelte/store";
   import { observeBreakpoint } from "../Breakpoint/breakpoint-observer.js";
   import { breakpoints } from "../Breakpoint/breakpoints.js";
+  import { TREE_MENU_CONTEXT_KEY } from "../constants/context-keys.js";
   import BuiltinErrorFilled from "../icons/ErrorFilled.svelte";
   import { createAnnouncerChannel } from "../utils/announcer.js";
   import { sameArrayItems, sameItemSet } from "../utils/array-set-ops.js";
@@ -2589,7 +2592,7 @@
   function startEdit(node) {
     if (!isNodeEditable(node)) return;
     draft = null;
-    openEdit(node.id, String(node.text ?? ""));
+    openEdit(node.id, String(node.editText ?? node.text ?? ""));
     renameLabel.set(translateWithId("renameNode", { name: labelText }).trim());
   }
 
@@ -2603,6 +2606,11 @@
     editError.set(null);
     editBusy.set(false);
     editingNodeId.set(id);
+  }
+
+  /** @returns {string} */
+  function getEditText() {
+    return editingText;
   }
 
   function closeEdit() {
@@ -2660,6 +2668,22 @@
   }
 
   /**
+   * The id of a node after a change. An id that holds the name, such as a
+   * path, is a new one after a rename or a move.
+   * @param {Node["id"]} id The id before
+   * @param {Node["id"] | null} parentId The branch the node is in now
+   * @param {ReadonlyArray<Node["id"]>} others The ids in that branch before
+   * @returns {Node["id"]}
+   */
+  function currentId(id, parentId, others) {
+    if (getNode(id)) return id;
+    const added = childrenOf(parentId).filter(
+      (node) => !others.includes(node.id),
+    );
+    return added.length === 1 ? added[0].id : id;
+  }
+
+  /**
    * Why the name in the field can't be used. An empty or unchanged one
    * cancels instead.
    * @param {string} name
@@ -2699,15 +2723,18 @@
       return;
     }
     const previousText = editingText;
+    const parentId = parentIdOf(id);
+    const others = childrenOf(parentId).map((node) => node.id);
     closeEdit();
     const saved = sendEdit("rename", { id, text, previousText });
     if (saved) pendingTexts = new Map(pendingTexts).set(id, text);
     await tick();
-    if (refocus) focusRow(id);
+    if (refocus) focusRow(currentId(id, parentId, others));
     if (!saved) return;
 
     await saved;
-    const hadFocus = holdsFocus() && focusedRowId() === id;
+    const hadFocus =
+      holdsFocus() && (focusedRowId() === id || getNode(id) === null);
     if (pendingTexts.get(id) === text) {
       const rest = new Map(pendingTexts);
       rest.delete(id);
@@ -2715,7 +2742,8 @@
     }
     await tick();
     // The row may have moved to the place of its new name.
-    if (hadFocus && focusedRowId() !== id) focusRow(id);
+    const nextId = currentId(id, parentId, others);
+    if (hadFocus && focusedRowId() !== nextId) focusRow(nextId);
   }
 
   /**
@@ -2771,6 +2799,7 @@
     getNode: (id) => getNode(id),
     childrenOf,
     parentIdOf,
+    currentId,
     idOf: nodeIdFromTreeItem,
     isOpen: (id) => expandedIdsSet.has(id),
     setOpen(id, open) {
@@ -2891,7 +2920,7 @@
    * Whether the consumer filled `menu`, so the rows have a button.
    * @type {boolean}
    */
-  const hasMenu = Boolean($$slots.menu);
+  const hasMenu = getContext(TREE_MENU_CONTEXT_KEY) ?? Boolean($$slots.menu);
 
   /** @type {TreeViewMenu | null} */
   let rowMenu = null;
@@ -3041,6 +3070,7 @@
     startEdit,
     editError,
     editBusy,
+    getEditText,
     handleEditOpen,
     handleEditInput,
     handleEditKeyDown,

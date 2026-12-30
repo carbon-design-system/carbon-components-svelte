@@ -102,9 +102,10 @@
       if (up === id) return text("moveInsideItself", params);
     }
     if (parent?.disabled) return text("moveDisabled", { name: params.parent });
+    const name = node.editText ?? node.text;
     const isTaken = model
       .childrenOf(parentId)
-      .some((item) => item.id !== id && item.text === node.text);
+      .some((item) => item.id !== id && item.text === name);
     if (isTaken && model.parentIdOf(id) !== parentId) {
       return text("moveNameTaken", params);
     }
@@ -144,8 +145,9 @@
     to = Math.min(Math.max(to, 0), siblings.length);
     if (stays && from.index === to) return false;
     if (cutId === id) cutId = null;
-    if (!(await send(id, { parentId, index: to }, from, false))) return false;
-    moves = [...moves, { id, from }];
+    const movedId = await send(id, { parentId, index: to }, from, false);
+    if (movedId === null) return false;
+    moves = [...moves, { id: movedId, from }];
     return true;
   }
 
@@ -158,26 +160,30 @@
     if (!model.getNode(id)) return false;
     if (from.parentId !== null && !model.getNode(from.parentId)) return false;
     const undone = await send(id, from, placeOf(id), true);
-    if (!undone) moves = [...moves, last];
-    return undone;
+    if (undone === null) moves = [...moves, last];
+    return undone !== null;
   }
 
   /**
-   * @param {string | number} id
+   * @param {string | number} oldId
    * @param {{ parentId: string | number | null; index: number }} to
    * @param {{ parentId: string | number | null; index: number }} from
    * @param {boolean} isUndo
+   * @returns {Promise<string | number | null>} The id of the node in its new
+   *   place, or `null` when it didn't move
    */
-  async function send(id, to, from, isUndo) {
-    const saved = model.send({ id, ...to, from, undo: isUndo });
-    if (saved && !(await saved)) return false;
+  async function send(oldId, to, from, isUndo) {
+    const others = childIdsOf(to.parentId);
+    const saved = model.send({ id: oldId, ...to, from, undo: isUndo });
+    if (saved && !(await saved)) return null;
     // Not when the reader went somewhere else while it was saved.
     const takesFocus = !saved || model.holdsFocus();
     await tick();
+    const id = model.currentId(oldId, to.parentId, others);
     const now = model.getNode(id) ? placeOf(id) : from;
-    if (now.parentId !== to.parentId) return false;
+    if (now.parentId !== to.parentId) return null;
     if (now.parentId === from.parentId && now.index === from.index) {
-      return false;
+      return null;
     }
     announcer.announce(
       text(isUndo ? "moveUndone" : "moved", {
@@ -186,7 +192,7 @@
       }),
     );
     model.show(id, takesFocus);
-    return true;
+    return id;
   }
 
   /** @type {string | number | null} */

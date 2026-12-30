@@ -272,7 +272,7 @@
         <span class:bx--tree-node__label__details={true}>
           <svelte:component this={icon} class="bx--tree-node__icon" />
           {#if isEditing}
-            <TreeViewNodeInput text={node.text} isBranch />
+            <TreeViewNodeInput isBranch />
           {:else}
             <span id="{domId}__label" class:bx--tree-node__label__text={true}
               ><slot node={mergedNode}>{node.text}</slot></span
@@ -281,10 +281,7 @@
         </span>{:else}
         <svelte:component this={icon} class="bx--tree-node__icon" />
         {#if isEditing}
-          <TreeViewNodeInput
-            text={node.text}
-            isBranch={Array.isArray(node.nodes)}
-          />
+          <TreeViewNodeInput isBranch={Array.isArray(node.nodes)} />
         {:else}
           <span id="{domId}__label" class:bx--tree-node__label__text={true}
             ><slot node={mergedNode}>{node.text}</slot></span

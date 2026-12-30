@@ -406,7 +406,7 @@
       {/if}
       <svelte:component this={icon} class="bx--tree-node__icon" />
       {#if isEditing}
-        <TreeViewNodeInput {text} />
+        <TreeViewNodeInput />
       {:else}
         <span id="{domId}__label" class:bx--tree-node__label__text={true}
           ><slot {node}>{text}</slot></span
