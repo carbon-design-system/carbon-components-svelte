@@ -123,6 +123,8 @@
     }
   }
 
+  // Boxes, violins and dots keep their color: the text color, unless the
+  // caller picks one or highlights a group.
   @media (forced-colors: active) {
     .#{$prefix}--viz-spread__shape,
     .#{$prefix}--viz-violins__median {
@@ -130,10 +132,6 @@
       fill-opacity: 1;
     }
 
-    .#{$prefix}--viz-spread__shape,
-    .#{$prefix}--viz-boxes__whisker,
-    .#{$prefix}--viz-boxes__median,
-    .#{$prefix}--viz-boxes__outlier,
     .#{$prefix}--viz-violins__box,
     .#{$prefix}--viz-violins__median,
     .#{$prefix}--viz-errors__bar,
@@ -144,7 +142,6 @@
     }
 
     .#{$prefix}--viz-swarm__dot {
-      fill: CanvasText;
       stroke: Canvas;
     }
 

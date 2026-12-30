@@ -51,4 +51,25 @@ test.describe("viz spread of values", () => {
       await expect.poll(faults).toEqual([]);
     });
   }
+
+  test("a highlighted group differs from the others in forced colors", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ forcedColors: "active" });
+    const colors = await page.evaluate(() => {
+      const strokes = (selector: string, name: "stroke" | "fill") =>
+        [...document.querySelectorAll("figure")].flatMap((figure) => {
+          const marks = [...figure.querySelectorAll(selector)];
+          return figure.getAttribute("aria-label")?.startsWith("Flange") &&
+            marks.length > 0
+            ? [new Set(marks.map((mark) => getComputedStyle(mark)[name])).size]
+            : [];
+        });
+      return [
+        ...strokes(".bx--viz-spread__shape", "stroke"),
+        ...strokes(".bx--viz-swarm__dot", "fill"),
+      ];
+    });
+    expect(colors).toEqual([2, 2, 2]);
+  });
 });
