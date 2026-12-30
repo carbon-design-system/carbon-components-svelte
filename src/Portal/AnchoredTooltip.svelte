@@ -38,6 +38,12 @@
   /** Set to `false` to keep the tooltip open when the anchor is activated. */
   export let dismissOnClick = true;
 
+  /**
+   * Class for the tooltip's box.
+   * @type {string | undefined}
+   */
+  export let contentClass = undefined;
+
   import { onMount } from "svelte";
   import { createAnchoredTooltip } from "../utils/anchored-tooltip.js";
   import { noop } from "../utils/noop.js";
@@ -78,6 +84,7 @@
   open={enabled && $open}
   {text}
   tooltipType="icon"
+  {contentClass}
   intrinsicAlign={align}
   {...gaps}
   on:mouseenter={tooltip.handleTooltipMouseenter}

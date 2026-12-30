@@ -170,4 +170,49 @@ describe("CopyText", () => {
     expect(root).toHaveAttribute("id", "endpoint");
     expect(root).toHaveAttribute("title", "Endpoint");
   });
+
+  describe("short", () => {
+    const sha = "697189126cdfeb13f6f5f31f462ba2ff366cbe66";
+
+    it("shows the short form and copies all of the text", async () => {
+      render(CopyText, { props: { text: sha, extra: { short: 7 } } });
+      const shown = screen.getByText("6971891");
+      expect(shown).toHaveAccessibleDescription(sha);
+
+      await user.click(screen.getByRole("button"));
+      expect(writeText).toHaveBeenCalledWith(sha);
+    });
+
+    it("shows all of the text in a tooltip on focus", async () => {
+      render(CopyText, { props: { text: sha, extra: { short: 7 } } });
+      await user.tab();
+      expect(screen.getByText("6971891")).toHaveFocus();
+      const box = document.querySelector(".bx--tooltip-portal__content");
+      expect(box).toHaveTextContent(sha);
+    });
+
+    it("has no tab stop or description when nothing is cut", () => {
+      render(CopyText, { props: { text: "v2.14", extra: { short: 7 } } });
+      const shown = screen.getByText("v2.14");
+      expect(shown).not.toHaveAttribute("tabindex");
+      expect(shown).not.toHaveAttribute("aria-describedby");
+    });
+
+    it("is replaced by the slot", () => {
+      render(CopyText, {
+        props: { text: sha, useSlot: true, extra: { short: 7 } },
+      });
+      expect(screen.getByTestId("copy-text")).toHaveTextContent("host:5432");
+      expect(screen.queryByText("6971891")).not.toBeInTheDocument();
+    });
+
+    it("describes the link with all of the text", () => {
+      render(CopyText, {
+        props: { text: sha, extra: { short: 7, href: "#/commit" } },
+      });
+      const link = screen.getByRole("link", { name: "6971891" });
+      expect(link).toHaveAttribute("href", "#/commit");
+      expect(link).toHaveAccessibleDescription(sha);
+    });
+  });
 });

@@ -1,4 +1,5 @@
 @import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/typography";
 @import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
 
 /// CopyText: inline text with a compact trailing copy button
@@ -19,6 +20,39 @@
   .#{$prefix}--copy-text__value {
     padding-inline-end: $carbon--spacing-02 + $carbon--spacing-06;
     overflow-wrap: anywhere;
+  }
+
+  // Carbon's link is a flex box, which would wrap as a whole and leave the
+  // button alone on the next line.
+  .#{$prefix}--copy-text__value > .#{$prefix}--link {
+    display: inline;
+  }
+
+  // An id reads from left to right, whatever the page does, and a break in
+  // it would look like a space.
+  .#{$prefix}--copy-text .#{$prefix}--copy-text__id {
+    direction: ltr;
+    font-family: carbon--font-family("mono");
+    font-size: 0.875em;
+    letter-spacing: 0;
+    unicode-bidi: isolate;
+    white-space: nowrap;
+  }
+
+  .#{$prefix}--copy-text__id--cut:focus-visible {
+    outline: 1px solid $focus;
+    outline-offset: 1px;
+  }
+
+  // On one line where the window has the room for it.
+  .#{$prefix}--tooltip-portal[data-tooltip-type="icon"]
+    .#{$prefix}--tooltip-portal__content.#{$prefix}--copy-text__full {
+    direction: ltr;
+    font-family: carbon--font-family("mono");
+    font-size: to-rem(12px);
+    letter-spacing: 0;
+    max-inline-size: min(#{to-rem(640px)}, calc(100vw - #{to-rem(64px)}));
+    text-align: start;
   }
 
   // Pull the button's 24px box into the line height so it never grows the

@@ -14,6 +14,21 @@
    */
   export let text = undefined;
 
+  /**
+   * Specify how many characters of `text` to show, for an id that is too
+   * long, such as the 40 characters of a commit. The value is set in
+   * monospace, and all of it is in a tooltip on hover and focus. The default
+   * slot replaces the short form.
+   * @type {number | undefined}
+   */
+  export let short = undefined;
+
+  /**
+   * Set the `href` to make the value a link.
+   * @type {string | undefined}
+   */
+  export let href = undefined;
+
   /** Set the title and ARIA label for the copy button */
   export let iconDescription = "Copy to clipboard";
 
@@ -71,6 +86,8 @@
   export let ref = null;
 
   import CopyButton from "../CopyButton/CopyButton.svelte";
+  import Link from "../Link/Link.svelte";
+  import AnchoredTooltip from "../Portal/AnchoredTooltip.svelte";
   import { splitAriaNaming } from "../utils/aria-naming.js";
   import { COPY_FEEDBACK_TIMEOUT_MS } from "../utils/copy-feedback.js";
   import { copyText } from "../utils/copy-text.js";
@@ -85,6 +102,16 @@
   /** @type {null | HTMLSpanElement} */
   let valueNode = null;
 
+  $: isId = short !== undefined && text !== undefined && !$$slots.default;
+  $: shown = isId ? text?.slice(0, short) : text;
+  $: isCut = shown !== text;
+  $: fullId = `${valueId}-full`;
+
+  /** @type {null | HTMLAnchorElement} */
+  let linkNode = null;
+  /** @type {null | HTMLElement} */
+  let idNode = null;
+
   $: ({
     ariaLabel,
     ariaLabelledBy,
@@ -95,8 +122,21 @@
 
 <span bind:this={ref} class:bx--copy-text={true} {...wrapperProps}>
   <span bind:this={valueNode} id={valueId} class:bx--copy-text__value={true}
-    ><slot>{text ?? ""}</slot></span
-  ><CopyButton
+    >{#if href}<Link
+        bind:ref={linkNode}
+        {href}
+        class={isId ? "bx--copy-text__id" : undefined}
+        aria-describedby={isCut ? fullId : undefined}
+        ><slot>{shown ?? ""}</slot></Link
+      >{:else if isId}<svelte:element
+        this={"span"}
+        bind:this={idNode}
+        class:bx--copy-text__id={true}
+        class:bx--copy-text__id--cut={isCut}
+        tabindex={isCut ? 0 : undefined}
+        aria-describedby={isCut ? fullId : undefined}>{shown}</svelte:element
+      >{:else}<slot>{text ?? ""}</slot>{/if}</span
+  >{#if isCut}<span id={fullId} hidden>{text}</span>{/if}<CopyButton
     kind="ghost"
     size="sm"
     {iconDescription}
@@ -115,3 +155,12 @@
     on:copy:error
   />
 </span>
+{#if isCut}
+  <AnchoredTooltip
+    anchor={href ? linkNode : idNode}
+    text={text ?? ""}
+    align="start"
+    dismissOnClick={Boolean(href)}
+    contentClass="bx--copy-text__full"
+  />
+{/if}
