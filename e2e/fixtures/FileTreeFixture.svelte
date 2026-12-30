@@ -1,6 +1,21 @@
 <script lang="ts">
   import { ContextMenuOption, FileTree } from "carbon-components-svelte";
 
+  const params = new URLSearchParams(location.search);
+  const large = params.has("large");
+  const manyFolders = ["services"];
+  const manyFiles = ["fees", "ledger", "payments"].flatMap((service) => {
+    manyFolders.push(`services/${service}`);
+    return ["reader", "writer"].flatMap((part) => {
+      const folder = `services/${service}/${part}`;
+      manyFolders.push(folder);
+      return Array.from(
+        { length: 50 },
+        (_, i) => `${folder}/batch_${i + 10}.go`,
+      );
+    });
+  });
+
   const PGPOOL = "platform/pgpool/pgpool.go";
   const paths = [
     "db/migration/V41__returned_at.sql",
@@ -40,7 +55,18 @@
   ];
 </script>
 
-<div class="trees">
+{#if large}
+  <FileTree
+    labelText="Files"
+    paths={manyFiles}
+    expandedIds={manyFolders}
+    virtualize
+    stickyParents
+    variant={params.has("ghost") ? "ghost" : undefined}
+  />
+{/if}
+
+<div class="trees" hidden={large}>
   <div data-testid="file-tree">
     <FileTree
       labelText="Changed files"
@@ -72,7 +98,7 @@
 </div>
 
 <style>
-  .trees {
+  .trees:not([hidden]) {
     display: grid;
     gap: 1rem;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));

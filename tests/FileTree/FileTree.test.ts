@@ -1,4 +1,10 @@
-import { cleanup, render, screen, waitFor } from "@testing-library/svelte";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/svelte";
 import type FileTree from "carbon-components-svelte/FileTree/FileTree.svelte";
 import { tick } from "svelte";
 import { treeItemById } from "../utils/tree-item-by-id";
@@ -27,6 +33,26 @@ function mount(props: object = {}) {
 }
 
 describe("FileTree", () => {
+  it("keeps the folders of the first row at the top with `stickyParents`", async () => {
+    const files = Array.from({ length: 40 }, (_, i) => `src/port/${i}.ts`);
+    mount({
+      paths: ["src/main.ts", ...files],
+      expandedIds: ["src", "src/port"],
+      virtualize: { containerHeight: 320 },
+      stickyParents: true,
+    });
+    const tree = screen.getByRole("tree");
+
+    tree.scrollTop = 320;
+    await fireEvent.scroll(tree);
+    await tick();
+
+    const names = tree.querySelectorAll(
+      ".bx--tree-sticky .bx--tree-node__label__text",
+    );
+    expect([...names].map((name) => name.textContent)).toEqual(["src", "port"]);
+  });
+
   it("lists folders first, then by name, and joins folders with one child", () => {
     mount({ expandedIds: ["platform", "services/ledger/internal/writer"] });
 
