@@ -1110,6 +1110,18 @@ assets:
         name: Documentation
         action: link
         url: https://svelte.carbondesignsystem.com/components/Flag
+  flame-graph:
+    name: Flame graph
+    status: stable
+    type: component
+    platform: web
+    framework: svelte
+    thumbnailPath: './thumbnails/flame-graph.svg'
+    demoLinks:
+      - type: other
+        name: Documentation
+        action: link
+        url: https://svelte.carbondesignsystem.com/components/FlameGraph
   floating-portal:
     name: Floating portal
     status: stable
@@ -1312,6 +1324,18 @@ assets:
         name: Documentation
         action: link
         url: https://svelte.carbondesignsystem.com/components/Histogram
+  icicle-chart:
+    name: Icicle chart
+    status: stable
+    type: component
+    platform: web
+    framework: svelte
+    thumbnailPath: './thumbnails/icicle-chart.svg'
+    demoLinks:
+      - type: other
+        name: Documentation
+        action: link
+        url: https://svelte.carbondesignsystem.com/components/IcicleChart
   icon-indicator:
     name: Icon indicator
     status: stable
@@ -3019,6 +3043,18 @@ assets:
         url: https://svelte.carbondesignsystem.com/components/TreeViewGrid
     tags:
       - content-element
+  treemap-chart:
+    name: Treemap chart
+    status: stable
+    type: component
+    platform: web
+    framework: svelte
+    thumbnailPath: './thumbnails/treemap-chart.svg'
+    demoLinks:
+      - type: other
+        name: Documentation
+        action: link
+        url: https://svelte.carbondesignsystem.com/components/TreemapChart
   truncate:
     name: Truncate
     status: stable
