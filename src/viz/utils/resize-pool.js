@@ -4,7 +4,7 @@
 
 /** @type {ResizeObserver | null} */
 let observer = null;
-/** @type {Map<Element, (width: number, height: number) => void>} */
+/** @type {Map<Element, Set<(width: number, height: number) => void>>} */
 const callbacks = new Map();
 /** @type {Map<Element, { width: number, height: number }>} */
 const pending = new Map();
@@ -13,7 +13,8 @@ let frame = 0;
 function flush() {
   frame = 0;
   for (const [node, size] of pending) {
-    callbacks.get(node)?.(size.width, size.height);
+    for (const callback of callbacks.get(node) ?? [])
+      callback(size.width, size.height);
   }
   pending.clear();
 }
@@ -43,11 +44,14 @@ function onResize(entries) {
 export function observeResize(node, callback) {
   if (typeof ResizeObserver === "undefined") return () => {};
   if (!observer) observer = new ResizeObserver(onResize);
-  callbacks.set(node, callback);
+  const own = callbacks.get(node) ?? new Set();
+  callbacks.set(node, own);
+  own.add(callback);
   observer.observe(node);
 
   return () => {
-    if (!callbacks.delete(node)) return;
+    if (!own.delete(callback) || own.size > 0) return;
+    callbacks.delete(node);
     pending.delete(node);
     observer?.unobserve(node);
     if (callbacks.size === 0) {
