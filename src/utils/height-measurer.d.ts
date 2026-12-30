@@ -35,6 +35,11 @@ export type HeightMeasurer = {
    * elements again rather than waiting for one of them to resize.
    */
   clear: () => void;
+  /**
+   * Move every measurement to the item it is for, once the first `count`
+   * items are gone, and return them. Reports nothing.
+   */
+  shift: (count: number) => number[];
   /** Stop observing for good. */
   disconnect: () => void;
 };

@@ -1,5 +1,6 @@
 import {
   getBoundedScrollTop,
+  getItemScrollTop,
   getMeasuredAverage,
   getMeasuredScrollCorrection,
   getVisibleRange,
@@ -295,6 +296,49 @@ describe("getBoundedScrollTop", () => {
         itemCount,
       }),
     ).toBe(expected);
+  });
+});
+
+describe("getItemScrollTop", () => {
+  const place = (
+    index: number,
+    block: "start" | "center" | "end" | "nearest",
+    options = {},
+  ) =>
+    getItemScrollTop({
+      index,
+      block,
+      currentScrollTop: 400,
+      itemCount: 100,
+      itemHeight: 40,
+      containerHeight: 200,
+      ...options,
+    });
+
+  it("puts the item at the start, the center, or the end", () => {
+    expect(place(50, "start")).toBe(2000);
+    expect(place(50, "center")).toBe(1920);
+    expect(place(50, "end")).toBe(1840);
+  });
+
+  it("scrolls to the nearest edge, and not for an item in view", () => {
+    expect(place(5, "nearest")).toBe(200);
+    expect(place(12, "nearest")).toBe(400);
+    expect(place(20, "nearest")).toBe(640);
+  });
+
+  it("stays in the scrollable range", () => {
+    expect(place(0, "end")).toBe(0);
+    expect(place(99, "start")).toBe(3800);
+  });
+
+  it("shows the start of an item taller than the viewport", () => {
+    const heights = [100, 100, 500, 100, 100];
+    for (const block of ["start", "center", "end", "nearest"] as const) {
+      expect(
+        place(2, block, { heights, itemCount: 5, currentScrollTop: 0 }),
+      ).toBe(200);
+    }
   });
 });
 

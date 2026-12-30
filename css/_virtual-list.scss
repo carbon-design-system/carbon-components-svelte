@@ -14,6 +14,13 @@
     overflow-y: auto;
     position: relative;
   }
+
+  // Its items don't count for its height, so a parent without one doesn't
+  // grow to hold them all.
+  .#{$prefix}--virtual-list--fill {
+    contain: size;
+    min-block-size: 0;
+  }
 }
 
 @include exports("virtual-list") {

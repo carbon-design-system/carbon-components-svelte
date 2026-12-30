@@ -89,6 +89,7 @@ function readIndex(node) {
  * @returns {{
  *   sync: (container: Element | null | undefined) => void,
  *   clear: () => void,
+ *   shift: (count: number) => number[],
  *   disconnect: () => void
  * }}
  */
@@ -241,5 +242,22 @@ export function createHeightMeasurer({ onMeasure, includeMargins = false }) {
     onMeasure(heights, prevHeights);
   }
 
-  return { sync, clear, disconnect: unobserveAll };
+  /**
+   * Move every measurement to the item it is for, once the first `count`
+   * items are gone. The caller places its own scroll position, so nothing is
+   * reported.
+   * @param {number} count
+   * @returns {number[]} The heights by their new index.
+   */
+  function shift(count) {
+    if (batched !== null) {
+      batched = new Map(
+        [...batched].map(([index, height]) => [index - count, height]),
+      );
+    }
+    heights = heights.slice(count);
+    return heights;
+  }
+
+  return { sync, clear, shift, disconnect: unobserveAll };
 }
