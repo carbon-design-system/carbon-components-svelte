@@ -174,11 +174,20 @@ export function placeMarkerLabels(markers, width, gap = 4) {
  * A label cut to its room, with an ellipsis, or whole when it fits.
  * @param {string} text
  * @param {number} room In pixels.
+ * @param {(text: string) => number} [widthOf]
  */
-export function fitLabel(text, room) {
-  if (labelWidth(text) <= room) return text;
-  const chars = Math.max(1, Math.floor((room - 4) / 6.5) - 1);
-  return `${text.slice(0, chars).trimEnd()}…`;
+export function fitLabel(text, room, widthOf = labelWidth) {
+  if (widthOf(text) <= room) return text;
+  /** @param {number} chars */
+  const cut = (chars) => `${text.slice(0, chars).trimEnd()}…`;
+  let least = 1;
+  let most = Math.max(1, text.length - 1);
+  while (least < most) {
+    const chars = Math.ceil((least + most) / 2);
+    if (widthOf(cut(chars)) <= room) least = chars;
+    else most = chars - 1;
+  }
+  return cut(least);
 }
 
 /**

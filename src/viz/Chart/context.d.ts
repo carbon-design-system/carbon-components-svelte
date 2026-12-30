@@ -255,6 +255,7 @@ export type ChartTip = {
   x: number;
   /** The top and the bottom of what it is about, in pixels of the plot. */
   y: [top: number, bottom: number];
+  /** Empty when the first row says it all. */
   title: string;
   rows: ReadonlyArray<{ label: string; value: string; color?: string }>;
 };
@@ -274,6 +275,18 @@ export type ChartToolbarContext = Pick<
   | "highlight"
   | "showAt"
   | "readTable"
+>;
+
+/** The part of the context that `ChartLegend` reads. */
+export type ChartLegendContext = Pick<
+  ChartContext<any>,
+  | "groups"
+  | "state"
+  | "toggleSeries"
+  | "isolateSeries"
+  | "emphasis"
+  | "named"
+  | "shapes"
 >;
 
 export const CHART_CONTEXT: "carbon:viz:Chart";

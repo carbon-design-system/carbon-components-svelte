@@ -34,6 +34,12 @@ const POINTS = [
   { day: 2, load: 25, zone: "west" },
 ];
 const MORE_POINTS = [...POINTS, { day: 3, load: 70, zone: "east" }];
+const NODES_TREE = [
+  { id: "all", parent: null },
+  { id: "a", parent: "all", size: 3 },
+  { id: "b", parent: "all", size: 1 },
+];
+const MORE_NODES_TREE = [...NODES_TREE, { id: "c", parent: "a", size: 2 }];
 const SHARES = [
   { id: "a", label: "Alpha", value: 1600 },
   { id: "b", label: "Beta", value: 40 },
@@ -108,6 +114,18 @@ export const SETUPS: Record<string, Setup> = {
   BulletChart: {
     props: { value: 40, target: 60, max: 100 },
     to: { bands: [20, 50] },
+  },
+  FlameGraph: {
+    props: { data: NODES_TREE, id: "id", parent: "parent", value: "size" },
+    to: { data: MORE_NODES_TREE, root: "a", maxDepth: 1 },
+  },
+  IcicleChart: {
+    props: { data: NODES_TREE, id: "id", parent: "parent", value: "size" },
+    to: { data: MORE_NODES_TREE, root: "a", maxDepth: 1, hidden: ["a"] },
+  },
+  TreemapChart: {
+    props: { data: POINTS, value: "load", label: "day", group: "zone" },
+    to: { data: MORE_POINTS, root: "west", hidden: ["east"] },
   },
   BumpChart: {
     props: { data: POINTS, x: "day", y: "load", series: "zone" },

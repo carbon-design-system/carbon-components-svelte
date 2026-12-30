@@ -1,6 +1,7 @@
 <script>
   /**
    * @event {{ index: number }} step Fires when a key moves to another stop, and with `-1` when the focus leaves.
+   * @event {{ key: string | number; isolate: boolean }} toggle Fires when a name in the legend is pressed. `isolate` is `true` with the Alt key, which hides the others.
    * @event {{ index: number; originalEvent: Event }} select Fires when Enter or Space is pressed on a stop.
    * @event {{ width: number; height: number }} resize Fires with the width of the plot, and with the height a fullscreen chart leaves for it, or 0.
    */
@@ -22,6 +23,13 @@
 
   /** The height of the plot in pixels, or 0 to follow its content. */
   export let height = 0;
+
+  /**
+   * The width over the height, for a plot whose height follows its width. It
+   * holds the place until the plot is measured. `height` still says how tall
+   * the drawing is.
+   */
+  export let ratio = 0;
 
   /** Set to `false` when the slot is HTML, which no image can be made of. */
   export let drawn = true;
@@ -53,7 +61,7 @@
 
   /**
    * The table view, written as the chart writes its values.
-   * @type {() => { columns: ReadonlyArray<string>; rows: ReadonlyArray<{ key: string; name: string; cells: ReadonlyArray<string> }> }}
+   * @type {() => { columns: ReadonlyArray<string>; rows: ReadonlyArray<{ key: string; name: string; cells: ReadonlyArray<string> }>; textColumns?: number }}
    */
   export let table = () => ({ columns: [], rows: [] });
 
@@ -65,6 +73,15 @@
 
   /** @type {ReadonlyArray<{ label: string; color: string; shape?: import("../utils/state-shape.js").StateShape }>} */
   export let legend = [];
+
+  /**
+   * The names of a legend that shows and hides them, in place of `legend`.
+   * @type {ReadonlyArray<{ key: string; label: string; color: string; hidden: boolean }> | null}
+   */
+  export let groups = null;
+
+  /** The accessible name of that legend. */
+  export let groupsLabel = "Groups";
 
   /**
    * What the tooltip says, and where in the plot.
@@ -89,6 +106,7 @@
   import { heightLeft, toggleFullscreen } from "../utils/fullscreen.js";
   import { observeResize } from "../utils/resize-pool.js";
   import { createTooltipTiming } from "../utils/tooltip-timing.js";
+  import ChartLegend from "./ChartLegend.svelte";
   import ChartTableView from "./ChartTableView.svelte";
   import ChartToolbar from "./ChartToolbar.svelte";
   import ChartTooltipRow from "./ChartTooltipRow.svelte";
@@ -99,12 +117,19 @@
   const summaryId = useId("ccs-viz-summary");
   const viewStore = writable(view);
   const isFullscreen = writable(false);
+  /** @type {import("svelte/store").Writable<any[]>} */
+  const groupStore = writable([]);
+  const stateStore = writable(
+    /** @type {"ready" | "loading" | "empty" | "error"} */ ("ready"),
+  );
   const timing = createTooltipTiming();
   const { shown: tipShown } = timing;
 
   /** Room for a sentence where the content has no height of its own. */
   const STATE_HEIGHT = 160;
   const TABLE_ROW = 32;
+  /** The table of a low chart gets this much. */
+  const LEAST_TABLE = 240;
   /** How much taller than the chart a table may be before it scrolls. */
   const TABLE_SLACK = 16;
 
@@ -118,20 +143,33 @@
 
   $: viewStore.set(view);
   $: ready = !loading && !error && !empty;
-  $: plotHeight = height || (ready ? 0 : STATE_HEIGHT);
+  $: groupStore.set([...(groups ?? [])]);
+  $: stateStore.set(
+    loading ? "loading" : error ? "error" : empty ? "empty" : "ready",
+  );
+  $: isScaled = ratio > 0 && measured === 0;
+  $: plotHeight = isScaled ? 0 : height || (ready ? 0 : STATE_HEIGHT);
+  $: names = groups ? groups.filter((group) => !group.hidden) : legend;
   $: name = title || $$restProps["aria-label"] || undefined;
   $: timing.settle(tip);
   $: if (tip) placeTip(tip);
   $: tableRows = view === "table" ? table() : null;
   // Cutting only a few pixels off the last row would look like a fault.
+  $: tableHeight = Math.max(height, LEAST_TABLE);
   $: isTableScrolled =
     tableRows !== null &&
     height > 0 &&
-    (tableRows.rows.length + 1) * TABLE_ROW > height + TABLE_SLACK;
+    (tableRows.rows.length + 1) * TABLE_ROW > tableHeight + TABLE_SLACK;
 
-  /** @type {import("./context.js").ChartToolbarContext} */
+  /** @type {import("./context.js").ChartToolbarContext & import("./context.js").ChartLegendContext} */
   const context = {
-    groups: readable([]),
+    groups: groupStore,
+    state: stateStore,
+    toggleSeries: (key) => dispatch("toggle", { key, isolate: false }),
+    isolateSeries: (key) => dispatch("toggle", { key, isolate: true }),
+    emphasis: writable(null),
+    named: writable(false),
+    shapes: readable(new Map()),
     ranges: readable(new Map()),
     scales: readable(/** @type {any} */ ({})),
     zoom: readable(null),
@@ -147,7 +185,7 @@
       svg && ref
         ? exportPlot(svg, ref, format, {
             title,
-            legend: [...legend, ...(ramp?.steps ?? [])],
+            legend: [...names, ...(ramp?.steps ?? [])],
           })
         : Promise.reject(new Error("The chart is not mounted")),
     readTable: () => read(),
@@ -273,10 +311,12 @@
       </div>
     {/if}
   </div>
+  <slot name="above" />
   <div
     bind:this={plot}
     class:bx--viz-chart__plot={true}
     style:height={plotHeight ? `${plotHeight}px` : undefined}
+    style:aspect-ratio={isScaled ? ratio : undefined}
     hidden={view === "table"}
     use:timing.track
     on:focusout={() => {
@@ -321,7 +361,7 @@
         bind:this={svg}
         class:bx--viz-chart__svg={true}
         viewBox="0 0 {width} {height}"
-        {height}
+        height={isScaled ? "100%" : height}
         aria-hidden="true"
       >
         <slot />
@@ -337,10 +377,14 @@
         class:bx--viz-chart-tooltip--flipped={tipFlipped}
         class:bx--viz-chart-tooltip--above={tipAbove}
         aria-hidden="true"
+        style:--bx-viz-before="{tip.x * (measured || width)}px"
+        style:--bx-viz-after="{(1 - tip.x) * (measured || width)}px"
         style:left="{tip.x * 100}%"
         style:top="{tip.y[tipAbove ? 0 : 1]}px"
       >
-        <div class:bx--viz-chart-tooltip__title={true}>{tip.title}</div>
+        {#if tip.title}
+          <div class:bx--viz-chart-tooltip__title={true}>{tip.title}</div>
+        {/if}
         {#each tip.rows as { label, value, color } (label)}
           <ChartTooltipRow
             {label}
@@ -355,19 +399,25 @@
   {#if tableRows}
     <div
       class:bx--viz-chart__table={true}
-      style:max-height={isTableScrolled ? `${height}px` : undefined}
+      style:max-height={isTableScrolled ? `${tableHeight}px` : undefined}
     >
       <ChartTableView
         label={title ? `${title}, data table` : "data table"}
         columns={tableRows.columns}
         rows={tableRows.rows}
+        textColumns={tableRows.textColumns}
       />
     </div>
   {/if}
   {#if summary && ready}
     <p id={summaryId} class:bx--visually-hidden={true}>{summary}</p>
   {/if}
-  {#if legend.length > 0}
+  {#if groups}
+    <ChartLegend label={groupsLabel} let:series
+      ><bdi>{groups.find(({ key }) => key === series)?.label ?? series}</bdi
+      ></ChartLegend
+    >
+  {:else if legend.length > 0}
     <div class:bx--viz-legend={true} aria-hidden="true">
       {#each legend as { label, color, shape } (label)}
         <span class:bx--viz-legend__name={true} style:--bx-viz-color={color}>
