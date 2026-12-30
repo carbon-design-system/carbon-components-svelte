@@ -15,3 +15,15 @@ export function notesAt(notes, x, series) {
     .map((note) => note.label);
   return [...new Set(labels)];
 }
+
+/**
+ * The drawings of the notes about the hovered x.
+ *
+ * @param {ReadonlyArray<import("./context.d.ts").ChartNote>} notes
+ * @param {{ x: number } | null} hover
+ * @returns {import("./context.d.ts").ChartNoteMark[]}
+ */
+export function marksAt(notes, hover) {
+  if (!hover) return [];
+  return notes.flatMap(({ x, mark }) => (mark && x === hover.x ? [mark] : []));
+}

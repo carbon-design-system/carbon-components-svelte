@@ -26,12 +26,14 @@
   export let series = undefined;
 
   import { getContext, onMount } from "svelte";
+  import ChartNoteMark from "./ChartNoteMark.svelte";
   import { CHART_CONTEXT } from "./context.js";
   import { holdLimits } from "./hold-limits.js";
   import { datumAt, pickGroups, yScaleOf } from "./model.js";
 
   /** More of them than this are only counted in the description. */
   const MOST_SAID = 5;
+  const ANOMALY = /** @type {const} */ ("anomaly");
 
   /** @type {import("./context.js").ChartContext<T>} */
   const { groups, scales, clip, describeLimit, setNotes } =
@@ -47,10 +49,6 @@
   $: flagged = flaggedIn(
     pickGroups($groups, series).filter((group) => !group.hidden),
     when,
-  );
-  $: setNotes(
-    own,
-    flagged.map(({ x, group }) => ({ x, label, series: group.key })),
   );
   $: limits.set(
     flagged.length === 0
@@ -69,15 +67,21 @@
         ],
   );
   // Depends on the data and the scales only, so hover never draws one again.
-  $: markers = flagged.map(({ key, x, y, group }) => ({
-    key,
-    d: diamond(
-      $scales.x.map(x),
-      yScaleOf($scales, group).map(y),
-      size / 2,
-      $scales.horizontal,
-    ),
-  }));
+  $: markers = flagged.map((point) => {
+    const along = $scales.x.map(point.x);
+    const across = yScaleOf($scales, point.group).map(point.y);
+    const [x, y] = $scales.horizontal ? [across, along] : [along, across];
+    return { ...point, mark: { x, y, size, kind: ANOMALY, clip: $clip } };
+  });
+  $: setNotes(
+    own,
+    markers.map(({ x, group, mark }) => ({
+      x,
+      label,
+      series: group.key,
+      mark,
+    })),
+  );
 
   /**
    * @param {ReadonlyArray<import("./model.js").ChartGroup<T>>} list
@@ -100,21 +104,10 @@
       }),
     );
   }
-
-  /**
-   * @param {number} along
-   * @param {number} across
-   * @param {number} half
-   * @param {boolean} horizontal
-   */
-  function diamond(along, across, half, horizontal) {
-    const [x, y] = horizontal ? [across, along] : [along, across];
-    return `M${x},${y - half}l${half},${half}l${-half},${half}l${-half},${-half}Z`;
-  }
 </script>
 
-<g clip-path={$clip} aria-hidden="true" {...$$restProps}>
-  {#each markers as { key, d } (key)}
-    <path class:bx--viz-anomalies__marker={true} {d} />
+<g aria-hidden="true" {...$$restProps}>
+  {#each markers as { key, mark } (key)}
+    <ChartNoteMark {mark} />
   {/each}
 </g>

@@ -55,6 +55,18 @@ export type ChartNote = {
   x: number;
   label: string;
   series?: ChartSeriesKey;
+  /** Its drawing. While the cursor is there, the chart puts it over the data. */
+  mark?: ChartNoteMark;
+};
+
+/** The drawing of a note: a ring, or a diamond for an anomaly. */
+export type ChartNoteMark = {
+  /** Its middle, in pixels. */
+  x: number;
+  y: number;
+  size: number;
+  kind?: "anomaly" | "error" | "warning" | "success" | "info";
+  clip?: string;
 };
 
 /** What the marks of a preset register once they mount. */

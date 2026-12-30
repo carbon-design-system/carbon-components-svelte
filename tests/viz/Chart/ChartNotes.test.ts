@@ -10,6 +10,15 @@ const goTo = async (minute: number) => {
 const tooltip = () => document.querySelector(".bx--viz-chart-tooltip");
 const markers = () => screen.getByTestId("anomalies").querySelectorAll("path");
 
+/** The marks that come after the hovered point, so they are drawn over it. */
+const marksOnTop = (mark: string) => {
+  const dot = document.querySelector(".bx--viz-line__point--hover") as Element;
+  return [...document.querySelectorAll(mark)].filter(
+    (node) =>
+      dot.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING,
+  );
+};
+
 describe("ChartAnnotations", () => {
   const items = [{ x: 2, y: 60, label: "Deploy" }];
 
@@ -29,6 +38,18 @@ describe("ChartAnnotations", () => {
 
     await rerender({ items: null });
     expect(plot()).not.toHaveAccessibleDescription(/Deploy/);
+  });
+
+  it("draws a mark over the hovered point, only while it is there", async () => {
+    render(ChartNotes, { items, when: (row) => row.minute === 2 });
+
+    await goTo(2);
+    expect(marksOnTop(".bx--viz-annotations__point")).toHaveLength(1);
+    expect(marksOnTop(".bx--viz-anomalies__marker")).toHaveLength(1);
+
+    await goTo(3);
+    expect(marksOnTop(".bx--viz-annotations__point")).toHaveLength(0);
+    expect(marksOnTop(".bx--viz-anomalies__marker")).toHaveLength(0);
   });
 
   it("keeps a note above the data inside the plot", () => {

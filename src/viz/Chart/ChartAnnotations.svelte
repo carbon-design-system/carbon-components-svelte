@@ -10,6 +10,7 @@
   export let items = [];
 
   import { getContext, onMount } from "svelte";
+  import ChartNoteMark from "./ChartNoteMark.svelte";
   import { dataX, placeAnnotations } from "./annotation-layout.js";
   import { CHART_CONTEXT } from "./context.js";
   import { extentOf, holdExtent } from "./extent.js";
@@ -26,6 +27,9 @@
     setNotes,
   } = getContext(CHART_CONTEXT);
 
+  /** The width of a mark, in pixels, without its line. */
+  const SIZE = 8;
+
   const key = {};
   const extent = holdExtent(includeY);
   const limits = holdLimits(describeLimit);
@@ -37,18 +41,27 @@
   });
 
   $: extent.set(extentOf(items.map((item) => item.y)));
-  $: noted = items.flatMap(({ x, y, label }) => {
+  $: noted = items.flatMap(({ x, y, label }, index) => {
     const at = dataX($scales, x);
     return label && Number.isFinite(at) && Number.isFinite(y)
-      ? [{ x: at, y, label }]
+      ? [{ index, x: at, y, label }]
       : [];
   });
   $: limits.set(
-    noted.map(({ label, ...point }) => ({ label, points: [point] })),
+    noted.map(({ x, y, label }) => ({ label, points: [{ x, y }] })),
   );
-  $: setNotes(key, noted);
   // Depends on the data and the scales only, so hover never places one again.
-  $: placed = placeAnnotations(items, $groups, $scales, $banded);
+  $: placed = placeAnnotations(items, $groups, $scales, $banded).map(
+    (place) => ({
+      ...place,
+      mark: { x: place.x, y: place.y, size: SIZE, kind: place.item.kind },
+    }),
+  );
+  $: marks = new Map(placed.map(({ index, mark }) => [index, mark]));
+  $: setNotes(
+    key,
+    noted.map(({ index, x, label }) => ({ x, label, mark: marks.get(index) })),
+  );
   $: keepClear(
     key,
     placed.flatMap(({ label }) => label?.box ?? []),
@@ -56,7 +69,7 @@
 </script>
 
 <g class:bx--viz-annotations={true} aria-hidden="true" {...$$restProps}>
-  {#each placed as { index, item, x, y, label } (index)}
+  {#each placed as { index, item, mark, label } (index)}
     {#if label}
       <line class:bx--viz-annotations__leader={true} {...label.leader} />
       <text
@@ -68,15 +81,6 @@
         {item.label}
       </text>
     {/if}
-    <circle
-      class:bx--viz-annotations__point={true}
-      class:bx--viz-annotations__point--error={item.kind === "error"}
-      class:bx--viz-annotations__point--warning={item.kind === "warning"}
-      class:bx--viz-annotations__point--success={item.kind === "success"}
-      class:bx--viz-annotations__point--info={item.kind === "info"}
-      cx={x}
-      cy={y}
-      r="4"
-    />
+    <ChartNoteMark {mark} />
   {/each}
 </g>
