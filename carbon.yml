@@ -1936,6 +1936,18 @@ assets:
         name: Documentation
         action: link
         url: https://svelte.carbondesignsystem.com/components/PaginationNav
+  parallel-coordinates:
+    name: Parallel coordinates
+    status: stable
+    type: component
+    platform: web
+    framework: svelte
+    thumbnailPath: './thumbnails/parallel-coordinates.svg'
+    demoLinks:
+      - type: other
+        name: Documentation
+        action: link
+        url: https://svelte.carbondesignsystem.com/components/ParallelCoordinates
   pareto-chart:
     name: Pareto chart
     status: stable
@@ -2105,6 +2117,18 @@ assets:
         name: Documentation
         action: link
         url: https://svelte.carbondesignsystem.com/components/QRCode
+  radar-chart:
+    name: Radar chart
+    status: stable
+    type: component
+    platform: web
+    framework: svelte
+    thumbnailPath: './thumbnails/radar-chart.svg'
+    demoLinks:
+      - type: other
+        name: Documentation
+        action: link
+        url: https://svelte.carbondesignsystem.com/components/RadarChart
   radial-progress:
     name: Radial progress
     status: stable
