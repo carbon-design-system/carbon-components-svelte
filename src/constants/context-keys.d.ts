@@ -88,3 +88,9 @@ export const FIGURE_CONTEXT_KEY: "carbon:Figure";
  * join the same registry, and by `ShortcutHelp`, which lists it.
  */
 export const SHORTCUT_CONTEXT_KEY: "carbon:Shortcut";
+
+/**
+ * Set by `FileTree` to whether it has a `menu` slot; read by `TreeView`,
+ * which can't tell from a slot that is passed on.
+ */
+export const TREE_MENU_CONTEXT_KEY: "carbon:TreeMenu";

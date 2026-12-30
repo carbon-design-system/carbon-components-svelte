@@ -612,6 +612,16 @@ export const SETUPS: Record<string, Setup> = {
     props: { nodes: NODES, open: true, selectedId: "b" },
     to: { nodes: MORE_NODES, selectedId: "a1", expandedIds: ["a"] },
   },
+  FileTree: {
+    props: { paths: ["a/b.js", "c.js"], expandedIds: ["a"] },
+    to: {
+      paths: ["a/b.js", "a/d.js", "c.js"],
+      expandedIds: [],
+      selectedIds: ["c.js"],
+      changes: { "c.js": "added" },
+      problems: { "c.js": 2 },
+    },
+  },
   TreeView: {
     props: { nodes: NODES, expandedIds: ["a"] },
     to: { nodes: MORE_NODES, expandedIds: [], selectedIds: ["b"] },
@@ -776,6 +786,7 @@ export const KEPT: Record<string, Record<string, string>> = {
   ),
   TimeRangePicker: { value: KEEPS_DRAFT, timeZone: KEEPS_DRAFT },
   TimezonePicker: { detect: DETECTED_ON_MOUNT },
+  FileTree: { expandedIds: "a folder that was open stays in the page, hidden" },
   TreeView: { expandedIds: "a branch that was open stays in the page, hidden" },
   TreeSelect: { selectedId: ON_OPEN, selectionMode: ON_OPEN },
 };

@@ -49,6 +49,7 @@ export type IconName =
   | "FitToScreen"
   | "FitToWidth"
   | "Flow"
+  | "Folder"
   | "HelpFilled"
   | "ImageCopy"
   | "ImageDownload"

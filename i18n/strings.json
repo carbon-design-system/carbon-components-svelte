@@ -2291,6 +2291,41 @@
       "defaultKind": "none"
     },
     {
+      "component": "FileTree",
+      "prop": "changesInsideText",
+      "type": "(count: number) => string",
+      "default": "(count) => `${count.toLocaleString()} changed`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "FileTree",
+      "prop": "changeText",
+      "type": "(change: \"added\" | \"modified\" | \"deleted\" | \"conflict\") => string",
+      "default": "(change) => change",
+      "defaultKind": "function"
+    },
+    {
+      "component": "FileTree",
+      "prop": "problemsInsideText",
+      "type": "(count: number) => string",
+      "default": "(count) => count === 1\n  ? \"1 problem inside\"\n  : `${count.toLocaleString()} problems inside`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "FileTree",
+      "prop": "problemsText",
+      "type": "(count: number) => string",
+      "default": "(count) => count === 1 ? \"1 problem\" : `${count.toLocaleString()} problems`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "FileTree",
+      "prop": "searchText",
+      "type": "string",
+      "default": "",
+      "defaultKind": "text"
+    },
+    {
       "component": "FileUploader",
       "prop": "iconDescription",
       "type": "string | undefined | ((ctx: { file?: File; fileName: string; status: \"uploading\" | \"edit\" | \"complete\"; invalid: boolean }) => string | undefined)",

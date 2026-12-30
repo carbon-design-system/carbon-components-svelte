@@ -165,6 +165,7 @@ export {
 } from "./FileUploader/upload-tasks.js";
 export { default as AppliedFilters } from "./FilterPanel/AppliedFilters.svelte";
 export { default as FilterFlyout } from "./FilterPanel/FilterFlyout.svelte";
+export { default as FileTree } from "./FileTree/FileTree.svelte";
 export { default as FilterPanel } from "./FilterPanel/FilterPanel.svelte";
 export {
   defineFacets,

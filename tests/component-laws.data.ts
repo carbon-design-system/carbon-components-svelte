@@ -68,6 +68,7 @@ export const KNOWN: Known = {
     TimezonePicker: upAndDownOn("input.bx--text-input"),
     TokenSearch: ["ArrowDown on input.bx--search-input"],
     TreeSelect: arrowsOn("button.bx--list-box__field"),
+    FileTree: arrowsOn("li.bx--tree-node"),
     TreeView: arrowsOn("li.bx--tree-node"),
     TreeViewGrid: arrowsOn("tr"),
     WaterfallChart: arrowsOn("input.bx--viz-chart__slider"),
@@ -119,6 +120,7 @@ export const KNOWN: Known = {
       "Enter on button.bx--list-box__field",
       "Space on button.bx--list-box__field",
     ],
+    FileTree: ["Enter on li.bx--tree-node", "Space on li.bx--tree-node"],
     TreeView: ["Enter on li.bx--tree-node", "Space on li.bx--tree-node"],
     TreeViewGrid: [
       "Enter on tr.bx--data-table--selected",

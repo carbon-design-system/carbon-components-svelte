@@ -24,6 +24,7 @@ import Divider from "carbon-components-svelte/Divider/Divider.svelte";
 import EmptyState from "carbon-components-svelte/EmptyState/EmptyState.svelte";
 import ErrorSummary from "carbon-components-svelte/ErrorSummary/ErrorSummary.svelte";
 import Figure from "carbon-components-svelte/Figure/Figure.svelte";
+import FileTree from "carbon-components-svelte/FileTree/FileTree.svelte";
 import FileDownloadItem from "carbon-components-svelte/FileUploader/FileDownloadItem.svelte";
 import AppliedFilters from "carbon-components-svelte/FilterPanel/AppliedFilters.svelte";
 import FilterPanel from "carbon-components-svelte/FilterPanel/FilterPanel.svelte";
@@ -779,6 +780,14 @@ export const interactive: AriaEntry[] = [
     render: (attrs) =>
       render(TreeView, {
         props: { labelText: "Files", nodes, virtualize: true, ...attrs },
+      }),
+    target: () => screen.getByRole("tree"),
+  },
+  {
+    name: "FileTree",
+    render: (attrs) =>
+      render(FileTree, {
+        props: { labelText: "Files", paths: ["go.mod"], ...attrs },
       }),
     target: () => screen.getByRole("tree"),
   },
