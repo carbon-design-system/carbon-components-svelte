@@ -1,0 +1,97 @@
+/// RadarChart: series as shapes on a web of axes.
+/// @access private
+/// @group viz
+@mixin viz-radar-chart {
+  .#{$prefix}--viz-radar--selectable {
+    cursor: pointer;
+  }
+
+  .#{$prefix}--viz-radar__area {
+    fill: transparent;
+  }
+
+  .#{$prefix}--viz-radar__line {
+    fill: none;
+    stroke: $border-subtle;
+  }
+
+  .#{$prefix}--viz-radar__line--active {
+    stroke: $border-inverse;
+  }
+
+  .#{$prefix}--viz-radar__line--selected {
+    stroke: $border-inverse;
+    stroke-width: 2;
+  }
+
+  .#{$prefix}--viz-radar__shape {
+    fill: var(--bx-viz-color);
+    fill-opacity: 0.1;
+  }
+
+  .#{$prefix}--viz-radar__series {
+    fill: none;
+    stroke: var(--bx-viz-color);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 2;
+  }
+
+  .#{$prefix}--viz-radar__point {
+    fill: var(--bx-viz-color);
+    stroke: var(--bx-viz-surface, #{$background});
+  }
+
+  .#{$prefix}--viz-radar__text {
+    fill: $text-secondary;
+    font-variant-numeric: tabular-nums;
+    unicode-bidi: plaintext;
+
+    @include type-style("label-01");
+  }
+
+  .#{$prefix}--viz-radar__text--active {
+    fill: $text-primary;
+  }
+
+  // Over the shapes, on a line in the color of the page.
+  .#{$prefix}--viz-radar__text--scale {
+    paint-order: stroke;
+    stroke: var(--bx-viz-surface, #{$background});
+    stroke-linejoin: round;
+    stroke-width: 3;
+  }
+
+  @media (forced-colors: active) {
+    .#{$prefix}--viz-radar__line {
+      stroke: CanvasText;
+      stroke-opacity: 0.25;
+    }
+
+    .#{$prefix}--viz-radar__line--active {
+      stroke-opacity: 1;
+    }
+
+    .#{$prefix}--viz-radar__line--selected {
+      stroke: Highlight;
+      stroke-opacity: 1;
+    }
+
+    .#{$prefix}--viz-radar__shape {
+      fill: none;
+    }
+
+    .#{$prefix}--viz-radar__point,
+    .#{$prefix}--viz-radar__text--scale {
+      stroke: Canvas;
+    }
+
+    .#{$prefix}--viz-radar__text {
+      fill: CanvasText;
+    }
+  }
+}
+
+@include exports("viz-radar-chart") {
+  @include viz-radar-chart;
+}

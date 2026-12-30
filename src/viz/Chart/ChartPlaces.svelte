@@ -93,11 +93,10 @@
   import { resolveFormat } from "../utils/format-compact.js";
   import { rampKey } from "../utils/heat-grid.js";
   import { colorPlaces, describePlaces, PLACE_WORDS } from "../utils/places.js";
+  import { plotSpot, pointerTip } from "../utils/pointer-tip.js";
   import ChartFrame from "./ChartFrame.svelte";
 
   const dispatch = createEventDispatcher();
-  /** From the middle of the pointer to the tooltip above or below it. */
-  const REACH = 12;
 
   const hatchId = useId("viz-hatch");
 
@@ -166,21 +165,7 @@
     if (!svg || index < 0) return;
     const { left, top } = svg.getBoundingClientRect();
     const at = spotOf(index);
-    pointAt(left + at.x, [top + at.top, top + at.bottom]);
-  }
-
-  /**
-   * @param {number} x Of the window, as are the others.
-   * @param {[number, number]} y
-   */
-  function pointAt(x, [top, bottom]) {
-    const plot = ref?.querySelector(".bx--viz-chart__plot");
-    if (!plot) return;
-    const box = plot.getBoundingClientRect();
-    spot = {
-      x: (x - box.left) / (box.width || 1),
-      y: [top - box.top, bottom - box.top],
-    };
+    spot = plotSpot(svg, left + at.x, [top + at.top, top + at.bottom]);
   }
 
   /** @param {KeyboardEvent} event */
@@ -251,10 +236,7 @@
     </pattern>
   </defs>
   <!-- svelte-ignore a11y-no-static-element-interactions -->
-  <g
-    on:mousemove={({ clientX, clientY }) =>
-      pointAt(clientX, [clientY - REACH, clientY + REACH])}
-  >
+  <g on:mousemove={(event) => (spot = pointerTip(event))}>
     <slot {places} {active} {setActive} {press} hatch="url(#{hatchId})" />
   </g>
   <svelte:fragment slot="actions"><slot name="actions" /></svelte:fragment>

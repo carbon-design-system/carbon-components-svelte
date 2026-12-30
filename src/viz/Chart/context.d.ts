@@ -255,6 +255,11 @@ export type ChartTip = {
   x: number;
   /** The top and the bottom of what it is about, in pixels of the plot. */
   y: [top: number, bottom: number];
+  /**
+   * Which way is away from the marks, to the right and down. The tooltip goes
+   * there if it has the room.
+   */
+  away?: [x: -1 | 0 | 1, y: -1 | 1];
   /** Empty when the first row says it all. */
   title: string;
   rows: ReadonlyArray<{ label: string; value: string; color?: string }>;

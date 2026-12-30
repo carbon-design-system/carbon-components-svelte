@@ -363,7 +363,7 @@
   }
 
   // The slider takes no pointer, so the focus in it is from the keys.
-  .#{$prefix}--viz-chart__drawing--scrolls:focus-within {
+  .#{$prefix}--viz-chart__drawing--scrolls.#{$prefix}--viz-chart__drawing--focused {
     outline: $ccs-focus-width solid $focus;
     outline-offset: -2px;
   }
