@@ -297,6 +297,7 @@
     "bx--viz-uptime__period",
     "bx--viz-winloss__result"
   ],
+  "viz-prices.html": ["bx--viz-zoom__track"],
   "viz-small-graphics.html": [
     "bx--viz-heat-strip__cell",
     "bx--viz-uptime__period",

@@ -1,0 +1,78 @@
+/// The candles of a price over time, and the panes of StockChart that share
+/// one x axis.
+/// @access private
+/// @group viz
+@mixin viz-chart-prices {
+  .#{$prefix}--viz-candle {
+    --bx-viz-color: #{$border-strong};
+  }
+
+  .#{$prefix}--viz-candle--up {
+    --bx-viz-color: var(--bx-viz-up);
+  }
+
+  .#{$prefix}--viz-candle--down {
+    --bx-viz-color: var(--bx-viz-down);
+  }
+
+  .#{$prefix}--viz-candle__wick,
+  .#{$prefix}--viz-candle__body {
+    fill: var(--bx-viz-color);
+    shape-rendering: crispEdges;
+    stroke: var(--bx-viz-color);
+  }
+
+  .#{$prefix}--viz-candle--hollow > .#{$prefix}--viz-candle__body {
+    fill: var(--bx-viz-surface, #{$background});
+  }
+
+  .#{$prefix}--viz-slot--selected .#{$prefix}--viz-candle__body {
+    stroke: $focus;
+    stroke-width: 2;
+  }
+
+  .#{$prefix}--viz-stock {
+    display: flex;
+    flex-direction: column;
+    gap: $carbon--spacing-03;
+  }
+
+  // The price comes first: what lies behind it or under it is quiet.
+  .#{$prefix}--viz-stock__volume {
+    opacity: 0.4;
+  }
+
+  .#{$prefix}--viz-stock__pane .#{$prefix}--viz-chart__title {
+    @include type-style("label-01");
+
+    color: $text-secondary;
+  }
+
+  // Where the scale of an indicator turns, not a limit that was broken.
+  .#{$prefix}--viz-stock__pane .#{$prefix}--viz-threshold__line {
+    stroke: $border-strong;
+  }
+
+  @media (forced-colors: active) {
+    .#{$prefix}--viz-candle {
+      --bx-viz-color: CanvasText;
+    }
+
+    .#{$prefix}--viz-candle--hollow > .#{$prefix}--viz-candle__body {
+      fill: Canvas;
+    }
+
+    .#{$prefix}--viz-slot--selected .#{$prefix}--viz-candle__body {
+      stroke: Highlight;
+      stroke-width: 3;
+    }
+
+    .#{$prefix}--viz-stock__pane .#{$prefix}--viz-threshold__line {
+      stroke: CanvasText;
+    }
+  }
+}
+
+@include exports("viz-chart-prices") {
+  @include viz-chart-prices;
+}

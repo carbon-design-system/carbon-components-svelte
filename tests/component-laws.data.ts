@@ -77,6 +77,8 @@ export const KNOWN: Known = {
     RidgelineChart: arrowsOn("input.bx--viz-chart__slider"),
     HorizonChart: arrowsOn("input.bx--viz-chart__slider"),
     RetentionChart: arrowsOn("input.bx--viz-chart__slider"),
+    CandlestickChart: arrowsOn("input.bx--viz-chart__slider"),
+    StockChart: arrowsOn("input.bx--viz-chart__slider"),
   },
   // A tree row, a day and a list box turn on and off for as long as it is held.
   "acts once while Enter or Space is held down": {

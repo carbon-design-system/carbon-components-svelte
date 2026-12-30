@@ -62,6 +62,14 @@ const HOUR = 3_600_000;
 const FILE = new File(["12345"], "report.csv", { type: "text/csv" });
 const OTHER_FILE = new File(["123"], "plan.pdf", { type: "application/pdf" });
 const CHART = { data: POINTS, x: "day", y: "load", series: "zone" };
+const PERIODS = {
+  data: POINTS,
+  x: "day",
+  open: "load",
+  high: "load",
+  low: "load",
+  close: "day",
+};
 const SPREAD = { data: POINTS, x: "zone", y: "load" };
 const SPREAD_TO = {
   data: MORE_POINTS,
@@ -423,6 +431,26 @@ export const SETUPS: Record<string, Setup> = {
   WinLoss: { props: { data: [1, -1, 0] }, to: { data: [1, 1] } },
   BeeswarmChart: { props: SPREAD, to: SPREAD_TO },
   BoxplotChart: { props: SPREAD, to: SPREAD_TO },
+  CandlestickChart: {
+    props: PERIODS,
+    to: {
+      data: MORE_POINTS,
+      highlight: ["2"],
+      selected: "2",
+      priceLabels: { open: "First" },
+    },
+  },
+  StockChart: {
+    props: PERIODS,
+    to: {
+      data: MORE_POINTS,
+      volume: "load",
+      mode: "line",
+      overlays: [{ type: "sma", period: 2 }],
+      indicators: [{ type: "rsi", period: 1 }],
+      priceLabels: { open: "First" },
+    },
+  },
   ForestPlot: {
     props: { data: POINTS, label: "zone", estimate: "load", lo: 1, hi: 90 },
     to: {
