@@ -196,10 +196,11 @@
   export let copyButtonDescription = undefined;
 
   /**
-   * Specify the ARIA label of the copy button.
-   * @type {string}
+   * Specify the ARIA label of the copy button (inline variant).
+   * When unset, the button is named "Copy", then its code.
+   * @type {string | undefined}
    */
-  export let copyLabel = "Copy code";
+  export let copyLabel = undefined;
 
   /**
    * Specify the ARIA label of the code snippet container (single/multi variants).
@@ -395,6 +396,12 @@
     ariaDescribedBy,
     rest: wrapperProps,
   } = splitAriaNaming($$restProps));
+
+  const DEFAULT_COPY_TEXT = "Copy";
+
+  // Inline: without a label of its own, the button is named by "Copy" and its
+  // code. Hidden text would end up in a selection of the sentence around it.
+  $: namedByCode = !copyLabel && !ariaLabel && !ariaLabelledBy;
 
   // The header: file tabs, or a title. Single and inline snippets have none.
   $: hasFiles = type === "multi" && !!files && files.length > 0;
@@ -858,9 +865,11 @@
       class:bx--snippet--inline={type === "inline"}
       class:bx--snippet--expand={expanded}
       class:bx--snippet--wraptext={wrapText}
-      aria-label={copyLabel}
+      id="{id}-button"
       {...$$restProps}
-      aria-describedby={joinDescribedBy(id, $$restProps["aria-describedby"])}
+      aria-label={ariaLabel || copyLabel || DEFAULT_COPY_TEXT}
+      aria-labelledby={namedByCode ? `${id}-button ${id}` : ariaLabelledBy}
+      aria-describedby={joinDescribedBy(!namedByCode && id, ariaDescribedBy)}
       on:click
       on:click={async () => {
         try {
