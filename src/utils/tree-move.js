@@ -1,7 +1,7 @@
 // @ts-check
 /**
  * @typedef {string | number} Id
- * @typedef {{ id: Id; text?: any; hasChildren?: boolean; nodes?: ReadonlyArray<any> }} TreeNode
+ * @typedef {{ id: Id; text?: any; editText?: string; hasChildren?: boolean; nodes?: ReadonlyArray<any> }} TreeNode
  */
 
 /**
@@ -69,7 +69,7 @@ export function isBranch(node) {
   return Array.isArray(node.nodes) || node.hasChildren === true;
 }
 
-const byName = new Intl.Collator(undefined, { numeric: true });
+export const byName = new Intl.Collator(undefined, { numeric: true });
 
 /**
  * Where a node goes among nodes that are sorted by name.
@@ -84,8 +84,9 @@ export function indexByName(siblings, node) {
     firstLeaf > 0 && !siblings.slice(firstLeaf).some(isBranch);
   const start = branchesFirst && !isBranch(node) ? firstLeaf : 0;
   const end = branchesFirst && isBranch(node) ? firstLeaf : siblings.length;
+  const name = String(node.editText ?? node.text);
   for (let i = start; i < end; i++) {
-    if (byName.compare(String(siblings[i].text), String(node.text)) > 0) {
+    if (byName.compare(String(siblings[i].text), name) > 0) {
       return i;
     }
   }

@@ -404,7 +404,7 @@
       <span class:bx--tree-node__label__details={true}>
         <svelte:component this={icon} class="bx--tree-node__icon" />
         {#if isEditing}
-          <TreeViewNodeInput {text} isBranch />
+          <TreeViewNodeInput isBranch />
         {:else}
           <!-- svelte-ignore a11y-no-static-element-interactions -->
           <span

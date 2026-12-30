@@ -1,9 +1,6 @@
 <script>
   /** The name field in the row of a node that is renamed or added. */
 
-  /** @type {string} */
-  export let text = "";
-
   /** Set to `true` for a node with children, whose name has no file ending. */
   export let isBranch = false;
 
@@ -16,6 +13,7 @@
     editError,
     editBusy,
     renameLabel,
+    getEditText,
     handleEditOpen,
     handleEditInput,
     handleEditKeyDown,
@@ -46,7 +44,7 @@
   readonly={$editBusy}
   autocomplete="off"
   spellcheck="false"
-  value={text}
+  value={getEditText()}
   use:focusName
   on:click|stopPropagation
   on:dblclick|stopPropagation

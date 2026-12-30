@@ -1,6 +1,7 @@
 type TreeEditNode = {
   id: string | number;
   text?: any;
+  editText?: string;
   nodes?: ReadonlyArray<any>;
 };
 
