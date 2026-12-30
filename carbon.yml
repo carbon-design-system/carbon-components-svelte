@@ -1147,6 +1147,21 @@ assets:
         url: https://svelte.carbondesignsystem.com/components/FileField
     tags:
       - input-control
+  file-tree:
+    name: File tree
+    description: The files of a project from a list of paths, with what changed and the problems in each file.
+    status: stable
+    type: component
+    platform: web
+    framework: svelte
+    thumbnailPath: './thumbnails/file-tree.svg'
+    demoLinks:
+      - type: other
+        name: Documentation
+        action: link
+        url: https://svelte.carbondesignsystem.com/components/FileTree
+    tags:
+      - content-element
   file-uploader:
     status: stable
     framework: svelte
