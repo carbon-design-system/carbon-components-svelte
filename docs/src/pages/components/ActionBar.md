@@ -1,5 +1,5 @@
 ---
-components: ["ActionBar", "ActionBarButton", "ActionBarGroup", "ActionBarDivider", "ActionBarItem"]
+components: ["ActionBar", "ActionBarButton", "ActionBarGroup", "ActionBarDivider", "ActionBarItem", "ActionBarText"]
 description: Action bars hold a row of icon buttons, toggles and fields as one tab stop, and collapse what does not fit into a More menu.
 ---
 
@@ -10,18 +10,22 @@ description: Action bars hold a row of icon buttons, toggles and fields as one t
     ActionBarDivider,
     ActionBarGroup,
     ActionBarItem,
+    ActionBarText,
     BadgeIndicator,
     Box,
     Dropdown,
     Search,
     Stack,
+    Truncate,
   } from "carbon-components-svelte";
   import Add from "carbon-icons-svelte/lib/Add.svelte";
   import Branch from "carbon-icons-svelte/lib/Branch.svelte";
+  import ChevronDown from "carbon-icons-svelte/lib/ChevronDown.svelte";
   import Copy from "carbon-icons-svelte/lib/Copy.svelte";
   import Cut from "carbon-icons-svelte/lib/Cut.svelte";
   import Notification from "carbon-icons-svelte/lib/Notification.svelte";
   import Paste from "carbon-icons-svelte/lib/Paste.svelte";
+  import Play from "carbon-icons-svelte/lib/Play.svelte";
   import Redo from "carbon-icons-svelte/lib/Redo.svelte";
   import Save from "carbon-icons-svelte/lib/Save.svelte";
   import TextBold from "carbon-icons-svelte/lib/TextBold.svelte";
@@ -55,6 +59,13 @@ A button with an `icon` shows only the icon, and `labelText` becomes its tooltip
   <ActionBarButton labelText="Add" icon={Add} />
   <ActionBarButton labelText="Save" icon={Save} iconOnly={false} />
   <ActionBarButton labelText="Publish" iconOnly={false} />
+</ActionBar>
+
+Set `iconPosition` to `"start"` to put the icon before the label, for what the button does. Leave a chevron after it.
+
+<ActionBar labelText="Query tools">
+  <ActionBarButton labelText="Run" icon={Play} iconOnly={false} iconPosition="start" />
+  <ActionBarButton labelText="ledger, replica" icon={ChevronDown} iconOnly={false} />
 </ActionBar>
 
 ### Groups
@@ -152,6 +163,39 @@ An item never collapses into the menu, since a control cannot be copied into it.
   <ActionBarButton labelText="Copy" icon={Copy} />
 </ActionBar>
 
+### Field that grows
+
+Set `grow` on an `ActionBarItem` so it takes the room that is left, such as a query field. Buttons collapse into the menu before the field is narrower than its `minWidth`, and come back when there is room. The default is `"10rem"`.
+
+<ActionBar labelText="Row tools">
+  <ActionBarItem grow>
+    <Search size="lg" labelText="Find in rows" placeholder="Find in rows" />
+  </ActionBarItem>
+  <ActionBarButton labelText="Add row" icon={Add} />
+  <ActionBarButton labelText="Copy" icon={Copy} />
+</ActionBar>
+
+## Text
+
+An `ActionBarText` holds a title, a path or a count. It is not a tab stop. Put the words that matter most in a `<strong>`. Set `grow` so it takes the room that is left and ends in an ellipsis when that is too little. Put a signed number in a `<bdi>`, or its sign moves to the other side in a page from right to left.
+
+<ActionBar labelText="Change">
+  <ActionBarText grow><strong>4 files</strong> <bdi>+91 −3</bdi></ActionBarText>
+  <ActionBarButton labelText="Copy" icon={Copy} />
+  <ActionBarButton labelText="Save" icon={Save} />
+</ActionBar>
+
+In a path, the end matters most. Put it in a [Truncate](/components/Truncate) with `clamp="front"`, so the start gives way and the name of the file stays.
+
+<Box width="20rem" maxWidth="100%">
+  <ActionBar labelText="File">
+    <ActionBarText grow>
+      <Truncate clamp="front">platform / services / ledger / pgpool / <strong>pgpool.go</strong></Truncate>
+    </ActionBarText>
+    <ActionBarButton labelText="Copy" icon={Copy} />
+  </ActionBar>
+</Box>
+
 ## Overflow
 
 ### Collapse into a menu
@@ -166,7 +210,7 @@ Set `moreText` to rename the More button, and listen for `overflow:change` to se
 
 ### Priority and pinned
 
-`priority` decides which buttons stay. A button with a lower number collapses first, and of equal numbers the last one does. Set `pinned` so a button never collapses, such as the primary action. A pinned button that does not fit is clipped, so leave the bar room for those.
+`priority` decides which buttons stay. A button with a lower number collapses first, and of equal numbers the last one does. Set `pinned` so a button collapses last, such as the primary action. Before it does, the texts shrink, then go, and the fields and lists get narrower.
 
 <FileSource src="/framed/ActionBar/ActionBarPriority" />
 
@@ -192,6 +236,14 @@ Set `size` to control button height. The default is `"md"`. `"xs"`, `"sm"`, `"md
     <ActionBarButton labelText="Redo" icon={Redo} />
   </ActionBar>
 </Stack>
+
+## Flush
+
+Set `flush` for a bar from edge to edge of what it is above, such as a log, a diff, an editor or a query result. It has a line below it and a line between two parts, with none inside an `ActionBarGroup`, and every part is as high as the bar. A `Search`, a `TokenSearch`, a `Dropdown` or a `TimeRangePicker` in an `ActionBarItem` loses its own background and border. An `ActionBarDivider` does not show. Two flush bars under each other share one line.
+
+<FileSource src="/framed/ActionBar/ActionBarFlush" />
+
+A flush bar has no room for the message below a `TokenSearch`. A mistake is still underlined in the field and announced.
 
 ## Orientation
 
@@ -242,4 +294,4 @@ Set `preserveFocus` so pressing a button with the pointer does not take focus fr
 | :--- | :--- |
 | Name each bar with `labelText` | A toolbar with no name is announced as "toolbar" alone |
 | Name each `ActionBarGroup` with `labelText` | A screen reader says the group's name as focus enters it |
-| Pin the primary action, and give it room | A pinned button that does not fit is clipped |
+| Pin the primary action only | It takes its room from the texts and the fields |
