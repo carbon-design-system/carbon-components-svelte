@@ -86,6 +86,20 @@
       "defaultKind": "text"
     },
     {
+      "component": "ArcDiagram",
+      "prop": "emptyText",
+      "type": "string",
+      "default": "No data",
+      "defaultKind": "text"
+    },
+    {
+      "component": "ArcDiagram",
+      "prop": "errorText",
+      "type": "string",
+      "default": "Could not load this chart",
+      "defaultKind": "text"
+    },
+    {
       "component": "AreaChart",
       "prop": "emptyText",
       "type": "string",
@@ -2607,6 +2621,20 @@
     },
     {
       "component": "Histogram",
+      "prop": "errorText",
+      "type": "string",
+      "default": "Could not load this chart",
+      "defaultKind": "text"
+    },
+    {
+      "component": "HivePlot",
+      "prop": "emptyText",
+      "type": "string",
+      "default": "No data",
+      "defaultKind": "text"
+    },
+    {
+      "component": "HivePlot",
       "prop": "errorText",
       "type": "string",
       "default": "Could not load this chart",

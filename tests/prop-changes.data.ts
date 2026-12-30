@@ -192,6 +192,54 @@ export const SETUPS: Record<string, Setup> = {
     props: { data: POINTS, source: "zone", target: "day", value: "load" },
     to: { data: MORE_POINTS, order: ["east"], diameter: 200 },
   },
+  ArcDiagram: {
+    props: {
+      nodes: [
+        { id: "a", kind: "x" },
+        { id: "b", kind: "y" },
+      ],
+      links: [{ from: "a", to: "b", n: 2 }],
+      id: "id",
+      group: "kind",
+      source: "from",
+      target: "to",
+      value: "n",
+    },
+    to: {
+      nodes: [
+        { id: "b", kind: "y" },
+        { id: "a", kind: "x" },
+      ],
+      links: [
+        { from: "a", to: "b", n: 3 },
+        { from: "b", to: "a", n: 1 },
+      ],
+      directed: true,
+      hidden: ["x"],
+    },
+  },
+  HivePlot: {
+    props: {
+      nodes: [
+        { id: "a", kind: "x" },
+        { id: "b", kind: "y" },
+      ],
+      links: [{ from: "a", to: "b" }],
+      id: "id",
+      group: "kind",
+      source: "from",
+      target: "to",
+    },
+    to: {
+      nodes: [
+        { id: "b", kind: "y" },
+        { id: "c", kind: "x" },
+      ],
+      links: [{ from: "b", to: "c" }],
+      order: ["y"],
+      selected: "b",
+    },
+  },
   WordCloudChart: {
     props: { data: POINTS, word: "day", value: "load", group: "zone" },
     to: { data: MORE_POINTS, hidden: ["east"], maxWords: 1 },
