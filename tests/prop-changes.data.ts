@@ -115,6 +115,14 @@ export const SETUPS: Record<string, Setup> = {
     props: { value: 40, target: 60, max: 100 },
     to: { bands: [20, 50] },
   },
+  CirclePackChart: {
+    props: { data: POINTS, value: "load", label: "day", group: "zone" },
+    to: { data: MORE_POINTS, hidden: ["east"] },
+  },
+  MarimekkoChart: {
+    props: { data: POINTS, x: "day", y: "load", series: "zone" },
+    to: { data: MORE_POINTS, hidden: ["east"] },
+  },
   FlameGraph: {
     props: { data: NODES_TREE, id: "id", parent: "parent", value: "size" },
     to: { data: MORE_NODES_TREE, root: "a", maxDepth: 1 },

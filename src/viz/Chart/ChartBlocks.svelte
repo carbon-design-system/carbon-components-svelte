@@ -18,6 +18,12 @@
    */
   export let blocks = [];
 
+  /**
+   * Names above the blocks, which start 40 pixels down to leave them room.
+   * @type {ReadonlyArray<import("./blocks.js").ChartBlockHead>}
+   */
+  export let heads = [];
+
   export let title = "";
 
   /** @type {"chart" | "table"} */
@@ -66,12 +72,15 @@
   import { measureLabels } from "../utils/label-measure.js";
   import { pointerTip } from "../utils/pointer-tip.js";
   import ChartFrame from "./ChartFrame.svelte";
+  import { labelWidth } from "./label-layout.js";
 
   const dispatch = createEventDispatcher();
 
   const PADDING = 8;
   /** Less than at the start, as letters end sooner than their box. */
   const PADDING_END = 6;
+  /** A share that stands alone is short, and is left out sooner than cut. */
+  const PADDING_END_SHORT = 4;
   /** The middle of the first line, from the top. */
   const FIRST_LINE = 12;
   const LINE = 18;
@@ -100,7 +109,11 @@
   $: hovered = blocks[active];
   $: texts = dropRepeats(
     blocks.map((block) => textOf(block, stacked, widthOf)),
-    blocks.map((block) => block.name),
+    blocks.map((block) => block.label ?? block.name),
+  );
+  $: headTexts = dropRepeats(
+    placeHeads(heads, widthOf),
+    heads.map((head) => head.name),
   );
   $: chosen = selectable
     ? blocks.find((block) => block.id === selected)
@@ -113,7 +126,7 @@
   ];
   $: stops = blocks.map((block) =>
     [
-      `${block.name}: ${block.value}, ${block.share}`,
+      `${block.name}: ${[block.value, block.share].filter(Boolean).join(", ")}`,
       ...block.path,
       ...(block === chosen ? [selectedLabel] : []),
     ].join(", "),
@@ -124,7 +137,9 @@
     rows: [
       {
         label: hovered.name,
-        value: `${hovered.value} (${hovered.share})`,
+        value: hovered.share
+          ? `${hovered.value} (${hovered.share})`
+          : hovered.value,
         color: hovered.color,
       },
     ],
@@ -148,15 +163,41 @@
   function textOf(block, below, measure) {
     if (block.height < LEAST) return { name: "", value: "" };
     const text = fitText(
-      block.name,
+      block.label ?? block.name,
       block.text,
-      block.width - PADDING - PADDING_END,
+      block.width - PADDING - (block.label ? PADDING_END_SHORT : PADDING_END),
       below,
       measure,
     );
     return below && block.height < FIRST_LINE + LINE + PADDING
       ? { ...text, value: "" }
       : text;
+  }
+
+  /**
+   * The last column has nothing after it, so its name can end where it does and
+   * take the room that the one before leaves.
+   * @param {typeof heads} all
+   * @param {typeof widthOf} measure
+   */
+  function placeHeads(all, measure) {
+    const placed = all.map(({ name, value, x, width: room }) => ({
+      ...fitText(name, value, room, true, measure),
+      x,
+      isEnd: false,
+    }));
+    const last = all[all.length - 1];
+    const before = all[all.length - 2];
+    const text = placed[placed.length - 1];
+    if (!before || (text.name === last.name && text.value)) return placed;
+    const { name, value, x } = placed[placed.length - 2];
+    const size = measure ?? labelWidth;
+    const end = last.x + last.width;
+    const room = end - x - Math.max(size(name), size(value)) - PADDING;
+    const wider = fitText(last.name, last.value, room, true, measure);
+    if (room > last.width && wider.name)
+      placed[placed.length - 1] = { ...wider, x: end, isEnd: true };
+    return placed;
   }
 
   /** @param {number} index */
@@ -207,9 +248,29 @@
       class:bx--viz-block__text={true}
       use:measureLabels={(measure) => (widthOf = measure)}
     />
+    {#each heads as { key }, index (key)}
+      {@const text = headTexts[index]}
+      {@const x = text.x}
+      {#if text.name}
+        <text
+          class:bx--viz-blocks__head={true}
+          {x}
+          y="8"
+          dy="0.32em"
+          text-anchor={text.isEnd ? "end" : undefined}
+          ><tspan class:bx--viz-block__name={true}>{text.name}</tspan
+          >{#if text.value}<tspan class:bx--viz-block__value={true} {x} dy="16"
+              >{text.value}</tspan
+            >{/if}</text
+        >
+      {/if}
+    {/each}
     {#each blocks as block, index (block.id)}
       {@const text = texts[index]}
-      {@const middle = stacked ? FIRST_LINE : block.height / 2}
+      {@const middle = Math.min(
+        block.height / 2,
+        stacked ? FIRST_LINE : Number.POSITIVE_INFINITY,
+      )}
       <!-- svelte-ignore a11y-click-events-have-key-events -->
       <!-- svelte-ignore a11y-no-static-element-interactions -->
       <g

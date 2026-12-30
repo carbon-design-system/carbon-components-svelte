@@ -1,4 +1,4 @@
-/// TreemapChart, IcicleChart and FlameGraph: parts of a whole as blocks, with
+/// TreemapChart, IcicleChart, FlameGraph and MarimekkoChart: parts of a whole as blocks, with
 /// their names inside.
 /// @access private
 /// @group viz
@@ -16,6 +16,16 @@
     fill: var(--bx-viz-on, #{$text-primary});
 
     @include type-style("label-01");
+  }
+
+  .#{$prefix}--viz-blocks__head {
+    fill: $text-primary;
+
+    @include type-style("label-01");
+  }
+
+  .#{$prefix}--viz-blocks__head .#{$prefix}--viz-block__value {
+    fill: $text-secondary;
   }
 
   // Each reads in its own direction, and stays in its place.
@@ -93,6 +103,11 @@
 
     .#{$prefix}--viz-block__text {
       forced-color-adjust: none;
+    }
+
+    .#{$prefix}--viz-blocks__head,
+    .#{$prefix}--viz-blocks__head .#{$prefix}--viz-block__value {
+      fill: CanvasText;
     }
 
     .#{$prefix}--viz-block-outline__line {

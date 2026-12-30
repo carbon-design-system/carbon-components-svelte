@@ -31,6 +31,12 @@
    */
   export let ratio = 0;
 
+  /**
+   * The widest a round chart gets, in pixels. It is as tall as it is wide.
+   * The place beside it stays free.
+   */
+  export let diameter = 0;
+
   /** Set to `false` when the slot is HTML, which no image can be made of. */
   export let drawn = true;
 
@@ -147,7 +153,8 @@
   $: stateStore.set(
     loading ? "loading" : error ? "error" : empty ? "empty" : "ready",
   );
-  $: isScaled = ratio > 0 && measured === 0;
+  $: shape = diameter > 0 ? 1 : ratio;
+  $: isScaled = shape > 0 && measured === 0;
   $: plotHeight = isScaled ? 0 : height || (ready ? 0 : STATE_HEIGHT);
   $: names = groups ? groups.filter((group) => !group.hidden) : legend;
   $: name = title || $$restProps["aria-label"] || undefined;
@@ -316,7 +323,8 @@
     bind:this={plot}
     class:bx--viz-chart__plot={true}
     style:height={plotHeight ? `${plotHeight}px` : undefined}
-    style:aspect-ratio={isScaled ? ratio : undefined}
+    style:aspect-ratio={isScaled ? shape : undefined}
+    style:max-inline-size={diameter > 0 ? `${diameter}px` : undefined}
     hidden={view === "table"}
     use:timing.track
     on:focusout={() => {
@@ -343,6 +351,7 @@
       {#if loading}
         <div
           class:bx--viz-chart__skeleton={true}
+          class:bx--viz-chart__skeleton--round={diameter > 0}
           class:bx--skeleton__placeholder={true}
           style:inset="0"
         ></div>
