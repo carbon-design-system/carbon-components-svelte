@@ -40,6 +40,9 @@ const EXEMPT: Record<string, string> = {
   "Breadcrumb/BreadcrumbItem": "child scopes itself",
   // MultiSelect passes its own id to the field it renders.
   "MultiSelect/MultiSelect": "passes its id",
+  // Pass their own id to the Chart they render.
+  "viz/ParetoChart/ParetoChart": "passes its id",
+  "viz/WaterfallChart/WaterfallChart": "passes its id",
   // Toasts are pushed in the browser, never rendered on the server.
   "Notification/NotificationQueue": "browser only",
   // Only hides the queue's own context from the page inside it.

@@ -39,11 +39,14 @@ export const KNOWN: Known = {
     DataGrid: arrowsOn("div.bx--data-grid__cell"),
     DateCalendar: arrowsOn("span.bx--date-picker__day"),
     Dropdown: upAndDownOn("button.bx--list-box__field"),
+    DumbbellChart: arrowsOn("input.bx--viz-chart__slider"),
     FilterPanel: upAndDownOn("input"),
     HeaderSwitcher: upAndDownOn("button.bx--header__action"),
     LanguagePicker: upAndDownOn("input.bx--text-input"),
     LineChart: arrowsOn("input.bx--viz-chart__slider"),
+    LollipopChart: arrowsOn("input.bx--viz-chart__slider"),
     MultiSelect: upAndDownOn("input.bx--text-input"),
+    ParetoChart: arrowsOn("input.bx--viz-chart__slider"),
     PeoplePicker: [
       "ArrowRight on button.bx--tag__close-icon",
       "ArrowLeft on input.bx--tag-input__input",
@@ -64,6 +67,7 @@ export const KNOWN: Known = {
     TreeSelect: arrowsOn("button.bx--list-box__field"),
     TreeView: arrowsOn("li.bx--tree-node"),
     TreeViewGrid: arrowsOn("tr"),
+    WaterfallChart: arrowsOn("input.bx--viz-chart__slider"),
   },
   // A tree row, a day and a list box turn on and off for as long as it is held.
   "acts once while Enter or Space is held down": {

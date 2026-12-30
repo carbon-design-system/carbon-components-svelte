@@ -39,6 +39,13 @@ export type ChartLimit = {
   axis: "y" | "y2";
 };
 
+/** What the marks of a preset register once they mount. */
+export type ChartSeed = {
+  /** Values the first y axis has to hold. */
+  include?: ReadonlyArray<number>;
+  limits?: ReadonlyArray<ChartLimit>;
+};
+
 /** Controls over the plot, which can't be part of its drawing. */
 export type ChartOverlay = {
   component: typeof import("./ChartBrushHandles.svelte.js").default;
@@ -175,6 +182,9 @@ export type ChartContext<T> = {
 export const CHART_CONTEXT: "carbon:viz:Chart";
 
 export const CHART_COLORS_CONTEXT: "carbon:viz:ChartColors";
+
+/** Holds a function that returns a `ChartSeed`. */
+export const CHART_SEED_CONTEXT: "carbon:viz:Chart:seed";
 
 /** What a facet grid tells the charts inside it. */
 export type FacetsContext = {

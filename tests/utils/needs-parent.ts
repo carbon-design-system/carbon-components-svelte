@@ -13,9 +13,11 @@ export const NEEDS_PARENT = new Set([
   "ChartBins", // Chart
   "ChartBrush", // Chart
   "ChartDataTable", // Chart
+  "ChartDumbbells", // Chart
   "ChartGrid", // Chart
   "ChartLegend", // Chart
   "ChartLine", // Chart
+  "ChartLollipops", // Chart
   "ChartMarker", // Chart
   "ChartPoints", // Chart
   "ChartReadout", // Chart
@@ -23,6 +25,7 @@ export const NEEDS_PARENT = new Set([
   "ChartThreshold", // Chart
   "ChartToolbar", // Chart
   "ChartTooltip", // Chart
+  "ChartWaterfall", // Chart
   "ChartZoomBar", // Chart
   "ColumnProfile", // DataTable
   "ContextMenuOption", // ContextMenu

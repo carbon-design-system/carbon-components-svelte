@@ -1,5 +1,5 @@
 export type Symbol =
-  "circle" | "square" | "triangle" | "diamond" | "cross" | "star";
+  "circle" | "ring" | "square" | "triangle" | "diamond" | "cross" | "star";
 export type Pattern =
   "solid" | "diagonal" | "dots" | "crosshatch" | "horizontal" | "vertical";
 

@@ -404,7 +404,11 @@
   import { createTooltipTiming } from "../utils/tooltip-timing.js";
   import ChartDataTable from "./ChartDataTable.svelte";
   import { createCanvasLayer } from "./canvas-layer.js";
-  import { CHART_COLORS_CONTEXT, CHART_CONTEXT } from "./context.js";
+  import {
+    CHART_COLORS_CONTEXT,
+    CHART_CONTEXT,
+    CHART_SEED_CONTEXT,
+  } from "./context.js";
   import {
     buildScales,
     datumAt,
@@ -476,12 +480,23 @@
   const viewStore = writable(view);
   const titleStore = writable(title);
   const xHeaderStore = writable("");
+  /** @type {import("./context.js").ChartSeed} */
+  const preset = getContext(CHART_SEED_CONTEXT)?.() ?? {};
+  // A chart in a slot of this one takes nothing from it.
+  setContext(CHART_SEED_CONTEXT, undefined);
+  const seeded = {
+    included: (preset.include ?? []).map((value) => ({
+      value,
+      axis: /** @type {"y" | "y2"} */ ("y"),
+    })),
+    limits: preset.limits ?? [],
+  };
   const included = writable(
-    /** @type {Array<{ value: number, axis: "y" | "y2" }>} */ ([]),
+    /** @type {Array<{ value: number, axis: "y" | "y2" }>} */ (seeded.included),
   );
   // What the marks draw that a screen reader can't see, such as a target.
   const limits = writable(
-    /** @type {Array<import("./context.js").ChartLimit>} */ ([]),
+    /** @type {Array<import("./context.js").ChartLimit>} */ (seeded.limits),
   );
   // How many mounted marks need one slot per x, as bars do.
   const bandRequests = writable(0);
@@ -1015,6 +1030,19 @@
     },
   });
   onMount(() => incoming.mount());
+  // The marks have registered the same by now, and follow the data.
+  onMount(() => {
+    if (seeded.included.length > 0) {
+      included.update((list) =>
+        list.filter((entry) => !seeded.included.includes(entry)),
+      );
+    }
+    if (seeded.limits.length > 0) {
+      limits.update((list) =>
+        list.filter((entry) => !seeded.limits.includes(entry)),
+      );
+    }
+  });
 
   /**
    * Append rows, or one row, after `data`. Rows pushed in one frame draw

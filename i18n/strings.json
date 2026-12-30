@@ -1766,6 +1766,20 @@
       "defaultKind": "text"
     },
     {
+      "component": "DumbbellChart",
+      "prop": "emptyText",
+      "type": "string",
+      "default": "No data",
+      "defaultKind": "text"
+    },
+    {
+      "component": "DumbbellChart",
+      "prop": "errorText",
+      "type": "string",
+      "default": "Could not load this chart",
+      "defaultKind": "text"
+    },
+    {
       "component": "DurationInput",
       "prop": "durationText",
       "type": "(total: number, units: ReadonlyArray<\"day\" | \"hour\" | \"minute\" | \"second\" | \"millisecond\">, locale: string) => string",
@@ -2767,6 +2781,20 @@
       "defaultKind": "text"
     },
     {
+      "component": "LollipopChart",
+      "prop": "emptyText",
+      "type": "string",
+      "default": "No data",
+      "defaultKind": "text"
+    },
+    {
+      "component": "LollipopChart",
+      "prop": "errorText",
+      "type": "string",
+      "default": "Could not load this chart",
+      "defaultKind": "text"
+    },
+    {
       "component": "Mentions",
       "prop": "emptyText",
       "type": "string",
@@ -3521,6 +3549,20 @@
       "type": "(page: number) => string",
       "default": "(page) => `Page ${page}`",
       "defaultKind": "function"
+    },
+    {
+      "component": "ParetoChart",
+      "prop": "emptyText",
+      "type": "string",
+      "default": "No data",
+      "defaultKind": "text"
+    },
+    {
+      "component": "ParetoChart",
+      "prop": "errorText",
+      "type": "string",
+      "default": "Could not load this chart",
+      "defaultKind": "text"
     },
     {
       "component": "PasswordInput",
@@ -6037,6 +6079,20 @@
     },
     {
       "component": "WaffleChart",
+      "prop": "errorText",
+      "type": "string",
+      "default": "Could not load this chart",
+      "defaultKind": "text"
+    },
+    {
+      "component": "WaterfallChart",
+      "prop": "emptyText",
+      "type": "string",
+      "default": "No data",
+      "defaultKind": "text"
+    },
+    {
+      "component": "WaterfallChart",
       "prop": "errorText",
       "type": "string",
       "default": "Could not load this chart",
