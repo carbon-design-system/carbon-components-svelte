@@ -394,7 +394,11 @@
   import { describeChart, SUMMARY_WORDS } from "../utils/describe.js";
   import { exportPlot } from "../utils/export-svg.js";
   import { heightLeft, toggleFullscreen } from "../utils/fullscreen.js";
-  import { bisectNearest, createGridIndex } from "../utils/nearest-point.js";
+  import {
+    bisectNearest,
+    createGridIndex,
+    halfSampleInterval,
+  } from "../utils/nearest-point.js";
   import { observeResize } from "../utils/resize-pool.js";
   import { createSampleWindow } from "../utils/sample-window.js";
   import { createTooltipTiming } from "../utils/tooltip-timing.js";
@@ -1533,30 +1537,6 @@
         },
       ],
     });
-  }
-
-  /** @type {WeakMap<ReadonlyArray<number>, number>} */
-  const sampleReach = new WeakMap();
-
-  /**
-   * Half the median positive gap, computed once for a series' x values.
-   * Duplicate x values do not count as a sampling interval.
-   * @param {ReadonlyArray<number>} xs
-   */
-  function halfSampleInterval(xs) {
-    const cached = sampleReach.get(xs);
-    if (cached !== undefined) return cached;
-    const gaps = [];
-    for (let i = 1; i < xs.length; i++) {
-      const gap = xs[i] - xs[i - 1];
-      if (gap > 0 && Number.isFinite(gap)) gaps.push(gap);
-    }
-    gaps.sort((a, b) => a - b);
-    const middle = (gaps.length - 1) / 2;
-    const reach =
-      (gaps[Math.floor(middle)] ?? 0) / 4 + (gaps[Math.ceil(middle)] ?? 0) / 4;
-    sampleReach.set(xs, reach);
-    return reach;
   }
 
   /**

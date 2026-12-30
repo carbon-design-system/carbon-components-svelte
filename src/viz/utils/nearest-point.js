@@ -23,6 +23,33 @@ export function bisectNearest(sorted, x) {
   return lo;
 }
 
+/** @type {WeakMap<ReadonlyArray<number>, number>} */
+const halfIntervals = new WeakMap();
+
+/**
+ * Half the usual distance between the values in ascending `sorted`: how far
+ * a sample may be from a shared x and still stand for it. Computed once per
+ * array.
+ *
+ * @param {ReadonlyArray<number>} sorted
+ * @returns {number}
+ */
+export function halfSampleInterval(sorted) {
+  const cached = halfIntervals.get(sorted);
+  if (cached !== undefined) return cached;
+  const gaps = [];
+  for (let i = 1; i < sorted.length; i++) {
+    const gap = sorted[i] - sorted[i - 1];
+    if (gap > 0 && Number.isFinite(gap)) gaps.push(gap);
+  }
+  gaps.sort((a, b) => a - b);
+  const middle = (gaps.length - 1) / 2;
+  const reach =
+    (gaps[Math.floor(middle)] ?? 0) / 4 + (gaps[Math.ceil(middle)] ?? 0) / 4;
+  halfIntervals.set(sorted, reach);
+  return reach;
+}
+
 /**
  * Uniform grid over 2D points for scatter hover: builds in O(n), answers a
  * nearest query by scanning outward ring by ring from the pointer's cell.
