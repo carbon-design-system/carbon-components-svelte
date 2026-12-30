@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="320px" height="180px" viewBox="0 0 320 180" version="1.1" xmlns="http://www.w3.org/2000/svg">
+    <title>event-timeline</title>
+    <g id="event-timeline" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <line id="row-1" stroke="var(--cds-text-disabled, #c6c6c6)" x1="72" y1="62" x2="248" y2="62"></line>
+        <circle id="event-1-1" fill="var(--cds-border-strong, #8d8d8d)" cx="86" cy="62" r="6"></circle>
+        <circle id="event-1-2" fill="var(--cds-border-strong, #8d8d8d)" cx="176" cy="62" r="6"></circle>
+        <line id="row-2" stroke="var(--cds-text-disabled, #c6c6c6)" x1="72" y1="86" x2="248" y2="86"></line>
+        <circle id="event-2-1" fill="var(--cds-border-strong, #8d8d8d)" cx="112" cy="86" r="6"></circle>
+        <circle id="event-2-2" fill="var(--cds-border-strong, #8d8d8d)" cx="150" cy="86" r="6"></circle>
+        <circle id="event-2-3" fill="var(--cds-border-strong, #8d8d8d)" cx="214" cy="86" r="6"></circle>
+        <line id="row-3" stroke="var(--cds-text-disabled, #c6c6c6)" x1="72" y1="110" x2="248" y2="110"></line>
+        <circle id="event-3-1" fill="var(--cds-background-brand, #0f62fe)" cx="96" cy="110" r="6"></circle>
+        <circle id="event-3-2" fill="var(--cds-background-brand, #0f62fe)" cx="168" cy="110" r="6"></circle>
+        <circle id="event-3-3" fill="var(--cds-background-brand, #0f62fe)" cx="232" cy="110" r="6"></circle>
+        <line id="axis" stroke="var(--cds-border-strong, #8d8d8d)" x1="72" y1="130.5" x2="248" y2="130.5"></line>
+    </g>
+</svg>
