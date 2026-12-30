@@ -4,6 +4,7 @@
 
 import { kernelDensity, silverman } from "../utils/density.js";
 import { sortedFinite } from "../utils/quantiles.js";
+import { lowEndOf } from "./model.js";
 
 /** The rule of thumb is for one peak, and blurs two into one. */
 const SHARPER = 0.7;
@@ -11,7 +12,8 @@ const SHARPER = 0.7;
 /**
  * One violin per entry whose category is on the x scale: the density of its
  * values from the lowest to the highest, mirrored about the category's
- * center. All share one scale, so equal areas are equal shares.
+ * center. All share one scale, so equal areas are equal shares, on a log
+ * axis too: the density is that of the places on the axis.
  *
  * @param {ReadonlyArray<import("./violin-geometry.d.ts").ViolinInput>} violins
  * @param {import("./model.js").ChartScales} scales
@@ -24,10 +26,17 @@ export function buildViolins(violins, scales, options = {}) {
   if (!step) return [];
   const width = Math.max(8, Math.min(maxWidth, step * (1 - padding)));
   const half = width / 2;
+  const { map } = scales.y;
+  const unit = Number.isNaN(map(0)) ? map(10) - map(1) : map(1) - map(0);
+  const reach = bandwidth && bandwidth * Math.abs(unit);
 
   const drawn = violins.flatMap((violin) => {
     const slot = scales.categories.indexOf(String(violin.x));
-    const sorted = sortedFinite(violin.values);
+    const sorted = sortedFinite(
+      violin.values.map((value) =>
+        typeof value === "number" ? map(value) : null,
+      ),
+    );
     if (slot < 0 || sorted.length === 0) return [];
     const low = sorted[0];
     const high = sorted[sorted.length - 1];
@@ -36,7 +45,7 @@ export function buildViolins(violins, scales, options = {}) {
       low === high
         ? null
         : kernelDensity(sorted, {
-            bandwidth: bandwidth ?? silverman(sorted) * SHARPER,
+            bandwidth: reach ?? silverman(sorted) * SHARPER,
             points,
             domain: [low, high],
           });
@@ -52,10 +61,10 @@ export function buildViolins(violins, scales, options = {}) {
         : `${round(center + across)},${round(along)}`;
     const side = density
       ? density.points.map(({ x, y }) => ({
-          along: scales.y.map(x),
+          along: x,
           across: (y / peak) * half,
         }))
-      : [{ along: scales.y.map(low), across: half }];
+      : [{ along: low, across: half }];
     const outline = [
       ...side.map(({ along, across }) => at(along, across)),
       ...side.map(({ along, across }) => at(along, -across)).reverse(),
@@ -66,9 +75,9 @@ export function buildViolins(violins, scales, options = {}) {
       center,
       width,
       d: `M${outline.join("L")}Z`,
-      q1: scales.y.map(violin.q1),
+      q1: lowEndOf(scales.y, violin.q1),
       median: scales.y.map(violin.median),
-      q3: scales.y.map(violin.q3),
+      q3: lowEndOf(scales.y, violin.q3),
     };
   });
 }

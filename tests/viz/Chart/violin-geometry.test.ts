@@ -39,6 +39,23 @@ describe("buildViolins", () => {
     expect(widthOf(web.d)).toBeLessThan(widthOf(api.d) / 4);
   });
 
+  test("measures the density along a log axis, so equal shapes look equal", () => {
+    const log = slotScales(["api", "web"], 1000, { yScale: "log" });
+    const values = [1, 2, 3, 4, 6, 10];
+    const [api, web] = buildViolins(
+      [
+        violin("api", values),
+        violin(
+          "web",
+          values.map((ms) => ms * 100),
+        ),
+      ],
+      log,
+    );
+
+    expect(widthOf(web.d)).toBeCloseTo(widthOf(api.d), 0);
+  });
+
   test("draws a line for values that are all the same", () => {
     const [{ d, width }] = buildViolins([violin("api", [7, 7, 7])], scales);
     const points = pointsOf(d);

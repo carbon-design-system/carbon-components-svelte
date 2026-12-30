@@ -44,9 +44,10 @@
   export let maxWidth = 96;
 
   /**
-   * Specify how far one value reaches, in the unit of the data. A larger
-   * number draws a smoother shape, and may hide a second peak. Defaults to
-   * what suits the spread and the number of values.
+   * Specify how far one value reaches, in the unit of the data, or in
+   * powers of ten on a log axis. A larger number draws a smoother shape,
+   * and may hide a second peak. Defaults to what suits the spread and the
+   * number of values.
    * @type {number | undefined}
    */
   export let bandwidth = undefined;

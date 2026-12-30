@@ -16,9 +16,10 @@
   export let maxWidth = 96;
 
   /**
-   * Specify how far one value reaches, in the unit of the data. A larger
-   * number draws a smoother shape, and may hide a second peak. Defaults to
-   * what suits the spread and the number of values.
+   * Specify how far one value reaches, in the unit of the data, or in
+   * powers of ten on a log axis. A larger number draws a smoother shape,
+   * and may hide a second peak. Defaults to what suits the spread and the
+   * number of values.
    * @type {number | undefined}
    */
   export let bandwidth = undefined;
@@ -81,12 +82,14 @@
         x2={flipped ? shape.q3 : shape.center}
         y2={flipped ? shape.center : shape.q3}
       />
-      <circle
-        class:bx--viz-violins__median={true}
-        cx={flipped ? shape.median : shape.center}
-        cy={flipped ? shape.center : shape.median}
-        r="3"
-      />
+      {#if Number.isFinite(shape.median)}
+        <circle
+          class:bx--viz-violins__median={true}
+          cx={flipped ? shape.median : shape.center}
+          cy={flipped ? shape.center : shape.median}
+          r="3"
+        />
+      {/if}
     {/if}
   {/if}
 </ChartSlotGroups>
