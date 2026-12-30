@@ -119,6 +119,18 @@ assets:
         name: Documentation
         action: link
         url: https://svelte.carbondesignsystem.com/components/AgentAvatar
+  alluvial-chart:
+    name: Alluvial chart
+    status: stable
+    type: component
+    platform: web
+    framework: svelte
+    thumbnailPath: './thumbnails/alluvial-chart.svg'
+    demoLinks:
+      - type: other
+        name: Documentation
+        action: link
+        url: https://svelte.carbondesignsystem.com/components/AlluvialChart
   announcer:
     name: Announcer
     description: A shared live region that says short messages to screen readers, and a function to send them.
@@ -521,6 +533,18 @@ assets:
         name: Documentation
         action: link
         url: https://svelte.carbondesignsystem.com/components/Checkbox
+  chord-diagram:
+    name: Chord diagram
+    status: stable
+    type: component
+    platform: web
+    framework: svelte
+    thumbnailPath: './thumbnails/chord-diagram.svg'
+    demoLinks:
+      - type: other
+        name: Documentation
+        action: link
+        url: https://svelte.carbondesignsystem.com/components/ChordDiagram
   choropleth-chart:
     name: Choropleth chart
     status: stable

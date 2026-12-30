@@ -217,6 +217,7 @@ export const COMPONENT_CATEGORIES: ComponentCategory[] = [
     label: "Data visualization",
     components: [
       "ActivityLanes",
+      "AlluvialChart",
       "AreaChart",
       "BarChart",
       "BeeswarmChart",
@@ -229,6 +230,7 @@ export const COMPONENT_CATEGORIES: ComponentCategory[] = [
       "CandlestickChart",
       "CellGraphic",
       "Chart",
+      "ChordDiagram",
       "ChoroplethChart",
       "CirclePackChart",
       "ColumnProfile",
