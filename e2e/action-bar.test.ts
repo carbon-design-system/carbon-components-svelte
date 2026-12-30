@@ -141,6 +141,54 @@ test.describe("ActionBar", () => {
     expect(await paint(pressed)).not.toBe(await paint(plain));
   });
 
+  test("a badge stands in the corner of its button, in every size", async ({
+    page,
+  }) => {
+    await page.goto("/action-bar-badge.html");
+    for (const button of await page.getByRole("button").all()) {
+      const corner = await button.evaluate((el) => {
+        const badge = el.nextElementSibling?.querySelector(
+          ".bx--badge-indicator",
+        );
+        if (!badge) return null;
+        const outer = el.getBoundingClientRect();
+        const inner = badge.getBoundingClientRect();
+        return { top: inner.top - outer.top, end: outer.right - inner.right };
+      });
+      if (!corner) continue;
+      expect(corner.top).toBeGreaterThanOrEqual(0);
+      expect(corner.top).toBeLessThanOrEqual(8);
+      expect(corner.end).toBeGreaterThanOrEqual(0);
+      expect(corner.end).toBeLessThanOrEqual(8);
+    }
+  });
+
+  test("a long count covers none of the icon in a large bar", async ({
+    page,
+  }) => {
+    await page.goto("/action-bar-badge.html");
+    const count = await page.getByText("99+").boundingBox();
+    const icon = await page
+      .getByRole("button", { name: "Changes, 120 files" })
+      .locator("svg")
+      .boundingBox();
+    if (!count || !icon) throw new Error("no box");
+    expect(count.y + count.height).toBeLessThanOrEqual(icon.y);
+  });
+
+  test("a button that collapses into the menu leaves no badge behind", async ({
+    page,
+  }) => {
+    await page.goto("/action-bar-badge.html");
+    const bar = page.getByTestId("lg");
+    await expect(bar.locator(".bx--badge-indicator")).toHaveCount(2);
+    await bar.evaluate((el) => {
+      el.style.width = "50px";
+    });
+    await expect(bar.getByRole("button", { name: "More" })).toBeVisible();
+    await expect(bar.locator(".bx--badge-indicator")).toHaveCount(0);
+  });
+
   test("keeps the keys of a nested field and dropdown", async ({ page }) => {
     await page.goto("/action-bar-fields.html");
     await page.getByRole("button", { name: "Add row" }).focus();

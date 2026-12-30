@@ -110,6 +110,51 @@
     background-image: linear-gradient($icon-disabled, $icon-disabled);
   }
 
+  // Over the button before it, and takes no room in the bar. The badge keeps
+  // clear of the icon, so it is closer to the corner of a smaller button.
+  .#{$prefix}--action-bar__badge {
+    --ccs-action-bar-badge-size: #{$size-medium};
+    --ccs-action-bar-badge-inset: #{$carbon--spacing-02};
+
+    position: relative;
+    flex: none;
+    align-self: stretch;
+    inline-size: var(--ccs-action-bar-badge-size);
+    margin-inline-start: calc(-1 * var(--ccs-action-bar-badge-size));
+    pointer-events: none;
+
+    .#{$prefix}--badge-indicator {
+      margin: 0;
+      inset-block-start: var(--ccs-action-bar-badge-inset);
+      inset-inline: auto var(--ccs-action-bar-badge-inset);
+    }
+
+    .#{$prefix}--badge-indicator--count {
+      inset-block-start: calc(var(--ccs-action-bar-badge-inset) / 2);
+      inset-inline-end: calc(var(--ccs-action-bar-badge-inset) / 2);
+    }
+  }
+
+  .#{$prefix}--action-bar--xs .#{$prefix}--action-bar__badge {
+    --ccs-action-bar-badge-size: #{$size-xsmall};
+    --ccs-action-bar-badge-inset: 0px;
+  }
+
+  .#{$prefix}--action-bar--sm .#{$prefix}--action-bar__badge {
+    --ccs-action-bar-badge-size: #{$size-small};
+    --ccs-action-bar-badge-inset: #{$carbon--spacing-01};
+  }
+
+  .#{$prefix}--action-bar--lg .#{$prefix}--action-bar__badge {
+    --ccs-action-bar-badge-size: #{$size-large};
+    --ccs-action-bar-badge-inset: #{$carbon--spacing-03};
+
+    // Ends where the icon starts, so a long count can't cover it.
+    .#{$prefix}--badge-indicator--count {
+      inset-block-start: 0;
+    }
+  }
+
   // Vertical: a column of buttons, with the bar under each one's edge.
   .#{$prefix}--action-bar--vertical,
   .#{$prefix}--action-bar--vertical .#{$prefix}--action-bar__items,
@@ -142,6 +187,13 @@
 
   .#{$prefix}--action-bar--vertical.#{$prefix}--action-bar--lg {
     min-width: to-rem(48px);
+  }
+
+  .#{$prefix}--action-bar--vertical .#{$prefix}--action-bar__badge {
+    block-size: var(--ccs-action-bar-badge-size);
+    inline-size: auto;
+    margin-block-start: calc(-1 * var(--ccs-action-bar-badge-size));
+    margin-inline-start: 0;
   }
 
   .#{$prefix}--action-bar--vertical .#{$prefix}--action-bar__divider {
