@@ -11,3 +11,6 @@
 >
   <BadgeIndicator slot="badge" data-testid="dot" />
 </Button>
+<Button kind="ghost" icon={Notification} iconDescription="Messages" hideTooltip>
+  <BadgeIndicator slot="badge" data-testid="count" count={1200} />
+</Button>

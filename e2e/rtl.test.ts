@@ -2573,6 +2573,12 @@ test.describe("right-to-left tooltips and popovers", () => {
     expect(await visualText(counts)).toEqual(expected);
   });
 
+  test('keeps the "N+" of a badge reading left to right', async ({ page }) => {
+    await page.goto("/badge-indicator.html");
+    await setDirection(page, "rtl");
+    expect(await visualText(page.getByTestId("count"))).toEqual(["999+"]);
+  });
+
   test(
     "reads a PinCodeInput from left to right, at the right edge",
     { tag: "@webkit" },
