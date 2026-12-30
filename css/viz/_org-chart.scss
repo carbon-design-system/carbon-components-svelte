@@ -1,0 +1,112 @@
+/// OrgChart: cards from the top down, with square lines between them.
+/// @access private
+/// @group viz
+@mixin viz-org-chart {
+  .#{$prefix}--viz-org__link {
+    fill: none;
+    shape-rendering: crispEdges;
+    stroke: $border-strong;
+  }
+
+  .#{$prefix}--viz-org__link--active {
+    stroke: $border-inverse;
+  }
+
+  .#{$prefix}--viz-org__node--pressable {
+    cursor: pointer;
+  }
+
+  .#{$prefix}--viz-org__card {
+    fill: var(--bx-viz-surface, #{$background});
+    stroke: $border-strong;
+  }
+
+  .#{$prefix}--viz-org__node--active .#{$prefix}--viz-org__card {
+    fill: $layer-hover;
+  }
+
+  .#{$prefix}--viz-org__node--selected .#{$prefix}--viz-org__card {
+    fill: $layer-selected;
+    stroke: $border-inverse;
+    stroke-width: 2;
+  }
+
+  .#{$prefix}--viz-org__swatch {
+    fill: var(--bx-viz-color);
+  }
+
+  // Each reads in its own direction, and stays in its place.
+  .#{$prefix}--viz-org__name,
+  .#{$prefix}--viz-org__job {
+    unicode-bidi: plaintext;
+  }
+
+  .#{$prefix}--viz-org__name {
+    fill: $text-primary;
+
+    @include type-style("body-compact-01");
+  }
+
+  .#{$prefix}--viz-org__job,
+  .#{$prefix}--viz-org__count {
+    fill: $text-secondary;
+
+    @include type-style("label-01");
+  }
+
+  .#{$prefix}--viz-org__count {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .#{$prefix}--viz-org__arrow {
+    fill: none;
+    stroke: $icon-primary;
+    stroke-width: 1.25;
+  }
+
+  .#{$prefix}--viz-org__target {
+    fill: transparent;
+  }
+
+  @media (any-hover: hover) {
+    .#{$prefix}--viz-org__fold:hover .#{$prefix}--viz-org__target {
+      fill: $background-hover;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .#{$prefix}--viz-org__card {
+      fill: Canvas;
+    }
+
+    .#{$prefix}--viz-org__card,
+    .#{$prefix}--viz-org__link,
+    .#{$prefix}--viz-org__arrow {
+      stroke: CanvasText;
+    }
+
+    .#{$prefix}--viz-org__name,
+    .#{$prefix}--viz-org__job,
+    .#{$prefix}--viz-org__count {
+      fill: CanvasText;
+    }
+
+    .#{$prefix}--viz-org__node--active .#{$prefix}--viz-org__card {
+      fill: Canvas;
+      stroke-width: 2;
+    }
+
+    .#{$prefix}--viz-org__node--selected .#{$prefix}--viz-org__card {
+      fill: Canvas;
+      stroke: Highlight;
+    }
+
+    .#{$prefix}--viz-org__swatch {
+      forced-color-adjust: none;
+    }
+  }
+}
+
+@include exports("viz-org-chart") {
+  @include viz-org-chart;
+}

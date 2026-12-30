@@ -79,6 +79,7 @@ export { default as MessageSequence } from "./MessageSequence/MessageSequence.sv
 export { default as MicroDonut } from "./MicroDonut/MicroDonut.svelte";
 export { default as MicroFunnel } from "./MicroFunnel/MicroFunnel.svelte";
 export { default as MicroHistogram } from "./MicroHistogram/MicroHistogram.svelte";
+export { default as OrgChart } from "./OrgChart/OrgChart.svelte";
 export { default as ParetoChart } from "./ParetoChart/ParetoChart.svelte";
 export { default as RadialProgress } from "./RadialProgress/RadialProgress.svelte";
 export { default as RangeIndicator } from "./RangeIndicator/RangeIndicator.svelte";
@@ -103,6 +104,7 @@ export { default as TimelineAxis } from "./TimelineBar/TimelineAxis.svelte";
 export { default as TimelineBar } from "./TimelineBar/TimelineBar.svelte";
 export { timelineSpan } from "./TimelineBar/timeline.js";
 export { default as ThresholdSlider } from "./ThresholdSlider/ThresholdSlider.svelte";
+export { default as TreeChart } from "./TreeChart/TreeChart.svelte";
 export { default as TreemapChart } from "./TreemapChart/TreemapChart.svelte";
 // eslint-disable-next-line no-restricted-syntax -- types only: sveld keeps this line in index.d.ts.
 export * from "./types.js";

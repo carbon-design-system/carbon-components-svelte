@@ -154,6 +154,11 @@
     outline-offset: -2px;
   }
 
+  // A wide table scrolls, so a name needs no second line.
+  .#{$prefix}--viz-data-table tbody {
+    white-space: nowrap;
+  }
+
   // Numbers line up on the right, in tabular figures.
   .#{$prefix}--viz-data-table .#{$prefix}--viz-data-table__number {
     font-variant-numeric: tabular-nums;
@@ -339,6 +344,34 @@
     + .#{$prefix}--viz-chart__svg {
     outline: $ccs-focus-width solid $focus;
     outline-offset: 2px;
+  }
+
+  // Only a box where it scrolls.
+  .#{$prefix}--viz-chart__drawing {
+    display: contents;
+  }
+
+  // Not positioned, so the slider in it stays over the plot and doesn't scroll.
+  .#{$prefix}--viz-chart__drawing--scrolls {
+    display: block;
+    // The start of a plot is on the left on every page.
+    direction: ltr;
+    overflow-x: auto;
+    overflow-y: hidden;
+    margin: -$carbon--spacing-02;
+    padding: $carbon--spacing-02;
+  }
+
+  // The slider takes no pointer, so the focus in it is from the keys.
+  .#{$prefix}--viz-chart__drawing--scrolls:focus-within {
+    outline: $ccs-focus-width solid $focus;
+    outline-offset: -2px;
+  }
+
+  .#{$prefix}--viz-chart__drawing--scrolls
+    > .#{$prefix}--viz-chart__slider:focus-visible
+    + .#{$prefix}--viz-chart__svg {
+    outline: none;
   }
 
   .#{$prefix}--viz-chart__svg:focus:not(:focus-visible) {
