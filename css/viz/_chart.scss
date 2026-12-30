@@ -582,6 +582,7 @@
   .#{$prefix}--viz-legend__name {
     display: inline-flex;
     align-items: center;
+    padding: $carbon--spacing-01 $carbon--spacing-02;
     color: $text-secondary;
     gap: $carbon--spacing-02;
 

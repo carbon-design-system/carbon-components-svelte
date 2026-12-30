@@ -1,0 +1,230 @@
+/// GraphCanvas: nodes in ranks, on a stage that moves and zooms.
+/// @access private
+/// @group viz
+@mixin viz-graph-canvas {
+  .#{$prefix}--viz-canvas {
+    position: relative;
+    overflow: hidden;
+    box-sizing: border-box;
+    border: 1px solid $border-subtle;
+    background: var(--bx-viz-surface, #{$background});
+    block-size: 100%;
+    user-select: none;
+  }
+
+  // A page scrolls past a stage that has nothing out of view.
+  .#{$prefix}--viz-canvas--cut {
+    cursor: grab;
+    touch-action: none;
+  }
+
+  .#{$prefix}--viz-canvas--cut:active {
+    cursor: grabbing;
+  }
+
+  .#{$prefix}--viz-canvas--pressable {
+    cursor: pointer;
+  }
+
+  .#{$prefix}--viz-chart__slider:focus-visible + .#{$prefix}--viz-canvas {
+    outline: $ccs-focus-width solid $focus;
+    outline-offset: $ccs-focus-offset;
+  }
+
+  .#{$prefix}--viz-canvas__controls {
+    display: flex;
+  }
+
+  .#{$prefix}--viz-canvas__world {
+    position: absolute;
+    left: 0;
+    top: 0;
+    transform-origin: 0 0;
+  }
+
+  .#{$prefix}--viz-canvas__links {
+    position: absolute;
+    display: block;
+    overflow: visible;
+  }
+
+  .#{$prefix}--viz-canvas__lane {
+    position: absolute;
+    background: $layer;
+  }
+
+  .#{$prefix}--viz-canvas__lane-name {
+    position: absolute;
+    color: $text-secondary;
+    right: calc(100% + #{$carbon--spacing-03});
+    top: $carbon--spacing-03;
+    white-space: nowrap;
+
+    @include type-style("label-01");
+  }
+
+  .#{$prefix}--viz-canvas__lane-name--above {
+    bottom: calc(100% + #{$carbon--spacing-02});
+    left: 0;
+    right: auto;
+    top: auto;
+  }
+
+  .#{$prefix}--viz-canvas__line {
+    fill: none;
+    stroke: $border-strong;
+  }
+
+  .#{$prefix}--viz-canvas__link--back .#{$prefix}--viz-canvas__line {
+    stroke-dasharray: 4 3;
+  }
+
+  .#{$prefix}--viz-canvas__head {
+    fill: $border-strong;
+  }
+
+  .#{$prefix}--viz-canvas__links--active .#{$prefix}--viz-canvas__line {
+    stroke: $border-inverse;
+    stroke-width: 2;
+  }
+
+  .#{$prefix}--viz-canvas__links--active .#{$prefix}--viz-canvas__head {
+    fill: $border-inverse;
+  }
+
+  .#{$prefix}--viz-canvas__node {
+    position: absolute;
+    display: flex;
+    box-sizing: border-box;
+    align-items: center;
+    padding: 0 $carbon--spacing-04;
+    border: 1px solid $border-strong;
+    background: var(--bx-viz-surface, #{$background});
+    color: $text-primary;
+
+    @include type-style("body-compact-01");
+  }
+
+  .#{$prefix}--viz-canvas__node--grouped {
+    border-left: 4px solid var(--bx-viz-color);
+    padding-left: $carbon--spacing-03;
+  }
+
+  .#{$prefix}--viz-canvas__node--active {
+    box-shadow: 0 0 0 1px $border-inverse;
+  }
+
+  .#{$prefix}--viz-canvas__node--selected {
+    background: $layer-selected;
+    box-shadow: 0 0 0 2px $border-inverse;
+  }
+
+  .#{$prefix}--viz-canvas__name {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+    unicode-bidi: plaintext;
+  }
+
+  .#{$prefix}--viz-canvas__count {
+    position: absolute;
+    box-sizing: border-box;
+    padding: 0 $carbon--spacing-02;
+    background: $background-brand;
+    border-radius: to-rem(8px);
+    color: $text-on-color;
+    cursor: pointer;
+    left: 100%;
+    min-inline-size: to-rem(16px);
+    text-align: center;
+    top: to-rem(-8px);
+    transform: translateX(-50%);
+
+    @include type-style("label-01");
+  }
+
+  .#{$prefix}--viz-canvas__map {
+    position: absolute;
+    outline: 1px solid $border-subtle;
+    background: var(--bx-viz-surface, #{$background});
+    bottom: $carbon--spacing-03;
+    cursor: pointer;
+    right: $carbon--spacing-03;
+  }
+
+  .#{$prefix}--viz-canvas__map--start {
+    left: $carbon--spacing-03;
+    right: auto;
+  }
+
+  .#{$prefix}--viz-canvas__map-node {
+    fill: $border-strong;
+  }
+
+  .#{$prefix}--viz-canvas__map-view {
+    fill: $border-interactive;
+    fill-opacity: 0.12;
+    stroke: $border-interactive;
+    stroke-width: 2;
+    vector-effect: non-scaling-stroke;
+  }
+
+  @media (forced-colors: active) {
+    .#{$prefix}--viz-canvas__line,
+    .#{$prefix}--viz-canvas__links--active .#{$prefix}--viz-canvas__line {
+      stroke: CanvasText;
+    }
+
+    .#{$prefix}--viz-canvas__head,
+    .#{$prefix}--viz-canvas__links--active .#{$prefix}--viz-canvas__head,
+    .#{$prefix}--viz-canvas__map-node {
+      fill: CanvasText;
+    }
+
+    .#{$prefix}--viz-canvas__lane {
+      outline: 1px solid CanvasText;
+    }
+
+    // The color of the group is kept at the start.
+    .#{$prefix}--viz-canvas__node {
+      border-color: CanvasText;
+      background: Canvas;
+      color: CanvasText;
+      forced-color-adjust: none;
+    }
+
+    .#{$prefix}--viz-canvas__node--grouped {
+      border-left-color: var(--bx-viz-color);
+      outline: 1px solid CanvasText;
+    }
+
+    .#{$prefix}--viz-canvas__node--active {
+      box-shadow: 0 0 0 2px CanvasText;
+    }
+
+    .#{$prefix}--viz-canvas__node--selected {
+      box-shadow: 0 0 0 3px Highlight;
+    }
+
+    .#{$prefix}--viz-canvas__count {
+      background: Highlight;
+      color: HighlightText;
+    }
+
+    .#{$prefix}--viz-canvas__map {
+      background: Canvas;
+    }
+
+    .#{$prefix}--viz-canvas__map-view {
+      fill: none;
+      stroke: Highlight;
+    }
+  }
+}
+
+@include exports("viz-graph-canvas") {
+  @include viz-graph-canvas;
+}
