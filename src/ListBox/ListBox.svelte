@@ -78,7 +78,14 @@
       event.preventDefault();
     }
   }}
-  on:click|preventDefault
+  on:click={(event) => {
+    // A link or a checkbox in the menu's footer does what it does elsewhere.
+    const inFooter = /** @type {Element} */ (event.target).closest(
+      ".bx--list-box__menu-footer",
+    );
+    if (!inFooter) event.preventDefault();
+  }}
+  on:click
 >
   <slot />
 </div>

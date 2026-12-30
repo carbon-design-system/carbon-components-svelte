@@ -1751,6 +1751,25 @@ describe("Dropdown", () => {
       }
     });
 
+    it("should show the selected item's icon in the field with showIcon", async () => {
+      const { rerender } = render(DropdownItemIcon);
+      const field = screen.getByRole("combobox");
+      const icon = () => field.querySelector(".bx--list-box__field-icon svg");
+      expect(icon()).toBeNull();
+
+      await rerender({ showIcon: true });
+      expect(icon()).toBeInTheDocument();
+      await rerender({ selectedId: "1" });
+      expect(icon()).toBeNull();
+    });
+
+    it("should show the icon slot in the field with showIcon", () => {
+      render(DropdownIconSlots, { withItemIcons: true, showIcon: true });
+      const field = screen.getByRole("combobox");
+      expect(within(field).getByTestId("left-0")).toBeVisible();
+      expect(field.querySelector(".bx--list-box__field-icon svg")).toBeNull();
+    });
+
     it("should render iconRight instead of the checkmark", () => {
       render(DropdownIconSlots);
 

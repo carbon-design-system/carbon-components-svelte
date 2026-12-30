@@ -25,7 +25,15 @@
   export let search = false;
 
   /**
-   * With `search`, the style of the options. `style` goes on the dialog.
+   * Set to `true` to put the `footer` slot below the options, in an element
+   * around both: a `listbox` holds only options.
+   * @type {boolean}
+   */
+  export let footer = false;
+
+  /**
+   * With `search` or `footer`, the style of the options. `style` goes on the
+   * element around them.
    * @type {string | undefined}
    */
   export let optionsStyle = undefined;
@@ -65,6 +73,8 @@
   /** @type {object} */
   export let transitionParams = {};
 
+  $: hasPanel = search || footer;
+
   $: style = positionStatic
     ? `position: static; ${$$restProps.style || ""}`
     : $$restProps.style;
@@ -83,7 +93,7 @@
   }
 </script>
 
-{#if animated && !search}
+{#if animated && !hasPanel}
   <div
     bind:this={ref}
     role="listbox"
@@ -110,10 +120,10 @@
 {:else if animated}
   <div
     id="panel-{id}"
-    role="dialog"
-    aria-label={$$restProps["aria-label"]}
+    role={search ? "dialog" : undefined}
+    aria-label={search ? $$restProps["aria-label"] : undefined}
     class:bx--list-box__menu={true}
-    class:bx--list-box__menu--search={true}
+    class:bx--list-box__menu--panel={true}
     class:bx--list-box__menu--align-end={alignEnd}
     class:bx--list-box__menu--wrap-options={wrapOptions}
     class:bx--list-box__menu--two-line={twoLine}
@@ -139,14 +149,15 @@
     >
       <slot />
     </div>
+    <slot name="footer" />
   </div>
-{:else if search}
+{:else if hasPanel}
   <div
     id="panel-{id}"
-    role="dialog"
-    aria-label={$$restProps["aria-label"]}
+    role={search ? "dialog" : undefined}
+    aria-label={search ? $$restProps["aria-label"] : undefined}
     class:bx--list-box__menu={true}
-    class:bx--list-box__menu--search={true}
+    class:bx--list-box__menu--panel={true}
     class:bx--list-box__menu--align-end={alignEnd}
     class:bx--list-box__menu--wrap-options={wrapOptions}
     class:bx--list-box__menu--two-line={twoLine}
@@ -165,6 +176,7 @@
     >
       <slot />
     </div>
+    <slot name="footer" />
   </div>
 {:else}
   <div
