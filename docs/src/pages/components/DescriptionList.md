@@ -5,7 +5,7 @@ keywords: ["dl", "key value"]
 ---
 
 <script>
-  import { CopyText, DescriptionList, DescriptionListItem, Link, NumberInput, SkeletonText, Stack, Toggletip } from "carbon-components-svelte";
+  import { Box, CopyText, DescriptionList, DescriptionListItem, Link, NumberInput, SkeletonText, Stack, Toggletip } from "carbon-components-svelte";
 
   let nights = 2;
 </script>
@@ -57,6 +57,34 @@ Set `columns` to arrange items in an equal-width grid.
   <DescriptionListItem term="Region">us-east-1</DescriptionListItem>
   <DescriptionListItem term="Created">March 14, 2026</DescriptionListItem>
 </DescriptionList>
+
+### Dividers
+
+Set `dividers` for many small facts of one kind, such as what each pod of a service runs. A line between two cells makes them read as a grid. There is no line at the outer edge, so the list fits into a panel. `columns` is the most columns, and a narrow container gets fewer. `layout` and `gap` have no effect.
+
+<Box border="subtle">
+  <DescriptionList columns={4} dividers>
+    <DescriptionListItem term="Version">3.15.0</DescriptionListItem>
+    <DescriptionListItem term="Region">eu-de</DescriptionListItem>
+    <DescriptionListItem term="Started">10:32</DescriptionListItem>
+    <DescriptionListItem term="Goes back over">120 ms</DescriptionListItem>
+  </DescriptionList>
+</Box>
+
+Set `size` to `"sm"` for cells of 32px, with the detail beside the term. Mark a cell with `highlight`, and use `kind="error"` for one that failed. Say it in the detail too, since not everyone sees the color.
+
+<Box border="subtle">
+  <DescriptionList columns={4} dividers size="sm">
+    <DescriptionListItem term="0" highlight>3.15.0, new</DescriptionListItem>
+    <DescriptionListItem term="1" highlight kind="error">Failed</DescriptionListItem>
+    <DescriptionListItem term="2">3.14.2</DescriptionListItem>
+    <DescriptionListItem term="3">3.14.2</DescriptionListItem>
+    <DescriptionListItem term="4">3.14.2</DescriptionListItem>
+    <DescriptionListItem term="5">3.14.2</DescriptionListItem>
+    <DescriptionListItem term="6">3.14.2</DescriptionListItem>
+    <DescriptionListItem term="7">3.14.2</DescriptionListItem>
+  </DescriptionList>
+</Box>
 
 ## Rich terms
 
