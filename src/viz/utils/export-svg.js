@@ -206,3 +206,28 @@ export function backgroundBehind(node) {
   }
   return "#ffffff";
 }
+
+/**
+ * The plot of a chart as an image, with the title above and the series
+ * below, in the colors the page gives it.
+ *
+ * @param {SVGSVGElement} svg
+ * @param {HTMLElement} figure
+ * @param {"svg" | "png"} format
+ * @param {Pick<import("./export-svg.d.ts").ExportSvgOptions, "title" | "legend" | "underlay">} options
+ * @returns {Promise<string | Blob>}
+ */
+export function exportPlot(svg, figure, format, options) {
+  const { markup, width, height } = serializeSvg(svg, {
+    ...options,
+    legend: options.legend?.map(({ label, color }) => ({
+      label,
+      color: resolveColor(color, figure),
+    })),
+    background: backgroundBehind(figure),
+    color: getComputedStyle(figure).color,
+  });
+  return format === "svg"
+    ? Promise.resolve(markup)
+    : rasterizeSvg(markup, width, height);
+}
