@@ -129,7 +129,12 @@
   import ChartFrame from "../Chart/ChartFrame.svelte";
   import { toAccessor } from "../utils/accessor.js";
   import { resolveFormat } from "../utils/format-compact.js";
-  import { heatColor, isPale, rampDomain } from "../utils/heat-grid.js";
+  import {
+    heatColor,
+    isPale,
+    rampDomain,
+    rampKey,
+  } from "../utils/heat-grid.js";
   import { observeResize } from "../utils/resize-pool.js";
   import { rovingButtons } from "../utils/roving-buttons.js";
   import { scrollRegion } from "../utils/scroll-region.js";
@@ -138,7 +143,6 @@
   const dispatch = createEventDispatcher();
 
   const MOVES = ["wheel", "touchmove", "pointerdown", "keydown"];
-  const RAMP = [0, 0.25, 0.5, 0.75, 1];
   /** The months and the seven rows, in a chart of a common width. */
   const HEIGHT = 136;
   /** Shows the day after the last one, so it doesn't look cut off. */
@@ -177,10 +181,6 @@
     month: "long",
     day: "numeric",
     timeZone: "UTC",
-  });
-  $: steps = RAMP.map((part) => {
-    const at = range[0] + (range[1] - range[0]) * part;
-    return { label: String(part), color: heatColor(at, range, palette).color };
   });
   $: stops = grid.weekdays.flatMap(({ days }) =>
     days.flatMap((day) => (day ? [day.day] : [])),
@@ -331,7 +331,7 @@
   height={ready ? 0 : HEIGHT}
   {tip}
   read={readRows}
-  ramp={legend ? { from: write(range[0]), to: write(range[1]), steps } : null}
+  ramp={legend ? rampKey(range, palette, write) : null}
   {...$$restProps}
 >
   <!-- Time runs left to right in every direction, as in Chart. -->

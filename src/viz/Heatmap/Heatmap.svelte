@@ -141,11 +141,9 @@
   import { overflowTitle } from "../../utils/overflow-title.js";
   import { toAccessor } from "../utils/accessor.js";
   import { resolveFormat } from "../utils/format-compact.js";
-  import { buildHeatGrid, heatColor, isPale } from "../utils/heat-grid.js";
+  import { buildHeatGrid, isPale, rampKey } from "../utils/heat-grid.js";
   import { rovingButtons } from "../utils/roving-buttons.js";
   import { scrollRegion } from "../utils/scroll-region.js";
-
-  const LEGEND_STEPS = [0, 0.25, 0.5, 0.75, 1];
 
   const dispatch = createEventDispatcher();
 
@@ -177,14 +175,7 @@
     ...(labeled ? cells.map((cell) => formatValue(cell.value)) : []),
   ]);
   $: rowChars = longest([rowHeader, ...grid.rows.map((row) => row.key)]);
-  $: ramp = LEGEND_STEPS.map((t) => ({
-    t,
-    color: heatColor(
-      grid.domain[0] + (grid.domain[1] - grid.domain[0]) * t,
-      grid.domain,
-      palette,
-    ).color,
-  }));
+  $: ramp = rampKey(grid.domain, palette, formatValue);
   $: stops = cells.map(keyOf);
   $: tabStopIndex = Math.max(stops.indexOf(focused), 0);
   $: selectedKey = selectable && selected ? keyOf(selected) : null;
@@ -348,13 +339,15 @@
     </div>
     {#if legend && shape === "cell"}
       <div class:bx--viz-heatmap__legend={true} aria-hidden="true">
-        <bdi>{formatValue(grid.domain[0])}</bdi>
+        <bdi>{ramp.from}</bdi>
         <span class:bx--viz-heatmap__ramp={true}>
-          {#each ramp as { t, color } (t)}
+          {#each ramp.steps as { label, color } (`${label} ${color}`)}
             <span style:--bx-viz-color={color}></span>
           {/each}
         </span>
-        <bdi>{formatValue(grid.domain[1])}</bdi>
+        {#if ramp.to}
+          <bdi>{ramp.to}</bdi>
+        {/if}
       </div>
     {/if}
   {:else}

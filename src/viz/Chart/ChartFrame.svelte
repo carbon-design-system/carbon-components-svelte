@@ -122,7 +122,8 @@
 
   /**
    * A key from low to high, for a chart that shows amounts as colors. The
-   * label of a step is for the image, which has no room for a ramp.
+   * label of a step is for the image, which has no room for a ramp. `to` is
+   * empty where all amounts are the same.
    * @type {{ from: string; to: string; steps: ReadonlyArray<{ label: string; color: string }> } | null}
    */
   export let ramp = null;
@@ -508,7 +509,9 @@
           <span style:--bx-viz-color={color}></span>
         {/each}
       </span>
-      <bdi>{ramp.to}</bdi>
+      {#if ramp.to}
+        <bdi>{ramp.to}</bdi>
+      {/if}
     </div>
   {/if}
 </figure>

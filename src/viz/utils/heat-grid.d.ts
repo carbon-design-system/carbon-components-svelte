@@ -46,6 +46,20 @@ export function rampDomain(
   palette: HeatPalette,
 ): readonly [number, number];
 
+/** The key of a ramp. */
+export type RampKey = {
+  from: string;
+  /** Empty where all values are the same. */
+  to: string;
+  steps: Array<{ label: string; color: string }>;
+};
+
+export function rampKey(
+  domain: readonly [number, number],
+  palette: HeatPalette,
+  write: (value: number) => string,
+): RampKey;
+
 /** Whether a value has a color that hardly stands out from the background. */
 export function isPale(
   value: number,
@@ -57,7 +71,7 @@ export function isPale(
  * Color and label color for a value on a ramp. A sequential ramp runs from
  * `domain[0]` to `domain[1]`, starting at step 02 so the lowest value still
  * stands out from the background. A diverging ramp is centered on the middle
- * of the domain.
+ * of the domain. Where all values are the same, they have a color between.
  */
 export function heatColor(
   value: number,
