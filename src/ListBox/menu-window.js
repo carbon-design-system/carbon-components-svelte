@@ -138,6 +138,11 @@ export function createMenuWindow({ getContainer, onScrollTop, onState }) {
   let prevScrollTop = null;
   /** How far, and which way, the menu last scrolled. */
   let scrollDelta = 0;
+  /**
+   * The position to take once the heights just measured are in the DOM.
+   * @type {number | null}
+   */
+  let held = null;
 
   const measurer = createHeightMeasurer({ onMeasure: handleMeasured });
 
@@ -166,6 +171,7 @@ export function createMenuWindow({ getContainer, onScrollTop, onState }) {
    * @param {number} next
    */
   function scrollTo(next) {
+    held = null;
     const container = getContainer();
     if (!container) return;
     container.scrollTop = next;
@@ -288,7 +294,7 @@ export function createMenuWindow({ getContainer, onScrollTop, onState }) {
     noteScroll(container.scrollTop);
 
     const correction = getMeasuredScrollCorrection({
-      scrollTop: container.scrollTop,
+      scrollTop: held ?? container.scrollTop,
       itemCount,
       itemHeight: config.itemHeight,
       containerHeight: config.containerHeight,
@@ -296,10 +302,24 @@ export function createMenuWindow({ getContainer, onScrollTop, onState }) {
       previousHeights: previous,
     });
 
-    if (correction !== 0) {
-      scrollTo(Math.max(0, container.scrollTop + correction));
+    if (correction === 0) {
+      settle();
+      return;
     }
 
+    const isWaiting = held !== null;
+    held = Math.max(0, (held ?? container.scrollTop) + correction);
+    prevScrollTop = held;
+    onScrollTop(held);
+    if (!isWaiting) tick().then(takeHeld);
+  }
+
+  /**
+   * Take the held position. Before its new height is in the DOM, a menu near
+   * its end would be cut to the old one.
+   */
+  function takeHeld() {
+    if (held !== null) scrollTo(held);
     settle();
   }
 
@@ -579,6 +599,7 @@ export function createMenuWindow({ getContainer, onScrollTop, onState }) {
    */
   function reset() {
     pending = null;
+    held = null;
     prevScrollTop = null;
     scrollDelta = 0;
 
@@ -594,6 +615,7 @@ export function createMenuWindow({ getContainer, onScrollTop, onState }) {
   /** Stop observing for good. */
   function destroy() {
     pending = null;
+    held = null;
     measurer.disconnect();
   }
 
