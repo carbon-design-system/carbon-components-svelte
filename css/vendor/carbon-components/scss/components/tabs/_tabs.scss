@@ -1670,3 +1670,174 @@ $tabs-sizes: (
 @include exports("tabs-forced-colors") {
   @include tabs-forced-colors;
 }
+
+// carbon-components-svelte patch (tabs-files)
+// Tabs for open files: a dot for changes that aren't saved, a pin, a
+// secondary label beside the label, a badge, and a list of all tabs. Carbon
+// has none.
+
+/// Tabs for open files.
+/// @access private
+/// @group tabs
+@mixin tabs-files {
+  // The end of a tab has one width with a button, a dot or nothing.
+  .#{$prefix}--tabs--dismissible .#{$prefix}--tabs__nav-item--close {
+    position: relative;
+    justify-content: center;
+    min-inline-size: $carbon--spacing-06;
+  }
+
+  .#{$prefix}--tabs__unsaved-dot {
+    display: block;
+    border-radius: 50%;
+    background-color: $icon-secondary;
+    block-size: $carbon--spacing-03;
+    inline-size: $carbon--spacing-03;
+    pointer-events: none;
+  }
+
+  .#{$prefix}--tabs__nav-item--unsaved .#{$prefix}--tabs__unsaved-dot {
+    position: absolute;
+  }
+
+  .#{$prefix}--tabs__nav-item--unsaved .#{$prefix}--tabs__nav-item--close-icon,
+  .#{$prefix}--tabs__nav-item--unsaved:focus-within .#{$prefix}--tabs__unsaved-dot {
+    opacity: 0;
+  }
+
+  .#{$prefix}--tabs__nav-item--unsaved:focus-within
+    .#{$prefix}--tabs__nav-item--close-icon {
+    opacity: 1;
+  }
+
+  @media (any-hover: hover) {
+    .#{$prefix}--tabs__nav-item--unsaved:hover .#{$prefix}--tabs__unsaved-dot {
+      opacity: 0;
+    }
+
+    .#{$prefix}--tabs__nav-item--unsaved:hover
+      .#{$prefix}--tabs__nav-item--close-icon {
+      opacity: 1;
+    }
+  }
+
+  // Without a dismiss button, the dot ends the link.
+  .#{$prefix}--tabs__unsaved-dot--end {
+    flex: none;
+    margin-inline-start: $carbon--spacing-04;
+  }
+
+  .#{$prefix}--tabs__nav-item .#{$prefix}--tabs__nav-link--row {
+    display: flex;
+    align-items: center;
+  }
+
+  .#{$prefix}--tabs__nav-item--pin {
+    flex: none;
+    align-self: center;
+    fill: currentColor;
+    margin-inline-end: $carbon--spacing-03;
+  }
+
+  .#{$prefix}--tabs__nav-item-badge {
+    flex: none;
+    align-self: center;
+    // A `Tag` is taller than the text and must not move it.
+    margin-block: -$carbon--spacing-01;
+    margin-inline-start: $carbon--spacing-03;
+
+    > .#{$prefix}--tag {
+      margin: 0;
+    }
+  }
+
+  // In an `{#each}`, a slot with an `{#if}` in it is there for every tab.
+  .#{$prefix}--tabs__nav-item-badge:empty {
+    display: none;
+  }
+
+  .#{$prefix}--tabs__nav-item-beside {
+    @include type-style("label-01");
+
+    overflow: hidden;
+    color: $text-secondary;
+    // Moves it 1px down, to the label's baseline.
+    margin-block-start: $carbon--spacing-01;
+    margin-inline-start: $carbon--spacing-03;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .#{$prefix}--tabs__nav-item--disabled .#{$prefix}--tabs__nav-item-beside {
+    color: inherit;
+  }
+
+  .#{$prefix}--tabs--scrollable > .#{$prefix}--tabs__list {
+    display: flex;
+    flex: none;
+    border-inline-start: 1px solid $border-subtle;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .#{$prefix}--tabs--scrollable--container > .#{$prefix}--tabs__list {
+    border-inline-start-color: $border-strong;
+    background-color: $layer-accent;
+  }
+
+  // The button is as tall as the row, and ends where the row does.
+  .#{$prefix}--tabs__list > .#{$prefix}--dropdown__wrapper--inline {
+    display: flex;
+    gap: 0;
+  }
+
+  .#{$prefix}--tabs__list .#{$prefix}--dropdown--inline {
+    block-size: 100%;
+    max-block-size: none;
+    min-inline-size: 0;
+  }
+
+  .#{$prefix}--tabs__list-item {
+    display: flex;
+    align-items: baseline;
+    gap: $carbon--spacing-03;
+  }
+
+  .#{$prefix}--tabs__list-marks {
+    display: flex;
+    align-items: center;
+    gap: $carbon--spacing-03;
+  }
+
+  .#{$prefix}--tabs__list-name {
+    flex: none;
+  }
+
+  .#{$prefix}--tabs__list-secondary {
+    @include type-style("label-01");
+
+    overflow: hidden;
+    color: $text-secondary;
+    text-overflow: ellipsis;
+  }
+
+  @media (forced-colors: active) {
+    .#{$prefix}--tabs__unsaved-dot {
+      background-color: CanvasText;
+      forced-color-adjust: none;
+    }
+
+    .#{$prefix}--tabs__nav-link--selected .#{$prefix}--tabs__unsaved-dot,
+    .#{$prefix}--list-box__menu-item--highlighted .#{$prefix}--tabs__unsaved-dot {
+      background-color: HighlightText;
+    }
+
+    .#{$prefix}--tabs__nav-link--selected .#{$prefix}--tabs__nav-item-beside,
+    .#{$prefix}--list-box__menu-item--highlighted .#{$prefix}--tabs__list-secondary {
+      color: inherit;
+    }
+  }
+}
+
+@include exports("tabs-files") {
+  @include tabs-files;
+}

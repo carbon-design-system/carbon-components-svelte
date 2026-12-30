@@ -73,6 +73,41 @@
     return label ? `Dismiss ${label}` : "Dismiss tab";
   };
 
+  /**
+   * Specify what screen readers hear after the name of an `unsaved` tab
+   */
+  export let unsavedText = "not saved";
+
+  /**
+   * Specify what screen readers hear after the name of a `pinned` tab
+   */
+  export let pinnedText = "pinned";
+
+  /**
+   * Specify how to reach tabs that don't fit.
+   * - `"scroll"`: buttons at both ends of the row scroll it
+   * - `"list"`: a button at the end shows the number of tabs, and opens a
+   *   list of all of them to search in
+   *
+   * Ignored when `navigation` is set.
+   * @type {"scroll" | "list"}
+   */
+  export let overflow = "scroll";
+
+  /**
+   * Set props for the list of `overflow="list"`, a `Dropdown`, such as
+   * `labelText`, `searchLabelText` and `noResultsText`.
+   * @type {undefined | Partial<import("../Dropdown/Dropdown.svelte").DropdownProps<any>>}
+   */
+  export let listProps = undefined;
+
+  /**
+   * Specify the place of a `secondaryLabel`: a second line below the label,
+   * for container tabs, or beside it, for tabs of any type.
+   * @type {"below" | "end"}
+   */
+  export let secondaryLabelPosition = "below";
+
   /** Set to `true` for tabs to span the full width of the container */
   export let fullWidth = false;
 
@@ -113,6 +148,7 @@
   import BuiltinChevronLeft from "../icons/ChevronLeft.svelte";
   import BuiltinChevronRight from "../icons/ChevronRight.svelte";
   import { splitAriaNaming } from "../utils/aria-naming.js";
+  import { batchStoreUpdates } from "../utils/batch-store-updates.js";
   import { hasModifierKey } from "../utils/has-modifier-key.js";
   import {
     computeScrollOverflow,
@@ -137,6 +173,7 @@
   import { createTabsRegistration } from "../utils/tabs-registration.js";
   import { provideTooltipGroup } from "../utils/tooltip-group.js";
   import { addPooledListener } from "../utils/window-listener-pool.js";
+  import { lazyTabsList } from "./lazy-tabs-list.js";
 
   const {
     ChevronLeft = BuiltinChevronLeft,
@@ -206,17 +243,25 @@
   let refTabList = null;
   /** @type {null | HTMLDivElement} */
   let refRoot = null;
+  /** @type {null | HTMLDivElement} */
+  let refListButton = null;
 
   // Carbon React v11 replaces the legacy mobile dropdown with a horizontally
   // scrollable tab list plus overflow navigation buttons. The buttons appear
   // only when the list overflows, and each one hides once that edge is reached.
   let canScrollBackward = false;
   let canScrollForward = false;
-  $: isOverflow = canScrollBackward || canScrollForward;
+  // With `overflow="list"`: the tabs wouldn't fit without the list's button.
+  let needsList = false;
+  $: isOverflow = hasList ? needsList : canScrollBackward || canScrollForward;
 
   function updateOverflow() {
     if (!refTabList) return;
     const { scrollLeft, scrollWidth, clientWidth } = refTabList;
+    if (hasList) {
+      const buttonWidth = refListButton?.offsetWidth ?? 0;
+      needsList = scrollWidth > clientWidth + buttonWidth + 1;
+    }
     // forwardEpsilon absorbs sub-pixel widths. Firefox can report scrollWidth
     // 1px larger than clientWidth with nowhere to scroll; ignore that gap so
     // the forward button does not flicker in.
@@ -245,15 +290,21 @@
   // moves the list's edges after a tab was scrolled into view. Keys
   // pressed before the first measurement leave the focused tab under a
   // button, so bring it back on each resize.
+  let listWidth = 0;
   function handleListResize() {
     const wasBackward = canScrollBackward;
     const wasForward = canScrollForward;
+    const neededList = needsList;
     updateOverflow();
     // A scroll button that shows or hides resizes the list in this same
     // frame, which the browser reports as a ResizeObserver loop if the
     // list is still observed. Step out until the next frame, then observe
     // again, which queues a fresh measurement of the new size.
-    if (canScrollBackward !== wasBackward || canScrollForward !== wasForward) {
+    if (
+      canScrollBackward !== wasBackward ||
+      canScrollForward !== wasForward ||
+      needsList !== neededList
+    ) {
       stopObserving();
       const frame = requestAnimationFrame(() => {
         if (mounted) observeOverflow();
@@ -267,7 +318,11 @@
       /** @type {HTMLUListElement} */ (refTabList).contains(focused)
     ) {
       scrollTabIntoView(focused);
+    } else if (hasList && refTabList?.clientWidth !== listWidth) {
+      // The list's button covers the end of the row once it has loaded.
+      showSelectedTab();
     }
+    listWidth = refTabList?.clientWidth ?? 0;
   }
 
   function remeasureOverflow() {
@@ -283,6 +338,30 @@
    * @type {import("svelte/store").Writable<boolean>}
    */
   const useIconOnly = writable(iconOnly);
+
+  /** @type {import("svelte/store").Writable<{ unsaved: string; pinned: string }>} */
+  const markTexts = writable({ unsaved: unsavedText, pinned: pinnedText });
+  /** @type {import("svelte/store").Writable<boolean>} */
+  const secondaryBeside = writable(secondaryLabelPosition === "end");
+
+  /**
+   * What the list of `overflow="list"` shows of a tab beside its label.
+   * @typedef {{ secondaryLabel: string; icon: any; unsaved: boolean; pinned: boolean }} TabDetails
+   */
+
+  /** @type {import("svelte/store").Writable<ReadonlyMap<string, TabDetails>>} */
+  const details = writable(new Map());
+  const updateDetails = batchStoreUpdates(details);
+
+  /** @type {(id: string, detail: TabDetails | null) => void} */
+  function describe(id, detail) {
+    updateDetails((current) => {
+      const next = new Map(current);
+      if (detail) next.set(id, detail);
+      else next.delete(id);
+      return next;
+    });
+  }
 
   // Batch child registration. Leave afterUpdate's syncDomOrder unbatched
   // so DOM-order correction stays synchronous.
@@ -597,6 +676,9 @@
     claimPanel,
     update,
     dismiss,
+    markTexts,
+    secondaryBeside,
+    describe,
   };
 
   createIdScope($$restProps.id, "tabs");
@@ -738,6 +820,38 @@
   } = splitAriaNaming($$restProps));
   $: rootProps = navigation ? $$restProps : tablistRootProps;
   $: useIconOnly.set(iconOnly);
+  $: markTexts.set({ unsaved: unsavedText, pinned: pinnedText });
+  $: secondaryBeside.set(secondaryLabelPosition === "end");
+
+  $: hasList = overflow === "list" && !navigation;
+  $: hasScrollButtons = isOverflow && !hasList;
+  $: showList = isOverflow && hasList;
+  $: if (showList) lazyTabsList.load();
+  $: listedTabs = showList
+    ? $tabs.map(({ id, label, disabled }) => ({
+        ...$details.get(id),
+        id,
+        disabled,
+        text: label || slottedLabel(id),
+      }))
+    : [];
+  // Without scroll buttons, a tab picked in the list or from outside has to
+  // come into view on its own.
+  $: if (showList && $selectedTab !== undefined) showSelectedTab();
+
+  /** @param {string} id */
+  function slottedLabel(id) {
+    const tab = refTabList?.ownerDocument.getElementById(id);
+    return (
+      tab?.querySelector(".bx--tabs__nav-item-label")?.textContent?.trim() ?? ""
+    );
+  }
+
+  async function showSelectedTab() {
+    await tick();
+    const tab = refTabList?.querySelector(".bx--tabs__nav-link--selected");
+    if (tab instanceof HTMLElement) scrollTabIntoView(tab);
+  }
 
   $: maxSizeIndex = type === "container" ? 3 : 2;
   $: resolvedSize = resolveTabsSize(size, maxSizeIndex);
@@ -761,7 +875,7 @@
   class:bx--layout--size-xl={resolvedSize === "xl"}
   {...rootProps}
 >
-  {#if isOverflow}
+  {#if hasScrollButtons}
     <button
       type="button"
       tabindex="-1"
@@ -812,7 +926,7 @@
   >
     <slot />
   </ul>
-  {#if isOverflow}
+  {#if hasScrollButtons}
     {#if type === "container"}
       <div
         class:bx--tabs__overflow-indicator--right={true}
@@ -830,6 +944,20 @@
     >
       <ChevronRight />
     </button>
+  {/if}
+  {#if showList && $lazyTabsList}
+    <div bind:this={refListButton} class:bx--tabs__list={true}>
+      <svelte:component
+        this={$lazyTabsList}
+        tabs={listedTabs}
+        selectedId={$selectedTab}
+        {unsavedText}
+        {pinnedText}
+        size={resolvedSize}
+        {listProps}
+        on:select={({ detail }) => update(detail.selectedId)}
+      />
+    </div>
   {/if}
   {#if $$slots.actions}
     <div class:bx--tabs__actions={true}>
