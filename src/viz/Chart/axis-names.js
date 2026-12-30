@@ -17,7 +17,8 @@ const ORDINAL = /^\S{1,3}$|\d/;
 /** @param {string} text */
 const widthOf = (text) => text.length * GLYPH_WIDTH;
 
-const WORD_BREAK = /(?<=-)|\s+/;
+/** A word, or a part of one with its hyphen. */
+const PART = /[^\s-]*-+|[^\s-]+/g;
 
 /**
  * Two lines that both fit, split at a space or after a hyphen, or `null`.
@@ -27,7 +28,7 @@ const WORD_BREAK = /(?<=-)|\s+/;
  */
 export function twoLines(name, room) {
   if (widthOf(name) <= room) return [name];
-  const words = name.split(WORD_BREAK);
+  const words = name.match(PART) ?? [];
   /** @type {string[] | null} */
   let best = null;
   let bestWidth = room;
