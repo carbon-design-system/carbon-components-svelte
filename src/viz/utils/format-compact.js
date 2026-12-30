@@ -137,3 +137,23 @@ export function resolveFormat(format, locale) {
   }
   return (value) => formatCompact(value, { locale });
 }
+
+/**
+ * The same decimals in every value, so a column lines up. A function and the
+ * compact notation keep their own.
+ *
+ * @param {import("./format-compact.d.ts").NumberFormat | undefined} own
+ * @param {number} decimals
+ * @returns {import("./format-compact.d.ts").NumberFormat | undefined}
+ */
+export function sameDecimals(own, decimals) {
+  if (typeof own === "function" || own?.notation === "compact") return own;
+  const digits =
+    own?.maximumFractionDigits ??
+    Math.max(0, own?.style === "percent" ? decimals - 2 : decimals);
+  return {
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+    ...own,
+  };
+}

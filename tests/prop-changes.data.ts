@@ -422,6 +422,26 @@ export const SETUPS: Record<string, Setup> = {
   WinLoss: { props: { data: [1, -1, 0] }, to: { data: [1, 1] } },
   BeeswarmChart: { props: SPREAD, to: SPREAD_TO },
   BoxplotChart: { props: SPREAD, to: SPREAD_TO },
+  ForestPlot: {
+    props: { data: POINTS, label: "zone", estimate: "load", lo: 1, hi: 90 },
+    to: {
+      data: MORE_POINTS,
+      highlight: ["west"],
+      selected: "west",
+      overall: { estimate: 4, lo: 2, hi: 6 },
+      nullValue: 0,
+      weight: "load",
+    },
+  },
+  RidgelineChart: {
+    props: { data: POINTS, x: "load", series: "zone" },
+    to: {
+      data: MORE_POINTS,
+      highlight: ["west"],
+      selected: "west",
+      bandwidth: 4,
+    },
+  },
   ViolinPlot: { props: SPREAD, to: { ...SPREAD_TO, bandwidth: 4 } },
   WaterfallChart: {
     props: { data: POINTS, x: "day", y: "load" },
