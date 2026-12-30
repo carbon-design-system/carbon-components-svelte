@@ -95,7 +95,7 @@ Fill the `column` and `row` slots to draw the heads of the columns and rows, for
 
 ## Palette and domain
 
-Set `palette` to a sequential hue, `"blue"`, `"purple"`, `"cyan"`, or `"teal"`, or to a diverging one, `"red-cyan"` or `"purple-teal"`. A diverging palette is centered on the middle of `domain`, so set the domain when the middle has a meaning, as zero has for a correlation.
+Set `palette` to a sequential hue, `"blue"`, `"purple"`, `"cyan"`, or `"teal"`, or to a diverging one, `"red-cyan"` or `"purple-teal"`. A diverging palette is centered on the middle of `domain`. Without a `domain`, that is zero when the values lie on both sides of it. Set the domain for another middle, or to compare two heatmaps.
 
 <Heatmap
   data={correlation}
