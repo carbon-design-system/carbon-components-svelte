@@ -29,6 +29,7 @@ const KNOWN: Record<string, string> = {
   Carousel: "stacks its slides until the script can turn them",
   Citation: "its button opens nothing without the script",
   CommandPalette: "adds its live region",
+  CodeEditor: "Svelte moves the text of a textarea to its value",
   ComposedModal: "loses its label until the header mounts",
   Dropdown: "highlights the selected item of an open menu",
   LineChart: MEASURED,

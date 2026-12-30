@@ -311,9 +311,9 @@ jobs:
         env:
           TESTS: ${{ steps.select.outputs.e2e-tests }}
           WEBKIT: >-
-            e2e/dialog.test.ts e2e/focus-handoff.test.ts e2e/modal.test.ts
-            e2e/rtl.test.ts e2e/selection-bar.test.ts e2e/side-panel.test.ts
-            e2e/ui-shell-focus-mode.test.ts
+            e2e/code-editor.test.ts e2e/dialog.test.ts e2e/focus-handoff.test.ts
+            e2e/modal.test.ts e2e/rtl.test.ts e2e/selection-bar.test.ts
+            e2e/side-panel.test.ts e2e/ui-shell-focus-mode.test.ts
         run: |
           picked=()
           for file in $WEBKIT; do

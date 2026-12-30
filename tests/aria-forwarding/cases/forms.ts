@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/svelte";
 import Checkbox from "carbon-components-svelte/Checkbox/Checkbox.svelte";
 import CheckboxGroup from "carbon-components-svelte/Checkbox/CheckboxGroup.svelte";
 import CidrInput from "carbon-components-svelte/CidrInput/CidrInput.svelte";
+import CodeEditor from "carbon-components-svelte/CodeEditor/CodeEditor.svelte";
 import ComboBox from "carbon-components-svelte/ComboBox/ComboBox.svelte";
 import CopyInput from "carbon-components-svelte/CopyInput/CopyInput.svelte";
 import CountryPicker from "carbon-components-svelte/CountryPicker/CountryPicker.svelte";
@@ -542,6 +543,11 @@ export const forms: AriaEntry[] = [
       render(TextArea, {
         props: { labelText: "Notes", helperText: "Optional", ...attrs },
       }),
+    target: () => screen.getByRole("textbox"),
+  },
+  {
+    name: "CodeEditor",
+    render: (attrs) => render(CodeEditor, { props: attrs }),
     target: () => screen.getByRole("textbox"),
   },
   {

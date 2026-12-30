@@ -870,6 +870,34 @@
       "defaultKind": "none"
     },
     {
+      "component": "CodeEditor",
+      "prop": "labelText",
+      "type": "string",
+      "default": "Code",
+      "defaultKind": "text"
+    },
+    {
+      "component": "CodeEditor",
+      "prop": "leaveDescription",
+      "type": "string",
+      "default": "Tab now leaves the field",
+      "defaultKind": "text"
+    },
+    {
+      "component": "CodeEditor",
+      "prop": "leaveText",
+      "type": "string",
+      "default": "Press Escape, then Tab, to leave",
+      "defaultKind": "text"
+    },
+    {
+      "component": "CodeEditor",
+      "prop": "lineDescription",
+      "type": "(line: number) => string",
+      "default": "(line) => `Line ${line}`",
+      "defaultKind": "function"
+    },
+    {
       "component": "CodeSnippet",
       "prop": "copyButtonDescription",
       "type": "string | undefined",
