@@ -1,0 +1,15 @@
+export const ROW_GAP: number;
+export const AXIS: number;
+
+export type TimelineRoom = {
+  /** For the names of the rows, in pixels. */
+  side: number;
+  plotWidth: number;
+};
+
+/** How a timeline shares its width between the names and the time axis. */
+export function timelineRoom(
+  names: ReadonlyArray<string>,
+  width: number,
+  labelWidth: number | undefined,
+): TimelineRoom;

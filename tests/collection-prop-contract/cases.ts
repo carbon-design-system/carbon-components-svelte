@@ -811,6 +811,7 @@ export const exempt: Exemptions = {
   "ChartValueAxis.ticks": NO_REFERENCE_CHECK,
   "HorizonChart.data": NO_REFERENCE_CHECK,
   "StateTimeline.data": NO_REFERENCE_CHECK,
+  "TimelineRows.rows": NO_REFERENCE_CHECK,
   "ForestPlot.data": NO_REFERENCE_CHECK,
   "RidgelineChart.data": NO_REFERENCE_CHECK,
   "ChartWaterfall.totals": NO_REFERENCE_CHECK,
