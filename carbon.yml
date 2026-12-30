@@ -521,6 +521,18 @@ assets:
         name: Documentation
         action: link
         url: https://svelte.carbondesignsystem.com/components/Checkbox
+  choropleth-chart:
+    name: Choropleth chart
+    status: stable
+    type: component
+    platform: web
+    framework: svelte
+    thumbnailPath: './thumbnails/choropleth-chart.svg'
+    demoLinks:
+      - type: other
+        name: Documentation
+        action: link
+        url: https://svelte.carbondesignsystem.com/components/ChoroplethChart
   circle-pack-chart:
     name: Circle pack chart
     status: stable
@@ -2904,6 +2916,18 @@ assets:
         url: https://svelte.carbondesignsystem.com/components/TileGrid
     tags:
       - layout
+  tile-grid-map:
+    name: Tile grid map
+    status: stable
+    type: component
+    platform: web
+    framework: svelte
+    thumbnailPath: './thumbnails/tile-grid-map.svg'
+    demoLinks:
+      - type: other
+        name: Documentation
+        action: link
+        url: https://svelte.carbondesignsystem.com/components/TileGridMap
   time-picker:
     status: stable
     framework: svelte
