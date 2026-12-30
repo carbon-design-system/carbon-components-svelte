@@ -2335,6 +2335,18 @@ assets:
         name: Documentation
         action: link
         url: https://svelte.carbondesignsystem.com/components/SelectionBar
+  sequence-sunburst:
+    name: Sequence sunburst
+    status: stable
+    type: component
+    platform: web
+    framework: svelte
+    thumbnailPath: './thumbnails/sequence-sunburst.svg'
+    demoLinks:
+      - type: other
+        name: Documentation
+        action: link
+        url: https://svelte.carbondesignsystem.com/components/SequenceSunburst
   session-storage:
     name: Session storage
     status: stable
@@ -2651,6 +2663,18 @@ assets:
         name: Documentation
         action: link
         url: https://svelte.carbondesignsystem.com/components/SubHeader
+  sunburst-chart:
+    name: Sunburst chart
+    status: stable
+    type: component
+    platform: web
+    framework: svelte
+    thumbnailPath: './thumbnails/sunburst-chart.svg'
+    demoLinks:
+      - type: other
+        name: Documentation
+        action: link
+        url: https://svelte.carbondesignsystem.com/components/SunburstChart
   survey-scale:
     name: Survey scale
     status: stable
