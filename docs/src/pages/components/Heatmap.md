@@ -51,7 +51,7 @@ Pass `data` with an `x`, a `y`, and a `value`, each a key or a function. Columns
 
 ## Cell labels
 
-Set `cellLabels` to write each value in its cell, and `format` to say how. Without them, the pointer shows a value after a moment.
+Set `cellLabels` to write each value in its cell, and `format` to say how. A cell without its value in it, or too small for it, says it in a tooltip. Set `valueLabel` to name the value there. It defaults to the name of its property.
 
 <Heatmap data={requests} x="day" y="block" value="requests" title="Requests by day and time" rowHeader="Time" cellLabels />
 
@@ -142,4 +142,4 @@ Set `loading` while the data is on its way, and `error` when it could not load. 
 
 The heatmap is a table. The `title` is its caption, every cell has a column header and a row header, and `rowHeader` names the column of row headers. A cell holds its value as text, also when it isn't in view, and `noValueText` is read for a cell without one.
 
-When `selectable`, the table is one tab stop. The arrow keys move between the cells that have a value, and Enter or Space selects one. Otherwise, a table wider than its box is a tab stop that the arrow keys scroll.
+When `selectable`, the table is one tab stop. The arrow keys move between the cells that have a value, and Enter or Space selects one. Escape closes the tooltip. Otherwise, a table wider than its box is a tab stop that the arrow keys scroll.
