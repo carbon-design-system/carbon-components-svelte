@@ -356,7 +356,9 @@ Set `zoomable` to zoom from the plot itself: <DocKbd label="Ctrl" /> or <DocKbd 
 
 ## Linked charts
 
-Charts that share a `syncId` share hover. `sync` says what else travels: `"zoom"`, `"brush"`, `"selection"`, and `"hidden"`, the series a legend has hidden.
+Charts that share a `syncId` share hover. On a time or numeric axis, each linked ruler uses the same x. A series shows its nearest sample if it falls within half the series’ median sample interval. Across a gap, the ruler stays at the shared x, the tooltip has no row for that series, and `ChartReadout` shows `emptyText`.
+
+`sync` also shares `"zoom"`, `"brush"`, `"selection"`, or `"hidden"` when requested.
 
 <LineChart data={quarters} x="quarter" y="revenue" series="region" title="Point at one chart" syncId="linked" sync={["hover", "hidden"]} height={200} />
 <LineChart data={quarters} x="quarter" y="revenue" series="region" title="The other follows" curve="step" syncId="linked" sync={["hover", "hidden"]} height={200} />
