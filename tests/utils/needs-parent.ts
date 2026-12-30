@@ -18,6 +18,7 @@ export const NEEDS_PARENT = new Set([
   "ChartLine", // Chart
   "ChartMarker", // Chart
   "ChartPoints", // Chart
+  "ChartReadout", // Chart
   "ChartRuler", // Chart
   "ChartThreshold", // Chart
   "ChartToolbar", // Chart

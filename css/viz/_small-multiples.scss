@@ -1,0 +1,48 @@
+/// SmallMultiples: one chart for each part of the data, on one scale.
+/// @access private
+/// @group viz
+@mixin viz-small-multiples {
+  .#{$prefix}--viz-facets {
+    margin: 0;
+    color: $text-primary;
+  }
+
+  .#{$prefix}--viz-facets > .#{$prefix}--viz-chart__title {
+    margin-block-end: $carbon--spacing-05;
+  }
+
+  // As many columns as asked for, and fewer where one would be too narrow.
+  .#{$prefix}--viz-facets__grid {
+    --bx-viz-gap: #{$carbon--spacing-06};
+
+    display: grid;
+    gap: var(--bx-viz-gap);
+    grid-template-columns: repeat(
+      auto-fill,
+      minmax(
+        min(
+          100%,
+          max(
+            var(--bx-viz-column),
+            (100% - (var(--bx-viz-columns) - 1) * var(--bx-viz-gap)) /
+              var(--bx-viz-columns)
+          )
+        ),
+        1fr
+      )
+    );
+  }
+
+  .#{$prefix}--viz-facets__cell {
+    min-inline-size: 0;
+  }
+
+  // A value stays beside the title of a narrow chart.
+  .#{$prefix}--viz-facets__cell .#{$prefix}--viz-chart__heading {
+    flex-basis: to-rem(64px);
+  }
+}
+
+@include exports("viz-small-multiples") {
+  @include viz-small-multiples;
+}
