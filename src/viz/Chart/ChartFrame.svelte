@@ -37,6 +37,18 @@
    */
   export let diameter = 0;
 
+  /**
+   * Set to `true` for a drawing that keeps its size, whatever the width of the
+   * plot. One that is wider scrolls.
+   */
+  export let scrolls = false;
+
+  /**
+   * Handles a key before the chart does, and returns whether it did.
+   * @type {(event: KeyboardEvent) => boolean}
+   */
+  export let onKey = () => false;
+
   /** Set to `false` when the slot is HTML, which no image can be made of. */
   export let drawn = true;
 
@@ -152,6 +164,8 @@
   const TABLE_ROW = 32;
   /** The table of a low chart gets this much. */
   const LEAST_TABLE = 240;
+  /** Around a drawing that scrolls, for what stands out of it. */
+  const AROUND = 4;
   /** How much taller than the chart a table may be before it scrolls. */
   const TABLE_SLACK = 16;
 
@@ -172,7 +186,9 @@
   );
   $: shape = diameter > 0 ? 1 : ratio;
   $: isScaled = shape > 0 && measured === 0;
-  $: plotHeight = isScaled ? 0 : height || (ready ? 0 : STATE_HEIGHT);
+  // A scrollbar needs a height of its own.
+  $: plotHeight =
+    isScaled || (scrolls && ready) ? 0 : height || (ready ? 0 : STATE_HEIGHT);
   $: names = groups ? groups.filter((group) => !group.hidden) : legend;
   $: name = title || $$restProps["aria-label"] || undefined;
   $: timing.settle(tip);
@@ -248,6 +264,10 @@
 
   /** @param {KeyboardEvent} event */
   function onKeydown(event) {
+    if (onKey(event)) {
+      event.preventDefault();
+      return;
+    }
     switch (event.key) {
       case "ArrowDown":
       case "ArrowRight":
@@ -349,54 +369,63 @@
       if (active >= 0) dispatch("step", { index: -1 });
     }}
   >
-    {#if ready && stops.length > 0}
-      <input
-        type="range"
-        dir="ltr"
-        class:bx--viz-chart__slider={true}
-        min="0"
-        max={stops.length - 1}
-        value={Math.max(0, active)}
-        aria-label={name}
-        aria-labelledby={name ? undefined : $$restProps["aria-labelledby"]}
-        aria-valuetext={stops[active] ?? size}
-        aria-describedby={summary ? summaryId : undefined}
-        on:keydown={onKeydown}
-        on:input={onInput}
-      />
-    {/if}
-    {#if !ready}
-      {#if loading}
-        <div
-          class:bx--viz-chart__skeleton={true}
-          class:bx--viz-chart__skeleton--round={diameter > 0}
-          class:bx--skeleton__placeholder={true}
-          style:inset="0"
-        ></div>
-      {:else if error}
-        <div class:bx--viz-chart__error={true}>
-          <slot name="error">{errorText}</slot>
-        </div>
-      {:else}
-        <div class:bx--viz-chart__empty={true}>
-          <slot name="empty">{emptyText}</slot>
-        </div>
+    <div
+      class:bx--viz-chart__drawing={true}
+      class:bx--viz-chart__drawing--scrolls={scrolls && ready}
+      style:max-inline-size={scrolls && ready
+        ? `${width + 2 * AROUND}px`
+        : undefined}
+    >
+      {#if ready && stops.length > 0}
+        <input
+          type="range"
+          dir="ltr"
+          class:bx--viz-chart__slider={true}
+          min="0"
+          max={stops.length - 1}
+          value={Math.max(0, active)}
+          aria-label={name}
+          aria-labelledby={name ? undefined : $$restProps["aria-labelledby"]}
+          aria-valuetext={stops[active] ?? size}
+          aria-describedby={summary ? summaryId : undefined}
+          on:keydown={onKeydown}
+          on:input={onInput}
+        />
       {/if}
-    {:else if drawn}
-      <!-- The slider is the chart for a keyboard and a screen reader. -->
-      <svg
-        bind:this={svg}
-        class:bx--viz-chart__svg={true}
-        viewBox="0 0 {width} {height}"
-        height={isScaled ? "100%" : height}
-        aria-hidden="true"
-      >
+      {#if !ready}
+        {#if loading}
+          <div
+            class:bx--viz-chart__skeleton={true}
+            class:bx--viz-chart__skeleton--round={diameter > 0}
+            class:bx--skeleton__placeholder={true}
+            style:inset="0"
+          ></div>
+        {:else if error}
+          <div class:bx--viz-chart__error={true}>
+            <slot name="error">{errorText}</slot>
+          </div>
+        {:else}
+          <div class:bx--viz-chart__empty={true}>
+            <slot name="empty">{emptyText}</slot>
+          </div>
+        {/if}
+      {:else if drawn}
+        <!-- The slider is the chart for a keyboard and a screen reader. -->
+        <svg
+          bind:this={svg}
+          class:bx--viz-chart__svg={true}
+          viewBox="0 0 {width} {height}"
+          height={isScaled ? "100%" : height}
+          style:inline-size={scrolls ? `${width}px` : undefined}
+          aria-hidden="true"
+        >
+          <slot />
+        </svg>
+        <slot name="over" />
+      {:else}
         <slot />
-      </svg>
-      <slot name="over" />
-    {:else}
-      <slot />
-    {/if}
+      {/if}
+    </div>
     <!-- The slider or the table says the same to a screen reader. -->
     {#if tip && $tipShown}
       <div

@@ -1,0 +1,83 @@
+/// TreeChart: levels of names with square lines between them.
+/// @access private
+/// @group viz
+@mixin viz-tree-chart {
+  .#{$prefix}--viz-tree__link {
+    fill: none;
+    shape-rendering: crispEdges;
+    stroke: $border-strong;
+  }
+
+  .#{$prefix}--viz-tree__node--pressable {
+    cursor: pointer;
+  }
+
+  .#{$prefix}--viz-tree__area,
+  .#{$prefix}--viz-tree__target {
+    fill: transparent;
+  }
+
+  .#{$prefix}--viz-tree__node--active .#{$prefix}--viz-tree__area {
+    fill: $layer-hover;
+  }
+
+  .#{$prefix}--viz-tree__node--selected .#{$prefix}--viz-tree__area {
+    fill: $layer-selected;
+  }
+
+  .#{$prefix}--viz-tree__name {
+    fill: $text-primary;
+    // Each reads in its own direction, and stays in its place.
+    unicode-bidi: plaintext;
+
+    @include type-style("label-01");
+  }
+
+  .#{$prefix}--viz-tree__count {
+    fill: $text-secondary;
+    font-variant-numeric: tabular-nums;
+
+    @include type-style("label-01");
+  }
+
+  .#{$prefix}--viz-tree__dot {
+    fill: var(--bx-viz-surface, #{$background});
+    stroke: $border-inverse;
+  }
+
+  // Full of what is folded into it.
+  .#{$prefix}--viz-tree__dot--folded {
+    fill: $border-inverse;
+  }
+
+  @media (forced-colors: active) {
+    .#{$prefix}--viz-tree__link,
+    .#{$prefix}--viz-tree__dot {
+      stroke: CanvasText;
+    }
+
+    .#{$prefix}--viz-tree__name,
+    .#{$prefix}--viz-tree__count,
+    .#{$prefix}--viz-tree__dot--folded {
+      fill: CanvasText;
+    }
+
+    .#{$prefix}--viz-tree__dot:not(.#{$prefix}--viz-tree__dot--folded) {
+      fill: Canvas;
+    }
+
+    .#{$prefix}--viz-tree__node--active .#{$prefix}--viz-tree__area {
+      fill: none;
+      stroke: CanvasText;
+    }
+
+    .#{$prefix}--viz-tree__node--selected .#{$prefix}--viz-tree__area {
+      fill: none;
+      stroke: Highlight;
+    }
+  }
+}
+
+@include exports("viz-tree-chart") {
+  @include viz-tree-chart;
+}

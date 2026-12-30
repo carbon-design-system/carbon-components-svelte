@@ -139,6 +139,14 @@ export const SETUPS: Record<string, Setup> = {
     props: { data: NODES_TREE, id: "id", parent: "parent", value: "size" },
     to: { data: MORE_NODES_TREE, root: "a", maxDepth: 1, hidden: ["a"] },
   },
+  OrgChart: {
+    props: { data: NODES_TREE, id: "id", parent: "parent", group: "parent" },
+    to: { data: MORE_NODES_TREE, collapsed: ["a"], hidden: ["a"] },
+  },
+  TreeChart: {
+    props: { data: NODES_TREE, id: "id", parent: "parent" },
+    to: { data: MORE_NODES_TREE, collapsed: ["a"], type: "dendrogram" },
+  },
   TreemapChart: {
     props: { data: POINTS, value: "load", label: "day", group: "zone" },
     to: { data: MORE_POINTS, root: "west", hidden: ["east"] },
