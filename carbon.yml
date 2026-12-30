@@ -334,6 +334,18 @@ assets:
         url: https://svelte.carbondesignsystem.com/components/ButtonSet
     tags:
       - input-control
+  calendar-heatmap:
+    name: Calendar heatmap
+    status: stable
+    type: component
+    platform: web
+    framework: svelte
+    thumbnailPath: './thumbnails/calendar-heatmap.svg'
+    demoLinks:
+      - type: other
+        name: Documentation
+        action: link
+        url: https://svelte.carbondesignsystem.com/components/CalendarHeatmap
   callout:
     name: Callout
     status: stable
@@ -1239,6 +1251,18 @@ assets:
         name: Documentation
         action: link
         url: https://svelte.carbondesignsystem.com/components/History
+  horizon-chart:
+    name: Horizon chart
+    status: stable
+    type: component
+    platform: web
+    framework: svelte
+    thumbnailPath: './thumbnails/horizon-chart.svg'
+    demoLinks:
+      - type: other
+        name: Documentation
+        action: link
+        url: https://svelte.carbondesignsystem.com/components/HorizonChart
   hover-card:
     name: Hover card
     description: An interactive card that opens when the pointer rests on a trigger or keyboard focus reaches it, for a person, an issue or a link preview.
@@ -2472,6 +2496,18 @@ assets:
         name: Documentation
         action: link
         url: https://svelte.carbondesignsystem.com/components/StarRating
+  state-timeline:
+    name: State timeline
+    status: stable
+    type: component
+    platform: web
+    framework: svelte
+    thumbnailPath: './thumbnails/state-timeline.svg'
+    demoLinks:
+      - type: other
+        name: Documentation
+        action: link
+        url: https://svelte.carbondesignsystem.com/components/StateTimeline
   step-grid:
     name: Step grid
     status: stable

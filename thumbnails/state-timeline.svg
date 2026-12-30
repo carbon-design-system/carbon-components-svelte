@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="320px" height="180px" viewBox="0 0 320 180" version="1.1" xmlns="http://www.w3.org/2000/svg">
+    <title>state-timeline</title>
+    <g id="state-timeline" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <rect id="span-1-1" stroke="var(--cds-border-strong, #8d8d8d)" stroke-width="1.5" x="72.75" y="60.75" width="8.5" height="16.5"></rect>
+        <rect id="span-1-2" fill="var(--cds-text-disabled, #c6c6c6)" x="84" y="65" width="164" height="8"></rect>
+        <rect id="span-2-1" stroke="var(--cds-border-strong, #8d8d8d)" stroke-width="1.5" x="72.75" y="86.75" width="12.5" height="16.5"></rect>
+        <rect id="span-2-2" fill="var(--cds-text-disabled, #c6c6c6)" x="88" y="91" width="54" height="8"></rect>
+        <rect id="span-2-3" fill="var(--cds-background-brand, #0f62fe)" x="144" y="86" width="52" height="18"></rect>
+        <rect id="span-2-4" fill="var(--cds-text-disabled, #c6c6c6)" x="198" y="91" width="50" height="8"></rect>
+        <rect id="span-3-1" fill="var(--cds-text-disabled, #c6c6c6)" x="78" y="117" width="72" height="8"></rect>
+        <rect id="span-3-2" stroke="var(--cds-border-strong, #8d8d8d)" stroke-width="1.5" x="152.75" y="112.75" width="38.5" height="16.5"></rect>
+        <rect id="span-3-3" fill="var(--cds-text-disabled, #c6c6c6)" x="194" y="117" width="54" height="8"></rect>
+        <line id="axis" stroke="var(--cds-border-strong, #8d8d8d)" x1="72" y1="138.5" x2="248" y2="138.5"></line>
+    </g>
+</svg>
