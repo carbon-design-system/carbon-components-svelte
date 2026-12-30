@@ -265,6 +265,7 @@ export const COMPONENT_CATEGORIES: ComponentCategory[] = [
       "MicroDonut",
       "MicroFunnel",
       "MicroHistogram",
+      "NodeEditor",
       "OrgChart",
       "ParallelCoordinates",
       "ParetoChart",

@@ -151,6 +151,7 @@ export const COMPONENT_SINCE_VERSIONS: Record<string, string> = {
   MicroHistogram: "0.115.0",
   Modal: "0.2.0",
   MultiSelect: "0.2.0",
+  NodeEditor: "0.115.0",
   NotificationQueue: "0.94.0",
   NotificationsPanel: "0.115.0",
   NumberInput: "0.2.0",

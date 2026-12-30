@@ -1866,6 +1866,18 @@ assets:
         name: Documentation
         action: link
         url: https://svelte.carbondesignsystem.com/components/MultiSelect
+  node-editor:
+    name: Node editor
+    status: stable
+    type: component
+    platform: web
+    framework: svelte
+    thumbnailPath: './thumbnails/node-editor.svg'
+    demoLinks:
+      - type: other
+        name: Documentation
+        action: link
+        url: https://svelte.carbondesignsystem.com/components/NodeEditor
   notification-queue:
     name: Notification queue
     status: stable
