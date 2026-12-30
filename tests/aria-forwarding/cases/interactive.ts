@@ -1035,6 +1035,10 @@ export const interactive: AriaEntry[] = [
     target: () => screen.getByRole("link"),
   },
   {
+    name: "ChangeCount",
+    exempt: "text; no focusable or role element",
+  },
+  {
     name: "ShapeIndicator",
     exempt:
       "visible label with a decorative shape; no focusable or role element",
