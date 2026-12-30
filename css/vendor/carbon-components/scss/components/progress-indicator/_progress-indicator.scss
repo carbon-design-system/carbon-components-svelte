@@ -282,3 +282,229 @@
 @include exports('progress-indicator') {
   @include progress-indicator;
 }
+
+// carbon-components-svelte patch (progress-indicator-flush)
+// Steps as the cells of a row that is part of a page's frame. Carbon has
+// none. The icon says how a step goes; the line and the fill say which one
+// is open.
+
+/// Flush steps.
+/// @access private
+/// @group progress-indicator
+@mixin progress-indicator-flush {
+  .#{$prefix}--progress.#{$prefix}--progress--flush {
+    display: grid;
+    border-block-end: 1px solid $border-subtle;
+    grid-auto-columns: minmax(to-rem(144px), 1fr);
+    grid-auto-flow: column;
+    overflow-x: auto;
+  }
+
+  .#{$prefix}--progress--flush .#{$prefix}--progress-step {
+    display: flex;
+    inline-size: auto;
+    min-inline-size: 0;
+  }
+
+  .#{$prefix}--progress--flush .#{$prefix}--progress-step + .#{$prefix}--progress-step {
+    border-inline-start: 1px solid $border-subtle;
+  }
+
+  .#{$prefix}--progress--flush .#{$prefix}--progress-step-button {
+    display: flex;
+    flex: 1;
+    min-block-size: $size-xlarge;
+    min-inline-size: 0;
+    padding-block: $carbon--spacing-04;
+    padding-inline: $carbon--spacing-05;
+  }
+
+  .#{$prefix}--progress--flush .#{$prefix}--progress-step-button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  .#{$prefix}--progress--flush .#{$prefix}--progress-step svg {
+    fill: $border-strong;
+    margin-block-start: $carbon--spacing-01;
+    margin-inline: 0 $carbon--spacing-04;
+  }
+
+  .#{$prefix}--progress--flush .#{$prefix}--progress-step--current:not(.#{$prefix}--progress-step--complete) svg {
+    fill: $border-interactive;
+  }
+
+  .#{$prefix}--progress--flush .#{$prefix}--progress-step--invalid .#{$prefix}--progress-step-button svg {
+    fill: $support-error;
+  }
+
+  // The whole cell takes the pointer, so the label has no hover of its own.
+  .#{$prefix}--progress--flush .#{$prefix}--progress-text {
+    flex: 1;
+    min-inline-size: 0;
+    pointer-events: none;
+  }
+
+  .#{$prefix}--progress--flush .#{$prefix}--progress-label,
+  .#{$prefix}--progress--flush .#{$prefix}--progress-optional {
+    @include type-style('body-compact-01', $omit: (line-height));
+    @include ccs-bidi-text;
+
+    overflow: hidden;
+    align-self: stretch;
+    margin: 0;
+    line-height: to-rem(20px);
+    max-inline-size: none;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .#{$prefix}--progress--flush .#{$prefix}--progress-label {
+    font-weight: 600;
+  }
+
+  .#{$prefix}--progress--flush .#{$prefix}--progress-optional {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .#{$prefix}--progress--flush .#{$prefix}--progress-step--incomplete:not(.#{$prefix}--progress-step--invalid) .#{$prefix}--progress-label {
+    color: $text-secondary;
+    font-weight: 400;
+  }
+
+  .#{$prefix}--progress--flush .#{$prefix}--progress-line {
+    display: none;
+  }
+
+  .#{$prefix}--progress--flush .#{$prefix}--progress-step--shown {
+    background-color: $layer-selected;
+  }
+
+  .#{$prefix}--progress--flush .#{$prefix}--progress-step--shown .#{$prefix}--progress-line {
+    display: block;
+    background-color: $border-interactive;
+    block-size: to-rem(3px);
+    inline-size: auto;
+    inset-block: 0 auto;
+    inset-inline: 0;
+  }
+
+  .#{$prefix}--progress--flush .#{$prefix}--progress-step--shown.#{$prefix}--progress-step--invalid .#{$prefix}--progress-line {
+    background-color: $support-error;
+  }
+
+  @media (any-hover: hover) {
+    .#{$prefix}--progress--flush
+      .#{$prefix}--progress-step:not(.#{$prefix}--progress-step--shown)
+      .#{$prefix}--progress-step-button:not(:disabled):hover {
+      background-color: $background-hover;
+    }
+  }
+
+  // One line, with the secondary label at its end.
+  .#{$prefix}--progress--flush-sm,
+  .#{$prefix}--progress--flush.#{$prefix}--progress--vertical {
+    .#{$prefix}--progress-step-button {
+      align-items: center;
+      padding-block: 0;
+    }
+
+    .#{$prefix}--progress-step svg {
+      margin-block: 0;
+    }
+
+    .#{$prefix}--progress-text {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: $carbon--spacing-03;
+    }
+
+    .#{$prefix}--progress-optional {
+      flex: none;
+      inline-size: auto;
+    }
+  }
+
+  .#{$prefix}--progress.#{$prefix}--progress--flush-sm {
+    grid-auto-columns: minmax(max-content, 1fr);
+  }
+
+  .#{$prefix}--progress--flush-sm .#{$prefix}--progress-step-button {
+    min-block-size: $size-small;
+    padding-inline: $carbon--spacing-04;
+  }
+
+  .#{$prefix}--progress--flush.#{$prefix}--progress--vertical {
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: row;
+    overflow-x: visible;
+
+    .#{$prefix}--progress-step {
+      min-block-size: 0;
+    }
+
+    .#{$prefix}--progress-step + .#{$prefix}--progress-step {
+      border-block-start: 1px solid $border-subtle;
+      border-inline-start: 0;
+    }
+
+    .#{$prefix}--progress-step--shown .#{$prefix}--progress-line {
+      block-size: auto;
+      inline-size: to-rem(3px);
+      inset-block: 0;
+      inset-inline: 0 auto;
+    }
+  }
+
+  .#{$prefix}--progress--flush.#{$prefix}--progress--vertical:not(.#{$prefix}--progress--flush-sm)
+    .#{$prefix}--progress-step-button {
+    min-block-size: $size-large;
+  }
+
+  .#{$prefix}--progress--flush.#{$prefix}--skeleton .#{$prefix}--progress-label {
+    align-self: flex-start;
+    margin-block: to-rem(3px);
+  }
+
+  .#{$prefix}--progress--flush-sm.#{$prefix}--skeleton .#{$prefix}--progress-label,
+  .#{$prefix}--progress--flush.#{$prefix}--progress--vertical.#{$prefix}--skeleton .#{$prefix}--progress-label {
+    align-self: center;
+  }
+
+  // Forced colors leave an SVG fill alone.
+  @media (forced-colors: active) {
+    .#{$prefix}--progress--flush .#{$prefix}--progress-step .#{$prefix}--progress-step-button svg {
+      fill: ButtonText;
+    }
+
+    .#{$prefix}--progress--flush .#{$prefix}--progress-step .#{$prefix}--progress-step-button:disabled svg {
+      fill: GrayText;
+    }
+
+    .#{$prefix}--progress--flush .#{$prefix}--progress-step--shown {
+      background-color: Highlight;
+      forced-color-adjust: none;
+
+      .#{$prefix}--progress-label,
+      .#{$prefix}--progress-optional {
+        color: HighlightText;
+      }
+
+      .#{$prefix}--progress-line {
+        display: none;
+      }
+
+      .#{$prefix}--progress-step-button {
+        outline-color: HighlightText;
+      }
+    }
+
+    .#{$prefix}--progress--flush .#{$prefix}--progress-step--shown .#{$prefix}--progress-step-button:not(:disabled) svg {
+      fill: HighlightText;
+    }
+  }
+}
+
+@include exports('progress-indicator-flush') {
+  @include progress-indicator-flush;
+}

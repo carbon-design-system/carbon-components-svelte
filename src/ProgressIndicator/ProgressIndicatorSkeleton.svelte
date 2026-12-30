@@ -5,6 +5,15 @@
   /** Set to `true` to specify whether the progress steps should be split equally in size in the div */
   export let spaceEqually = false;
 
+  /** Set to `true` to use the flush variant */
+  export let flush = false;
+
+  /**
+   * Specify the size of `flush` steps
+   * @type {"sm" | "xl"}
+   */
+  export let size = "xl";
+
   /** Specify the number of steps to render */
   export let count = 4;
 </script>
@@ -12,7 +21,9 @@
 <ul
   class:bx--progress={true}
   class:bx--progress--vertical={vertical}
-  class:bx--progress--space-equal={spaceEqually && !vertical}
+  class:bx--progress--space-equal={spaceEqually && !vertical && !flush}
+  class:bx--progress--flush={flush}
+  class:bx--progress--flush-sm={flush && size === "sm"}
   class:bx--skeleton={true}
   {...$$restProps}
   on:click

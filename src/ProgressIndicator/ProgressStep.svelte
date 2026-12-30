@@ -31,9 +31,10 @@
   export let id = useId("progress-step");
 
   import { getContext, onMount } from "svelte";
-  import { writable } from "svelte/store";
+  import { readable, writable } from "svelte/store";
   import BuiltinCheckmarkOutline from "../icons/CheckmarkOutline.svelte";
   import BuiltinCircleDash from "../icons/CircleDash.svelte";
+  import BuiltinErrorFilled from "../icons/ErrorFilled.svelte";
   import BuiltinIncomplete from "../icons/Incomplete.svelte";
   import BuiltinWarning from "../icons/Warning.svelte";
   import { splitAriaNaming } from "../utils/aria-naming.js";
@@ -45,6 +46,7 @@
   const {
     CheckmarkOutline = BuiltinCheckmarkOutline,
     CircleDash = BuiltinCircleDash,
+    ErrorFilled = BuiltinErrorFilled,
     Incomplete = BuiltinIncomplete,
     Warning = BuiltinWarning,
   } = getIconContext();
@@ -71,6 +73,9 @@
   const add = ctx?.add ?? noop;
   const remove = ctx?.remove ?? noop;
   const change = ctx?.change ?? noop;
+  const flush = ctx?.flush ?? readable(false);
+  const shownId = ctx?.shownId ?? readable(undefined);
+  const show = ctx?.show ?? noop;
   const preventChangeOnClick = ctx?.preventChangeOnClick ?? writable(false);
 
   $: status = invalid ? "invalid" : complete ? "complete" : undefined;
@@ -84,6 +89,11 @@
       current ||
       (selectedId === undefined ? index === currentIndex : selectedId === id);
   }
+
+  $: started = complete || current || invalid;
+  $: shown = $flush && ($shownId === undefined ? current : $shownId === id);
+  // A step that hasn't started has nothing to open.
+  $: isDisabled = disabled || ($flush && !started);
 
   $: add({ id, complete, disabled });
 
@@ -112,17 +122,20 @@
   class:bx--progress-step--complete={complete}
   class:bx--progress-step--incomplete={!complete && !current}
   class:bx--progress-step--disabled={disabled}
+  class:bx--progress-step--invalid={$flush && invalid}
+  class:bx--progress-step--shown={shown}
   {...wrapperProps}
 >
   <button
     type="button"
-    {disabled}
-    aria-disabled={disabled}
+    disabled={isDisabled}
+    aria-disabled={isDisabled}
     aria-current={current ? "step" : undefined}
+    aria-pressed={$flush && !isDisabled ? shown : undefined}
     aria-label={ariaLabel}
     aria-labelledby={ariaLabelledBy}
     aria-describedby={ariaDescribedBy}
-    tabindex={disabled ? -1 : 0}
+    tabindex={isDisabled ? -1 : 0}
     class:bx--progress-step-button={true}
     class:bx--progress-step-button--unclickable={current ||
       !complete ||
@@ -130,6 +143,10 @@
     use:titleWhenTruncated={{ measure: ".bx--progress-label" }}
     on:click
     on:click={() => {
+      if ($flush) {
+        if (!shown) show(id);
+        return;
+      }
       if (!step.complete || step.current) return;
       change(step.index);
     }}
@@ -141,9 +158,11 @@
     on:blur
   >
     <slot name="icon" {complete} {current} {invalid} {description}>
-      {#if invalid}
+      {#if invalid && $flush}
+        <ErrorFilled title={description} />
+      {:else if invalid}
         <Warning class="bx--progress__warning" title={description} />
-      {:else if current}
+      {:else if current && !($flush && complete)}
         <Incomplete title={description} />
       {:else if complete}
         <CheckmarkOutline title={description} />
