@@ -32,6 +32,19 @@ test.describe("viz charts", () => {
     expect(new Set([several.text, ...several.lines]).size).toBe(4);
   });
 
+  test("a tooltip past the middle stays in a narrow page", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 900 });
+    const plot = page.locator(".bx--viz-chart__plot").first();
+    const box = await plot.boundingBox();
+    if (!box) throw new Error("no box");
+    await page.mouse.move(box.x + box.width * 0.55, box.y + box.height / 2);
+    await expect(page.locator(".bx--viz-chart-tooltip")).toBeVisible();
+    const over = await page.evaluate(
+      () => document.documentElement.scrollWidth - window.innerWidth,
+    );
+    expect(over).toBe(0);
+  });
+
   test("label halos have the color of the surface around the chart", async ({
     page,
   }) => {

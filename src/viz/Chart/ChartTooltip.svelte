@@ -73,6 +73,8 @@
   /** @type {import("./context.js").FacetsContext | undefined} */
   const facets = getContext(FACETS_CONTEXT);
   const tooltipAlign = facets ? facets.tooltipAlign : readable("follow");
+  /** A narrower facet has its neighbors to spill over, not its own data. */
+  const LEAST_FACET = 280;
 
   // The rows in order, then only as many as fit; the slot sees the same.
   $: ordered = orderPoints(all, sort);
@@ -126,6 +128,7 @@
         )
       : null;
   $: atTop = spot !== null;
+  $: isKept = !facets || $size.width >= LEAST_FACET;
   $: above = $hover
     ? !atTop && sideways && $hover.px > ($scales.plot.y0 + $scales.plot.y1) / 2
     : false;
@@ -233,6 +236,8 @@
     class:bx--viz-chart-tooltip--fixed={spot !== null}
     class:bx--viz-chart-tooltip--pinned={$pinned}
     aria-hidden="true"
+    style:--bx-viz-before={isKept ? `${left}px` : undefined}
+    style:--bx-viz-after={isKept ? `${$size.width - left}px` : undefined}
     style:left="{(left / $size.width) * 100}%"
     style:top="{top}px"
     {...$$restProps}
