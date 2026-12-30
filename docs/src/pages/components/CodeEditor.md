@@ -17,6 +17,8 @@ Pass `tokenize` from the [syntax subpackage](/components/CodeSnippet#syntax-subp
 
 To show code that nobody edits, use [CodeSnippet](/components/CodeSnippet).
 
+To suggest names as the reader types, add [CodeHint](/components/CodeHint).
+
 ## Problems
 
 Pass what is wrong in the code to `problems`. Each has a `line` and a `text`, both lines and columns count from 1, and `column` and `endColumn` mark a part of the line. `endColumn` is the column after the last marked character. Without them the whole line is marked.

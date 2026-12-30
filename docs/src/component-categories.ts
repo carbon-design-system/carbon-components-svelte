@@ -135,6 +135,7 @@ export const COMPONENT_CATEGORIES: ComponentCategory[] = [
     components: [
       "CidrInput",
       "CodeEditor",
+      "CodeHint",
       "CopyInput",
       "DatePicker",
       "DurationInput",

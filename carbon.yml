@@ -659,6 +659,20 @@ assets:
         url: https://svelte.carbondesignsystem.com/components/CodeEditor
     tags:
       - input-control
+  code-hint:
+    name: Code hint
+    status: stable
+    type: component
+    platform: web
+    framework: svelte
+    thumbnailPath: './thumbnails/code-hint.svg'
+    demoLinks:
+      - type: other
+        name: Documentation
+        action: link
+        url: https://svelte.carbondesignsystem.com/components/CodeHint
+    tags:
+      - input-control
   code-snippet:
     status: stable
     externalDocsUrl: https://www.carbondesignsystem.com/components/code-snippet/usage
