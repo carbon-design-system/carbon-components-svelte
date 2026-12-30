@@ -71,15 +71,18 @@
   export let ref = null;
 
   import { formatShare } from "../utils/format-compact.js";
+  import { getPageColors, pinnedColor } from "../utils/page-colors.js";
   import { pathArc, pieAngles } from "../utils/path-arc.js";
   import { getShares } from "../utils/shares.js";
   import { categoricalColors, vizColor } from "../utils/tokens.js";
 
   const SIZES = { sm: 16, md: 24, lg: 32 };
 
+  const pageColors = getPageColors();
+
   $: d = diameter ?? SIZES[size] ?? SIZES.md;
   $: shares = getShares(data, { maxSegments, otherLabel });
-  $: slices = build(shares.segments, d, thickness, palette);
+  $: slices = build(shares.segments, d, thickness, palette, $pageColors);
   $: name = [
     label,
     shares.segments
@@ -97,8 +100,9 @@
    * @param {number} width
    * @param {number | undefined} stroke
    * @param {import("../utils/tokens.js").VizPalette} colorSet
+   * @param {Record<string, import("../utils/tokens.js").VizColor>} pinned
    */
-  function build(segments, width, stroke, colorSet) {
+  function build(segments, width, stroke, colorSet, pinned) {
     const outerRadius = width / 2;
     const innerRadius = Math.max(outerRadius - (stroke ?? width / 4), 0);
     const drawn = segments.filter((segment) => segment.value > 0);
@@ -118,7 +122,8 @@
         id: segment.item.id,
         color:
           segment.items === null
-            ? (vizColor(segment.item.color) ?? colors[i])
+            ? (vizColor(segment.item.color) ??
+              pinnedColor(pinned, segment.item.label, colors[i]))
             : "var(--cds-viz-neutral)",
         d:
           segment.value > 0
