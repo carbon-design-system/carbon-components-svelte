@@ -419,6 +419,8 @@
     box-shadow: 0 2px 6px $shadow;
     color: $text-inverse;
     font-variant-numeric: tabular-nums;
+    // Near the end of the plot, an automatic width would wrap short labels.
+    inline-size: max-content;
     min-inline-size: to-rem(128px);
     transform: translateX($carbon--spacing-04);
     white-space: nowrap;
@@ -433,6 +435,10 @@
   // Over the hovered row of a horizontal chart.
   .#{$prefix}--viz-chart-tooltip--above {
     transform: translate($carbon--spacing-04, -100%);
+  }
+
+  .#{$prefix}--viz-chart-tooltip--flipped.#{$prefix}--viz-chart-tooltip--above {
+    transform: translate(calc(-100% - #{$carbon--spacing-04}), -100%);
   }
 
   // Pinned, the tooltip can be read, selected, and copied.
