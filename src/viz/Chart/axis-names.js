@@ -25,7 +25,7 @@ const WORD_BREAK = /(?<=-)|\s+/;
  * @param {number} room
  * @returns {string[] | null}
  */
-function twoLines(name, room) {
+export function twoLines(name, room) {
   if (widthOf(name) <= room) return [name];
   const words = name.split(WORD_BREAK);
   /** @type {string[] | null} */

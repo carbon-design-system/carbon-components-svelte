@@ -3,6 +3,8 @@ export type LayeredOptions = {
   nodeHeight: number;
   /** Set to `true` for ranks that run down, and not to the right. */
   isVertical?: boolean;
+  /** The least between two ranks, in pixels. */
+  gap?: number;
   /** The ids of the nodes whose followers are folded away. */
   collapsed?: ReadonlyArray<string>;
   /** Defaults to the lanes of the nodes, in their order. */

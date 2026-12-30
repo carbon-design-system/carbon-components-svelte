@@ -772,6 +772,8 @@ export const exempt: Exemptions = {
   "GraphCanvas.nodes": NO_REFERENCE_CHECK,
   "GraphCanvas.links": NO_REFERENCE_CHECK,
   "GraphCanvas.collapsed": NO_REFERENCE_CHECK,
+  "NodeEditor.nodes": NO_REFERENCE_CHECK,
+  "NodeEditor.links": NO_REFERENCE_CHECK,
   "StageMap.nodes": NO_REFERENCE_CHECK,
   "HivePlot.nodes": NO_REFERENCE_CHECK,
   "HivePlot.links": NO_REFERENCE_CHECK,

@@ -164,6 +164,11 @@ export const KNOWN: Known = {
       "closed: Space on input.bx--text-input",
       "closed: ArrowDown on input.bx--text-input",
     ],
+    // Selects, which isn't an edit.
+    NodeEditor: [
+      "Enter on div.bx--viz-canvas__node",
+      "Enter on div.bx--visually-hidden",
+    ],
     TreeSelect: [
       "closed: click on button.bx--list-box__field",
       "closed: Enter on button.bx--list-box__field",

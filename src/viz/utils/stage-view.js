@@ -216,7 +216,7 @@ export function stagePointer(node, options) {
         x: event.clientX - left - node.clientLeft,
         y: event.clientY - top - node.clientTop,
       });
-    } else if (current.onMove(-by.x, -by.y)) {
+    } else if (current.onMove(-by.x, -by.y, true)) {
       event.preventDefault();
     }
   }
@@ -233,7 +233,7 @@ export function stagePointer(node, options) {
       if (!last.isMoved && Math.hypot(x, y) < DRAG) return;
       last = { x: event.clientX, y: event.clientY, isMoved: true };
       hasDragged = true;
-      current.onMove(x, y);
+      current.onMove(x, y, false);
     },
     onEnd() {
       last = null;

@@ -247,6 +247,36 @@ export const SETUPS: Record<string, Setup> = {
       transform: { k: 1, tx: 10, ty: 10 },
     },
   },
+  NodeEditor: {
+    props: {
+      nodes: [
+        { id: "a", name: "A", x: 0, y: 0, left: 8, top: 8 },
+        { id: "b", name: "B", x: 240, y: 0, left: 8, top: 160 },
+      ],
+      links: [{ from: "a", to: "b", when: "Yes", key: "ab" }],
+      id: "id",
+      source: "from",
+      target: "to",
+    },
+    to: {
+      nodes: [
+        { id: "b", name: "B", x: 0, y: 0, left: 8, top: 160 },
+        { id: "a", name: "A", x: 240, y: 0, left: 8, top: 8 },
+        { id: "c", name: "C", x: 0, y: 160, left: 240, top: 8 },
+      ],
+      links: [
+        { from: "b", to: "a", when: "No", key: "ba" },
+        { from: "b", to: "c", when: "Yes", key: "bc" },
+      ],
+      label: "name",
+      x: "left",
+      y: "top",
+      linkId: "key",
+      linkLabel: "when",
+      selected: { nodes: ["b"], links: ["b->c"] },
+      transform: { k: 1, tx: 10, ty: 10 },
+    },
+  },
   HivePlot: {
     props: {
       nodes: [
