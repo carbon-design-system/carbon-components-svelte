@@ -251,6 +251,7 @@ export function slideIntoWindow(node) {
     const property = across ? "left" : "top";
     // A flip from one axis to the other leaves the old slide behind.
     node.style[across ? "top" : "left"] = "";
+    if (!across) node.style.removeProperty("--ccs-tooltip-slide");
     const applied = Number.parseFloat(node.style[property]) || 0;
     let next = side ? windowShift(node, applied, 8, across ? "x" : "y") : 0;
     const caret = node.parentElement?.querySelector(
@@ -270,11 +271,18 @@ export function slideIntoWindow(node) {
         ) || 16;
       next = keepCaretInset(next, start, end, center, rem);
     }
-    // A slide moves the body, not the portal, so this settles. Skip
+    // A slide narrows the portal but doesn't move it, so this settles. Skip
     // sub-pixel changes.
     if (Math.abs(next - applied) < 0.5) return;
     node.style.position = next ? "relative" : "";
     node.style[property] = next ? `${next}px` : "";
+    // Read by the body's margins in _tooltip.scss.
+    if (across) {
+      node.style.setProperty(
+        "--ccs-tooltip-slide",
+        next ? `${Math.abs(next)}px` : "",
+      );
+    }
   }
   const observer = new MutationObserver(slide);
   if (portal) {

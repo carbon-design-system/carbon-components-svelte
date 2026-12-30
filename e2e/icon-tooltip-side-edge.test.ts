@@ -55,6 +55,8 @@ interface Measure {
   text: Box;
   /** The slide the box carries, in px. */
   applied: number;
+  /** How far the page scrolls sideways, in px. */
+  sideways: number;
 }
 interface Box {
   left: number;
@@ -107,6 +109,9 @@ async function measure(page: import("statius/test").Page, name: Name) {
       })(),
       applied:
         Number.parseFloat(across ? content.style.left : content.style.top) || 0,
+      sideways:
+        document.documentElement.scrollWidth -
+        document.documentElement.clientWidth,
     };
   }, TRIGGERS[name]);
 }
@@ -187,6 +192,14 @@ function check(m: Measure, direction: string, edge: string, label: string) {
     expect
       .soft(m.text.bottom, `${label}: text bottom in window`)
       .toBeLessThanOrEqual(m.size + Math.max(0, overEnd - padEnd) + 0.5);
+  }
+
+  // (f) The portal doesn't make the page scroll sideways, but for the same
+  // inset.
+  if (m.across) {
+    expect
+      .soft(m.sideways, `${label}: page scrolls sideways`)
+      .toBeLessThanOrEqual(Math.ceil(overEnd));
   }
 }
 

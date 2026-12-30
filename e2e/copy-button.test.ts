@@ -1,5 +1,6 @@
 import type { Page } from "statius/test";
 import { expect, test } from "./helpers/host";
+import { nextFrames } from "./helpers/timers";
 
 test.describe("CopyButton", () => {
   test.beforeEach(async ({ page }) => {
@@ -31,6 +32,35 @@ test.describe("CopyButton", () => {
     await button.click();
     await expect(feedbackIcon).toBeVisible();
     await expect(feedbackIcon).toBeHidden();
+  });
+
+  // icon-tooltip-side-edge.test.ts checks this in LTR.
+  test("feedback at the window's edge doesn't widen the page in RTL", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 640 });
+    const button = page.getByTestId("copy-button");
+    await button.evaluate((el) => {
+      document.documentElement.dir = "rtl";
+      el.style.position = "absolute";
+      el.style.insetInlineEnd = "0.25rem";
+    });
+    await page.evaluate(() => document.fonts.ready);
+    // A click without hover or focus, so only the feedback opens.
+    await button.dispatchEvent("click");
+    const feedback = page.locator(".bx--tooltip-portal__content");
+    await expect(feedback).toHaveText("Copied!");
+    // The tooltip slides a frame after the portal places it.
+    await nextFrames(page);
+    const read = await feedback.evaluate((el) => {
+      const { left, right } = el.getBoundingClientRect();
+      const { scrollWidth, clientWidth } = document.documentElement;
+      return {
+        inWindow: left >= 0 && right <= clientWidth,
+        sideways: scrollWidth - clientWidth,
+      };
+    });
+    expect(read).toEqual({ inWindow: true, sideways: 0 });
   });
 
   test.describe("feedback motion", () => {

@@ -194,6 +194,17 @@ describe("slideIntoWindow", () => {
     action.destroy();
   });
 
+  it("exposes a sideways slide to the CSS, and clears it beside the anchor", async () => {
+    const { portal, body, action } = tooltipBody(950, "bottom");
+    await flushMacrotask();
+    expect(body.style.getPropertyValue("--ccs-tooltip-slide")).toBe("58px");
+
+    portal.setAttribute("data-floating-direction", "right");
+    await flushMacrotask();
+    expect(body.style.getPropertyValue("--ccs-tooltip-slide")).toBe("");
+    action.destroy();
+  });
+
   it("leaves a body beside the anchor in place", async () => {
     const { body, action } = tooltipBody(950, "right");
     await flushMacrotask();

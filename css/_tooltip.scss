@@ -152,6 +152,19 @@
     text-align: center;
   }
 
+  // The content slides back into the window with `left`, which leaves the box
+  // around it past the window's side, and the page would scroll sideways.
+  // Take the slide off the box, except at the edge lined up with the trigger.
+  [data-floating-portal]:not([data-floating-intrinsic-align="start"])
+    .#{$prefix}--tooltip-portal__content {
+    margin-left: calc(-1 * var(--ccs-tooltip-slide, 0px));
+  }
+
+  [data-floating-portal]:not([data-floating-intrinsic-align="end"])
+    .#{$prefix}--tooltip-portal__content {
+    margin-right: calc(-1 * var(--ccs-tooltip-slide, 0px));
+  }
+
   .#{$prefix}--tooltip-portal[data-tooltip-type="definition"]
     .#{$prefix}--tooltip-portal__content {
     // box-shadow, z-index and transform are always re-set below
