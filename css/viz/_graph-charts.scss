@@ -1,0 +1,110 @@
+/// ArcDiagram and HivePlot: dots with a line for each link.
+/// @access private
+/// @group viz
+@mixin viz-graph-charts {
+  .#{$prefix}--viz-graph__area {
+    fill: transparent;
+  }
+
+  .#{$prefix}--viz-graph--selectable {
+    cursor: pointer;
+  }
+
+  .#{$prefix}--viz-graph__line {
+    stroke: $border-subtle;
+  }
+
+  .#{$prefix}--viz-graph__axis {
+    stroke: var(--bx-viz-color);
+    stroke-linecap: round;
+    stroke-width: 2;
+  }
+
+  .#{$prefix}--viz-graph__link {
+    fill: none;
+    stroke: var(--bx-viz-color);
+    stroke-opacity: 0.45;
+    transition: stroke-opacity $duration--fast-02
+      carbon--motion(standard, productive);
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+
+  .#{$prefix}--viz-graph__link--arc {
+    stroke-opacity: 0.7;
+  }
+
+  .#{$prefix}--viz-graph--active .#{$prefix}--viz-graph__link {
+    stroke-opacity: 0.1;
+  }
+
+  .#{$prefix}--viz-graph--active .#{$prefix}--viz-graph__link--active {
+    stroke-opacity: 1;
+  }
+
+  // Takes the pointer beside a thin line.
+  .#{$prefix}--viz-graph__near {
+    fill: none;
+    pointer-events: stroke;
+    stroke: transparent;
+    stroke-width: 12;
+  }
+
+  .#{$prefix}--viz-graph__dot {
+    fill: var(--bx-viz-color);
+    paint-order: stroke;
+    stroke: var(--bx-viz-surface, #{$background});
+    stroke-width: 3;
+  }
+
+  // Around the dot with a gap, since a dot can have any color.
+  .#{$prefix}--viz-graph__ring {
+    fill: none;
+    stroke: $border-inverse;
+    stroke-width: 2;
+  }
+
+  .#{$prefix}--viz-graph__name {
+    fill: $text-primary;
+    font-variant-numeric: tabular-nums;
+    unicode-bidi: plaintext;
+
+    @include type-style("label-01");
+  }
+
+  .#{$prefix}--viz-graph__count {
+    fill: $text-secondary;
+  }
+
+  @media (forced-colors: active) {
+    .#{$prefix}--viz-graph__line {
+      stroke: CanvasText;
+      stroke-opacity: 0.25;
+    }
+
+    // A thin line in the darkest colors can't be seen on black.
+    .#{$prefix}--viz-graph__link {
+      stroke: CanvasText;
+    }
+
+    .#{$prefix}--viz-graph__dot {
+      stroke: CanvasText;
+      stroke-width: 2;
+    }
+
+    .#{$prefix}--viz-graph__ring {
+      stroke: Highlight;
+    }
+
+    .#{$prefix}--viz-graph__name,
+    .#{$prefix}--viz-graph__count {
+      fill: CanvasText;
+    }
+  }
+}
+
+@include exports("viz-graph-charts") {
+  @include viz-graph-charts;
+}

@@ -2,6 +2,7 @@
 // It may import from the rest of src/, which must never import from here.
 export { default as ActivityLanes } from "./ActivityLanes/ActivityLanes.svelte";
 export { default as AlluvialChart } from "./AlluvialChart/AlluvialChart.svelte";
+export { default as ArcDiagram } from "./ArcDiagram/ArcDiagram.svelte";
 export { default as AreaChart } from "./AreaChart/AreaChart.svelte";
 export { default as BarChart } from "./BarChart/BarChart.svelte";
 export { default as BeeswarmChart } from "./BeeswarmChart/BeeswarmChart.svelte";
@@ -17,6 +18,7 @@ export { default as ChoroplethChart } from "./ChoroplethChart/ChoroplethChart.sv
 export { default as CirclePackChart } from "./CirclePackChart/CirclePackChart.svelte";
 export { default as FlameGraph } from "./FlameGraph/FlameGraph.svelte";
 export { default as ForestPlot } from "./ForestPlot/ForestPlot.svelte";
+export { default as HivePlot } from "./HivePlot/HivePlot.svelte";
 export { default as RidgelineChart } from "./RidgelineChart/RidgelineChart.svelte";
 export { default as ScaleHeader } from "./CellGraphic/ScaleHeader.svelte";
 export { default as Chart } from "./Chart/Chart.svelte";
