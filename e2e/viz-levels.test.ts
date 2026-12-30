@@ -23,9 +23,13 @@ test.describe("viz levels and parts", () => {
       await setDirection(page, dir);
       const faults = () =>
         page.evaluate(() =>
-          [...document.querySelectorAll(".bx--viz-block")].flatMap((block) => {
+          [
+            ...document.querySelectorAll(
+              ".bx--viz-block, .bx--viz-pack__circle",
+            ),
+          ].flatMap((block) => {
             const area = (
-              block.querySelector(".bx--viz-block__area") as Element
+              block.querySelector("rect, circle") as Element
             ).getBoundingClientRect();
             const plot = (
               block.closest("figure") as Element
@@ -56,8 +60,10 @@ test.describe("viz levels and parts", () => {
   test("the tooltip stays in the page on a phone", async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 1200 });
     const tooltip = page.locator(".bx--viz-chart-tooltip");
-    for (const id of ["treemap", "icicle", "flame"]) {
-      const blocks = page.getByTestId(id).locator(".bx--viz-block");
+    for (const id of ["treemap", "icicle", "flame", "mekko", "pack"]) {
+      const blocks = page
+        .getByTestId(id)
+        .locator(".bx--viz-block, .bx--viz-pack__circle");
       const count = Math.min(8, await blocks.count());
       for (let i = 0; i < count; i++) {
         await blocks.nth(i).hover();
@@ -68,6 +74,39 @@ test.describe("viz levels and parts", () => {
         expect(over).toBe(0);
       }
     }
+  });
+
+  test("each column of a narrow Marimekko chart has its name", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 1200 });
+    const heads = page.getByTestId("mekko").locator(".bx--viz-blocks__head");
+    await expect(heads).toHaveCount(5);
+    const boxes = await heads.evaluateAll((nodes) =>
+      nodes.map((node) => node.getBoundingClientRect().toJSON()),
+    );
+    for (const [i, box] of boxes.entries()) {
+      expect(box.left).toBeGreaterThan(boxes[i - 1]?.right ?? 0);
+      expect(box.right).toBeLessThanOrEqual(305);
+    }
+  });
+
+  test("a column of 40px keeps the shares in its blocks", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 1200 });
+    const blocks = page.getByTestId("mekko").locator(".bx--viz-block");
+    const empty = () =>
+      blocks.evaluateAll((nodes) =>
+        nodes
+          .map((node) => ({
+            text: node.textContent.trim(),
+            box: node.querySelector("rect").getBoundingClientRect(),
+          }))
+          .filter(
+            ({ text, box }) => box.width >= 39 && box.height >= 18 && !text,
+          )
+          .map(({ box }) => box.width),
+      );
+    await expect.poll(empty).toEqual([]);
   });
 
   test("the tooltip is beside the pointer on a wide block", async ({

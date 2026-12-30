@@ -1,0 +1,69 @@
+/// CirclePackChart: values as circles, packed inside a ring per group.
+/// @access private
+/// @group viz
+@mixin viz-circle-pack-chart {
+  // The size of a ring says little, as it has gaps, so it stays a thin line.
+  .#{$prefix}--viz-pack__ring {
+    fill: none;
+    stroke: $border-strong;
+  }
+
+  .#{$prefix}--viz-pack__circle--selectable {
+    cursor: pointer;
+  }
+
+  .#{$prefix}--viz-pack__area {
+    fill: var(--bx-viz-color, #{$border-strong});
+    fill-opacity: 0.3;
+    stroke: var(--bx-viz-color, #{$border-strong});
+  }
+
+  .#{$prefix}--viz-pack__text {
+    fill: $text-primary;
+    font-variant-numeric: tabular-nums;
+    pointer-events: none;
+
+    @include type-style("label-01");
+
+    tspan {
+      unicode-bidi: plaintext;
+    }
+  }
+
+  .#{$prefix}--viz-pack__circle--active .#{$prefix}--viz-pack__area {
+    stroke: $border-inverse;
+  }
+
+  .#{$prefix}--viz-pack__circle--selected .#{$prefix}--viz-pack__area {
+    stroke: $border-inverse;
+    stroke-width: 2;
+  }
+
+  @media (forced-colors: active) {
+    .#{$prefix}--viz-pack__ring {
+      stroke: CanvasText;
+    }
+
+    // As for a bar, a line in the text color shows a color as dark as the page.
+    .#{$prefix}--viz-pack__circle .#{$prefix}--viz-pack__area {
+      stroke: CanvasText;
+    }
+
+    .#{$prefix}--viz-pack__circle--active .#{$prefix}--viz-pack__area {
+      stroke-width: 3;
+    }
+
+    .#{$prefix}--viz-pack__text {
+      fill: CanvasText;
+    }
+
+    .#{$prefix}--viz-pack__circle--selected .#{$prefix}--viz-pack__area {
+      stroke: Highlight;
+      stroke-width: 3;
+    }
+  }
+}
+
+@include exports("viz-circle-pack-chart") {
+  @include viz-circle-pack-chart;
+}

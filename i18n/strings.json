@@ -744,6 +744,20 @@
       "defaultKind": "text"
     },
     {
+      "component": "CirclePackChart",
+      "prop": "emptyText",
+      "type": "string",
+      "default": "No data",
+      "defaultKind": "text"
+    },
+    {
+      "component": "CirclePackChart",
+      "prop": "errorText",
+      "type": "string",
+      "default": "Could not load this chart",
+      "defaultKind": "text"
+    },
+    {
       "component": "Citation",
       "prop": "labelText",
       "type": "(source: number) => string",
@@ -2943,6 +2957,20 @@
     },
     {
       "component": "LollipopChart",
+      "prop": "errorText",
+      "type": "string",
+      "default": "Could not load this chart",
+      "defaultKind": "text"
+    },
+    {
+      "component": "MarimekkoChart",
+      "prop": "emptyText",
+      "type": "string",
+      "default": "No data",
+      "defaultKind": "text"
+    },
+    {
+      "component": "MarimekkoChart",
       "prop": "errorText",
       "type": "string",
       "default": "Could not load this chart",

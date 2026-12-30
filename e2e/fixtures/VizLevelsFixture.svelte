@@ -1,8 +1,10 @@
 <script lang="ts">
   import "carbon-components-svelte/css/viz.css";
   import {
+    CirclePackChart,
     FlameGraph,
     IcicleChart,
+    MarimekkoChart,
     TreemapChart,
   } from "carbon-components-svelte/viz";
 
@@ -42,6 +44,30 @@
     label: "item",
     group: "group",
     format: euros(1),
+    locale: "en-US",
+  } as const;
+
+  // How much each site buys, in millions of euros, and the share of each kind.
+  const sites = Object.entries({
+    Turin: [12, 52, 22, 11, 15],
+    Ghent: [8.9, 43, 28, 13, 16],
+    Porto: [6.7, 58, 16, 9, 17],
+    Lyon: [5.5, 39, 29, 14, 18],
+    Gdańsk: [4.1, 48, 14, 9, 29],
+  }).flatMap(([site, [size, ...shares]]) =>
+    ["Material", "Parts", "Freight", "Energy, services"].map((kind, i) => ({
+      site,
+      size,
+      kind,
+      share: shares[i],
+    })),
+  );
+  const mekko = {
+    data: sites,
+    x: "site",
+    xValue: "size",
+    y: "share",
+    series: "kind",
     locale: "en-US",
   } as const;
 
@@ -159,6 +185,34 @@
     data-testid="inside-part"
   />
   <FlameGraph {...calls} title="Where the time goes" data-testid="flame" />
+  <MarimekkoChart
+    {...mekko}
+    title="By site"
+    selectable
+    selected="Ghent/Parts"
+    data-testid="mekko"
+  />
+  <CirclePackChart
+    {...treemap}
+    title="Many sizes"
+    toolbar
+    selectable
+    selected="Parts/Motors"
+    data-testid="pack"
+  />
+  <CirclePackChart
+    {...treemap}
+    group={undefined}
+    diameter={200}
+    title="Circles without groups"
+    data-testid="plain-pack"
+  />
+  <CirclePackChart
+    {...treemap}
+    diameter={200}
+    title="Circles loading"
+    loading
+  />
   <TreemapChart {...treemap} title="Loading" data={[]} loading />
   <TreemapChart {...treemap} title="Empty" data={[]} />
 </main>

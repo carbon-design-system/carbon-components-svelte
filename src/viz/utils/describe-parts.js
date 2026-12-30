@@ -10,3 +10,13 @@ export const PART_WORDS = {
   largest: (name, value) => `Largest: ${name}, ${value}.`,
   selected: "selected",
 };
+
+/** The same for a chart whose parts stand in columns. */
+export const COLUMN_WORDS = {
+  /** @param {number} columns @param {number} series */
+  size: (columns, series) =>
+    `${columns} ${columns === 1 ? "column" : "columns"}, ${series} series.`,
+  /** @param {string} name @param {string} share */
+  largest: (name, share) => `Widest: ${name}, ${share}.`,
+  selected: "selected",
+};
