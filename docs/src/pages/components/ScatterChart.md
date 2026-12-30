@@ -61,7 +61,7 @@ Set `label` to the field that names a point and `labels` to `"auto"` to write th
 
 ## Symbols
 
-Set `symbols` to `"auto"` for a symbol per series, or map a series to `"circle"`, `"square"`, `"triangle"`, `"diamond"`, `"cross"`, or `"star"`. The legend shows the same symbols, so series tell apart without color.
+Set `symbols` to `"auto"` for a symbol per series, or map a series to `"circle"`, `"ring"`, `"square"`, `"triangle"`, `"diamond"`, `"cross"`, or `"star"`. The legend shows the same symbols, so series tell apart without color.
 
 <ScatterChart data={few} x="cpu" y="latency" series="tier" symbols="auto" title="A symbol per tier" height={260} />
 
