@@ -134,6 +134,7 @@ export const COMPONENT_CATEGORIES: ComponentCategory[] = [
     label: "Forms",
     components: [
       "CidrInput",
+      "CodeEditor",
       "CopyInput",
       "DatePicker",
       "DurationInput",
