@@ -31,12 +31,15 @@ export type ChartHover<T> = {
   points: ChartHoverPoint<T>[];
 } | null;
 
-/** A value the chart is read against, such as a target or an accepted range. */
+/**
+ * A value the chart is read against, such as a target or an accepted range,
+ * or a span of the x axis, such as an outage.
+ */
 export type ChartLimit = {
   label: string;
   from: number;
   to?: number;
-  axis: "y" | "y2";
+  axis: "x" | "y" | "y2";
 };
 
 /** What the marks of a preset register once they mount. */
@@ -167,6 +170,8 @@ export type ChartContext<T> = {
   named: Writable<boolean>;
   /** The label over each vertical rule, by a key of the rule's own. */
   markers: Writable<ReadonlyArray<ChartMarkerLabel>>;
+  /** The spans that markers shade, so their labels keep clear of each other. */
+  spans: Writable<ReadonlyArray<import("./marker-span.js").SpanLabel>>;
   /** What the caller wants to stand out. */
   highlight: Readable<ReadonlyArray<string | number>>;
   /** The symbol or pattern each series draws with, for the legend's swatches. */
