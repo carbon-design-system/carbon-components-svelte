@@ -189,7 +189,7 @@
 
     .#{$prefix}--viz-breakdown__row--against
       .#{$prefix}--viz-breakdown__bar {
-      background: GrayText;
+      opacity: 0.5;
     }
 
     .#{$prefix}--viz-breakdown__row--picked {

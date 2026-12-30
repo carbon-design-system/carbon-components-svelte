@@ -1034,8 +1034,10 @@
       stroke: CanvasText;
     }
 
+    // Not `GrayText`, which is a bright green or red in many themes.
     .#{$prefix}--viz-zoom__overview {
-      fill: GrayText;
+      fill: CanvasText;
+      fill-opacity: 0.25;
     }
 
     .#{$prefix}--viz-labels__label,
@@ -1049,7 +1051,6 @@
       stroke: none;
     }
 
-    // Not `GrayText`, which is a bright green or red in many themes.
     .#{$prefix}--viz-grid__line {
       stroke: CanvasText;
       stroke-opacity: 0.25;
@@ -1069,7 +1070,7 @@
 
     // The shimmer is a background, which forced colors drop.
     .#{$prefix}--viz-chart__skeleton {
-      outline: 1px dashed GrayText;
+      outline: 1px dashed CanvasText;
       outline-offset: -1px;
     }
 

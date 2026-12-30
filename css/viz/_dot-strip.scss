@@ -91,7 +91,8 @@
 
   @media (forced-colors: active) {
     .#{$prefix}--viz-dot-strip__tick {
-      background: GrayText;
+      background: CanvasText;
+      opacity: 0.5;
       forced-color-adjust: none;
     }
 
