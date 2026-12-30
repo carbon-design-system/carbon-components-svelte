@@ -4,24 +4,19 @@
 @import "carbon-components/scss/globals/scss/typography";
 @import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
 
-/// The search field in a `Dropdown` menu. The menu is a column of the search
-/// and the options, and only the options scroll. In a menu above its field
-/// the search is at the bottom, next to the field.
+/// The search field and the footer in a `Dropdown` menu. The menu is a column
+/// of the search, the options and the footer, and only the options scroll. In
+/// a menu above its field the search is at the bottom, next to the field.
 ///
 /// The menu can be in a portal, where only its own classes match.
 /// @access private
 /// @group list-box
 @mixin list-box-search {
   // `Dropdown` sets the maximum height on the options.
-  .#{$prefix}--list-box__menu--search {
+  .#{$prefix}--list-box__menu--panel {
     display: flex;
     overflow: hidden;
     flex-direction: column;
-  }
-
-  .#{$prefix}--list-box--up .#{$prefix}--list-box__menu--search,
-  [data-floating-direction="top"] .#{$prefix}--list-box__menu--search {
-    flex-direction: column-reverse;
   }
 
   .#{$prefix}--list-box__menu-options {
@@ -44,6 +39,7 @@
 
   .#{$prefix}--list-box--up .#{$prefix}--list-box__search,
   [data-floating-direction="top"] .#{$prefix}--list-box__search {
+    order: 1;
     border-block: 1px solid $border-strong;
     border-block-end-color: transparent;
   }
@@ -104,6 +100,58 @@
     }
   }
 
+  .#{$prefix}--list-box__menu-footer {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    background-color: $layer;
+    border-block-start: 1px solid $border-subtle;
+    color: $text-primary;
+  }
+
+  .#{$prefix}--list-box__menu-footer > :not(.#{$prefix}--btn) {
+    margin-block: $carbon--spacing-03;
+    margin-inline: $carbon--spacing-05;
+  }
+
+  // A button is a row as wide as the menu, and its text lines up with the
+  // options.
+  .#{$prefix}--list-box__menu-footer > .#{$prefix}--btn {
+    align-items: center;
+    justify-content: space-between;
+    inline-size: 100%;
+    max-inline-size: none;
+    min-block-size: $size-medium;
+    padding-block: 0;
+    // Less the button's own border.
+    padding-inline: calc(#{$carbon--spacing-05} - 1px);
+  }
+
+  .#{$prefix}--list-box__menu-footer
+    > .#{$prefix}--btn--ghost:not([disabled], .#{$prefix}--btn--disabled) {
+    color: $text-primary;
+  }
+
+  .#{$prefix}--dropdown--inline .#{$prefix}--list-box__menu-footer > .#{$prefix}--btn {
+    padding-inline: calc(#{$carbon--spacing-03} - 1px);
+  }
+
+  // The selected item's icon, as far from its text as in an option.
+  .#{$prefix}--list-box__field-icon {
+    display: flex;
+    flex: none;
+    color: $text-primary;
+    margin-inline-end: $carbon--spacing-03;
+
+    svg {
+      fill: currentColor;
+    }
+  }
+
+  .#{$prefix}--list-box--disabled .#{$prefix}--list-box__field-icon {
+    color: $icon-disabled;
+  }
+
   // Over a phone's screen: the search in place of the closed field, which
   // says nothing that the list and the title don't.
   .#{$prefix}--list-box__wrapper--sheet-search .#{$prefix}--list-box__field {
@@ -112,6 +160,12 @@
 
   .#{$prefix}--list-box__wrapper--sheet .#{$prefix}--list-box__menu-options {
     flex: 1 1 auto;
+  }
+
+  .#{$prefix}--list-box__wrapper--sheet
+    .#{$prefix}--list-box__menu-footer
+    > .#{$prefix}--btn {
+    min-block-size: $size-large;
   }
 
   .#{$prefix}--list-box__wrapper--sheet .#{$prefix}--list-box__search {

@@ -25,7 +25,15 @@
   export let search = false;
 
   /**
-   * With `search`, the style of the options. `style` goes on the dialog.
+   * Set to `true` to put the `footer` slot below the options, in an element
+   * around both.
+   * @type {boolean}
+   */
+  export let footer = false;
+
+  /**
+   * With `search` or `footer`, the style of the options. `style` goes on the
+   * element around them.
    * @type {string | undefined}
    */
   export let optionsStyle = undefined;
@@ -169,6 +177,7 @@
       <ListBoxMenuContent
         bind:ref
         {search}
+        {footer}
         {optionsStyle}
         {id}
         alignEnd={align === "end"}
@@ -188,6 +197,7 @@
         on:outroend
       >
         <slot name="search" slot="search" />
+        <slot name="footer" slot="footer" />
         <slot />
       </ListBoxMenuContent>
     </div>
@@ -196,6 +206,7 @@
   <ListBoxMenuContent
     bind:ref
     {search}
+    {footer}
     {optionsStyle}
     {id}
     alignEnd={align === "end"}
@@ -214,6 +225,7 @@
     on:outroend
   >
     <slot name="search" slot="search" />
+    <slot name="footer" slot="footer" />
     <slot />
   </ListBoxMenuContent>
 {/if}

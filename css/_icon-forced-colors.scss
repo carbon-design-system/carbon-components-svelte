@@ -77,6 +77,7 @@
     .#{$prefix}--date-picker-input__wrapper--disabled .#{$prefix}--date-picker__icon,
     .#{$prefix}--date-picker-input__wrapper--readonly .#{$prefix}--date-picker__icon,
     .#{$prefix}--date-picker__input:disabled ~ .#{$prefix}--date-picker__icon,
+    .#{$prefix}--list-box--disabled .#{$prefix}--list-box__field-icon > svg,
     .#{$prefix}--list-box--disabled .#{$prefix}--list-box__menu-icon > svg,
     .#{$prefix}--list-box--disabled .#{$prefix}--list-box__selection > svg,
     .#{$prefix}--dropdown--disabled .#{$prefix}--list-box__menu-icon svg,

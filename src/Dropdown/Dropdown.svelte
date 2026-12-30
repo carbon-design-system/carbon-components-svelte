@@ -30,6 +30,7 @@
    * @slot {{ item: Item; index: number; selected: boolean; highlighted: boolean; }} iconRight
    * @slot {{ group: string; items: ReadonlyArray<Item>; }} group
    * @slot {{}} empty
+   * @slot {{}} footer - Actions below the list, outside of the `listbox`. They stay in view while the list scrolls.
    */
 
   /**
@@ -332,6 +333,13 @@
   export let wrapOptions = false;
 
   /**
+   * Set to `true` to show the selected item's icon in the field: its `icon`,
+   * or what the `icon` slot renders for it.
+   * @type {boolean}
+   */
+  export let showIcon = false;
+
+  /**
    * Set to `true` to always render the menu in a portal, or `false` to
    * keep it in place. Left unset, the menu moves to a portal inside a
    * Modal, or when a box around it (`overflow` other than `visible`)
@@ -488,6 +496,7 @@
   import { fitEdgeMenu, menuSide } from "../utils/menu-placement.js";
   import { moveIndex } from "../utils/move-index.js";
   import { titleWhenTruncated } from "../utils/title-when-truncated.js";
+  import { selectorTabbable } from "../utils/trap-focus.js";
   import {
     createTypeaheadBuffer,
     isTypeaheadKey,
@@ -623,7 +632,20 @@
   // The dialog around the search field and the options, or the options alone.
   /** @type {null | HTMLElement | undefined} */
   let menuRef = null;
-  $: menuRef = search ? listRef?.parentElement : listRef;
+  $: menuRef = hasPanel ? listRef?.parentElement : listRef;
+
+  $: hasPanel = !!search || !!$$slots.footer;
+  /** @type {null | HTMLElement} */
+  let footerRef = null;
+  let footerFocused = false;
+  // The focus would go away with the footer. A dialog that a button in the
+  // footer opens returns the focus to the field too.
+  $: if (!open) {
+    if (footerRef?.contains(document.activeElement)) {
+      ref?.focus({ preventScroll: true });
+    }
+    footerFocused = false;
+  }
 
   let highlightedIndex = -1;
   let highlightOrigin = /** @type {"keyboard" | null} */ (null);
@@ -855,7 +877,7 @@
     : isWindowed
       ? `max-height: ${menuMaxHeight}; overflow-y: auto;`
       : maxHeight === undefined
-        ? effectivePortalMenu || search
+        ? effectivePortalMenu || hasPanel
           ? `max-height: ${menuMaxHeight};`
           : ""
         : `max-height: ${toCssLength(maxHeight)};`;
@@ -1058,9 +1080,46 @@
       event.stopPropagation();
       event.preventDefault();
       closeToField();
-    } else if (key === "Tab") {
+    } else if (key === "Tab" && !focusFooter(event)) {
       // From the field, so Tab goes on to what follows it.
       closeToField();
+    }
+  }
+
+  /**
+   * Tab goes to the footer from the search, or from the field without one.
+   * The menu can be in a portal, where the browser wouldn't find it next.
+   * @param {KeyboardEvent} event
+   * @returns {boolean} `true` when the focus moved.
+   */
+  function focusFooter(event) {
+    /** @type {null | undefined | HTMLElement} */
+    const first = event.shiftKey
+      ? null
+      : footerRef?.querySelector(selectorTabbable);
+    if (!(open && first)) return false;
+    event.preventDefault();
+    event.stopPropagation();
+    first.focus();
+    return true;
+  }
+
+  /** @param {KeyboardEvent} event */
+  function handleFooterKeydown(event) {
+    if (event.defaultPrevented || isImeComposition(event)) return;
+    if (event.key === "Escape") {
+      event.stopPropagation();
+      event.preventDefault();
+      closeToField();
+    } else if (event.key === "Tab" && footerRef) {
+      const stops = [...footerRef.querySelectorAll(selectorTabbable)];
+      if (event.shiftKey && event.target === stops[0]) {
+        event.preventDefault();
+        event.stopPropagation();
+        (searchRef ?? ref)?.focus();
+      } else if (!event.shiftKey && event.target === stops.at(-1)) {
+        closeToField();
+      }
     }
   }
 
@@ -1382,7 +1441,7 @@
 
           if (event.key === "Enter") {
             selectHighlighted();
-          } else if (event.key === "Tab") {
+          } else if (event.key === "Tab" && !focusFooter(event)) {
             // Tab dismisses without selecting; report it as a keyboard
             // dismissal, like ComboBox does for a Tab that accepts nothing.
             close("escape-key");
@@ -1482,6 +1541,19 @@
         disabled={effectiveDisabled}
         {id}
       >
+        {#if showIcon && selectedItem && ($$slots.icon || selectedItem.icon)}
+          <span class:bx--list-box__field-icon={true}>
+            <slot
+              name="icon"
+              item={selectedItem}
+              index={items.indexOf(selectedItem)}
+              selected={true}
+              highlighted={false}
+            >
+              <svelte:component this={selectedItem.icon} />
+            </slot>
+          </span>
+        {/if}
         <span class:bx--list-box__label={true} use:titleWhenTruncated>
           {#if selectedItem}
             {itemToString(selectedItem)}
@@ -1523,8 +1595,9 @@
         anchor={ref}
         {direction}
         align={menuAlign}
-        {highlightedId}
+        highlightedId={footerFocused ? undefined : highlightedId}
         search={!!search}
+        footer={!!$$slots.footer}
         {wrapOptions}
         {twoLine}
         aria-busy={loading || undefined}
@@ -1532,7 +1605,7 @@
         on:scroll={handleMenuScroll}
         bind:ref={listRef}
         style={[
-          search && !sheet ? "max-height: none;" : heightStyle,
+          hasPanel && !sheet ? "max-height: none;" : heightStyle,
           widthStyle,
         ]
           .filter(Boolean)
@@ -1552,6 +1625,20 @@
               bind:ref={searchRef}
               on:keydown={handleSearchKeydown}
             />
+          {/if}
+        </svelte:fragment>
+        <svelte:fragment slot="footer">
+          {#if $$slots.footer}
+            <!-- svelte-ignore a11y-no-static-element-interactions -->
+            <div
+              bind:this={footerRef}
+              class:bx--list-box__menu-footer={true}
+              on:keydown={handleFooterKeydown}
+              on:focusin={() => (footerFocused = true)}
+              on:focusout={() => (footerFocused = false)}
+            >
+              <slot name="footer" />
+            </div>
           {/if}
         </svelte:fragment>
         <!-- `isVirtualized` comes out of the window state, which a build-time
