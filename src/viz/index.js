@@ -1,6 +1,7 @@
 // `carbon-components-svelte/viz`. Its styles are in css/viz.css.
 // It may import from the rest of src/, which must never import from here.
 export { default as ActivityLanes } from "./ActivityLanes/ActivityLanes.svelte";
+export { default as AlluvialChart } from "./AlluvialChart/AlluvialChart.svelte";
 export { default as AreaChart } from "./AreaChart/AreaChart.svelte";
 export { default as BarChart } from "./BarChart/BarChart.svelte";
 export { default as BeeswarmChart } from "./BeeswarmChart/BeeswarmChart.svelte";
@@ -11,6 +12,7 @@ export { default as BumpChart } from "./BumpChart/BumpChart.svelte";
 export { default as CalendarHeatmap } from "./CalendarHeatmap/CalendarHeatmap.svelte";
 export { default as CandlestickChart } from "./CandlestickChart/CandlestickChart.svelte";
 export { default as CellGraphic } from "./CellGraphic/CellGraphic.svelte";
+export { default as ChordDiagram } from "./ChordDiagram/ChordDiagram.svelte";
 export { default as ChoroplethChart } from "./ChoroplethChart/ChoroplethChart.svelte";
 export { default as CirclePackChart } from "./CirclePackChart/CirclePackChart.svelte";
 export { default as FlameGraph } from "./FlameGraph/FlameGraph.svelte";

@@ -765,6 +765,8 @@ export const exempt: Exemptions = {
   "ParallelCoordinates.data": NO_REFERENCE_CHECK,
   "ParallelCoordinates.dimensions": NO_REFERENCE_CHECK,
   "ParallelCoordinates.hidden": NO_REFERENCE_CHECK,
+  "AlluvialChart.data": NO_REFERENCE_CHECK,
+  "ChordDiagram.data": NO_REFERENCE_CHECK,
   "UpSetPlot.data": NO_REFERENCE_CHECK,
   "UpSetPlot.sets": NO_REFERENCE_CHECK,
   "WordCloudChart.data": NO_REFERENCE_CHECK,
