@@ -39,13 +39,31 @@
 
   /** Specify the number of columns to lay items out in. */
   export let columns = 1;
+
+  /**
+   * Set to `true` to draw a line between two cells and none at the outer
+   * edge, so that many small facts read as a grid in a panel. `columns` is
+   * then the most columns, with fewer in a narrow container, and `layout`
+   * and `gap` have no effect.
+   */
+  export let dividers = false;
+
+  /**
+   * Specify the size of the cells with `dividers`: 56px with the detail
+   * below the term, or 32px with the detail beside it. A cell grows with
+   * text that wraps.
+   * @type {"sm" | "md"}
+   */
+  export let size = "md";
 </script>
 
 <dl
   class:bx--description-list={true}
-  class:bx--description-list--horizontal={layout === "horizontal"}
-  class:bx--description-list--summary={layout === "summary"}
+  class:bx--description-list--horizontal={!dividers && layout === "horizontal"}
+  class:bx--description-list--summary={!dividers && layout === "summary"}
   class:bx--description-list--columns={columns > 1}
+  class:bx--description-list--dividers={dividers}
+  class:bx--description-list--sm={dividers && size === "sm"}
   class:bx--description-list-gap-1={gap === 1}
   class:bx--description-list-gap-2={gap === 2}
   class:bx--description-list-gap-3={gap === 3}
@@ -59,8 +77,9 @@
   class:bx--description-list-gap-11={gap === 11}
   class:bx--description-list-gap-12={gap === 12}
   class:bx--description-list-gap-13={gap === 13}
-  style:gap={typeof gap === "string" ? gap : undefined}
-  style:grid-template-columns={columns > 1
+  style:gap={!dividers && typeof gap === "string" ? gap : undefined}
+  style:--ccs-description-list-columns={dividers ? columns : undefined}
+  style:grid-template-columns={!dividers && columns > 1
     ? `repeat(${columns}, minmax(0, 1fr))`
     : undefined}
   {...$$restProps}
