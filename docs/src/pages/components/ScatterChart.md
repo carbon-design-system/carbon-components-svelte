@@ -4,7 +4,7 @@ description: Scatter chart plots two measures against each other to show how the
 ---
 
 <script>
-  import { ChartThreshold, ScatterChart } from "carbon-components-svelte/viz";
+  import { ChartThreshold, ChartTrend, ScatterChart } from "carbon-components-svelte/viz";
 
   const TIERS = ["Standard", "Compute", "Memory"];
   const instances = Array.from({ length: 90 }, (_, i) => {
@@ -73,9 +73,21 @@ Other marks go in the default slot, over the axes and under the pointer. Marks i
   <ChartThreshold y={250} label="Objective" />
 </ScatterChart>
 
+## Trend
+
+`ChartTrend` draws the line that fits the points best. Its `label` can say how much of the spread the line explains. Draw it only where it says something: points that form no line need none.
+
+<ScatterChart data={instances.filter((row) => row.tier === "Memory")} x="cpu" y="latency" title="Latency rises with CPU" height={260}>
+  <ChartTrend label={({ r2 }) => `R² ${r2.toFixed(2)}`} />
+</ScatterChart>
+
+[Chart](/components/Chart#trend-and-quadrants) has more marks to read a scatter with, such as names for its four quadrants.
+
 ## Many points
 
 Past `canvasThreshold`, 5,000 points by default, the points are painted on a canvas behind the chart, since an element for each costs more to lay out. Hover, the keyboard, the tooltip, the legend, the data table, and image export work the same. Set `renderer` to `"canvas"` or `"svg"` to decide yourself.
+
+When there are so many that they cover each other, count them in cells with a [ChartHexbin](/components/Chart#many-points).
 
 A server renders the axes, and the painted points come when the page hydrates.
 

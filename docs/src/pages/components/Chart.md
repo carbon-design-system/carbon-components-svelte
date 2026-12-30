@@ -1,5 +1,5 @@
 ---
-components: ["Chart", "ChartAxis", "ChartGrid", "ChartLine", "ChartArea", "ChartBars", "ChartBins", "ChartPoints", "ChartBand", "ChartWaterfall", "ChartDumbbells", "ChartLollipops", "ChartThreshold", "ChartRuler", "ChartReadout", "ChartMarker", "ChartTooltip", "ChartTooltipRow", "ChartLegend", "ChartBrush", "ChartZoomBar", "ChartToolbar", "ChartDataTable"]
+components: ["Chart", "ChartAxis", "ChartGrid", "ChartLine", "ChartArea", "ChartBars", "ChartBins", "ChartPoints", "ChartBand", "ChartWaterfall", "ChartDumbbells", "ChartLollipops", "ChartBoxes", "ChartViolins", "ChartSwarm", "ChartErrorBars", "ChartTrend", "ChartQuadrants", "ChartHexbin", "ChartContours", "ChartThreshold", "ChartRuler", "ChartReadout", "ChartMarker", "ChartTooltip", "ChartTooltipRow", "ChartLegend", "ChartBrush", "ChartZoomBar", "ChartToolbar", "ChartDataTable"]
 description: Chart is the root that chart marks compose inside. It turns long format rows into series, scales, and a plot box, and shares them with the marks you place in it.
 ---
 
@@ -12,17 +12,21 @@ description: Chart is the root that chart marks compose inside. It turns long fo
     ChartBand,
     ChartBars,
     ChartBrush,
+    ChartErrorBars,
     ChartGrid,
+    ChartHexbin,
     ChartLegend,
     ChartLine,
     ChartMarker,
     ChartPoints,
+    ChartQuadrants,
     ChartReadout,
     ChartRuler,
     ChartThreshold,
     ChartToolbar,
     ChartTooltip,
     ChartTooltipRow,
+    ChartTrend,
     ChartZoomBar,
     LineChart,
   } from "carbon-components-svelte/viz";
@@ -49,6 +53,18 @@ description: Chart is the root that chart marks compose inside. It turns long fo
 
   /** @type {[number | Date, number | Date] | null} */
   let brushed = null;
+  const output = [412, 386, 441, 365, 404].map((mean, i) => ({ line: `Line ${i + 1}`, mean, error: [16, 14, 20, 28, 8][i] }));
+  let seed = 7;
+  function random() {
+    seed = (seed * 16807) % 2147483647;
+    return seed / 2147483647;
+  }
+  const around = (/** @type {number} */ middle, /** @type {number} */ reach) =>
+    middle + reach * Math.sqrt(-2 * Math.log(random())) * Math.cos(2 * Math.PI * random());
+  const parts = Array.from({ length: 3000 }, () => {
+    const load = Math.min(98, Math.max(4, around(52, 16)));
+    return { load, seconds: Math.max(8, around(16 + load * 0.5, 7)) };
+  });
 </script>
 
 ## Composition
@@ -183,6 +199,46 @@ Every mark takes a `series` prop, so each can draw its own share of the data. `C
 ### Change
 
 `ChartWaterfall` adds up the first series, with a floating bar for each step. Set `yDomain="marks"` on the chart, since the size of a step says nothing about where its bar is. `ChartDumbbells` joins the values of two series, and `ChartLollipops` draws a line and a dot in place of a bar. [WaterfallChart](/components/WaterfallChart), [DumbbellChart](/components/DumbbellChart), and [LollipopChart](/components/LollipopChart) set these up.
+
+### Spread
+
+`ChartBoxes`, `ChartViolins`, and `ChartSwarm` draw a shape per category from statistics or raw values that you pass them. [BoxplotChart](/components/BoxplotChart), [ViolinPlot](/components/ViolinPlot), and [BeeswarmChart](/components/BeeswarmChart) set these up from your rows.
+
+`ChartErrorBars` draws how sure a mean is. It reads both ends of the range from a row, with `lo` and `hi`, or a distance that is the same on both sides, with `error`. In grouped or stacked bars, pass their options as `bars`, so each range stands on its bar. The tooltip, the data table, the CSV file, and a screen reader give the range beside its value. Set its name and wording with `rangeLabel` and `rangeText`.
+
+<Chart data={output} x="line" y="mean" title="Parts an hour, with 95% confidence" height={240} zero>
+  <ChartGrid />
+  <ChartAxis position="bottom" />
+  <ChartAxis position="left" />
+  <ChartBars />
+  <ChartErrorBars error="error" />
+</Chart>
+
+### Trend and quadrants
+
+`ChartTrend` draws the straight line that fits the points best. Leave it out when the points form no line, or let `minFit` do so: it is the part of the spread, from 0 to 1, that the line has to explain. `ChartQuadrants` cuts the plot in four, and names each part where it covers the fewest points.
+
+<Chart data={parts.slice(0, 70)} x="load" y="seconds" title="Cycle time against load" height={240} zero={false}>
+  <ChartGrid />
+  <ChartAxis position="bottom" />
+  <ChartAxis position="left" />
+  <ChartPoints />
+  <ChartQuadrants x={50} y={42} names={["Slow and idle", "Slow and busy", "Fast and idle", "Fast and busy"]} />
+  <ChartTrend />
+</Chart>
+
+A screen reader does not hear the line or the names. Say what they show in the `title` or the `description`.
+
+### Many points
+
+From a few hundred points on, they cover each other. `ChartHexbin` counts them in cells, with a key that says how many the palest and the darkest stand for. `ChartContours` draws lines around where most of them are, and can stand behind the points. Up to a few hundred, use a [ScatterChart](/components/ScatterChart).
+
+<Chart data={parts} x="load" y="seconds" title="3,000 parts" height={280} zero={false}>
+  <ChartGrid />
+  <ChartAxis position="bottom" />
+  <ChartAxis position="left" />
+  <ChartHexbin radius={10} />
+</Chart>
 
 ### Thresholds
 
