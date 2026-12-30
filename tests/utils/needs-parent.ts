@@ -15,6 +15,7 @@ export const NEEDS_PARENT = new Set([
   "ChartBins", // Chart
   "ChartBoxes", // Chart
   "ChartBrush", // Chart
+  "ChartCandles", // Chart
   "ChartContours", // Chart
   "ChartDataTable", // Chart
   "ChartDumbbells", // Chart

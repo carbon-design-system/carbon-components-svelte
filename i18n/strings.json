@@ -282,6 +282,20 @@
       "defaultKind": "text"
     },
     {
+      "component": "CandlestickChart",
+      "prop": "emptyText",
+      "type": "string",
+      "default": "No data",
+      "defaultKind": "text"
+    },
+    {
+      "component": "CandlestickChart",
+      "prop": "errorText",
+      "type": "string",
+      "default": "Could not load this chart",
+      "defaultKind": "text"
+    },
+    {
       "component": "Carousel",
       "prop": "counterText",
       "type": "(current: number, total: number) => string",
@@ -4892,6 +4906,20 @@
       "prop": "validatingDescription",
       "type": "string",
       "default": "Checking",
+      "defaultKind": "text"
+    },
+    {
+      "component": "StockChart",
+      "prop": "emptyText",
+      "type": "string",
+      "default": "No data",
+      "defaultKind": "text"
+    },
+    {
+      "component": "StockChart",
+      "prop": "errorText",
+      "type": "string",
+      "default": "Could not load this chart",
       "defaultKind": "text"
     },
     {
