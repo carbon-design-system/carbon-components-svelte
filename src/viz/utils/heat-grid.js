@@ -114,7 +114,7 @@ export function rampKey(domain, palette, write) {
 /**
  * Pivot long rows into a grid: one row per `y` key, one column per `x` key,
  * both in first-seen order unless an order is given. Rows that land on the
- * same cell are summed. A cell nothing landed on is `null`.
+ * same cell are summed. A cell no value landed on is `null`.
  *
  * @template T
  * @param {ReadonlyArray<T>} rows
@@ -138,8 +138,9 @@ export function buildHeatGrid(rows, options) {
   /** @type {Map<string, number>} */
   const cellIndex = new Map();
   for (let i = 0; i < rows.length; i++) {
-    const amount = Number(value(rows[i], i));
-    if (!Number.isFinite(amount)) continue;
+    const raw = value(rows[i], i);
+    // `Number(null)` is 0, which would be a value.
+    const amount = raw === null || raw === undefined ? Number.NaN : Number(raw);
     const column = String(x(rows[i], i));
     const row = String(y(rows[i], i));
     if (!columnIndex.has(column)) {
@@ -150,6 +151,7 @@ export function buildHeatGrid(rows, options) {
       if (options.yOrder) continue;
       rowIndex.set(row, rowIndex.size);
     }
+    if (!Number.isFinite(amount)) continue;
     const r = /** @type {number} */ (rowIndex.get(row));
     const c = /** @type {number} */ (columnIndex.get(column));
     const id = `${r}:${c}`;

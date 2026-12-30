@@ -76,6 +76,22 @@ describe("buildHeatGrid", () => {
     expect(grid.domain).toEqual([0, 100]);
   });
 
+  test("keeps the place of a missing value, and doesn't count it as zero", () => {
+    const grid = buildHeatGrid(
+      [
+        { day: "Mon", block: "AM", n: null },
+        { day: "Tue", block: "AM", n: 4 },
+      ],
+      { x: (row) => row.day, y: (row) => row.block, value: (row) => row.n },
+    );
+    expect(grid.columns).toEqual(["Mon", "Tue"]);
+    expect(grid.rows[0].cells.map((cell) => cell?.value ?? null)).toEqual([
+      null,
+      4,
+    ]);
+    expect(grid.domain).toEqual([4, 4]);
+  });
+
   test("is empty for no rows", () => {
     expect(buildHeatGrid([], accessors)).toEqual({
       columns: [],
