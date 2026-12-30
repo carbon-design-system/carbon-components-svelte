@@ -57,6 +57,12 @@ Use the compact variant by setting `size` to `"compact"`.
 
 <FileSource src="/framed/TreeView/TreeViewCompact" />
 
+## Ghost
+
+Set `variant` to `"ghost"` in a pane that has a background of its own, such as beside an editor. The rows show what is behind them, and hover and selection keep their fill. Parents that [stay in view](#parents-in-view) are filled with the background of the page, or of the `Layer` around the tree.
+
+<FileSource src="/framed/TreeView/TreeViewGhost" />
+
 ## Hidden label
 
 Hide the label visually by setting `hideLabel` to `true`. The label remains available to screen readers.
@@ -544,6 +550,6 @@ Use `filterTreeNodes` with a predicate function to implement custom filtering lo
 
 ## Skeleton
 
-Show a loading state with `TreeViewSkeleton`. Match the tree's `size` and its number of top-level rows with `count`, and set `hideLabel` when the tree hides its label.
+Show a loading state with `TreeViewSkeleton`. Match the tree's `size`, its `variant` and its number of top-level rows with `count`, and set `hideLabel` when the tree hides its label.
 
 <TreeViewSkeleton count={5} />
