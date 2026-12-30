@@ -128,7 +128,7 @@
   import { getDateTimeFormatter } from "../../utils/intl-formatter-cache.js";
   import ChartFrame from "../Chart/ChartFrame.svelte";
   import { toAccessor } from "../utils/accessor.js";
-  import { resolveSigned } from "../utils/format-compact.js";
+  import { resolveFormat } from "../utils/format-compact.js";
   import { heatColor, isPale, rampDomain } from "../utils/heat-grid.js";
   import { observeResize } from "../utils/resize-pool.js";
   import { rovingButtons } from "../utils/roving-buttons.js";
@@ -163,7 +163,7 @@
   });
   $: range = domain ?? rampDomain(grid.extent, palette);
   $: ready = !loading && !error && data.length > 0;
-  $: write = resolveSigned(format, locale);
+  $: write = resolveFormat(format, locale);
   $: monthName = getDateTimeFormatter(locale, {
     month: "short",
     timeZone: "UTC",

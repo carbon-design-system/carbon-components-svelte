@@ -2,12 +2,13 @@
 // Pure data model for `Chart`: rows to series groups, extents to scales.
 // Kept DOM-free so the staging rules can be tested without rendering.
 
-import {
-  getDateTimeFormatter,
-  getNumberFormatter,
-} from "../../utils/intl-formatter-cache.js";
+import { getDateTimeFormatter } from "../../utils/intl-formatter-cache.js";
 import { groupBy } from "../utils/accessor.js";
-import { formatCompact, resolveFormat } from "../utils/format-compact.js";
+import {
+  formatCompact,
+  numberWriter,
+  resolveFormat,
+} from "../utils/format-compact.js";
 import { contextColors } from "../utils/page-colors.js";
 import { scaleLinear } from "../utils/scale-linear.js";
 import { logTicks, niceLogDomain, scaleLog } from "../utils/scale-log.js";
@@ -614,11 +615,10 @@ function defaultTickFormat(values, locale, log = false) {
     }
   }
   if (decimals >= 2 || collides) {
-    const formatter = getNumberFormatter(locale, {
+    return numberWriter(locale, {
       minimumFractionDigits: decimals,
       maximumFractionDigits: decimals,
     });
-    return (value) => formatter.format(value);
   }
   return compact;
 }
@@ -632,10 +632,9 @@ function defaultTickFormat(values, locale, log = false) {
  * @returns {(value: number) => string}
  */
 function defaultValueFormat(values, locale) {
-  const formatter = getNumberFormatter(locale, {
+  return numberWriter(locale, {
     maximumFractionDigits: Math.max(2, tickDecimals(values)),
   });
-  return (value) => formatter.format(value);
 }
 
 /**

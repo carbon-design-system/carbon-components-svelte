@@ -6,7 +6,11 @@ const all = (part: string) => [
   ...document.querySelectorAll<SVGElement>(`.bx--viz-${part}`),
 ];
 const highestTick = () =>
-  Math.max(...all("axis__label").map((label) => Number(label.textContent)));
+  Math.max(
+    ...all("axis__label").map((label) =>
+      Number(label.textContent?.replace("−", "-")),
+    ),
+  );
 const texts = () =>
   all("labels__label").map((text) => text.textContent?.trim());
 
