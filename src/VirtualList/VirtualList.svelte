@@ -185,7 +185,21 @@
     });
     if (correction === 0) return;
 
-    target.scrollTop = Math.max(0, target.scrollTop + correction);
+    moveAfterRender(target, correction);
+  }
+
+  /**
+   * Scroll by `delta` from where the list is now, once its new height is in
+   * the DOM and before the next paint. Until then, the browser cuts the
+   * position to the old height, and after it, to a shorter new one.
+   * @param {HTMLElement} target The element that scrolls the list.
+   * @param {number} delta
+   */
+  async function moveAfterRender(target, delta) {
+    const top = target.scrollTop + delta;
+    scrollTop = Math.max(0, readScrollTop(target) + delta);
+    await tick();
+    target.scrollTop = Math.max(0, top);
     // A position written here is not the reader moving, so it sets no lead.
     scrollDelta = 0;
     scrollTop = readScrollTop(target);
