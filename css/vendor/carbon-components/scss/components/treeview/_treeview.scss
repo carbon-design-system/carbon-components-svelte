@@ -1144,3 +1144,33 @@
 @include exports("treeview-sticky-parents") {
   @include treeview-sticky-parents;
 }
+
+// carbon-components-svelte patch (treeview-ghost)
+// With `variant="ghost"`, the rows show what is behind them. Carbon has none.
+
+/// Tree rows without a fill.
+/// @access private
+/// @group treeview
+@mixin treeview-ghost {
+  .#{$prefix}--tree--ghost .#{$prefix}--tree-node,
+  .#{$prefix}--tree--ghost.#{$prefix}--tree__top--message {
+    background-color: transparent;
+  }
+
+  // The rows scroll below it.
+  .#{$prefix}--tree--ghost .#{$prefix}--tree-sticky__rows {
+    background-color: $layer-background;
+  }
+
+  @media (any-hover: hover) {
+    .#{$prefix}--tree--ghost
+      .#{$prefix}--tree-node--disabled
+      .#{$prefix}--tree-node__label:hover {
+      background-color: transparent;
+    }
+  }
+}
+
+@include exports("treeview-ghost") {
+  @include treeview-ghost;
+}
