@@ -47,3 +47,26 @@
   </TagSet>
   <button type="button">After</button>
 </div>
+
+<div data-testid="tag-counts" class="counts">
+  {#each ["xs", "sm", "default", "lg"] as const as size (size)}
+    <Tag count {size} type="red" data-testid="count-{size}">
+      2<span class="bx--visually-hidden"> problems</span>
+    </Tag>
+    <Tag count {size} type="red">14</Tag>
+    <Tag count {size} type="red">99+</Tag>
+  {/each}
+  <Tag count size="xs">8</Tag>
+  <Tag count size="xs" type="outline">8</Tag>
+  <Tag count size="xs" type="blue" interactive>8</Tag>
+</div>
+
+<style>
+  .counts {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem;
+  }
+</style>

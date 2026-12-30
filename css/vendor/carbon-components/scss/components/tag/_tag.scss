@@ -505,6 +505,35 @@
   }
 }
 
+/// Tag that holds a number. Its smallest width is its height, so one digit
+/// is a circle. Emits after the sizes to win their padding ties.
+/// @access private
+/// @group components
+@mixin tag-count {
+  .#{$prefix}--tag--count {
+    min-width: to-rem(24px);
+    padding: 0 $carbon--spacing-02;
+    font-variant-numeric: tabular-nums;
+  }
+
+  // Right to left would move the sign of "99+" to its start.
+  .#{$prefix}--tag--count .#{$prefix}--tag__label {
+    direction: ltr;
+  }
+
+  .#{$prefix}--tag--count.#{$prefix}--tag--xs {
+    min-width: to-rem(16px);
+  }
+
+  .#{$prefix}--tag--count.#{$prefix}--tag--sm {
+    min-width: to-rem(18px);
+  }
+
+  .#{$prefix}--tag--count.#{$prefix}--tag--lg {
+    min-width: to-rem(32px);
+  }
+}
+
 /// Truncation tooltip inside a capped-width tag. The trigger itself is
 /// restyled in tooltip/_tooltip.scss, which emits after this file.
 /// @access private
@@ -535,6 +564,10 @@
 
 @include exports("tag-with-icon") {
   @include tag-with-icon;
+}
+
+@include exports("tag-count") {
+  @include tag-count;
 }
 
 @include exports("tag-truncate") {
