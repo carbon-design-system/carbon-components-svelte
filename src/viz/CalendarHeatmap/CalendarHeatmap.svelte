@@ -125,6 +125,7 @@
   export let ref = null;
 
   import { createEventDispatcher, tick } from "svelte";
+  import { hasModifierKey } from "../../utils/has-modifier-key.js";
   import { getDateTimeFormatter } from "../../utils/intl-formatter-cache.js";
   import ChartFrame from "../Chart/ChartFrame.svelte";
   import { toAccessor } from "../utils/accessor.js";
@@ -136,7 +137,6 @@
     rampKey,
   } from "../utils/heat-grid.js";
   import { observeResize } from "../utils/resize-pool.js";
-  import { rovingButtons } from "../utils/roving-buttons.js";
   import { scrollRegion } from "../utils/scroll-region.js";
   import { buildCalendarGrid } from "./calendar-grid.js";
 
@@ -147,6 +147,12 @@
   const HEIGHT = 136;
   /** Shows the day after the last one, so it doesn't look cut off. */
   const PEEK = 40;
+
+  /**
+   * How many days a key moves. A column is a week.
+   * @type {Record<string, number>}
+   */
+  const STEPS = { ArrowUp: -1, ArrowDown: 1, ArrowLeft: -7, ArrowRight: 7 };
 
   /** The day the keys were at last. */
   let focused = "";
@@ -182,9 +188,10 @@
     day: "numeric",
     timeZone: "UTC",
   });
-  $: stops = grid.weekdays.flatMap(({ days }) =>
-    days.flatMap((day) => (day ? [day.day] : [])),
-  );
+  // By date: the table has the days in the order of the weekdays.
+  $: stops = grid.weekdays
+    .flatMap(({ days }) => days.flatMap((day) => (day ? [day.day] : [])))
+    .sort();
   $: last = grid.filled[grid.filled.length - 1]?.day ?? stops[0];
   $: tabStop =
     [focused, selected].find((day) => day && stops.includes(day)) ?? last;
@@ -253,14 +260,25 @@
     at = null;
   }
 
-  /**
-   * Leaves a dialog around the chart open while the tooltip shows.
-   * @param {KeyboardEvent} event
-   */
+  /** @param {KeyboardEvent & { currentTarget: HTMLElement }} event */
   function onKeydown(event) {
-    if (event.key !== "Escape" || !at) return;
-    event.stopPropagation();
-    at = null;
+    if (event.key === "Escape" && at) {
+      // Leaves a dialog around the chart open.
+      event.stopPropagation();
+      at = null;
+      return;
+    }
+    if (!selectable || hasModifierKey(event)) return;
+    const index = { Home: 0, End: stops.length - 1 }[event.key];
+    const step = STEPS[event.key];
+    if (index === undefined && step === undefined) return;
+    event.preventDefault();
+    const next = stops[index ?? stops.indexOf(tabStop) + step];
+    /** @type {HTMLElement | null} */
+    const button = event.currentTarget.querySelector(
+      `[data-day="${next}"] > button`,
+    );
+    button?.focus();
   }
 
   /**
@@ -348,15 +366,6 @@
       class:bx--viz-calendar={true}
       aria-label={title || undefined}
       style:--bx-viz-weeks={grid.weeks}
-      use:rovingButtons={{
-        enabled: selectable,
-        selector: ".bx--viz-calendar__button",
-        orientation: "grid",
-        getActiveIndex: () => stops.indexOf(tabStop),
-        onMove: (index) => {
-          focused = stops[index];
-        },
-      }}
     >
       <thead>
         <tr>
