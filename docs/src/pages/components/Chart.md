@@ -1,5 +1,5 @@
 ---
-components: ["Chart", "ChartAxis", "ChartGrid", "ChartLine", "ChartArea", "ChartBars", "ChartBins", "ChartPoints", "ChartBand", "ChartWaterfall", "ChartDumbbells", "ChartLollipops", "ChartBoxes", "ChartViolins", "ChartSwarm", "ChartErrorBars", "ChartTrend", "ChartQuadrants", "ChartHexbin", "ChartContours", "ChartThreshold", "ChartRuler", "ChartReadout", "ChartMarker", "ChartTooltip", "ChartTooltipRow", "ChartLegend", "ChartBrush", "ChartZoomBar", "ChartToolbar", "ChartDataTable", "ChartColors"]
+components: ["Chart", "ChartAxis", "ChartGrid", "ChartLine", "ChartArea", "ChartBars", "ChartBins", "ChartPoints", "ChartBand", "ChartWaterfall", "ChartDumbbells", "ChartLollipops", "ChartBoxes", "ChartViolins", "ChartSwarm", "ChartErrorBars", "ChartTrend", "ChartQuadrants", "ChartHexbin", "ChartContours", "ChartThreshold", "ChartRuler", "ChartReadout", "ChartMarker", "ChartAnnotations", "ChartAnomalies", "ChartTooltip", "ChartTooltipRow", "ChartLegend", "ChartBrush", "ChartZoomBar", "ChartToolbar", "ChartDataTable", "ChartColors"]
 description: Chart is the root that chart marks compose inside. It turns long format rows into series, scales, and a plot box, and shares them with the marks you place in it.
 ---
 
@@ -7,6 +7,8 @@ description: Chart is the root that chart marks compose inside. It turns long fo
   import { Link } from "carbon-components-svelte";
   import {
     Chart,
+    ChartAnnotations,
+    ChartAnomalies,
     ChartArea,
     ChartAxis,
     ChartBand,
@@ -30,6 +32,7 @@ description: Chart is the root that chart marks compose inside. It turns long fo
     ChartTrend,
     ChartZoomBar,
     DonutChart,
+    flagAnomalies,
     LineChart,
   } from "carbon-components-svelte/viz";
 
@@ -43,6 +46,13 @@ description: Chart is the root that chart marks compose inside. It turns long fo
     })),
   );
   const emea = data.filter((row) => row.region === "EMEA");
+  const PARTS = [90, 448, 420, 412, 443, 430, 372, 290, 198, 196, 414, 443, 415, 387, 441, 424, 40];
+  const hourly = PARTS.map((count, i) => ({ time: new Date(2026, 11, 14, 6 + i), count }));
+  const pings = Array.from({ length: 60 }, (_, minute) => ({
+    minute,
+    ms: { 18: 38.4, 41: 51, 42: 49.5 }[minute] ?? Math.round((44 + Math.sin(minute / 9) * 2 + ((minute * 7) % 5) / 4) * 10) / 10,
+  }));
+  const odd = flagAnomalies(pings.map((row) => row.ms), { threshold: 2 });
   const hours = emea.map((row, i) => ({ ...row, date: new Date(START + i * 3_600_000 * 1.5) }));
   const quarters = ["EMEA", "APAC", "AMER"].flatMap((region, r) =>
     ["Q1", "Q2", "Q3", "Q4"].map((quarter, i) => ({ quarter, region, revenue: 40 + r * 15 + i * 6 + ((i * 7 + r * 3) % 9) })),
@@ -268,6 +278,38 @@ Set `kind` to `"error"`, `"warning"`, `"success"`, or `"info"` for its color. It
   <ChartMarker x={emea[12].date} to={emea[16].date} label="Outage" kind="error" />
   <ChartMarker x={emea[44].date} to={new Date(2027, 1, 1)} label="Freeze" />
   <ChartLine />
+</Chart>
+
+### Notes
+
+`ChartAnnotations` says what happened at a point of the data. Pass `items` with an `x`, a `y` and a short `label`, and a `kind` for the color of the point. For a moment or a span without a value, use `ChartMarker`.
+
+A label takes the nearest place that is clear of the lines, the bars and the other labels. On a crowded chart it may cross a line. A label without room is left out of the drawing. The tooltip shows it at its x, and a screen reader hears every note in the chart's description. A few short notes work best.
+
+<Chart data={hourly} x="time" y="count" title="Parts per hour" height={260}>
+  <ChartGrid />
+  <ChartAxis position="bottom" />
+  <ChartAxis position="left" />
+  <ChartLine />
+  <ChartAnnotations items={[{ x: hourly[7].time, y: 290, label: "Press 4 stopped", kind: "error" }, { x: hourly[10].time, y: 414, label: "Seals changed", kind: "success" }]} />
+  <ChartRuler />
+  <ChartTooltip slot="tooltip" />
+</Chart>
+
+### Anomalies
+
+`ChartAnomalies` marks the values that are odd with a diamond. `when` is the key of a boolean field, or a function of the row, its index and its series. `label` is the word for them in the tooltip and for a screen reader. When you know the limit, draw it with `ChartThreshold`.
+
+`flagAnomalies` finds values that are far from the others. It returns `true` for each one more than `threshold` standard deviations from the mean, 3 by default. With `window`, it compares a value only with that many before it, so a new normal level is flagged once.
+
+<Chart data={pings} x="minute" y="ms" title="Latency, ms" height={260}>
+  <ChartGrid />
+  <ChartAxis position="bottom" />
+  <ChartAxis position="left" />
+  <ChartLine />
+  <ChartAnomalies when={(row, i) => odd[i]} />
+  <ChartRuler />
+  <ChartTooltip slot="tooltip" />
 </Chart>
 
 ## Highlight
