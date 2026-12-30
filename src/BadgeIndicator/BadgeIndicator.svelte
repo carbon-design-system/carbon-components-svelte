@@ -44,6 +44,7 @@
   class:bx--badge-indicator--info={kind === "info"}
 >
   {#if hasCount}
-    {countLabel}
+    <!-- Right to left would move the sign of "999+" to its start. -->
+    <bdi>{countLabel}</bdi>
   {/if}
 </div>

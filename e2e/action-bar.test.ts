@@ -167,7 +167,9 @@ test.describe("ActionBar", () => {
     page,
   }) => {
     await page.goto("/action-bar-badge.html");
-    const count = await page.getByText("99+").boundingBox();
+    const count = await page
+      .locator(".bx--badge-indicator", { hasText: "99+" })
+      .boundingBox();
     const icon = await page
       .getByRole("button", { name: "Changes, 120 files" })
       .locator("svg")

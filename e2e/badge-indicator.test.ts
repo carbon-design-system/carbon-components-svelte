@@ -25,5 +25,8 @@ test("a count has an edge in forced colors", async ({ page, browserName }) => {
   test.skip(browserName === "webkit", "WebKit does not force colors");
   await page.emulateMedia({ forcedColors: "active" });
   await page.goto("/action-bar-badge.html");
-  await expect(page.getByText("99+")).toHaveCSS("outline-style", "solid");
+  await expect(page.locator(".bx--badge-indicator--count").first()).toHaveCSS(
+    "outline-style",
+    "solid",
+  );
 });
