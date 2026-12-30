@@ -62,6 +62,12 @@ To rename a row with several folders, the user edits the name of the last one. E
 
 Set `loadChildren` and end the path of a folder with a slash to load its files when it opens. It works as [in `TreeView`](/components/TreeView#lazy-loading): the nodes have an `id`, which is their path, and a `text`.
 
+## Large folder
+
+Set `virtualize` for a project with thousands of files: only the rows in view are in the page. With `stickyParents`, the folders of the first row stay at the top while the tree scrolls. Click one to go to it.
+
+<FileSource src="/framed/FileTree/FileTreeLarge" />
+
 ## Icons
 
 Set `getIcon` to choose an icon by path. Without one, a file has the document icon and a folder the folder icon.
