@@ -419,6 +419,12 @@
   // The pointer passes through: a tooltip under a moving pointer must never
   // take the events the chart is following.
   .#{$prefix}--viz-chart-tooltip {
+    // Beside its point, or as far as it can without leaving the plot.
+    --bx-viz-shift: max(
+      -1 * var(--bx-viz-before, 9999px),
+      min(#{$carbon--spacing-04}, var(--bx-viz-after, 9999px) - 100%)
+    );
+
     position: absolute;
     z-index: 1;
     pointer-events: none;
@@ -430,23 +436,25 @@
     // Near the end of the plot, an automatic width would wrap short labels.
     inline-size: max-content;
     min-inline-size: to-rem(128px);
-    transform: translateX($carbon--spacing-04);
+    max-inline-size: calc(
+      var(--bx-viz-before, 9999px) + var(--bx-viz-after, 9999px)
+    );
+    transform: translateX(var(--bx-viz-shift));
     white-space: nowrap;
 
     @include type-style("label-01");
   }
 
   .#{$prefix}--viz-chart-tooltip--flipped {
-    transform: translateX(calc(-100% - #{$carbon--spacing-04}));
+    --bx-viz-shift: max(
+      -1 * var(--bx-viz-before, 9999px),
+      -100% - #{$carbon--spacing-04}
+    );
   }
 
   // Over the hovered row of a horizontal chart.
   .#{$prefix}--viz-chart-tooltip--above {
-    transform: translate($carbon--spacing-04, -100%);
-  }
-
-  .#{$prefix}--viz-chart-tooltip--flipped.#{$prefix}--viz-chart-tooltip--above {
-    transform: translate(calc(-100% - #{$carbon--spacing-04}), -100%);
+    transform: translate(var(--bx-viz-shift), -100%);
   }
 
   // Pinned, the tooltip can be read, selected, and copied.

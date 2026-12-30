@@ -579,6 +579,8 @@
         class:bx--viz-chart-tooltip={true}
         class:bx--viz-chart-tooltip--flipped={flipped}
         aria-hidden="true"
+        style:--bx-viz-before="{tooltipX}px"
+        style:--bx-viz-after="{layoutWidth - tooltipX}px"
         style:left="{(tooltipX / layoutWidth) * 100}%"
         style:top="0"
       >
