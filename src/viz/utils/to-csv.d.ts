@@ -37,3 +37,17 @@ export function groupsToCsv(
   groups: ReadonlyArray<ChartGroup<unknown>>,
   options?: CsvOptions,
 ): string;
+
+/** The unformatted table of a chart that has no series over an x. */
+export type ChartTable = {
+  columns: ReadonlyArray<string>;
+  rows: ReadonlyArray<ReadonlyArray<string | number | null>>;
+};
+
+/** CSV text of a `ChartTable`, or another `delimiter`. */
+export function tableToCsv(table: ChartTable, delimiter?: string): string;
+
+/** One object per row of a `ChartTable`, with the columns as its keys. */
+export function tableToRows(
+  table: ChartTable,
+): Array<Record<string, string | number | null>>;

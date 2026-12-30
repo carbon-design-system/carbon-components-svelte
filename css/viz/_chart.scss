@@ -524,6 +524,16 @@
     @include type-style("label-01");
   }
 
+  // A name in a legend that hides no series.
+  .#{$prefix}--viz-legend__name {
+    display: inline-flex;
+    align-items: center;
+    color: $text-secondary;
+    gap: $carbon--spacing-02;
+
+    @include type-style("label-01");
+  }
+
   @media (any-hover: hover) {
     .#{$prefix}--viz-brush__handle:hover {
       color: $icon-primary;

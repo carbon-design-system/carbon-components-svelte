@@ -93,6 +93,10 @@ export const SETUPS: Record<string, Setup> = {
     props: { value: 40, target: 60, max: 100 },
     to: { bands: [20, 50] },
   },
+  BumpChart: {
+    props: { data: POINTS, x: "day", y: "load", series: "zone" },
+    to: { data: MORE_POINTS, highlight: ["west"], selected: "west" },
+  },
   CellGraphic: { props: { values: [1, 5, 2] }, to: { values: [4, 5, 9] } },
   Chart: { props: CHART, to: CHART_TO },
   ChatSteps: {
@@ -178,6 +182,10 @@ export const SETUPS: Record<string, Setup> = {
   DueScale: {
     props: { from: DAY, to: DAY + 9 * HOUR, now: DAY + HOUR },
     to: { now: DAY + 2 * HOUR },
+  },
+  DivergingBarChart: {
+    props: { data: POINTS, x: "day", y: "load", series: "zone" },
+    to: { data: MORE_POINTS, highlight: ["2"], order: ["west", "east"] },
   },
   DumbbellChart: { props: CHART, to: CHART_TO },
   ErrorSummary: {
@@ -301,6 +309,15 @@ export const SETUPS: Record<string, Setup> = {
   RangeSlider: {
     props: { value: 10, valueUpper: 60 },
     to: { marks: [{ value: 20, label: "x" }] },
+  },
+  SlopeChart: {
+    props: { data: POINTS, x: "day", y: "load", series: "zone" },
+    to: {
+      data: MORE_POINTS,
+      highlight: ["west"],
+      periods: [2, 1],
+      selected: "west",
+    },
   },
   Sparkline: { props: { values: [1, 5, 2] }, to: { values: [4, 5, 9] } },
   StackedBar: {

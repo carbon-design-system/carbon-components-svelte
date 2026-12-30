@@ -1,0 +1,360 @@
+<script>
+  /**
+   * @event {{ index: number }} step Fires when a key moves to another stop, and with `-1` when the focus leaves.
+   * @event {{ index: number; originalEvent: Event }} select Fires when Enter or Space is pressed on a stop.
+   * @event {{ width: number; height: number }} resize Fires with the width of the plot, and with the height a fullscreen chart leaves for it, or 0.
+   */
+
+  /** @restProps {figure} */
+
+  export let title = "";
+
+  export let subtitle = "";
+
+  /** @type {boolean | Partial<import("./ChartToolbar.svelte").ChartToolbarProps>} */
+  export let toolbar = false;
+
+  /** @type {"chart" | "table"} */
+  export let view = "chart";
+
+  /** The width of the drawing, which the plot scales until it is measured. */
+  export let width = 640;
+
+  /** The height of the plot in pixels, or 0 to follow its content. */
+  export let height = 0;
+
+  /** Set to `false` when the slot is HTML, which no image can be made of. */
+  export let drawn = true;
+
+  export let loading = false;
+
+  export let error = false;
+
+  export let empty = false;
+
+  export let errorText = "Could not load this chart";
+
+  export let emptyText = "No data";
+
+  /**
+   * What a screen reader hears at each stop of the arrow keys.
+   * @type {ReadonlyArray<string>}
+   */
+  export let stops = [];
+
+  /** The stop the keys are at, or -1. */
+  export let active = -1;
+
+  /** What the chart shows, in a sentence or two. */
+  export let summary = "";
+
+  /** What the slider says before the first key. */
+  export let size = "";
+
+  /**
+   * The table view, written as the chart writes its values.
+   * @type {() => { columns: ReadonlyArray<string>; rows: ReadonlyArray<{ key: string; name: string; cells: ReadonlyArray<string> }> }}
+   */
+  export let table = () => ({ columns: [], rows: [] });
+
+  /**
+   * The same rows for the downloads, unformatted.
+   * @type {() => import("../utils/to-csv.js").ChartTable}
+   */
+  export let read = () => ({ columns: [], rows: [] });
+
+  /** @type {ReadonlyArray<{ label: string; color: string }>} */
+  export let legend = [];
+
+  /**
+   * What the tooltip says, and where in the plot.
+   * @type {import("./context.js").ChartTip | null}
+   */
+  export let tip = null;
+
+  /** @type {null | HTMLElement} */
+  export let ref = null;
+
+  import { createEventDispatcher, onMount, setContext, tick } from "svelte";
+  import { readable, writable } from "svelte/store";
+  import { useId } from "../../utils/id-scope.js";
+  import { exportPlot } from "../utils/export-svg.js";
+  import { heightLeft, toggleFullscreen } from "../utils/fullscreen.js";
+  import { observeResize } from "../utils/resize-pool.js";
+  import { createTooltipTiming } from "../utils/tooltip-timing.js";
+  import ChartTableView from "./ChartTableView.svelte";
+  import ChartToolbar from "./ChartToolbar.svelte";
+  import ChartTooltipRow from "./ChartTooltipRow.svelte";
+  import { CHART_CONTEXT } from "./context.js";
+  import { estimateTooltipSize } from "./tooltip-placement.js";
+
+  const dispatch = createEventDispatcher();
+  const summaryId = useId("ccs-viz-summary");
+  const viewStore = writable(view);
+  const isFullscreen = writable(false);
+  const timing = createTooltipTiming();
+  const { shown: tipShown } = timing;
+
+  /** Room for a sentence where the content has no height of its own. */
+  const STATE_HEIGHT = 160;
+
+  /** @type {HTMLDivElement | null} */
+  let plot = null;
+  /** @type {SVGSVGElement | null} */
+  let svg = null;
+  let measured = 0;
+  let tipFlipped = false;
+  let tipAbove = false;
+
+  $: viewStore.set(view);
+  $: ready = !loading && !error && !empty;
+  $: plotHeight = height || (ready ? 0 : STATE_HEIGHT);
+  $: name = title || $$restProps["aria-label"] || undefined;
+  $: timing.settle(tip);
+  $: if (tip) placeTip(tip);
+  $: tableRows = view === "table" ? table() : null;
+
+  /** @type {import("./context.js").ChartToolbarContext} */
+  const context = {
+    groups: readable([]),
+    scales: readable(/** @type {any} */ ({})),
+    zoom: readable(null),
+    highlight: readable([]),
+    showAt() {},
+    view: viewStore,
+    setView(next) {
+      view = next;
+    },
+    fullscreen: isFullscreen,
+    toggleFullscreen: () => toggleFullscreen(ref),
+    exportImage: (format) =>
+      svg && ref
+        ? exportPlot(svg, ref, format, { title, legend })
+        : Promise.reject(new Error("The chart is not mounted")),
+    readTable: () => read(),
+  };
+  setContext(CHART_CONTEXT, context);
+
+  // Toward the middle, so the box stays in the plot.
+  /** @param {NonNullable<typeof tip>} current */
+  function placeTip({ x, y: [top, bottom], title: heading, rows }) {
+    const box = estimateTooltipSize(heading, rows);
+    const room = measured || width;
+    tipFlipped = x > 0.5 && x * room - box.width - 16 >= 0;
+    tipAbove =
+      top + bottom > (plot?.clientHeight ?? 0) && top - box.height >= 0;
+  }
+
+  function announceSize() {
+    dispatch("resize", {
+      width: measured,
+      height: $isFullscreen && ref && plot ? heightLeft(ref, plot) : 0,
+    });
+  }
+
+  async function onFullscreenChange() {
+    isFullscreen.set(ref !== null && document.fullscreenElement === ref);
+    // The padding of a fullscreen figure comes with its class.
+    await tick();
+    announceSize();
+  }
+
+  /** @param {number} next */
+  function step(next) {
+    const index = Math.max(0, Math.min(stops.length - 1, next));
+    if (stops.length > 0) dispatch("step", { index });
+  }
+
+  /** @param {KeyboardEvent} event */
+  function onKeydown(event) {
+    switch (event.key) {
+      case "ArrowDown":
+      case "ArrowRight":
+        step(active + 1);
+        break;
+      case "ArrowUp":
+      case "ArrowLeft":
+        step(active - 1);
+        break;
+      case "Home":
+        step(0);
+        break;
+      case "End":
+        step(stops.length - 1);
+        break;
+      case "Enter":
+      case " ":
+        if (active >= 0)
+          dispatch("select", { index: active, originalEvent: event });
+        break;
+      case "Escape":
+        // Leaves a dialog around the chart open while a stop is lit.
+        if (active < 0) return;
+        event.stopPropagation();
+        dispatch("step", { index: -1 });
+        return;
+      default:
+        return;
+    }
+    event.preventDefault();
+  }
+
+  // Keys are handled above. What arrives here is a swipe or a screen reader's
+  // own command to raise or lower the value.
+  /** @param {Event & { currentTarget: HTMLInputElement }} event */
+  function onInput(event) {
+    step(active < 0 ? 0 : Number(event.currentTarget.value));
+  }
+
+  onMount(() => {
+    if (!plot || typeof ResizeObserver === "undefined") return;
+    /** @param {number} next */
+    const measure = (next) => {
+      const rounded = Math.round(next);
+      if (rounded <= 0 || rounded === measured) return;
+      measured = rounded;
+      announceSize();
+    };
+    // Now, so the first paint is at the container's width.
+    measure(plot.clientWidth);
+    return observeResize(plot, measure);
+  });
+</script>
+
+<figure
+  bind:this={ref}
+  class:bx--viz-chart={true}
+  class:bx--viz-chart--fullscreen={$isFullscreen}
+  aria-busy={loading ? "true" : undefined}
+  aria-label={title || undefined}
+  on:fullscreenchange={onFullscreenChange}
+  {...$$restProps}
+>
+  <div class:bx--viz-chart__header={true}>
+    {#if title || subtitle}
+      <div class:bx--viz-chart__heading={true}>
+        {#if title}
+          <div class:bx--viz-chart__title={true}>{title}</div>
+        {/if}
+        {#if subtitle}
+          <div class:bx--viz-chart__subtitle={true}>{subtitle}</div>
+        {/if}
+      </div>
+    {/if}
+    {#if toolbar || $$slots.actions}
+      <div class:bx--viz-chart__end={true}>
+        <slot name="actions" />
+        {#if toolbar}
+          <ChartToolbar
+            image={drawn ? "png" : false}
+            table={drawn}
+            {...toolbar === true ? {} : toolbar}
+          />
+        {/if}
+      </div>
+    {/if}
+  </div>
+  <div
+    bind:this={plot}
+    class:bx--viz-chart__plot={true}
+    style:height={plotHeight ? `${plotHeight}px` : undefined}
+    hidden={view === "table"}
+    use:timing.track
+    on:focusout={() => {
+      if (active >= 0) dispatch("step", { index: -1 });
+    }}
+  >
+    {#if ready && stops.length > 0}
+      <input
+        type="range"
+        dir="ltr"
+        class:bx--viz-chart__slider={true}
+        min="0"
+        max={stops.length - 1}
+        value={Math.max(0, active)}
+        aria-label={name}
+        aria-labelledby={name ? undefined : $$restProps["aria-labelledby"]}
+        aria-valuetext={stops[active] ?? size}
+        aria-describedby={summary ? summaryId : undefined}
+        on:keydown={onKeydown}
+        on:input={onInput}
+      />
+    {/if}
+    {#if !ready}
+      {#if loading}
+        <div
+          class:bx--viz-chart__skeleton={true}
+          class:bx--skeleton__placeholder={true}
+          style:inset="0"
+        ></div>
+      {:else if error}
+        <div class:bx--viz-chart__error={true}>
+          <slot name="error">{errorText}</slot>
+        </div>
+      {:else}
+        <div class:bx--viz-chart__empty={true}>
+          <slot name="empty">{emptyText}</slot>
+        </div>
+      {/if}
+    {:else if drawn}
+      <!-- The slider is the chart for a keyboard and a screen reader. -->
+      <svg
+        bind:this={svg}
+        class:bx--viz-chart__svg={true}
+        viewBox="0 0 {width} {height}"
+        {height}
+        aria-hidden="true"
+      >
+        <slot />
+      </svg>
+    {:else}
+      <slot />
+    {/if}
+    <!-- The slider or the table says the same to a screen reader. -->
+    {#if tip && $tipShown}
+      <div
+        class:bx--viz-chart-tooltip={true}
+        class:bx--viz-chart-tooltip--flipped={tipFlipped}
+        class:bx--viz-chart-tooltip--above={tipAbove}
+        aria-hidden="true"
+        style:left="{tip.x * 100}%"
+        style:top="{tip.y[tipAbove ? 0 : 1]}px"
+      >
+        <div class:bx--viz-chart-tooltip__title={true}>{tip.title}</div>
+        {#each tip.rows as { label, value, color } (label)}
+          <ChartTooltipRow
+            {label}
+            {value}
+            {color}
+            indent={tip.rows.some((row) => row.color)}
+          />
+        {/each}
+      </div>
+    {/if}
+  </div>
+  {#if tableRows}
+    <div
+      class:bx--viz-chart__table={true}
+      style:max-height={height ? `${height}px` : undefined}
+    >
+      <ChartTableView
+        label={title ? `${title}, data table` : "data table"}
+        columns={tableRows.columns}
+        rows={tableRows.rows}
+      />
+    </div>
+  {/if}
+  {#if summary && ready}
+    <p id={summaryId} class:bx--visually-hidden={true}>{summary}</p>
+  {/if}
+  {#if legend.length > 0}
+    <div class:bx--viz-legend={true} aria-hidden="true">
+      {#each legend as { label, color } (label)}
+        <span class:bx--viz-legend__name={true} style:--bx-viz-color={color}>
+          <span class:bx--viz-legend__swatch={true}></span>
+          <bdi>{label}</bdi>
+        </span>
+      {/each}
+    </div>
+  {/if}
+</figure>

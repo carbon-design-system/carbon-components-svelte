@@ -171,6 +171,17 @@ export function placeMarkerLabels(markers, width, gap = 4) {
 }
 
 /**
+ * A label cut to its room, with an ellipsis, or whole when it fits.
+ * @param {string} text
+ * @param {number} room In pixels.
+ */
+export function fitLabel(text, room) {
+  if (labelWidth(text) <= room) return text;
+  const chars = Math.max(1, Math.floor((room - 4) / 6.5) - 1);
+  return `${text.slice(0, chars).trimEnd()}…`;
+}
+
+/**
  * The width of a label in the 12px label style, estimated from its glyph
  * count, since measuring text costs a layout per label.
  * @param {string} text
