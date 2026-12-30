@@ -212,6 +212,13 @@
       "defaultKind": "text"
     },
     {
+      "component": "BreadcrumbItem",
+      "prop": "menuText",
+      "type": "(text: string) => string",
+      "default": "(text) => `Beside ${text}`",
+      "defaultKind": "function"
+    },
+    {
       "component": "BreakdownTree",
       "prop": "emptyText",
       "type": "string",

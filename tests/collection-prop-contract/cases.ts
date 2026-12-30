@@ -821,6 +821,8 @@ export const exempt: Exemptions = {
   "ChartWaterfall.totals": NO_REFERENCE_CHECK,
   "ChartWaterfallRows.totals": INTERNAL,
   "ComboChart.selection": NO_REFERENCE_CHECK,
+  "BreadcrumbItem.menu": NO_REFERENCE_CHECK,
+  "BreadcrumbMenu.items": INTERNAL,
   "BreadcrumbOverflow.items": INTERNAL,
   "BulletChart.bands": NO_REFERENCE_CHECK,
   "CellGraphic.values": NO_REFERENCE_CHECK,

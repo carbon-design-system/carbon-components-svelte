@@ -1,0 +1,99 @@
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+
+/// BreadcrumbItem `menu`: the neighbors of an item, behind an arrow after its
+/// link, or behind its text when it has no link.
+/// @access private
+/// @group components
+@mixin breadcrumb-menu {
+  .#{$prefix}--breadcrumb-item .#{$prefix}--overflow-menu.#{$prefix}--breadcrumb-item__menu {
+    width: auto;
+    min-width: 0;
+    height: auto;
+    min-height: to-rem(24px);
+    flex: none;
+    padding-inline: $carbon--spacing-02;
+    // A target of 24px on a line of text, without making the line taller.
+    margin-block: to-rem(-3px);
+    margin-inline-start: $carbon--spacing-01;
+    color: $text-primary;
+
+    &:focus {
+      @include focus-outline("outline");
+    }
+
+    // The underline of a menu placed in a breadcrumb by hand.
+    &::after {
+      content: none;
+    }
+
+    > svg {
+      fill: currentColor;
+    }
+  }
+
+  .#{$prefix}--breadcrumb--sm .#{$prefix}--breadcrumb-item .#{$prefix}--overflow-menu.#{$prefix}--breadcrumb-item__menu {
+    margin-block: to-rem(-4px);
+  }
+
+  .#{$prefix}--breadcrumb-item .#{$prefix}--overflow-menu.#{$prefix}--breadcrumb-item__menu--text {
+    flex: 0 1 auto;
+    margin-inline-start: 0;
+    color: $text-secondary;
+    font: inherit;
+    letter-spacing: inherit;
+    text-align: start;
+  }
+
+  .#{$prefix}--breadcrumb-item .#{$prefix}--breadcrumb-item__menu--text[aria-current],
+  .#{$prefix}--breadcrumb-item .#{$prefix}--overflow-menu--open.#{$prefix}--breadcrumb-item__menu--text {
+    color: $text-primary;
+  }
+
+  @media (any-hover: hover) {
+    .#{$prefix}--breadcrumb-item .#{$prefix}--breadcrumb-item__menu:not(.#{$prefix}--overflow-menu--open):hover {
+      background-color: $background-hover;
+    }
+  }
+
+  .#{$prefix}--breadcrumb-item .#{$prefix}--overflow-menu--open.#{$prefix}--breadcrumb-item__menu {
+    background-color: $background-selected;
+    box-shadow: none;
+  }
+
+  // The padding of the button is the space around the separator.
+  .#{$prefix}--breadcrumb .#{$prefix}--breadcrumb-item--button {
+    margin-inline-end: 0;
+
+    &::after,
+    > .#{$prefix}--breadcrumb-item__separator {
+      margin-inline-start: 0;
+    }
+  }
+
+  .#{$prefix}--overflow-menu-options.#{$prefix}--breadcrumb-item__menu-options {
+    width: to-rem(224px);
+
+    // It joins a menu to a button of the menu's color.
+    &::after {
+      content: none;
+    }
+
+    [aria-current] {
+      background-color: $layer-selected;
+      color: $text-primary;
+    }
+
+    // The colors aren't forced on the focused item, which is filled.
+    @media (forced-colors: active) {
+      [aria-current]:focus {
+        background-color: Highlight;
+        color: HighlightText;
+      }
+    }
+  }
+}
+
+@include exports("breadcrumb-menu") {
+  @include breadcrumb-menu;
+}

@@ -41,6 +41,7 @@ const EXEMPT: Record<string, string> = {
   "FileTree/FileTree": "around TreeView",
   // The OverflowMenu that reads this context starts its own scope.
   "Breadcrumb/BreadcrumbItem": "child scopes itself",
+  "Breadcrumb/BreadcrumbMenu": "child scopes itself",
   // MultiSelect passes its own id to the field it renders.
   "MultiSelect/MultiSelect": "passes its id",
   // Pass their own id to the Chart they render.
