@@ -993,6 +993,7 @@
     // The color of a chart's only series, which may be too pale for the canvas.
     .#{$prefix}--viz-chart {
       --bx-viz-single: CanvasText;
+      --bx-viz-on-single: Canvas;
     }
 
     // A bar keeps its series color, as the swatches do, and an outline in

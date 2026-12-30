@@ -1,0 +1,116 @@
+/// TreemapChart, IcicleChart and FlameGraph: parts of a whole as blocks, with
+/// their names inside.
+/// @access private
+/// @group viz
+@mixin viz-chart-blocks {
+  .#{$prefix}--viz-blocks--selectable .#{$prefix}--viz-block {
+    cursor: pointer;
+  }
+
+  .#{$prefix}--viz-block__area {
+    fill: var(--bx-viz-color);
+    shape-rendering: crispEdges;
+  }
+
+  .#{$prefix}--viz-block__text {
+    fill: var(--bx-viz-on, #{$text-primary});
+
+    @include type-style("label-01");
+  }
+
+  // Each reads in its own direction, and stays in its place.
+  .#{$prefix}--viz-block__name,
+  .#{$prefix}--viz-block__value {
+    unicode-bidi: plaintext;
+  }
+
+  .#{$prefix}--viz-block__value {
+    font-variant-numeric: tabular-nums;
+  }
+
+  // The whole is light, so its parts read first.
+  .#{$prefix}--viz-block--whole {
+    --bx-viz-color: #{$border-subtle};
+  }
+
+  .#{$prefix}--viz-block--whole .#{$prefix}--viz-block__value {
+    fill: $text-secondary;
+  }
+
+  .#{$prefix}--viz-block-outline__line {
+    fill: none;
+    pointer-events: none;
+    shape-rendering: crispEdges;
+    stroke: $border-inverse;
+  }
+
+  .#{$prefix}--viz-block-outline--selected
+    > .#{$prefix}--viz-block-outline__line {
+    stroke-width: 2;
+  }
+
+  // Keeps the line apart from a block as dark as it is.
+  .#{$prefix}--viz-block-outline
+    > .#{$prefix}--viz-block-outline__line--inner {
+    stroke: var(--bx-viz-surface, #{$background});
+    stroke-width: 1;
+  }
+
+  .#{$prefix}--viz-blocks__up {
+    margin-block-end: $carbon--spacing-03;
+  }
+
+  // Two steps have room beside each other on a phone too.
+  .#{$prefix}--viz-blocks__up .#{$prefix}--breadcrumb {
+    flex-flow: row wrap;
+  }
+
+  .#{$prefix}--viz-blocks__up button {
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .#{$prefix}--viz-blocks--transition .#{$prefix}--viz-block {
+      transition: transform $duration--moderate-02
+        carbon--motion(standard, productive);
+    }
+
+    .#{$prefix}--viz-blocks--transition .#{$prefix}--viz-block__area {
+      transition:
+        width $duration--moderate-02 carbon--motion(standard, productive),
+        height $duration--moderate-02 carbon--motion(standard, productive);
+    }
+  }
+
+  // The blocks keep their colors, and their text the color that reads on them.
+  @media (forced-colors: active) {
+    .#{$prefix}--viz-blocks {
+      --bx-viz-surface: Canvas;
+    }
+
+    .#{$prefix}--viz-block__text {
+      forced-color-adjust: none;
+    }
+
+    .#{$prefix}--viz-block-outline__line {
+      stroke: CanvasText;
+    }
+
+    .#{$prefix}--viz-block-outline--selected
+      > .#{$prefix}--viz-block-outline__line {
+      stroke: Highlight;
+    }
+
+    .#{$prefix}--viz-block-outline
+      > .#{$prefix}--viz-block-outline__line--inner {
+      stroke: Canvas;
+    }
+  }
+}
+
+@include exports("viz-chart-blocks") {
+  @include viz-chart-blocks;
+}

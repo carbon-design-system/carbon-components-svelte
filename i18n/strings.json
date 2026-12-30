@@ -2319,6 +2319,20 @@
       "defaultKind": "none"
     },
     {
+      "component": "FlameGraph",
+      "prop": "emptyText",
+      "type": "string",
+      "default": "No data",
+      "defaultKind": "text"
+    },
+    {
+      "component": "FlameGraph",
+      "prop": "errorText",
+      "type": "string",
+      "default": "Could not load this chart",
+      "defaultKind": "text"
+    },
+    {
       "component": "ForestPlot",
       "prop": "emptyText",
       "type": "string",
@@ -2561,6 +2575,20 @@
       "prop": "retryText",
       "type": "string",
       "default": "Retry",
+      "defaultKind": "text"
+    },
+    {
+      "component": "IcicleChart",
+      "prop": "emptyText",
+      "type": "string",
+      "default": "No data",
+      "defaultKind": "text"
+    },
+    {
+      "component": "IcicleChart",
+      "prop": "errorText",
+      "type": "string",
+      "default": "Could not load this chart",
       "defaultKind": "text"
     },
     {
@@ -5767,6 +5795,20 @@
       "prop": "tooltipText",
       "type": "string",
       "default": "",
+      "defaultKind": "text"
+    },
+    {
+      "component": "TreemapChart",
+      "prop": "emptyText",
+      "type": "string",
+      "default": "No data",
+      "defaultKind": "text"
+    },
+    {
+      "component": "TreemapChart",
+      "prop": "errorText",
+      "type": "string",
+      "default": "Could not load this chart",
       "defaultKind": "text"
     },
     {

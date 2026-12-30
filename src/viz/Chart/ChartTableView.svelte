@@ -15,6 +15,9 @@
    * @type {ReadonlyArray<{ key: string | number; name: string; cells: ReadonlyArray<string> }>}
    */
   export let rows = [];
+
+  /** Specify how many columns from the start hold text. The others hold numbers. */
+  export let textColumns = 1;
 </script>
 
 <!-- Focusable so a keyboard can scroll a table taller than the chart. -->
@@ -30,7 +33,7 @@
     <thead>
       <tr>
         {#each columns as column, i (column)}
-          <th scope="col" class:bx--viz-data-table__number={i > 0}>
+          <th scope="col" class:bx--viz-data-table__number={i >= textColumns}>
             <div class:bx--table-header-label={true}>{column}</div>
           </th>
         {/each}
@@ -41,7 +44,9 @@
         <tr>
           <th scope="row">{row.name}</th>
           {#each row.cells as cell, i (columns[i + 1])}
-            <td class:bx--viz-data-table__number={true}>{cell}</td>
+            <td class:bx--viz-data-table__number={i + 1 >= textColumns}
+              >{cell}</td
+            >
           {/each}
         </tr>
       {/each}

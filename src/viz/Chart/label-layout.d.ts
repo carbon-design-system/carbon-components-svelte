@@ -68,8 +68,15 @@ export function inside(
   bounds: { x0: number; x1: number; y0: number; y1: number } | undefined,
 ): boolean;
 
-/** A label cut to its room with an ellipsis, or whole when it fits. */
-export function fitLabel(text: string, room: number): string;
+/**
+ * A label cut to its room with an ellipsis, or whole when it fits. Its width
+ * is estimated without `widthOf`.
+ */
+export function fitLabel(
+  text: string,
+  room: number,
+  widthOf?: (text: string) => number,
+): string;
 
 /** Estimated width of a label in the 12px label style, with padding. */
 export function labelWidth(text: string, glyph?: number): number;
