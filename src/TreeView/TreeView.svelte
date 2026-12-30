@@ -463,6 +463,15 @@
    */
   export let size = "default";
 
+  /**
+   * Set the look of the rows.
+   * - `"default"`: the layer fill
+   * - `"ghost"`: no fill until hover or selection, for a pane with a
+   *   background of its own
+   * @type {"default" | "ghost"}
+   */
+  export let variant = "default";
+
   /** Specify the label text */
   export let labelText = "";
 
@@ -4471,6 +4480,7 @@
     tabindex="-1"
     aria-busy={topView.busy ? "true" : undefined}
     class:bx--tree__top={true}
+    class:bx--tree--ghost={variant === "ghost"}
     class:bx--tree__top--message={topKind !== "placeholder" &&
       topKind !== "loading"}
   >
@@ -4492,7 +4502,7 @@
     {:else if topKind === "empty"}
       <p>{topEmptyText}</p>
     {:else}
-      <TreeViewSkeleton hideLabel size={effectiveSize} />
+      <TreeViewSkeleton hideLabel size={effectiveSize} {variant} />
     {/if}
   </div>
 {:else if levels}
@@ -4543,6 +4553,7 @@
     class:bx--tree--movable={movable && $lazyTreeViewMove !== null}
     class:bx--tree--default={effectiveSize === "default"}
     class:bx--tree--compact={effectiveSize === "compact"}
+    class:bx--tree--ghost={variant === "ghost"}
     class:bx--tree--multiselect={isMultiselect}
     class:bx--tree--checkbox={isCheckboxMode}
     class:bx--tree--multiselect-modifier={isMultiselect &&
@@ -4636,6 +4647,7 @@
     class:bx--tree--movable={movable && $lazyTreeViewMove !== null}
     class:bx--tree--default={effectiveSize === "default"}
     class:bx--tree--compact={effectiveSize === "compact"}
+    class:bx--tree--ghost={variant === "ghost"}
     class:bx--tree--multiselect={isMultiselect}
     class:bx--tree--checkbox={isCheckboxMode}
     class:bx--tree--multiselect-modifier={isMultiselect &&

@@ -96,3 +96,15 @@ test("checks a parent from its checkbox without moving", async ({ page }) => {
     await page.locator("[role='tree']").evaluate((tree) => tree.scrollTop),
   ).toBe(11 * 32);
 });
+
+test("hides the rows below it in a ghost tree", async ({ page }) => {
+  await page.goto("/tree-sticky-parents.html?ghost");
+  await scrollTo(page, 11 * 32);
+  const fill = (selector: string) =>
+    page
+      .locator(selector)
+      .first()
+      .evaluate((node) => getComputedStyle(node).backgroundColor);
+  expect(await fill("[data-tree-row-id]")).toBe("rgba(0, 0, 0, 0)");
+  expect(await fill(".bx--tree-sticky__rows")).toBe("rgb(255, 255, 255)");
+});

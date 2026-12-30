@@ -10,6 +10,12 @@
    */
   export let size = "default";
 
+  /**
+   * Specify the look of the tree view it stands in for
+   * @type {"default" | "ghost"}
+   */
+  export let variant = "default";
+
   /** Set to `true` to leave out the label bar, as TreeView's `hideLabel` does */
   export let hideLabel = false;
 
@@ -33,6 +39,7 @@
     class:bx--tree={true}
     class:bx--tree--default={effectiveSize === "default"}
     class:bx--tree--compact={effectiveSize === "compact"}
+    class:bx--tree--ghost={variant === "ghost"}
     class:bx--skeleton={true}
   >
     {#each Array.from({ length: count }, (_, i) => i) as item (item)}

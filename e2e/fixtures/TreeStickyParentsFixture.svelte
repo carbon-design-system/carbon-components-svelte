@@ -60,6 +60,7 @@
     {expandedIds}
     virtualize
     stickyParents={sticky}
+    variant={params.has("ghost") ? "ghost" : undefined}
     size={params.has("compact") ? "compact" : "default"}
     selectionMode={params.has("checkbox") ? "checkbox" : undefined}
   />
