@@ -184,6 +184,14 @@ export const SETUPS: Record<string, Setup> = {
       selected: "b",
     },
   },
+  AlluvialChart: {
+    props: { data: POINTS, source: "zone", target: "day", value: "load" },
+    to: { data: MORE_POINTS, selected: "east", height: 300 },
+  },
+  ChordDiagram: {
+    props: { data: POINTS, source: "zone", target: "day", value: "load" },
+    to: { data: MORE_POINTS, order: ["east"], diameter: 200 },
+  },
   WordCloudChart: {
     props: { data: POINTS, word: "day", value: "load", group: "zone" },
     to: { data: MORE_POINTS, hidden: ["east"], maxWords: 1 },

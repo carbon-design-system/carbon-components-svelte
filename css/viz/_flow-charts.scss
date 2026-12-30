@@ -1,0 +1,111 @@
+/// AlluvialChart and ChordDiagram: names with ribbons between them.
+/// @access private
+/// @group viz
+@mixin viz-flow-charts {
+  .#{$prefix}--viz-flow__area {
+    fill: transparent;
+  }
+
+  .#{$prefix}--viz-flow--selectable {
+    cursor: pointer;
+  }
+
+  // One that crosses another shows through.
+  .#{$prefix}--viz-flow__link {
+    fill: var(--bx-viz-color);
+    fill-opacity: 0.3;
+    transition: fill-opacity $duration--fast-02
+      carbon--motion(standard, productive);
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+
+  .#{$prefix}--viz-flow__link--chord {
+    fill-opacity: 0.4;
+    stroke: var(--bx-viz-surface, #{$background});
+  }
+
+  .#{$prefix}--viz-flow--active .#{$prefix}--viz-flow__link {
+    fill-opacity: 0.1;
+  }
+
+  .#{$prefix}--viz-flow--active .#{$prefix}--viz-flow__link--active {
+    fill-opacity: 0.6;
+  }
+
+  .#{$prefix}--viz-flow__bar {
+    fill: var(--bx-viz-color);
+  }
+
+  // A line around the bar with a gap, since a bar can have any color.
+  .#{$prefix}--viz-flow__selection {
+    fill: none;
+    stroke: $border-inverse;
+    stroke-width: 8;
+  }
+
+  .#{$prefix}--viz-flow__bar--selected {
+    paint-order: stroke;
+    stroke: var(--bx-viz-surface, #{$background});
+    stroke-width: 4;
+  }
+
+  // Over the ribbons, on a line in the color of the page.
+  .#{$prefix}--viz-flow__name {
+    fill: $text-primary;
+    font-variant-numeric: tabular-nums;
+    paint-order: stroke;
+    stroke: var(--bx-viz-surface, #{$background});
+    stroke-linejoin: round;
+    stroke-width: 3;
+    unicode-bidi: plaintext;
+
+    @include type-style("label-01");
+  }
+
+  .#{$prefix}--viz-flow__value {
+    fill: $text-secondary;
+  }
+
+  @media (forced-colors: active) {
+    .#{$prefix}--viz-flow__link {
+      stroke: CanvasText;
+      stroke-opacity: 0.5;
+    }
+
+    .#{$prefix}--viz-flow--active .#{$prefix}--viz-flow__link {
+      stroke-opacity: 0.1;
+    }
+
+    .#{$prefix}--viz-flow--active .#{$prefix}--viz-flow__link--active {
+      stroke-opacity: 1;
+    }
+
+    .#{$prefix}--viz-flow__bar {
+      stroke: CanvasText;
+    }
+
+    .#{$prefix}--viz-flow__selection {
+      stroke: Highlight;
+    }
+
+    .#{$prefix}--viz-flow__bar--selected {
+      stroke: Canvas;
+    }
+
+    .#{$prefix}--viz-flow__name {
+      fill: CanvasText;
+      stroke: Canvas;
+    }
+
+    .#{$prefix}--viz-flow__value {
+      fill: CanvasText;
+    }
+  }
+}
+
+@include exports("viz-flow-charts") {
+  @include viz-flow-charts;
+}
