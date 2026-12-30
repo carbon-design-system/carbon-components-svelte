@@ -159,7 +159,7 @@
     display: inline-flex;
     flex-shrink: 0;
     align-items: center;
-    margin-left: $carbon--spacing-03;
+    margin-inline-start: $carbon--spacing-03;
   }
 
   .#{$prefix}--header__menu-item-badge > .#{$prefix}--badge-indicator {
@@ -169,7 +169,7 @@
 
   // An item with an icon already spaces its children with `gap`.
   .#{$prefix}--header__menu-item--icon > .#{$prefix}--header__menu-item-badge {
-    margin-left: 0;
+    margin-inline-start: 0;
   }
 
   .#{$prefix}--header__menu-item-count {
@@ -188,8 +188,8 @@
   // specificity.
   .#{$prefix}--header__menu .#{$prefix}--header__menu-item-badge,
   .#{$prefix}--side-nav .#{$prefix}--header__menu-item-badge {
-    margin-left: auto;
-    padding-left: $carbon--spacing-03;
+    margin-inline-start: auto;
+    padding-inline-start: $carbon--spacing-03;
   }
 
   // An auto-width text action reserves the 2px focus border at rest (the

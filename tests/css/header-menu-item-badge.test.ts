@@ -17,10 +17,10 @@ describe("header menu item badge", () => {
       r.selector.startsWith(".bx--header__menu .bx--header__menu-item-badge"),
     );
 
-    expect(inline?.decls.get("margin-left")).toBe("0.5rem");
+    expect(inline?.decls.get("margin-inline-start")).toBe("0.5rem");
     expect(reset?.decls.get("position")).toBe("static");
-    expect(withIcon?.decls.get("margin-left")).toBe("0");
-    expect(rowEnd?.decls.get("margin-left")).toBe("auto");
+    expect(withIcon?.decls.get("margin-inline-start")).toBe("0");
+    expect(rowEnd?.decls.get("margin-inline-start")).toBe("auto");
     // The row-end rule ties the icon rule and must come after it.
     expect(rowEnd?.specificity).toEqual(withIcon?.specificity);
     expect(rowEnd?.order).toBeGreaterThan(

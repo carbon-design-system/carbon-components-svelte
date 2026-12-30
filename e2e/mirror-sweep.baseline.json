@@ -8,7 +8,6 @@
   "action-bar-flush.html": ["strong"],
   "ai-label-list-box.html": ["bx--ai-label"],
   "ai-label.html": ["bx--ai-label", "bx--tag__decorator"],
-  "badge-indicator.html": ["bx--badge-indicator"],
   "bidi-names.html": [
     "bx--icon-indicator--in-progress",
     "bx--meter__bar",
@@ -200,7 +199,6 @@
   "menu-shortcut.html": ["bx--menu", "bx--overflow-menu-options"],
   "menu-soft-shortcut.html": ["bx--menu", "bx--overflow-menu-options"],
   "motion-header-search.html": ["bx--header__search"],
-  "notifications-panel.html": ["bx--badge-indicator"],
   "overlay-tokens.html": ["bx--overflow-menu-options", "bx--popover", "div"],
   "pin-code-input.html": ["bx--text-input"],
   "popover-directions.html": ["bx--popover"],
