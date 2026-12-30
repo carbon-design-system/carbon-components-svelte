@@ -1,0 +1,182 @@
+/// NodeEditor: a graph canvas whose nodes move, with ports to link them.
+/// @access private
+/// @group viz
+@mixin viz-node-editor {
+  // The node or the link the keys are at has the ring.
+  .#{$prefix}--viz-editor {
+    outline: none;
+  }
+
+  .#{$prefix}--viz-editor--snapping {
+    background-image: radial-gradient(#{$border-subtle} 1px, transparent 1px);
+    background-position: var(--bx-viz-dots-x) var(--bx-viz-dots-y);
+    background-size: var(--bx-viz-dots) var(--bx-viz-dots);
+  }
+
+  .#{$prefix}--viz-editor__node {
+    cursor: move;
+    touch-action: none;
+  }
+
+  .#{$prefix}--viz-editor__node--focused {
+    outline: $ccs-focus-width solid $focus;
+    outline-offset: 2px;
+  }
+
+  .#{$prefix}--viz-editor__node--over {
+    border-color: $border-interactive;
+    box-shadow: 0 0 0 1px $border-interactive;
+  }
+
+  .#{$prefix}--viz-editor__link-name {
+    fill: $text-secondary;
+    paint-order: stroke;
+    stroke: var(--bx-viz-surface, #{$background});
+    stroke-linejoin: round;
+    stroke-width: 4px;
+    unicode-bidi: plaintext;
+
+    @include type-style("label-01");
+  }
+
+  .#{$prefix}--viz-editor__ring {
+    fill: none;
+    stroke: $focus;
+    stroke-width: 8;
+  }
+
+  .#{$prefix}--viz-editor__ring--gap {
+    stroke: var(--bx-viz-surface, #{$background});
+    stroke-width: 4;
+  }
+
+  .#{$prefix}--viz-editor__port {
+    position: absolute;
+    box-sizing: border-box;
+    border: 1px solid $border-strong;
+    background: var(--bx-viz-surface, #{$background});
+    block-size: to-rem(10px);
+    border-radius: 50%;
+    cursor: crosshair;
+    inline-size: to-rem(10px);
+    touch-action: none;
+    transform: translate(-50%, -50%);
+  }
+
+  // Easier to hit than it looks.
+  .#{$prefix}--viz-editor__port::before {
+    position: absolute;
+    content: "";
+    inset: to-rem(-8px);
+  }
+
+  .#{$prefix}--viz-editor__port--on {
+    border-color: $border-interactive;
+  }
+
+  .#{$prefix}--viz-editor--linking .#{$prefix}--viz-editor__port--on {
+    background: $border-interactive;
+  }
+
+  .#{$prefix}--viz-editor--linking,
+  .#{$prefix}--viz-editor--linking .#{$prefix}--viz-editor__node {
+    cursor: crosshair;
+  }
+
+  .#{$prefix}--viz-editor--moving,
+  .#{$prefix}--viz-editor--moving .#{$prefix}--viz-editor__node {
+    cursor: grabbing;
+  }
+
+  .#{$prefix}--viz-editor__draft {
+    pointer-events: none;
+  }
+
+  .#{$prefix}--viz-editor__draft-line {
+    fill: none;
+    stroke: $border-interactive;
+    stroke-dasharray: 4 3;
+    stroke-width: 2;
+  }
+
+  .#{$prefix}--viz-editor__draft-head {
+    fill: $border-interactive;
+  }
+
+  .#{$prefix}--viz-editor__sweep {
+    position: absolute;
+    box-sizing: border-box;
+    border: 1px solid $border-interactive;
+    background: color-mix(in srgb, #{$border-interactive} 12%, transparent);
+    pointer-events: none;
+  }
+
+  @media (any-hover: hover) {
+    .#{$prefix}--viz-editor__port:hover {
+      background: $border-interactive;
+      border-color: $border-interactive;
+    }
+  }
+
+  @media (forced-colors: active) {
+    // Apart from the ring of a selected node, which has the same color.
+    .#{$prefix}--viz-editor__node--focused {
+      outline-color: CanvasText;
+      outline-offset: 5px;
+    }
+
+    .#{$prefix}--viz-editor__node--over {
+      box-shadow: 0 0 0 2px Highlight;
+    }
+
+    .#{$prefix}--viz-editor__link-name {
+      fill: CanvasText;
+      stroke: Canvas;
+    }
+
+    .#{$prefix}--viz-editor
+      .#{$prefix}--viz-canvas__links--active
+      .#{$prefix}--viz-canvas__line,
+    .#{$prefix}--viz-editor__draft-line {
+      stroke: Highlight;
+    }
+
+    .#{$prefix}--viz-editor__ring {
+      stroke: CanvasText;
+    }
+
+    .#{$prefix}--viz-editor__ring--gap {
+      stroke: Canvas;
+    }
+
+    .#{$prefix}--viz-editor
+      .#{$prefix}--viz-canvas__links--active
+      .#{$prefix}--viz-canvas__head,
+    .#{$prefix}--viz-editor__draft-head {
+      fill: Highlight;
+    }
+
+    .#{$prefix}--viz-editor__port {
+      border-color: CanvasText;
+      background: Canvas;
+      forced-color-adjust: none;
+    }
+
+    .#{$prefix}--viz-editor__port--on {
+      border-color: Highlight;
+    }
+
+    .#{$prefix}--viz-editor--linking .#{$prefix}--viz-editor__port--on {
+      background: Highlight;
+    }
+
+    .#{$prefix}--viz-editor__sweep {
+      border-color: Highlight;
+      background: none;
+    }
+  }
+}
+
+@include exports("viz-node-editor") {
+  @include viz-node-editor;
+}

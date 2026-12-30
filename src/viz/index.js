@@ -20,6 +20,7 @@ export { default as FlameGraph } from "./FlameGraph/FlameGraph.svelte";
 export { default as ForestPlot } from "./ForestPlot/ForestPlot.svelte";
 export { default as GraphCanvas } from "./GraphCanvas/GraphCanvas.svelte";
 export { default as HivePlot } from "./HivePlot/HivePlot.svelte";
+export { default as NodeEditor } from "./NodeEditor/NodeEditor.svelte";
 export { default as RidgelineChart } from "./RidgelineChart/RidgelineChart.svelte";
 export { default as ScaleHeader } from "./CellGraphic/ScaleHeader.svelte";
 export { default as Chart } from "./Chart/Chart.svelte";

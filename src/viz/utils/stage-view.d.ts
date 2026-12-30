@@ -75,7 +75,7 @@ export function scrollBy(
 
 export type StageOptions = {
   /** Returns whether the view has moved. */
-  onMove: (x: number, y: number) => boolean;
+  onMove: (x: number, y: number, isWheel: boolean) => boolean;
   onZoom: (factor: number, at: { x: number; y: number }) => void;
   /** Return `false` for a press that isn't a drag of the stage. */
   accept?: (event: PointerEvent) => boolean;

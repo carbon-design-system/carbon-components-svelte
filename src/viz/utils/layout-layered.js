@@ -35,6 +35,7 @@ const BACK = 12;
  */
 export function layoutLayered(nodes, links, options) {
   const { isVertical = false, nodeWidth, nodeHeight } = options;
+  const { gap = RANK_GAP } = options;
   const places = new Map(nodes.map(({ id }, i) => [id, i]));
   const ends = links.map(({ source, target }) => ({
     from: places.get(source) ?? -1,
@@ -65,7 +66,7 @@ export function layoutLayered(nodes, links, options) {
   if (lanes.length === 0) placeFreely(cells, levels, pieces);
   straighten(cells, levels, ways, bands);
 
-  const { starts, turns } = turnLines(cells, pieces, levels.length, along);
+  const { starts, turns } = turnLines(cells, pieces, levels.length, along, gap);
   const breadth = Math.max(
     0,
     ...cells.map(({ at, size }) => at + size),
@@ -641,8 +642,9 @@ function straighten(cells, levels, ways, bands) {
  * @param {ReadonlyArray<Piece>} pieces
  * @param {number} count Of the ranks.
  * @param {number} along The size of a node along the ranks.
+ * @param {number} least Between two ranks.
  */
-function turnLines(cells, pieces, count, along) {
+function turnLines(cells, pieces, count, along, least) {
   /** @type {Piece[][]} */
   const byRank = Array.from({ length: count }, () => []);
   for (const piece of pieces) byRank[cells[piece.from].rank].push(piece);
@@ -652,7 +654,7 @@ function turnLines(cells, pieces, count, along) {
   byRank.forEach((own, rank) => {
     const { bundles, bundleOf } = bundlePieces(cells, own);
     const channels = Math.max(1, ...bundles.map(({ channel }) => channel + 1));
-    const gap = Math.max(RANK_GAP, 2 * TO_RANK + (channels - 1) * TO_LINE);
+    const gap = Math.max(least, 2 * TO_RANK + (channels - 1) * TO_LINE);
     const end = starts[rank] + along;
     const first = end + (gap - (channels - 1) * TO_LINE) / 2;
     for (const [piece, { channel }] of bundleOf)

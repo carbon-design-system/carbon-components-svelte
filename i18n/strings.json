@@ -3460,6 +3460,20 @@
       "defaultKind": "text"
     },
     {
+      "component": "NodeEditor",
+      "prop": "emptyText",
+      "type": "string",
+      "default": "No data",
+      "defaultKind": "text"
+    },
+    {
+      "component": "NodeEditor",
+      "prop": "errorText",
+      "type": "string",
+      "default": "Could not load this graph",
+      "defaultKind": "text"
+    },
+    {
       "component": "NotificationButton",
       "prop": "iconDescription",
       "type": "string",
