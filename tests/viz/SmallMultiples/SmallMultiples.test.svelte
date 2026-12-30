@@ -48,4 +48,5 @@
   >
     <ChartReadout slot="actions" data-testid={facet} />
   </LineChart>
+  <output slot="actions" let:x data-testid="at">{JSON.stringify(x)}</output>
 </SmallMultiples>

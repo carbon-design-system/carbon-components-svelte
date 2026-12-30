@@ -92,6 +92,9 @@
         <ChartReadout slot="actions" />
         <ChartRuler />
       </LineChart>
+      <svelte:fragment slot="actions" let:x>
+        {x === null ? "" : clock(new Date(x))}
+      </svelte:fragment>
     </SmallMultiples>
     <SmallMultiples
       data={traffic.slice(0, 147)}
