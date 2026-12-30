@@ -90,6 +90,7 @@ export const COMPONENT_SINCE_VERSIONS: Record<string, string> = {
   EventTimeline: "0.115.0",
   ExpandableTile: "0.2.0",
   FileField: "0.115.0",
+  FileTree: "0.115.0",
   Figure: "0.115.0",
   FileUploader: "0.2.0",
   FilterPanel: "0.115.0",

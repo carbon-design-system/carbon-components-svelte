@@ -15,7 +15,7 @@ By default, only one node is selected at a time. For multiple selection, see Mul
 
 <FileSource src="/framed/TreeView/TreeView" />
 
-Need columns, or controls such as links and menus in each row? Use [TreeViewGrid](/components/TreeViewGrid).
+For the files of a project, [FileTree](/components/FileTree) makes the nodes from a list of paths. Need columns, or controls such as links and menus in each row? Use [TreeViewGrid](/components/TreeViewGrid).
 
 The tree is one tab stop: the selected node, or the first one while none is selected or it is inside a collapsed parent. Arrow keys move focus between visible rows, skipping disabled rows and rows under collapsed parents.
 
@@ -207,6 +207,8 @@ Set `editable` to rename nodes in place. Press <DocKbd label="F2" /> or double-c
 Nodes stay yours to manage: `rename` reports the node id, the committed text, and the previous text, and your handler applies it. An unchanged or empty name reports nothing. Give `detail.waitUntil` the promise of your request to show the new name at once, and the old one again if the request fails.
 
 Use `validateName` to check a name while it is typed. The message it returns shows below the field, and <DocKbd label="Enter" /> doesn't commit. Clicking away then drops the change. It gets the node, its `parent` and its `siblings`, so it can refuse a name that is taken.
+
+When only a part of a node's `text` is its name, as in "internal / writer", set `editText` to that part. The field then holds only the name, and `rename` reports it.
 
 Set `editable` to `false` on a node to opt it out, as the first node here does. Disabled nodes and link nodes are never editable.
 
