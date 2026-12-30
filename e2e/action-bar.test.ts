@@ -1,8 +1,10 @@
+import { contrastRatio } from "plautus";
 import AxeBuilder from "statius/axe";
 import type { Page } from "statius/test";
+import { cssColor } from "./helpers/colors";
 import { expect, test } from "./helpers/host";
 import { parity } from "./helpers/parity";
-import { nextFrames } from "./helpers/timers";
+import { animationsFinished, nextFrames } from "./helpers/timers";
 
 const bar = (page: Page) => page.getByRole("toolbar", { name: "Formatting" });
 const more = (page: Page) => bar(page).getByRole("button", { name: "More" });
@@ -140,6 +142,46 @@ test.describe("ActionBar", () => {
         return `${style.backgroundColor}|${style.color}`;
       });
     expect(await paint(pressed)).not.toBe(await paint(plain));
+  });
+
+  test("the text of a pressed button is readable in every theme", async ({
+    page,
+  }) => {
+    await page.goto("/action-bar-fields.html");
+    const pressed = page.locator("#toggles [aria-pressed=true]");
+    await expect(pressed).toHaveCount(4);
+    for (const theme of ["white", "g10", "g80", "g90", "g100"]) {
+      await page.evaluate((theme) => {
+        document.documentElement.className = `bx--${theme}`;
+      }, theme);
+      await animationsFinished(page);
+      const colors = await pressed.evaluateAll((buttons) =>
+        buttons.map((button) => {
+          const { color, backgroundColor } = getComputedStyle(button);
+          return { text: color, fill: backgroundColor };
+        }),
+      );
+      for (const { text, fill } of colors) {
+        expect
+          .soft(contrastRatio(text, fill), theme)
+          .toBeGreaterThanOrEqual(4.5);
+      }
+    }
+  });
+
+  test("the text of a pressed button is as light as its icon in high contrast", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ forcedColors: "active", colorScheme: "dark" });
+    await page.goto("/action-bar-fields.html");
+    const text = await cssColor(page, "HighlightText");
+    const pressed = page.locator("#toggles [aria-pressed=true]");
+    await expect(pressed).toHaveCount(4);
+    expect(
+      await pressed.evaluateAll((buttons) =>
+        buttons.map((button) => getComputedStyle(button).color),
+      ),
+    ).toEqual([text, text, text, text]);
   });
 
   test("a badge stands in the corner of its button, in every size", async ({
