@@ -1,5 +1,10 @@
 // @vitest-environment node
-import { buildHeatGrid, heatColor } from "../../../src/viz/utils/heat-grid.js";
+import {
+  buildHeatGrid,
+  heatColor,
+  isPale,
+  rampDomain,
+} from "../../../src/viz/utils/heat-grid.js";
 
 type Row = { day: string; block: string; n: number };
 
@@ -98,5 +103,24 @@ describe("heatColor", () => {
     expect(heatColor(3, [3, 3], "teal").color).toBe(
       "var(--cds-viz-seq-teal-11)",
     );
+  });
+});
+
+describe("rampDomain", () => {
+  test.each([
+    ["red-cyan", [-144, 1100], [-1100, 1100]],
+    ["purple-teal", [-900, 20], [-900, 900]],
+    ["red-cyan", [10, 40], [10, 40]],
+    ["blue", [-144, 1100], [-144, 1100]],
+  ] as const)("goes from a %s ramp of %j to %j", (palette, extent, domain) => {
+    expect(rampDomain(extent, palette)).toEqual(domain);
+  });
+});
+
+describe("isPale", () => {
+  test("is a value near the middle of a diverging ramp only", () => {
+    expect(isPale(0, [-100, 100], "red-cyan")).toBe(true);
+    expect(isPale(60, [-100, 100], "red-cyan")).toBe(false);
+    expect(isPale(0, [-100, 100], "blue")).toBe(false);
   });
 });

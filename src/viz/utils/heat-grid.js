@@ -11,6 +11,37 @@ import {
 const DIVERGING = ["red-cyan", "purple-teal"];
 
 /**
+ * The ends of a ramp for values from `low` to `high`. Where they lie on both
+ * sides of zero, a diverging palette gets as much on each side, so its colors
+ * tell a gain from a loss.
+ *
+ * @param {readonly [number, number]} extent
+ * @param {import("./heat-grid.d.ts").HeatPalette} palette
+ * @returns {readonly [number, number]}
+ */
+export function rampDomain([low, high], palette) {
+  if (!DIVERGING.includes(palette) || low >= 0 || high <= 0) return [low, high];
+  const most = Math.max(-low, high);
+  return [-most, most];
+}
+
+/**
+ * Whether a value has the palest color of a diverging palette, which hardly
+ * stands out from the background.
+ *
+ * @param {number} value
+ * @param {readonly [number, number]} domain
+ * @param {import("./heat-grid.d.ts").HeatPalette} palette
+ */
+export function isPale(value, domain, palette) {
+  if (!DIVERGING.includes(palette)) return false;
+  const half = (domain[1] - domain[0]) / 2;
+  if (half <= 0) return true;
+  const part = (value - domain[0] - half) / half;
+  return Math.abs(divergingStep(part) - divergingStep(0)) <= 1;
+}
+
+/**
  * Color and label color for a value on a ramp. A sequential ramp runs from
  * `domain[0]` to `domain[1]`, starting at step 02 so the lowest value still
  * stands out from the background. A diverging ramp is centered on the middle

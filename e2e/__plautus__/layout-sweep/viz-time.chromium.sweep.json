@@ -1,0 +1,107 @@
+[
+  {
+    "variant": "1280",
+    "rule": "fits",
+    "kind": "overflows box",
+    "path": "tbody > tr:nth-of-type(1) > th.bx--viz-calendar__weekday > span",
+    "message": "tbody > tr:nth-of-type(1) > th.bx--viz-calendar__weekday > span: text overflows table.bx--viz-calendar > tbody > tr:nth-of-type(1) > th.bx--viz-calendar__weekday by 1px (text 24.25px x 15px)"
+  },
+  {
+    "variant": "1280",
+    "rule": "fits",
+    "kind": "overflows box",
+    "path": "tbody > tr:nth-of-type(3) > th.bx--viz-calendar__weekday > span",
+    "message": "tbody > tr:nth-of-type(3) > th.bx--viz-calendar__weekday > span: text overflows table.bx--viz-calendar > tbody > tr:nth-of-type(3) > th.bx--viz-calendar__weekday by 1px (text 25.03px x 15px)"
+  },
+  {
+    "variant": "1280",
+    "rule": "fits",
+    "kind": "overflows box",
+    "path": "tbody > tr:nth-of-type(5) > th.bx--viz-calendar__weekday > span",
+    "message": "tbody > tr:nth-of-type(5) > th.bx--viz-calendar__weekday > span: text overflows table.bx--viz-calendar > tbody > tr:nth-of-type(5) > th.bx--viz-calendar__weekday by 1px (text 14.84px x 15px)"
+  },
+  {
+    "variant": "320",
+    "rule": "fits",
+    "kind": "overflows box",
+    "path": "tbody > tr:nth-of-type(1) > th.bx--viz-calendar__weekday > span",
+    "message": "tbody > tr:nth-of-type(1) > th.bx--viz-calendar__weekday > span: text overflows table.bx--viz-calendar > tbody > tr:nth-of-type(1) > th.bx--viz-calendar__weekday by 1px (text 24.25px x 15px)"
+  },
+  {
+    "variant": "320",
+    "rule": "fits",
+    "kind": "overflows box",
+    "path": "tbody > tr:nth-of-type(2) > th.bx--viz-calendar__weekday > span",
+    "message": "tbody > tr:nth-of-type(2) > th.bx--viz-calendar__weekday > span: text overflows table.bx--viz-calendar > tbody > tr:nth-of-type(2) > th.bx--viz-calendar__weekday by 1px (text 24.25px x 15px)"
+  },
+  {
+    "variant": "320",
+    "rule": "fits",
+    "kind": "overflows box",
+    "path": "tbody > tr:nth-of-type(3) > th.bx--viz-calendar__weekday > span",
+    "message": "tbody > tr:nth-of-type(3) > th.bx--viz-calendar__weekday > span: text overflows table.bx--viz-calendar > tbody > tr:nth-of-type(3) > th.bx--viz-calendar__weekday by 1px (text 25.03px x 15px)"
+  },
+  {
+    "variant": "320",
+    "rule": "fits",
+    "kind": "overflows box",
+    "path": "tbody > tr:nth-of-type(4) > th.bx--viz-calendar__weekday > span",
+    "message": "tbody > tr:nth-of-type(4) > th.bx--viz-calendar__weekday > span: text overflows table.bx--viz-calendar > tbody > tr:nth-of-type(4) > th.bx--viz-calendar__weekday by 1px (text 25.03px x 15px)"
+  },
+  {
+    "variant": "320",
+    "rule": "fits",
+    "kind": "overflows box",
+    "path": "tbody > tr:nth-of-type(5) > th.bx--viz-calendar__weekday > span",
+    "message": "tbody > tr:nth-of-type(5) > th.bx--viz-calendar__weekday > span: text overflows table.bx--viz-calendar > tbody > tr:nth-of-type(5) > th.bx--viz-calendar__weekday by 1px (text 14.84px x 15px)"
+  },
+  {
+    "variant": "320",
+    "rule": "fits",
+    "kind": "overflows box",
+    "path": "tbody > tr:nth-of-type(6) > th.bx--viz-calendar__weekday > span",
+    "message": "tbody > tr:nth-of-type(6) > th.bx--viz-calendar__weekday > span: text overflows table.bx--viz-calendar > tbody > tr:nth-of-type(6) > th.bx--viz-calendar__weekday by 1px (text 14.84px x 15px)"
+  },
+  {
+    "variant": "672",
+    "rule": "fits",
+    "kind": "overflows box",
+    "path": "tbody > tr:nth-of-type(1) > th.bx--viz-calendar__weekday > span",
+    "message": "tbody > tr:nth-of-type(1) > th.bx--viz-calendar__weekday > span: text overflows table.bx--viz-calendar > tbody > tr:nth-of-type(1) > th.bx--viz-calendar__weekday by 1px (text 24.25px x 15px)"
+  },
+  {
+    "variant": "672",
+    "rule": "fits",
+    "kind": "overflows box",
+    "path": "tbody > tr:nth-of-type(2) > th.bx--viz-calendar__weekday > span",
+    "message": "tbody > tr:nth-of-type(2) > th.bx--viz-calendar__weekday > span: text overflows table.bx--viz-calendar > tbody > tr:nth-of-type(2) > th.bx--viz-calendar__weekday by 1px (text 24.25px x 15px)"
+  },
+  {
+    "variant": "672",
+    "rule": "fits",
+    "kind": "overflows box",
+    "path": "tbody > tr:nth-of-type(3) > th.bx--viz-calendar__weekday > span",
+    "message": "tbody > tr:nth-of-type(3) > th.bx--viz-calendar__weekday > span: text overflows table.bx--viz-calendar > tbody > tr:nth-of-type(3) > th.bx--viz-calendar__weekday by 1px (text 25.03px x 15px)"
+  },
+  {
+    "variant": "672",
+    "rule": "fits",
+    "kind": "overflows box",
+    "path": "tbody > tr:nth-of-type(4) > th.bx--viz-calendar__weekday > span",
+    "message": "tbody > tr:nth-of-type(4) > th.bx--viz-calendar__weekday > span: text overflows table.bx--viz-calendar > tbody > tr:nth-of-type(4) > th.bx--viz-calendar__weekday by 1px (text 25.03px x 15px)"
+  },
+  {
+    "variant": "672",
+    "rule": "fits",
+    "kind": "overflows box",
+    "path": "tbody > tr:nth-of-type(5) > th.bx--viz-calendar__weekday > span",
+    "message": "tbody > tr:nth-of-type(5) > th.bx--viz-calendar__weekday > span: text overflows table.bx--viz-calendar > tbody > tr:nth-of-type(5) > th.bx--viz-calendar__weekday by 1px (text 14.84px x 15px)"
+  },
+  {
+    "variant": "672",
+    "rule": "fits",
+    "kind": "overflows box",
+    "path": "tbody > tr:nth-of-type(6) > th.bx--viz-calendar__weekday > span",
+    "message": "tbody > tr:nth-of-type(6) > th.bx--viz-calendar__weekday > span: text overflows table.bx--viz-calendar > tbody > tr:nth-of-type(6) > th.bx--viz-calendar__weekday by 1px (text 14.84px x 15px)"
+  }
+]

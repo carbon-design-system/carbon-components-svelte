@@ -139,6 +139,20 @@ export function resolveFormat(format, locale) {
 }
 
 /**
+ * `resolveFormat` with a minus sign as wide as the plus, where `Intl` writes
+ * a hyphen. A function writes its own.
+ *
+ * @param {NumberFormat | undefined} format
+ * @param {string} [locale]
+ * @returns {(value: number) => string}
+ */
+export function resolveSigned(format, locale) {
+  const write = resolveFormat(format, locale);
+  if (typeof format === "function") return write;
+  return (value) => write(value).replace("-", "\u2212");
+}
+
+/**
  * The same decimals in every value, so a column lines up. A function and the
  * compact notation keep their own.
  *

@@ -62,6 +62,12 @@ export function resolveFormat(
   locale?: string,
 ): (value: number) => string;
 
+/** `resolveFormat` with a minus sign where `Intl` writes a hyphen. */
+export function resolveSigned(
+  format: NumberFormat | undefined,
+  locale?: string,
+): (value: number) => string;
+
 /** The same decimals in every value, so a column lines up. */
 export function sameDecimals(
   own: NumberFormat | undefined,

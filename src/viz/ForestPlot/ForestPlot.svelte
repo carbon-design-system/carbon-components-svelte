@@ -184,7 +184,11 @@
   import { fitLabel, labelWidth as textWidth } from "../Chart/label-layout.js";
   import { toAccessor } from "../utils/accessor.js";
   import { replaceSummary, SUMMARY_WORDS } from "../utils/describe.js";
-  import { resolveFormat, sameDecimals } from "../utils/format-compact.js";
+  import {
+    resolveFormat,
+    resolveSigned,
+    sameDecimals,
+  } from "../utils/format-compact.js";
   import {
     CONTEXT_COLOR,
     contextColors,
@@ -254,10 +258,10 @@
     row.estimate,
     row.hi,
   ]);
-  $: writeTick = signed(resolveFormat(format, locale), format);
-  $: writeValue = signed(
-    resolveFormat(sameDecimals(format, decimalsOf(bounds)), locale),
-    format,
+  $: writeTick = resolveSigned(format, locale);
+  $: writeValue = resolveSigned(
+    sameDecimals(format, decimalsOf(bounds)),
+    locale,
   );
   $: writeWeight = resolveFormat(undefined, locale);
 
@@ -375,17 +379,6 @@
       ),
     })),
   });
-
-  /**
-   * A minus sign as wide as the plus, where `Intl` writes a hyphen.
-   * @param {(value: number) => string} write
-   * @param {typeof format} own
-   * @returns {(value: number) => string}
-   */
-  function signed(write, own) {
-    if (typeof own === "function") return write;
-    return (value) => write(value).replace("-", "\u2212");
-  }
 
   /**
    * What the names and the plot share.

@@ -240,6 +240,27 @@
       "defaultKind": "none"
     },
     {
+      "component": "CalendarHeatmap",
+      "prop": "emptyText",
+      "type": "string",
+      "default": "No data",
+      "defaultKind": "text"
+    },
+    {
+      "component": "CalendarHeatmap",
+      "prop": "errorText",
+      "type": "string",
+      "default": "Could not load this chart",
+      "defaultKind": "text"
+    },
+    {
+      "component": "CalendarHeatmap",
+      "prop": "noValueText",
+      "type": "string",
+      "default": "No data",
+      "defaultKind": "text"
+    },
+    {
       "component": "Callout",
       "prop": "statusIconDescription",
       "type": "string | undefined",
@@ -2495,6 +2516,20 @@
     },
     {
       "component": "Histogram",
+      "prop": "errorText",
+      "type": "string",
+      "default": "Could not load this chart",
+      "defaultKind": "text"
+    },
+    {
+      "component": "HorizonChart",
+      "prop": "emptyText",
+      "type": "string",
+      "default": "No data",
+      "defaultKind": "text"
+    },
+    {
+      "component": "HorizonChart",
       "prop": "errorText",
       "type": "string",
       "default": "Could not load this chart",
@@ -4787,6 +4822,20 @@
       "prop": "warnText",
       "type": "string",
       "default": "",
+      "defaultKind": "text"
+    },
+    {
+      "component": "StateTimeline",
+      "prop": "emptyText",
+      "type": "string",
+      "default": "No data",
+      "defaultKind": "text"
+    },
+    {
+      "component": "StateTimeline",
+      "prop": "errorText",
+      "type": "string",
+      "default": "Could not load this chart",
       "defaultKind": "text"
     },
     {

@@ -442,6 +442,30 @@ export const SETUPS: Record<string, Setup> = {
       bandwidth: 4,
     },
   },
+  CalendarHeatmap: {
+    props: { data: POINTS, date: () => "2026-03-02", value: "load" },
+    to: { data: MORE_POINTS, selectable: true, selected: "2026-03-02" },
+  },
+  HorizonChart: {
+    props: { data: POINTS, x: "load", y: "load", series: "zone" },
+    to: { data: MORE_POINTS, highlight: ["west"], selected: 2 },
+  },
+  StateTimeline: {
+    props: {
+      data: POINTS,
+      row: "zone",
+      state: "day",
+      start: () => 0,
+      end: "load",
+    },
+    to: {
+      data: MORE_POINTS,
+      highlight: ["west"],
+      selectable: true,
+      selected: "west/0",
+      states: { 1: "success" },
+    },
+  },
   ViolinPlot: { props: SPREAD, to: { ...SPREAD_TO, bandwidth: 4 } },
   WaterfallChart: {
     props: { data: POINTS, x: "day", y: "load" },

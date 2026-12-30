@@ -12,7 +12,11 @@ import { contextColors } from "../utils/page-colors.js";
 import { scaleLinear } from "../utils/scale-linear.js";
 import { logTicks, niceLogDomain, scaleLog } from "../utils/scale-log.js";
 import { niceDomain, ticks } from "../utils/ticks.js";
-import { timeTickFormat, timeTicks } from "../utils/time-ticks.js";
+import {
+  axisTimeFormat,
+  momentFormat,
+  timeTicks,
+} from "../utils/time-ticks.js";
 import { categoricalColors, vizColor } from "../utils/tokens.js";
 
 /** @typedef {import("./model.d.ts").ChartGroup<any>} ChartGroup */
@@ -737,34 +741,9 @@ export function buildScales(domain, size, options = {}) {
       const result = timeTicks(domain.x[0], domain.x[1], count);
       x = { map: (value) => time.map(Number(value)), invert: time.invert };
       xTicks = result.values;
-      const timeOfDay = timeTickFormat(result.interval, locale);
-      const subDayTicks =
-        result.interval === "hour" ||
-        result.interval === "minute" ||
-        result.interval === "second";
-      if (subDayTicks && domain.x[1] - domain.x[0] > DAY) {
-        // Hourly ticks across several days would all read "12 AM". Show the
-        // date wherever a tick lands on midnight.
-        const date = timeTickFormat("day", locale);
-        xFormat = (value) => {
-          const at = new Date(value);
-          const midnight =
-            at.getHours() === 0 &&
-            at.getMinutes() === 0 &&
-            at.getSeconds() === 0;
-          return midnight ? date(value) : timeOfDay(value);
-        };
-      } else {
-        xFormat = timeOfDay;
-      }
-      const subDay = domain.x[1] - domain.x[0] < DAY * 2;
-      const full = getDateTimeFormatter(
-        locale,
-        subDay
-          ? { dateStyle: "medium", timeStyle: "short" }
-          : { dateStyle: "medium" },
-      );
-      xLabel = (value) => full.format(value);
+      const span = domain.x[1] - domain.x[0];
+      xFormat = axisTimeFormat(result.interval, span, locale);
+      xLabel = momentFormat(span, locale);
     } else {
       const linear = scaleLinear({ domain: domain.x, range });
       x = { map: (value) => linear.map(Number(value)), invert: linear.invert };

@@ -63,7 +63,7 @@
    */
   export let read = () => ({ columns: [], rows: [] });
 
-  /** @type {ReadonlyArray<{ label: string; color: string }>} */
+  /** @type {ReadonlyArray<{ label: string; color: string; shape?: import("../utils/state-shape.js").StateShape }>} */
   export let legend = [];
 
   /**
@@ -71,6 +71,13 @@
    * @type {import("./context.js").ChartTip | null}
    */
   export let tip = null;
+
+  /**
+   * A key from low to high, for a chart that shows amounts as colors. The
+   * label of a step is for the image, which has no room for a ramp.
+   * @type {{ from: string; to: string; steps: ReadonlyArray<{ label: string; color: string }> } | null}
+   */
+  export let ramp = null;
 
   /** @type {null | HTMLElement} */
   export let ref = null;
@@ -138,7 +145,10 @@
     toggleFullscreen: () => toggleFullscreen(ref),
     exportImage: (format) =>
       svg && ref
-        ? exportPlot(svg, ref, format, { title, legend })
+        ? exportPlot(svg, ref, format, {
+            title,
+            legend: [...legend, ...(ramp?.steps ?? [])],
+          })
         : Promise.reject(new Error("The chart is not mounted")),
     readTable: () => read(),
   };
@@ -316,6 +326,7 @@
       >
         <slot />
       </svg>
+      <slot name="over" />
     {:else}
       <slot />
     {/if}
@@ -358,12 +369,29 @@
   {/if}
   {#if legend.length > 0}
     <div class:bx--viz-legend={true} aria-hidden="true">
-      {#each legend as { label, color } (label)}
+      {#each legend as { label, color, shape } (label)}
         <span class:bx--viz-legend__name={true} style:--bx-viz-color={color}>
-          <span class:bx--viz-legend__swatch={true}></span>
+          <span
+            class:bx--viz-legend__swatch={true}
+            class:bx--viz-shape--thin={shape === "thin"}
+            class:bx--viz-shape--striped={shape === "striped"}
+            class:bx--viz-shape--hollow={shape === "hollow"}
+            class:bx--viz-shape--outline={shape === "outline"}
+          ></span>
           <bdi>{label}</bdi>
         </span>
       {/each}
+    </div>
+  {/if}
+  {#if ramp && ready}
+    <div class:bx--viz-heatmap__legend={true} aria-hidden="true">
+      <bdi>{ramp.from}</bdi>
+      <span class:bx--viz-heatmap__ramp={true}>
+        {#each ramp.steps as { label, color } (label)}
+          <span style:--bx-viz-color={color}></span>
+        {/each}
+      </span>
+      <bdi>{ramp.to}</bdi>
     </div>
   {/if}
 </figure>
