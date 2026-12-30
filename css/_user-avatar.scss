@@ -121,15 +121,26 @@
     inset-block-end: 14.64%;
     @include ccs-inset-inline($end: 14.64%);
     display: flex;
-    border-radius: 50%;
+    border-radius: 100px;
     // Ring separates the badge from the avatar using the surrounding surface.
     box-shadow: 0 0 0 $carbon--spacing-01 $layer-background;
-    transform: translate(50%, 50%);
+    // A wide count starts where a digit does and grows outward, clear of the
+    // initials.
+    transform: translate(max(50%, calc(100% - #{$carbon--spacing-03})), 50%);
     pointer-events: none;
 
     [dir="rtl"] & {
-      transform: ccs-dir(translate(50%, 50%), translate(-50%, 50%));
+      transform: ccs-dir(
+        translate(max(50%, calc(100% - #{$carbon--spacing-03})), 50%),
+        translate(min(-50%, calc(#{$carbon--spacing-03} - 100%)), 50%)
+      );
     }
+  }
+
+  // The overlay has its place already, and its ring goes around the count.
+  .#{$prefix}--user-avatar__badge > .#{$prefix}--badge-indicator {
+    position: static;
+    margin: 0;
   }
 
   .#{$prefix}--user-avatar__status {
