@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { UserAvatar } from "carbon-components-svelte";
+  import { BadgeIndicator, UserAvatar } from "carbon-components-svelte";
 
   const sizes = ["xs", "sm", "md", "lg", "xl"] as const;
   const statuses = ["online", "away", "busy", "offline"] as const;
@@ -24,6 +24,14 @@
   <UserAvatar interactive name="Priya Shah" status="busy" />
   <UserAvatar href="#profile" name="Ann One" status="away" />
   <UserAvatar name="Ada Lovelace" tooltipText="Ada Lovelace" status="online" />
+</div>
+
+<div data-testid="counts" class="row">
+  {#each [4, 1200] as count (count)}
+    <UserAvatar name="Mei Tanaka" size="lg">
+      <BadgeIndicator slot="badge" {count} />
+    </UserAvatar>
+  {/each}
 </div>
 
 <style>

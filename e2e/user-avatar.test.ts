@@ -38,4 +38,40 @@ test.describe("UserAvatar", () => {
       }
     });
   }
+
+  // The offsets of the count, for a button's corner, hung it below the avatar.
+  // One that grew from its middle covered the initials.
+  for (const dir of ["ltr", "rtl"]) {
+    test(`starts every count at one place on the avatar's edge, ${dir}`, async ({
+      page,
+    }) => {
+      await page.evaluate((value) => {
+        document.documentElement.dir = value;
+      }, dir);
+      const places = await page
+        .getByTestId("counts")
+        .locator(".bx--user-avatar__badge-wrapper")
+        .evaluateAll((wrappers) =>
+          wrappers.map((wrapper) => {
+            const circle = wrapper
+              .querySelector(".bx--user-avatar")
+              .getBoundingClientRect();
+            const count = wrapper
+              .querySelector(".bx--badge-indicator")
+              .getBoundingClientRect();
+            const isRtl = getComputedStyle(wrapper).direction === "rtl";
+            const start = isRtl
+              ? circle.right - count.right
+              : count.left - circle.left;
+            // The middle of a digit, from the middle of the avatar.
+            const x = start + 8 - circle.width / 2;
+            const y = count.y + 8 - (circle.y + circle.height / 2);
+            return x > 0 && y > 0
+              ? Math.round(Math.hypot(x, y) - circle.width / 2)
+              : null;
+          }),
+        );
+      expect(places).toEqual([0, 0]);
+    });
+  }
 });
