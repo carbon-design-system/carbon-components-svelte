@@ -1,9 +1,10 @@
-import { render, screen, within } from "@testing-library/svelte";
+import { render, screen, waitFor, within } from "@testing-library/svelte";
 import { user } from "../../utils/user";
 import Heatmap from "./Heatmap.test.svelte";
 import HeatmapHeads from "./HeatmapHeads.test.svelte";
 
 const table = () => screen.getByRole("table", { name: "Requests by day" });
+const tooltip = () => document.querySelector(".bx--viz-chart-tooltip");
 const texts = (role: string) =>
   within(table())
     .getAllByRole(role)
@@ -20,13 +21,42 @@ describe("Heatmap", () => {
     expect(texts("cell")).toEqual(["0", "10", "No data", "4", "No data", "6"]);
   });
 
-  it("shows the value to a pointer while it isn't written in the cell", () => {
+  it("says a value in the tooltip, unless it is written in the cell", async () => {
     const { unmount } = render(Heatmap);
-    expect(within(table()).getByTitle("10")).toBeInTheDocument();
+    const cells = () => within(table()).getAllByRole("cell");
+
+    await user.hover(cells()[1]);
+    await waitFor(() =>
+      expect(tooltip()).toHaveTextContent(/^AM, Tue\s*Requests\s*10$/),
+    );
+    await user.hover(cells()[2]);
+    expect(tooltip()).toHaveTextContent(/^AM, Wed\s*Requests\s*No data$/);
+    await user.hover(within(table()).getByRole("rowheader", { name: "AM" }));
+    expect(tooltip()).toBeNull();
     unmount();
 
     render(Heatmap, { options: { cellLabels: true } });
-    expect(within(table()).queryByTitle("10")).toBeNull();
+    await user.hover(cells()[2]);
+    await waitFor(() => expect(tooltip()).toHaveTextContent("No data"));
+    await user.hover(cells()[1]);
+    expect(tooltip()).toBeNull();
+  });
+
+  it("follows the keys with its tooltip, until an Escape that stays in the chart", async () => {
+    const onkeydown = vi.fn();
+    document.body.addEventListener("keydown", onkeydown);
+    render(Heatmap, { options: { selectable: true, valueLabel: "Calls" } });
+
+    await user.tab();
+    await user.keyboard("{ArrowRight}");
+    expect(tooltip()).toHaveTextContent(/^AM, Tue\s*Calls\s*10$/);
+    onkeydown.mockClear();
+    await user.keyboard("{Escape}");
+    expect(tooltip()).toBeNull();
+    expect(onkeydown).not.toHaveBeenCalled();
+    await user.keyboard("{Escape}");
+    expect(onkeydown).toHaveBeenCalledTimes(1);
+    document.body.removeEventListener("keydown", onkeydown);
   });
 
   it("keeps room in every column for its header, and for a value that is written", () => {
