@@ -133,6 +133,15 @@ Use the `iconEnd` slot to replace the checkmark.
   </svelte:fragment>
 </Dropdown>
 
+### Icon in the field
+
+Set `showIcon` to `true` to show the selected item's icon in the field too. Use it where the label is hidden and the icon tells what kind of thing is selected. With the `icon` slot, the field shows what the slot renders for the selected item.
+
+<Dropdown showIcon hideLabel labelText="Contact" selectedId="0" items={[
+  {id: "0", text: "Slack", icon: Chat},
+  {id: "1", text: "Email", icon: Email},
+  {id: "2", text: "Fax", icon: Document}]} />
+
 ### Second line and reason
 
 Set `description` on an item for a second line below its text, such as a place or an address. On a `disabled` item, set `disabledReason` to say why it can't be picked. The reason takes the place of the description, a lock marks the item, and screen readers hear the reason when the user tries to pick it.
@@ -307,6 +316,16 @@ Use the `empty` slot for richer content. The slot changes the visible row only; 
     No contact methods yet. Add one in Settings.
   </svelte:fragment>
 </Dropdown>
+
+### Footer
+
+Use the `footer` slot for an action that is not a choice, such as "New branch" or "All versions". It stays in view while the list scrolls. A button in the slot fills the row.
+
+The footer is outside of the `listbox`, so the arrow keys stay in the list. <DocKbd label="Tab" /> goes from the field, or from the [search](#search), to the footer, and <DocKbd label="Escape" /> closes the menu and returns to the field.
+
+An action doesn't close the menu. Bind `open` and set it to `false` to close it.
+
+<FileSource src="/framed/Dropdown/DropdownFooter" />
 
 ### Wrapped options
 
