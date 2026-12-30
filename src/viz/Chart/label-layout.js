@@ -29,7 +29,7 @@
  * @param {{ x: number; y: number; width: number; height: number }} b
  * @param {number} gap
  */
-function overlaps(a, b, gap) {
+export function overlaps(a, b, gap) {
   return (
     a.x < b.x + b.width + gap &&
     b.x < a.x + a.width + gap &&
@@ -42,7 +42,7 @@ function overlaps(a, b, gap) {
  * @param {{ x: number; y: number; width: number; height: number }} box
  * @param {{ x0: number; x1: number; y0: number; y1: number } | undefined} bounds
  */
-function inside(box, bounds) {
+export function inside(box, bounds) {
   if (!bounds) return true;
   return (
     box.x >= bounds.x0 &&

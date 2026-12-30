@@ -57,6 +57,17 @@ export function placeMarkerLabels<K>(
   >;
 };
 
+type Box = { x: number; y: number; width: number; height: number };
+
+/** Whether two boxes are closer than `gap`. */
+export function overlaps(a: Box, b: Box, gap: number): boolean;
+
+/** Whether a box is within `bounds`. */
+export function inside(
+  box: Box,
+  bounds: { x0: number; x1: number; y0: number; y1: number } | undefined,
+): boolean;
+
 /** A label cut to its room with an ellipsis, or whole when it fits. */
 export function fitLabel(text: string, room: number): string;
 

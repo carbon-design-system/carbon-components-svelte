@@ -35,11 +35,26 @@ export type ChartHover<T> = {
  * A value the chart is read against, such as a target or an accepted range,
  * or a span of the x axis, such as an outage.
  */
-export type ChartLimit = {
+export type ChartLimit =
+  | {
+      label: string;
+      from: number;
+      to?: number;
+      axis: "x" | "y" | "y2";
+    }
+  /** Points of the data that a mark names. */
+  | {
+      label: string;
+      points: ReadonlyArray<{ x: number; y: number; axis?: "y" | "y2" }>;
+    }
+  /** How many points a mark names, where they are too many to say. */
+  | { label: string; count: number };
+
+/** What a mark says about an x, or about one of the series there. */
+export type ChartNote = {
+  x: number;
   label: string;
-  from: number;
-  to?: number;
-  axis: "x" | "y" | "y2";
+  series?: ChartSeriesKey;
 };
 
 /** What the marks of a preset register once they mount. */
@@ -203,6 +218,13 @@ export type ChartContext<T> = {
    * table, the downloads and a screen reader have them. `null` takes them back.
    */
   setRanges(key: object, own: ReadonlyMap<string, ChartRange> | null): void;
+  /** What marks say about single x values. */
+  notes: Readable<ReadonlyArray<ChartNote>>;
+  /**
+   * Say what a mark, by a key of its own, says about single x values, so the
+   * tooltip and a screen reader have it. Empty takes it back.
+   */
+  setNotes(key: object, own: ReadonlyArray<ChartNote>): void;
 };
 
 /** How far the value of a datum may be off. */

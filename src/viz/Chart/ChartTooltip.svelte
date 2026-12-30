@@ -39,6 +39,7 @@
   import { readable } from "svelte/store";
   import ChartTooltipRow from "./ChartTooltipRow.svelte";
   import { CHART_CONTEXT, FACETS_CONTEXT } from "./context.js";
+  import { notesAt } from "./notes.js";
   import {
     estimateTooltipSize,
     freeCorner,
@@ -55,6 +56,7 @@
     banded,
     pinned,
     ranges,
+    notes,
     tooltipTiming: timing,
   } = getContext(CHART_CONTEXT);
 
@@ -137,16 +139,17 @@
   // Sit beside the ruler, on whichever side has more room, and never flip
   // into a wall: past the middle it moves left only when it fits there.
   $: estimate = $hover
-    ? estimateTooltipSize(
-        xLabel,
-        points.flatMap((point) => {
+    ? estimateTooltipSize(xLabel, [
+        ...points.flatMap((point) => {
           const range = rangeOf(point, $ranges, $scales);
           return [
             { label: String(point.series), value: point.value },
             ...(range ? [range] : []),
+            ...notesAt($notes, x, point.series).map(asRow),
           ];
         }),
-      )
+        ...notesAt($notes, x).map(asRow),
+      ])
     : { width: 0, height: 0 };
   $: flipped =
     !sideways &&
@@ -181,6 +184,11 @@
       label: range.label,
       value: range.write(format(range.low), format(range.high)),
     };
+  }
+
+  /** @param {string} label */
+  function asRow(label) {
+    return { label, value: "" };
   }
 
   /**
@@ -243,6 +251,9 @@
         {#if range}
           <ChartTooltipRow indent label={range.label} value={range.value} />
         {/if}
+        {#each notesAt($notes, x, point.series) as note (note)}
+          <ChartTooltipRow indent label={note} />
+        {/each}
         {#if priors.has(point.series)}
           {@const prior = priors.get(point.series)}
           <ChartTooltipRow
@@ -261,5 +272,8 @@
         />
       {/if}
     </slot>
+    {#each notesAt($notes, x) as note (note)}
+      <ChartTooltipRow label={note} />
+    {/each}
   </div>
 {/if}

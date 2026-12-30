@@ -415,6 +415,7 @@
     sameDomain,
     yScaleOf,
   } from "./model.js";
+  import { notesAt } from "./notes.js";
   import { joinSync } from "./sync.js";
 
   const dispatch = createEventDispatcher();
@@ -833,6 +834,13 @@
     ),
   );
 
+  const noteLists = writable(
+    /** @type {ReadonlyMap<object, ReadonlyArray<import("./context.js").ChartNote>>} */ (
+      new Map()
+    ),
+  );
+  const notes = derived(noteLists, (lists) => [...lists.values()].flat());
+
   // Typed as the published context, so marks and the generated types agree.
   /** @type {import("./context.js").ChartContext<T>} */
   const context = {
@@ -961,6 +969,12 @@
         else next.delete(key);
         return next;
       });
+    },
+    notes,
+    setNotes(key, own) {
+      const before = get(noteLists).get(key) ?? [];
+      if (own.length === 0 && before.length === 0) return;
+      noteLists.update((lists) => new Map(lists).set(key, own));
     },
   };
   setContext(CHART_CONTEXT, context);
@@ -1917,19 +1931,7 @@
                 words,
               })
             : "",
-          ...$limits.map(({ label, from, to, axis }) => {
-            const write =
-              axis === "x"
-                ? $scales.xLabel
-                : axis === "y2"
-                  ? $scales.y2Value
-                  : $scales.yValue;
-            return words.limit(
-              label,
-              write(from),
-              to === undefined ? undefined : write(to),
-            );
-          }),
+          ...$limits.map((limit) => sayLimit(limit, $scales, words)),
         ]
           .filter(Boolean)
           .join(" ")
@@ -1938,6 +1940,37 @@
     ...SUMMARY_WORDS,
     ...(typeof summary === "object" ? summary : {}),
   };
+
+  /**
+   * @param {import("./context.js").ChartLimit} limit
+   * @param {typeof $scales} scale
+   * @param {typeof words} say
+   */
+  function sayLimit(limit, scale, say) {
+    if ("count" in limit) {
+      return say.limit(limit.label, String(limit.count), undefined);
+    }
+    if ("points" in limit) {
+      const said = limit.points.map(
+        ({ x, y, axis }) =>
+          `${scale.xLabel(x)}, ${(axis === "y2" ? scale.y2Value : scale.yValue)(y)}`,
+      );
+      return say.limit(limit.label, said.join("; "), undefined);
+    }
+    const { label, from, to, axis } = limit;
+    const write =
+      axis === "x"
+        ? scale.xLabel
+        : axis === "y2"
+          ? scale.y2Value
+          : scale.yValue;
+    return say.limit(
+      label,
+      write(from),
+      to === undefined ? undefined : write(to),
+    );
+  }
+
   $: sliding = keyboard === "slider";
   // The input or the drawing takes the focus, so it carries the name that
   // the page gave the figure.
@@ -2015,23 +2048,24 @@
     if (!current || !point) return;
     if (series === focusSeries && before === selection) return;
     // One name is enough: the point as a whole was read on the way here.
-    said = `${sayValue(point, $scales, titledSeries, $ranges)}, ${$scales.xLabel(current.x)}${before === selection ? "" : `, ${selectedLabel}`}`;
+    said = `${sayValue(point, current.x, { scale: $scales, lone: titledSeries, around: $ranges, notes: $notes })}, ${$scales.xLabel(current.x)}${before === selection ? "" : `, ${selectedLabel}`}`;
   }
 
   /**
    * One series without a name of its own takes the chart's title, which was
    * read with the chart.
    * @param {{ series: string | number, index: number, y: number, axis?: string }} point
-   * @param {typeof $scales} scale
-   * @param {string | undefined} lone
-   * @param {typeof $ranges} around
+   * @param {number} at
+   * @param {{ scale: typeof $scales; lone: string | undefined; around: typeof $ranges; notes: typeof $notes }} options
    */
-  function sayValue(point, scale, lone, around) {
+  function sayValue(point, at, { scale, lone, around, notes }) {
     const write = point.axis === "y2" ? scale.y2Value : scale.yValue;
     const range = around.get(`${point.series}:${point.index}`);
-    const value = range
-      ? `${write(point.y)}, ${range.write(write(range.low), write(range.high))}`
-      : write(point.y);
+    const value = [
+      write(point.y),
+      ...(range ? [range.write(write(range.low), write(range.high))] : []),
+      ...notesAt(notes, at, point.series),
+    ].join(", ");
     return point.series === lone ? value : `${point.series} ${value}`;
   }
 
@@ -2047,11 +2081,17 @@
   // frame, and charts that share a `syncId` would each repeat it.
   $: announcement =
     $hover && $hoverOrigin === "keyboard"
-      ? `${$scales.xLabel($hover.x)}: ${$hover.points
-          .map((/** @type {any} */ point) =>
-            sayValue(point, $scales, titledSeries, $ranges),
-          )
-          .join(", ")}`
+      ? `${$scales.xLabel($hover.x)}: ${[
+          ...$hover.points.map((point) =>
+            sayValue(point, $hover.x, {
+              scale: $scales,
+              lone: titledSeries,
+              around: $ranges,
+              notes: $notes,
+            }),
+          ),
+          ...notesAt($notes, $hover.x),
+        ].join(", ")}`
       : "";
 </script>
 

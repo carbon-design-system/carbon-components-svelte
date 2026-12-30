@@ -32,6 +32,7 @@ const KNOWN: Record<string, string> = {
   ComposedModal: "loses its label until the header mounts",
   Dropdown: "highlights the selected item of an open menu",
   LineChart: MEASURED,
+  RetentionChart: MEASURED,
   Masonry: MEASURED,
   Pagination: LISTED,
   RecurrencePicker: LISTED,
