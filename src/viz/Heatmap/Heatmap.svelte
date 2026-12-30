@@ -68,7 +68,8 @@
 
   /**
    * Specify the values at the ends of the ramp.
-   * Defaults to the extent of the cell values.
+   * Defaults to the extent of the cell values. A diverging palette with
+   * values on both sides of zero gets as much on each side.
    * @type {readonly [number, number] | undefined}
    */
   export let domain = undefined;

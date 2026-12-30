@@ -11,7 +11,7 @@ export type HeatGridOptions<T> = {
   xOrder?: ReadonlyArray<string | number>;
   /** Row keys, in order. Rows with another key are dropped. */
   yOrder?: ReadonlyArray<string | number>;
-  /** Defaults to the extent of the cell values. */
+  /** Defaults to the extent of the cell values, see `rampDomain`. */
   domain?: readonly [number, number];
   /** @default "blue" */
   palette?: HeatPalette;
