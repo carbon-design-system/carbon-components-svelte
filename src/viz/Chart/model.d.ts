@@ -200,6 +200,8 @@ export type ChartScales = {
   kind: ChartXKind;
   /** Labels for a categorical x, indexed by a group's `xs`. */
   categories: ReadonlyArray<string>;
+  /** The number or time each category stands for, when bars made them. */
+  bandValues?: ReadonlyArray<number>;
   /** The secondary y scale, or `null` when no series is plotted on one. */
   y2: ChartValueScale | null;
   /** Secondary tick values, at the same positions as `yTicks`. */

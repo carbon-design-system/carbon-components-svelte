@@ -905,6 +905,7 @@ export function buildScales(domain, size, options = {}) {
     step: band.step,
     kind: domain.kind,
     categories: domain.categories,
+    bandValues: domain.bandValues,
     horizontal,
     margin: { top, right, bottom, left },
     plot: { x0, x1, y0: top, y1: size.height - bottom },

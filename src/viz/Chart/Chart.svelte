@@ -938,6 +938,9 @@
     emphasis,
     highlight: highlightStore,
     named,
+    spans: writable(
+      /** @type {ReadonlyArray<import("./marker-span.js").SpanLabel>} */ ([]),
+    ),
     markers: writable(
       /** @type {ReadonlyArray<import("./context.js").ChartMarkerLabel>} */ ([]),
     ),
@@ -1915,7 +1918,12 @@
               })
             : "",
           ...$limits.map(({ label, from, to, axis }) => {
-            const write = axis === "y2" ? $scales.y2Value : $scales.yValue;
+            const write =
+              axis === "x"
+                ? $scales.xLabel
+                : axis === "y2"
+                  ? $scales.y2Value
+                  : $scales.yValue;
             return words.limit(
               label,
               write(from),

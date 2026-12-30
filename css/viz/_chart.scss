@@ -859,10 +859,43 @@
     stroke-dasharray: 2 2;
   }
 
+  .#{$prefix}--viz-marker__span {
+    fill: $border-inverse;
+    fill-opacity: 0.08;
+  }
+
   .#{$prefix}--viz-marker__label {
     fill: $text-secondary;
 
     @include type-style("label-01");
+  }
+
+  // The halo keeps it readable where the data runs through it.
+  .#{$prefix}--viz-marker__span ~ .#{$prefix}--viz-marker__label {
+    paint-order: stroke;
+    stroke: var(--bx-viz-surface, #{$background});
+    stroke-linejoin: round;
+    stroke-width: 3;
+  }
+
+  @each $kind,
+    $color
+      in (
+        "error": $support-error,
+        "warning": $support-warning,
+        "success": $support-success,
+        "info": $support-info
+      )
+  {
+    .#{$prefix}--viz-marker--#{$kind} {
+      .#{$prefix}--viz-marker__line {
+        stroke: $color;
+      }
+
+      .#{$prefix}--viz-marker__span {
+        fill: $color;
+      }
+    }
   }
 
   .#{$prefix}--viz-threshold__line {
@@ -995,7 +1028,7 @@
     }
 
     .#{$prefix}--viz-axis__line,
-    .#{$prefix}--viz-marker__line,
+    .#{$prefix}--viz-marker .#{$prefix}--viz-marker__line,
     .#{$prefix}--viz-threshold .#{$prefix}--viz-threshold__line,
     .#{$prefix}--viz-ruler {
       stroke: CanvasText;
@@ -1006,6 +1039,7 @@
     }
 
     .#{$prefix}--viz-labels__label,
+    .#{$prefix}--viz-marker__span ~ .#{$prefix}--viz-marker__label,
     .#{$prefix}--viz-threshold__label {
       stroke: Canvas;
     }
