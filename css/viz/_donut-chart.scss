@@ -9,7 +9,7 @@
   }
 
   .#{$prefix}--viz-donut .#{$prefix}--viz-chart__title {
-    margin-block-end: $carbon--spacing-05;
+    @include viz-title-room;
   }
 
   .#{$prefix}--viz-donut__body {

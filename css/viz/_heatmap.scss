@@ -54,7 +54,8 @@
 
   .#{$prefix}--viz-heatmap__table caption,
   .#{$prefix}--viz-heatmap > figcaption {
-    padding-block-end: $carbon--spacing-05;
+    @include viz-title-room;
+
     text-align: start;
   }
 

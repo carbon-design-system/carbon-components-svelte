@@ -1,3 +1,11 @@
+/// Room around a title without the header of a `Chart`, 32px high with 8px
+/// under it, so the titles and the charts of a row line up.
+/// @access private
+/// @group viz
+@mixin viz-title-room {
+  padding-block: to-rem(7px) to-rem(15px);
+}
+
 /// Chart: the figure, plot box, and SVG root that chart marks compose inside.
 /// Marks set `fill` and `stroke` here by class, since static theme builds
 /// declare no `--cds-*` properties for an SVG attribute to read.

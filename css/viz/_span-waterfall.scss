@@ -34,7 +34,8 @@
   }
 
   .#{$prefix}--viz-spans__table caption {
-    padding-block-end: $carbon--spacing-05;
+    @include viz-title-room;
+
     text-align: start;
   }
 
