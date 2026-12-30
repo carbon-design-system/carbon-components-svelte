@@ -558,6 +558,54 @@ export function getBoundedScrollTop({
 }
 
 /**
+ * `scrollTop` to bring the item at `index` into view, clamped to the
+ * scrollable range. An item taller than the viewport shows its start.
+ *
+ * @param {Object} options
+ * @param {number} options.index
+ * @param {"start" | "center" | "end" | "nearest"} options.block
+ * @param {number} options.currentScrollTop
+ * @param {number} options.itemCount
+ * @param {number} options.itemHeight
+ * @param {number} options.containerHeight
+ * @param {ItemHeights} [options.heights] Per-option heights,
+ * indexed by item.
+ * @returns {number}
+ */
+export function getItemScrollTop({
+  index,
+  block,
+  currentScrollTop,
+  itemCount,
+  itemHeight,
+  containerHeight,
+  heights = undefined,
+}) {
+  const accumulated = heights
+    ? accumulateOffsets({ itemCount, heights, itemHeight })
+    : null;
+  const top = accumulated ? accumulated.offsets[index] : index * itemHeight;
+  const height = accumulated
+    ? accumulated.offsets[index + 1] - top
+    : itemHeight;
+  const totalHeight = accumulated
+    ? accumulated.totalHeight
+    : itemCount * itemHeight;
+  const end = Math.min(top, top + height - containerHeight);
+
+  let next = currentScrollTop;
+  if (block === "start") next = top;
+  else if (block === "end") next = end;
+  else if (block === "center") {
+    next = Math.min(top, top - (containerHeight - height) / 2);
+  } else if (top < currentScrollTop) next = top;
+  else if (end > currentScrollTop) next = end;
+
+  const maxScroll = Math.max(0, totalHeight - containerHeight);
+  return Math.max(0, Math.min(next, maxScroll));
+}
+
+/**
  * `scrollTop` to bring a keyboard-highlighted item fully into view at the
  * nearest edge, or `null` if it is already fully in view and rendered.
  *
@@ -732,6 +780,43 @@ export function getMeasuredScrollCorrection({
 
   const after = accumulateOffsets({ itemCount, heights, itemHeight });
   return after.offsets[anchor] - before.offsets[anchor];
+}
+
+/**
+ * The `scrollTop` delta that keeps the topmost item on screen in place once
+ * the first `dropped` items are gone from the list.
+ *
+ * @param {Object} options
+ * @param {number} options.scrollTop Position before the items went.
+ * @param {number} options.dropped
+ * @param {number} options.previousCount How many items there were.
+ * @param {number} options.itemCount How many there are now.
+ * @param {number} options.itemHeight
+ * @param {ItemHeights} [options.previousHeights] Heights by the old index.
+ * @param {ItemHeights} [options.heights] Heights by the new index.
+ * @returns {number}
+ */
+export function getDropScrollCorrection({
+  scrollTop,
+  dropped,
+  previousCount,
+  itemCount,
+  itemHeight,
+  previousHeights = undefined,
+  heights = undefined,
+}) {
+  if (!heights) return -dropped * itemHeight;
+  const before = accumulateOffsets({
+    itemCount: previousCount,
+    heights: previousHeights,
+    itemHeight,
+  });
+  const after = accumulateOffsets({ itemCount, heights, itemHeight });
+  const anchor = Math.max(
+    dropped,
+    upperBound(before.offsets, previousCount, scrollTop) - 1,
+  );
+  return after.offsets[anchor - dropped] - before.offsets[anchor];
 }
 
 /**

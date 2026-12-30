@@ -289,6 +289,7 @@
   "uishell-variants.html": ["draws other boxes in RTL"],
   "uishell.html": ["bx--header__search"],
   "user-avatar-group.html": ["bx--user-avatar"],
+  "virtual-list-scroll.html": ["button", "input", "label", "select", "span"],
   "virtual-list-spacer.html": ["bx--list--unordered"],
   "viz-charts.html": ["bx--viz-chart__skeleton", "bx--viz-zoom__track"],
   "viz-measures.html": [

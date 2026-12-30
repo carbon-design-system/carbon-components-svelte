@@ -151,6 +151,17 @@ export function getBoundedScrollTop(
   options: GetBoundedScrollTopOptions,
 ): number;
 
+export type GetItemScrollTopOptions = GetBoundedScrollTopOptions & {
+  block: "start" | "center" | "end" | "nearest";
+  currentScrollTop: number;
+};
+
+/**
+ * `scrollTop` to bring the item at `index` into view, clamped. An item taller
+ * than the viewport shows its start.
+ */
+export function getItemScrollTop(options: GetItemScrollTopOptions): number;
+
 export type ScrollHighlightedIntoViewOptions = {
   highlightedIndex: number;
   currentScrollTop: number;
@@ -205,6 +216,28 @@ export type GetMeasuredScrollCorrectionOptions = {
  */
 export function getMeasuredScrollCorrection(
   options: GetMeasuredScrollCorrectionOptions,
+): number;
+
+export type GetDropScrollCorrectionOptions = {
+  /** Position before the items went. */
+  scrollTop: number;
+  /** How many items are gone from the start. */
+  dropped: number;
+  previousCount: number;
+  itemCount: number;
+  itemHeight: number;
+  /** Heights by the old index. */
+  previousHeights?: ItemHeights;
+  /** Heights by the new index. */
+  heights?: ItemHeights;
+};
+
+/**
+ * The `scrollTop` delta that keeps the topmost item on screen in place once
+ * the first `dropped` items are gone from the list.
+ */
+export function getDropScrollCorrection(
+  options: GetDropScrollCorrectionOptions,
 ): number;
 
 /** Scroll position to reset when a virtualized menu closes. */

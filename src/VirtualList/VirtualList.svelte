@@ -15,6 +15,11 @@
    */
 
   /**
+   * @typedef {object} ScrollToIndexOptions
+   * @property {"start" | "center" | "end" | "nearest"} [block] - Where the item ends up in the viewport. `"nearest"` scrolls no further than it has to, and not at all when the item is in view (default: "nearest")
+   */
+
+  /**
    * Specify the items to render.
    * A browser scrolls only so far, about 17.9 million pixels in Firefox and
    * 33.5 million in Chrome and Safari. A longer list ends at the last item
@@ -34,6 +39,28 @@
    * When `scrollElement` is set, match this to that element's visible height.
    */
   export let containerHeight = 300;
+
+  /**
+   * Set to `true` to make the list as tall as its parent, or as
+   * `scrollElement` when set, and to follow it when it resizes.
+   * The parent needs a height of its own. In one without, the list is
+   * `containerHeight` tall.
+   */
+  export let fill = false;
+
+  /**
+   * Set to `true` to start at the end of the list and stay there while items
+   * are added, such as in a log. It stops when the reader scrolls up, and
+   * starts again when they scroll back to the end. What they read then stays
+   * in place, also when the oldest items are dropped from the start.
+   */
+  export let followEnd = false;
+
+  /**
+   * Whether the end of the list is in view.
+   * @bindable readonly
+   */
+  export let atEnd = true;
 
   /**
    * Name the self-scrolling list and make it a keyboard-focusable region.
@@ -117,6 +144,29 @@
    */
   export let ref = null;
 
+  /**
+   * Scroll to the item at `index`. Resolves once the item is rendered.
+   * It doesn't move the focus.
+   * @type {(index: number, options?: ScrollToIndexOptions) => Promise<void>}
+   * @example
+   * ```svelte
+   * <VirtualList bind:this={list} {items} let:item>{item.name}</VirtualList>
+   * <button on:click={() => list.scrollToIndex(499, { block: "center" })}>
+   *   Go to item 500
+   * </button>
+   * ```
+   */
+  export async function scrollToIndex(index, options = {}) {
+    const { block = "nearest" } = options;
+    // `items` set just before the call arrive with the next update.
+    await tick();
+    if (items.length === 0) return;
+    const bounded = Math.max(0, Math.min(index, items.length - 1));
+    goal = { index: bounded, item: items[bounded], block };
+    placeGoal();
+    await tick();
+  }
+
   import { afterUpdate, createEventDispatcher, onMount, tick } from "svelte";
   import {
     createHeightMeasurer,
@@ -125,8 +175,11 @@
   import { createScrollEndTracker } from "../utils/is-scroll-near-end.js";
   import { getMaxScrollHeight } from "../utils/max-scroll-height.js";
   import { noop } from "../utils/noop.js";
+  import { observeResize } from "../utils/shared-observer.js";
   import { syncPinnedWindow } from "../utils/virtual-window.js";
   import {
+    getDropScrollCorrection,
+    getItemScrollTop,
     getMeasuredScrollCorrection,
     virtualize,
   } from "../utils/virtualize.js";
@@ -155,6 +208,34 @@
   /** @type {null | HTMLElement} */
   let endSpacer = null;
 
+  /** How far from the end, in pixels, still counts as there. */
+  const NEAR_END = 4;
+  /** The frames in which measuring can still move an item scrolled to. */
+  const SETTLE_FRAMES = 4;
+
+  /**
+   * The element `fill` measures, its height, and whether the parent has a
+   * height to fill.
+   * @type {null | HTMLElement}
+   */
+  let filled = null;
+  let fillHeight = 0;
+  let bounded = true;
+  let stopFill = noop;
+
+  /** Whether the list is held at its end, with `followEnd`. */
+  let following = true;
+  let prevFollowEnd = followEnd;
+
+  /**
+   * The item last scrolled to, while the rows around it are measured.
+   * @type {null | { index: number; item: Item; block: "start" | "center" | "end" | "nearest" }}
+   */
+  let goal = null;
+  let goalFrame = 0;
+
+  $: viewportHeight = fill && fillHeight > 0 ? fillHeight : containerHeight;
+
   /**
    * Roles that take `aria-posinset` and `aria-setsize`, so assistive
    * technology announces an item's place in the full list, not the window.
@@ -175,11 +256,18 @@
     const target = scrollElement ?? ref;
     if (!target) return;
 
+    if (goal) {
+      placeGoal();
+      // Again with the new height in the DOM, which can cut the position.
+      tick().then(placeGoal);
+      return;
+    }
+
     const correction = getMeasuredScrollCorrection({
       scrollTop: readScrollTop(target),
       itemCount: items.length,
       itemHeight,
-      containerHeight,
+      containerHeight: viewportHeight,
       heights: nextHeights,
       previousHeights,
     });
@@ -196,14 +284,129 @@
    * @param {number} delta
    */
   async function moveAfterRender(target, delta) {
-    const top = target.scrollTop + delta;
+    const top = target.scrollTop + delta + cutPixels;
     scrollTop = Math.max(0, readScrollTop(target) + delta);
     await tick();
+    moveTo(target, top);
+    cutPixels = top > 0 ? top - target.scrollTop : 0;
+  }
+
+  /**
+   * @param {HTMLElement} target The element that scrolls the list.
+   * @param {number} top
+   */
+  function moveTo(target, top) {
     target.scrollTop = Math.max(0, top);
     // A position written here is not the reader moving, so it sets no lead.
     scrollDelta = 0;
     scrollTop = readScrollTop(target);
     syncPinnedWindow(target, target.scrollTop);
+  }
+
+  /**
+   * Bring the goal into view. A measured list places it from estimates, and
+   * again as the rows around it are measured.
+   */
+  function placeGoal() {
+    cancelAnimationFrame(goalFrame);
+    const target = scrollElement ?? ref;
+    if (!goal || !target) return;
+    // The list was replaced, so the index is another item's.
+    if (items[goal.index] !== goal.item) {
+      goal = null;
+      return;
+    }
+
+    const current = readScrollTop(target);
+    const top = getItemScrollTop({
+      index: goal.index,
+      block: goal.block,
+      currentScrollTop: current,
+      itemCount: items.length,
+      itemHeight,
+      containerHeight: viewportHeight,
+      heights: measured ? heights : undefined,
+    });
+    if (Math.abs(top - current) >= 1) {
+      moveTo(target, target.scrollTop + top - current);
+    }
+    following = isNearEnd();
+
+    if (!measured) {
+      goal = null;
+      return;
+    }
+    let frames = SETTLE_FRAMES;
+    const settle = () => {
+      if (--frames > 0) goalFrame = requestAnimationFrame(settle);
+      else goal = null;
+    };
+    goalFrame = requestAnimationFrame(settle);
+  }
+
+  function isNearEnd() {
+    return scrollTop + viewportHeight >= virtualData.totalHeight - NEAR_END;
+  }
+
+  /**
+   * Stay at the end. The arguments are what moves it, so the `$:` below runs
+   * again when one of them changes.
+   * @param {number} totalHeight
+   * @param {number} height
+   */
+  function queueEnd(totalHeight, height) {
+    // Once the rows are in the DOM: before, there is less to scroll.
+    tick().then(() => {
+      const target = scrollElement ?? ref;
+      if (!target || !followEnd || !following) return;
+      goal = null;
+      if (target === ref) {
+        if (target.scrollTop + target.clientHeight < target.scrollHeight) {
+          moveTo(target, target.scrollHeight);
+        }
+        return;
+      }
+      const end = Math.max(0, totalHeight - height);
+      const offset = end - readScrollTop(target);
+      if (Math.abs(offset) < 1) return;
+      // Safari cuts a position to whole pixels, which stops short of the end.
+      moveTo(target, Math.ceil(target.scrollTop + offset));
+    });
+  }
+
+  function measureFill() {
+    if (!filled) return;
+    // Hidden, such as in a closed tab. It is measured when it shows.
+    if (filled.getClientRects().length === 0) return;
+    if (filled.clientHeight > 0) {
+      fillHeight = filled.clientHeight;
+      return;
+    }
+    const parent = ref?.parentElement;
+    if (filled !== ref || !parent || !bounded) return;
+    // `contain: size` leaves the list without a height in a parent that has
+    // none of its own, rather than as tall as all of its items. Such a parent
+    // grows with the list, and one that is closed to nothing doesn't.
+    const before = parent.clientHeight;
+    // eslint-disable-next-line svelte/no-dom-manipulating -- set back or kept by `bounded`
+    ref.style.height = `${containerHeight}px`;
+    if (parent.clientHeight > before) bounded = false;
+    // eslint-disable-next-line svelte/no-dom-manipulating -- as above
+    else ref.style.height = "100%";
+  }
+
+  /** @param {null | HTMLElement} element */
+  function observeFill(element) {
+    stopFill();
+    stopFill = noop;
+    filled = element;
+    fillHeight = 0;
+    bounded = true;
+    if (!element) return;
+    measureFill();
+    if (typeof ResizeObserver !== "undefined") {
+      stopFill = observeResize(element, measureFill);
+    }
   }
 
   // Rows in a parent list sit straight in its flow, where a margin such as
@@ -218,6 +421,56 @@
   let knownItems = items;
 
   /**
+   * The part of a pixel the browser cut from the last position set to hold
+   * the rows in place. Without it, a log read for minutes would drift.
+   */
+  let cutPixels = 0;
+
+  /**
+   * How many of the oldest items are gone from a list that keeps its newest.
+   * @param {ReadonlyArray<Item>} prev
+   * @param {ReadonlyArray<Item>} next
+   */
+  function countDropped(prev, next) {
+    if (!followEnd || next === prev || next.length === 0) return 0;
+    const dropped = prev.indexOf(next[0]);
+    const last = prev.length - 1;
+    return dropped > 0 && next[last - dropped] === prev[last] ? dropped : 0;
+  }
+
+  /**
+   * @param {ReadonlyArray<Item>} prev
+   * @param {ReadonlyArray<Item>} next
+   * @param {number} dropped
+   */
+  function shiftItems(prev, next, dropped) {
+    const previousHeights = heights;
+    if (measured) heights = heightMeasurer.shift(dropped);
+    if (goal) goal = { ...goal, index: goal.index - dropped };
+    if (following) {
+      // The window keeps its place, so no later update measures its new rows
+      // when `afterUpdate` ran before they were in the DOM.
+      tick().then(() => {
+        if (measured && !spacerTag) heightMeasurer.sync(ref);
+      });
+      return;
+    }
+
+    const correction = getDropScrollCorrection({
+      scrollTop,
+      dropped,
+      previousCount: prev.length,
+      itemCount: next.length,
+      itemHeight,
+      previousHeights: measured ? previousHeights : undefined,
+      heights: measured ? heights : undefined,
+    });
+    const target = scrollElement ?? ref;
+    if (!target) return;
+    moveAfterRender(target, correction);
+  }
+
+  /**
    * Forget the measured heights when `items` holds other items than the ones
    * they describe. Heights are indexed by item, so they stay right when items
    * are appended (load-more), but not when the list is replaced.
@@ -227,8 +480,14 @@
     const prev = knownItems;
     knownItems = next;
     if (next === prev) return;
-    if (next.length >= prev.length && prev.every((item, i) => next[i] === item))
+    const dropped = countDropped(prev, next);
+    if (
+      next.length >= prev.length - dropped &&
+      prev.every((item, i) => i < dropped || next[i - dropped] === item)
+    ) {
+      if (dropped > 0) shiftItems(prev, next, dropped);
       return;
+    }
     heightMeasurer.clear();
   }
 
@@ -240,6 +499,8 @@
   // to the new items once `measured` is set again. `clear` is cheap when
   // there are none.
   $: if (!measured) {
+    const dropped = countDropped(knownItems, items);
+    if (dropped > 0) shiftItems(knownItems, items, dropped);
     knownItems = items;
     heightMeasurer.clear();
   }
@@ -249,7 +510,7 @@
   $: virtualData = virtualize({
     items,
     itemHeight,
-    containerHeight,
+    containerHeight: viewportHeight,
     scrollTop,
     overscan,
     threshold,
@@ -258,6 +519,17 @@
     scrollDelta,
     maxHeight,
   });
+
+  $: if (followEnd !== prevFollowEnd) {
+    prevFollowEnd = followEnd;
+    following = true;
+  }
+  $: if (followEnd && following) {
+    queueEnd(virtualData.totalHeight, viewportHeight);
+  }
+  $: atEnd =
+    (followEnd && following) ||
+    scrollTop + viewportHeight >= virtualData.totalHeight - NEAR_END;
 
   $: pinned = optimizeFastScroll && !scrollElement && virtualData.isVirtualized;
 
@@ -289,7 +561,15 @@
   function handleScroll(event) {
     const target = /** @type {HTMLElement} */ (event.currentTarget);
 
+    const previousTop = scrollTop;
     syncScrollTop(target);
+    // Positions written by the list are known already, so this is the reader.
+    if (scrollTop !== previousTop) {
+      goal = null;
+      cutPixels = 0;
+    }
+    if (isNearEnd()) following = true;
+    else if (scrollTop < previousTop) following = false;
 
     const detail = scrollEndTracker.observe({
       scrollTop: target.scrollTop,
@@ -382,6 +662,10 @@
   // The measurer observes the rows in the committed DOM, so it syncs after
   // every update that can move the window, as `menu-window.js` does.
   afterUpdate(() => {
+    // Not in a `$:`, where Svelte 4 drops a height set while others run.
+    const fillTarget = fill ? (scrollElement ?? ref) : null;
+    if (fillTarget !== filled) observeFill(fillTarget);
+
     if (spacerTag) {
       // Under Svelte 5, `afterUpdate` can run before the each block below
       // patches the rows, so wait for the flush to finish.
@@ -399,6 +683,8 @@
   onMount(() => {
     return () => {
       detachScrollElement();
+      stopFill();
+      cancelAnimationFrame(goalFrame);
       heightMeasurer.disconnect();
     };
   });
@@ -432,6 +718,7 @@
   <div
     bind:this={ref}
     class:bx--virtual-list={true}
+    class:bx--virtual-list--fill={fill && !scrollElement && bounded}
     role={namedScroller ? "region" : undefined}
     aria-label={!scrollElement &&
     !$$restProps["aria-labelledby"] &&
@@ -440,7 +727,11 @@
       : undefined}
     tabindex={namedScroller ? 0 : undefined}
     {...$$restProps}
-    style:height={scrollElement ? undefined : `${containerHeight}px`}
+    style:height={scrollElement
+      ? undefined
+      : fill && bounded
+        ? "100%"
+        : `${containerHeight}px`}
     on:scroll={handleScroll}
   >
     <VirtualWindow
