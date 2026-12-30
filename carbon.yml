@@ -3254,6 +3254,18 @@ assets:
         url: https://svelte.carbondesignsystem.com/components/UploadList
     tags:
       - system-feedback
+  upset-plot:
+    name: Upset plot
+    status: stable
+    type: component
+    platform: web
+    framework: svelte
+    thumbnailPath: './thumbnails/upset-plot.svg'
+    demoLinks:
+      - type: other
+        name: Documentation
+        action: link
+        url: https://svelte.carbondesignsystem.com/components/UpSetPlot
   uptime-bar:
     name: Uptime bar
     status: stable
@@ -3374,3 +3386,15 @@ assets:
         name: Documentation
         action: link
         url: https://svelte.carbondesignsystem.com/components/WinLoss
+  word-cloud-chart:
+    name: Word cloud chart
+    status: stable
+    type: component
+    platform: web
+    framework: svelte
+    thumbnailPath: './thumbnails/word-cloud-chart.svg'
+    demoLinks:
+      - type: other
+        name: Documentation
+        action: link
+        url: https://svelte.carbondesignsystem.com/components/WordCloudChart

@@ -267,6 +267,7 @@ export const COMPONENT_SINCE_VERSIONS: Record<string, string> = {
   UnitChart: "0.115.0",
   UnorderedList: "0.2.0",
   UnsavedChanges: "0.115.0",
+  UpSetPlot: "0.115.0",
   UptimeBar: "0.115.0",
   UploadList: "0.115.0",
   UserAvatar: "0.110.0",
@@ -278,4 +279,5 @@ export const COMPONENT_SINCE_VERSIONS: Record<string, string> = {
   WaffleChart: "0.115.0",
   WaterfallChart: "0.115.0",
   WinLoss: "0.115.0",
+  WordCloudChart: "0.115.0",
 };
