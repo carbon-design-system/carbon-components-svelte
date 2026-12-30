@@ -1,0 +1,205 @@
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/helper-mixins";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+@import "carbon-components/scss/globals/scss/typography";
+
+/// CodeHint: names that fit at the caret, in a portal, with what the active
+/// one is beside them, or below them where there is no room.
+/// @access private
+/// @group components
+@mixin code-hint {
+  // A mark in the field's wrapper, moved to the word. The portal places the
+  // list against it.
+  .#{$prefix}--code-hint__anchor {
+    position: absolute;
+    inline-size: 0;
+    pointer-events: none;
+    visibility: hidden;
+  }
+
+  .#{$prefix}--code-hint {
+    @include type-style("label-01");
+
+    position: relative;
+    color: $text-primary;
+    inline-size: to-rem(416px);
+    max-inline-size: calc(100vw - #{$carbon--spacing-07});
+  }
+
+  .#{$prefix}--code-hint__list {
+    overflow: auto;
+    @include overlay-fill;
+    @include overlay-shadow(0 2px 6px rgba($carbon--black-100, 0.3));
+
+    // Half a row says that there are more.
+    max-block-size: min(#{to-rem(238px)}, var(--ccs-code-hint-room, 100vh));
+    // A row that comes into view stops below its heading.
+    scroll-padding-block-start: to-rem(28px);
+  }
+
+  .#{$prefix}--code-hint__group + .#{$prefix}--code-hint__group {
+    border-block-start: 1px solid $border-subtle;
+  }
+
+  .#{$prefix}--code-hint__heading {
+    position: sticky;
+    z-index: 1;
+    background-color: $layer;
+    color: $text-secondary;
+    inset-block-start: 0;
+    padding: to-rem(6px) $carbon--spacing-05;
+  }
+
+  .#{$prefix}--code-hint__option {
+    display: flex;
+    align-items: center;
+    block-size: to-rem(28px);
+    cursor: pointer;
+    gap: $carbon--spacing-04;
+    padding-inline: $carbon--spacing-05;
+
+    .#{$prefix}--kbd {
+      margin-inline-end: -$carbon--spacing-03;
+    }
+  }
+
+  .#{$prefix}--code-hint__heading--code {
+    @include carbon--font-family("mono");
+
+    letter-spacing: 0;
+  }
+
+  .#{$prefix}--code-hint__name,
+  .#{$prefix}--code-hint__secondary,
+  .#{$prefix}--code-hint__code {
+    @include carbon--font-family("mono");
+
+    font-size: to-rem(12px);
+    letter-spacing: 0;
+    line-height: to-rem(20px);
+  }
+
+  .#{$prefix}--code-hint__name {
+    flex: none;
+    max-inline-size: 100%;
+
+    .#{$prefix}--list-box__match {
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+  }
+
+  .#{$prefix}--code-hint__name,
+  .#{$prefix}--code-hint__secondary {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .#{$prefix}--code-hint__secondary {
+    flex: 1;
+    color: $text-secondary;
+    text-align: end;
+  }
+
+  @media (any-hover: hover) {
+    .#{$prefix}--code-hint__option:hover {
+      background-color: $layer-hover;
+    }
+  }
+
+  .#{$prefix}--code-hint__option--active,
+  .#{$prefix}--code-hint__option--active:hover {
+    background-color: $layer-selected;
+  }
+
+  .#{$prefix}--code-hint__detail {
+    @include type-style("body-compact-01");
+    @include overlay-fill;
+    @include overlay-shadow(0 2px 6px rgba($carbon--black-100, 0.3));
+
+    position: absolute;
+    overflow: auto;
+    box-sizing: border-box;
+    max-block-size: min(#{to-rem(320px)}, var(--ccs-code-hint-room, 100vh));
+    padding: $carbon--spacing-04 $carbon--spacing-05;
+    inline-size: var(--ccs-code-hint-detail);
+    inset-block-start: 0;
+    inset-inline-start: calc(100% + 1px);
+
+    p {
+      font: inherit;
+      letter-spacing: inherit;
+    }
+  }
+
+  .#{$prefix}--code-hint__code {
+    display: block;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+
+    + p {
+      margin-block-start: $carbon--spacing-03;
+    }
+  }
+
+  // Clear of the line that is typed.
+  .#{$prefix}--code-hint--above .#{$prefix}--code-hint__detail {
+    inset-block: auto 0;
+  }
+
+  .#{$prefix}--code-hint--stacked .#{$prefix}--code-hint__detail {
+    position: static;
+    border-block-start: 1px solid $border-subtle;
+    inline-size: auto;
+  }
+
+  .#{$prefix}--code-hint--stacked {
+    @include overlay-shadow(0 2px 6px rgba($carbon--black-100, 0.3));
+
+    display: flex;
+    flex-direction: column;
+    max-block-size: var(--ccs-code-hint-room);
+  }
+
+  .#{$prefix}--code-hint--stacked .#{$prefix}--code-hint__list,
+  .#{$prefix}--code-hint--stacked .#{$prefix}--code-hint__detail {
+    box-shadow: none;
+  }
+
+  // A phone has no Tab key.
+  @media (pointer: coarse) {
+    .#{$prefix}--code-hint__option {
+      block-size: to-rem(44px);
+
+      .#{$prefix}--kbd {
+        display: none;
+      }
+    }
+  }
+
+  @media (forced-colors: active) {
+    .#{$prefix}--code-hint__list,
+    .#{$prefix}--code-hint__detail {
+      border: 1px solid CanvasText;
+    }
+
+    // One line between the two.
+    .#{$prefix}--code-hint__detail {
+      inset-inline-start: calc(100% - 1px);
+    }
+
+    .#{$prefix}--code-hint--stacked .#{$prefix}--code-hint__list {
+      border-block-end: 0;
+    }
+
+    .#{$prefix}--code-hint__option--active {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
+  }
+}
+
+@include exports("code-hint") {
+  @include code-hint;
+}

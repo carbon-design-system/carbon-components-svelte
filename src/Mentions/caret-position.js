@@ -98,14 +98,23 @@ export function getCaretCoordinates(field, position) {
   style.whiteSpace = single ? "pre" : "pre-wrap";
   style.overflowWrap = single ? "normal" : "break-word";
 
-  const before = field.value.slice(0, position);
+  // Lines that don't wrap are all as high, so one of them says enough. A long
+  // file has thousands.
+  const isUnwrapped = !single && computed.whiteSpace === "pre";
+  if (isUnwrapped) {
+    style.width = "max-content";
+    style.whiteSpace = "pre";
+  }
+  const typed = field.value.slice(0, position);
+  const lineStart = isUnwrapped ? typed.lastIndexOf("\n") + 1 : 0;
+  const before = typed.slice(lineStart);
   // A trailing space collapses in an `input`'s mirror; a no-break space holds it.
   mirror.textContent = single ? before.replace(/\s/g, "\u00a0") : before;
 
   const marker = document.createElement("span");
   // The text after the caret goes in the marker: whether the word that holds
   // the caret wraps depends on the rest of it.
-  marker.textContent = field.value.slice(position) || ".";
+  marker.textContent = isUnwrapped ? "." : field.value.slice(position) || ".";
   mirror.appendChild(marker);
 
   const fontSize = Number.parseFloat(computed.fontSize) || 16;
@@ -118,6 +127,9 @@ export function getCaretCoordinates(field, position) {
   // An `input` centers its one line in the box; the mirror, a block, starts
   // it at the top.
   let top = marker.offsetTop + borderTop;
+  if (isUnwrapped) {
+    top += (typed.slice(0, lineStart).split("\n").length - 1) * height;
+  }
   if (single) {
     const paddingTop = Number.parseFloat(computed.paddingTop) || 0;
     const paddingBottom = Number.parseFloat(computed.paddingBottom) || 0;
