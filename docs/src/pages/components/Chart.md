@@ -1,5 +1,5 @@
 ---
-components: ["Chart", "ChartAxis", "ChartGrid", "ChartLine", "ChartArea", "ChartBars", "ChartBins", "ChartPoints", "ChartBand", "ChartThreshold", "ChartRuler", "ChartReadout", "ChartMarker", "ChartTooltip", "ChartTooltipRow", "ChartLegend", "ChartBrush", "ChartZoomBar", "ChartToolbar", "ChartDataTable"]
+components: ["Chart", "ChartAxis", "ChartGrid", "ChartLine", "ChartArea", "ChartBars", "ChartBins", "ChartPoints", "ChartBand", "ChartWaterfall", "ChartDumbbells", "ChartLollipops", "ChartThreshold", "ChartRuler", "ChartReadout", "ChartMarker", "ChartTooltip", "ChartTooltipRow", "ChartLegend", "ChartBrush", "ChartZoomBar", "ChartToolbar", "ChartDataTable"]
 description: Chart is the root that chart marks compose inside. It turns long format rows into series, scales, and a plot box, and shares them with the marks you place in it.
 ---
 
@@ -179,6 +179,10 @@ Every mark takes a `series` prop, so each can draw its own share of the data. `C
   <ChartRuler />
   <ChartTooltip slot="tooltip" />
 </Chart>
+
+### Change
+
+`ChartWaterfall` adds up the first series, with a floating bar for each step. Set `yDomain="marks"` on the chart, since the size of a step says nothing about where its bar is. `ChartDumbbells` joins the values of two series, and `ChartLollipops` draws a line and a dot in place of a bar. [WaterfallChart](/components/WaterfallChart), [DumbbellChart](/components/DumbbellChart), and [LollipopChart](/components/LollipopChart) set these up.
 
 ### Thresholds
 

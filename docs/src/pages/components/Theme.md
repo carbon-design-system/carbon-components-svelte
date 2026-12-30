@@ -424,7 +424,7 @@ Four CSS custom properties draw the bars of the charts in `carbon-components-sve
 }
 ```
 
-`currentcolor` is the color of each bar, so one value fits every series. `RankBars`, `StackedBar`, `SpanWaterfall`, `FunnelBars`, `FunnelCompare`, `ComparisonBar`, `ShareOfTotal` and `TargetIndicator` read them. `BarChart`, `ComboChart` and `Histogram` draw SVG, which takes the radius only. A failed span keeps its hatch in place of the sheen. High contrast mode drops the shadow and the sheen.
+`currentcolor` is the color of each bar, so one value fits every series. `RankBars`, `StackedBar`, `SpanWaterfall`, `FunnelBars`, `FunnelCompare`, `ComparisonBar`, `ShareOfTotal` and `TargetIndicator` read them. `BarChart`, `ComboChart`, `Histogram`, `ParetoChart` and `WaterfallChart` draw SVG, which takes the radius only. A failed span keeps its hatch in place of the sheen. High contrast mode drops the shadow and the sheen.
 
 ### Notifications
 
