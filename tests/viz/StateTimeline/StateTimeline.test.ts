@@ -64,6 +64,15 @@ describe("StateTimeline", () => {
     expect(screen.getByRole("status")).toHaveTextContent(/^$/);
   });
 
+  it("starts at the selected span with Tab", async () => {
+    render(StateTimeline, {
+      selected: "Welder/2",
+      options: { selectable: true },
+    });
+    await user.tab();
+    expect(screen.getByRole("button", { pressed: true })).toHaveFocus();
+  });
+
   it("marks the moment another chart is at in each row", async () => {
     render(StateTimeline, { options: { syncId: "day" } });
     const heard = vi.fn();
