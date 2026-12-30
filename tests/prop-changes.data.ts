@@ -612,6 +612,10 @@ export const SETUPS: Record<string, Setup> = {
     props: { nodes: NODES, open: true, selectedId: "b" },
     to: { nodes: MORE_NODES, selectedId: "a1", expandedIds: ["a"] },
   },
+  ChangeCount: {
+    props: { added: 3, removed: 2 },
+    to: { added: 1204, removed: 318, alignColumns: true },
+  },
   FileTree: {
     props: { paths: ["a/b.js", "c.js"], expandedIds: ["a"] },
     to: {

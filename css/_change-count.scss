@@ -1,0 +1,69 @@
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+@import "./text-tokens";
+
+/// ChangeCount: the lines a change adds and removes, in the size of the text
+/// around it.
+/// @access private
+/// @group components
+@mixin change-count {
+  .#{$prefix}--change-count {
+    // Contains the hidden text.
+    position: relative;
+    display: inline-block;
+    color: $text-secondary;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .#{$prefix}--change-count__lines {
+    display: inline-flex;
+    gap: $carbon--spacing-02;
+  }
+
+  .#{$prefix}--change-count__added {
+    color: var(--ccs-text-success, #{ccs-text-color("text-success")});
+  }
+
+  .#{$prefix}--change-count__removed {
+    color: $text-error;
+  }
+
+  .#{$prefix}--change-count--columns {
+    .#{$prefix}--change-count__lines {
+      gap: $carbon--spacing-03;
+    }
+
+    // Room for a sign, four digits and a separator.
+    .#{$prefix}--change-count__added,
+    .#{$prefix}--change-count__removed {
+      min-inline-size: 6ch;
+      text-align: end;
+
+      // An empty column would move the baseline of the count.
+      &:empty::before {
+        content: "\200b";
+      }
+    }
+  }
+
+  .#{$prefix}--tree-node--selected
+    > .#{$prefix}--tree-node__label
+    .#{$prefix}--change-count {
+    --cds-text-error: #{ccs-text-color("text-error-on-selected")};
+    --ccs-text-success: #{ccs-text-color("text-success-on-selected")};
+  }
+
+  // The colors aren't forced on a selected row, which is filled.
+  @media (forced-colors: active) {
+    .#{$prefix}--change-count,
+    .#{$prefix}--change-count__added,
+    .#{$prefix}--change-count__removed {
+      color: inherit;
+    }
+  }
+}
+
+@include exports("change-count") {
+  @include change-count;
+}

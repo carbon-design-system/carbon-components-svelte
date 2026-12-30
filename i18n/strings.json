@@ -359,6 +359,13 @@
       "defaultKind": "text"
     },
     {
+      "component": "ChangeCount",
+      "prop": "countText",
+      "type": "(added: number, removed: number) => string",
+      "default": "(added, removed) => [\n  added > 0 ? `${added.toLocaleString()} added` : \"\",\n  removed > 0 ? `${removed.toLocaleString()} removed` : \"\",\n]\n  .filter(Boolean)\n  .join(\", \")",
+      "defaultKind": "function"
+    },
+    {
       "component": "Chart",
       "prop": "emptyText",
       "type": "string",
