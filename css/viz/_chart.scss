@@ -272,6 +272,19 @@
     margin-inline-start: auto;
   }
 
+  .#{$prefix}--viz-chart-readout {
+    @include type-style("body-compact-01");
+
+    color: $text-secondary;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .#{$prefix}--viz-chart-readout--active {
+    color: $text-primary;
+    font-weight: 600;
+  }
+
   .#{$prefix}--viz-chart__as-of {
     color: $text-secondary;
     white-space: nowrap;

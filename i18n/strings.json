@@ -275,6 +275,13 @@
       "defaultKind": "text"
     },
     {
+      "component": "ChartReadout",
+      "prop": "emptyText",
+      "type": "string",
+      "default": "–",
+      "defaultKind": "text"
+    },
+    {
       "component": "ChatApproval",
       "prop": "allowText",
       "type": "string",
