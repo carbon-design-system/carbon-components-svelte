@@ -121,8 +121,15 @@
   /** Specify the text to show without `data` */
   export let emptyText = "No data";
 
-  /** Specify the assistive text for a cell without a value */
+  /** Specify what a cell without a value says */
   export let noValueText = "No data";
+
+  /**
+   * Specify what the value is called in the tooltip. Defaults to the name of
+   * its property.
+   * @type {string | undefined}
+   */
+  export let valueLabel = undefined;
 
   /**
    * Specify the locale.
@@ -139,15 +146,29 @@
 
   import { createEventDispatcher } from "svelte";
   import { overflowTitle } from "../../utils/overflow-title.js";
+  import ChartTipBox from "../Chart/ChartTipBox.svelte";
   import { toAccessor } from "../utils/accessor.js";
   import { resolveFormat } from "../utils/format-compact.js";
   import { buildHeatGrid, isPale, rampKey } from "../utils/heat-grid.js";
   import { rovingButtons } from "../utils/roving-buttons.js";
   import { scrollRegion } from "../utils/scroll-region.js";
+  import { createTooltipTiming } from "../utils/tooltip-timing.js";
 
   const dispatch = createEventDispatcher();
 
+  const timing = createTooltipTiming();
+  const { shown: tipShown } = timing;
+
   let focused = "";
+
+  /** @type {HTMLElement | null} */
+  let plot = null;
+
+  /**
+   * The cell under the pointer or the keys, and where it is in the plot.
+   * @type {{ cell: HTMLTableCellElement; x: number; y: [number, number] } | null}
+   */
+  let at = null;
 
   $: xOf = toAccessor(x);
   $: yOf = toAccessor(y);
@@ -179,6 +200,101 @@
   $: stops = cells.map(keyOf);
   $: tabStopIndex = Math.max(stops.indexOf(focused), 0);
   $: selectedKey = selectable && selected ? keyOf(selected) : null;
+  $: tip = tipOf(at, grid, {
+    name:
+      valueLabel ??
+      (typeof value === "string"
+        ? value.charAt(0).toUpperCase() + value.slice(1)
+        : "Value"),
+    write: (cell) => (cell ? formatValue(cell.value) : noValueText),
+  });
+  $: timing.settle(tip);
+
+  /**
+   * @param {typeof at} place
+   * @param {typeof grid} current
+   * @param {{ name: string; write: (cell: import("../utils/heat-grid.js").HeatCell<T> | null) => string }} by
+   * @returns {import("../Chart/context.js").ChartTip | null}
+   */
+  function tipOf(place, current, { name, write }) {
+    const line = /** @type {HTMLTableRowElement | null | undefined} */ (
+      place?.cell.parentElement
+    );
+    if (!place || !line) return null;
+    // The first cell of a line is its head.
+    const c = place.cell.cellIndex - 1;
+    const row = current.rows[line.sectionRowIndex];
+    if (!row || c >= current.columns.length) return null;
+    return {
+      x: place.x,
+      y: place.y,
+      title: `${row.key}, ${current.columns[c]}`,
+      rows: [{ label: name, value: write(row.cells[c]) }],
+    };
+  }
+
+  /**
+   * One listener for the table. The gap between two cells keeps the last one.
+   * @param {Event} event
+   */
+  function onEnter(event) {
+    const cell = /** @type {Element} */ (event.target).closest("th, td");
+    if (!cell || cell === at?.cell) return;
+    if (cell instanceof HTMLTableCellElement && cell.tagName === "TD")
+      place(cell);
+    else at = null;
+  }
+
+  /** @param {HTMLTableCellElement} cell */
+  function place(cell) {
+    if (!plot || isRead(cell)) {
+      at = null;
+      return;
+    }
+    const box = cell.getBoundingClientRect();
+    const around = plot.getBoundingClientRect();
+    at = {
+      cell,
+      x: (box.left + box.width / 2 - around.left) / (around.width || 1),
+      y: [box.top - around.top, box.bottom - around.top],
+    };
+  }
+
+  /**
+   * Whether the value is written in the cell, and all of it is in there.
+   * @param {HTMLTableCellElement} cell
+   */
+  function isRead(cell) {
+    const label = cell.lastElementChild;
+    if (
+      !labeled ||
+      !label ||
+      cell.classList.contains("bx--viz-heatmap__cell--empty")
+    )
+      return false;
+    // The scroll size of a cell leaves out what sticks out of it.
+    const range = document.createRange();
+    range.selectNodeContents(label);
+    const text = range.getBoundingClientRect?.();
+    return (
+      !text ||
+      (text.width <= cell.clientWidth && text.height <= cell.clientHeight)
+    );
+  }
+
+  function onLeave() {
+    at = null;
+  }
+
+  /**
+   * Leaves a dialog around the chart open while the tooltip shows.
+   * @param {KeyboardEvent} event
+   */
+  function onKeydown(event) {
+    if (event.key !== "Escape" || !at) return;
+    event.stopPropagation();
+    at = null;
+  }
 
   /** @param {ReadonlyArray<string>} texts */
   function longest(texts) {
@@ -226,116 +342,133 @@
   {...$$restProps}
 >
   {#if ready}
-    <div
-      class:bx--viz-heatmap__scroll={true}
-      use:scrollRegion={{ enabled: !selectable, label: title }}
-    >
-      <table
-        class:bx--viz-heatmap__table={true}
-        class:bx--viz-heatmap__table--heads={$$slots.column || $$slots.row}
-        style:--bx-viz-columns={grid.columns.length}
-        style:--bx-viz-column-chars={columnChars}
-        style:--bx-viz-row-chars={rowChars}
-        use:rovingButtons={{
-          enabled: selectable,
-          selector: ".bx--viz-heatmap__button",
-          orientation: "grid",
-          getActiveIndex: () => tabStopIndex,
-          onMove: moveTo,
+    <div bind:this={plot} class:bx--viz-heatmap__plot={true} use:timing.track>
+      <div
+        class:bx--viz-heatmap__scroll={true}
+        use:scrollRegion={{ enabled: !selectable, label: title }}
+        on:scroll={() => {
+          if (at) place(at.cell);
         }}
       >
-        {#if title}
-          <caption class:bx--viz-chart__title={true}>{title}</caption>
-        {/if}
-        <thead>
-          <tr>
-            {#if rowHeader}
-              <th scope="col" class:bx--viz-heatmap__row={true}>{rowHeader}</th>
-            {:else}
-              <td class:bx--viz-heatmap__row={true}></td>
-            {/if}
-            {#each grid.columns as column (column)}
-              <th
-                scope="col"
-                class:bx--viz-heatmap__column={true}
-                aria-label={$$slots.column ? column : undefined}
-                ><slot name="column" {column}>{column}</slot></th
-              >
-            {/each}
-          </tr>
-        </thead>
-        <tbody>
-          {#each grid.rows as row (row.key)}
+        <table
+          class:bx--viz-heatmap__table={true}
+          class:bx--viz-heatmap__table--heads={$$slots.column || $$slots.row}
+          style:--bx-viz-columns={grid.columns.length}
+          style:--bx-viz-column-chars={columnChars}
+          style:--bx-viz-row-chars={rowChars}
+          use:rovingButtons={{
+            enabled: selectable,
+            selector: ".bx--viz-heatmap__button",
+            orientation: "grid",
+            getActiveIndex: () => tabStopIndex,
+            onMove: moveTo,
+          }}
+        >
+          {#if title}
+            <caption class:bx--viz-chart__title={true}>{title}</caption>
+          {/if}
+          <thead>
             <tr>
-              <th
-                scope="row"
-                class:bx--viz-heatmap__row={true}
-                aria-label={$$slots.row ? row.key : undefined}
-                use:overflowTitle
-              >
-                <slot name="row" row={row.key}>{row.key}</slot>
-              </th>
-              {#each row.cells as cell, c (grid.columns[c])}
-                {#if cell}
-                  {@const formattedValue = formatValue(cell.value)}
-                  {@const key = keyOf(cell)}
-                  <!-- Without labels, the pointer reads a value from the title. -->
-                  <td
-                    class:bx--viz-heatmap__cell={true}
-                    class:bx--viz-heatmap__cell--circle={shape === "circle"}
-                    class:bx--viz-heatmap__cell--pale={shape === "cell" &&
-                      isPale(cell.value, grid.domain, palette)}
-                    class:bx--viz-heatmap__cell--selected={key === selectedKey}
-                    style:--bx-viz-color={cell.color}
-                    style:--bx-viz-on-color={cell.textColor}
-                    title={labeled ? undefined : formattedValue}
-                  >
-                    {#if shape === "circle" && cell.value > 0}
-                      <span
-                        class:bx--viz-heatmap__circle={true}
-                        style:--bx-viz-part={partOf(
-                          cell.value,
-                          grid.domain[1],
-                        ).toFixed(3)}
-                      ></span>
-                    {/if}
-                    {#if selectable}
-                      <button
-                        type="button"
-                        class:bx--viz-heatmap__button={true}
-                        tabindex={key === stops[tabStopIndex] ? 0 : -1}
-                        aria-pressed={key === selectedKey}
-                        aria-label="{row.key}, {cell.column}: {formattedValue}"
-                        on:click={(event) => select(cell, event)}
-                        on:focus={() => (focused = key)}
-                      >
-                        {#if labeled}
+              {#if rowHeader}
+                <th scope="col" class:bx--viz-heatmap__row={true}
+                  >{rowHeader}</th
+                >
+              {:else}
+                <td class:bx--viz-heatmap__row={true}></td>
+              {/if}
+              {#each grid.columns as column (column)}
+                <th
+                  scope="col"
+                  class:bx--viz-heatmap__column={true}
+                  aria-label={$$slots.column ? column : undefined}
+                  ><slot name="column" {column}>{column}</slot></th
+                >
+              {/each}
+            </tr>
+          </thead>
+          <!-- svelte-ignore a11y-no-noninteractive-element-interactions -->
+          <tbody
+            on:mouseover={onEnter}
+            on:focusin={onEnter}
+            on:mouseleave={onLeave}
+            on:focusout={onLeave}
+            on:keydown={onKeydown}
+          >
+            {#each grid.rows as row (row.key)}
+              <tr>
+                <th
+                  scope="row"
+                  class:bx--viz-heatmap__row={true}
+                  aria-label={$$slots.row ? row.key : undefined}
+                  use:overflowTitle
+                >
+                  <slot name="row" row={row.key}>{row.key}</slot>
+                </th>
+                {#each row.cells as cell, c (grid.columns[c])}
+                  {#if cell}
+                    {@const formattedValue = formatValue(cell.value)}
+                    {@const key = keyOf(cell)}
+                    <td
+                      class:bx--viz-heatmap__cell={true}
+                      class:bx--viz-heatmap__cell--circle={shape === "circle"}
+                      class:bx--viz-heatmap__cell--pale={shape === "cell" &&
+                        isPale(cell.value, grid.domain, palette)}
+                      class:bx--viz-heatmap__cell--selected={key ===
+                        selectedKey}
+                      style:--bx-viz-color={cell.color}
+                      style:--bx-viz-on-color={cell.textColor}
+                    >
+                      {#if shape === "circle" && cell.value > 0}
+                        <span
+                          class:bx--viz-heatmap__circle={true}
+                          style:--bx-viz-part={partOf(
+                            cell.value,
+                            grid.domain[1],
+                          ).toFixed(3)}
+                        ></span>
+                      {/if}
+                      {#if selectable}
+                        <button
+                          type="button"
+                          class:bx--viz-heatmap__button={true}
+                          tabindex={key === stops[tabStopIndex] ? 0 : -1}
+                          aria-pressed={key === selectedKey}
+                          aria-label="{row.key}, {cell.column}: {formattedValue}"
+                          on:click={(event) => select(cell, event)}
+                          on:focus={() => (focused = key)}
+                        >
+                          {#if labeled}
+                            <slot name="cell" {cell} {formattedValue}>
+                              <bdi>{formattedValue}</bdi>
+                            </slot>
+                          {/if}
+                        </button>
+                      {:else}
+                        <span class:bx--visually-hidden={!labeled}>
                           <slot name="cell" {cell} {formattedValue}>
                             <bdi>{formattedValue}</bdi>
                           </slot>
-                        {/if}
-                      </button>
-                    {:else}
-                      <span class:bx--visually-hidden={!labeled}>
-                        <slot name="cell" {cell} {formattedValue}>
-                          <bdi>{formattedValue}</bdi>
-                        </slot>
-                      </span>
-                    {/if}
-                  </td>
-                {:else}
-                  <td
-                    class:bx--viz-heatmap__cell={true}
-                    class:bx--viz-heatmap__cell--empty={true}
-                  >
-                    <span class:bx--visually-hidden={true}>{noValueText}</span>
-                  </td>
-                {/if}
-              {/each}
-            </tr>
-          {/each}
-        </tbody>
-      </table>
+                        </span>
+                      {/if}
+                    </td>
+                  {:else}
+                    <td
+                      class:bx--viz-heatmap__cell={true}
+                      class:bx--viz-heatmap__cell--empty={true}
+                    >
+                      <span class:bx--visually-hidden={true}>{noValueText}</span
+                      >
+                    </td>
+                  {/if}
+                {/each}
+              </tr>
+            {/each}
+          </tbody>
+        </table>
+      </div>
+      {#if tip && $tipShown}
+        <ChartTipBox {tip} {plot} width={plot?.clientWidth} />
+      {/if}
     </div>
     {#if legend && shape === "cell"}
       <div class:bx--viz-heatmap__legend={true} aria-hidden="true">

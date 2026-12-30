@@ -18,6 +18,11 @@
     --bx-viz-cell: #{to-rem(48px)};
   }
 
+  // The place of the tooltip, which the scrolling box would cut.
+  .#{$prefix}--viz-heatmap__plot {
+    position: relative;
+  }
+
   // Its width comes from the page, never from the table, so a flex or grid
   // parent does not grow to fit it. Positioned, so the hidden text of the
   // cells scrolls with them.
