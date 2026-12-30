@@ -191,7 +191,8 @@
   let measured = 0;
   /** What a fullscreen chart leaves for the plot, or 0. */
   let room = 0;
-  let focusedIndex = 0;
+  /** The span that had the focus last. */
+  let focusedId = "";
   /** The span under the pointer or the keys. */
   let hoveredId = "";
 
@@ -245,7 +246,10 @@
     }),
   );
   $: all = timeline.rows.flatMap(({ spans }) => spans);
-  $: tabStopIndex = Math.min(focusedIndex, Math.max(all.length - 1, 0));
+  $: tabStopIndex =
+    [focusedId, selected]
+      .map((key) => all.findIndex(({ id }) => id === key))
+      .find((index) => index >= 0) ?? 0;
   $: headers = {
     state: "State",
     start: "Start",
@@ -336,7 +340,7 @@
    */
   function select(span, originalEvent) {
     selected = selected === span.id ? null : span.id;
-    focusedIndex = all.indexOf(span);
+    focusedId = span.id;
     dispatch("select", { ...detail(span), originalEvent });
   }
 </script>
@@ -382,7 +386,7 @@
       orientation: "grid",
       getActiveIndex: () => tabStopIndex,
       onMove: (index) => {
-        focusedIndex = index;
+        focusedId = all[index].id;
       },
     }}
     let:index
@@ -422,7 +426,7 @@
         on:mouseenter={() => hover(span)}
         on:mouseleave={() => hover(null)}
         on:focus={() => {
-          focusedIndex = all.indexOf(span);
+          focusedId = span.id;
           hover(span);
         }}
         on:blur={() => hover(null)}
