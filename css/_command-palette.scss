@@ -1,6 +1,5 @@
 @import "carbon-components/scss/globals/scss/vars";
 @import "carbon-components/scss/globals/scss/functions";
-@import "carbon-components/scss/globals/scss/helper-mixins";
 @import "carbon-components/scss/globals/scss/layout";
 @import "carbon-components/scss/globals/scss/typography";
 @import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
@@ -44,11 +43,6 @@
     height: $carbon--spacing-09;
     border-bottom: 1px solid $border-subtle;
     padding-inline-start: $carbon--spacing-05;
-  }
-
-  // The field has no box of its own, so the row it is in has the ring.
-  .#{$prefix}--command-palette__header--focus {
-    @include focus-outline("outline");
   }
 
   .#{$prefix}--command-palette__search-icon {
