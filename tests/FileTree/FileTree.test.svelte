@@ -16,6 +16,7 @@
   export let joinFolders: ComponentProps<FileTree>["joinFolders"] = true;
   export let loadChildren: ComponentProps<FileTree>["loadChildren"] = undefined;
   export let virtualize: ComponentProps<FileTree>["virtualize"] = undefined;
+  export let stickyParents: ComponentProps<FileTree>["stickyParents"] = false;
   export let searchText = "";
   export let expandedIds: ReadonlyArray<string> = [];
   export let selectedIds: ReadonlyArray<string> = [];
@@ -56,6 +57,7 @@
     {joinFolders}
     {loadChildren}
     {virtualize}
+    {stickyParents}
     {searchText}
     bind:expandedIds
     bind:selectedIds
