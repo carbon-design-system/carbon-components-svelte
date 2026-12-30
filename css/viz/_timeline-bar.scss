@@ -225,7 +225,8 @@
     }
 
     .#{$prefix}--viz-timeline-bar__bar--done {
-      background: GrayText;
+      background: CanvasText;
+      opacity: 0.5;
     }
 
     .#{$prefix}--viz-timeline-bar__bar--late {

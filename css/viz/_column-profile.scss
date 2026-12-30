@@ -129,7 +129,7 @@
 
   @media (forced-colors: active) {
     .#{$prefix}--viz-column-profile__all {
-      outline: to-rem(1px) solid GrayText;
+      outline: to-rem(1px) solid CanvasText;
       outline-offset: to-rem(-1px);
     }
 

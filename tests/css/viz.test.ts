@@ -108,6 +108,19 @@ describe("viz stylesheets", () => {
 
   // An alias resolves where viz.css declares it, above a zone themed with
   // `createTheme`.
+  // It's a bright green or red in many high contrast themes.
+  it("keeps GrayText for what is disabled", async () => {
+    const css = await compileEntry("viz.scss");
+    const gray = parseRules(css)
+      .filter((rule) =>
+        [...rule.decls].some(([, value]) => /graytext/i.test(`${value}`)),
+      )
+      .map((rule) => rule.selector);
+
+    expect(gray).not.toEqual([]);
+    expect(gray.filter((name) => !name.includes("disabled"))).toEqual([]);
+  });
+
   it("createTheme().css() repeats each alias of a theme token", async () => {
     const aliases = [
       ...vizTokens(await compileEntry("viz.scss"), ":root"),
