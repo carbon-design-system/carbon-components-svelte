@@ -63,4 +63,4 @@ Set `toolbar` for a CSV download and fullscreen.
 
 ## Accessibility
 
-The chart is a table with a row per weekday. A screen reader hears the date and the value of each day, or `noValueText`. With `selectable`, the days are one tab stop: Left and Right move by a week, Up and Down by a day. Otherwise, a year that scrolls is a tab stop that the arrow keys scroll. Time runs left to right in every language.
+The chart is a table with a row per weekday. A screen reader hears the date and the value of each day, or `noValueText`. With `selectable`, the days are one tab stop: Left and Right move by a week, Up and Down by a day, and Home and End go to the first and the last day of the year. Otherwise, a year that scrolls is a tab stop that the arrow keys scroll. Time runs left to right in every language.
