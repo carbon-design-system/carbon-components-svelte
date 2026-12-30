@@ -276,11 +276,19 @@
 
   // A dot, so a day without data can't be read as a low one.
   .#{$prefix}--viz-calendar__day--empty {
-    background: radial-gradient(
-        circle,
-        $border-strong to-rem(1.5px),
-        transparent to-rem(1.5px)
-      );
+    background: none;
+
+    &::before {
+      position: absolute;
+      border-radius: 50%;
+      margin: auto;
+      background: $border-strong;
+      block-size: to-rem(3px);
+      content: "";
+      inline-size: to-rem(3px);
+      inset: 0;
+      pointer-events: none;
+    }
   }
 
   .#{$prefix}--viz-calendar__button {
@@ -397,12 +405,8 @@
       outline-color: CanvasText;
     }
 
-    .#{$prefix}--viz-calendar__day--empty {
-      background: radial-gradient(
-          circle,
-          CanvasText to-rem(1.5px),
-          transparent to-rem(1.5px)
-        );
+    .#{$prefix}--viz-calendar__day--empty::before {
+      background: CanvasText;
     }
 
     .#{$prefix}--viz-timeline__cursor {
