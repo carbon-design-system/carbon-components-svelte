@@ -252,6 +252,7 @@ export const COMPONENT_CATEGORIES: ComponentCategory[] = [
       "ScatterChart",
       "SegmentedProgress",
       "ShareOfTotal",
+      "SmallMultiples",
       "SpanWaterfall",
       "Sparkline",
       "StackedBar",

@@ -2256,6 +2256,18 @@ assets:
         name: Documentation
         action: link
         url: https://svelte.carbondesignsystem.com/components/Slider
+  small-multiples:
+    name: Small multiples
+    status: stable
+    type: component
+    platform: web
+    framework: svelte
+    thumbnailPath: './thumbnails/small-multiples.svg'
+    demoLinks:
+      - type: other
+        name: Documentation
+        action: link
+        url: https://svelte.carbondesignsystem.com/components/SmallMultiples
   span-waterfall:
     name: Span waterfall
     status: stable

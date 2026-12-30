@@ -1,5 +1,5 @@
 ---
-components: ["Chart", "ChartAxis", "ChartGrid", "ChartLine", "ChartArea", "ChartBars", "ChartBins", "ChartPoints", "ChartBand", "ChartThreshold", "ChartRuler", "ChartMarker", "ChartTooltip", "ChartTooltipRow", "ChartLegend", "ChartBrush", "ChartZoomBar", "ChartToolbar", "ChartDataTable"]
+components: ["Chart", "ChartAxis", "ChartGrid", "ChartLine", "ChartArea", "ChartBars", "ChartBins", "ChartPoints", "ChartBand", "ChartThreshold", "ChartRuler", "ChartReadout", "ChartMarker", "ChartTooltip", "ChartTooltipRow", "ChartLegend", "ChartBrush", "ChartZoomBar", "ChartToolbar", "ChartDataTable"]
 description: Chart is the root that chart marks compose inside. It turns long format rows into series, scales, and a plot box, and shares them with the marks you place in it.
 ---
 
@@ -17,6 +17,7 @@ description: Chart is the root that chart marks compose inside. It turns long fo
     ChartLine,
     ChartMarker,
     ChartPoints,
+    ChartReadout,
     ChartRuler,
     ChartThreshold,
     ChartToolbar,
@@ -237,6 +238,18 @@ Rows come in series order. `sort` reorders them: `"value"` puts the largest firs
       {/each}
     </ChartTooltip>
   </svelte:fragment>
+</Chart>
+
+### Value in the header
+
+Put `ChartReadout` in the `actions` slot to write the value under the cursor beside the title, and the latest value while there is no cursor. It covers nothing, so it suits a small chart with one series. With more than one, set `series` to the one to read.
+
+<Chart data={emea} x="date" y="revenue" title="EMEA" height={160}>
+  <ChartAxis position="bottom" />
+  <ChartAxis position="left" />
+  <ChartRuler />
+  <ChartLine points="hover" />
+  <ChartReadout slot="actions" />
 </Chart>
 
 ## Loading, empty, and error
