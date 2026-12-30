@@ -1,0 +1,328 @@
+/// GanttChart: a table with a bar for each task, as in TimelineBar. The lines
+/// of time, of today and between the tasks are behind it. Time runs left to
+/// right in every direction, so offsets on it are physical.
+/// @access private
+/// @group viz
+@mixin viz-gantt-chart {
+  .#{$prefix}--viz-gantt {
+    position: relative;
+    padding-block-start: to-rem(44px);
+
+    @include type-style("label-01");
+  }
+
+  .#{$prefix}--viz-gantt__back {
+    position: absolute;
+    inset: 0 to-rem(16px) 0 var(--bx-viz-side);
+  }
+
+  .#{$prefix}--viz-gantt__tick {
+    position: absolute;
+    border-left: to-rem(1px) solid $border-subtle;
+    color: $text-secondary;
+    inset-block: 0;
+    padding-left: $carbon--spacing-02;
+    white-space: nowrap;
+  }
+
+  .#{$prefix}--viz-gantt__today {
+    position: absolute;
+    border-left: to-rem(1px) solid $text-primary;
+    inset-block: to-rem(20px) 0;
+  }
+
+  .#{$prefix}--viz-gantt__flag {
+    position: absolute;
+    top: 0;
+    left: to-rem(-1px);
+    padding-inline: $carbon--spacing-02;
+    background: $background-inverse;
+    color: $text-inverse;
+    white-space: nowrap;
+  }
+
+  .#{$prefix}--viz-gantt__flag--before {
+    right: 0;
+    left: auto;
+  }
+
+  .#{$prefix}--viz-gantt__links {
+    position: absolute;
+    top: to-rem(44px);
+    left: 0;
+    overflow: visible;
+  }
+
+  .#{$prefix}--viz-gantt__link {
+    --bx-viz-color: #{$border-strong};
+  }
+
+  .#{$prefix}--viz-gantt__link--near {
+    --bx-viz-color: #{$text-primary};
+  }
+
+  .#{$prefix}--viz-gantt__link--early {
+    --bx-viz-color: var(--cds-viz-error);
+  }
+
+  .#{$prefix}--viz-gantt__line {
+    fill: none;
+    shape-rendering: crispEdges;
+    stroke: var(--bx-viz-color);
+  }
+
+  .#{$prefix}--viz-gantt__head {
+    fill: var(--bx-viz-color);
+  }
+
+  .#{$prefix}--viz-gantt__faded {
+    opacity: 0.3;
+  }
+
+  .#{$prefix}--viz-gantt__table {
+    position: relative;
+    border-collapse: collapse;
+    inline-size: 100%;
+    table-layout: fixed;
+  }
+
+  .#{$prefix}--viz-gantt__table .#{$prefix}--viz-gantt__heading,
+  .#{$prefix}--viz-gantt__table .#{$prefix}--viz-gantt__side,
+  .#{$prefix}--viz-gantt__table .#{$prefix}--viz-gantt__cell {
+    padding: 0;
+    text-align: start;
+    vertical-align: middle;
+  }
+
+  .#{$prefix}--viz-gantt__table .#{$prefix}--viz-gantt__heading {
+    box-sizing: border-box;
+    block-size: to-rem(32px);
+    font-weight: 600;
+    padding-block-start: $carbon--spacing-03;
+  }
+
+  .#{$prefix}--viz-gantt__table .#{$prefix}--viz-gantt__side {
+    font-weight: 400;
+  }
+
+  .#{$prefix}--viz-gantt__name {
+    display: block;
+    overflow: hidden;
+    color: $text-secondary;
+    max-inline-size: var(--bx-viz-name);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .#{$prefix}--viz-gantt__task--selected .#{$prefix}--viz-gantt__name {
+    color: $text-primary;
+  }
+
+  .#{$prefix}--viz-gantt__track {
+    position: relative;
+    block-size: var(--bx-viz-row);
+    margin-inline-end: to-rem(16px);
+  }
+
+  .#{$prefix}--viz-gantt__task {
+    --bx-viz-color: var(--cds-viz-interactive);
+  }
+
+  .#{$prefix}--viz-gantt__task--done {
+    --bx-viz-color: var(--cds-viz-muted);
+  }
+
+  .#{$prefix}--viz-gantt__task--late {
+    --bx-viz-color: var(--cds-viz-error);
+  }
+
+  .#{$prefix}--viz-gantt__bar,
+  .#{$prefix}--viz-gantt__over,
+  .#{$prefix}--viz-gantt__point,
+  .#{$prefix}--viz-gantt__button {
+    position: absolute;
+    top: var(--bx-viz-bar-top);
+    box-sizing: border-box;
+    block-size: to-rem(16px);
+    min-inline-size: to-rem(4px);
+  }
+
+  .#{$prefix}--viz-gantt__bar {
+    border: to-rem(1px) solid var(--bx-viz-color);
+    background: var(--bx-viz-surface, #{$background});
+  }
+
+  .#{$prefix}--viz-gantt__part {
+    display: block;
+    background: var(--bx-viz-color);
+    block-size: 100%;
+  }
+
+  .#{$prefix}--viz-gantt__over {
+    border-block: to-rem(1px) solid var(--bx-viz-color);
+    // A tile of whole pixels, as a long repeating gradient has uneven stripes.
+    background: linear-gradient(
+        135deg,
+        var(--bx-viz-color) 10%,
+        transparent 10% 50%,
+        var(--bx-viz-color) 50% 60%,
+        transparent 60%
+      )
+      0 0 / 8px 8px var(--bx-viz-surface, #{$background});
+  }
+
+  .#{$prefix}--viz-gantt__point {
+    background: var(--bx-viz-color);
+    clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+    inline-size: to-rem(16px);
+    margin-left: to-rem(-8px);
+  }
+
+  .#{$prefix}--viz-gantt__late {
+    position: absolute;
+    top: var(--bx-viz-bar-top);
+    background: var(--bx-viz-surface, #{$background});
+    color: $text-error;
+    line-height: to-rem(16px);
+    margin-left: to-rem(1px);
+    padding-inline: $carbon--spacing-03 $carbon--spacing-02;
+    white-space: nowrap;
+  }
+
+  .#{$prefix}--viz-gantt__late--before {
+    margin-left: to-rem(-1px);
+    transform: translateX(-100%);
+  }
+
+  .#{$prefix}--viz-gantt__button {
+    padding: 0;
+    border: 0;
+    appearance: none;
+    background: none;
+    cursor: pointer;
+  }
+
+  .#{$prefix}--viz-gantt__button--point {
+    margin-left: to-rem(-8px);
+    min-inline-size: to-rem(16px);
+  }
+
+  .#{$prefix}--viz-gantt__button:focus {
+    outline: 0;
+  }
+
+  .#{$prefix}--viz-gantt__task--selected .#{$prefix}--viz-gantt__button {
+    box-shadow:
+      0 0 0 to-rem(1px) var(--bx-viz-surface, #{$background}),
+      0 0 0 to-rem(3px) $border-inverse;
+  }
+
+  // Around the ring of a selected task, as both are white in a dark theme.
+  .#{$prefix}--viz-gantt__button:focus-visible {
+    outline: $ccs-focus-width solid $focus;
+    outline-offset: 4px;
+  }
+
+  // Above the bars, in a column that has no width.
+  .#{$prefix}--viz-gantt--narrow .#{$prefix}--viz-gantt__side {
+    position: relative;
+  }
+
+  .#{$prefix}--viz-gantt--narrow .#{$prefix}--viz-gantt__name {
+    position: absolute;
+    z-index: 1;
+    top: to-rem(4px);
+    background: var(--bx-viz-surface, #{$background});
+    inline-size: max-content;
+    padding-inline-end: $carbon--spacing-02;
+  }
+
+  .#{$prefix}--viz-gantt--narrow .#{$prefix}--viz-gantt__heading > bdi {
+    background: var(--bx-viz-surface, #{$background});
+    padding-inline-end: $carbon--spacing-02;
+  }
+
+  // What is done of a task in progress.
+  .#{$prefix}--viz-shape--half {
+    background: linear-gradient(
+      to right,
+      var(--bx-viz-color) 50%,
+      transparent 50%
+    );
+  }
+
+  @media (any-hover: hover) {
+    .#{$prefix}--viz-gantt__task:hover .#{$prefix}--viz-gantt__name {
+      color: $text-primary;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .#{$prefix}--viz-gantt {
+      --bx-viz-surface: Canvas;
+
+      color: CanvasText;
+      forced-color-adjust: none;
+    }
+
+    .#{$prefix}--viz-gantt__link,
+    .#{$prefix}--viz-gantt__link--near {
+      --bx-viz-color: CanvasText;
+    }
+
+    .#{$prefix}--viz-gantt__link--early {
+      --bx-viz-color: var(--cds-viz-error);
+    }
+
+    // Else they look like the line of today, or like a link.
+    .#{$prefix}--viz-gantt__tick {
+      border-left-style: dotted;
+    }
+
+    .#{$prefix}--viz-gantt__tick,
+    .#{$prefix}--viz-gantt__name,
+    .#{$prefix}--viz-gantt__task:hover .#{$prefix}--viz-gantt__name,
+    .#{$prefix}--viz-gantt__task--selected .#{$prefix}--viz-gantt__name,
+    .#{$prefix}--viz-gantt__late {
+      color: CanvasText;
+    }
+
+    .#{$prefix}--viz-gantt__today {
+      border-color: CanvasText;
+    }
+
+    .#{$prefix}--viz-gantt__flag {
+      background: CanvasText;
+      color: Canvas;
+    }
+
+    // Blue and gray are hard to see on black.
+    .#{$prefix}--viz-gantt__bar,
+    .#{$prefix}--viz-gantt__over {
+      border-color: CanvasText;
+    }
+
+    .#{$prefix}--viz-gantt__point {
+      background: CanvasText;
+    }
+
+    .#{$prefix}--viz-gantt__button:focus-visible {
+      outline-color: CanvasText;
+    }
+
+    .#{$prefix}--viz-gantt__task--selected .#{$prefix}--viz-gantt__button {
+      box-shadow:
+        0 0 0 to-rem(1px) Canvas,
+        0 0 0 to-rem(3px) Highlight;
+    }
+
+    .#{$prefix}--viz-shape--half {
+      border-color: CanvasText;
+      forced-color-adjust: none;
+    }
+  }
+}
+
+@include exports("viz-gantt-chart") {
+  @include viz-gantt-chart;
+}

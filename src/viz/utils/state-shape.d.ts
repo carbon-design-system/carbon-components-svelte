@@ -3,7 +3,7 @@
  * hatch of what has no state.
  */
 export type StateShape =
-  "thin" | "small" | "striped" | "hollow" | "outline" | "none";
+  "thin" | "small" | "half" | "striped" | "hollow" | "outline" | "none";
 
 /**
  * The shape of a state, by the name of its color. `undefined` is a full

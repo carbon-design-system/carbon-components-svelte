@@ -2522,6 +2522,20 @@
       "defaultKind": "text"
     },
     {
+      "component": "GanttChart",
+      "prop": "emptyText",
+      "type": "string",
+      "default": "No data",
+      "defaultKind": "text"
+    },
+    {
+      "component": "GanttChart",
+      "prop": "errorText",
+      "type": "string",
+      "default": "Could not load this chart",
+      "defaultKind": "text"
+    },
+    {
       "component": "GraphCanvas",
       "prop": "emptyText",
       "type": "string",
