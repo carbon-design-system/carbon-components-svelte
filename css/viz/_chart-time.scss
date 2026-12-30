@@ -1,0 +1,351 @@
+/// StateTimeline, CalendarHeatmap and HorizonChart: what happened when. Time
+/// runs left to right in every direction, so offsets on it are physical.
+/// @access private
+/// @group viz
+@mixin viz-chart-time {
+  // What is fine is thin, a warning is striped, a notice is hollow, and an
+  // error is a full block.
+  .#{$prefix}--viz-shape--thin {
+    background: linear-gradient(var(--bx-viz-color), var(--bx-viz-color)) center /
+      100% 50% no-repeat;
+  }
+
+  // Yellow is the same in every theme, so the stripe is always dark, as the
+  // mark in a warning icon is.
+  .#{$prefix}--viz-shape--striped {
+    background:
+      repeating-linear-gradient(
+        -45deg,
+        #{$carbon--gray-100} 0,
+        #{$carbon--gray-100} to-rem(1px),
+        transparent to-rem(1px),
+        transparent to-rem(4px)
+      ),
+      var(--bx-viz-color);
+  }
+
+  .#{$prefix}--viz-shape--hollow,
+  .#{$prefix}--viz-shape--outline {
+    background: var(--bx-viz-surface, #{$background});
+    box-shadow: inset 0 0 0 to-rem(2px) var(--bx-viz-color);
+  }
+
+  .#{$prefix}--viz-shape--outline {
+    box-shadow: inset 0 0 0 to-rem(1px) var(--bx-viz-color);
+  }
+
+  .#{$prefix}--viz-legend__swatch.#{$prefix}--viz-shape--thin,
+  .#{$prefix}--viz-legend__swatch.#{$prefix}--viz-shape--hollow,
+  .#{$prefix}--viz-legend__swatch.#{$prefix}--viz-shape--outline {
+    border: 0;
+  }
+
+  .#{$prefix}--viz-timeline {
+    border-collapse: collapse;
+    inline-size: 100%;
+    table-layout: fixed;
+
+    @include type-style("label-01");
+  }
+
+  .#{$prefix}--viz-timeline th,
+  .#{$prefix}--viz-timeline td {
+    padding: to-rem(2px) 0;
+    vertical-align: middle;
+  }
+
+  .#{$prefix}--viz-timeline .#{$prefix}--viz-timeline__name {
+    overflow: hidden;
+    color: $text-secondary;
+    font-weight: inherit;
+    padding-inline-end: $carbon--spacing-03;
+    text-align: end;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .#{$prefix}--viz-timeline .#{$prefix}--viz-timeline__name--strong {
+    color: $text-primary;
+    font-weight: 600;
+  }
+
+  .#{$prefix}--viz-timeline .#{$prefix}--viz-timeline__cell {
+    padding-inline-end: $carbon--spacing-05;
+  }
+
+  .#{$prefix}--viz-timeline__track {
+    position: relative;
+    background: linear-gradient($border-subtle, $border-subtle) center / 100%
+      to-rem(1px) no-repeat;
+    block-size: var(--bx-viz-row);
+  }
+
+  // One that doesn't fit wraps to a second line, which the span cuts off. The
+  // clear border keeps two that touch apart.
+  .#{$prefix}--viz-timeline__span {
+    position: absolute;
+    display: flex;
+    box-sizing: border-box;
+    flex-wrap: wrap;
+    justify-content: center;
+    overflow: hidden;
+    padding: 0;
+    border: 0;
+    border-left: to-rem(1px) solid transparent;
+    appearance: none;
+    background-clip: padding-box;
+    background-color: var(--bx-viz-color);
+    block-size: 100%;
+    color: var(--bx-viz-on, #{$text-primary});
+    font: inherit;
+    inset-block-start: 0;
+    letter-spacing: inherit;
+    min-inline-size: to-rem(2px);
+  }
+
+  .#{$prefix}--viz-timeline__span::before {
+    block-size: 100%;
+    content: "";
+    inline-size: 0;
+  }
+
+  .#{$prefix}--viz-timeline__span.#{$prefix}--viz-shape--thin {
+    background-color: transparent;
+  }
+
+  .#{$prefix}--viz-timeline__span.#{$prefix}--viz-shape--hollow,
+  .#{$prefix}--viz-timeline__span.#{$prefix}--viz-shape--outline {
+    background-color: var(--bx-viz-surface, #{$background});
+    color: $text-primary;
+  }
+
+  .#{$prefix}--viz-timeline__state {
+    line-height: var(--bx-viz-row);
+    padding-inline: $carbon--spacing-02;
+    white-space: nowrap;
+  }
+
+  // Stripes would run through the letters.
+  .#{$prefix}--viz-shape--striped > .#{$prefix}--viz-timeline__state {
+    background: var(--bx-viz-color);
+  }
+
+  .#{$prefix}--viz-timeline__button {
+    cursor: pointer;
+  }
+
+  .#{$prefix}--viz-timeline__button:focus-visible,
+  .#{$prefix}--viz-timeline__span--selected {
+    z-index: 1;
+    outline: $ccs-focus-width solid $focus;
+    outline-offset: 1px;
+  }
+
+  // Over the gaps between the rows too, so it reads as one line.
+  .#{$prefix}--viz-timeline__cursor {
+    position: absolute;
+    z-index: 1;
+    background: $border-inverse;
+    inline-size: to-rem(1px);
+    inset-block: to-rem(-2px);
+    pointer-events: none;
+  }
+
+  .#{$prefix}--viz-timeline__axis {
+    position: relative;
+    block-size: to-rem(20px);
+    border-block-start: to-rem(1px) solid $border-strong;
+    color: $text-secondary;
+  }
+
+  .#{$prefix}--viz-timeline__tick {
+    position: absolute;
+    inset-block-start: to-rem(3px);
+    transform: translateX(-50%);
+    unicode-bidi: plaintext;
+    white-space: nowrap;
+  }
+
+  // 53 weeks don't fit a phone, so there the year scrolls.
+  .#{$prefix}--viz-calendar__scroll {
+    position: relative;
+    container-type: inline-size;
+    overflow-x: auto;
+  }
+
+  .#{$prefix}--viz-calendar__scroll:focus-visible {
+    outline: $ccs-focus-width solid $focus;
+    outline-offset: -2px;
+  }
+
+  // The names of the days take 40px, and each week has a gap of 2px.
+  .#{$prefix}--viz-calendar {
+    --bx-viz-cell: clamp(
+      #{to-rem(12px)},
+      (100cqi - #{to-rem(44px)}) / var(--bx-viz-weeks) - #{to-rem(2px)},
+      #{to-rem(24px)}
+    );
+
+    // Whole pixels, so the dots of the empty days come out alike.
+    @supports (width: round(down, 1.5px, 1px)) {
+      --bx-viz-cell: round(
+        down,
+        clamp(
+          #{to-rem(12px)},
+          (100cqi - #{to-rem(44px)}) / var(--bx-viz-weeks) - #{to-rem(2px)},
+          #{to-rem(24px)}
+        ),
+        1px
+      );
+    }
+
+    border-collapse: separate;
+    border-spacing: to-rem(2px);
+
+    @include type-style("label-01");
+  }
+
+  .#{$prefix}--viz-calendar th {
+    padding: 0;
+    color: $text-secondary;
+    font-weight: inherit;
+    text-align: start;
+    white-space: nowrap;
+  }
+
+  .#{$prefix}--viz-calendar thead th {
+    padding-block-end: $carbon--spacing-02;
+  }
+
+  // Taller than its row, which it must not stretch. It stays while the year
+  // scrolls.
+  .#{$prefix}--viz-calendar .#{$prefix}--viz-calendar__weekday {
+    position: sticky;
+    z-index: 1;
+    background: var(--bx-viz-surface, #{$background});
+    inset-inline-start: 0;
+    line-height: 0;
+    padding-inline-end: $carbon--spacing-03;
+    vertical-align: middle;
+  }
+
+  .#{$prefix}--viz-calendar__day,
+  .#{$prefix}--viz-calendar__pad {
+    padding: 0;
+    block-size: var(--bx-viz-cell);
+    inline-size: var(--bx-viz-cell);
+    min-inline-size: var(--bx-viz-cell);
+  }
+
+  .#{$prefix}--viz-calendar__day {
+    position: relative;
+    background: var(--bx-viz-color);
+  }
+
+  // Else a day near zero looks like a hole in the year.
+  .#{$prefix}--viz-calendar__day--pale {
+    box-shadow: inset 0 0 0 to-rem(1px) $border-subtle;
+  }
+
+  // A dot, so a day without data can't be read as a low one.
+  .#{$prefix}--viz-calendar__day--empty {
+    background: radial-gradient(
+        circle,
+        $border-strong to-rem(1.5px),
+        transparent to-rem(1.5px)
+      );
+  }
+
+  .#{$prefix}--viz-calendar__button {
+    display: block;
+    padding: 0;
+    border: 0;
+    appearance: none;
+    background: none;
+    block-size: var(--bx-viz-cell);
+    cursor: pointer;
+    inline-size: 100%;
+  }
+
+  .#{$prefix}--viz-calendar__day--selected {
+    z-index: 1;
+    outline: 2px solid $border-inverse;
+    outline-offset: 1px;
+  }
+
+  .#{$prefix}--viz-calendar__button:focus-visible {
+    position: relative;
+    z-index: 1;
+    outline: $ccs-focus-width solid $focus;
+    outline-offset: 1px;
+  }
+
+  .#{$prefix}--viz-horizon__track {
+    fill: $layer;
+  }
+
+  .#{$prefix}--viz-horizon__band {
+    fill: var(--bx-viz-color);
+  }
+
+  .#{$prefix}--viz-horizon__hit {
+    cursor: pointer;
+    fill: transparent;
+  }
+
+  .#{$prefix}--viz-horizon__selected {
+    pointer-events: none;
+    shape-rendering: crispEdges;
+    stroke: $border-interactive;
+    stroke-width: 2;
+  }
+
+  @media (any-hover: hover) {
+    .#{$prefix}--viz-timeline__button:hover,
+    .#{$prefix}--viz-calendar__button:hover {
+      box-shadow: inset 0 0 0 to-rem(2px) $border-inverse;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .#{$prefix}--viz-timeline__span,
+    .#{$prefix}--viz-calendar__day,
+    .#{$prefix}--viz-shape--thin,
+    .#{$prefix}--viz-shape--striped,
+    .#{$prefix}--viz-shape--hollow,
+    .#{$prefix}--viz-shape--outline {
+      forced-color-adjust: none;
+    }
+
+    .#{$prefix}--viz-shape--hollow,
+    .#{$prefix}--viz-shape--outline {
+      background-color: Canvas;
+    }
+
+    .#{$prefix}--viz-timeline__span.#{$prefix}--viz-shape--hollow,
+    .#{$prefix}--viz-timeline__span.#{$prefix}--viz-shape--outline {
+      background-color: Canvas;
+      color: CanvasText;
+    }
+
+    .#{$prefix}--viz-calendar__day--empty {
+      background: radial-gradient(
+          circle,
+          CanvasText to-rem(1.5px),
+          transparent to-rem(1.5px)
+        );
+    }
+
+    .#{$prefix}--viz-timeline__cursor {
+      background: CanvasText;
+    }
+
+    .#{$prefix}--viz-horizon__selected {
+      stroke: Highlight;
+    }
+  }
+}
+
+@include exports("viz-chart-time") {
+  @include viz-chart-time;
+}

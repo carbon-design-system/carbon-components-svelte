@@ -1,0 +1,47 @@
+import { render, screen } from "@testing-library/svelte";
+import { user } from "../../utils/user";
+import CalendarHeatmap from "./CalendarHeatmap.test.svelte";
+
+describe("CalendarHeatmap", () => {
+  it("reads each day with its sum, and one without data apart from a zero", () => {
+    render(CalendarHeatmap, { options: { format: {} } });
+
+    const row = screen.getByRole("rowheader", { name: "Mon" }).closest("tr");
+    expect(row).toHaveTextContent("Monday, March 2: 1,500");
+    expect(row).toHaveTextContent("Monday, March 9: No data");
+  });
+
+  it("says the date and the value in the tooltip, until Escape", async () => {
+    render(CalendarHeatmap, { options: { selectable: true, format: {} } });
+    const tooltip = () => document.querySelector(".bx--viz-chart-tooltip");
+
+    await user.tab();
+    await user.keyboard("{ArrowRight}");
+    expect(tooltip()).toHaveTextContent(
+      /^Wednesday, March 11\s*Parts\s*No data$/,
+    );
+    await user.keyboard("{ArrowLeft}");
+    expect(tooltip()).toHaveTextContent(/^Wednesday, March 4\s*Parts\s*900$/);
+    await user.keyboard("{Escape}");
+    expect(tooltip()).toBeNull();
+  });
+
+  it("starts at the last day with data, moves by day and week, and selects", async () => {
+    const onselect = vi.fn();
+    render(CalendarHeatmap, { onselect, options: { selectable: true } });
+
+    await user.tab();
+    expect(document.activeElement).toHaveAccessibleName(/^Wednesday, March 4/);
+    await user.keyboard("{ArrowRight}");
+    expect(document.activeElement).toHaveAccessibleName(/^Wednesday, March 11/);
+    await user.keyboard("{ArrowLeft}{Enter}");
+    expect(onselect).toHaveBeenCalledWith({
+      day: "2026-03-04",
+      value: 900,
+      rows: [{ day: "2026-03-04", parts: 900 }],
+      originalEvent: expect.any(Event),
+    });
+    expect(document.activeElement).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("status")).toHaveTextContent("2026-03-04");
+  });
+});

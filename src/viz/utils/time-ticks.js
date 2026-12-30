@@ -16,6 +16,13 @@ const WEEK = 7 * DAY;
 const MONTH = 30 * DAY;
 const YEAR = 365 * DAY;
 
+/** Room for a tick, in pixels, as in Chart, so stacked axes read alike. */
+const TICK_ROOM = 90;
+const LABEL_GAP = 8;
+
+/** @type {ReadonlySet<TimeInterval>} */
+const SUB_DAY = new Set(["second", "minute", "hour"]);
+
 /** Candidate `[interval, step, approximate duration]`, ascending. */
 const LADDER = /** @type {ReadonlyArray<[TimeInterval, number, number]>} */ ([
   ["second", 1, SECOND],
@@ -255,4 +262,89 @@ export function timeTickFormat(interval, locale, options = {}) {
     });
   }
   return (ms) => formatter.format(ms);
+}
+
+/**
+ * Tick label formatter for an axis. Hourly ticks across several days would
+ * all read "12 AM", so a tick at midnight there says the date.
+ *
+ * @param {TimeInterval} interval
+ * @param {number} span Milliseconds from end to end.
+ * @param {string} [locale]
+ * @param {{ utc?: boolean }} [options]
+ * @returns {(ms: number) => string}
+ */
+export function axisTimeFormat(interval, span, locale, options = {}) {
+  const time = timeTickFormat(interval, locale, options);
+  if (!SUB_DAY.has(interval) || span <= DAY) return time;
+  const date = timeTickFormat("day", locale, options);
+  return (ms) => (isMidnight(ms, options.utc) ? date(ms) : time(ms));
+}
+
+/**
+ * How a moment is written on its own, as in a tooltip: with the time of day
+ * where the axis shows less than two days.
+ *
+ * @param {number} span Milliseconds from end to end.
+ * @param {string} [locale]
+ * @param {{ utc?: boolean }} [options]
+ * @returns {(ms: number) => string}
+ */
+export function momentFormat(span, locale, options = {}) {
+  const formatter = getDateTimeFormatter(locale, {
+    dateStyle: "medium",
+    ...(span < DAY * 2 && { timeStyle: "short" }),
+    ...(options.utc && { timeZone: "UTC" }),
+  });
+  return (ms) => formatter.format(ms);
+}
+
+/**
+ * @param {number} ms
+ * @param {boolean} [utc]
+ */
+export function isMidnight(ms, utc = false) {
+  const date = new Date(ms);
+  return utc
+    ? ms % DAY === 0
+    : date.getHours() === 0 &&
+        date.getMinutes() === 0 &&
+        date.getSeconds() === 0;
+}
+
+/**
+ * The ticks of a time axis `width` pixels wide: as many as fit without two
+ * labels that touch.
+ *
+ * @param {readonly [number, number]} domain
+ * @param {number} width
+ * @param {import("./time-ticks.d.ts").TimeAxisOptions} options
+ * @returns {import("./time-ticks.d.ts").TimeAxisTick[]}
+ */
+export function timeAxis(domain, width, { measure, locale, utc }) {
+  const span = domain[1] - domain[0];
+  if (!(span > 0) || !(width > 0)) return [];
+  let count = Math.max(2, Math.round(width / TICK_ROOM));
+  for (; ; count -= 1) {
+    const { interval, values } = timeTicks(domain[0], domain[1], count, {
+      utc,
+    });
+    const write = axisTimeFormat(interval, span, locale, { utc });
+    const marks = values.map((value) => {
+      const label = write(value);
+      const half = measure(label) / 2;
+      const x = ((value - domain[0]) / span) * width;
+      return { value, x, label, half };
+    });
+    const fits = marks.every(
+      ({ x, half }, i) =>
+        i === 0 || x - half >= marks[i - 1].x + marks[i - 1].half + LABEL_GAP,
+    );
+    if (fits || count === 1)
+      return (fits ? marks : marks.slice(0, 1)).map(({ value, x, label }) => ({
+        value,
+        x,
+        label,
+      }));
+  }
 }

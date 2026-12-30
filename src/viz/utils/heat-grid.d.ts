@@ -38,6 +38,22 @@ export type HeatGrid<T> = {
 };
 
 /**
+ * The ends of a ramp for values from `low` to `high`: as much on each side of
+ * zero for a diverging palette, where the values lie on both.
+ */
+export function rampDomain(
+  extent: readonly [number, number],
+  palette: HeatPalette,
+): readonly [number, number];
+
+/** Whether a value has a color that hardly stands out from the background. */
+export function isPale(
+  value: number,
+  domain: readonly [number, number],
+  palette: HeatPalette,
+): boolean;
+
+/**
  * Color and label color for a value on a ramp. A sequential ramp runs from
  * `domain[0]` to `domain[1]`, starting at step 02 so the lowest value still
  * stands out from the background. A diverging ramp is centered on the middle
