@@ -5336,6 +5336,20 @@
       "defaultKind": "function"
     },
     {
+      "component": "Tabs",
+      "prop": "pinnedText",
+      "type": "string",
+      "default": "pinned",
+      "defaultKind": "text"
+    },
+    {
+      "component": "Tabs",
+      "prop": "unsavedText",
+      "type": "string",
+      "default": "not saved",
+      "defaultKind": "text"
+    },
+    {
       "component": "TagInput",
       "prop": "addedText",
       "type": "(tags: string[], count: number) => string",

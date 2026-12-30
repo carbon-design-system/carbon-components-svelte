@@ -6,6 +6,7 @@
 
   /**
    * @slot {{ selected: boolean; }}
+   * @slot {{}} badge - A count or a mark at the end of the label, such as a `Tag` with `count`. It's part of the tab's name; it must not be interactive.
    */
 
   /**
@@ -43,10 +44,24 @@
 
   /**
    * Specify an optional secondary label.
-   * Only rendered for container type tabs.
+   * Only rendered for container type tabs, or beside the label with the
+   * `secondaryLabelPosition` of `Tabs`.
    * Alternatively, use the "secondaryChildren" slot.
    */
   export let secondaryLabel = "";
+
+  /**
+   * Set to `true` when the content has changes that aren't saved. A dot takes
+   * the place of the dismiss button until the tab is hovered or focused.
+   * Ignored by `TabsVertical`.
+   */
+  export let unsaved = false;
+
+  /**
+   * Set to `true` for a tab that stays: it has a pin and no dismiss button.
+   * Put pinned tabs first in your data. Ignored by `TabsVertical`.
+   */
+  export let pinned = false;
 
   /**
    * Specify the icon to render.
@@ -91,15 +106,18 @@
   export let tooltipAlignment = "center";
 
   import { getContext, onMount } from "svelte";
+  import { readable } from "svelte/store";
   import AnchoredTooltip from "../Portal/AnchoredTooltip.svelte";
   import BuiltinClose from "../icons/Close.svelte";
+  import BuiltinPinFilled from "../icons/PinFilled.svelte";
   import { splitAriaNaming } from "../utils/aria-naming.js";
   import { getIconContext } from "../utils/icon-context.js";
   import { useId } from "../utils/id-scope.js";
   import { tabindexAttribute } from "../utils/tabindex.js";
   import { tooltipPlacement } from "../utils/tooltip-align.js";
 
-  const { Close = BuiltinClose } = getIconContext();
+  const { Close = BuiltinClose, PinFilled = BuiltinPinFilled } =
+    getIconContext();
 
   const {
     selectedTab,
@@ -117,6 +135,10 @@
     dismiss,
     tabsById,
     contentByIndex,
+    // `TabsVertical` has none of these.
+    markTexts = readable(null),
+    secondaryBeside = readable(false),
+    describe,
   } = getContext("carbon:Tabs");
 
   // Claim this tab's position before it renders; see `claimTab` in `Tabs`.
@@ -131,7 +153,21 @@
   // Each tab draws its markup from its own props. A set that holds a
   // secondary label grows taller in CSS (`:has()`), so siblings never
   // need to know about it.
-  $: ownSecondaryLabel = $secondaryLabelSupported && hasOwnSecondaryLabel;
+  $: ownSecondaryLabel =
+    $secondaryLabelSupported && hasOwnSecondaryLabel && !$secondaryBeside;
+
+  $: showUnsaved = unsaved && $markTexts !== null;
+  $: showPinned = pinned && $markTexts !== null;
+  $: canDismiss = $useDismissible && !showPinned;
+  $: endsWithDot = showUnsaved && !$useDismissible && !$iconOnly;
+  $: marks = [
+    showPinned ? $markTexts?.pinned : "",
+    showUnsaved ? $markTexts?.unsaved : "",
+  ]
+    .filter(Boolean)
+    .map((text) => `, ${text}`)
+    .join("");
+  $: describe?.(id, { secondaryLabel, icon, unsaved, pinned });
 
   $: add({
     id,
@@ -143,6 +179,7 @@
   onMount(() => {
     return () => {
       remove(id);
+      describe?.(id, null);
     };
   });
 
@@ -176,6 +213,14 @@
     ? $contentByIndex[$tabsById[id].index]
     : initialTab?.panelId;
 
+  /** @param {MouseEvent} event */
+  function dismissesOnMiddle(event) {
+    // A link opens in a new browser tab.
+    return (
+      event.button === 1 && canDismiss && !disabled && !isLink && !$navigation
+    );
+  }
+
   $: ({
     position: effectiveTooltipPosition,
     alignment: effectiveTooltipAlignment,
@@ -188,6 +233,7 @@
   class:bx--tabs__nav-item--disabled={disabled}
   class:bx--tabs__nav-item--selected={selected}
   class:bx--tabs__nav-item--default={!disabled && !selected}
+  class:bx--tabs__nav-item--unsaved={showUnsaved && canDismiss}
   class:bx--tabs__nav-item--container={$useContainer}
   class:bx--tabs__nav-item--container-selected={$useContainer &&
     selected &&
@@ -202,13 +248,22 @@
     if (!isLink && !$navigation) event.preventDefault();
     update(id);
   }}
+  on:mousedown={(event) => {
+    // The middle button starts to scroll on some platforms.
+    if (dismissesOnMiddle(event)) event.preventDefault();
+  }}
+  on:auxclick={(event) => {
+    if (!dismissesOnMiddle(event)) return;
+    event.preventDefault();
+    dismiss(id);
+  }}
   on:mouseover
   on:mouseenter
   on:mouseleave
   on:keydown={(event) => {
     if (disabled) return;
 
-    if ($useDismissible && event.key === "Delete") {
+    if (canDismiss && event.key === "Delete") {
       dismiss(id);
       return;
     }
@@ -241,9 +296,9 @@
     aria-selected={$navigation ? undefined : selected}
     aria-current={$navigation && selected ? "page" : undefined}
     aria-disabled={disabled}
-    aria-keyshortcuts={$useDismissible && !disabled ? "Delete" : undefined}
+    aria-keyshortcuts={canDismiss && !disabled ? "Delete" : undefined}
     aria-controls={ariaControls ?? ($navigation ? undefined : panelId)}
-    aria-label={ariaLabel ?? ($iconOnly ? label : undefined)}
+    aria-label={ariaLabel ?? ($iconOnly ? `${label}${marks}` : undefined)}
     aria-labelledby={ariaLabelledBy}
     aria-describedby={ariaDescribedBy}
     {id}
@@ -255,6 +310,11 @@
       !disabled}
     class:bx--tabs__nav-link--icon={Boolean(icon) && !$iconOnly}
     class:bx--tabs__nav-link--icon-only={$iconOnly}
+    class:bx--tabs__nav-link--row={!$iconOnly &&
+      (showPinned ||
+        endsWithDot ||
+        Boolean($$slots.badge) ||
+        ($secondaryBeside && hasOwnSecondaryLabel))}
     style:width={!$iconOnly && $useFullWidth ? "100%" : undefined}
   >
     {#if $iconOnly}
@@ -265,12 +325,20 @@
       <span class:bx--tabs__nav-item-label={true}>{label}</span>
     {:else if ownSecondaryLabel}
       <div class:bx--tabs__nav-item-label-wrapper={true}>
+        {#if showPinned}
+          <PinFilled size={12} class="bx--tabs__nav-item--pin" />
+        {/if}
         <span
           class:bx--tabs__nav-item-label={true}
           data-label={label || undefined}
         >
           <slot {selected}>{label}</slot>
         </span>
+        {#if $$slots.badge}
+          <span class:bx--tabs__nav-item-badge={true}
+            ><slot name="badge" /></span
+          >
+        {/if}
         {#if icon}
           <div class:bx--tabs__nav-item--icon={true}>
             <svelte:component this={icon} />
@@ -284,6 +352,9 @@
         <slot name="secondaryChildren">{secondaryLabel}</slot>
       </div>
     {:else}
+      {#if showPinned}
+        <PinFilled size={12} class="bx--tabs__nav-item--pin" />
+      {/if}
       {#if $useDismissible && icon}
         <div class:bx--tabs__nav-item--icon-left={true}>
           <svelte:component this={icon} />
@@ -295,29 +366,51 @@
       >
         <slot {selected}>{label}</slot>
       </span>
+      {#if $secondaryBeside && hasOwnSecondaryLabel}
+        <span class:bx--tabs__nav-item-beside={true}>
+          <slot name="secondaryChildren">{secondaryLabel}</slot>
+        </span>
+      {/if}
+      {#if $$slots.badge}
+        <span class:bx--tabs__nav-item-badge={true}><slot name="badge" /></span>
+      {/if}
       {#if icon && !$useDismissible}
         <div class:bx--tabs__nav-item--icon={true}>
           <svelte:component this={icon} />
         </div>
       {/if}
     {/if}
+    {#if endsWithDot}
+      <span
+        class:bx--tabs__unsaved-dot={true}
+        class:bx--tabs__unsaved-dot--end={true}
+      ></span>
+    {/if}
+    {#if marks && !$iconOnly}
+      <span class:bx--visually-hidden={true}>{marks}</span>
+    {/if}
   </a>
   {#if $useDismissible}
     <!-- A `tablist` may own only tabs, so the button is hidden from
          assistive technology. The Delete key on the tab dismisses it. -->
     <div class:bx--tabs__nav-item--close={true}>
-      <button
-        type="button"
-        tabindex="-1"
-        aria-hidden="true"
-        aria-label={$useDismissText(label ?? "")}
-        class:bx--tabs__nav-item--close-icon={true}
-        class:bx--tabs__nav-item--close-icon--disabled={disabled}
-        {disabled}
-        on:click|preventDefault|stopPropagation={() => dismiss(id)}
-      >
-        <Close aria-hidden="true" />
-      </button>
+      {#if canDismiss}
+        <button
+          type="button"
+          tabindex="-1"
+          aria-hidden="true"
+          aria-label={$useDismissText(label ?? "")}
+          class:bx--tabs__nav-item--close-icon={true}
+          class:bx--tabs__nav-item--close-icon--disabled={disabled}
+          {disabled}
+          on:click|preventDefault|stopPropagation={() => dismiss(id)}
+        >
+          <Close aria-hidden="true" />
+        </button>
+      {/if}
+      {#if showUnsaved}
+        <span class:bx--tabs__unsaved-dot={true}></span>
+      {/if}
     </div>
   {/if}
 
