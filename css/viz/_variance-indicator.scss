@@ -89,8 +89,15 @@
   }
 
   @media (forced-colors: active) {
+    // The bar has the color of the zero line. Without a gap between them,
+    // nothing says which side it is on.
     .#{$prefix}--viz-variance__half {
       border: 1px solid CanvasText;
+      padding-inline-end: 1px;
+    }
+
+    .#{$prefix}--viz-variance__half--positive {
+      padding-inline: 1px 0;
     }
 
     .#{$prefix}--viz-variance__bar {

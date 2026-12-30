@@ -47,6 +47,28 @@ test.describe("viz indicators", () => {
     expect(stripes).toContain(text);
   });
 
+  test("a variance shows its side of zero under forced colors", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ forcedColors: "active" });
+    await page.goto("/viz-indicators.html");
+    const gaps = await page
+      .locator(".bx--viz-variance__bar")
+      .evaluateAll((bars) =>
+        bars.map((bar) => {
+          const half = bar.parentElement as HTMLElement;
+          const [own, line] = [bar, half].map((el) =>
+            el.getBoundingClientRect(),
+          );
+          return half.matches(".bx--viz-variance__half--positive")
+            ? own.left - line.left - half.clientLeft
+            : line.left + half.clientLeft + half.clientWidth - own.right;
+        }),
+      );
+    expect(gaps.length).toBeGreaterThan(1);
+    expect(Math.min(...gaps)).toBeGreaterThanOrEqual(1);
+  });
+
   test("bars mirror right to left, a positive variance included", async ({
     page,
   }) => {
