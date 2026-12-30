@@ -176,6 +176,8 @@
   /** @type {SVGSVGElement | null} */
   let svg = null;
   let measured = 0;
+  /** Whether the keys are in the slider, and not in what is over the plot. */
+  let isFocused = false;
   let tipFlipped = false;
   let tipAbove = false;
 
@@ -237,9 +239,20 @@
 
   // Toward the middle, so the box stays in the plot.
   /** @param {NonNullable<typeof tip>} current */
-  function placeTip({ x, y: [top, bottom], title: heading, rows }) {
+  function placeTip({ x, y: [top, bottom], away, title: heading, rows }) {
     const box = estimateTooltipSize(heading, rows);
     const room = measured || width;
+    if (away && ref && plot) {
+      const [right, down] = away;
+      // It can stand over the title. Sideways the styles keep it in the plot.
+      const above =
+        plot.getBoundingClientRect().top - ref.getBoundingClientRect().top;
+      if (down > 0 || above + top >= box.height) {
+        tipFlipped = right < 0;
+        tipAbove = down < 0;
+        return;
+      }
+    }
     tipFlipped = x > 0.5 && x * room - box.width - 16 >= 0;
     tipAbove =
       top + bottom > (plot?.clientHeight ?? 0) && top - box.height >= 0;
@@ -375,6 +388,7 @@
     <div
       class:bx--viz-chart__drawing={true}
       class:bx--viz-chart__drawing--scrolls={scrolls && ready}
+      class:bx--viz-chart__drawing--focused={isFocused}
       style:max-inline-size={scrolls && ready
         ? `${width + 2 * AROUND}px`
         : undefined}
@@ -393,6 +407,8 @@
           aria-describedby={summary ? summaryId : undefined}
           on:keydown={onKeydown}
           on:input={onInput}
+          on:focus={() => (isFocused = true)}
+          on:blur={() => (isFocused = false)}
         />
       {/if}
       {#if !ready}

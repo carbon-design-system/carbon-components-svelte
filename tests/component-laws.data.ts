@@ -76,6 +76,8 @@ export const KNOWN: Known = {
     MarimekkoChart: arrowsOn("input.bx--viz-chart__slider"),
     SequenceSunburst: arrowsOn("input.bx--viz-chart__slider"),
     SunburstChart: arrowsOn("input.bx--viz-chart__slider"),
+    ParallelCoordinates: arrowsOn("input.bx--viz-chart__slider"),
+    RadarChart: arrowsOn("input.bx--viz-chart__slider"),
     ChoroplethChart: arrowsOn("input.bx--viz-chart__slider"),
     TileGridMap: arrowsOn("input.bx--viz-chart__slider"),
     OrgChart: arrowsOn("input.bx--viz-chart__slider"),

@@ -291,6 +291,11 @@
   "user-avatar-group.html": ["bx--user-avatar"],
   "virtual-list-spacer.html": ["bx--list--unordered"],
   "viz-charts.html": ["bx--viz-chart__skeleton", "bx--viz-zoom__track"],
+  "viz-measures.html": [
+    "bx--viz-parallel__end",
+    "bx--viz-parallel__range",
+    "bx--viz-parallel__strip"
+  ],
   "viz-press-strip.html": [
     "bx--viz-spans__axis",
     "bx--viz-spans__track",

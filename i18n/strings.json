@@ -3768,6 +3768,20 @@
       "defaultKind": "function"
     },
     {
+      "component": "ParallelCoordinates",
+      "prop": "emptyText",
+      "type": "string",
+      "default": "No data",
+      "defaultKind": "text"
+    },
+    {
+      "component": "ParallelCoordinates",
+      "prop": "errorText",
+      "type": "string",
+      "default": "Could not load this chart",
+      "defaultKind": "text"
+    },
+    {
       "component": "ParetoChart",
       "prop": "emptyText",
       "type": "string",
@@ -4255,6 +4269,20 @@
       "prop": "labelText",
       "type": "string",
       "default": "QR code",
+      "defaultKind": "text"
+    },
+    {
+      "component": "RadarChart",
+      "prop": "emptyText",
+      "type": "string",
+      "default": "No data",
+      "defaultKind": "text"
+    },
+    {
+      "component": "RadarChart",
+      "prop": "errorText",
+      "type": "string",
+      "default": "Could not load this chart",
       "defaultKind": "text"
     },
     {

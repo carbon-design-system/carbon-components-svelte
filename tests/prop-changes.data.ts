@@ -157,6 +157,20 @@ export const SETUPS: Record<string, Setup> = {
     props: { data: NODES_TREE, id: "id", parent: "parent", value: "size" },
     to: { data: MORE_NODES_TREE, root: "a", maxDepth: 1, hidden: ["a"] },
   },
+  ParallelCoordinates: {
+    props: { data: POINTS, dimensions: ["day", "load"], series: "zone" },
+    to: {
+      data: MORE_POINTS,
+      dimensions: ["load", "day"],
+      brushable: true,
+      brushes: { load: [20, 100] },
+      hidden: ["east"],
+    },
+  },
+  RadarChart: {
+    props: { data: POINTS, axis: "day", value: "load", series: "zone" },
+    to: { data: MORE_POINTS, hidden: ["east"], max: 100 },
+  },
   ChoroplethChart: {
     props: { data: POINTS, features: FEATURES, region: "zone", value: "load" },
     to: { data: MORE_POINTS, projection: "equirectangular", selected: "east" },

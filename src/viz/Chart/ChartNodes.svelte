@@ -60,6 +60,7 @@
 
   import { createEventDispatcher, tick } from "svelte";
   import { treeKey } from "../utils/fold-tree.js";
+  import { plotSpot, pointerTip } from "../utils/pointer-tip.js";
   import ChartFrame from "./ChartFrame.svelte";
 
   const dispatch = createEventDispatcher();
@@ -161,22 +162,7 @@
     // As when the focus moves, so a node out of sight comes into view.
     node.scrollIntoView?.({ block: "nearest", inline: "nearest" });
     const { left, right, top, bottom } = node.getBoundingClientRect();
-    pointAt(node, (left + right) / 2, [top, bottom]);
-  }
-
-  /**
-   * @param {Element} element
-   * @param {number} x Of the window, as are the others.
-   * @param {[number, number]} y
-   */
-  function pointAt(element, x, [top, bottom]) {
-    const plot = element.closest(".bx--viz-chart__plot");
-    if (!plot) return;
-    const box = plot.getBoundingClientRect();
-    spot = {
-      x: (x - box.left) / (box.width || 1),
-      y: [top - box.top, bottom - box.top],
-    };
+    spot = plotSpot(node, (left + right) / 2, [top, bottom]);
   }
 
   /** @param {KeyboardEvent} event */
@@ -186,11 +172,6 @@
     if (action === "fold") fold(active);
     else if (action) goTo(action.to);
     return action !== null;
-  }
-
-  /** @param {MouseEvent & { currentTarget: Element }} event */
-  function onMousemove({ currentTarget, clientX, clientY }) {
-    pointAt(currentTarget, clientX, [clientY - 12, clientY + 12]);
   }
 </script>
 
@@ -215,7 +196,7 @@
     press(index, originalEvent)}
 >
   <!-- svelte-ignore a11y-no-static-element-interactions -->
-  <g on:mousemove={onMousemove}>
+  <g on:mousemove={(event) => (spot = pointerTip(event))}>
     <slot {active} {setActive} {press} {fold} />
   </g>
   <svelte:fragment slot="actions"><slot name="actions" /></svelte:fragment>

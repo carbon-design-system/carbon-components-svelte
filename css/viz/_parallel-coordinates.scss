@@ -1,0 +1,148 @@
+/// ParallelCoordinates: rows as lines through one axis per measure.
+/// @access private
+/// @group viz
+@mixin viz-parallel-coordinates {
+  .#{$prefix}--viz-parallel--pressable {
+    cursor: pointer;
+  }
+
+  .#{$prefix}--viz-parallel__area {
+    fill: transparent;
+  }
+
+  .#{$prefix}--viz-parallel__line {
+    fill: none;
+    stroke: var(--bx-viz-color);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-opacity: 0.7;
+    stroke-width: 1.5;
+    transition: stroke-opacity $duration--fast-02
+      carbon--motion(standard, productive);
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+
+  .#{$prefix}--viz-parallel__line--out,
+  .#{$prefix}--viz-parallel--quiet .#{$prefix}--viz-parallel__line {
+    stroke-opacity: 0.12;
+  }
+
+  .#{$prefix}--viz-parallel--quiet .#{$prefix}--viz-parallel__line--active,
+  .#{$prefix}--viz-parallel__line--selected,
+  .#{$prefix}--viz-parallel--quiet .#{$prefix}--viz-parallel__line--selected {
+    stroke-opacity: 1;
+    stroke-width: 3;
+  }
+
+  .#{$prefix}--viz-parallel__text {
+    fill: $text-secondary;
+    font-variant-numeric: tabular-nums;
+    unicode-bidi: plaintext;
+
+    @include type-style("label-01");
+  }
+
+  .#{$prefix}--viz-parallel__text--name {
+    fill: $text-primary;
+  }
+
+  .#{$prefix}--viz-parallel__brushes {
+    position: relative;
+    block-size: 0;
+  }
+
+  .#{$prefix}--viz-parallel__range,
+  .#{$prefix}--viz-parallel__strip,
+  .#{$prefix}--viz-parallel__end {
+    position: absolute;
+  }
+
+  .#{$prefix}--viz-parallel__range::before {
+    position: absolute;
+    background: $border-interactive;
+    content: "";
+    inset: 0;
+    opacity: 0.3;
+  }
+
+  .#{$prefix}--viz-parallel__range {
+    outline: 1px solid $border-interactive;
+    outline-offset: -1px;
+  }
+
+  .#{$prefix}--viz-parallel__strip {
+    cursor: ns-resize;
+    touch-action: none;
+  }
+
+  .#{$prefix}--viz-parallel__end {
+    block-size: to-rem(12px);
+    pointer-events: none;
+    transform: translateY(-50%);
+  }
+
+  .#{$prefix}--viz-parallel__end:focus {
+    outline: $ccs-focus-width solid $focus;
+    outline-offset: $ccs-focus-offset;
+  }
+
+  // Like the tooltip.
+  .#{$prefix}--viz-parallel__value {
+    position: absolute;
+    z-index: 1;
+    background: $background-inverse;
+    color: $text-inverse;
+    font-variant-numeric: tabular-nums;
+    padding-inline: $carbon--spacing-02;
+    pointer-events: none;
+    transform: translateY(-50%);
+    white-space: nowrap;
+
+    @include type-style("label-01");
+  }
+
+  .#{$prefix}--viz-parallel__value--before {
+    transform: translate(-100%, -50%);
+  }
+
+  @media (forced-colors: active) {
+    .#{$prefix}--viz-parallel__value {
+      outline: 1px solid CanvasText;
+    }
+
+    .#{$prefix}--viz-parallel__line {
+      stroke-opacity: 1;
+    }
+
+    .#{$prefix}--viz-parallel__line--out,
+    .#{$prefix}--viz-parallel--quiet .#{$prefix}--viz-parallel__line {
+      stroke-opacity: 0.25;
+    }
+
+    .#{$prefix}--viz-parallel--quiet .#{$prefix}--viz-parallel__line--active,
+    .#{$prefix}--viz-parallel--quiet
+      .#{$prefix}--viz-parallel__line--selected {
+      stroke-opacity: 1;
+    }
+
+    .#{$prefix}--viz-parallel__text {
+      fill: CanvasText;
+    }
+
+    .#{$prefix}--viz-parallel__range {
+      outline-color: Highlight;
+    }
+
+    .#{$prefix}--viz-parallel__range::before {
+      background: Highlight;
+      forced-color-adjust: none;
+    }
+  }
+}
+
+@include exports("viz-parallel-coordinates") {
+  @include viz-parallel-coordinates;
+}

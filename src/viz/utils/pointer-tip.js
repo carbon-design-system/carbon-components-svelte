@@ -4,16 +4,25 @@
 const REACH = 12;
 
 /**
- * Where a tooltip that follows the pointer stands in the drawing.
- * @param {MouseEvent & { currentTarget: Element }} event
+ * A place in the window as one in the plot, for the tooltip.
+ * @param {Element} element In the plot.
+ * @param {number} x
+ * @param {readonly [number, number]} y The top and the bottom of what it points at.
  * @returns {Pick<import("../Chart/context.js").ChartTip, "x" | "y">}
  */
-export function pointerTip({ currentTarget, clientX, clientY }) {
-  const svg = /** @type {SVGElement} */ (currentTarget).ownerSVGElement;
-  const box = (svg ?? currentTarget).getBoundingClientRect();
-  const y = clientY - box.top;
+export function plotSpot(element, x, [top, bottom]) {
+  const plot = element.closest(".bx--viz-chart__plot") ?? element;
+  const box = plot.getBoundingClientRect();
   return {
-    x: (clientX - box.left) / (box.width || 1),
-    y: [y - REACH, y + REACH],
+    x: (x - box.left) / (box.width || 1),
+    y: [top - box.top, bottom - box.top],
   };
+}
+
+/**
+ * Where a tooltip that follows the pointer stands in the plot.
+ * @param {MouseEvent & { currentTarget: Element }} event
+ */
+export function pointerTip({ currentTarget, clientX, clientY }) {
+  return plotSpot(currentTarget, clientX, [clientY - REACH, clientY + REACH]);
 }
