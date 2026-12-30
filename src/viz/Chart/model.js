@@ -333,6 +333,19 @@ export function yScaleOf(scales, group) {
 }
 
 /**
+ * Where the low end of a range is drawn: at the start of a log axis when it
+ * is zero or less, which has no place there.
+ *
+ * @param {import("./model.js").ChartScales["y"]} scale
+ * @param {number} value
+ * @returns {number}
+ */
+export function lowEndOf(scale, value) {
+  const at = scale.map(value);
+  return Number.isNaN(at) ? scale.start : at;
+}
+
+/**
  * The groups a mark draws: all of them, or only the series it was given.
  *
  * @template G

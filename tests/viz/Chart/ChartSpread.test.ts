@@ -92,6 +92,24 @@ describe("the marks of a spread", () => {
     ).toEqual(["388 (371 to 402)", "400"]);
   });
 
+  it("runs an error bar without a cap off a log axis, where its low end is not above zero", () => {
+    render(ChartSpread, {
+      kind: "errors",
+      yScale: "log",
+      options: { lo: (row: { x: number }) => (row.x > 50 ? 5 : 0), hi: "y" },
+    });
+
+    const caps = all("errors__bar").map(
+      (bar) => (bar.getAttribute("d")?.match(/M/g)?.length ?? 0) - 1,
+    );
+    expect(caps).toEqual([1, 1, 1, 2]);
+    expect(
+      all("errors__bar").filter((bar) =>
+        bar.getAttribute("d")?.includes("NaN"),
+      ),
+    ).toEqual([]);
+  });
+
   it("draws no error bar without both ends", () => {
     render(ChartSpread, {
       kind: "errors",

@@ -51,7 +51,7 @@
   import { buildBars } from "./bar-geometry.js";
   import { CHART_CONTEXT } from "./context.js";
   import { extentOf, holdExtent } from "./extent.js";
-  import { datumAt, pickGroups, yScaleOf } from "./model.js";
+  import { datumAt, lowEndOf, pickGroups, yScaleOf } from "./model.js";
 
   /** @type {import("./context.js").ChartContext<any>} */
   const { groups, scales, clip, includeY, setRanges } =
@@ -102,16 +102,19 @@
       : [],
   );
   // Depends on the data and the scales only, so hover never draws one again.
-  $: paths = ranges.map(({ key, group, x, low, high }) => ({
-    key,
-    d: rangePath(
-      centers.get(key) ?? $scales.x.map(x),
-      yScaleOf($scales, group).map(low),
-      yScaleOf($scales, group).map(high),
-      cap / 2,
-      $scales.horizontal,
-    ),
-  }));
+  $: paths = ranges.flatMap(({ key, group, x, low, high }) => {
+    const y = yScaleOf($scales, group);
+    const to = y.map(high);
+    if (!Number.isFinite(to)) return [];
+    const at = centers.get(key) ?? $scales.x.map(x);
+    const caps = [y.map(low), to].filter(Number.isFinite);
+    const d = rangePath(at, [lowEndOf(y, low), to], {
+      caps,
+      half: cap / 2,
+      horizontal: $scales.horizontal,
+    });
+    return [{ key, d }];
+  });
 
   /**
    * @param {typeof mine} list
@@ -140,17 +143,17 @@
 
   /**
    * @param {number} at
-   * @param {number} from
-   * @param {number} to
-   * @param {number} half
-   * @param {boolean} horizontal
+   * @param {[number, number]} ends
+   * @param {{ caps: number[]; half: number; horizontal: boolean }} options
    */
-  function rangePath(at, from, to, half, horizontal) {
+  function rangePath(at, [from, to], { caps, half, horizontal }) {
     const start = at - half;
     const end = at + half;
-    return horizontal
-      ? `M${from},${at}H${to}M${from},${start}V${end}M${to},${start}V${end}`
-      : `M${at},${from}V${to}M${start},${from}H${end}M${start},${to}H${end}`;
+    const stem = horizontal ? `M${from},${at}H${to}` : `M${at},${from}V${to}`;
+    const across = caps.map((place) =>
+      horizontal ? `M${place},${start}V${end}` : `M${start},${place}H${end}`,
+    );
+    return stem + across.join("");
   }
 </script>
 

@@ -3,7 +3,7 @@
 // per datum, kept out of the component so a test can count how often it runs.
 
 import { pathArea } from "../utils/path-area.js";
-import { yScaleOf } from "./model.js";
+import { lowEndOf, yScaleOf } from "./model.js";
 
 /**
  * @template T
@@ -63,10 +63,7 @@ export function buildBands(groups, scales, { lower, upper, curve = "linear" }) {
         continue;
       }
       tops[i] = { x: scales.x.map(x), y: top };
-      // On a log axis a bound of zero or less has no place: the band runs down
-      // to the start of the axis.
-      const bottom = scale.map(lo);
-      bottoms[i] = Number.isFinite(bottom) ? bottom : scale.start;
+      bottoms[i] = lowEndOf(scale, lo);
     }
     out.push({
       key: group.key,

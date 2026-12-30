@@ -31,6 +31,21 @@ describe("buildBoxes", () => {
     );
   });
 
+  test("runs a box to the start of a log axis when its low end is not above zero", () => {
+    const scales = slotScales(["api"], 100, { yScale: "log" });
+    const [shape] = buildBoxes(
+      [{ x: "api", ...box, q1: 0, whiskerLow: -5, outliers: [-8, 95] }],
+      scales,
+    );
+
+    expect(shape).toMatchObject({
+      q1: scales.y.start,
+      whiskerLow: scales.y.start,
+      hasLowEnd: false,
+      outliers: [scales.y.map(95)],
+    });
+  });
+
   test("keeps the padding, up to the widest box", () => {
     const scales = slotScales(["api", "web"], 100);
 

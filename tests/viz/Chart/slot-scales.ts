@@ -8,7 +8,13 @@ import {
 export function slotScales(
   names: ReadonlyArray<string>,
   high: number,
-  orientation: "vertical" | "horizontal" = "vertical",
+  {
+    orientation = "vertical",
+    yScale = "linear",
+  }: {
+    orientation?: "vertical" | "horizontal";
+    yScale?: "linear" | "log";
+  } = {},
 ) {
   const built = buildGroups(names, {
     x: (name) => name,
@@ -16,7 +22,11 @@ export function slotScales(
     series: () => "value",
   });
   return buildScales(
-    resolveDomain(built, { include: [0, high], zero: false }),
+    resolveDomain(built, {
+      include: [yScale === "log" ? 1 : 0, high],
+      zero: false,
+      yScale,
+    }),
     { width: 300, height: 200 },
     { orientation },
   );

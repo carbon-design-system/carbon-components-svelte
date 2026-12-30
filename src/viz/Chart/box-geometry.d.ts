@@ -25,6 +25,8 @@ export type BoxShape = {
   boxLength: number;
   median: number;
   whiskerLow: number;
+  /** `false` when the whisker runs off the start of a log axis. */
+  hasLowEnd: boolean;
   whiskerHigh: number;
   q1: number;
   q3: number;

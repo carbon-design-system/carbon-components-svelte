@@ -27,6 +27,15 @@ describe("buildSwarms", () => {
     expect(new Set(api.dots.map(({ across }) => across)).size).toBe(2);
   });
 
+  test("leaves out a value that a log axis has no place for", () => {
+    const [{ dots }] = buildSwarms(
+      [{ x: "api", values: [0, 10, -2, 20] }],
+      slotScales(["api"], 60, { yScale: "log" }),
+    );
+
+    expect(dots.map(({ index }) => index)).toEqual([1, 3]);
+  });
+
   test("shrinks the dots of every group before any two overlap", () => {
     const [api, web] = buildSwarms([same("api", 24), same("web", 1)], scales);
     const across = api.dots.map((dot) => dot.across).sort((a, b) => a - b);
