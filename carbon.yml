@@ -1278,6 +1278,18 @@ assets:
         name: Documentation
         action: link
         url: https://svelte.carbondesignsystem.com/components/FunnelCompare
+  graph-canvas:
+    name: Graph canvas
+    status: stable
+    type: component
+    platform: web
+    framework: svelte
+    thumbnailPath: './thumbnails/graph-canvas.svg'
+    demoLinks:
+      - type: other
+        name: Documentation
+        action: link
+        url: https://svelte.carbondesignsystem.com/components/GraphCanvas
   grid:
     status: stable
     framework: svelte
