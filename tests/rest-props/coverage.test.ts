@@ -12,6 +12,7 @@ const FORWARDS_REST_PROPS = /\$\$restProps|splitAriaNaming/;
  */
 const exempt: Record<string, string> = {
   Breakpoint: "renderless; passes the current size to its slot",
+  ChartColors: "renderless; pins the colors of the charts inside",
   LocalStorage: "renderless; syncs a value with localStorage",
   Motion: "renderless; sets the default transition for its children",
   NotificationIcon:

@@ -720,6 +720,7 @@ export const exempt: Exemptions = {
   "AreaChart.selection": NO_REFERENCE_CHECK,
   "BarChart.hidden": NO_REFERENCE_CHECK,
   "BarChart.selection": NO_REFERENCE_CHECK,
+  "ChartColors.names": NO_REFERENCE_CHECK,
   "ComboChart.areas": NO_REFERENCE_CHECK,
   "ComboChart.bars": NO_REFERENCE_CHECK,
   "ComboChart.hidden": NO_REFERENCE_CHECK,
