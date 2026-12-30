@@ -248,6 +248,7 @@ export const SETUPS: Record<string, Setup> = {
     },
   },
   LineChart: { props: CHART, to: { ...CHART_TO, dashed: ["west"] } },
+  RetentionChart: { props: CHART, to: { ...CHART_TO, baseline: 0.5 } },
   LollipopChart: { props: CHART, to: CHART_TO },
   Markdown: { props: { source: "**Hi** [there](https://ibm.com)" } },
   Menu: { props: { anchor: BODY } },

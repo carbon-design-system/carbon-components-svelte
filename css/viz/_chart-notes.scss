@@ -1,0 +1,66 @@
+/// Notes and odd values on a chart: ChartAnnotations and ChartAnomalies.
+/// @access private
+/// @group viz
+@mixin viz-chart-notes {
+  .#{$prefix}--viz-annotations__point {
+    fill: var(--bx-viz-surface, #{$background});
+    stroke: $text-primary;
+    stroke-width: 2;
+  }
+
+  @each $kind,
+    $color
+      in (
+        "error": $support-error,
+        "warning": $support-warning,
+        "success": $support-success,
+        "info": $support-info
+      )
+  {
+    .#{$prefix}--viz-annotations__point--#{$kind} {
+      stroke: $color;
+    }
+  }
+
+  .#{$prefix}--viz-annotations__leader {
+    stroke: $border-strong;
+  }
+
+  // The halo keeps it readable where the data runs through it.
+  .#{$prefix}--viz-annotations__label {
+    fill: $text-primary;
+    paint-order: stroke;
+    stroke: var(--bx-viz-surface, #{$background});
+    stroke-linejoin: round;
+    stroke-width: 3;
+
+    @include type-style("label-01");
+  }
+
+  .#{$prefix}--viz-anomalies__marker {
+    fill: $support-error;
+    stroke: var(--bx-viz-surface, #{$background});
+    stroke-width: 1.5;
+  }
+
+  @media (forced-colors: active) {
+    .#{$prefix}--viz-annotations__point {
+      fill: Canvas;
+      stroke: CanvasText;
+    }
+
+    .#{$prefix}--viz-annotations__leader {
+      stroke: CanvasText;
+    }
+
+    .#{$prefix}--viz-annotations__label,
+    .#{$prefix}--viz-anomalies__marker {
+      fill: CanvasText;
+      stroke: Canvas;
+    }
+  }
+}
+
+@include exports("viz-chart-notes") {
+  @include viz-chart-notes;
+}

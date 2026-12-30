@@ -829,6 +829,8 @@ export const exempt: Exemptions = {
   "Histogram.markers": NO_REFERENCE_CHECK,
   "LikertMatrix.statements": NO_REFERENCE_CHECK,
   "LineChart.hidden": NO_REFERENCE_CHECK,
+  "RetentionChart.hidden": NO_REFERENCE_CHECK,
+  "ChartAnnotations.items": NO_REFERENCE_CHECK,
   "LineChart.selection": NO_REFERENCE_CHECK,
   "LiveSparkline.seed": STARTING_VALUE,
   "MarkdownRuns.runs": INTERNAL,

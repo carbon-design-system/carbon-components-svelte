@@ -6,6 +6,8 @@
 export const NEEDS_PARENT = new Set([
   "AccordionItem", // Accordion
   "BreadcrumbItem", // Breadcrumb
+  "ChartAnnotations", // Chart
+  "ChartAnomalies", // Chart
   "ChartArea", // Chart
   "ChartAxis", // Chart
   "ChartBand", // Chart

@@ -14,6 +14,8 @@ export { default as ForestPlot } from "./ForestPlot/ForestPlot.svelte";
 export { default as RidgelineChart } from "./RidgelineChart/RidgelineChart.svelte";
 export { default as ScaleHeader } from "./CellGraphic/ScaleHeader.svelte";
 export { default as Chart } from "./Chart/Chart.svelte";
+export { default as ChartAnnotations } from "./Chart/ChartAnnotations.svelte";
+export { default as ChartAnomalies } from "./Chart/ChartAnomalies.svelte";
 export { default as ChartArea } from "./Chart/ChartArea.svelte";
 export { default as ChartAxis } from "./Chart/ChartAxis.svelte";
 export { default as ChartBand } from "./Chart/ChartBand.svelte";
@@ -76,6 +78,7 @@ export { default as RadialProgress } from "./RadialProgress/RadialProgress.svelt
 export { default as RangeIndicator } from "./RangeIndicator/RangeIndicator.svelte";
 export { default as RankBars } from "./RankBars/RankBars.svelte";
 export { default as RunPlan } from "./RunPlan/RunPlan.svelte";
+export { default as RetentionChart } from "./RetentionChart/RetentionChart.svelte";
 export { default as ScatterChart } from "./ScatterChart/ScatterChart.svelte";
 export { default as SegmentedProgress } from "./SegmentedProgress/SegmentedProgress.svelte";
 export { default as ShareOfTotal } from "./ShareOfTotal/ShareOfTotal.svelte";
@@ -93,6 +96,7 @@ export { timelineSpan } from "./TimelineBar/timeline.js";
 export { default as ThresholdSlider } from "./ThresholdSlider/ThresholdSlider.svelte";
 // eslint-disable-next-line no-restricted-syntax -- types only: sveld keeps this line in index.d.ts.
 export * from "./types.js";
+export { flagAnomalies } from "./utils/anomaly.js";
 export { boxStats } from "./utils/quantiles.js";
 export {
   categoricalColors,
