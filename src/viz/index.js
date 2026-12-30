@@ -125,9 +125,11 @@ export {
   vizColor,
 } from "./utils/tokens.js";
 export { default as UnitChart } from "./UnitChart/UnitChart.svelte";
+export { default as UpSetPlot } from "./UpSetPlot/UpSetPlot.svelte";
 export { default as UptimeBar } from "./UptimeBar/UptimeBar.svelte";
 export { default as VarianceIndicator } from "./VarianceIndicator/VarianceIndicator.svelte";
 export { default as ViolinPlot } from "./ViolinPlot/ViolinPlot.svelte";
 export { default as WaffleChart } from "./WaffleChart/WaffleChart.svelte";
 export { default as WaterfallChart } from "./WaterfallChart/WaterfallChart.svelte";
 export { default as WinLoss } from "./WinLoss/WinLoss.svelte";
+export { default as WordCloudChart } from "./WordCloudChart/WordCloudChart.svelte";

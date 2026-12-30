@@ -171,6 +171,23 @@ export const SETUPS: Record<string, Setup> = {
     props: { data: POINTS, axis: "day", value: "load", series: "zone" },
     to: { data: MORE_POINTS, hidden: ["east"], max: 100 },
   },
+  UpSetPlot: {
+    props: {
+      data: [{ in: ["a"] }, { in: ["a", "b"] }],
+      sets: [{ id: "a" }, { id: "b" }],
+      membership: "in",
+    },
+    to: {
+      data: [{ in: ["b"] }, { in: ["a", "b"] }, { in: ["b"] }],
+      sets: [{ id: "b" }, { id: "a", label: "First" }],
+      top: 1,
+      selected: "b",
+    },
+  },
+  WordCloudChart: {
+    props: { data: POINTS, word: "day", value: "load", group: "zone" },
+    to: { data: MORE_POINTS, hidden: ["east"], maxWords: 1 },
+  },
   ChoroplethChart: {
     props: { data: POINTS, features: FEATURES, region: "zone", value: "load" },
     to: { data: MORE_POINTS, projection: "equirectangular", selected: "east" },
