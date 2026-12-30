@@ -6,6 +6,7 @@ export { default as ActionBarButton } from "./ActionBar/ActionBarButton.svelte";
 export { default as ActionBarDivider } from "./ActionBar/ActionBarDivider.svelte";
 export { default as ActionBarGroup } from "./ActionBar/ActionBarGroup.svelte";
 export { default as ActionBarItem } from "./ActionBar/ActionBarItem.svelte";
+export { default as ActionBarText } from "./ActionBar/ActionBarText.svelte";
 export { default as ActionSet } from "./ActionSet/ActionSet.svelte";
 export { default as AgentAvatar } from "./AgentAvatar/AgentAvatar.svelte";
 export { default as AILabel } from "./AILabel/AILabel.svelte";

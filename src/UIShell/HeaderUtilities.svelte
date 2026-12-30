@@ -181,7 +181,7 @@
     const available = headerRoom(header, ref, wanted);
     $hintless = hinted !== undefined && hintRem > 0 && available < wanted - 1;
     const moreWidth = MORE_REM * rem;
-    const next = fitActionBar({
+    const { hidden: next } = fitActionBar({
       available,
       moreWidth,
       entries: [

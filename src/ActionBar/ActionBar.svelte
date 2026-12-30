@@ -2,13 +2,14 @@
   /**
    * @typedef {Object} ActionBarEntry
    * @property {string} id
-   * @property {"item" | "divider"} kind
+   * @property {"item" | "text" | "divider"} kind
    * @property {HTMLElement | undefined} node
    * @property {string | undefined} groupId
    * @property {number} priority
    * @property {boolean} pinned
    * @property {boolean} focusable - Takes a roving tab stop.
    * @property {boolean} managed - Holds controls of its own, whose tab stops the bar sets.
+   * @property {boolean} [grow] - Takes the room that is left, so it counts at its least size.
    * @property {string} [label] - The name in the "More" menu. This and the rest are a button's.
    * @property {import("../utils/icon-component.js").IconComponent} [icon]
    * @property {boolean} [disabled]
@@ -38,8 +39,8 @@
 
 <script>
   /**
-   * A toolbar of `ActionBarButton`, `ActionBarGroup`, `ActionBarDivider` and
-   * `ActionBarItem` children. It is one tab stop: the arrow keys, Home and
+   * A toolbar of `ActionBarButton`, `ActionBarGroup`, `ActionBarDivider`,
+   * `ActionBarItem` and `ActionBarText` children. It is one tab stop: the arrow keys, Home and
    * End move between the controls. When the bar is too narrow, the buttons
    * that no longer fit collapse into a "More" menu.
    *
@@ -68,6 +69,13 @@
    * @type {"horizontal" | "vertical"}
    */
   export let orientation = "horizontal";
+
+  /**
+   * Set to `true` for a bar from edge to edge of what it is above, such as a
+   * log, a diff or an editor: a line below it, a line between two parts, and
+   * every part as high as the bar. Has no effect on a vertical bar.
+   */
+  export let flush = false;
 
   /** Specify the name and tooltip of the "More" trigger. */
   export let moreText = "More";
@@ -107,6 +115,8 @@
   import { fitActionBar, sameIds } from "./action-bar-fit.js";
   import { caretAtEdge, controlOwnsKey } from "./action-bar-keys.js";
   import {
+    ACTION_BAR_LEAST_FIELD_PX,
+    ACTION_BAR_LEAST_TEXT_PX,
     ACTION_BAR_SIZE_PX,
     BUTTON_SIZE_BY_ACTION_BAR_SIZE,
   } from "./action-bar-sizes.js";
@@ -153,6 +163,8 @@
   /** @type {number | null} */
   let available = null;
   let fitQueued = false;
+  /** Whether what can't collapse is wider than the bar, and shrinks. */
+  let tight = false;
   let mounted = false;
 
   /** @type {null | HTMLButtonElement | HTMLAnchorElement} */
@@ -162,6 +174,7 @@
   let moreOpen = false;
 
   $: vertical = orientation === "vertical";
+  $: edgeToEdge = flush && !vertical;
   $: hiddenItems = $entries.filter(
     (entry) => entry.kind === "item" && $hidden.has(entry.id),
   );
@@ -186,7 +199,7 @@
     for (const entry of list) {
       if (entry.kind === "divider") {
         if (!divider) divider = entry.id;
-      } else if (collapsed.has(entry.id)) {
+      } else if (entry.kind === "item" && collapsed.has(entry.id)) {
         if (divider && model.length > 0)
           model.push({ type: "divider", id: divider });
         divider = "";
@@ -268,6 +281,19 @@
   }
 
   /**
+   * The size to count an entry at. One that grows counts at its least size: it
+   * holds the room of the buttons that collapsed, which they need to return.
+   * @param {ActionBarEntry} entry
+   * @returns {number}
+   */
+  function countedSize({ id, kind, node, grow }) {
+    if (kind === "divider" && edgeToEdge) return 0;
+    if (!grow || !node) return sizes.get(id) ?? 0;
+    // Not its `min-width`, which is 0 in a tight bar.
+    return Number.parseFloat(getComputedStyle(node).flexBasis) || 0;
+  }
+
+  /**
    * The size of an observed entry along the bar's axis, without reading
    * layout when the entry carries it.
    * @param {ResizeObserverEntry} entry
@@ -279,6 +305,25 @@
     if (box) return block ? box.blockSize : box.inlineSize;
     const target = /** @type {HTMLElement} */ (entry.target);
     return block ? target.offsetHeight : target.offsetWidth;
+  }
+
+  /**
+   * How an entry makes room in a tight bar. A text shrinks and goes before a
+   * pinned button does, and a field only shrinks.
+   * @param {ActionBarEntry} entry
+   * @returns {{ least?: number; lastResort?: number }}
+   */
+  function yielding(entry) {
+    if (vertical || entry.kind === "divider") return {};
+    if (entry.kind === "item" && !entry.managed) return { lastResort: 2 };
+    const least =
+      entry.kind === "text"
+        ? ACTION_BAR_LEAST_TEXT_PX
+        : ACTION_BAR_LEAST_FIELD_PX;
+    return {
+      least: Math.min(least, countedSize(entry)),
+      lastResort: entry.kind === "text" && !entry.grow ? 1 : undefined,
+    };
   }
 
   function queueFit() {
@@ -294,17 +339,22 @@
   function refit() {
     if (available === null) return;
     const list = $entries;
-    const next = fitActionBar({
-      available,
+    const { hidden: next, tight: nextTight } = fitActionBar({
+      // The first part of a flush bar has its line outside the bar.
+      available: available + (edgeToEdge ? 1 : 0),
       moreWidth: ACTION_BAR_SIZE_PX[size],
       entries: list.map((entry) => ({
         id: entry.id,
         kind: entry.kind,
-        width: sizes.get(entry.id) ?? 0,
+        width: countedSize(entry),
         priority: entry.priority,
         pinned: entry.pinned,
+        ...yielding(entry),
       })),
     });
+    // What was shrunk has its own size again.
+    if (tight && !nextTight) tick().then(remeasure);
+    tight = nextTight;
     const changed = !sameIds(next, $hidden);
 
     // Focus on a button that is about to collapse goes to "More" once the
@@ -374,8 +424,11 @@
           entry.id,
           observeResize(node, (observed) => {
             const value = axisSize(observed, orientation === "vertical");
-            // A collapsed entry measures 0: keep the size it had.
-            if (value > 0) sizes.set(entry.id, value);
+            // A collapsed entry measures 0, and one in a tight bar less than
+            // it needs: keep the size it had.
+            if (value > 0 && !(tight && sizes.has(entry.id))) {
+              sizes.set(entry.id, value);
+            }
             queueFit();
           }),
         );
@@ -430,19 +483,27 @@
     };
   });
 
-  // The axis changed, so every size read along the old one is stale: read
-  // them once more, and observe the bar again for the room.
-  let previousOrientation = orientation;
-  $: if (orientation !== previousOrientation) {
-    previousOrientation = orientation;
+  /** Read the size of every entry that shows once more. */
+  function remeasure() {
     const block = orientation === "vertical";
     for (const entry of $entries) {
       const value = block ? entry.node?.offsetHeight : entry.node?.offsetWidth;
       if (value) sizes.set(entry.id, value);
     }
+    queueFit();
+  }
+
+  // The axis changed, so every size read along the old one is stale. The bar
+  // is observed again for the room.
+  let previousOrientation = orientation;
+  $: if (orientation !== previousOrientation) {
+    previousOrientation = orientation;
+    remeasure();
     stopRoot();
     stopRoot = observeRoot();
   }
+
+  $: if (mounted && edgeToEdge !== undefined) queueFit();
 
   /** @param {FocusEvent} event */
   function handleFocusin(event) {
@@ -552,6 +613,8 @@
   class:bx--action-bar--md={size === "md"}
   class:bx--action-bar--lg={size === "lg"}
   class:bx--action-bar--vertical={vertical}
+  class:bx--action-bar--flush={edgeToEdge}
+  class:bx--action-bar--tight={tight && !vertical}
   on:click|capture={handleClickCapture}
   on:mousedown={handleMousedown}
   on:focusin={handleFocusin}

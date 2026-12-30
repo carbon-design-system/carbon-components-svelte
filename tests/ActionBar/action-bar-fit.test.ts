@@ -21,7 +21,7 @@ const divider = (id: string): FitEntry => ({
   pinned: false,
 });
 const hiddenIds = (entries: FitEntry[], available: number) =>
-  [...fitActionBar({ entries, available, moreWidth: 40 })].sort();
+  [...fitActionBar({ entries, available, moreWidth: 40 }).hidden].sort();
 
 describe("fitActionBar", () => {
   it("collapses nothing while everything fits, trigger or not", () => {
@@ -53,6 +53,36 @@ describe("fitActionBar", () => {
   it("never collapses a pinned entry, even when it overflows", () => {
     const entries = [item("a", { pinned: true }), item("b"), item("c")];
     expect(hiddenIds(entries, 10)).toEqual(["b", "c"]);
+  });
+
+  it("shrinks, then drops the texts, then a pinned button", () => {
+    const text = (id: string) =>
+      item(id, { kind: "text", width: 120, least: 72, lastResort: 1 });
+    const entries = [
+      item("field", { pinned: true, width: 100, least: 64 }),
+      text("t1"),
+      item("a"),
+      text("t2"),
+      item("run", { pinned: true, width: 80, lastResort: 2 }),
+    ];
+    const fit = (available: number) => {
+      const { hidden, tight } = fitActionBar({
+        entries,
+        available,
+        moreWidth: 40,
+      });
+      return { hidden: [...hidden], tight };
+    };
+    expect(fit(460)).toEqual({ hidden: [], tight: false });
+    // Without its button, 100 + 120 + 120 + 80 and the trigger need as much.
+    expect(fit(459)).toEqual({ hidden: ["a"], tight: true });
+    // The field keeps its 100 while a text can go: 100 + 72 + 72 + 80 + 40.
+    expect(fit(364)).toEqual({ hidden: ["a"], tight: true });
+    expect(fit(363)).toEqual({ hidden: ["a", "t2"], tight: true });
+    expect(fit(291)).toEqual({ hidden: ["a", "t2", "t1"], tight: true });
+    // 64 + 80 + 40.
+    expect(fit(184)).toEqual({ hidden: ["a", "t2", "t1"], tight: true });
+    expect(fit(183)).toEqual({ hidden: ["a", "t2", "t1", "run"], tight: true });
   });
 
   it("shows a divider only between two buttons that show", () => {
@@ -100,9 +130,7 @@ describe("fitActionBar", () => {
     for (const available of [40000, 39999, 20000, 1234, 79, 0]) {
       const fitting = Math.floor((available - 40) / 40);
       const expected = available >= 40000 ? 0 : 1000 - Math.max(0, fitting);
-      expect(fitActionBar({ entries, available, moreWidth: 40 }).size).toBe(
-        expected,
-      );
+      expect(hiddenIds(entries, available)).toHaveLength(expected);
     }
   });
 });
