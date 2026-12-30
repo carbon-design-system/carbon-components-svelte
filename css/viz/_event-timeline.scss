@@ -84,6 +84,7 @@
     .#{$prefix}--viz-timeline__count {
       border-color: CanvasText;
       background: Canvas;
+      box-shadow: inset 0 0 0 to-rem(2px) var(--bx-viz-color, transparent);
       color: CanvasText;
       forced-color-adjust: none;
     }
@@ -97,6 +98,14 @@
     .#{$prefix}--viz-timeline__event--selected
       > .#{$prefix}--viz-timeline__count {
       box-shadow:
+        0 0 0 to-rem(1px) Canvas,
+        0 0 0 to-rem(3px) Highlight;
+    }
+
+    .#{$prefix}--viz-timeline__event--selected
+      > .#{$prefix}--viz-timeline__count {
+      box-shadow:
+        inset 0 0 0 to-rem(2px) var(--bx-viz-color, transparent),
         0 0 0 to-rem(1px) Canvas,
         0 0 0 to-rem(3px) Highlight;
     }
