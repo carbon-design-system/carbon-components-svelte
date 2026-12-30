@@ -164,12 +164,9 @@
    */
   export let ref = null;
 
-  import { createEventDispatcher, onMount } from "svelte";
+  import { createEventDispatcher } from "svelte";
   import { getDateTimeFormatter } from "../../utils/intl-formatter-cache.js";
-  import { overflowTitle } from "../../utils/overflow-title.js";
   import ChartFrame from "../Chart/ChartFrame.svelte";
-  import { labelWidth as textWidth } from "../Chart/label-layout.js";
-  import { joinSync } from "../Chart/sync.js";
   import { toAccessor } from "../utils/accessor.js";
   import { formatDuration } from "../utils/format-compact.js";
   import {
@@ -178,21 +175,16 @@
     getPageColors,
     pinnedColor,
   } from "../utils/page-colors.js";
-  import { rovingButtons } from "../utils/roving-buttons.js";
   import { stateShape } from "../utils/state-shape.js";
-  import { timeAxis } from "../utils/time-ticks.js";
   import { categoricalColors, onColor } from "../utils/tokens.js";
+  import TimelineRows from "./TimelineRows.svelte";
   import { buildStateTimeline } from "./state-timeline-geometry.js";
+  import { AXIS, ROW_GAP, timelineRoom } from "./timeline-room.js";
 
   const dispatch = createEventDispatcher();
   const pageColors = getPageColors();
 
   const ROW = { sm: 8, md: 20, lg: 28 };
-  const ROW_GAP = 4;
-  const AXIS = 24;
-  const LABEL_GAP = 8;
-  /** Where the plot of a `Chart` ends too, so the times line up. */
-  const END = 16;
   /** The tallest a row gets when the chart fills the screen. */
   const MAX_ROW = 64;
 
@@ -202,23 +194,6 @@
   let focusedIndex = 0;
   /** The span under the pointer or the keys. */
   let hoveredId = "";
-
-  /**
-   * The moment under the pointer, here or in a chart with the same `syncId`.
-   * @type {number | null}
-   */
-  let cursor = null;
-
-  /** @type {ReturnType<typeof joinSync> | null} */
-  let channel = null;
-  let mounted = false;
-
-  onMount(() => {
-    mounted = true;
-    return () => channel?.leave();
-  });
-
-  $: if (mounted) join(syncId);
 
   // Depends on the data and the options only, so hover never rebuilds it.
   $: timeline = buildStateTimeline(data, {
@@ -230,7 +205,6 @@
     order: Object.keys(states),
     utc,
   });
-  $: length = timeline.domain[1] - timeline.domain[0];
   $: ready = !loading && !error && timeline.rows.length > 0;
   $: count = ready ? timeline.rows.length : placeholderRows;
   $: rowSize = Math.max(
@@ -238,23 +212,11 @@
     Math.min(MAX_ROW, (room - AXIS) / count - ROW_GAP),
   );
   $: layoutWidth = measured || 640;
-  $: side =
-    labelWidth ??
-    Math.min(
-      layoutWidth * 0.4,
-      Math.max(
-        END,
-        ...timeline.rows.map(({ key }) => LABEL_GAP + textWidth(key)),
-      ),
-    );
-  $: plotWidth = Math.max(40, layoutWidth - side - END);
-  $: axisTicks = timeAxis(timeline.domain, plotWidth, {
-    measure: textWidth,
-    locale,
-    utc,
-  });
-  $: cursorAt =
-    cursor === null ? -1 : ((cursor - timeline.domain[0]) / length) * 100;
+  $: ({ side, plotWidth } = timelineRoom(
+    timeline.rows.map(({ key }) => key),
+    layoutWidth,
+    labelWidth,
+  ));
   $: writeTimes = getDateTimeFormatter(locale, {
     dateStyle: "medium",
     ...(timeline.timed && { timeStyle: "short" }),
@@ -322,35 +284,6 @@
    */
   function isMarked(key, context) {
     return key in context && context[key] !== CONTEXT_COLOR;
-  }
-
-  /** @param {string | undefined} id */
-  function join(id) {
-    channel?.leave();
-    cursor = null;
-    channel = id
-      ? joinSync(id, (message) => {
-          if (message.kind === "hover") cursor = message.x;
-        })
-      : null;
-  }
-
-  /** @param {MouseEvent & { currentTarget: HTMLElement }} event */
-  function onTrackMove(event) {
-    if (!channel) return;
-    const box = event.currentTarget.getBoundingClientRect();
-    const part = Math.max(
-      0,
-      Math.min(1, (event.clientX - box.left) / box.width),
-    );
-    cursor = timeline.domain[0] + part * length;
-    channel.publish({ kind: "hover", x: cursor, shown: true });
-  }
-
-  function onTrackLeave() {
-    if (!channel) return;
-    cursor = null;
-    channel.publish({ kind: "hover", x: null, shown: false });
   }
 
   /** @param {typeof all[number]} span */
@@ -429,13 +362,21 @@
     room = next.height;
   }}
 >
-  <!-- Time runs left to right in every direction, as in Chart. -->
-  <table
-    class:bx--viz-timeline={true}
-    dir="ltr"
-    aria-label={title || undefined}
-    style:--bx-viz-row="{rowSize}px"
-    use:rovingButtons={{
+  <TimelineRows
+    rows={timeline.rows.map(({ key }) => ({
+      key,
+      strong: isMarked(key, grays),
+    }))}
+    domain={timeline.domain}
+    room={{ side, plotWidth }}
+    {rowSize}
+    {title}
+    {rowHeader}
+    range={writeTimes.formatRange(timeline.domain[0], timeline.domain[1])}
+    {syncId}
+    {utc}
+    {locale}
+    roving={{
       enabled: selectable,
       selector: ".bx--viz-timeline__button",
       orientation: "grid",
@@ -444,114 +385,60 @@
         focusedIndex = index;
       },
     }}
+    let:index
   >
-    <!-- The head is out of the layout, so it can't size the columns. -->
-    <colgroup>
-      <col style:width="{side}px" />
-      <col />
-    </colgroup>
-    <thead class:bx--visually-hidden={true}>
-      <tr>
-        <th scope="col">{rowHeader}</th>
-        <th scope="col"
-          >{writeTimes.formatRange(timeline.domain[0], timeline.domain[1])}</th
-        >
-      </tr>
-    </thead>
-    <tbody>
-      {#each timeline.rows as { key, spans } (key)}
-        <tr>
-          <th
-            scope="row"
-            class:bx--viz-timeline__name={true}
-            class:bx--viz-timeline__name--strong={isMarked(key, grays)}
-            use:overflowTitle><bdi>{key}</bdi></th
+    {@const { key, spans } = timeline.rows[index]}
+    {#each spans as span (span.id)}
+      {@const { color, shape } = looks[span.state]}
+      {@const gray = marksRows && !isMarked(key, grays)}
+      {@const text = describe(span)}
+      <!-- A button when it can be picked. -->
+      <!-- svelte-ignore a11y-no-static-element-interactions -->
+      <svelte:element
+        this={selectable ? "button" : "span"}
+        type={selectable ? "button" : undefined}
+        class:bx--viz-timeline__span={true}
+        class:bx--viz-timeline__button={selectable}
+        class:bx--viz-timeline__span--selected={selectable &&
+          span.id === selected}
+        class:bx--viz-shape--thin={shape === "thin"}
+        class:bx--viz-shape--striped={shape === "striped"}
+        class:bx--viz-shape--hollow={shape === "hollow"}
+        class:bx--viz-shape--outline={shape === "outline"}
+        tabindex={selectable
+          ? all.indexOf(span) === tabStopIndex
+            ? 0
+            : -1
+          : undefined}
+        aria-pressed={selectable ? span.id === selected : undefined}
+        aria-label={selectable ? text : undefined}
+        style:--bx-viz-color={gray ? CONTEXT_COLOR : color}
+        style:--bx-viz-on={gray ? undefined : onColor(color)}
+        style:left="{span.start}%"
+        style:width="{span.width}%"
+        on:click={(/** @type {MouseEvent} */ event) => {
+          if (selectable) select(span, event);
+        }}
+        on:mouseenter={() => hover(span)}
+        on:mouseleave={() => hover(null)}
+        on:focus={() => {
+          focusedIndex = all.indexOf(span);
+          hover(span);
+        }}
+        on:blur={() => hover(null)}
+        on:keydown={onKeydown}
+      >
+        {#if !selectable}
+          <span class:bx--visually-hidden={true}>{text}</span>
+        {/if}
+        {#if labels && size !== "sm" && shape !== "thin"}
+          <span class:bx--viz-timeline__state={true} aria-hidden="true"
+            >{span.state}</span
           >
-          <td class:bx--viz-timeline__cell={true}>
-            <!-- svelte-ignore a11y-no-static-element-interactions -->
-            <div
-              class:bx--viz-timeline__track={true}
-              on:mousemove={onTrackMove}
-              on:mouseleave={onTrackLeave}
-            >
-              {#each spans as span (span.id)}
-                {@const { color, shape } = looks[span.state]}
-                {@const gray = marksRows && !isMarked(key, grays)}
-                {@const text = describe(span)}
-                <!-- A button when it can be picked. -->
-                <!-- svelte-ignore a11y-no-static-element-interactions -->
-                <svelte:element
-                  this={selectable ? "button" : "span"}
-                  type={selectable ? "button" : undefined}
-                  class:bx--viz-timeline__span={true}
-                  class:bx--viz-timeline__button={selectable}
-                  class:bx--viz-timeline__span--selected={selectable &&
-                    span.id === selected}
-                  class:bx--viz-shape--thin={shape === "thin"}
-                  class:bx--viz-shape--striped={shape === "striped"}
-                  class:bx--viz-shape--hollow={shape === "hollow"}
-                  class:bx--viz-shape--outline={shape === "outline"}
-                  tabindex={selectable
-                    ? all.indexOf(span) === tabStopIndex
-                      ? 0
-                      : -1
-                    : undefined}
-                  aria-pressed={selectable ? span.id === selected : undefined}
-                  aria-label={selectable ? text : undefined}
-                  style:--bx-viz-color={gray ? CONTEXT_COLOR : color}
-                  style:--bx-viz-on={gray ? undefined : onColor(color)}
-                  style:left="{span.start}%"
-                  style:width="{span.width}%"
-                  on:click={(/** @type {MouseEvent} */ event) => {
-                    if (selectable) select(span, event);
-                  }}
-                  on:mouseenter={() => hover(span)}
-                  on:mouseleave={() => hover(null)}
-                  on:focus={() => {
-                    focusedIndex = all.indexOf(span);
-                    hover(span);
-                  }}
-                  on:blur={() => hover(null)}
-                  on:keydown={onKeydown}
-                >
-                  {#if !selectable}
-                    <span class:bx--visually-hidden={true}>{text}</span>
-                  {/if}
-                  {#if labels && size !== "sm" && shape !== "thin"}
-                    <span
-                      class:bx--viz-timeline__state={true}
-                      aria-hidden="true">{span.state}</span
-                    >
-                  {/if}
-                </svelte:element>
-              {/each}
-              {#if cursorAt >= 0 && cursorAt <= 100}
-                <span
-                  class:bx--viz-timeline__cursor={true}
-                  style:left="{cursorAt}%"
-                ></span>
-              {/if}
-            </div>
-          </td>
-        </tr>
-      {/each}
-    </tbody>
-    <tfoot aria-hidden="true">
-      <tr>
-        <td></td>
-        <td class:bx--viz-timeline__cell={true}>
-          <div class:bx--viz-timeline__axis={true}>
-            {#each axisTicks as { value, x, label } (value)}
-              <span
-                class:bx--viz-timeline__tick={true}
-                style:left="{(x / plotWidth) * 100}%">{label}</span
-              >
-            {/each}
-          </div>
-        </td>
-      </tr>
-    </tfoot>
-  </table>
+        {/if}
+      </svelte:element>
+    {/each}
+  </TimelineRows>
   <svelte:fragment slot="actions"><slot name="actions" /></svelte:fragment>
   <svelte:fragment slot="empty">
     <slot name="empty">{emptyText}</slot>
