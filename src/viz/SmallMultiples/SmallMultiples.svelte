@@ -6,6 +6,7 @@
   /**
    * @restProps {figure}
    * @slot {{ facet: string; rows: T[]; index: number; yDomain: [number, number] | undefined; xDomain: [number, number] | undefined; syncId: string | undefined }}
+   * @slot {{ x: number | null }} actions - The end of the title's row. `x` is where the shared cursor is, or `null` without one: a time in milliseconds, a number, or the index of a category.
    */
 
   /**
@@ -74,10 +75,12 @@
    */
   export let ref = null;
 
-  import { setContext } from "svelte";
+  import { onMount, setContext } from "svelte";
   import { writable } from "svelte/store";
+  import { overflowTitle } from "../../utils/overflow-title.js";
   import { uniqueId } from "../../utils/unique-id.js";
   import { FACETS_CONTEXT } from "../Chart/context.js";
+  import { joinSync } from "../Chart/sync.js";
   import { groupBy, toAccessor } from "../utils/accessor.js";
   import { niceDomain } from "../utils/ticks.js";
 
@@ -85,6 +88,15 @@
   const tooltipAlignStore = writable(tooltipAlign);
   $: tooltipAlignStore.set(tooltipAlign);
   setContext(FACETS_CONTEXT, { tooltipAlign: tooltipAlignStore });
+
+  /** @type {number | null} */
+  let cursor = null;
+  onMount(() => {
+    const { leave } = joinSync(syncId, (message) => {
+      if (message.kind === "hover") cursor = message.x;
+    });
+    return leave;
+  });
 
   $: facetOf = toAccessor(facet);
   $: groups = [...groupBy(data, (row, i) => String(facetOf(row, i)))];
@@ -122,7 +134,20 @@
 
 <figure bind:this={ref} class:bx--viz-facets={true} {...$$restProps}>
   {#if title}
-    <figcaption class:bx--viz-chart__title={true}>{title}</figcaption>
+    <figcaption
+      dir={$$slots.actions ? "auto" : undefined}
+      class:bx--viz-chart__title={true}
+      class:bx--viz-facets__title={$$slots.actions}
+      use:overflowTitle={{ lazy: true }}
+    >
+      {title}
+    </figcaption>
+  {/if}
+  {#if $$slots.actions}
+    <!-- Beside the caption: in it, the time would be in the figure's name. -->
+    <div dir="auto" class:bx--viz-facets__actions={true}>
+      <slot name="actions" x={cursor} />
+    </div>
   {/if}
   <div
     class:bx--viz-facets__grid={true}

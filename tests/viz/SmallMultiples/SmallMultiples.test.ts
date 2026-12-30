@@ -52,6 +52,19 @@ describe("SmallMultiples", () => {
     expect(screen.getByTestId("Paris").closest("[aria-live]")).toBeNull();
   });
 
+  it("tells the actions where the cursor is, and keeps it out of the name", async () => {
+    render(SmallMultiples);
+    expect(screen.getByTestId("at")).toHaveTextContent("null");
+
+    chart("Paris").focus();
+    await user.keyboard("{End}");
+    expect(screen.getByTestId("at")).toHaveTextContent("3");
+    expect(document.querySelector("figcaption")).toHaveTextContent(/^Load$/);
+
+    await user.keyboard("{Escape}");
+    expect(screen.getByTestId("at")).toHaveTextContent("null");
+  });
+
   it("keeps the cursor in one chart without syncHover", async () => {
     render(SmallMultiples, { options: { syncHover: false } });
 

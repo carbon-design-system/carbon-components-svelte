@@ -3,12 +3,32 @@
 /// @group viz
 @mixin viz-small-multiples {
   .#{$prefix}--viz-facets {
+    display: grid;
+    align-items: center;
     margin: 0;
     color: $text-primary;
+    gap: $carbon--spacing-05;
+    grid-template-columns: minmax(0, 1fr) auto;
   }
 
-  .#{$prefix}--viz-facets > .#{$prefix}--viz-chart__title {
-    margin-block-end: $carbon--spacing-05;
+  // One line, whether or not something stands beside it, and as high without a
+  // cursor as with one: the charts stay where they are.
+  .#{$prefix}--viz-facets__title {
+    overflow: hidden;
+    justify-self: start;
+    max-inline-size: 100%;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .#{$prefix}--viz-facets__actions {
+    @include type-style("body-compact-01");
+
+    color: $text-secondary;
+    font-variant-numeric: tabular-nums;
+    grid-column: 2;
+    min-block-size: to-rem(18px);
+    white-space: nowrap;
   }
 
   // As many columns as asked for, and fewer where one would be too narrow.
@@ -17,6 +37,7 @@
 
     display: grid;
     gap: var(--bx-viz-gap);
+    grid-column: 1 / -1;
     grid-template-columns: repeat(
       auto-fill,
       minmax(
