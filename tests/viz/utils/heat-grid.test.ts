@@ -4,6 +4,7 @@ import {
   heatColor,
   isPale,
   rampDomain,
+  rampKey,
 } from "../../../src/viz/utils/heat-grid.js";
 
 type Row = { day: string; block: string; n: number };
@@ -99,11 +100,34 @@ describe("heatColor", () => {
     );
   });
 
-  test("uses the top of the ramp for a flat domain", () => {
-    expect(heatColor(3, [3, 3], "teal").color).toBe(
-      "var(--cds-viz-seq-teal-11)",
-    );
+  test("gives equal values a color between, or that of their side of zero", () => {
+    const equal = (value: number, palette: "teal" | "red-cyan") => ({
+      color: heatColor(value, [value, value], palette).color,
+      isPale: isPale(value, [value, value], palette),
+    });
+    expect(equal(3, "teal")).toEqual({
+      color: "var(--cds-viz-seq-teal-07)",
+      isPale: false,
+    });
+    expect(equal(4, "red-cyan")).toEqual({
+      color: "var(--cds-viz-div-red-cyan-13)",
+      isPale: false,
+    });
+    expect(equal(-4, "red-cyan").color).toBe("var(--cds-viz-div-red-cyan-05)");
+    expect(equal(0, "red-cyan")).toEqual({
+      color: "var(--cds-viz-div-red-cyan-09)",
+      isPale: true,
+    });
   });
+});
+
+test("the key of a ramp has one value and one color for equal values", () => {
+  const key = rampKey([4, 4], "blue", String);
+  expect(key).toMatchObject({ from: "4", to: "" });
+  expect(key.steps).toHaveLength(1);
+  expect(
+    rampKey([0, 8], "blue", String).steps.map(({ label }) => label),
+  ).toEqual(["0", "2", "4", "6", "8"]);
 });
 
 describe("buildHeatGrid with a diverging palette", () => {

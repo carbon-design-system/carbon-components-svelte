@@ -9,6 +9,8 @@ import {
 } from "./color-scale.js";
 
 const DIVERGING = ["red-cyan", "purple-teal"];
+/** What the key shows of a ramp. */
+const KEY_STEPS = [0, 0.25, 0.5, 0.75, 1];
 
 /**
  * The ends of a ramp for values from `low` to `high`. Where they lie on both
@@ -26,6 +28,18 @@ export function rampDomain([low, high], palette) {
 }
 
 /**
+ * How far a value is from the middle of a diverging palette, from -1 to 1.
+ * With one value there is no middle to go by, so its sign decides.
+ *
+ * @param {number} value
+ * @param {readonly [number, number]} domain
+ */
+function divergingPart(value, [low, high]) {
+  if (high === low) return Math.sign(value) / 2;
+  return Math.min(1, Math.max(-1, (2 * (value - low)) / (high - low) - 1));
+}
+
+/**
  * Whether a value has the palest color of a diverging palette, which hardly
  * stands out from the background.
  *
@@ -35,17 +49,16 @@ export function rampDomain([low, high], palette) {
  */
 export function isPale(value, domain, palette) {
   if (!DIVERGING.includes(palette)) return false;
-  const half = (domain[1] - domain[0]) / 2;
-  if (half <= 0) return true;
-  const part = (value - domain[0] - half) / half;
-  return Math.abs(divergingStep(part) - divergingStep(0)) <= 1;
+  const step = divergingStep(divergingPart(value, domain));
+  return Math.abs(step - divergingStep(0)) <= 1;
 }
 
 /**
  * Color and label color for a value on a ramp. A sequential ramp runs from
  * `domain[0]` to `domain[1]`, starting at step 02 so the lowest value still
  * stands out from the background. A diverging ramp is centered on the middle
- * of the domain.
+ * of the domain. Where all values are the same, none is high or low, so they
+ * have a color between.
  *
  * @param {number} value
  * @param {readonly [number, number]} domain
@@ -53,11 +66,8 @@ export function isPale(value, domain, palette) {
  * @returns {{ color: string; textColor: string }}
  */
 export function heatColor(value, domain, palette) {
-  const span = domain[1] - domain[0];
   if (DIVERGING.includes(palette)) {
-    const mid = (domain[0] + domain[1]) / 2;
-    const t =
-      span > 0 ? Math.min(1, Math.max(-1, (value - mid) / (span / 2))) : 0;
+    const t = divergingPart(value, domain);
     return {
       color: divergingColor(
         t,
@@ -66,11 +76,38 @@ export function heatColor(value, domain, palette) {
       textColor: contrastTextColor(divergingStep(t), "diverging"),
     };
   }
-  const t = span > 0 ? Math.min(1, Math.max(0, (value - domain[0]) / span)) : 1;
+  const span = domain[1] - domain[0];
+  const t =
+    span === 0 ? 0.5 : Math.min(1, Math.max(0, (value - domain[0]) / span));
   const hue = /** @type {import("./tokens.d.ts").VizSequentialHue} */ (palette);
   return {
     color: sequentialColor(t, hue, { minStep: 2 }),
     textColor: contrastTextColor(sequentialStep(t, { minStep: 2 })),
+  };
+}
+
+/**
+ * The key of a ramp: its ends and some colors between, or one of each where
+ * all values are the same.
+ *
+ * @param {readonly [number, number]} domain
+ * @param {import("./heat-grid.d.ts").HeatPalette} palette
+ * @param {(value: number) => string} write
+ * @returns {import("./heat-grid.d.ts").RampKey}
+ */
+export function rampKey(domain, palette, write) {
+  const [low, high] = domain;
+  const isFlat = low === high;
+  return {
+    from: write(low),
+    to: isFlat ? "" : write(high),
+    steps: (isFlat ? [0] : KEY_STEPS).map((part) => {
+      const value = low + (high - low) * part;
+      return {
+        label: write(value),
+        color: heatColor(value, domain, palette).color,
+      };
+    }),
   };
 }
 
