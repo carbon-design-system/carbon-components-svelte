@@ -14,7 +14,7 @@ Set `paths` to the files, in any order. The folders come from the paths, before 
 
 <FileSource src="/framed/FileTree/FileTree" />
 
-`FileTree` is a [TreeView](/components/TreeView) for files. It has the same keys, and takes the same props, such as `multiselect`, `selectionMode` and [`virtualize`](/components/TreeView#virtualization) for a project with thousands of files. For other things than files, use `TreeView`.
+`FileTree` is a [TreeView](/components/TreeView) for files. It has the same keys, and takes the same props, such as [`variant`](/components/TreeView#ghost), `multiselect`, `selectionMode` and [`virtualize`](/components/TreeView#virtualization) for a project with thousands of files. For other things than files, use `TreeView`.
 
 ### Changes and problems
 
