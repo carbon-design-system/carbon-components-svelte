@@ -123,8 +123,9 @@
   /**
    * A key from low to high, for a chart that shows amounts as colors. The
    * label of a step is for the image, which has no room for a ramp. `to` is
-   * empty where all amounts are the same.
-   * @type {{ from: string; to: string; steps: ReadonlyArray<{ label: string; color: string }> } | null}
+   * empty where all amounts are the same, and `none` is the name of what has
+   * no amount.
+   * @type {{ from: string; to: string; steps: ReadonlyArray<{ label: string; color: string }>; none?: string } | null}
    */
   export let ramp = null;
 
@@ -505,12 +506,15 @@
     <div class:bx--viz-heatmap__legend={true} aria-hidden="true">
       <bdi>{ramp.from}</bdi>
       <span class:bx--viz-heatmap__ramp={true}>
-        {#each ramp.steps as { label, color } (label)}
+        {#each ramp.steps as { label, color } (`${label} ${color}`)}
           <span style:--bx-viz-color={color}></span>
         {/each}
       </span>
       {#if ramp.to}
         <bdi>{ramp.to}</bdi>
+      {/if}
+      {#if ramp.none}
+        <span class:bx--viz-chart__none={true}><bdi>{ramp.none}</bdi></span>
       {/if}
     </div>
   {/if}

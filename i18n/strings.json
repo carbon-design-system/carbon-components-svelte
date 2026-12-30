@@ -674,6 +674,27 @@
       "defaultKind": "text"
     },
     {
+      "component": "ChoroplethChart",
+      "prop": "emptyText",
+      "type": "string",
+      "default": "No data",
+      "defaultKind": "text"
+    },
+    {
+      "component": "ChoroplethChart",
+      "prop": "errorText",
+      "type": "string",
+      "default": "Could not load this chart",
+      "defaultKind": "text"
+    },
+    {
+      "component": "ChoroplethChart",
+      "prop": "noValueText",
+      "type": "string",
+      "default": "No data",
+      "defaultKind": "text"
+    },
+    {
       "component": "CidrInput",
       "prop": "formatInvalidText",
       "type": "(family: \"ipv4\" | \"ipv6\" | \"any\") => string",
@@ -5403,6 +5424,27 @@
       "prop": "labelText",
       "type": "string",
       "default": "",
+      "defaultKind": "text"
+    },
+    {
+      "component": "TileGridMap",
+      "prop": "emptyText",
+      "type": "string",
+      "default": "No data",
+      "defaultKind": "text"
+    },
+    {
+      "component": "TileGridMap",
+      "prop": "errorText",
+      "type": "string",
+      "default": "Could not load this chart",
+      "defaultKind": "text"
+    },
+    {
+      "component": "TileGridMap",
+      "prop": "noValueText",
+      "type": "string",
+      "default": "No data",
       "defaultKind": "text"
     },
     {

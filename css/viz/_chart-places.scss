@@ -1,0 +1,164 @@
+/// ChoroplethChart and TileGridMap: regions in the colors of a ramp, whose
+/// key is that of the heatmap.
+/// @access private
+/// @group viz
+@mixin viz-chart-places {
+  // In the key, what has no amount.
+  .#{$prefix}--viz-chart__none {
+    display: inline-flex;
+    align-items: center;
+    column-gap: $carbon--spacing-02;
+    margin-inline-start: $carbon--spacing-05;
+
+    &::before {
+      border: 1px solid $border-strong;
+      background: repeating-linear-gradient(
+        -45deg,
+        #{$border-subtle} 0,
+        #{$border-subtle} to-rem(1px),
+        transparent to-rem(1px),
+        transparent to-rem(5px)
+      );
+      block-size: to-rem(8px);
+      content: "";
+      inline-size: to-rem(12px);
+    }
+  }
+
+  .#{$prefix}--viz-map__region,
+  .#{$prefix}--viz-tile__area {
+    fill: var(--bx-viz-color);
+  }
+
+  // Hatched like a cell of the heatmap, as the middle of a diverging ramp is
+  // the color of the page too.
+  .#{$prefix}--viz-hatch__area {
+    fill: var(--bx-viz-surface, #{$background});
+  }
+
+  .#{$prefix}--viz-hatch__line {
+    fill: $border-subtle;
+  }
+
+  .#{$prefix}--viz-map__region {
+    fill-rule: evenodd;
+  }
+
+  // The page shows between two regions of the same color.
+  .#{$prefix}--viz-map__region,
+  .#{$prefix}--viz-map__halo,
+  .#{$prefix}--viz-tile__halo {
+    stroke: var(--bx-viz-surface, #{$background});
+    stroke-linejoin: round;
+  }
+
+  .#{$prefix}--viz-map__line,
+  .#{$prefix}--viz-map__halo,
+  .#{$prefix}--viz-map__mark,
+  .#{$prefix}--viz-tile__line,
+  .#{$prefix}--viz-tile__halo,
+  .#{$prefix}--viz-tile__mark {
+    fill: none;
+    pointer-events: none;
+  }
+
+  .#{$prefix}--viz-map__line,
+  .#{$prefix}--viz-tile__line {
+    stroke: $border-strong;
+    stroke-linejoin: round;
+  }
+
+  // The middle of a diverging ramp is the color of the page.
+  .#{$prefix}--viz-map__line--pale,
+  .#{$prefix}--viz-tile--pale .#{$prefix}--viz-tile__line {
+    stroke: $border-subtle;
+  }
+
+  .#{$prefix}--viz-map__region--selectable,
+  .#{$prefix}--viz-tile--selectable {
+    cursor: pointer;
+  }
+
+  .#{$prefix}--viz-map__halo {
+    stroke-width: 4;
+  }
+
+  .#{$prefix}--viz-map__mark {
+    stroke: $border-inverse;
+    stroke-linejoin: round;
+  }
+
+  .#{$prefix}--viz-map__mark--selected {
+    stroke-width: 2;
+  }
+
+  .#{$prefix}--viz-tile__mark {
+    stroke: $border-inverse;
+  }
+
+  .#{$prefix}--viz-tile__text {
+    fill: var(--bx-viz-on-color, #{$text-secondary});
+    font-variant-numeric: tabular-nums;
+    pointer-events: none;
+
+    @include type-style("label-01");
+  }
+
+  // Over the hatch.
+  .#{$prefix}--viz-tile--empty .#{$prefix}--viz-tile__text {
+    paint-order: stroke;
+    stroke: var(--bx-viz-surface, #{$background});
+    stroke-linejoin: round;
+    stroke-width: 4;
+  }
+
+  @media (forced-colors: active) {
+    .#{$prefix}--viz-chart__none::before {
+      border-color: CanvasText;
+      background: repeating-linear-gradient(
+        -45deg,
+        CanvasText 0,
+        CanvasText to-rem(1px),
+        Canvas to-rem(1px),
+        Canvas to-rem(5px)
+      );
+      forced-color-adjust: none;
+    }
+
+    .#{$prefix}--viz-hatch__area {
+      fill: Canvas;
+    }
+
+    .#{$prefix}--viz-hatch__line {
+      fill: CanvasText;
+      fill-opacity: 0.25;
+    }
+
+    .#{$prefix}--viz-map__region,
+    .#{$prefix}--viz-map__halo,
+    .#{$prefix}--viz-tile__halo {
+      stroke: Canvas;
+    }
+
+    .#{$prefix}--viz-map__line,
+    .#{$prefix}--viz-tile .#{$prefix}--viz-tile__line,
+    .#{$prefix}--viz-map__mark,
+    .#{$prefix}--viz-tile__mark {
+      stroke: CanvasText;
+    }
+
+    .#{$prefix}--viz-map__mark--selected,
+    .#{$prefix}--viz-tile--selected .#{$prefix}--viz-tile__mark {
+      stroke: Highlight;
+    }
+
+    .#{$prefix}--viz-tile--empty .#{$prefix}--viz-tile__text {
+      fill: CanvasText;
+      stroke: Canvas;
+    }
+  }
+}
+
+@include exports("viz-chart-places") {
+  @include viz-chart-places;
+}
