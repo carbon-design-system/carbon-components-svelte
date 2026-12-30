@@ -89,7 +89,7 @@
    */
   export let read = () => ({ columns: [], rows: [] });
 
-  /** @type {ReadonlyArray<{ label: string; color: string; shape?: import("../utils/state-shape.js").StateShape }>} */
+  /** @type {ReadonlyArray<{ label: string; color: string; shape?: import("../utils/state-shape.js").StateShape; symbol?: import("./shapes.js").Symbol; count?: string }>} */
   export let legend = [];
 
   /**
@@ -145,6 +145,7 @@
   import ChartToolbar from "./ChartToolbar.svelte";
   import ChartTooltipRow from "./ChartTooltipRow.svelte";
   import { CHART_CONTEXT } from "./context.js";
+  import { symbolPath } from "./shapes.js";
   import { estimateTooltipSize } from "./tooltip-placement.js";
 
   const dispatch = createEventDispatcher();
@@ -460,7 +461,9 @@
         {#if tip.title}
           <div class:bx--viz-chart-tooltip__title={true}>{tip.title}</div>
         {/if}
-        {#each tip.rows as { label, value, color } (label)}
+        <!-- Two rows can say the same. -->
+        <!-- eslint-disable-next-line svelte/no-index-key -->
+        {#each tip.rows as { label, value, color }, i (i)}
           <ChartTooltipRow
             {label}
             {value}
@@ -508,16 +511,34 @@
     </ChartLegend>
   {:else if legend.length > 0}
     <div class:bx--viz-legend={true} aria-hidden="true">
-      {#each legend as { label, color, shape } (label)}
+      {#each legend as { label, color, shape, symbol, count } (label)}
         <span class:bx--viz-legend__name={true} style:--bx-viz-color={color}>
-          <span
-            class:bx--viz-legend__swatch={true}
-            class:bx--viz-shape--thin={shape === "thin"}
-            class:bx--viz-shape--striped={shape === "striped"}
-            class:bx--viz-shape--hollow={shape === "hollow"}
-            class:bx--viz-shape--outline={shape === "outline"}
-          ></span>
+          {#if symbol}
+            <svg
+              class:bx--viz-legend__swatch={true}
+              class:bx--viz-legend__swatch--shape={true}
+              viewBox="-6 -6 12 12"
+            >
+              <path
+                class:bx--viz-legend__symbol={true}
+                d={symbolPath(symbol, 5)}
+              />
+            </svg>
+          {:else}
+            <span
+              class:bx--viz-legend__swatch={true}
+              class:bx--viz-shape--thin={shape === "thin"}
+              class:bx--viz-shape--small={shape === "small"}
+              class:bx--viz-shape--striped={shape === "striped"}
+              class:bx--viz-shape--hollow={shape === "hollow"}
+              class:bx--viz-shape--outline={shape === "outline"}
+              class:bx--viz-shape--none={shape === "none"}
+            ></span>
+          {/if}
           <bdi>{label}</bdi>
+          {#if count}
+            <span class:bx--viz-legend__count={true}><bdi>{count}</bdi></span>
+          {/if}
         </span>
       {/each}
     </div>

@@ -693,6 +693,26 @@ export const SETUPS: Record<string, Setup> = {
     props: { data: POINTS, x: "load", y: "load", series: "zone" },
     to: { data: MORE_POINTS, highlight: ["west"], selected: 2 },
   },
+  EventTimeline: {
+    props: { data: POINTS, at: () => 0, kind: "zone", row: "day" },
+    to: {
+      data: MORE_POINTS,
+      at: "load",
+      kinds: { west: "success" },
+      selectable: true,
+      selected: "1/0",
+    },
+  },
+  StatusGrid: {
+    props: { data: POINTS, id: (_: unknown, i: number) => i, state: "zone" },
+    to: {
+      data: MORE_POINTS,
+      group: "day",
+      selectable: true,
+      selected: 1,
+      states: { west: "success" },
+    },
+  },
   StateTimeline: {
     props: {
       data: POINTS,

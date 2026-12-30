@@ -610,6 +610,12 @@
     inline-size: to-rem(12px);
   }
 
+  .#{$prefix}--viz-legend__count {
+    color: $text-primary;
+    font-variant-numeric: tabular-nums;
+    margin-inline-start: $carbon--spacing-02;
+  }
+
   // A swatch that draws the series' symbol or pattern instead of a square.
   .#{$prefix}--viz-legend__swatch--shape {
     border: 0;

@@ -1,0 +1,115 @@
+/// The marks of `EventTimeline`, on the rows of `StateTimeline`.
+/// @access private
+/// @group viz
+@mixin viz-event-timeline {
+  // As tall as its row, so it is easy to hit. Over the line of the shared
+  // moment, which would cross a number.
+  .#{$prefix}--viz-timeline__event {
+    position: absolute;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    appearance: none;
+    background: none;
+    block-size: 100%;
+    font: inherit;
+    inset-block-start: 0;
+    letter-spacing: inherit;
+    transform: translateX(-50%);
+  }
+
+  button.#{$prefix}--viz-timeline__event {
+    cursor: pointer;
+  }
+
+  .#{$prefix}--viz-timeline__symbol,
+  .#{$prefix}--viz-timeline__count {
+    flex: none;
+    border-radius: to-rem(8px);
+  }
+
+  .#{$prefix}--viz-timeline__symbol {
+    overflow: visible;
+    fill: var(--bx-viz-color);
+  }
+
+  .#{$prefix}--viz-timeline__count {
+    box-sizing: border-box;
+    border: to-rem(1px) solid var(--bx-viz-color, #{$border-inverse});
+    background: var(--bx-viz-surface, #{$background});
+    block-size: to-rem(16px);
+    color: $text-primary;
+    font-variant-numeric: tabular-nums;
+    inline-size: 100%;
+    line-height: to-rem(14px);
+    text-align: center;
+  }
+
+  .#{$prefix}--viz-timeline__count--sm {
+    background: var(--bx-viz-color, #{$border-inverse});
+    block-size: to-rem(8px);
+  }
+
+  .#{$prefix}--viz-timeline__event:focus {
+    outline: 0;
+  }
+
+  // Around the ring of a selected mark, as both are white in a dark theme.
+  .#{$prefix}--viz-timeline__event:focus-visible
+    > .#{$prefix}--viz-timeline__symbol,
+  .#{$prefix}--viz-timeline__event:focus-visible
+    > .#{$prefix}--viz-timeline__count {
+    outline: $ccs-focus-width solid $focus;
+    outline-offset: 4px;
+  }
+
+  .#{$prefix}--viz-timeline__event--selected
+    > .#{$prefix}--viz-timeline__symbol,
+  .#{$prefix}--viz-timeline__event--selected
+    > .#{$prefix}--viz-timeline__count {
+    box-shadow:
+      0 0 0 to-rem(1px) var(--bx-viz-surface, #{$background}),
+      0 0 0 to-rem(3px) $border-inverse;
+  }
+
+  @media (forced-colors: active) {
+    .#{$prefix}--viz-timeline__symbol {
+      forced-color-adjust: none;
+      stroke: CanvasText;
+    }
+
+    .#{$prefix}--viz-timeline__count {
+      border-color: CanvasText;
+      background: Canvas;
+      color: CanvasText;
+      forced-color-adjust: none;
+    }
+
+    .#{$prefix}--viz-timeline__count--sm {
+      background: var(--bx-viz-color, CanvasText);
+    }
+
+    .#{$prefix}--viz-timeline__event--selected
+      > .#{$prefix}--viz-timeline__symbol,
+    .#{$prefix}--viz-timeline__event--selected
+      > .#{$prefix}--viz-timeline__count {
+      box-shadow:
+        0 0 0 to-rem(1px) Canvas,
+        0 0 0 to-rem(3px) Highlight;
+    }
+
+    .#{$prefix}--viz-timeline__event:focus-visible
+      > .#{$prefix}--viz-timeline__symbol,
+    .#{$prefix}--viz-timeline__event:focus-visible
+      > .#{$prefix}--viz-timeline__count {
+      outline-color: CanvasText;
+    }
+  }
+}
+
+@include exports("viz-event-timeline") {
+  @include viz-event-timeline;
+}

@@ -1,0 +1,9 @@
+[
+  {
+    "variant": "1280",
+    "rule": "focus",
+    "kind": "faint focus",
+    "path": "div.bx--viz-status-grid__group:nth-of-type(2) > ul.bx--viz-status-grid__cells > li.bx--viz-status-grid__cell.bx--viz-status-grid__cell--selected:nth-of-type(4) > button.bx--viz-status-grid__button",
+    "message": "div.bx--viz-status-grid__group:nth-of-type(2) > ul.bx--viz-status-grid__cells > li.bx--viz-status-grid__cell.bx--viz-status-grid__cell--selected:nth-of-type(4) > button.bx--viz-status-grid__button: focus shows an outline 2px #0f62fe over #da1e28, 1.00:1, under 3:1"
+  }
+]

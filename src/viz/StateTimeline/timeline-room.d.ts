@@ -7,9 +7,13 @@ export type TimelineRoom = {
   plotWidth: number;
 };
 
-/** How a timeline shares its width between the names and the time axis. */
+/**
+ * How a timeline shares its width between the names and the time axis. `reach`
+ * is what a mark takes of the room for the names.
+ */
 export function timelineRoom(
   names: ReadonlyArray<string>,
   width: number,
   labelWidth: number | undefined,
+  reach?: number,
 ): TimelineRoom;

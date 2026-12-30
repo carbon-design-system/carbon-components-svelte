@@ -10,6 +10,11 @@
       100% 50% no-repeat;
   }
 
+  .#{$prefix}--viz-shape--small {
+    background: linear-gradient(var(--bx-viz-color), var(--bx-viz-color)) center /
+      50% 50% no-repeat;
+  }
+
   // Yellow is the same in every theme, so the stripe is always dark, as the
   // mark in a warning icon is.
   .#{$prefix}--viz-shape--striped {
@@ -35,6 +40,7 @@
   }
 
   .#{$prefix}--viz-legend__swatch.#{$prefix}--viz-shape--thin,
+  .#{$prefix}--viz-legend__swatch.#{$prefix}--viz-shape--small,
   .#{$prefix}--viz-legend__swatch.#{$prefix}--viz-shape--hollow,
   .#{$prefix}--viz-legend__swatch.#{$prefix}--viz-shape--outline {
     border: 0;
@@ -58,7 +64,7 @@
     overflow: hidden;
     color: $text-secondary;
     font-weight: inherit;
-    padding-inline-end: $carbon--spacing-03;
+    padding-inline-end: calc(#{$carbon--spacing-03} + var(--bx-viz-reach, 0px));
     text-align: end;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -311,15 +317,28 @@
     .#{$prefix}--viz-timeline__span,
     .#{$prefix}--viz-calendar__day,
     .#{$prefix}--viz-shape--thin,
+    .#{$prefix}--viz-shape--small,
     .#{$prefix}--viz-shape--striped,
     .#{$prefix}--viz-shape--hollow,
     .#{$prefix}--viz-shape--outline {
       forced-color-adjust: none;
     }
 
+    // Blue and gray are hard to see on black.
     .#{$prefix}--viz-shape--hollow,
     .#{$prefix}--viz-shape--outline {
       background-color: Canvas;
+      box-shadow: inset 0 0 0 to-rem(2px) CanvasText;
+    }
+
+    .#{$prefix}--viz-shape--outline {
+      box-shadow: inset 0 0 0 to-rem(1px) CanvasText;
+    }
+
+    .#{$prefix}--viz-timeline__track {
+      background: linear-gradient(CanvasText, CanvasText) center / 100%
+        to-rem(1px) no-repeat;
+      forced-color-adjust: none;
     }
 
     .#{$prefix}--viz-timeline__span.#{$prefix}--viz-shape--hollow,

@@ -11,18 +11,22 @@
     margin-inline-start: $carbon--spacing-05;
 
     &::before {
-      border: 1px solid $border-strong;
-      background: repeating-linear-gradient(
-        -45deg,
-        #{$border-subtle} 0,
-        #{$border-subtle} to-rem(1px),
-        transparent to-rem(1px),
-        transparent to-rem(5px)
-      );
       block-size: to-rem(8px);
       content: "";
       inline-size: to-rem(12px);
     }
+  }
+
+  .#{$prefix}--viz-chart__none::before,
+  .#{$prefix}--viz-shape--none {
+    border: 1px solid $border-strong;
+    background: repeating-linear-gradient(
+      -45deg,
+      #{$border-subtle} 0,
+      #{$border-subtle} to-rem(1px),
+      transparent to-rem(1px),
+      transparent to-rem(5px)
+    );
   }
 
   .#{$prefix}--viz-map__region,
@@ -113,7 +117,8 @@
   }
 
   @media (forced-colors: active) {
-    .#{$prefix}--viz-chart__none::before {
+    .#{$prefix}--viz-chart__none::before,
+    .#{$prefix}--viz-shape--none {
       border-color: CanvasText;
       background: repeating-linear-gradient(
         -45deg,

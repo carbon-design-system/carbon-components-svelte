@@ -15,6 +15,9 @@
   /** @type {import("./timeline-room.js").TimelineRoom} */
   export let room = { side: 0, plotWidth: 0 };
 
+  /** How far a mark reaches over the start of the axis, in pixels. */
+  export let reach = 0;
+
   /** The height of a row, in pixels. */
   export let rowSize = 20;
 
@@ -104,6 +107,7 @@
   dir="ltr"
   aria-label={title || undefined}
   style:--bx-viz-row="{rowSize}px"
+  style:--bx-viz-reach={reach > 0 ? `${reach}px` : undefined}
   use:rovingButtons={roving}
 >
   <!-- The head is out of the layout, so it can't size the columns. -->
