@@ -28,6 +28,8 @@ keywords: ["facet", "trellis", "panel chart"]
     { line: "Valves", counts: [340, 322, 335, 351] },
     { line: "Seals", counts: [96, 118, 90, 74] },
   ].flatMap(({ line, counts }) => counts.map((count, i) => ({ quarter: `Q${i + 1}`, line, count })));
+  const latest = traffic[traffic.length - 1].time;
+  const clock = new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit" });
 </script>
 
 ## Basic
@@ -36,13 +38,14 @@ Import `SmallMultiples` from `carbon-components-svelte/viz` and load `carbon-com
 
 Set `facet` to what splits the rows, and put a chart in the slot. The slot gets the `rows` of one facet, a `yDomain` and an `xDomain` that all the charts share, and a `syncId` that joins their cursors. Pass all of them on to the chart.
 
-[ChartReadout](/components/Chart#value-in-the-header) writes the value under the cursor beside each title, and the latest one while there is no cursor. A small chart has little room for a tooltip.
+[ChartReadout](/components/Chart#value-in-the-header) writes the value under the cursor beside each title, and the latest one while there is no cursor. A small chart has little room for a tooltip. The `actions` slot of `SmallMultiples` stands at the end of its title and gives the values a time. It gets the `x` under the cursor, or `null` without one: then write the latest time. The title stays on one line.
 
 <SmallMultiples data={traffic} facet="region" x="time" y="requests" title="Requests a second" let:facet let:rows let:yDomain let:xDomain let:syncId>
   <LineChart data={rows} x="time" y="requests" title={facet} {yDomain} {xDomain} {syncId} height={160} legend={false} tooltip={false} points="hover">
     <ChartReadout slot="actions" />
     <ChartRuler />
   </LineChart>
+  <svelte:fragment slot="actions" let:x>{clock.format(x ?? latest)}</svelte:fragment>
 </SmallMultiples>
 
 ## Columns
