@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="320px" height="180px" viewBox="0 0 320 180" version="1.1" xmlns="http://www.w3.org/2000/svg">
+    <title>ridgeline-chart</title>
+    <g id="ridgeline-chart" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <path id="ridge-1" stroke="var(--cds-layer-02, #ffffff)" stroke-width="1.5" fill="var(--cds-text-disabled, #c6c6c6)" d="M76,70L76,70.0L82,70.0L88,70.0L94,70.0L100,69.9L106,69.8L112,69.2L118,67.8L124,64.7L130,59.2L136,51.8L142,44.5L148,40.3L154,41.2L160,46.8L166,54.4L172,61.3L178,65.9L184,68.4L190,69.5L196,69.9L202,70.0L208,70.0L214,70.0L220,70.0L226,70.0L232,70.0L238,70.0L244,70.0L244,70Z"></path>
+        <line id="baseline-1" stroke="var(--cds-border-strong, #8d8d8d)" stroke-width="1" x1="76" y1="70" x2="244" y2="70"></line>
+        <path id="ridge-2" stroke="var(--cds-layer-02, #ffffff)" stroke-width="1.5" fill="var(--cds-text-disabled, #c6c6c6)" d="M76,92L76,92.0L82,92.0L88,92.0L94,92.0L100,92.0L106,91.8L112,91.4L118,90.4L124,88.2L130,84.2L136,78.4L142,71.7L148,66.2L154,64.0L160,66.2L166,71.7L172,78.4L178,84.2L184,88.2L190,90.4L196,91.4L202,91.8L208,92.0L214,92.0L220,92.0L226,92.0L232,92.0L238,92.0L244,92.0L244,92Z"></path>
+        <line id="baseline-2" stroke="var(--cds-border-strong, #8d8d8d)" stroke-width="1" x1="76" y1="92" x2="244" y2="92"></line>
+        <path id="ridge-3" stroke="var(--cds-layer-02, #ffffff)" stroke-width="1.5" fill="var(--cds-text-disabled, #c6c6c6)" d="M76,114L76,114.0L82,114.0L88,114.0L94,114.0L100,113.9L106,113.7L112,112.9L118,111.0L124,107.1L130,100.9L136,93.2L142,86.6L148,84.0L154,86.6L160,93.2L166,100.9L172,107.1L178,111.0L184,112.9L190,113.7L196,113.9L202,114.0L208,114.0L214,114.0L220,114.0L226,114.0L232,114.0L238,114.0L244,114.0L244,114Z"></path>
+        <line id="baseline-3" stroke="var(--cds-border-strong, #8d8d8d)" stroke-width="1" x1="76" y1="114" x2="244" y2="114"></line>
+        <path id="ridge-4" stroke="var(--cds-layer-02, #ffffff)" stroke-width="1.5" fill="var(--cds-background-brand, #0f62fe)" d="M76,136L76,136.0L82,136.0L88,136.0L94,136.0L100,135.9L106,135.7L112,135.0L118,133.5L124,130.7L130,126.1L136,120.5L142,115.2L148,112.2L154,112.8L160,116.8L166,122.4L172,127.8L178,131.5L184,133.0L190,131.7L196,127.9L202,123.9L208,123.2L214,126.6L220,131.1L226,134.2L232,135.6L238,135.9L244,136.0L244,136Z"></path>
+        <line id="baseline-4" stroke="var(--cds-background-brand, #0f62fe)" stroke-width="1" x1="76" y1="136" x2="244" y2="136"></line>
+    </g>
+</svg>

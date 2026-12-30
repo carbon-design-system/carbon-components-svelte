@@ -204,7 +204,7 @@ Every mark takes a `series` prop, so each can draw its own share of the data. `C
 
 `ChartBoxes`, `ChartViolins`, and `ChartSwarm` draw a shape per category from statistics or raw values that you pass them. [BoxplotChart](/components/BoxplotChart), [ViolinPlot](/components/ViolinPlot), and [BeeswarmChart](/components/BeeswarmChart) set these up from your rows.
 
-`ChartErrorBars` draws how sure a mean is. It reads both ends of the range from a row, with `lo` and `hi`, or a distance that is the same on both sides, with `error`. In grouped or stacked bars, pass their options as `bars`, so each range stands on its bar. The tooltip, the data table, the CSV file, and a screen reader give the range beside its value. Set its name and wording with `rangeLabel` and `rangeText`.
+`ChartErrorBars` draws how sure a mean is. It reads both ends of the range from a row, with `lo` and `hi`, or a distance that is the same on both sides, with `error`. In grouped or stacked bars, pass their options as `bars`, so each range stands on its bar. The tooltip, the data table, the CSV file, and a screen reader give the range beside its value. Set its name and wording with `rangeLabel` and `rangeText`. To see whether a range holds zero, use a [ForestPlot](/components/ForestPlot).
 
 <Chart data={output} x="line" y="mean" title="Parts an hour, with 95% confidence" height={240} zero>
   <ChartGrid />
