@@ -6,6 +6,7 @@
   /**
    * @event {MouseEvent} click - Dispatched when the button is pressed or its `shortcut` is. Not dispatched while the button is `disabled`.
    * @restProps {button | a}
+   * @slot {{}} badge - A `BadgeIndicator` over the end of the button. Screen readers skip it, so say the count in `labelText`.
    */
 
   /**
@@ -229,3 +230,8 @@
 >
   {#if !showsIconOnly}{labelText}{/if}
 </Button>
+{#if $$slots.badge && !collapsed}
+  <span class:bx--action-bar__badge={true} aria-hidden="true"
+    ><slot name="badge" /></span
+  >
+{/if}
