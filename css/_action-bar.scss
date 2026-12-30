@@ -1,5 +1,6 @@
 @import "carbon-components/scss/globals/scss/vars";
 @import "carbon-components/scss/globals/scss/helper-mixins";
+@import "carbon-components/scss/globals/scss/typography";
 @import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
 
 /// ActionBar: a toolbar of buttons that collapse into a "More" menu as the
@@ -76,6 +77,7 @@
   // so the button says three.
   .#{$prefix}--action-bar__button.#{$prefix}--action-bar__button--collapsed.#{$prefix}--btn,
   .#{$prefix}--action-bar__group--collapsed,
+  .#{$prefix}--action-bar__text--collapsed,
   .#{$prefix}--action-bar__divider--collapsed {
     display: none;
   }
@@ -153,6 +155,232 @@
     .#{$prefix}--badge-indicator--count {
       inset-block-start: 0;
     }
+  }
+
+  .#{$prefix}--action-bar__text {
+    @include type-style("body-compact-01");
+
+    flex: none;
+    color: $text-secondary;
+    padding-inline: $carbon--spacing-05;
+    white-space: nowrap;
+  }
+
+  // Has the direction of its words, so "4 files" starts with the number in a
+  // page from right to left, and still stands at the start of the bar.
+  .#{$prefix}--action-bar__words {
+    overflow: hidden;
+    text-overflow: ellipsis;
+
+    [dir="rtl"] & {
+      text-align: ccs-dir(left, right);
+    }
+  }
+
+  .#{$prefix}--action-bar__text strong {
+    color: $text-primary;
+    font-weight: 600;
+    margin-inline-end: $carbon--spacing-02;
+  }
+
+  // A path, cut at its start.
+  .#{$prefix}--action-bar__text .#{$prefix}--text-truncate--front {
+    font: inherit;
+    // As wide as its text, or a path that fits would stand at the end.
+    inline-size: auto;
+    letter-spacing: inherit;
+    max-inline-size: 100%;
+    vertical-align: top;
+
+    strong {
+      margin: 0;
+    }
+  }
+
+  .#{$prefix}--action-bar__item--grow,
+  .#{$prefix}--action-bar__text--grow {
+    box-sizing: border-box;
+    flex: 1 1 var(--ccs-action-bar-min);
+    min-inline-size: var(--ccs-action-bar-min);
+  }
+
+  // Only pinned buttons, fields and texts are left, and they are too wide. The
+  // texts shrink first.
+  .#{$prefix}--action-bar--tight .#{$prefix}--action-bar__item,
+  .#{$prefix}--action-bar--tight .#{$prefix}--action-bar__text--grow {
+    overflow: hidden;
+    flex-shrink: 1;
+    min-inline-size: 0;
+  }
+
+  .#{$prefix}--action-bar--tight
+    .#{$prefix}--action-bar__text:not(.#{$prefix}--action-bar__text--grow) {
+    flex-shrink: 1000;
+    min-inline-size: 0;
+  }
+
+  .#{$prefix}--action-bar--vertical .#{$prefix}--action-bar__item--grow,
+  .#{$prefix}--action-bar--vertical .#{$prefix}--action-bar__text--grow {
+    min-block-size: var(--ccs-action-bar-min);
+    min-inline-size: 0;
+  }
+
+  // Flush: every part is as high as the bar, line below included, and has a
+  // line at its start. The first one's is outside the bar, which clips it, so
+  // a part is as wide whichever buttons collapse before it.
+  .#{$prefix}--action-bar--flush {
+    --ccs-action-bar-size: #{$size-medium};
+
+    box-sizing: border-box;
+    align-items: stretch;
+    background-color: $layer;
+    block-size: var(--ccs-action-bar-size);
+    border-block-end: 1px solid $border-subtle;
+  }
+
+  .#{$prefix}--action-bar--flush.#{$prefix}--action-bar--xs {
+    --ccs-action-bar-size: #{$size-xsmall};
+  }
+
+  .#{$prefix}--action-bar--flush.#{$prefix}--action-bar--sm {
+    --ccs-action-bar-size: #{$size-small};
+  }
+
+  .#{$prefix}--action-bar--flush.#{$prefix}--action-bar--lg {
+    --ccs-action-bar-size: #{$size-large};
+  }
+
+  .#{$prefix}--action-bar--flush .#{$prefix}--action-bar__items,
+  .#{$prefix}--action-bar--flush .#{$prefix}--action-bar__group {
+    align-items: stretch;
+  }
+
+  .#{$prefix}--action-bar--flush .#{$prefix}--action-bar__items {
+    margin-inline-start: -1px;
+  }
+
+  .#{$prefix}--action-bar--flush .#{$prefix}--action-bar__divider {
+    display: none;
+  }
+
+  // The line is the button's own border, so its focus ring covers it.
+  .#{$prefix}--action-bar--flush .#{$prefix}--action-bar__button,
+  .#{$prefix}--action-bar--flush .#{$prefix}--action-bar__more {
+    align-items: center;
+    block-size: auto;
+    border-inline-start-color: $border-subtle;
+    border-radius: 0;
+    max-inline-size: none;
+    min-block-size: 0;
+    padding-block: 0;
+  }
+
+  // A border above would cut the end of the line at an angle.
+  .#{$prefix}--action-bar--flush
+    :is(.#{$prefix}--action-bar__button, .#{$prefix}--action-bar__more):not(:focus) {
+    border-block-width: 0;
+  }
+
+  // In a group, only the first button that shows has a line.
+  .#{$prefix}--action-bar--flush
+    :where(.#{$prefix}--action-bar__group > .#{$prefix}--action-bar__button:not(.#{$prefix}--action-bar__button--collapsed))
+    ~ .#{$prefix}--action-bar__button {
+    border-inline-start-color: transparent;
+  }
+
+  .#{$prefix}--action-bar--flush .#{$prefix}--btn:focus {
+    border-inline-start-color: $focus;
+  }
+
+  .#{$prefix}--action-bar--flush
+    .#{$prefix}--action-bar__button:not(.#{$prefix}--btn--icon-only) {
+    padding-inline: calc(#{$carbon--spacing-05} - 1px);
+  }
+
+  .#{$prefix}--action-bar--flush.#{$prefix}--action-bar--sm
+    .#{$prefix}--action-bar__button:not(.#{$prefix}--btn--icon-only) {
+    padding-inline: calc(#{$carbon--spacing-04} - 1px);
+  }
+
+  .#{$prefix}--action-bar--flush.#{$prefix}--action-bar--xs
+    .#{$prefix}--action-bar__button:not(.#{$prefix}--btn--icon-only) {
+    padding-inline: calc(#{$carbon--spacing-03} - 1px);
+  }
+
+  .#{$prefix}--action-bar--flush
+    .#{$prefix}--btn--ghost:not(.#{$prefix}--btn--icon-only, [aria-disabled="true"], :disabled) {
+    color: $text-primary;
+  }
+
+  .#{$prefix}--action-bar--flush
+    .#{$prefix}--action-bar__button:not(.#{$prefix}--btn--icon-only, .#{$prefix}--btn--icon-start)
+    .#{$prefix}--btn__icon {
+    position: static;
+    margin-inline-start: $carbon--spacing-03;
+  }
+
+  .#{$prefix}--action-bar--flush .#{$prefix}--action-bar__item,
+  .#{$prefix}--action-bar--flush .#{$prefix}--action-bar__text {
+    box-sizing: border-box;
+    border-inline-start: 1px solid $border-subtle;
+  }
+
+  .#{$prefix}--action-bar--flush .#{$prefix}--action-bar__item {
+    display: flex;
+    align-items: stretch;
+  }
+
+  .#{$prefix}--action-bar--flush .#{$prefix}--action-bar__text {
+    line-height: calc(var(--ccs-action-bar-size) - 1px);
+  }
+
+  .#{$prefix}--action-bar--flush.#{$prefix}--action-bar--sm
+    .#{$prefix}--action-bar__text {
+    padding-inline: $carbon--spacing-04;
+  }
+
+  .#{$prefix}--action-bar--flush.#{$prefix}--action-bar--xs
+    .#{$prefix}--action-bar__text {
+    padding-inline: $carbon--spacing-03;
+  }
+
+  // A field in a flush bar has the bar's fill and height, and no line of its
+  // own.
+  .#{$prefix}--action-bar--flush .#{$prefix}--action-bar__item > * {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+  }
+
+  .#{$prefix}--action-bar--flush
+    .#{$prefix}--action-bar__item
+    :is(.#{$prefix}--search-wrapper, .#{$prefix}--search, .#{$prefix}--search-input, .#{$prefix}--search-close, .#{$prefix}--list-box__wrapper, .#{$prefix}--list-box, .#{$prefix}--list-box__field, .#{$prefix}--time-range-picker) {
+    border-block-width: 0;
+    background-color: transparent;
+    block-size: 100%;
+    border-radius: 0;
+    max-block-size: none;
+    min-block-size: 0;
+  }
+
+  // It would cut the focus ring of the field, which has the whole height.
+  .#{$prefix}--action-bar--flush .#{$prefix}--search-close::before {
+    display: none;
+  }
+
+  .#{$prefix}--action-bar--flush .#{$prefix}--time-range-picker {
+    --ccs-time-range-height: 100%;
+  }
+
+  // No room for the line below the field. It still describes the field, and
+  // a mistake is underlined in it.
+  .#{$prefix}--action-bar--flush .#{$prefix}--token-search__line {
+    @include hidden;
+
+    inset-block-start: 0;
+  }
+
+  .#{$prefix}--action-bar--flush .#{$prefix}--token-search__fix {
+    display: none;
   }
 
   // Vertical: a column of buttons, with the bar under each one's edge.
@@ -239,6 +467,46 @@
 
     .#{$prefix}--action-bar__button--pressed {
       background-image: none;
+    }
+
+    // Forced colors draw every clear border and outline.
+    .#{$prefix}--action-bar--flush .#{$prefix}--action-bar__button,
+    .#{$prefix}--action-bar--flush .#{$prefix}--action-bar__more {
+      border-color: Canvas;
+      border-inline-start-color: CanvasText;
+    }
+
+    .#{$prefix}--action-bar--flush
+      :where(.#{$prefix}--action-bar__group > .#{$prefix}--action-bar__button:not(.#{$prefix}--action-bar__button--collapsed))
+      ~ .#{$prefix}--action-bar__button {
+      border-inline-start-color: Canvas;
+    }
+
+    .#{$prefix}--action-bar--flush
+      .#{$prefix}--action-bar__item
+      :is(.#{$prefix}--search-input, .#{$prefix}--search-close, .#{$prefix}--list-box__field):not(:focus),
+    .#{$prefix}--action-bar--flush
+      .#{$prefix}--action-bar__item
+      .#{$prefix}--list-box:not(:focus-within),
+    .#{$prefix}--action-bar--flush .#{$prefix}--time-range-picker {
+      outline: none;
+    }
+
+    .#{$prefix}--action-bar--flush
+      .#{$prefix}--btn--primary:not([aria-disabled="true"], :disabled) {
+      forced-color-adjust: none;
+      border-color: ButtonText;
+      background: ButtonText;
+      color: ButtonFace;
+      transition: none;
+
+      .#{$prefix}--btn__icon path {
+        fill: ButtonFace;
+      }
+    }
+
+    .#{$prefix}--action-bar--flush .#{$prefix}--btn:focus {
+      border-color: Highlight;
     }
 
     .#{$prefix}--action-bar__button[aria-disabled="true"] {

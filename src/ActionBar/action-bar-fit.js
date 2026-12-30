@@ -3,11 +3,13 @@
 /**
  * @typedef {Object} FitEntry
  * @property {string} id
- * @property {"item" | "divider"} kind
+ * @property {"item" | "text" | "divider"} kind
  * @property {number} width - Size along the main axis, in pixels. Cached from
  *   the last time the entry was shown.
  * @property {number} priority - Higher stays visible longer.
  * @property {boolean} pinned - Never collapses.
+ * @property {number} [least] - How narrow it gets in a tight bar.
+ * @property {number} [lastResort] - Goes from a tight bar, the lowest first.
  */
 
 /**
@@ -47,6 +49,10 @@ function measureShown(entries, removed) {
  * rest, and the trigger, fit in `available`. Pinned entries never go, and
  * a divider hides when it no longer sits between two shown items.
  *
+ * With every other button gone and still no room, the bar is tight. The texts
+ * shrink to their `least` and go, then the fields shrink to theirs, and then
+ * the pinned buttons go.
+ *
  * Pure arithmetic over sizes measured earlier: it reads no layout, so a
  * resize that calls it every frame cannot force one.
  *
@@ -54,7 +60,7 @@ function measureShown(entries, removed) {
  * @param {ReadonlyArray<FitEntry>} options.entries - In DOM order.
  * @param {number} options.available - Room along the main axis.
  * @param {number} options.moreWidth - Size of the "More" trigger.
- * @returns {Set<string>} The ids that do not show.
+ * @returns {{ hidden: Set<string>; tight: boolean }} `hidden` are the ids that do not show.
  */
 export function fitActionBar({ entries, available, moreWidth }) {
   const order = entries
@@ -83,8 +89,32 @@ export function fitActionBar({ entries, available, moreWidth }) {
   }
 
   const hidden = new Set(order.slice(0, count));
-  for (const id of shownWithout(count).dividers) hidden.add(id);
-  return hidden;
+  let room = available - (count > 0 ? moreWidth : 0);
+  const tight =
+    count === order.length && measureShown(entries, hidden).width > room;
+  if (tight) {
+    /** @param {boolean} all - Or only what goes when that isn't enough. */
+    const shrunk = (all) =>
+      entries.map((entry) =>
+        all || entry.lastResort !== undefined
+          ? { ...entry, width: entry.least ?? entry.width }
+          : entry,
+      );
+    const texts = shrunk(false);
+    const everything = shrunk(true);
+    const candidates = entries
+      .filter((entry) => entry.lastResort !== undefined)
+      .reverse()
+      .sort((a, b) => (a.lastResort ?? 0) - (b.lastResort ?? 0));
+    for (const { id, kind } of candidates) {
+      const parts = kind === "text" ? texts : everything;
+      if (measureShown(parts, hidden).width <= room) continue;
+      hidden.add(id);
+      if (kind === "item") room = available - moreWidth;
+    }
+  }
+  for (const id of measureShown(entries, hidden).dividers) hidden.add(id);
+  return { hidden, tight };
 }
 
 /**

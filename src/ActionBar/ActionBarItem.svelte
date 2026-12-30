@@ -13,6 +13,19 @@
    * @slot {{}}
    */
 
+  /**
+   * Set to `true` so the item takes the room that is left, such as a query
+   * field. Buttons collapse into the "More" menu before it is narrower than
+   * its `minWidth`, and it shrinks further only once they all have.
+   */
+  export let grow = false;
+
+  /**
+   * Specify the least width of an item that grows, or its least height in a
+   * vertical bar, as a CSS length.
+   */
+  export let minWidth = "10rem";
+
   /** Specify the id of the item. */
   export let id = useId("action-bar-item");
 
@@ -29,6 +42,8 @@
   const bar = getContext("carbon:ActionBar");
   const group = getContext("carbon:ActionBarGroup");
 
+  $: bar?.update(id, { grow, minWidth });
+
   onMount(() =>
     bar?.register({
       id,
@@ -39,10 +54,18 @@
       pinned: true,
       focusable: true,
       managed: true,
+      grow,
     }),
   );
 </script>
 
-<div bind:this={ref} {id} {...$$restProps} class:bx--action-bar__item={true}>
+<div
+  bind:this={ref}
+  {id}
+  {...$$restProps}
+  class:bx--action-bar__item={true}
+  class:bx--action-bar__item--grow={grow}
+  style:--ccs-action-bar-min={grow ? minWidth : undefined}
+>
   <slot />
 </div>

@@ -1,0 +1,9 @@
+[
+  {
+    "variant": "672",
+    "rule": "fits",
+    "kind": "cut by ancestor",
+    "path": "div.bx--token-search.bx--search:nth-of-type(1) > div.bx--token-search__layer:nth-of-type(2) > div.bx--token-search__text > span.bx--token-search__filter:nth-of-type(3)",
+    "message": "div.bx--token-search.bx--search:nth-of-type(1) > div.bx--token-search__layer:nth-of-type(2) > div.bx--token-search__text > span.bx--token-search__filter:nth-of-type(3): text is cut by div.bx--action-bar__item.bx--action-bar__item--grow:nth-of-type(1) > div.bx--search-wrapper.bx--search-wrapper--text > div.bx--token-search.bx--search:nth-of-type(1) > div.bx--token-search__layer:nth-of-type(2) by 44.91px"
+  }
+]

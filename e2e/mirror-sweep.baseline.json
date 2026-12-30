@@ -5,6 +5,7 @@
     "bx--tooltip",
     "div"
   ],
+  "action-bar-flush.html": ["strong"],
   "ai-label-list-box.html": ["bx--ai-label"],
   "ai-label.html": ["bx--ai-label", "bx--tag__decorator"],
   "badge-indicator.html": ["bx--badge-indicator"],

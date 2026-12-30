@@ -11,6 +11,12 @@ export const ACTION_BAR_SIZE_PX = Object.freeze({
   lg: 48,
 });
 
+/** Room for the padding, three letters and an ellipsis, in pixels. */
+export const ACTION_BAR_LEAST_TEXT_PX = 72;
+
+/** Room for the icon of a field, or the chevron of a list, in pixels. */
+export const ACTION_BAR_LEAST_FIELD_PX = 64;
+
 /**
  * `Button` size for a bar size. `Button`'s own names are offset from the
  * v11 scale: its "default" is 48px and its "lg" is 64px.
