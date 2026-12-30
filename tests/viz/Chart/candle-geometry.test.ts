@@ -38,7 +38,10 @@ describe("buildCandles", () => {
   });
 
   it("runs along the other axis in a horizontal chart", () => {
-    const [monday] = buildCandles(candles, slotScales(DAYS, 16, "horizontal"));
+    const [monday] = buildCandles(
+      candles,
+      slotScales(DAYS, 16, { orientation: "horizontal" }),
+    );
 
     expect(monday.wickHigh).toBeGreaterThan(monday.wickLow);
   });

@@ -290,6 +290,9 @@ export function yScaleOf(
   group: { axis?: "y" | "y2" },
 ): ChartScales["y"];
 
+/** Where the low end of a range is drawn, also on a log axis. */
+export function lowEndOf(scale: ChartScales["y"], value: number): number;
+
 /** The groups a mark draws: all of them, or only the series it was given. */
 export function pickGroups<G extends { key: ChartSeriesKey }>(
   groups: ReadonlyArray<G>,

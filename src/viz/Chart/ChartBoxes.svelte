@@ -59,21 +59,23 @@
    * @param {number} from
    * @param {number} to
    * @param {{ center: number; width: number }} shape
-   * @param {boolean} horizontal
+   * @param {{ horizontal: boolean; hasCap?: boolean }} options
    */
-  function whisker(from, to, { center, width }, horizontal) {
+  function whisker(from, to, { center, width }, { horizontal, hasCap = true }) {
     const stem = horizontal
       ? `M${from},${center}H${to}`
       : `M${center},${from}V${to}`;
-    return stem + across(to, center, width / 4, horizontal);
+    return hasCap ? stem + across(to, center, width / 4, horizontal) : stem;
   }
 </script>
 
 <ChartSlotGroups {shapes} {...$$restProps} let:shape>
   <path
     class:bx--viz-boxes__whisker={true}
-    d={whisker(shape.q1, shape.whiskerLow, shape, flipped) +
-      whisker(shape.q3, shape.whiskerHigh, shape, flipped)}
+    d={whisker(shape.q1, shape.whiskerLow, shape, {
+      horizontal: flipped,
+      hasCap: shape.hasLowEnd,
+    }) + whisker(shape.q3, shape.whiskerHigh, shape, { horizontal: flipped })}
   />
   <rect
     class:bx--viz-spread__shape={true}
@@ -83,10 +85,12 @@
     width={flipped ? shape.boxLength : shape.width}
     height={flipped ? shape.width : shape.boxLength}
   />
-  <path
-    class:bx--viz-boxes__median={true}
-    d={across(shape.median, shape.center, shape.width / 2, flipped)}
-  />
+  {#if Number.isFinite(shape.median)}
+    <path
+      class:bx--viz-boxes__median={true}
+      d={across(shape.median, shape.center, shape.width / 2, flipped)}
+    />
+  {/if}
   {#each shape.outliers as at (at)}
     <circle
       class:bx--viz-boxes__outlier={true}

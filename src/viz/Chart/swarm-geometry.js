@@ -27,11 +27,11 @@ export function buildSwarms(swarms, scales, options = {}) {
   const drawn = swarms.flatMap((swarm) => {
     const slot = scales.categories.indexOf(String(swarm.x));
     if (slot < 0) return [];
-    const values = swarm.values.flatMap((value, index) =>
-      typeof value === "number" && Number.isFinite(value)
-        ? [{ index, value, along: scales.y.map(value) }]
-        : [],
-    );
+    const values = swarm.values.flatMap((value, index) => {
+      if (typeof value !== "number") return [];
+      const along = scales.y.map(value);
+      return Number.isFinite(along) ? [{ index, value, along }] : [];
+    });
     return [{ key: String(swarm.x), slot, values }];
   });
   const lay = (/** @type {number} */ size) =>

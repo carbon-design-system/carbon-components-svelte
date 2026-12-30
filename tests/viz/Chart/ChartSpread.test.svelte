@@ -26,6 +26,7 @@
   ];
   export let options: Record<string, unknown> = {};
   export let view: "chart" | "table" = "chart";
+  export let yScale: "linear" | "log" = "linear";
 </script>
 
 <Chart
@@ -34,6 +35,7 @@
   y="y"
   title="Spread"
   {view}
+  {yScale}
   width={640}
   locale="en-US"
   band={kind === "errors" || kind === "violins"}
