@@ -117,6 +117,7 @@
   .#{$prefix}--action-bar__badge {
     --ccs-action-bar-badge-size: #{$size-medium};
     --ccs-action-bar-badge-inset: #{$carbon--spacing-02};
+    --ccs-badge-indicator-ground: #{$layer-background};
 
     position: relative;
     flex: none;
@@ -145,6 +146,26 @@
   .#{$prefix}--action-bar--sm .#{$prefix}--action-bar__badge {
     --ccs-action-bar-badge-size: #{$size-small};
     --ccs-action-bar-badge-inset: #{$carbon--spacing-01};
+  }
+
+  .#{$prefix}--action-bar--flush .#{$prefix}--action-bar__badge {
+    --ccs-badge-indicator-ground: #{$layer};
+  }
+
+  .#{$prefix}--action-bar__button--pressed + .#{$prefix}--action-bar__badge {
+    --ccs-badge-indicator-ground: #{$layer-selected};
+  }
+
+  @media (any-hover: hover) {
+    .#{$prefix}--action-bar__button:hover:not([aria-disabled="true"])
+      + .#{$prefix}--action-bar__badge {
+      --ccs-badge-indicator-ground: #{$layer-hover};
+    }
+  }
+
+  .#{$prefix}--action-bar__button:active:not([aria-disabled="true"])
+    + .#{$prefix}--action-bar__badge {
+    --ccs-badge-indicator-ground: #{$layer-active};
   }
 
   .#{$prefix}--action-bar--lg .#{$prefix}--action-bar__badge {

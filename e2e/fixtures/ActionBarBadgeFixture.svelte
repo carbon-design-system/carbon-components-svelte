@@ -9,6 +9,7 @@
   import Filter from "carbon-icons-svelte/lib/Filter.svelte";
   import Folder from "carbon-icons-svelte/lib/Folder.svelte";
   import Notification from "carbon-icons-svelte/lib/Notification.svelte";
+  import Warning from "carbon-icons-svelte/lib/WarningAlt.svelte";
 
   const sizes = ["xs", "sm", "md", "lg"] as const;
 </script>
@@ -38,6 +39,9 @@
               <BadgeIndicator slot="badge" />
             </ActionBarButton>
           </ActionBarGroup>
+          <ActionBarButton labelText="Warnings, 14" icon={Warning}>
+            <BadgeIndicator slot="badge" count={14} />
+          </ActionBarButton>
           <ActionBarButton labelText="Branches" icon={Branch} />
         </ActionBar>
       </div>

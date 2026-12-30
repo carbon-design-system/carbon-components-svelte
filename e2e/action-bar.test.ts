@@ -179,12 +179,35 @@ test.describe("ActionBar", () => {
     expect(count.y + count.height).toBeLessThanOrEqual(icon.y);
   });
 
+  test("a count covers less than half of the icon in a small bar", async ({
+    page,
+  }) => {
+    await page.goto("/action-bar-badge.html");
+    for (const size of ["xs", "sm"]) {
+      const button = page
+        .getByTestId(size)
+        .getByRole("button", { name: "Warnings, 14" });
+      const covered = await button.evaluate((el) => {
+        const icon = el.querySelector("svg")?.getBoundingClientRect();
+        const badge = el.nextElementSibling
+          ?.querySelector(".bx--badge-indicator")
+          ?.getBoundingClientRect();
+        if (!icon || !badge) throw new Error("no box");
+        const width = icon.right - Math.max(icon.left, badge.left);
+        const height = badge.bottom - Math.max(icon.top, badge.top);
+        return (width * height) / (icon.width * icon.height);
+      });
+      expect(covered, size).toBeGreaterThan(0);
+      expect(covered, size).toBeLessThan(0.5);
+    }
+  });
+
   test("a button that collapses into the menu leaves no badge behind", async ({
     page,
   }) => {
     await page.goto("/action-bar-badge.html");
     const bar = page.getByTestId("lg");
-    await expect(bar.locator(".bx--badge-indicator")).toHaveCount(2);
+    await expect(bar.locator(".bx--badge-indicator")).toHaveCount(3);
     await bar.evaluate((el) => {
       el.style.width = "50px";
     });
