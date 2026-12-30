@@ -26,7 +26,31 @@
   /** Set to `true` to specify whether the progress steps should be split equally in size in the div */
   export let spaceEqually = false;
 
-  /** Set to `true` to prevent `currentIndex` from updating */
+  /**
+   * Set to `true` for steps that are part of a page's frame, like a toolbar:
+   * each step is a cell, with a line between two. A click opens a step that
+   * has started, and doesn't change the current one; see `shownId`.
+   * The row scrolls when the steps don't fit. `spaceEqually` has no effect.
+   */
+  export let flush = false;
+
+  /**
+   * Specify the size of `flush` steps: 64px with the secondary label below
+   * the label, or 32px with it at the end of the line. Vertical steps are
+   * 48px or 32px.
+   * @type {"sm" | "xl"}
+   */
+  export let size = "xl";
+
+  /**
+   * Specify the `id` of the `flush` step that is open, to show an earlier
+   * step while the current one goes on. By default, the current step is open.
+   * @bindable writable
+   * @type {string | undefined}
+   */
+  export let shownId = undefined;
+
+  /** Set to `true` to prevent `currentIndex` and `shownId` from updating */
   export let preventChangeOnClick = false;
 
   /**
@@ -46,15 +70,18 @@
   import { derived, writable } from "svelte/store";
   import { batchStoreUpdates } from "../utils/batch-store-updates.js";
   import { hasModifierKey } from "../utils/has-modifier-key.js";
+  import { scrollIntoViewX } from "../utils/horizontal-scroll.js";
   import { createIdScope } from "../utils/id-scope.js";
   import { keyBy } from "../utils/key-by.js";
   import {
     getLayoutDirection,
     resolveLayoutDirection,
   } from "../utils/layout-direction.js";
+  import { noop } from "../utils/noop.js";
   import { observeDomOrder } from "../utils/observe-dom-order.js";
   import { resolveIdSelection } from "../utils/resolve-id-selection.js";
   import { rovingFocus } from "../utils/roving-focus.js";
+  import { observeResize } from "../utils/shared-observer.js";
   import { syncDomOrder } from "../utils/sync-dom-order.js";
 
   const dispatch = createEventDispatcher();
@@ -144,6 +171,52 @@
   }
 
   /**
+   * @type {(id: string) => void}
+   */
+  function show(id) {
+    if (preventChangeOnClick) return;
+    shownId = id;
+
+    /**
+     * A `flush` step was opened.
+     * @event {{ id: string; index: number }} show
+     */
+    dispatch("show", { id, index: $stepsById[id].index });
+  }
+
+  /** Space to keep beside the open step, so the next one peeks in. */
+  const SCROLL_MARGIN = 32;
+
+  /** The step last scrolled to. */
+  let scrolledTo = "";
+
+  function scrollToShown() {
+    // By position: the step may not have its `--shown` class yet.
+    const step =
+      listRef?.querySelectorAll(".bx--progress-step")[
+        $stepsById[openId]?.index
+      ];
+    if (!(step instanceof HTMLElement)) return;
+    scrolledTo = openId;
+    scrollIntoViewX(listRef, step, SCROLL_MARGIN);
+  }
+
+  let listWidth = 0;
+  let stopObserving = noop;
+
+  /** @type {(node: HTMLUListElement | null) => void} */
+  function observeWidth(node) {
+    stopObserving();
+    stopObserving = node
+      ? observeResize(node, () => {
+          if (node.clientWidth === listWidth) return;
+          listWidth = node.clientWidth;
+          scrollToShown();
+        })
+      : noop;
+  }
+
+  /**
    * The `selectedId` last resolved. A new one may name a step that registers
    * in the same update, so it is not replaced by a fallback until then.
    * @type {string | undefined}
@@ -187,6 +260,8 @@
     );
   }
 
+  onMount(() => () => stopObserving());
+
   onMount(() =>
     // A keyed reorder moves steps without re-registering them.
     observeDomOrder(/** @type {HTMLUListElement} */ (listRef), {
@@ -200,6 +275,9 @@
     if (needsDomSync && listRef) {
       needsDomSync = false;
       syncOrder();
+    }
+    if (flush && !vertical && openId !== scrolledTo) {
+      scrollToShown();
     }
   });
 
@@ -218,6 +296,15 @@
   const statusTextStore = writable(statusText);
   $: statusTextStore.set(statusText);
 
+  const flushStore = writable(flush);
+  $: flushStore.set(flush);
+  /** @type {import("svelte/store").Writable<string | undefined>} */
+  const shownIdStore = writable(shownId);
+  $: shownIdStore.set(shownId);
+  $: openId = shownId ?? $steps[currentIndex]?.id ?? "";
+
+  $: observeWidth(flush && !vertical ? listRef : null);
+
   createIdScope($$restProps.id, "progress-indicator");
   setContext("carbon:ProgressIndicator", {
     steps,
@@ -227,6 +314,9 @@
     add,
     remove,
     change,
+    flush: flushStore,
+    shownId: shownIdStore,
+    show,
     initial,
   });
 
@@ -251,7 +341,9 @@
   bind:this={listRef}
   class:bx--progress={true}
   class:bx--progress--vertical={vertical}
-  class:bx--progress--space-equal={spaceEqually && !vertical}
+  class:bx--progress--space-equal={spaceEqually && !vertical && !flush}
+  class:bx--progress--flush={flush}
+  class:bx--progress--flush-sm={flush && size === "sm"}
   {...$$restProps}
   use:rovingFocus={{
     selector: ".bx--progress-step-button",

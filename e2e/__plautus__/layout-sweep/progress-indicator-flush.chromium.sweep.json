@@ -1,0 +1,30 @@
+[
+  {
+    "variant": "320",
+    "rule": "fits",
+    "kind": "cuts a number",
+    "path": "li#drill > button.bx--progress-step-button > div.bx--progress-text > span.bx--progress-optional:nth-of-type(2)",
+    "message": "li#drill > button.bx--progress-step-button > div.bx--progress-text > span.bx--progress-optional:nth-of-type(2): cuts a number: shows \"Pause of 3.\", hides \"4 s\""
+  },
+  {
+    "variant": "320",
+    "rule": "fits",
+    "kind": "no full text",
+    "path": "li#drill > button.bx--progress-step-button > div.bx--progress-text > span.bx--progress-optional:nth-of-type(2)",
+    "message": "li#drill > button.bx--progress-step-button > div.bx--progress-text > span.bx--progress-optional:nth-of-type(2): truncated \"Pause of 3.4 s\" (90px in 83px) with no title, aria-label or tooltip holding it, at rest or on hover"
+  },
+  {
+    "variant": "672",
+    "rule": "fits",
+    "kind": "cuts a number",
+    "path": "li#drill > button.bx--progress-step-button > div.bx--progress-text > span.bx--progress-optional:nth-of-type(2)",
+    "message": "li#drill > button.bx--progress-step-button > div.bx--progress-text > span.bx--progress-optional:nth-of-type(2): cuts a number: shows \"Pause of 3.\", hides \"4 s\""
+  },
+  {
+    "variant": "672",
+    "rule": "fits",
+    "kind": "no full text",
+    "path": "li#drill > button.bx--progress-step-button > div.bx--progress-text > span.bx--progress-optional:nth-of-type(2)",
+    "message": "li#drill > button.bx--progress-step-button > div.bx--progress-text > span.bx--progress-optional:nth-of-type(2): truncated \"Pause of 3.4 s\" (90px in 83px) with no title, aria-label or tooltip holding it, at rest or on hover"
+  }
+]
