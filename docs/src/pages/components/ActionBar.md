@@ -10,14 +10,17 @@ description: Action bars hold a row of icon buttons, toggles and fields as one t
     ActionBarDivider,
     ActionBarGroup,
     ActionBarItem,
+    BadgeIndicator,
     Box,
     Dropdown,
     Search,
     Stack,
   } from "carbon-components-svelte";
   import Add from "carbon-icons-svelte/lib/Add.svelte";
+  import Branch from "carbon-icons-svelte/lib/Branch.svelte";
   import Copy from "carbon-icons-svelte/lib/Copy.svelte";
   import Cut from "carbon-icons-svelte/lib/Cut.svelte";
+  import Notification from "carbon-icons-svelte/lib/Notification.svelte";
   import Paste from "carbon-icons-svelte/lib/Paste.svelte";
   import Redo from "carbon-icons-svelte/lib/Redo.svelte";
   import Save from "carbon-icons-svelte/lib/Save.svelte";
@@ -102,6 +105,19 @@ Set `shortcut` to show the keys in the tooltip and set `aria-keyshortcuts`. The 
   <ActionBarButton labelText="Bold" icon={TextBold} shortcut="mod+b" />
   <ActionBarButton labelText="Italic" icon={TextItalic} shortcut="mod+i" />
   <ActionBarButton labelText="Underline" icon={TextUnderline} shortcut="mod+u" />
+</ActionBar>
+
+### Badge
+
+Compose a [BadgeIndicator](/components/BadgeIndicator) in the `badge` slot of an icon-only button. Screen readers skip it, so say the count in `labelText`, which is also what the More menu shows. In the `lg` size, a count of any length keeps clear of the icon. In `md`, keep it to one digit, and in a smaller bar use a dot.
+
+<ActionBar labelText="Views" size="lg">
+  <ActionBarButton labelText="Changes, 12 files" icon={Branch}>
+    <BadgeIndicator slot="badge" kind="info" count={12} />
+  </ActionBarButton>
+  <ActionBarButton labelText="Notifications, new" icon={Notification}>
+    <BadgeIndicator slot="badge" />
+  </ActionBarButton>
 </ActionBar>
 
 ## Fields
