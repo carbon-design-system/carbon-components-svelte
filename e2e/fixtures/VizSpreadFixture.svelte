@@ -120,7 +120,8 @@
       x="part"
       y="seconds"
       orientation="horizontal"
-      title="Every part, lying"
+      highlight={["Flange"]}
+      title="Flange, every part"
       height={250}
     />
     <ViolinPlot
@@ -128,7 +129,8 @@
       x="part"
       y="seconds"
       orientation="horizontal"
-      title="Shapes, lying"
+      highlight={["Flange"]}
+      title="Flange has one long tail"
       height={250}
     />
     <ScatterChart
