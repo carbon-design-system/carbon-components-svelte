@@ -23,6 +23,28 @@ export const SUMMARY_WORDS = {
     `${name}: ${to === undefined ? from : `${from} to ${to}`}.`,
 };
 
+const NOTHING = () => "";
+
+/**
+ * Words that say `sentences` after the size of the chart, in place of what
+ * `describeChart` finds in its series.
+ * @param {import("./describe.d.ts").SummaryWords} say
+ * @param {ReadonlyArray<string | false>} sentences
+ * @returns {import("./describe.d.ts").SummaryWords}
+ */
+export function replaceSummary(say, sentences) {
+  return {
+    size: (...args) =>
+      [say.size(...args), ...sentences].filter(Boolean).join(" "),
+    change: NOTHING,
+    highest: NOTHING,
+    lowest: NOTHING,
+    largest: NOTHING,
+    rose: NOTHING,
+    limit: say.limit,
+  };
+}
+
 /**
  * @param {ReadonlyArray<{ key: string | number; hidden?: boolean; xs: ArrayLike<number>; ys: ArrayLike<number> }>} groups
  * @param {{ xLabel: (x: number) => string; yValue: (y: number) => string; ordered?: boolean; words?: Partial<typeof SUMMARY_WORDS> }} options

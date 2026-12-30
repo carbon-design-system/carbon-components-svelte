@@ -40,6 +40,7 @@
 
   import { getContext, onMount } from "svelte";
   import { CHART_CONTEXT } from "./context.js";
+  import { holdExtent } from "./extent.js";
   import { labelWidth, placeLabels } from "./label-layout.js";
   import {
     buildWaterfall,
@@ -66,29 +67,8 @@
   // Bars need one slot per x, asked for up front so the server render has it.
   const releaseBand = useBand();
 
-  /** @type {Array<() => void>} */
-  let releases = [];
-  /** @type {[number, number] | null} */
-  let registered = null;
-
   // The running total climbs past any one value, so the domain has to know.
-  // Registering changes the domain, which runs this again: only write when
-  // the extent itself moved, or it never settles.
-  /** @param {[number, number] | null} next */
-  function include(next) {
-    if (
-      next === registered ||
-      (next &&
-        registered &&
-        next[0] === registered[0] &&
-        next[1] === registered[1])
-    ) {
-      return;
-    }
-    for (const release of releases) release();
-    releases = next ? [includeY(next[0]), includeY(next[1])] : [];
-    registered = next;
-  }
+  const extent = holdExtent(includeY);
 
   // Depends on groups and scales only, so hover never rebuilds a bar.
   $: waterfall = buildWaterfall($groups, $scales, {
@@ -97,7 +77,7 @@
     maxBarWidth,
     zero,
   });
-  $: include(withRoom(waterfall.extent, labels, zero));
+  $: extent.set(withRoom(waterfall.extent, labels, zero));
   $: boxes = labels === "none" ? [] : layoutValues(waterfall.bars, $scales);
   $: colors = stepColors(waterfall.bars, $scales.categories, {
     positive,
@@ -167,7 +147,7 @@
 
   onMount(() => () => {
     releaseBand();
-    for (const release of releases) release();
+    extent.set(null);
   });
 </script>
 

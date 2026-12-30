@@ -1,0 +1,169 @@
+/// The marks that show how values spread: boxes, violins and swarms per
+/// group, error bars, and what stands on or behind the points of a scatter.
+/// @access private
+/// @group viz
+@mixin viz-chart-spread {
+  .#{$prefix}--viz-slot {
+    transition: opacity $duration--fast-02 carbon--motion(standard, productive);
+  }
+
+  .#{$prefix}--viz-slot--dimmed {
+    opacity: 0.3;
+  }
+
+  .#{$prefix}--viz-spread__shape {
+    fill: var(--bx-viz-color, #{$border-interactive});
+    fill-opacity: 0.35;
+    stroke: var(--bx-viz-color, #{$border-interactive});
+  }
+
+  .#{$prefix}--viz-boxes__range,
+  .#{$prefix}--viz-boxes__whisker,
+  .#{$prefix}--viz-boxes__median {
+    shape-rendering: crispEdges;
+  }
+
+  .#{$prefix}--viz-boxes__whisker,
+  .#{$prefix}--viz-boxes__median,
+  .#{$prefix}--viz-boxes__outlier {
+    fill: none;
+    stroke: var(--bx-viz-color, #{$border-interactive});
+  }
+
+  .#{$prefix}--viz-boxes__median {
+    stroke-width: 3;
+  }
+
+  .#{$prefix}--viz-boxes__outlier {
+    stroke-width: 1.5;
+  }
+
+  .#{$prefix}--viz-violins__box {
+    stroke: $border-inverse;
+    stroke-width: 4;
+  }
+
+  .#{$prefix}--viz-violins__median {
+    fill: var(--bx-viz-surface, #{$background});
+    stroke: $border-inverse;
+    stroke-width: 1.5;
+  }
+
+  .#{$prefix}--viz-swarm__dot {
+    fill: var(--bx-viz-color, #{$border-interactive});
+    fill-opacity: 0.85;
+    stroke: var(--bx-viz-surface, #{$background});
+    stroke-width: 0.5;
+  }
+
+  .#{$prefix}--viz-slot--selected > .#{$prefix}--viz-spread__shape {
+    stroke: $focus;
+    stroke-width: 2;
+  }
+
+  .#{$prefix}--viz-slot--selected > .#{$prefix}--viz-swarm__dot {
+    fill-opacity: 1;
+    stroke: $text-primary;
+    stroke-width: 1;
+  }
+
+  // Cut out of the bar behind it, whatever its color.
+  .#{$prefix}--viz-errors__halo {
+    fill: none;
+    shape-rendering: crispEdges;
+    stroke: var(--bx-viz-surface, #{$background});
+    stroke-linecap: square;
+    stroke-width: 3;
+  }
+
+  .#{$prefix}--viz-errors__bar {
+    fill: none;
+    shape-rendering: crispEdges;
+    stroke: $text-primary;
+  }
+
+  .#{$prefix}--viz-trend__line {
+    fill: none;
+    stroke: $text-primary;
+    stroke-dasharray: 6 4;
+    stroke-width: 1.5;
+  }
+
+  .#{$prefix}--viz-quadrants__line {
+    fill: none;
+    shape-rendering: crispEdges;
+    stroke: $border-strong;
+  }
+
+  // A halo would hide the points under the name.
+  .#{$prefix}--viz-quadrants__name--over {
+    stroke: none;
+  }
+
+  .#{$prefix}--viz-hexbin__cell,
+  .#{$prefix}--viz-hexbin__key {
+    fill: var(--bx-viz-color);
+  }
+
+  .#{$prefix}--viz-hexbin__cell--active {
+    stroke: $border-inverse;
+    stroke-width: 1.5;
+  }
+
+  .#{$prefix}--viz-contours__line {
+    fill: none;
+    stroke: var(--bx-viz-color);
+    stroke-linecap: round;
+    stroke-width: 1.5;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .#{$prefix}--viz-slot {
+      transition: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .#{$prefix}--viz-spread__shape,
+    .#{$prefix}--viz-violins__median {
+      fill: Canvas;
+      fill-opacity: 1;
+    }
+
+    .#{$prefix}--viz-spread__shape,
+    .#{$prefix}--viz-boxes__whisker,
+    .#{$prefix}--viz-boxes__median,
+    .#{$prefix}--viz-boxes__outlier,
+    .#{$prefix}--viz-violins__box,
+    .#{$prefix}--viz-violins__median,
+    .#{$prefix}--viz-errors__bar,
+    .#{$prefix}--viz-trend__line,
+    .#{$prefix}--viz-quadrants__line,
+    .#{$prefix}--viz-contours__line {
+      stroke: CanvasText;
+    }
+
+    .#{$prefix}--viz-swarm__dot {
+      fill: CanvasText;
+      stroke: Canvas;
+    }
+
+    .#{$prefix}--viz-errors__halo {
+      stroke: Canvas;
+    }
+
+    .#{$prefix}--viz-slot--selected > .#{$prefix}--viz-spread__shape {
+      stroke: Highlight;
+      stroke-width: 3;
+    }
+
+    .#{$prefix}--viz-slot--selected > .#{$prefix}--viz-swarm__dot {
+      fill: Highlight;
+      stroke: Highlight;
+    }
+  }
+}
+
+@include exports("viz-chart-spread") {
+  @include viz-chart-spread;
+}

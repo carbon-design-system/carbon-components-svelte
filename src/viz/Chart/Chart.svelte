@@ -577,6 +577,15 @@
     ([$items, $groups]) =>
       new Set($items.map((item) => identityOf(item, $groups))),
   );
+  const rangeSets = writable(
+    /** @type {ReadonlyMap<object, ReadonlyMap<string, import("./context.js").ChartRange>>} */ (
+      new Map()
+    ),
+  );
+  const ranges = derived(
+    rangeSets,
+    (sets) => new Map([...sets.values()].flatMap((own) => [...own])),
+  );
   // The series the legend is pointing at: the others dim while it is.
   const emphasis = writable(/** @type {string | number | null} */ (null));
   // Whether the marks name every series, so a legend would only repeat it.
@@ -818,6 +827,12 @@
     });
   }
 
+  const writtenStore = writable(
+    /** @type {ReadonlyMap<object, ReadonlyArray<import("./context.js").ChartRect>>} */ (
+      new Map()
+    ),
+  );
+
   // Typed as the published context, so marks and the generated types agree.
   /** @type {import("./context.js").ChartContext<T>} */
   const context = {
@@ -838,6 +853,7 @@
     zoom: zoomStore,
     fullX,
     clip,
+    plotClip: `url(#${clipId})`,
     /** @type {import("./canvas-layer.d.ts").CanvasLayer} */
     canvas: canvasLayer,
     setZoom,
@@ -928,6 +944,21 @@
     overlay,
     shapes,
     setShapes,
+    written: derived(writtenStore, (lists) => [...lists.values()].flat()),
+    keepClear(key, boxes) {
+      const before = get(writtenStore).get(key) ?? [];
+      if (boxes.length === 0 && before.length === 0) return;
+      writtenStore.update((lists) => new Map(lists).set(key, boxes));
+    },
+    ranges,
+    setRanges(key, own) {
+      rangeSets.update((sets) => {
+        const next = new Map(sets);
+        if (own) next.set(key, own);
+        else next.delete(key);
+        return next;
+      });
+    },
   };
   setContext(CHART_CONTEXT, context);
 
@@ -1976,18 +2007,23 @@
     if (!current || !point) return;
     if (series === focusSeries && before === selection) return;
     // One name is enough: the point as a whole was read on the way here.
-    said = `${sayValue(point, $scales, titledSeries)}, ${$scales.xLabel(current.x)}${before === selection ? "" : `, ${selectedLabel}`}`;
+    said = `${sayValue(point, $scales, titledSeries, $ranges)}, ${$scales.xLabel(current.x)}${before === selection ? "" : `, ${selectedLabel}`}`;
   }
 
   /**
    * One series without a name of its own takes the chart's title, which was
    * read with the chart.
-   * @param {{ series: string | number, y: number, axis?: string }} point
+   * @param {{ series: string | number, index: number, y: number, axis?: string }} point
    * @param {typeof $scales} scale
    * @param {string | undefined} lone
+   * @param {typeof $ranges} around
    */
-  function sayValue(point, scale, lone) {
-    const value = (point.axis === "y2" ? scale.y2Value : scale.yValue)(point.y);
+  function sayValue(point, scale, lone, around) {
+    const write = point.axis === "y2" ? scale.y2Value : scale.yValue;
+    const range = around.get(`${point.series}:${point.index}`);
+    const value = range
+      ? `${write(point.y)}, ${range.write(write(range.low), write(range.high))}`
+      : write(point.y);
     return point.series === lone ? value : `${point.series} ${value}`;
   }
 
@@ -2005,7 +2041,7 @@
     $hover && $hoverOrigin === "keyboard"
       ? `${$scales.xLabel($hover.x)}: ${$hover.points
           .map((/** @type {any} */ point) =>
-            sayValue(point, $scales, titledSeries),
+            sayValue(point, $scales, titledSeries, $ranges),
           )
           .join(", ")}`
       : "";

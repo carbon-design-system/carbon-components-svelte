@@ -100,6 +100,20 @@
       "defaultKind": "text"
     },
     {
+      "component": "BeeswarmChart",
+      "prop": "emptyText",
+      "type": "string",
+      "default": "No data",
+      "defaultKind": "text"
+    },
+    {
+      "component": "BeeswarmChart",
+      "prop": "errorText",
+      "type": "string",
+      "default": "Could not load this chart",
+      "defaultKind": "text"
+    },
+    {
       "component": "BigNumber",
       "prop": "labelText",
       "type": "string",
@@ -140,6 +154,20 @@
       "type": "string | undefined",
       "default": null,
       "defaultKind": "none"
+    },
+    {
+      "component": "BoxplotChart",
+      "prop": "emptyText",
+      "type": "string",
+      "default": "No data",
+      "defaultKind": "text"
+    },
+    {
+      "component": "BoxplotChart",
+      "prop": "errorText",
+      "type": "string",
+      "default": "Could not load this chart",
+      "defaultKind": "text"
     },
     {
       "component": "Breadcrumb",
@@ -287,6 +315,13 @@
       "type": "string",
       "default": "–",
       "defaultKind": "text"
+    },
+    {
+      "component": "ChartErrorBars",
+      "prop": "rangeText",
+      "type": "(low: string, high: string) => string",
+      "default": "(low, high) => `${low} to ${high}`",
+      "defaultKind": "function"
     },
     {
       "component": "ChartReadout",
@@ -6103,6 +6138,20 @@
       "prop": "toText",
       "type": "string",
       "default": "to",
+      "defaultKind": "text"
+    },
+    {
+      "component": "ViolinPlot",
+      "prop": "emptyText",
+      "type": "string",
+      "default": "No data",
+      "defaultKind": "text"
+    },
+    {
+      "component": "ViolinPlot",
+      "prop": "errorText",
+      "type": "string",
+      "default": "Could not load this chart",
       "defaultKind": "text"
     },
     {

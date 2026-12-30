@@ -35,3 +35,57 @@ export function sortedFinite(values) {
   }
   return out.sort((a, b) => a - b);
 }
+
+/**
+ * Five-number summary with Tukey whiskers: the furthest points within
+ * 1.5 × IQR of the box. Points beyond them are `outliers`. `null` when
+ * nothing is finite.
+ *
+ * @param {ReadonlyArray<number | null | undefined>} values
+ * @returns {import("./quantiles.d.ts").BoxStats | null}
+ */
+export function boxStats(values) {
+  const sorted = sortedFinite(values);
+  const count = sorted.length;
+  if (count === 0) return null;
+
+  const q1 = quantile(sorted, 0.25);
+  const median = quantile(sorted, 0.5);
+  const q3 = quantile(sorted, 0.75);
+  const fence = (q3 - q1) * 1.5;
+  const lowFence = q1 - fence;
+  const highFence = q3 + fence;
+
+  let whiskerLow = sorted[0];
+  let whiskerHigh = sorted[count - 1];
+  let sum = 0;
+  /** @type {number[]} */
+  const outliers = [];
+  let foundLow = false;
+  for (let i = 0; i < count; i++) {
+    const value = sorted[i];
+    sum += value;
+    if (value < lowFence || value > highFence) {
+      outliers.push(value);
+      continue;
+    }
+    if (!foundLow) {
+      whiskerLow = value;
+      foundLow = true;
+    }
+    whiskerHigh = value;
+  }
+
+  return {
+    min: sorted[0],
+    q1,
+    median,
+    q3,
+    max: sorted[count - 1],
+    whiskerLow,
+    whiskerHigh,
+    outliers,
+    mean: sum / count,
+    count,
+  };
+}

@@ -1,7 +1,5 @@
 // @ts-check
-import { SUMMARY_WORDS } from "./describe.js";
-
-const NOTHING = () => "";
+import { replaceSummary, SUMMARY_WORDS } from "./describe.js";
 
 /** @type {Pick<import("./describe.d.ts").SummaryWords, "highest" | "lowest">} */
 const WORDS = {
@@ -26,20 +24,8 @@ export function changeWords(changes, { write, words }) {
     if (entry.change > rise.change) rise = entry;
     if (entry.change < fall.change) fall = entry;
   }
-  return {
-    size: (...args) =>
-      [
-        say.size(...args),
-        rise.change > 0 && say.highest(write(rise.change), rise.name),
-        fall.change < 0 && say.lowest(write(-fall.change), fall.name),
-      ]
-        .filter(Boolean)
-        .join(" "),
-    change: NOTHING,
-    highest: NOTHING,
-    lowest: NOTHING,
-    largest: NOTHING,
-    rose: NOTHING,
-    limit: say.limit,
-  };
+  return replaceSummary(say, [
+    rise.change > 0 && say.highest(write(rise.change), rise.name),
+    fall.change < 0 && say.lowest(write(-fall.change), fall.name),
+  ]);
 }

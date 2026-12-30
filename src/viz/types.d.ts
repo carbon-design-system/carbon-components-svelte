@@ -17,6 +17,7 @@ export type {
   SequenceWork,
 } from "./utils/messages.js";
 export type { ShareItem, ShareSegment } from "./utils/shares.js";
+export type { BoxStats } from "./utils/quantiles.js";
 export type { RankItem, RankRow } from "./utils/rank.js";
 export type {
   RunPlanFlow,
@@ -26,6 +27,7 @@ export type {
   RunPlanStatus,
   RunPlanStep,
 } from "./utils/plan.js";
+export type { SpreadRow } from "./utils/spread.js";
 export type { Stage, StageRun } from "./utils/stages.js";
 export type { Threshold, ThresholdInput } from "./utils/thresholds.js";
 export type {

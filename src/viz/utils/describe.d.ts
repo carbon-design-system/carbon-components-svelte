@@ -11,6 +11,12 @@ export type SummaryWords = {
 
 export const SUMMARY_WORDS: SummaryWords;
 
+/** Words that say `sentences` after the size of the chart, and nothing else. */
+export function replaceSummary(
+  say: SummaryWords,
+  sentences: ReadonlyArray<string | false>,
+): SummaryWords;
+
 /** Describe a chart in two or three sentences. Empty without a value. */
 export function describeChart(
   groups: ReadonlyArray<{

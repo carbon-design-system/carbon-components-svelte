@@ -7,6 +7,9 @@ import { categoricalColors, vizColor } from "./tokens.js";
 /** The gray of a series that is there for context, 3:1 on the background. */
 export const CONTEXT_COLOR = "var(--cds-border-strong-01)";
 
+/** What a chart with one color draws in: the text color in high contrast. */
+export const SINGLE_COLOR = "var(--bx-viz-single, var(--cds-viz-interactive))";
+
 const NONE = readable(
   /** @type {Record<string, import("./tokens.d.ts").VizColor>} */ ({}),
 );

@@ -2,6 +2,7 @@ import type { Readable } from "svelte/store";
 import type { VizColor } from "./tokens.js";
 
 export const CONTEXT_COLOR: string;
+export const SINGLE_COLOR: string;
 
 /** The colors pinned to names around the page. Empty without any. */
 export function getPageColors(): Readable<Record<string, VizColor>>;

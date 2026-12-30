@@ -1,5 +1,9 @@
 // @vitest-environment node
-import { quantile, sortedFinite } from "../../../src/viz/utils/quantiles.js";
+import {
+  boxStats,
+  quantile,
+  sortedFinite,
+} from "../../../src/viz/utils/quantiles.js";
 
 describe("quantile", () => {
   test("R-7 fixtures", () => {
@@ -42,5 +46,34 @@ describe("sortedFinite", () => {
     const snapshot = [...values];
     expect(sortedFinite(values)).toEqual([1, 2, 3]);
     expect(values).toEqual(snapshot);
+  });
+});
+
+describe("boxStats", () => {
+  test("known fixture", () => {
+    const stats = boxStats([1, 2, 3, 4, 5, 6, 7, 8, 9, 100]);
+    expect(stats).toEqual({
+      min: 1,
+      q1: 3.25,
+      median: 5.5,
+      q3: 7.75,
+      max: 100,
+      whiskerLow: 1,
+      whiskerHigh: 9,
+      outliers: [100],
+      mean: 14.5,
+      count: 10,
+    });
+  });
+
+  test("n = 0 returns null", () => {
+    expect(boxStats([])).toBeNull();
+  });
+
+  test("ignores null and NaN", () => {
+    const stats = boxStats([1, null, Number.NaN, 2, undefined, 3]);
+    expect(stats?.count).toBe(3);
+    expect(stats?.min).toBe(1);
+    expect(stats?.max).toBe(3);
   });
 });

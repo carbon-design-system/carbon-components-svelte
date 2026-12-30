@@ -181,6 +181,7 @@
     CONTEXT_COLOR,
     contextColors,
     getPageColors,
+    SINGLE_COLOR,
   } from "../utils/page-colors.js";
   import { vizColor } from "../utils/tokens.js";
   import { buildSlope } from "./slope-geometry.js";
@@ -193,7 +194,6 @@
   /** Keeps the dots and the names of the outer lines in the drawing. */
   const PAD = 8;
   const LABEL_GAP = 10;
-  const SINGLE = "var(--bx-viz-single, var(--cds-viz-interactive))";
 
   let measured = 0;
   /** What a fullscreen chart leaves for the plot, or 0. */
@@ -368,7 +368,8 @@
       return vizColor(line.direction === by.positive ? "success" : "error");
     }
     return (
-      by.grays[line.key] ?? (by.colorBy === "series" ? line.color : SINGLE)
+      by.grays[line.key] ??
+      (by.colorBy === "series" ? line.color : SINGLE_COLOR)
     );
   }
 

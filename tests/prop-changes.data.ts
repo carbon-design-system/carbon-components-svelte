@@ -62,6 +62,14 @@ const HOUR = 3_600_000;
 const FILE = new File(["12345"], "report.csv", { type: "text/csv" });
 const OTHER_FILE = new File(["123"], "plan.pdf", { type: "application/pdf" });
 const CHART = { data: POINTS, x: "day", y: "load", series: "zone" };
+const SPREAD = { data: POINTS, x: "zone", y: "load" };
+const SPREAD_TO = {
+  data: MORE_POINTS,
+  color: "teal",
+  highlight: ["west"],
+  selected: { series: "Median", index: 0 },
+  statLabels: { median: "Middle" },
+};
 const CHART_TO = {
   data: MORE_POINTS,
   hidden: ["west"],
@@ -412,6 +420,9 @@ export const SETUPS: Record<string, Setup> = {
     to: { data: MORE_SHARES, highlight: ["b"] },
   },
   WinLoss: { props: { data: [1, -1, 0] }, to: { data: [1, 1] } },
+  BeeswarmChart: { props: SPREAD, to: SPREAD_TO },
+  BoxplotChart: { props: SPREAD, to: SPREAD_TO },
+  ViolinPlot: { props: SPREAD, to: { ...SPREAD_TO, bandwidth: 4 } },
   WaterfallChart: {
     props: { data: POINTS, x: "day", y: "load" },
     to: { ...CHART_TO, highlight: ["2"], totals: ["2"] },
