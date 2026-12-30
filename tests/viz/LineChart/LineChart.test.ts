@@ -1,4 +1,7 @@
 import { render, screen } from "@testing-library/svelte";
+import { tick } from "svelte";
+import { nextFrame } from "../../utils/next-frame";
+import { stubResizeObserver } from "../../utils/stub-resize-observer";
 import { user } from "../../utils/user";
 import LineChart from "./LineChart.test.svelte";
 
@@ -10,7 +13,14 @@ const yLabels = () =>
 
 type Domains = { xDomain?: [number, number]; yDomain?: [number, number] };
 
+/** The x of the second point of a path. */
+const MIDDLE = /L([\d.]+)/;
+
 describe("LineChart", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
   it("composes grid, axes, lines, and a legend", () => {
     render(LineChart);
 
@@ -73,6 +83,29 @@ describe("LineChart", () => {
     expect(document.querySelector(".bx--viz-chart-tooltip")).toHaveTextContent(
       "a",
     );
+  });
+
+  it("keeps the ruler on the focused point when its place gets narrower", async () => {
+    const { report } = stubResizeObserver();
+    render(LineChart, { width: "auto" });
+    chart().focus();
+    await user.keyboard("{Home}{ArrowRight}");
+    const middle = () =>
+      Number(
+        document
+          .querySelector(".bx--viz-line__path")
+          ?.getAttribute("d")
+          ?.match(MIDDLE)?.[1],
+      );
+    const before = middle();
+
+    report(() => 320, 240);
+    await nextFrame();
+    await tick();
+    expect(middle()).toBeLessThan(before);
+    expect(
+      Number(document.querySelector(".bx--viz-ruler")?.getAttribute("x1")),
+    ).toBeCloseTo(middle());
   });
 
   it("passes the curve to the lines and the title to the axis", () => {
