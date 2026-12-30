@@ -24,9 +24,9 @@ const SHEETS: Record<string, { floor: number; ceiling?: Size }> = {
   "prose.scss": { floor: 47_000, ceiling: { min: 69_200, gzip: 6_000 } },
   // The data visualization sheet is opt-in too: palettes, the small
   // graphics and the cells of a table.
-  // gzip 25,591 measured 2026-12-30, with the sunburst, tree and org charts
-  // and the maps
-  "viz.scss": { floor: 42_000, ceiling: { min: 200_000, gzip: 26_500 } },
+  // min 202,569 and gzip 26,039 measured 2026-12-30, with the set plot and
+  // the word cloud
+  "viz.scss": { floor: 42_000, ceiling: { min: 212_000, gzip: 27_500 } },
 };
 
 describe("css size", () => {

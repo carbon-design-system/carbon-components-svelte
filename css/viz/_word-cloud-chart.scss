@@ -1,0 +1,72 @@
+/// WordCloudChart: words whose area goes with their value.
+/// @access private
+/// @group viz
+@mixin viz-word-cloud-chart {
+  .#{$prefix}--viz-cloud__area {
+    fill: transparent;
+  }
+
+  .#{$prefix}--viz-cloud--selectable .#{$prefix}--viz-cloud__word {
+    cursor: pointer;
+  }
+
+  .#{$prefix}--viz-cloud__word {
+    fill: var(--bx-viz-color, #{$text-primary});
+    font-weight: 400;
+    letter-spacing: 0;
+    unicode-bidi: plaintext;
+  }
+
+  .#{$prefix}--viz-cloud__word--selected {
+    text-decoration: underline;
+  }
+
+  .#{$prefix}--viz-cloud__line {
+    fill: var(--bx-viz-color);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .#{$prefix}--viz-cloud__part {
+    // For the words of a browser without `color-mix()`.
+    fill: $text-primary;
+    transition: opacity $duration--fast-02 carbon--motion(standard, productive);
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+
+  .#{$prefix}--viz-cloud--active .#{$prefix}--viz-cloud__part {
+    opacity: 0.3;
+  }
+
+  .#{$prefix}--viz-cloud--active .#{$prefix}--viz-cloud__part--active {
+    opacity: 1;
+  }
+
+  .#{$prefix}--viz-chart__note {
+    color: $text-secondary;
+    margin-block-start: $carbon--spacing-03;
+
+    @include type-style("label-01");
+  }
+
+  @media (forced-colors: active) {
+    .#{$prefix}--viz-cloud__word {
+      fill: CanvasText;
+    }
+
+    .#{$prefix}--viz-cloud__word--selected {
+      fill: Highlight;
+    }
+
+    .#{$prefix}--viz-cloud__line {
+      opacity: 1;
+    }
+  }
+}
+
+@include exports("viz-word-cloud-chart") {
+  @include viz-word-cloud-chart;
+}

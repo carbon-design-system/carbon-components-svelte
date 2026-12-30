@@ -1,0 +1,217 @@
+/// UpSetPlot: a row for each combination of sets, with a dot per set and a
+/// bar for its size, in a table, so the columns line up without measuring.
+/// @access private
+/// @group viz
+@mixin viz-upset-plot {
+  .#{$prefix}--viz-upset-room {
+    container-type: inline-size;
+  }
+
+  .#{$prefix}--viz-upset {
+    --bx-viz-dot: #{to-rem(12px)};
+    --bx-viz-empty: #{$border-subtle};
+
+    border-collapse: collapse;
+    color: $text-primary;
+    font-variant-numeric: tabular-nums;
+    inline-size: 100%;
+
+    @include type-style("body-compact-01");
+  }
+
+  .#{$prefix}--viz-upset--sm {
+    --bx-viz-dot: #{to-rem(8px)};
+  }
+
+  .#{$prefix}--viz-upset--lg {
+    --bx-viz-dot: #{to-rem(16px)};
+  }
+
+  .#{$prefix}--viz-upset th,
+  .#{$prefix}--viz-upset td {
+    padding: $carbon--spacing-02;
+    font-weight: inherit;
+    text-align: center;
+    vertical-align: middle;
+  }
+
+  .#{$prefix}--viz-upset thead th {
+    vertical-align: bottom;
+
+    @include type-style("label-01");
+  }
+
+  // Holds the hidden name, which must not scroll what is around the chart.
+  .#{$prefix}--viz-upset .#{$prefix}--viz-upset__name {
+    position: relative;
+    padding: 0;
+  }
+
+  // Never so wide that the bars have no room.
+  .#{$prefix}--viz-upset__set-name {
+    --bx-viz-most: calc(
+      min(#{to-rem(96px)}, (100cqi - #{to-rem(112px)}) / var(--bx-viz-sets)) - #{to-rem(
+          8px
+        )}
+    );
+
+    display: block;
+    overflow: hidden;
+    inline-size: min-content;
+    margin-inline: auto;
+    max-inline-size: max(var(--bx-viz-dot), var(--bx-viz-most));
+    min-inline-size: min(#{to-rem(48px)}, var(--bx-viz-most));
+    text-overflow: ellipsis;
+  }
+
+  // From the bottom to the top.
+  .#{$prefix}--viz-upset--upright .#{$prefix}--viz-upset__set-name {
+    display: inline-block;
+    inline-size: auto;
+    max-inline-size: to-rem(96px);
+    min-inline-size: 0;
+    transform: rotate(180deg);
+    vertical-align: bottom;
+    white-space: nowrap;
+    writing-mode: vertical-rl;
+  }
+
+  .#{$prefix}--viz-upset__set-size {
+    display: block;
+    color: $text-secondary;
+  }
+
+  .#{$prefix}--viz-upset .#{$prefix}--viz-upset__size {
+    inline-size: 100%;
+    padding-inline: $carbon--spacing-05 0;
+    text-align: start;
+  }
+
+  .#{$prefix}--viz-upset .#{$prefix}--viz-upset__others {
+    color: $text-secondary;
+    text-align: end;
+
+    @include type-style("label-01");
+  }
+
+  .#{$prefix}--viz-upset__value {
+    color: $text-secondary;
+  }
+
+  .#{$prefix}--viz-upset .#{$prefix}--viz-upset__value {
+    padding-inline: $carbon--spacing-03 0;
+    text-align: end;
+    white-space: nowrap;
+  }
+
+  .#{$prefix}--viz-upset__bar {
+    background: var(--bx-viz-color);
+    block-size: var(--bx-viz-dot);
+    min-inline-size: to-rem(2px);
+    transition: inline-size $duration--moderate-01
+      carbon--motion(standard, productive);
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+
+  .#{$prefix}--viz-upset__cell {
+    position: relative;
+  }
+
+  // From the first to the last set of the combination.
+  .#{$prefix}--viz-upset__cell--before::before,
+  .#{$prefix}--viz-upset__cell--after::after {
+    position: absolute;
+    background: var(--bx-viz-color);
+    block-size: to-rem(2px);
+    content: "";
+    inset-block-start: calc(50% - #{to-rem(1px)});
+  }
+
+  .#{$prefix}--viz-upset__cell--before::before {
+    inset-inline: 0 50%;
+  }
+
+  .#{$prefix}--viz-upset__cell--after::after {
+    inset-inline: 50% 0;
+  }
+
+  .#{$prefix}--viz-upset__dot {
+    position: relative;
+    // Over the line.
+    z-index: 1;
+    display: block;
+    border-radius: 50%;
+    margin-inline: auto;
+    background: var(--bx-viz-empty);
+    block-size: var(--bx-viz-dot);
+    inline-size: var(--bx-viz-dot);
+  }
+
+  .#{$prefix}--viz-upset__dot--in {
+    background: var(--bx-viz-color);
+  }
+
+  .#{$prefix}--viz-upset__row--selectable {
+    cursor: pointer;
+  }
+
+  .#{$prefix}--viz-upset--selectable .#{$prefix}--viz-upset__value {
+    padding-inline-end: $carbon--spacing-03;
+  }
+
+  @media (any-hover: hover) {
+    .#{$prefix}--viz-upset__row--selectable:hover {
+      --bx-viz-empty: #{$border-subtle-selected};
+
+      background: $layer-hover;
+    }
+  }
+
+  .#{$prefix}--viz-upset__row--selected {
+    --bx-viz-empty: #{$border-subtle-selected};
+
+    background: $layer-selected;
+  }
+
+  .#{$prefix}--viz-upset__row:focus-within {
+    outline: $ccs-focus-width solid $focus;
+    outline-offset: $ccs-focus-offset;
+  }
+
+  @media (forced-colors: active) {
+    .#{$prefix}--viz-upset__row {
+      --bx-viz-color: CanvasText;
+      --bx-viz-empty: Canvas;
+    }
+
+    .#{$prefix}--viz-upset__bar,
+    .#{$prefix}--viz-upset__cell::before,
+    .#{$prefix}--viz-upset__cell::after,
+    .#{$prefix}--viz-upset__dot {
+      forced-color-adjust: none;
+    }
+
+    .#{$prefix}--viz-upset__dot {
+      border: 1px solid var(--bx-viz-color);
+    }
+
+    .#{$prefix}--viz-upset__row--selectable:hover {
+      --bx-viz-empty: Canvas;
+    }
+
+    .#{$prefix}--viz-upset__row--selected,
+    .#{$prefix}--viz-upset__row--selected:hover {
+      --bx-viz-color: HighlightText;
+      --bx-viz-empty: Highlight;
+
+      @include viz-selected-row;
+    }
+  }
+}
+
+@include exports("viz-upset-plot") {
+  @include viz-upset-plot;
+}

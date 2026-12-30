@@ -471,6 +471,9 @@
       </div>
     {/if}
   </div>
+  {#if ready && view === "chart"}
+    <slot name="below" />
+  {/if}
   {#if tableRows}
     <div
       class:bx--viz-chart__table={true}

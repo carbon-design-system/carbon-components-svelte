@@ -35,6 +35,11 @@
   @include viz-tokens(dark);
 }
 
+:root[theme="g80"],
+.bx--g80 {
+  @include viz-g80-tokens;
+}
+
 :root[theme="g100"],
 .bx--g100 {
   @include viz-g100-tokens;

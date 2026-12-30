@@ -6400,6 +6400,20 @@
       "defaultKind": "text"
     },
     {
+      "component": "UpSetPlot",
+      "prop": "emptyText",
+      "type": "string",
+      "default": "No data",
+      "defaultKind": "text"
+    },
+    {
+      "component": "UpSetPlot",
+      "prop": "errorText",
+      "type": "string",
+      "default": "Could not load this chart",
+      "defaultKind": "text"
+    },
+    {
       "component": "UserAvatar",
       "prop": "imageDescription",
       "type": "string | undefined",
@@ -6485,6 +6499,20 @@
     },
     {
       "component": "WaterfallChart",
+      "prop": "errorText",
+      "type": "string",
+      "default": "Could not load this chart",
+      "defaultKind": "text"
+    },
+    {
+      "component": "WordCloudChart",
+      "prop": "emptyText",
+      "type": "string",
+      "default": "No data",
+      "defaultKind": "text"
+    },
+    {
+      "component": "WordCloudChart",
       "prop": "errorText",
       "type": "string",
       "default": "Could not load this chart",

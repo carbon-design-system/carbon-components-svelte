@@ -78,6 +78,7 @@ export const KNOWN: Known = {
     SunburstChart: arrowsOn("input.bx--viz-chart__slider"),
     ParallelCoordinates: arrowsOn("input.bx--viz-chart__slider"),
     RadarChart: arrowsOn("input.bx--viz-chart__slider"),
+    WordCloudChart: arrowsOn("input.bx--viz-chart__slider"),
     ChoroplethChart: arrowsOn("input.bx--viz-chart__slider"),
     TileGridMap: arrowsOn("input.bx--viz-chart__slider"),
     OrgChart: arrowsOn("input.bx--viz-chart__slider"),

@@ -264,6 +264,20 @@ $viz-on-semantic: (
   --cds-viz-error: #{$support-error};
   --cds-viz-warning: #{$support-warning};
   --cds-viz-info: #{$support-info};
+  // How much of its color a small text keeps, to hold 4.5:1 on the page.
+  --bx-viz-text-share: 75%;
+
+  @media (forced-colors: active) {
+    --bx-viz-text-share: 100%;
+  }
+}
+
+/// The background of Gray 80 is lighter than that of the other dark themes.
+/// Include it after `viz-semantic-tokens`.
+@mixin viz-g80-tokens {
+  @media (forced-colors: none) {
+    --bx-viz-text-share: 60%;
+  }
 }
 
 /// Gray 100 draws the muted color darker than the other dark themes do, so
