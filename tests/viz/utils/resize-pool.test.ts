@@ -52,6 +52,27 @@ describe("observeResize", () => {
     for (const stop of stops) stop();
   });
 
+  test("tells everyone who watches the same node, until each stops", async () => {
+    const node = document.createElement("div");
+    const first = vi.fn();
+    const second = vi.fn();
+    const stopFirst = observeResize(node, first);
+    const stopSecond = observeResize(node, second);
+
+    instances[0].resize(node, 200);
+    await nextFrame();
+    expect(first).toHaveBeenCalledWith(200, 100);
+    expect(second).toHaveBeenCalledWith(200, 100);
+
+    stopFirst();
+    instances[0].resize(node, 300);
+    await nextFrame();
+    expect(first).toHaveBeenCalledTimes(1);
+    expect(second).toHaveBeenLastCalledWith(300, 100);
+    stopSecond();
+    expect(instances[0].disconnected).toBe(true);
+  });
+
   test("delivers the latest size once per frame, to the right callback", async () => {
     const a = document.createElement("div");
     const b = document.createElement("div");
