@@ -521,6 +521,18 @@ assets:
         name: Documentation
         action: link
         url: https://svelte.carbondesignsystem.com/components/Checkbox
+  circle-pack-chart:
+    name: Circle pack chart
+    status: stable
+    type: component
+    platform: web
+    framework: svelte
+    thumbnailPath: './thumbnails/circle-pack-chart.svg'
+    demoLinks:
+      - type: other
+        name: Documentation
+        action: link
+        url: https://svelte.carbondesignsystem.com/components/CirclePackChart
   citation:
     name: Citation
     description: A sentence and the numbers of the sources it stands on, each with a card that shows the source.
@@ -1628,6 +1640,18 @@ assets:
         name: Documentation
         action: link
         url: https://svelte.carbondesignsystem.com/components/LollipopChart
+  marimekko-chart:
+    name: Marimekko chart
+    status: stable
+    type: component
+    platform: web
+    framework: svelte
+    thumbnailPath: './thumbnails/marimekko-chart.svg'
+    demoLinks:
+      - type: other
+        name: Documentation
+        action: link
+        url: https://svelte.carbondesignsystem.com/components/MarimekkoChart
   masonry:
     name: Masonry
     status: stable
