@@ -150,6 +150,7 @@ export const COMPONENT_CATEGORIES: ComponentCategory[] = [
       "NumberInput",
       "NumberRangeInput",
       "PasswordInput",
+      "PasswordRequirements",
       "PeoplePicker",
       "PinCodeInput",
       "PromptInput",
