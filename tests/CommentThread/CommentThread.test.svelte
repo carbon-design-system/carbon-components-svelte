@@ -10,6 +10,7 @@
   export let done: CommentThreadDone | null = null;
   export let expanded = false;
   export let editingId: string | number | null | undefined = null;
+  export let hideReply = false;
   export let value = "";
   export let helperText: ComponentProps<CommentThread>["helperText"] =
     undefined;
@@ -34,6 +35,7 @@
   {done}
   bind:expanded
   bind:editingId
+  {hideReply}
   bind:value
   {triggers}
   {helperText}

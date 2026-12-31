@@ -18,6 +18,13 @@ export function createCommentFocus(getRoot, getFallback) {
     }
   }
 
+  function lastItem() {
+    const item = [...(getRoot()?.querySelectorAll("[data-comment]") ?? [])].at(
+      -1,
+    );
+    return item instanceof HTMLElement ? item : undefined;
+  }
+
   /** @param {string} key */
   function menuOf(key) {
     const button = itemOf(key)?.querySelector(".bx--overflow-menu");
@@ -52,6 +59,7 @@ export function createCommentFocus(getRoot, getFallback) {
     }
     const target = next.map(menuOf).find(Boolean) ?? getFallback();
     if (target) focusQuietly(target);
+    else focusItem(lastItem());
   }
 
   /** @param {Element | undefined} item */
