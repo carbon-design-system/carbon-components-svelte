@@ -2282,6 +2282,25 @@ test("every part of a disabled field reads GrayText", async ({ page }) => {
   expect(enabledLooking).toEqual([]);
 });
 
+// With only the line below, a field reads as text with an underline.
+test("a field with tags has an edge all around", async ({ page }) => {
+  await page.emulateMedia({ forcedColors: "active" });
+  await page.goto("/disabled-fields.html");
+  const { CanvasText, GrayText } = await systemColors(page);
+  const edges = await page.locator(".bx--tag-input").evaluateAll((fields) =>
+    fields.map((field) => {
+      const { outlineStyle, outlineColor } = getComputedStyle(field);
+      return `${outlineStyle} ${outlineColor}`;
+    }),
+  );
+  expect(edges).toEqual([
+    `solid ${CanvasText}`,
+    `solid ${CanvasText}`,
+    `solid ${GrayText}`,
+    `solid ${GrayText}`,
+  ]);
+});
+
 test("the FullPageError illustration takes the system colors", async ({
   page,
 }) => {

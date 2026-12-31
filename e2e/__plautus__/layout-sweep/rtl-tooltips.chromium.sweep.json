@@ -1,5 +1,19 @@
 [
   {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--tag-input > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > div.bx--tag.bx--tag--filter:nth-of-type(1)",
+    "message": "div.bx--tag-input > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > div.bx--tag.bx--tag--filter:nth-of-type(1): 1px outline inside 2px outline div[data-testid=\"tag-input\"] > div.bx--form-item > div.bx--tag-input, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--tag-input > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > div.bx--tag.bx--tag--filter:nth-of-type(2)",
+    "message": "div.bx--tag-input > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > div.bx--tag.bx--tag--filter:nth-of-type(2): 1px outline inside 2px outline div[data-testid=\"tag-input\"] > div.bx--form-item > div.bx--tag-input, both on rgb(255, 255, 255)"
+  },
+  {
     "variant": "320",
     "rule": "overflow",
     "kind": "scrolls sideways",
