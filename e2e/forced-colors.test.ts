@@ -2320,23 +2320,37 @@ test("every part of a disabled field reads GrayText", async ({ page }) => {
 });
 
 // With only the line below, a field reads as text with an underline.
-test("a field with tags has an edge all around", async ({ page }) => {
-  await page.emulateMedia({ forcedColors: "active" });
-  await page.goto("/disabled-fields.html");
-  const { CanvasText, GrayText } = await systemColors(page);
-  const edges = await page.locator(".bx--tag-input").evaluateAll((fields) =>
-    fields.map((field) => {
-      const { outlineStyle, outlineColor } = getComputedStyle(field);
-      return `${outlineStyle} ${outlineColor}`;
-    }),
-  );
-  expect(edges).toEqual([
-    `solid ${CanvasText}`,
-    `solid ${CanvasText}`,
-    `solid ${GrayText}`,
-    `solid ${GrayText}`,
-  ]);
-});
+for (const name of [
+  "TextInput",
+  "TextArea",
+  "MultiSelect",
+  "TagInput",
+  "PeoplePicker",
+]) {
+  test(`${name} has an edge all around`, async ({ page }) => {
+    await page.emulateMedia({ forcedColors: "active" });
+    await page.goto("/disabled-fields.html");
+    const { CanvasText, GrayText } = await systemColors(page);
+    const edges = await page
+      .locator(`[data-field="${name}"]`)
+      .evaluateAll((fields) =>
+        fields.map((field) => {
+          const { width } = field.getBoundingClientRect();
+          const colors: string[] = [];
+          for (const el of field.querySelectorAll("*")) {
+            if (el.getBoundingClientRect().width !== width) continue;
+            for (const pseudo of [undefined, "::after"]) {
+              const s = getComputedStyle(el, pseudo);
+              if (s.content !== "none" && s.outlineStyle === "solid")
+                colors.push(s.outlineColor);
+            }
+          }
+          return colors;
+        }),
+      );
+    expect(edges).toEqual([[CanvasText], [GrayText]]);
+  });
+}
 
 test("the FullPageError illustration takes the system colors", async ({
   page,
