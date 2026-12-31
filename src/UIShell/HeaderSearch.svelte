@@ -186,6 +186,7 @@
   import { moveIndex } from "../utils/move-index.js";
   import { createOptionListNavigator } from "../utils/option-list-navigator.js";
   import { preserveFocusSelection } from "../utils/preserve-focus-selection.js";
+  import { scrollIntoViewWithin } from "../utils/scroll-into-view-within.js";
   import HeaderSearchResults from "./HeaderSearchResults.svelte";
   import HeaderSearchRichMenuContent from "./HeaderSearchRichMenuContent.svelte";
   import { joinHeaderOverflow } from "./header-overflow.js";
@@ -487,6 +488,18 @@
   $: selectedId = selectedResult
     ? `${id}-menuitem-${selectedResult.id ?? selectedResultIndex}`
     : undefined;
+  $: if (refSearch && active && selectedId) showResult(selectedId);
+
+  /** @param {string} resultId */
+  async function showResult(resultId) {
+    await tick();
+    const node = document.getElementById(resultId);
+    const list = node?.closest(".bx--header-search-menu");
+    if (!node || !list) return;
+    // While the menu slides open it is too low even for its first result.
+    if (selectedResultIndex === 0) list.scrollTop = 0;
+    else scrollIntoViewWithin(node, ".bx--header-search-menu");
+  }
 
   /** @param {Event} event */
   function handleOutsideMouseup(event) {
@@ -766,6 +779,7 @@
       on:outrostart
       on:outrostart={handleMenuOutroStart}
       on:outroend
+      on:mousedown|self={handleMenuPointerDown}
     >
       <HeaderSearchResults
         {results}
@@ -793,6 +807,7 @@
       role="menu"
       id={menuId}
       class:bx--header-search-menu={true}
+      on:mousedown|self={handleMenuPointerDown}
     >
       <HeaderSearchResults
         {results}
