@@ -58,6 +58,15 @@ $viz-heat-fills: (
     box-shadow: inset 0 0 0 100vmax var(--bx-viz-color);
   }
 
+  // The heading of a group has a shadow of its own, its upper line.
+  .#{$prefix}--data-table
+    .#{$prefix}--table-row-group
+    > .#{$prefix}--table-cell:has(> .#{$prefix}--heat-cell--filled) {
+    box-shadow:
+      inset 0 1px $border-strong,
+      inset 0 0 0 100vmax var(--bx-viz-color);
+  }
+
   .#{$prefix}--heat-cell {
     display: inline-flex;
     align-items: center;

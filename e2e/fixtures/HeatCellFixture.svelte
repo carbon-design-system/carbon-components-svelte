@@ -80,9 +80,15 @@
   />
   <DataTable
     size="compact"
+    groupBy={() => "All sites"}
     headers={[
       { key: "site" as const, value: "Data center" },
-      { key: "change", value: "Since May", columnAlign: "end" },
+      {
+        key: "change",
+        value: "Since May",
+        columnAlign: "end",
+        summary: "sum",
+      },
     ]}
     rows={changes}
   >
@@ -92,6 +98,9 @@
       {:else}
         {cell.value}
       {/if}
+    </svelte:fragment>
+    <svelte:fragment slot="groupCell" let:value>
+      <HeatCell scale="change" {value} edges={[1, 6]} />
     </svelte:fragment>
   </DataTable>
 </div>
