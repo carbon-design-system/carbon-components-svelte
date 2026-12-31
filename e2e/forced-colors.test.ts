@@ -2257,10 +2257,11 @@ test("forced colors: a toolbar's overflow popover keeps an edge", async ({
 test("every part of a disabled field reads GrayText", async ({ page }) => {
   await page.emulateMedia({ forcedColors: "active" });
   await page.goto("/disabled-fields.html");
-  const { GrayText } = await systemColors(page);
+  const { GrayText, Canvas } = await systemColors(page);
+  const colors = { gray: GrayText, canvas: Canvas };
   const { fields, enabledLooking } = await page
     .getByTestId("disabled")
-    .evaluate((column, gray) => {
+    .evaluate((column, { gray, canvas }) => {
       const found: string[] = [];
       const visible = (el: Element) => {
         const { width, height } = el.getBoundingClientRect();
@@ -2279,7 +2280,8 @@ test("every part of a disabled field reads GrayText", async ({ page }) => {
         if (
           s.borderBottomStyle !== "none" &&
           s.borderBottomWidth !== "0px" &&
-          s.borderBottomColor !== gray
+          s.borderBottomColor !== gray &&
+          s.borderBottomColor !== canvas
         )
           parts.push("border");
         return parts;
@@ -2314,8 +2316,8 @@ test("every part of a disabled field reads GrayText", async ({ page }) => {
         }
       }
       return { fields: fields.length, enabledLooking: found };
-    }, GrayText);
-  expect(fields).toBe(32);
+    }, colors);
+  expect(fields).toBe(33);
   expect(enabledLooking).toEqual([]);
 });
 
@@ -2323,7 +2325,9 @@ test("every part of a disabled field reads GrayText", async ({ page }) => {
 for (const name of [
   "TextInput",
   "TextArea",
+  "TextArea fluid",
   "MultiSelect",
+  "MultiSelect filterable",
   "TagInput",
   "PeoplePicker",
 ]) {

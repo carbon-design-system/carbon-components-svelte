@@ -167,6 +167,19 @@
     }
   }
 
+  // The textarea starts below the label, so the wrapper has the edge that
+  // forced colors paint around the other fields.
+  @media (forced-colors: active) {
+    .#{$prefix}--text-area--fluid
+      .#{$prefix}--text-area__wrapper:not([data-invalid], :focus-within)::after {
+      position: absolute;
+      content: "";
+      pointer-events: none;
+      inset: 0;
+      @include focus-outline("reset");
+    }
+  }
+
   // As tall as a fluid text area of the same `rows`: the label's 32px,
   // the lines, the bottom padding and border, and at least its 64px
   // minimum field. The bar fills the rest.
