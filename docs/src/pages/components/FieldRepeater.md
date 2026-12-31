@@ -18,6 +18,25 @@ Set `layout` to `"row"` for up to three short fields. They are side by side, wit
 
 <FileSource src="/framed/FieldRepeater/FieldRepeaterRows" />
 
+## Close entries
+
+Set `collapsible` to let users close each entry to one line, for long lists or entries with many fields. `detailOf` returns what to show after the name while the entry is closed. All entries start closed, except an only one and one with errors. A new entry opens. A `"row"` is short already, so `collapsible` has no effect on it.
+
+The fields of a closed entry stay in the page, so they keep their values and are submitted. The search of the browser finds a text in them, where the browser supports it. Users can also open an entry while the repeater is `disabled`, to read it.
+
+<FileSource src="/framed/FieldRepeater/FieldRepeaterCollapsible" />
+
+`errorCountOf` returns the number of errors in an entry. It shows after the name, and an entry opens when it gets its first error. A link in an [ErrorSummary](/components/ErrorSummary) opens the entry of its field, and so does the submit of `createForm`. With `createForm`, count the names in its `errors`:
+
+```svelte
+<FieldRepeater
+  collapsible
+  errorCountOf={(_, index) =>
+    Object.keys($errors).filter((name) => name.startsWith(`people.${index}.`))
+      .length}
+/>
+```
+
 ## Limits
 
 At `min` entries none can be removed, and at `max` none can be added. A text says so, which `minText` and `maxText` return.
@@ -72,4 +91,4 @@ Give the fields of an entry a component of their own, so that they follow its in
 
 ## Other languages
 
-Set `itemText`, `addText`, `removeText`, `removedText`, `addedText`, `undoText`, `minText` and `maxText`. All but `undoText` are functions.
+Set `itemText`, `addText`, `removeText`, `removedText`, `addedText`, `undoText`, `errorCountText`, `minText` and `maxText`. All but `undoText` are functions.
