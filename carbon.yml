@@ -1186,6 +1186,21 @@ assets:
     tags:
       - data-display
       - content-element
+  list-detail:
+    name: List detail
+    description: A list, and the details of one item beside it or in its place.
+    status: stable
+    type: component
+    platform: web
+    framework: svelte
+    thumbnailPath: './thumbnails/list-detail.svg'
+    demoLinks:
+      - type: other
+        name: Documentation
+        action: link
+        url: https://svelte.carbondesignsystem.com/components/ListDetail
+    tags:
+      - data-display
   field-repeater:
     name: Field repeater
     status: stable
