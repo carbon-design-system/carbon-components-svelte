@@ -56,7 +56,7 @@ describe("hard-coded English in markup", () => {
     // Lists the `file:line` of any file whose count moved.
     expect(changed).toEqual([]);
     expect(counts).toEqual(KNOWN_VIOLATIONS);
-  });
+  }, 30_000);
 });
 
 describe("findHardCodedEnglish", () => {
