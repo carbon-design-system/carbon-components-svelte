@@ -379,6 +379,10 @@ export const SETUPS: Record<string, Setup> = {
     },
     to: { groups: [{ id: "g", label: "Files", items: MORE_ITEMS }] },
   },
+  CommentField: {
+    props: { labelText: "Comment" },
+    to: { value: "Order them", open: true, helperText: "Message to Jana" },
+  },
   ConditionBuilder: {
     props: {
       fields: [{ id: "size", text: "Size", type: "number" }],

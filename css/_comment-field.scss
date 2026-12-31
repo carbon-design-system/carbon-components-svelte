@@ -1,0 +1,130 @@
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/helper-mixins";
+@import "carbon-components/scss/globals/scss/typography";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+
+/// CommentField: a field of one line that grows with the comment, and a row
+/// below it with who gets a message and the buttons
+/// @access private
+/// @group components
+@mixin comment-field {
+  .#{$prefix}--comment-field {
+    min-inline-size: 0;
+  }
+
+  .#{$prefix}--comment-field__top {
+    display: flex;
+
+    > .#{$prefix}--form-item {
+      flex: 1;
+      min-inline-size: 0;
+    }
+  }
+
+  .#{$prefix}--comment-field .#{$prefix}--text-area {
+    min-inline-size: 0;
+    outline-color: transparent;
+    // One line is as tall as the buttons beside it, with its edge.
+    padding-block: calc(#{ccs-size-space(to-rem(10px), "medium")} - #{$ccs-field-edge})
+      calc(#{ccs-size-space(to-rem(10px), "medium")} - #{$ccs-field-line});
+
+    &:focus {
+      outline-color: $focus;
+    }
+  }
+
+  // What stands below or beside the field has the corners on its side.
+  .#{$prefix}--comment-field--open .#{$prefix}--text-area {
+    border-end-end-radius: 0;
+    border-end-start-radius: 0;
+  }
+
+  .#{$prefix}--comment-field--with-end .#{$prefix}--text-area {
+    border-end-end-radius: 0;
+    border-start-end-radius: 0;
+  }
+
+  .#{$prefix}--comment-field__row,
+  .#{$prefix}--comment-field__end {
+    --ccs-button-corners: initial;
+    --ccs-corner-limit: 0px;
+
+    display: flex;
+    overflow: hidden;
+  }
+
+  .#{$prefix}--comment-field__end {
+    flex: none;
+    background-color: $field;
+    border-end-end-radius: $ccs-field-radius;
+    border-inline-start: 1px solid $border-subtle;
+    border-start-end-radius: $ccs-field-radius;
+  }
+
+  .#{$prefix}--comment-field__row {
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: flex-end;
+    border: 1px solid $border-subtle;
+    background-color: $background;
+    border-block-start: 0;
+    border-end-end-radius: $ccs-field-radius;
+    border-end-start-radius: $ccs-field-radius;
+  }
+
+  .#{$prefix}--comment-field__helper {
+    @include type-style("label-01");
+
+    flex: 1 1 to-rem(128px);
+    align-self: center;
+    color: $text-secondary;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+    padding-block: $carbon--spacing-02;
+    padding-inline: calc(#{$carbon--spacing-05} - 1px) $carbon--spacing-03;
+  }
+
+  .#{$prefix}--comment-field__buttons {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    min-inline-size: 0;
+
+    .#{$prefix}--btn {
+      min-inline-size: 0;
+      padding-inline: $carbon--spacing-05;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .#{$prefix}--comment-field {
+      border: 1px solid;
+    }
+
+    .#{$prefix}--comment-field .#{$prefix}--text-area {
+      border: 0;
+    }
+
+    .#{$prefix}--comment-field .#{$prefix}--text-area:not(:focus) {
+      outline: none;
+    }
+
+    .#{$prefix}--comment-field__row {
+      border: 0;
+      border-block-start: 1px solid;
+    }
+
+    .#{$prefix}--comment-field__helper {
+      padding-inline-start: $carbon--spacing-05;
+    }
+
+    .#{$prefix}--comment-field--disabled,
+    .#{$prefix}--comment-field--disabled > * {
+      border-color: GrayText;
+    }
+  }
+}
+
+@include exports("comment-field") {
+  @include comment-field;
+}
