@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/svelte";
+import { fireEvent, render, screen, within } from "@testing-library/svelte";
 import ActivityLanes from "carbon-components-svelte/viz/ActivityLanes/ActivityLanes.svelte";
 import { flushMacrotask } from "../../utils/flush-macrotask";
 import { user } from "../../utils/user";
@@ -122,6 +122,157 @@ describe("ActivityLanes", () => {
     await user.click(nils);
     expect(nils).toHaveAttribute("aria-pressed", "false");
     expect(onselect).toHaveBeenLastCalledWith(null);
+  });
+
+  describe("play", () => {
+    beforeEach(() => {
+      vi.useFakeTimers();
+    });
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    const steps = (ms: number) => vi.advanceTimersByTimeAsync(ms);
+    const picked = () =>
+      screen
+        .getAllByRole("button")
+        .filter((button) => button.getAttribute("aria-pressed") === "true")
+        .map((button) => button.textContent?.trim());
+    const bar = (name: RegExp) => screen.getByRole("button", { name });
+    const playButton = () => screen.getByRole("button", { name: "Play" });
+
+    it("selects the events by their start, then stops at the last", async () => {
+      const onselect = vi.fn();
+      render(ActivityLanesTest, {
+        props: { ...props, playable: true, playInterval: 1000, onselect },
+      });
+
+      await fireEvent.click(playButton());
+      await steps(0);
+      expect(picked()).toEqual(["Thu 22:00 Nils"]);
+      await steps(1000);
+      expect(picked()).toEqual(["Thu 06:00 Emil"]);
+      await steps(1000);
+      expect(picked()).toEqual(["Wed 14:00"]);
+      expect(screen.getByRole("button", { name: "Pause" })).toBeVisible();
+      await steps(1000);
+      expect(picked()).toEqual(["Wed 14:00"]);
+      expect(onselect).not.toHaveBeenCalled();
+
+      // From the start again.
+      await fireEvent.click(playButton());
+      await steps(0);
+      expect(picked()).toEqual(["Thu 22:00 Nils"]);
+    });
+
+    it("goes on after the selected event, and pauses", async () => {
+      render(ActivityLanesTest, {
+        props: { ...props, playable: true, selected: "nils" },
+      });
+
+      await fireEvent.click(playButton());
+      await steps(0);
+      expect(picked()).toEqual(["Thu 06:00 Emil"]);
+      await fireEvent.click(screen.getByRole("button", { name: "Pause" }));
+      await steps(5000);
+      expect(picked()).toEqual(["Thu 06:00 Emil"]);
+    });
+
+    it("keeps the event that is clicked while it plays", async () => {
+      const onselect = vi.fn();
+      render(ActivityLanesTest, {
+        props: { ...props, playable: true, playing: true, onselect },
+      });
+
+      await steps(0);
+      expect(picked()).toEqual(["Thu 22:00 Nils"]);
+      await fireEvent.click(bar(/^18:44, Farid/));
+      await steps(5000);
+      expect(picked()).toEqual(["Thu 22:00 Nils"]);
+      expect(onselect).toHaveBeenCalledOnce();
+      expect(onselect).toHaveBeenCalledWith(props.events[1]);
+    });
+
+    it("stops at a key in the chart, but not at one that leaves it", async () => {
+      render(ActivityLanesTest, {
+        props: { ...props, playable: true, playing: true },
+      });
+
+      await steps(0);
+      const pause = screen.getByRole("button", { name: "Pause" });
+      await fireEvent.keyDown(pause, { key: "Tab" });
+      await fireEvent.keyDown(pause, { key: "Shift" });
+      await steps(1200);
+      expect(picked()).toEqual(["Thu 06:00 Emil"]);
+
+      pause.focus();
+      await fireEvent.keyDown(pause, { key: "ArrowRight" });
+      expect(pause).toHaveFocus();
+      await steps(5000);
+      expect(picked()).toEqual(["Thu 06:00 Emil"]);
+      expect(playButton()).toBeEnabled();
+    });
+
+    it("stops at Escape without closing the Modal around it", async () => {
+      render(ActivityLanesTest, {
+        props: { ...props, playing: true, inModal: true },
+      });
+
+      await steps(0);
+      const pause = screen.getByRole("button", { name: "Pause" });
+      await fireEvent.keyDown(pause, { key: "Escape" });
+      expect(playButton()).toBeVisible();
+      expect(screen.getByRole("dialog")).toBeVisible();
+
+      await fireEvent.keyDown(playButton(), { key: "Escape" });
+      expect(screen.queryByRole("dialog")).toBeNull();
+    });
+
+    it("stops when the page selects an event or removes the selected one", async () => {
+      const { rerender } = render(ActivityLanesTest, {
+        props: { ...props, playing: true },
+      });
+
+      await steps(0);
+      await rerender({ selected: "wednesday" });
+      await steps(5000);
+      expect(picked()).toEqual(["Wed 14:00"]);
+
+      await rerender({ selected: undefined, playing: true });
+      await steps(0);
+      expect(picked()).toEqual(["Thu 22:00 Nils"]);
+      await rerender({ events: [props.events[0], props.events[2]] });
+      await steps(5000);
+      expect(picked()).toEqual([]);
+    });
+
+    it("plays only the events inside the domain, and goes back to `false` without any", async () => {
+      const { rerender } = render(ActivityLanesTest, {
+        props: {
+          ...props,
+          playable: true,
+          playing: true,
+          domain: [at("18:44:10"), at("18:44:20")],
+        },
+      });
+
+      await steps(5000);
+      expect(picked()).toEqual(["Thu 06:00 Emil"]);
+
+      await rerender({ events: [], playing: true });
+      await steps(0);
+      expect(playButton()).toBeDisabled();
+    });
+
+    it("puts the tab stop on the event it selected last", async () => {
+      render(ActivityLanesTest, { props: { ...props, playable: true } });
+
+      bar(/Wed 14:00/).focus();
+      await fireEvent.click(playButton());
+      await steps(0);
+      expect(bar(/^18:44, Farid/)).toHaveAttribute("tabindex", "0");
+      expect(bar(/Wed 14:00/)).toHaveAttribute("tabindex", "-1");
+    });
   });
 
   it("is one tab stop, at the picked event", async () => {

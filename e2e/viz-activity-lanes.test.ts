@@ -91,6 +91,60 @@ test.describe("viz activity lanes", () => {
     });
   }
 
+  test("plays from its button, and a click keeps the event", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1000, height: 500 });
+    await page.goto("/viz-activity-lanes.html?view=markers&play=150");
+    const bar = (name: string) => page.getByRole("button", { name });
+
+    await bar("Play").click();
+    await expect(bar("15:10, Lena Vogt")).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await expect(bar("Pause")).toBeFocused();
+    await bar("14:26, Omar Nasser").click();
+    await expect(bar("Play")).toBeVisible();
+    await page.waitForTimeout(400);
+    await expect(bar("14:26, Omar Nasser")).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+  });
+
+  for (const dir of ["ltr", "rtl"]) {
+    test(`the tooltip of the play button covers no lane, ${dir}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 1000, height: 500 });
+      await page.goto("/viz-activity-lanes.html?view=markers&play");
+      await page.evaluate((value) => {
+        document.documentElement.dir = value;
+      }, dir);
+      await page.getByRole("button", { name: "Play" }).hover();
+      const place = () =>
+        page.evaluate(() => {
+          const box = (selector: string) => {
+            const element = document.querySelector(selector);
+            if (!element) throw new Error(`no ${selector}`);
+            return element.getBoundingClientRect();
+          };
+          const tooltip = box(".bx--viz-lanes__play .bx--assistive-text");
+          const axis = box(".bx--viz-lanes__axis");
+          return {
+            isShown: tooltip.width > 30,
+            isAboveLanes: tooltip.bottom <= axis.bottom,
+            isBesideAxis:
+              tooltip.right <= axis.left || tooltip.left >= axis.right,
+          };
+        });
+      await expect
+        .poll(place)
+        .toEqual({ isShown: true, isAboveLanes: true, isBesideAxis: true });
+    });
+  }
+
   test("puts bars below each other where they would touch", async ({
     page,
   }) => {
