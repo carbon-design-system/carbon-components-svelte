@@ -110,7 +110,7 @@ Set `locale` to read and write decimals in the locale's own format, so `1.234,5`
 
 ### Pasting a range
 
-Paste `10-250`, `10 – 250`, `10 to 250` or `8000..8100` into either field to fill both. The numbers are read in the field's format, so `1.234,5 – 2.000` works in German. A single number pastes into the field as usual.
+Paste `10-250`, `10 – 250`, `10 to 250` or `8000..8100` into either field to fill both. The numbers are read in the field's format, so `1.234,5 – 2.000` works in German, or in that of another locale when they can mean only one number. A single number pastes into the field as usual.
 
 <NumberRangeInput labelText="Port range" min={1} max={65535} />
 
