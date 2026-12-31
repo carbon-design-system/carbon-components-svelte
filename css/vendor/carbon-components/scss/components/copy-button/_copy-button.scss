@@ -38,11 +38,12 @@
     background-color: $layer;
     cursor: pointer;
 
-    &:hover {
+    // ccs: a disabled one keeps its fill; `:where()` adds no specificity
+    &:hover:where(:not(:disabled)) {
       background-color: $layer-hover;
     }
 
-    &:active {
+    &:active:where(:not(:disabled)) {
       background-color: $layer-active;
     }
 
@@ -170,16 +171,24 @@
     background-color: transparent;
   }
 
-  .#{$prefix}--copy-btn.#{$prefix}--copy-btn--ghost:hover {
+  .#{$prefix}--copy-btn.#{$prefix}--copy-btn--ghost:hover:where(:not(:disabled)) {
     background-color: $layer-hover;
   }
 
-  .#{$prefix}--copy-btn.#{$prefix}--copy-btn--ghost:active {
+  .#{$prefix}--copy-btn.#{$prefix}--copy-btn--ghost:active:where(:not(:disabled)) {
     background-color: $layer-active;
   }
 
   .#{$prefix}--copy-btn.#{$prefix}--copy-btn--ghost .#{$prefix}--snippet__icon {
     fill: $icon-primary;
+  }
+
+  .#{$prefix}--copy-btn:disabled {
+    cursor: not-allowed;
+  }
+
+  .#{$prefix}--copy-btn:disabled .#{$prefix}--snippet__icon {
+    fill: $icon-disabled;
   }
 
   // Sizes (square dimensions matching Button's xs/small/lg/xl heights;
