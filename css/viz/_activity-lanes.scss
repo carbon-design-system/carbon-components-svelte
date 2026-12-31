@@ -38,6 +38,23 @@
     white-space: nowrap;
   }
 
+  .#{$prefix}--viz-lanes__moment {
+    position: absolute;
+    background: $background-brand;
+    color: $text-on-color;
+    inset-block-start: to-rem(4px);
+    line-height: to-rem(24px);
+    padding-inline: to-rem(6px);
+    white-space: nowrap;
+  }
+
+  // From the label in the axis to the end of the last lane.
+  .#{$prefix}--viz-lanes__moment-line {
+    position: absolute;
+    border-inline-start: 2px solid $background-brand;
+    inset-block: to-rem(-5px) 0;
+  }
+
   .#{$prefix}--viz-lanes__body {
     position: relative;
   }
@@ -276,6 +293,16 @@
     .#{$prefix}--viz-lanes__bar[aria-pressed="true"] {
       outline: 3px solid Highlight;
       outline-offset: 1px;
+    }
+
+    .#{$prefix}--viz-lanes__moment {
+      background: Highlight;
+      color: HighlightText;
+      forced-color-adjust: none;
+    }
+
+    .#{$prefix}--viz-lanes__moment-line {
+      border-color: Highlight;
     }
 
     .#{$prefix}--viz-lanes__links {
