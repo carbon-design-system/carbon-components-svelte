@@ -56,6 +56,7 @@ import PresenceMark from "carbon-components-svelte/PresenceMark/PresenceMark.sve
 import ProgressBar from "carbon-components-svelte/ProgressBar/ProgressBar.svelte";
 import ProposedChange from "carbon-components-svelte/ProposedChange/ProposedChange.svelte";
 import QRCode from "carbon-components-svelte/QRCode/QRCode.svelte";
+import SaveBar from "carbon-components-svelte/SaveBar/SaveBar.svelte";
 import SavingStatus from "carbon-components-svelte/SavingStatus/SavingStatus.svelte";
 import Scheduler from "carbon-components-svelte/Scheduler/Scheduler.svelte";
 import SelectionBar from "carbon-components-svelte/SelectionBar/SelectionBar.svelte";
@@ -737,6 +738,12 @@ export const interactive: AriaEntry[] = [
     name: "HoverCard",
     render: (attrs) => render(HoverCard, { props: { open: true, ...attrs } }),
     target: () => screen.getByRole("dialog"),
+  },
+  {
+    name: "SaveBar",
+    render: (attrs) =>
+      render(SaveBar, { props: { "data-testid": "bar", ...attrs } }),
+    target: () => screen.getByTestId("bar"),
   },
   {
     name: "SelectionBar",

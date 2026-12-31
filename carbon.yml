@@ -2481,6 +2481,20 @@ assets:
         name: Documentation
         action: link
         url: https://svelte.carbondesignsystem.com/components/RunPlan
+  save-bar:
+    name: Save bar
+    status: stable
+    type: component
+    platform: web
+    framework: svelte
+    thumbnailPath: './thumbnails/save-bar.svg'
+    demoLinks:
+      - type: other
+        name: Documentation
+        action: link
+        url: https://svelte.carbondesignsystem.com/components/SaveBar
+    tags:
+      - form
   saving-status:
     name: Saving status
     status: stable

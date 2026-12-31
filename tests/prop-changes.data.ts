@@ -1,3 +1,4 @@
+import { createForm } from "../src/Form/create-form.js";
 import { createIdleTimer } from "../src/SessionTimeout/idle-timer.js";
 import { createUnsavedChanges } from "../src/UnsavedChanges/unsaved-changes.js";
 
@@ -27,6 +28,13 @@ const NODES = [
   { id: "a", text: "Alpha", nodes: [{ id: "a1", text: "Alpha one" }] },
   { id: "b", text: "Beta" },
 ];
+const changedForm = (values: Record<string, string | boolean>) => {
+  const initialValues: typeof values = { name: "Billing", weekly: true };
+  const form = createForm({ id: "settings", initialValues });
+  for (const [name, value] of Object.entries(values))
+    form.setValue(name, value);
+  return form;
+};
 const MORE_NODES = [...NODES, { id: "c", text: "Gamma" }];
 const POINTS = [
   { day: 1, load: 10, zone: "east" },
@@ -562,6 +570,21 @@ export const SETUPS: Record<string, Setup> = {
       description: ({ time }: { time: string }) => `Ends in ${time}`,
       endedDescription: ({ time }: { time: string }) => `Ended at ${time}`,
       announcement: (seconds: number) => `${seconds} seconds`,
+    },
+  },
+  SaveBar: {
+    props: {
+      form: changedForm({ name: "Billing Europe" }),
+      labels: { name: "Name" },
+      open: true,
+    },
+    to: {
+      form: changedForm({ name: "Billing Asia", weekly: false }),
+      labels: { name: "Workspace" },
+      formatValue: String,
+      countText: String,
+      failedText: String,
+      undoDescription: (label: string) => `${label}: Undo`,
     },
   },
   Scheduler: {
