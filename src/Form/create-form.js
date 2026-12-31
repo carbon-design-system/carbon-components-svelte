@@ -148,6 +148,33 @@ function moveEntries(map, arrayPath, to) {
 }
 
 /**
+ * Where each row of an array is in the array that replaces it, by identity. A
+ * row that isn't in it was replaced in its place, or is gone (-1).
+ * @param {unknown} before
+ * @param {unknown} after
+ * @returns {((index: number) => number) | undefined} `undefined` if no row moved.
+ */
+function findMoves(before, after) {
+  if (!Array.isArray(before) || !Array.isArray(after)) return undefined;
+  const known = new Set(before.filter(isGroup));
+  // One object can be in two rows, so a row that is still there stays, and
+  // each place is taken once.
+  const moves = before.map((row, i) =>
+    i < after.length && (row === after[i] || !known.has(after[i])) ? i : -1,
+  );
+  /** @type {Map<unknown, number[]>} */
+  const places = new Map();
+  after.forEach((row, i) => {
+    if (!known.has(row) || row === before[i]) return;
+    places.set(row, [...(places.get(row) ?? []), i]);
+  });
+  before.forEach((row, i) => {
+    if (row !== after[i]) moves[i] = places.get(row)?.shift() ?? moves[i];
+  });
+  return moves.some((to, i) => to !== i) ? (index) => moves[index] : undefined;
+}
+
+/**
  * Keep the values, errors and changes of a form in one place. It has no
  * markup of its own: a field takes its value and error from `field(name)`,
  * a store of its own, so typing in one field does not wake the others.
@@ -454,7 +481,14 @@ export function createForm(options) {
    * @param {unknown} value
    */
   function setValue(path, value) {
-    if (Object.is(getIn(values, path), value)) return;
+    const before = getIn(values, path);
+    if (Object.is(before, value)) return;
+    const to = findMoves(before, value);
+    if (to) {
+      placeRows(path, /** @type {any[]} */ (value), to);
+      scheduleCheck(path);
+      return;
+    }
     values = setIn(values, path, value);
     if (status === "sent") status = "idle";
     refreshErrors(path);
@@ -666,19 +700,18 @@ export function createForm(options) {
   }
 
   /**
+   * Replace the rows of an array. Ids and errors go with their row.
    * @param {string} path
-   * @param {(list: any[]) => any[]} arrange Used on the rows and their ids.
+   * @param {any[]} next
    * @param {(index: number) => number} to Where each row goes, or -1.
-   * @param {any} [added] The new row, which `arrange` leaves `undefined`.
    */
-  function arrangeRows(path, arrange, to, added) {
-    const ids = arrange(rowsOf(path));
-    const rows = arrange(getIn(values, path) ?? []);
-    values = setIn(
-      values,
-      path,
-      rows.map((row, i) => (ids[i] === undefined ? added : row)),
-    );
+  function placeRows(path, next, to) {
+    /** @type {string[]} */
+    const ids = [];
+    rowsOf(path).forEach((id, i) => {
+      if (to(i) >= 0) ids[to(i)] = id;
+    });
+    values = setIn(values, path, next);
     for (const key of [...jobs.keys()]) {
       if (key !== path && isWithin(key, path)) cancelCheck(key);
     }
@@ -687,7 +720,7 @@ export function createForm(options) {
     moveEntries(rowIds, path, to);
     rowIds.set(
       path,
-      ids.map((id) => id ?? `row-${rowCount++}`),
+      next.map((_, i) => ids[i] ?? `row-${rowCount++}`),
     );
     if (status === "sent") status = "idle";
     refreshErrors(path);
@@ -700,13 +733,14 @@ export function createForm(options) {
    * @param {number} [at]
    */
   function add(path, row, at) {
-    const { length } = getIn(values, path) ?? [];
+    /** @type {any[]} */
+    const list = getIn(values, path) ?? [];
+    const { length } = list;
     const index = Math.min(Math.max(at ?? length, 0), length);
-    arrangeRows(
+    placeRows(
       path,
-      (list) => [...list.slice(0, index), undefined, ...list.slice(index)],
+      [...list.slice(0, index), row, ...list.slice(index)],
       (i) => (i >= index ? i + 1 : i),
-      row,
     );
     return index;
   }
@@ -716,10 +750,12 @@ export function createForm(options) {
    * @param {number} index
    */
   function remove(path, index) {
-    if (!(index in (getIn(values, path) ?? []))) return;
-    arrangeRows(
+    /** @type {any[]} */
+    const list = getIn(values, path) ?? [];
+    if (!(index in list)) return;
+    placeRows(
       path,
-      (list) => list.filter((_, i) => i !== index),
+      list.filter((_, i) => i !== index),
       (i) => (i === index ? -1 : i > index ? i - 1 : i),
     );
   }
@@ -739,7 +775,7 @@ export function createForm(options) {
       return next;
     };
     const order = arrange([...rows.keys()]);
-    arrangeRows(path, arrange, (i) => order.indexOf(i));
+    placeRows(path, arrange(rows), (i) => order.indexOf(i));
   }
 
   /** @returns {FormError[]} */

@@ -418,6 +418,44 @@ describe("createForm rows", () => {
     ]);
   });
 
+  it("moves ids and errors with their row when the array is replaced", async () => {
+    const form = create();
+    const phones = form.field("phones");
+    const rows = form.rows("phones");
+    const [a, b, c] = get(rows);
+    await form.validate();
+
+    const [first, empty, third] = get(phones).value;
+    phones.set({ ...get(phones), value: [empty, third] });
+    expect(get(rows)).toEqual([b, c]);
+    expect(get(form.errors)).toEqual({ "phones.0.number": "Enter a number." });
+
+    phones.set({ ...get(phones), value: [first, empty, third] });
+    expect(get(rows).slice(1)).toEqual([b, c]);
+    expect(get(rows)[0]).not.toBe(a);
+    expect(get(form.errors)).toEqual({ "phones.1.number": "Enter a number." });
+
+    phones.set({ ...get(phones), value: [first, { number: "2" }, third] });
+    expect(get(rows).slice(1)).toEqual([b, c]);
+    expect(get(form.errors)).toEqual({});
+  });
+
+  it("keeps errors in place when two rows are the same object", async () => {
+    const blank = { number: "" };
+    const form = createForm({
+      initialValues: { phones: [blank, blank] },
+      required: { "phones.*.number": "Enter a number." },
+    });
+    const phones = form.field("phones");
+    await form.validate();
+
+    phones.set({ ...get(phones), value: [blank, blank, blank] });
+    expect(Object.keys(get(form.errors))).toEqual([
+      "phones.0.number",
+      "phones.1.number",
+    ]);
+  });
+
   it("does not hand a field the value of another row in the same flush", async () => {
     const form = create();
     const seen: string[] = [];
