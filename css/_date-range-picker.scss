@@ -2,6 +2,7 @@
 @import "carbon-components/scss/globals/scss/helper-mixins";
 @import "carbon-components/scss/globals/scss/typography";
 @import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+@import "./fluid-shared";
 
 /// DateRangePicker: one button for a range, and a dialog with named ranges
 /// beside two date fields and an inline calendar of two months.
@@ -150,6 +151,10 @@
     align-items: flex-end;
     block-size: to-rem(64px);
     padding-block-end: to-rem(13px);
+  }
+
+  .#{$prefix}--date-range-picker--fluid > .#{$prefix}--form-requirement {
+    @include fluid-requirement-padding;
   }
 
   .#{$prefix}--popover.#{$prefix}--date-range-picker__popover
