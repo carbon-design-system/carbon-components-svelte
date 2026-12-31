@@ -275,6 +275,7 @@ export const COMPONENT_SINCE_VERSIONS: Record<string, string> = {
   Timeline: "0.115.0",
   TimelineBar: "0.115.0",
   TimeRangePicker: "0.115.0",
+  TimeSlotPicker: "0.115.0",
   TimezonePicker: "0.115.0",
   ToastNotification: "0.2.0",
   Toggle: "0.2.0",
