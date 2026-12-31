@@ -8,37 +8,24 @@ const RE_DOT = /\./g;
 /** Comma and Arabic decimal separator (٫). */
 const RE_COMMA = /[,٫]/g;
 
-/**
- * Non-Western decimal digit ranges that `Intl.NumberFormat` renders for some
- * locales (e.g. "ar-EG" formats using Arabic-Indic ٠-٩), mapped to their
- * Unicode codepoint offset from the localized "0".
- */
-const DIGIT_RANGES = [
-  [0x0660, 0x0669], // Arabic-Indic
-  [0x06f0, 0x06f9], // Extended Arabic-Indic (Persian)
-  [0x0966, 0x096f], // Devanagari
-  [0x09e6, 0x09ef], // Bengali
-  [0xff10, 0xff19], // Fullwidth
-];
+const RE_OTHER_DIGIT = /(?!\d)\p{Nd}/gu;
+const RE_ANY_DIGIT = /\p{Nd}/u;
 
 /**
- * Replace non-Western digit glyphs with ASCII `0`-`9` so `Number()` can parse them.
+ * Replace the digits of other scripts, which `Intl.NumberFormat` writes for
+ * some locales, with ASCII `0`-`9` so `Number()` can parse them.
  *
  * @param {string} raw
  * @returns {string}
  */
 export function normalizeDigits(raw) {
-  let result = "";
-  for (const char of raw) {
-    // `char` from `for...of` is always at least one code unit, so this is
-    // never undefined.
+  return raw.replace(RE_OTHER_DIGIT, (char) => {
     const code = /** @type {number} */ (char.codePointAt(0));
-    const range = DIGIT_RANGES.find(
-      ([start, end]) => code >= start && code <= end,
-    );
-    result += range ? String(code - range[0]) : char;
-  }
-  return result;
+    // Unicode keeps the ten digits of a script in a row, from zero.
+    let before = 0;
+    while (RE_ANY_DIGIT.test(String.fromCodePoint(code - before - 1))) before++;
+    return String(before % 10);
+  });
 }
 
 /**
