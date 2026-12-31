@@ -3,8 +3,12 @@ import {
   placeMarks,
 } from "../../../src/viz/SpanWaterfall/mark-layout.js";
 
-const sides = (marks: { x: number; width: number }[], axis = 400) =>
-  placeMarks(marks, axis).map(
+const sides = (
+  marks: { x: number; width: number }[],
+  axis = 400,
+  pastEnd?: number,
+) =>
+  placeMarks(marks, axis, pastEnd).map(
     ({ before, row }) => `${before ? "before" : "after"} ${row}`,
   );
 
@@ -58,6 +62,40 @@ describe("placeMarks", () => {
         152,
       ),
     ).toEqual(["before 0", "before 1", "before 2"]);
+  });
+
+  it("stays inside an axis without room past its end", () => {
+    const mark = [{ x: 350, width: 60 }];
+    expect(placeMarks(mark, 400)[0]?.before).toBe(false);
+    expect(placeMarks(mark, 400, 0)[0]?.before).toBe(true);
+  });
+
+  it("puts a label at the end under the line before it", () => {
+    expect(
+      sides(
+        [
+          { x: 50, width: 75 },
+          { x: 248, width: 95 },
+          { x: 292, width: 65 },
+        ],
+        326,
+        0,
+      ),
+    ).toEqual(["after 0", "before 0", "before 1"]);
+  });
+
+  it("steps toward the side with more room for labels that are too long", () => {
+    expect(
+      sides(
+        [
+          { x: 10, width: 120 },
+          { x: 100, width: 220 },
+          { x: 200, width: 150 },
+        ],
+        326,
+        0,
+      ),
+    ).toEqual(["after 2", "after 1", "after 0"]);
   });
 
   it("puts the labels of two marks at one time on both sides", () => {
