@@ -15,6 +15,8 @@ export type PlacedMark = {
 export function placeMarks<M extends { x: number; width: number }>(
   marks: ReadonlyArray<M>,
   axis: number,
+  /** How far a label may pass the end of the axis. @default 60 */
+  pastEnd?: number,
 ): Array<M & PlacedMark>;
 
 /** Whether a mark covers the label of a tick. */

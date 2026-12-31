@@ -12,29 +12,69 @@ const PAST_END = 60;
 
 /**
  * A label stands after its line, or before it where the axis ends or the next
- * line is too close. Without room on either side it goes down a row. The last
- * mark is placed first, so a line that goes down never crosses a label.
+ * line is too close. Without room on either side it goes down a row.
  *
  * @template {{ x: number; width: number }} M
  * @param {ReadonlyArray<M>} marks In the order of the axis.
  * @param {number} axis Its width.
+ * @param {number} [pastEnd]
  * @returns {Array<M & PlacedMark>}
  */
-export function placeMarks(marks, axis) {
+export function placeMarks(marks, axis, pastEnd = PAST_END) {
+  const end = axis + pastEnd;
+  return (
+    placeInOrder(marks, end, true) ??
+    placeInOrder(marks, end, false) ??
+    inSteps(marks, end)
+  );
+}
+
+/**
+ * From one end to the other, so a line that goes down never crosses a label.
+ *
+ * @template {{ x: number; width: number }} M
+ * @param {ReadonlyArray<M>} marks
+ * @param {number} end How far a label may go.
+ * @param {boolean} lastFirst
+ * @returns {Array<M & PlacedMark> | undefined}
+ */
+function placeInOrder(marks, end, lastFirst) {
+  const waiting = marks.slice();
+  if (!lastFirst) waiting.reverse();
   /** @type {Array<M & PlacedMark>} */
   const placed = [];
-  for (let i = marks.length - 1; i >= 0; i -= 1) {
-    const place = findPlace(marks, i, placed, axis);
-    // A label too long for the axis. In steps, no line can cross a label.
-    if (!place)
-      return marks.map((mark, row) => ({
-        ...mark,
-        ...extent(mark, true),
-        row,
-      }));
-    placed.unshift({ ...marks[i], ...place });
+  for (let mark = waiting.pop(); mark; mark = waiting.pop()) {
+    const place = findPlace(mark, waiting, placed, end, lastFirst);
+    if (!place) return undefined;
+    placed.push({ ...mark, ...place });
   }
-  return placed;
+  return lastFirst ? placed.reverse() : placed;
+}
+
+/**
+ * For a label too long for the axis. In steps, no line can cross a label. They
+ * go to the side where less of them is past the end.
+ *
+ * @template {{ x: number; width: number }} M
+ * @param {ReadonlyArray<M>} marks
+ * @param {number} end
+ * @returns {Array<M & PlacedMark>}
+ */
+function inSteps(marks, end) {
+  /** @param {boolean} before */
+  const past = (before) =>
+    marks
+      .map((mark) => extent(mark, before))
+      .reduce(
+        (sum, { from, to }) => sum + Math.max(0, -from) + Math.max(0, to - end),
+        0,
+      );
+  const before = past(true) <= past(false);
+  return marks.map((mark, index) => ({
+    ...mark,
+    ...extent(mark, before),
+    row: before ? index : marks.length - 1 - index,
+  }));
 }
 
 /**
@@ -49,27 +89,30 @@ function extent({ x, width }, before) {
 }
 
 /**
- * @param {ReadonlyArray<{ x: number; width: number }>} marks
- * @param {number} index
- * @param {ReadonlyArray<{ x: number } & PlacedMark>} placed The marks after it.
- * @param {number} axis
+ * @param {{ x: number; width: number }} mark
+ * @param {ReadonlyArray<{ x: number }>} waiting
+ * @param {ReadonlyArray<{ x: number } & PlacedMark>} placed
+ * @param {number} end
+ * @param {boolean} lastFirst
  * @returns {PlacedMark | undefined}
  */
-function findPlace(marks, index, placed, axis) {
-  const mark = marks[index];
+function findPlace(mark, waiting, placed, end, lastFirst) {
   const sides = [extent(mark, false), extent(mark, true)].filter(
     (side) =>
       side.from >= 0 &&
-      side.to <= axis + (side.before ? 0 : PAST_END) &&
-      !marks.slice(0, index).some((other) => crosses(side, other)),
+      side.to <= end &&
+      !waiting.some((other) => crosses(side, other)),
   );
-  for (let row = 0; row < marks.length; row += 1) {
+  for (let row = 0; row <= placed.length; row += 1) {
     const side = sides.find((one) =>
       placed.every(
         (other) =>
           !(other.row >= row && crosses(one, other)) &&
           !(other.row <= row && crosses(other, mark)) &&
-          !(other.row === row && touches(one, other)),
+          !(
+            other.row === row &&
+            (lastFirst ? touches(one, other) : touches(other, one))
+          ),
       ),
     );
     if (side) return { ...side, row };
@@ -87,7 +130,7 @@ function crosses({ from, to }, { x }) {
 
 /**
  * @param {Omit<PlacedMark, "row">} label
- * @param {PlacedMark} next The label of a later mark.
+ * @param {Omit<PlacedMark, "row">} next The label of a later mark.
  */
 function touches(label, next) {
   // Their lines are between a label before and one after.
