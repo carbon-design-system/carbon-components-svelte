@@ -987,6 +987,7 @@ export const exempt: Exemptions = {
   "LogViewer.matches": OUTPUT,
   "LogViewer.selectedItems": OUTPUT,
   "MultiSelect.sortedItems": OUTPUT,
+  "AddressForm.include": NO_REFERENCE_CHECK,
   "FieldRepeater.items": NO_REFERENCE_CHECK,
   "HeaderSwitcher.recentIds": NO_REFERENCE_CHECK,
   "HeaderSwitcherList.items": NO_REFERENCE_CHECK,

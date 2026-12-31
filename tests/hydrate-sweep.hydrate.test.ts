@@ -25,6 +25,7 @@ const LISTED = "the options that mount set it";
 
 /** Why a component's markup changes as it hydrates. */
 const KNOWN: Record<string, string> = {
+  AddressForm: LISTED,
   AreaChart: MEASURED,
   Carousel: "stacks its slides until the script can turn them",
   Citation: "its button opens nothing without the script",

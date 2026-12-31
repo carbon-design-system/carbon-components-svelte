@@ -518,6 +518,7 @@ export const exempt: Exemptions = {
       "draws the messages of TileGroup and SelectableTileGroup, which each have a case",
   },
   reset: {
+    AddressForm: "restores its first address, which its own tests cover",
     LikertMatrix: NOT_A_TEXT_FIELD,
     TreeSelect: "restores its selection, which its own tests cover",
     NumberInput: "keeps its value on reset unless allowEmpty is set",

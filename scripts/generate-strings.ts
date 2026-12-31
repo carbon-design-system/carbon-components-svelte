@@ -1,4 +1,4 @@
-// @reads src/**/*.svelte src/Kbd/kbd-keys.js i18n/strings.json
+// @reads src/**/*.svelte src/AddressForm/address-text.js src/Kbd/kbd-keys.js i18n/strings.json
 /**
  * Writes the English string table, the translators' manifest:
  * `i18n/strings.json`. It lists every `*Text` and `*Description` prop and
@@ -83,6 +83,15 @@ const ID_PARAMETER = /\(id: ([^)]*)\)/;
 const QUOTED_ID = /"(\w+)"/g;
 const OBJECT_END = /\n *};/;
 
+/** Where the English text is, if it isn't in the component. */
+const SHARED_TRANSLATIONS: Record<string, [path: string, opening: string]> = {
+  AddressForm: [
+    "src/AddressForm/address-text.js",
+    "export const ADDRESS_TRANSLATIONS = {",
+  ],
+  Kbd: ["src/Kbd/kbd-keys.js", "export const KBD_TRANSLATIONS = {"],
+};
+
 const isTextProp = (prop: ApiProp) =>
   prop.kind === "let" &&
   (prop.name.endsWith("Text") || prop.name.endsWith("Description"));
@@ -141,14 +150,13 @@ export function buildStrings(
   for (const component of components) {
     const idsProp = component.props.find((p) => p.name === "translationIds");
     if (!idsProp) continue;
-    const source = read(component.filePath);
-    const english =
-      component.moduleName === "Kbd"
-        ? readTranslations(
-            read("src/Kbd/kbd-keys.js"),
-            "export const KBD_TRANSLATIONS = {",
-          )
-        : readTranslations(source, "const defaultTranslations = {");
+    const shared = SHARED_TRANSLATIONS[component.moduleName];
+    const english = shared
+      ? readTranslations(read(shared[0]), shared[1])
+      : readTranslations(
+          read(component.filePath),
+          "const defaultTranslations = {",
+        );
     const ids = Object.keys(
       (idsProp.defaultValue?.value as Record<string, string>) ?? {},
     );
