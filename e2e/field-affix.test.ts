@@ -78,6 +78,30 @@ test.describe("prefix and suffix", () => {
     expect(memory.textAlign).toBe("left");
   });
 
+  test("a unit pasted into a native number field is left out", async ({
+    page,
+    context,
+  }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await page.goto("/field-affix.html");
+    const field = page.getByLabel("Timeout");
+    const paste = async (text: string) => {
+      await page.evaluate((text) => navigator.clipboard.writeText(text), text);
+      await field.click();
+      await page.keyboard.press("ControlOrMeta+A");
+      await page.keyboard.press("ControlOrMeta+V");
+    };
+
+    await paste("45 seconds");
+    await expect(field).toHaveValue("45");
+    await page.keyboard.press("ControlOrMeta+z");
+    await expect(field).toHaveValue("30");
+
+    await paste("12 parsecs");
+    await page.keyboard.press("Tab");
+    await expect(field).toHaveAttribute("aria-invalid", "true");
+  });
+
   test("a press on the unit focuses the field", async ({ page }) => {
     await page.goto("/field-affix.html");
     const { suffix } = await edges(page, "Timeout");
