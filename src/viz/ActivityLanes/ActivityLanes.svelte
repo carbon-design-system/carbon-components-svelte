@@ -90,6 +90,11 @@
   const TICK_WIDTH = 72;
   const TICK_GAP = 8;
   const TICK_CHARACTER = 7;
+  /** Before the text of a tick. */
+  const TICK_INSET = 4;
+  /** A digit, the widest character of a time. */
+  const DIGIT = 8.4;
+  const MOMENT_PADDING = 6;
   const DAY = 86_400_000;
   /** Between the line of a marker and its label. */
   const MARKER_GAP = 6;
@@ -107,6 +112,9 @@
   /** @type {Record<string, number>} */
   let markerWidths = {};
 
+  /** @type {Record<string, number>} */
+  let momentWidths = {};
+
   /** @type {string | undefined} */
   let focusedId;
 
@@ -117,6 +125,7 @@
     if (!ref) return;
     textWidths = readWidths(ref, "data-activity-text", textWidths);
     markerWidths = readWidths(ref, "data-activity-marker", markerWidths);
+    momentWidths = readWidths(ref, "data-activity-moment", momentWidths);
   }
 
   /**
@@ -161,6 +170,7 @@
     const texts = JSON.stringify([
       bars.map(({ event }) => [event.id, event.text]),
       named.map((marker) => marker.label),
+      moment?.text,
     ]);
     if (measured === texts) return;
     measured = texts;
@@ -181,9 +191,9 @@
   $: named = placed.filter((marker) => marker.label);
   $: markerRows =
     named.length > 0 ? 1 + Math.max(...placed.map(({ row }) => row)) : 0;
-  $: tickMarks = toTickMarks(layout, width, locale, utc);
+  $: axisTicks = toTicks(layout, width, locale, utc);
   $: timeOfDay = getDateTimeFormatter(locale, {
-    hour: "2-digit",
+    hour: "numeric",
     minute: "2-digit",
     ...(layout.domain[1] - layout.domain[0] > DAY && {
       month: "short",
@@ -200,6 +210,17 @@
   };
   $: bars = layout.lanes.flatMap((lane) => lane.bars);
   $: selectedBar = bars.find((bar) => bar.event.id === selected);
+  $: moment = selectedBar
+    ? toMoment(
+        selectedBar.event,
+        layout,
+        axisTicks.interval === "second"
+          ? timeTickFormat("second", locale, { utc })
+          : (time) => timeOfDay.format(time),
+        width,
+        momentWidths,
+      )
+    : undefined;
   $: tabStop = Math.max(
     0,
     bars.findIndex((bar) => bar.event.id === (focusedId ?? selected)),
@@ -229,7 +250,7 @@
    * @param {string | undefined} locale
    * @param {boolean} utc
    */
-  function toTickMarks({ domain, map }, width, locale, utc) {
+  function toTicks({ domain, map }, width, locale, utc) {
     let count = Math.max(2, Math.floor(width / (TICK_WIDTH + TICK_GAP)));
     for (; ; count -= 1) {
       const { interval, values } = timeTicks(domain[0], domain[1], count, {
@@ -246,8 +267,36 @@
           index === marks.length - 1 ||
           x + text.length * TICK_CHARACTER + TICK_GAP <= marks[index + 1].x,
       );
-      if (fits || count <= 1) return marks;
+      if (fits || count <= 1) return { interval, marks };
     }
+  }
+
+  /**
+   * The line of the selected event, and the label with its time on the axis.
+   * @param {import("../utils/lanes.js").ActivityEvent} event
+   * @param {Pick<typeof layout, "map">} layout
+   * @param {(time: number) => string} write
+   * @param {number} width
+   * @param {Record<string, number>} widths
+   */
+  function toMoment({ start: time }, { map }, write, width, widths) {
+    const text = write(Number(time));
+    const size = widths[text] ?? text.length * DIGIT + 2 * MOMENT_PADDING;
+    // An event that began before the axis has its line at the start.
+    const x = Math.max(0, Math.min(map(time), width - 2));
+    const start = Math.max(0, Math.min(x + 1 - size / 2, width - size));
+    return { text, x, start, end: start + size };
+  }
+
+  /**
+   * Whether the label of the selected event touches a tick.
+   * @param {{ x: number; text: string }} tick
+   * @param {{ start: number; end: number } | undefined} label
+   */
+  function isUnder({ x, text }, label) {
+    if (!label) return false;
+    const end = x + TICK_INSET + text.length * DIGIT;
+    return x < label.end && end + TICK_INSET > label.start;
   }
 
   /**
@@ -306,14 +355,22 @@
   >
     <div class:bx--viz-lanes__head={true} aria-hidden="true">
       <div bind:this={axis} class:bx--viz-lanes__axis={true}>
-        {#each tickMarks as { time, x, text } (time)}
-          {#if x + TICK_WIDTH <= width}
+        {#each axisTicks.marks as { time, x, text } (time)}
+          {#if x + TICK_WIDTH <= width && !isUnder({ x, text }, moment)}
             <span
               class:bx--viz-lanes__tick={true}
               style:inset-inline-start="{(x / width) * 100}%">{text}</span
             >
           {/if}
         {/each}
+        {#if moment}
+          <span
+            class:bx--viz-lanes__moment={true}
+            data-activity-moment={moment.text}
+            style:inset-inline-start="{(moment.start / width) * 100}%"
+            >{moment.text}</span
+          >
+        {/if}
       </div>
     </div>
     {#if named.length > 0}
@@ -327,7 +384,7 @@
     {/if}
     <div class:bx--viz-lanes__body={true}>
       <div class:bx--viz-lanes__back={true} aria-hidden="true">
-        {#each tickMarks as { time, x } (time)}
+        {#each axisTicks.marks as { time, x } (time)}
           <span
             class:bx--viz-lanes__grid={true}
             style:inset-inline-start="{(x / width) * 100}%"
@@ -355,10 +412,10 @@
             style:inset-inline-start="{(nowAt / width) * 100}%"
           ></span>
         {/if}
-        {#if selectedBar}
+        {#if moment}
           <span
-            class:bx--viz-lanes__now={true}
-            style:inset-inline-start="{(selectedBar.x / width) * 100}%"
+            class:bx--viz-lanes__moment-line={true}
+            style:inset-inline-start="{(moment.x / width) * 100}%"
           ></span>
         {/if}
         <svg class:bx--viz-lanes__links={true} {width} height={layout.height}>

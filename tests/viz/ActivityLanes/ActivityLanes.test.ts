@@ -93,6 +93,23 @@ describe("ActivityLanes", () => {
     );
   });
 
+  it("writes the time of the selected event as fine as the ticks", async () => {
+    const { container, rerender } = render(ActivityLanes, {
+      props: { ...props, selected: "nils" },
+    });
+    const time = () =>
+      container.querySelector(".bx--viz-lanes__moment")?.textContent;
+
+    expect(time()).toBe("18:44:08");
+    await rerender({ domain: [at("17:00:00"), at("19:00:00")] });
+    expect(time()).toBe("18:44");
+    await rerender({ locale: "en-US" });
+    // As in the ticks, not "06:44 PM".
+    expect(time()).toMatch(/^6:44\sPM$/);
+    await rerender({ domain: [at("18:45:00"), at("19:00:00")] });
+    expect(time()).toBeUndefined();
+  });
+
   it("picks an event, and lets go of it again", async () => {
     const onselect = vi.fn();
     render(ActivityLanesTest, { props: { ...props, onselect } });

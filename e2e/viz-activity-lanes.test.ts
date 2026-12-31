@@ -54,6 +54,43 @@ test.describe("viz activity lanes", () => {
     });
   }
 
+  for (const dir of ["ltr", "rtl"]) {
+    test(`keeps the time of the selected event inside the axis, off the ticks, ${dir}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 390, height: 500 });
+      await page.goto("/viz-activity-lanes.html");
+      await page.evaluate((value) => {
+        document.documentElement.dir = value;
+      }, dir);
+      const faults = () =>
+        page.evaluate(() => {
+          const boxes = (selector: string) =>
+            [...document.querySelectorAll(selector)].map((el) =>
+              el.getBoundingClientRect(),
+            );
+          const [label] = boxes(".bx--viz-lanes__moment");
+          const [axis] = boxes(".bx--viz-lanes__axis");
+          const [line] = boxes(".bx--viz-lanes__moment-line");
+          if (!(label && axis && line)) return "no label";
+          if (label.left < axis.left - 1 || label.right > axis.right + 1) {
+            return "outside";
+          }
+          if (line.left < label.left || line.right > label.right) return "line";
+          if (Math.abs(line.top - label.bottom) > 1) return "gap";
+          return boxes(".bx--viz-lanes__tick").some(
+            (tick) => tick.left < label.right && tick.right > label.left,
+          )
+            ? "tick"
+            : "none";
+        });
+      for (const name of ["5 places", "to Piotr", "Wed 14:00", "Tue 06:00"]) {
+        await page.getByRole("button", { name }).click();
+        await expect.poll(faults).toBe("none");
+      }
+    });
+  }
+
   test("puts bars below each other where they would touch", async ({
     page,
   }) => {
