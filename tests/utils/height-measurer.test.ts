@@ -276,7 +276,6 @@ describe("createHeightMeasurer", () => {
     const { resize, onMeasure, measurer, container } = setup([0, 1], {
       includeMargins: true,
     });
-    // A ContainedList item: 48px tall, overlapping the one above by 1px.
     optionAt(container, 1).style.marginTop = "-1px";
     optionAt(container, 1).style.marginBottom = "4px";
 
