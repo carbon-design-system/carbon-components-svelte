@@ -164,12 +164,14 @@
     padding-block: to-rem(8px);
     padding-inline: $carbon--spacing-05 to-rem(64px);
     margin-block-start: 0;
+    min-block-size: to-rem(32px);
   }
 
   .#{$prefix}--list-box__wrapper--fluid
     .#{$prefix}--list-box--warning
     ~ .#{$prefix}--form-requirement {
     border-block-end: 1px solid $border-strong;
+    min-block-size: to-rem(33px);
   }
 
   .#{$prefix}--list-box__wrapper--fluid.#{$prefix}--list-box__wrapper--fluid--invalid

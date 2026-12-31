@@ -1053,13 +1053,19 @@
       {/if}
       {#if isFluid}
         <hr class:bx--number-input__divider={true} />
-        {#if hasErrorMessage}
-          <div id={errorId} class:bx--form-requirement={true} role="alert">
-            {shownInvalidText}
+        {#if showInvalid}
+          <div
+            id={errorId}
+            class:bx--form-requirement={true}
+            role={shownInvalidText ? "alert" : undefined}
+          >
+            {shownInvalidText || ""}
           </div>
         {/if}
-        {#if showWarn && warnText}
-          <div id={warnId} class:bx--form-requirement={true}>{warnText}</div>
+        {#if showWarn}
+          <div id={warnId} class:bx--form-requirement={true}>
+            {warnText || ""}
+          </div>
         {/if}
       {/if}
     </div>

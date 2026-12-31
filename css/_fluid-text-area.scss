@@ -103,6 +103,7 @@
     .#{$prefix}--form-requirement {
     border-block-end: 1px solid $border-strong;
     color: $text-primary;
+    min-block-size: to-rem(33px);
   }
 
   .#{$prefix}--text-area--fluid

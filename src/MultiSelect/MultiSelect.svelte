@@ -2938,13 +2938,17 @@
   {#if isFluid}
     <hr class:bx--list-box__divider={true} />
   {/if}
-  {#if isFluid && showInvalid && shownInvalidText}
-    <div id={errorId} class:bx--form-requirement={true} role="alert">
-      {shownInvalidText}
+  {#if isFluid && showInvalid}
+    <div
+      id={errorId}
+      class:bx--form-requirement={true}
+      role={shownInvalidText ? "alert" : undefined}
+    >
+      {shownInvalidText || ""}
     </div>
   {/if}
-  {#if isFluid && showWarn && warnText}
-    <div id={warnId} class:bx--form-requirement={true}>{warnText}</div>
+  {#if isFluid && showWarn}
+    <div id={warnId} class:bx--form-requirement={true}>{warnText || ""}</div>
   {/if}
   {#if selectionDisplay === "tags" && selectedTagItems.length > 0}
     <div bind:this={selectedTagsRef} class:bx--multi-select__tags={true}>
