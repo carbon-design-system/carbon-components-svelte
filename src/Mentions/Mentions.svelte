@@ -469,7 +469,11 @@
       close();
       return;
     }
-    if (match.start === dismissedStart) {
+    if (
+      match.start === dismissedStart ||
+      // With `allowSpaces`, the text after a chosen name is still a match.
+      tracked.some(({ start, end }) => start === match.start && caret > end)
+    ) {
       close();
       return;
     }
