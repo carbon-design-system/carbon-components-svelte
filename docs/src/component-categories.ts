@@ -30,6 +30,7 @@ export const COMPONENT_CATEGORIES: ComponentCategory[] = [
       "TreeViewGrid",
       "StructuredList",
       "ContainedList",
+      "ListDetail",
       "OrderedList",
       "RecursiveList",
       "UnorderedList",

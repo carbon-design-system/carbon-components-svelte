@@ -144,6 +144,7 @@ export const COMPONENT_SINCE_VERSIONS: Record<string, string> = {
   Link: "0.2.0",
   LinkifiedText: "0.115.0",
   LiveSparkline: "0.115.0",
+  ListDetail: "0.115.0",
   Loading: "0.2.0",
   LocalStorage: "0.30.0",
   LogViewer: "0.115.0",
