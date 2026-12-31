@@ -253,6 +253,8 @@
     ROW[size],
     Math.min(MAX_ROW, (room - head - AXIS) / count - ROW_GAP),
   );
+  // A name is higher than the smallest row.
+  $: rowPitch = Math.max(rowSize, 16) + ROW_GAP;
   $: layoutWidth = measured || 640;
   $: isNarrow = layoutWidth < NARROW;
   $: hasColumns = columns.length > 0 && !isNarrow;
@@ -347,7 +349,7 @@
       top: head,
       plot: plotWidth,
       width: layoutWidth,
-      height: rowSize + ROW_GAP,
+      height: rowPitch,
       writeTime: (time) => writeTimes.format(time),
       locale,
     },
@@ -447,7 +449,7 @@
   {loading}
   {error}
   empty={timeline.rows.length === 0}
-  height={ready ? 0 : head + count * (rowSize + ROW_GAP) + AXIS}
+  height={ready ? 0 : head + count * rowPitch + AXIS}
   {tip}
   read={readRows}
   legend={legend

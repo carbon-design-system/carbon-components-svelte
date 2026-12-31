@@ -107,6 +107,16 @@ describe("StateTimeline", () => {
     expect(tooltip()).toBeNull();
   });
 
+  it("shows the tooltip under the row of a small chart", async () => {
+    render(StateTimeline, { options: { selectable: true, size: "sm" } });
+    await user.tab();
+    await user.keyboard("{ArrowRight}");
+    // The line of text of its name, and the gap.
+    expect(document.querySelector(".bx--viz-chart-tooltip")).toHaveStyle({
+      top: "20px",
+    });
+  });
+
   it("moves through the spans with the keys and selects one", async () => {
     const onselect = vi.fn();
     const onhover = vi.fn();

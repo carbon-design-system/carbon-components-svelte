@@ -88,6 +88,22 @@ test.describe("viz charts of what happened when", () => {
     expect((await name.boundingBox()).x).toBeCloseTo(nameAt.x, 0);
   });
 
+  test("closed time and the shared moment cross small rows in one piece", async ({
+    page,
+  }) => {
+    const chart = page.getByTestId("small");
+    await chart.locator(".bx--viz-timeline__track").first().hover();
+    for (const part of ["closed", "cursor"]) {
+      const pieces = chart.locator(`.bx--viz-timeline__${part}`);
+      await expect(pieces).toHaveCount(5);
+      const gaps = await pieces.evaluateAll((nodes) => {
+        const boxes = nodes.map((node) => node.getBoundingClientRect());
+        return boxes.slice(1).map((box, i) => box.top - boxes[i].bottom);
+      });
+      expect(Math.max(...gaps.map(Math.abs))).toBeLessThan(0.1);
+    }
+  });
+
   test("a time of the axis is under the time of the spans beside columns", async ({
     page,
   }) => {
