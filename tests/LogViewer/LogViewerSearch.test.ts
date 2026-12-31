@@ -75,6 +75,35 @@ describe("LogViewer search", () => {
     });
   });
 
+  it("shows, finds and counts only what the filter lets through", async () => {
+    const component = setup({ searchText: "refused", currentMatch: ITEMS[4] });
+    await tick();
+    component.filter = ({ text }) => !text.startsWith("refused");
+    await tick();
+    expect(shown()).toEqual([
+      "start",
+      "Verbindung verweigert für Zürich",
+      "connection refused",
+      "  at refused (a.js)",
+      "pool is full",
+      "no level",
+    ]);
+    expect(component.matches).toEqual([ITEMS[2]]);
+    expect(component.currentMatch).toBe(ITEMS[2]);
+    expect(component.levelCounts).toEqual({
+      error: 1,
+      warn: 1,
+      info: 1,
+      debug: 1,
+    });
+
+    component.filter = undefined;
+    component.minLevel = "error";
+    await tick();
+    expect(shown()).toHaveLength(3);
+    expect(component.levelCounts?.error).toBe(2);
+  });
+
   it("goes to the closest match left when a level hides the current one", async () => {
     const component = setup({ searchText: "refused", currentMatch: ITEMS[4] });
     await tick();

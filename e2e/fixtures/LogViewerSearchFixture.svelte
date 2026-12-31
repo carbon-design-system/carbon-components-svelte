@@ -19,6 +19,11 @@
   let log: LogViewer<Line>;
   let searchText = params.get("q") ?? "";
   let minLevel: ComponentProps<LogViewer>["minLevel"];
+  let source = "";
+  // Another function for each change of `items`, like one in the markup.
+  $: filter = source
+    ? (line: Line) => items.length > 0 && line.source === source
+    : undefined;
   let matchesOnly = params.has("only");
   let matches: ReadonlyArray<Line> = [];
   let currentMatch: Line | null = null;
@@ -53,6 +58,10 @@
     >
     <option value="error">{levelCounts?.error} errors</option>
   </select>
+  <select aria-label="Source" bind:value={source}>
+    <option value="">All</option>
+    <option>ledger-writer</option>
+  </select>
   <button type="button" on:click={() => append()}>Append</button>
   <button type="button" on:click={() => append(5, 5)}>Roll</button>
   <button type="button" on:click={() => append(5, 200)}>Trim</button>
@@ -69,6 +78,7 @@
   {searchText}
   {matchesOnly}
   {minLevel}
+  {filter}
   followEnd={!params.has("start")}
   bind:matches
   bind:currentMatch

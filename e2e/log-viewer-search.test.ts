@@ -7,6 +7,7 @@ const field = (page: Page) => page.getByRole("textbox", { name: "Search" });
 const press = (page: Page, name: string) =>
   page.getByRole("button", { name, exact: true }).click();
 const level = (page: Page) => page.getByRole("combobox", { name: "Level" });
+const source = (page: Page) => page.getByRole("combobox", { name: "Source" });
 const newLines = (page: Page) => page.getByRole("button", { name: "new" });
 const position = (page: Page) => page.getByTestId("position");
 
@@ -126,6 +127,13 @@ test("a filter keeps what is read in its place @webkit", async ({ page }) => {
   await expect(position(page)).not.toHaveText(/^0/);
   const match = await markOf(page);
   await level(page).selectOption("error");
+  expect(await markOf(page)).toEqual(match);
+  await level(page).selectOption("debug");
+  await source(page).selectOption("ledger-writer");
+  await expect(logOf(page).getByText("payments-api")).toHaveCount(0);
+  await press(page, "Append");
+  expect(await markOf(page)).toEqual(match);
+  await source(page).selectOption("");
   expect(await markOf(page)).toEqual(match);
   await page.getByRole("checkbox").check();
   expect(await markOf(page)).toEqual(match);

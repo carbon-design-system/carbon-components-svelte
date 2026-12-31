@@ -90,8 +90,15 @@
   export let minLevel = undefined;
 
   /**
-   * How many of the `items` have each level, also those that `minLevel`
-   * hides. Writes to this prop are overwritten.
+   * Return `true` for the items to show, such as those of one source. An item
+   * shows with all of its lines. To show others, pass another function.
+   * @type {((item: Item) => boolean) | undefined}
+   */
+  export let filter = undefined;
+
+  /**
+   * How many of the items that `filter` shows have each level, also those
+   * that `minLevel` hides. Writes to this prop are overwritten.
    * @type {LogViewerLevelCounts}
    * @bindable readonly
    */
@@ -108,8 +115,8 @@
   export let matchesOnly = false;
 
   /**
-   * The items that have `searchText`, of those that `minLevel` shows, oldest
-   * first. Writes to this prop are overwritten.
+   * The items that have `searchText`, of those that `filter` and `minLevel`
+   * show, oldest first. Writes to this prop are overwritten.
    * @type {ReadonlyArray<Item>}
    * @bindable readonly
    */
@@ -218,18 +225,26 @@
     return announcer.connect();
   });
 
-  $: update(items, minLevel, searchText, matchesOnly);
+  $: update(items, filter, minLevel, searchText, matchesOnly);
   $: if (currentMatch !== placedMatch) goTo(currentMatch);
 
   /**
    * @param {ReadonlyArray<Item>} items
+   * @param {((item: Item) => boolean) | undefined} filter
    * @param {LogViewerLevel | undefined} minLevel
    * @param {string} searchText
    * @param {boolean} matchesOnly
    */
-  function update(items, minLevel, searchText, matchesOnly) {
+  function update(items, filter, minLevel, searchText, matchesOnly) {
+    const state = view.update(items, {
+      filter,
+      minLevel,
+      searchText,
+      matchesOnly,
+    });
     const searched = searchText !== prevSearchText;
     const filtered =
+      state.refiltered ||
       minLevel !== prevMinLevel ||
       matchesOnly !== prevMatchesOnly ||
       (searched && matchesOnly);
@@ -239,7 +254,6 @@
 
     // The lines in the page are still the ones from before.
     const place = searched || filtered ? readPlace() : null;
-    const state = view.update(items, { minLevel, searchText, matchesOnly });
     rows = state.rows;
     matches = state.matches;
     levelCounts = state.levelCounts;

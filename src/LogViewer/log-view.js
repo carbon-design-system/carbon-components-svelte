@@ -25,6 +25,7 @@ const DEBUG = LOG_LEVELS.indexOf("debug");
  * @property {LogRow<Item>[]} rows
  * @property {number} rank - Its place in `LOG_LEVELS`, or -1.
  * @property {boolean} found - Whether one of its lines has the search text.
+ * @property {boolean} kept - Whether the page's filter lets it through.
  */
 
 /**
@@ -56,13 +57,19 @@ export function createLogView() {
   /** The least severe rank that shows. */
   let limit = DEBUG;
   let matchesOnly = false;
+  /** @type {((item: Item) => boolean) | undefined} */
+  let filter;
   /** @type {import("./log-view.js").LogViewState<Item>} */
   let state = {
     rows: [],
     matches: [],
     levelCounts: { error: 0, warn: 0, info: 0, debug: 0 },
     replaced: false,
+    refiltered: false,
   };
+
+  /** @param {Item} item */
+  const passes = (item) => !filter || !!filter(item);
 
   /** @param {LogRow<Item>[]} rows */
   const hasQuery = (rows) =>
@@ -82,7 +89,13 @@ export function createLogView() {
         last: index === lines.length - 1,
       }),
     );
-    return { item, rows, rank: rankOf(item.level), found: hasQuery(rows) };
+    return {
+      item,
+      rows,
+      rank: rankOf(item.level),
+      found: hasQuery(rows),
+      kept: passes(item),
+    };
   }
 
   /** @param {LogEntry<Item>} entry */
@@ -93,11 +106,13 @@ export function createLogView() {
   }
 
   /** @param {LogEntry<Item>} entry */
-  const isMatch = (entry) => entry.found && hasLevel(entry);
+  const isMatch = (entry) => entry.found && entry.kept && hasLevel(entry);
 
   /** @param {LogEntry<Item>} entry */
   const isShown = (entry) =>
-    hasLevel(entry) && (!matchesOnly || query === "" || entry.found);
+    entry.kept &&
+    hasLevel(entry) &&
+    (!matchesOnly || query === "" || entry.found);
 
   /** @param {LogEntry<Item>[]} list */
   const rowsOf = (list) =>
@@ -107,13 +122,15 @@ export function createLogView() {
   const matchesOf = (list) => list.filter(isMatch).map((entry) => entry.item);
 
   /**
-   * @param {LogEntry<Item>[]} added
-   * @param {LogEntry<Item>[]} removed
+   * @param {import("./log-view.js").LogViewState<Item>["levelCounts"]} from
+   * @param {LogEntry<Item>[]} list
+   * @param {1 | -1} by
    */
-  function countLevels(added, removed) {
-    const counts = { ...state.levelCounts };
-    for (const { rank } of added) if (rank >= 0) counts[LOG_LEVELS[rank]]++;
-    for (const { rank } of removed) if (rank >= 0) counts[LOG_LEVELS[rank]]--;
+  function countLevels(from, list, by) {
+    const counts = { ...from };
+    for (const { rank, kept } of list) {
+      if (kept && rank >= 0) counts[LOG_LEVELS[rank]] += by;
+    }
     return counts;
   }
 
@@ -149,53 +166,72 @@ export function createLogView() {
         : "";
       const rank = rankOf(options.minLevel);
       const nextLimit = rank === -1 ? DEBUG : rank;
-      const changed =
-        nextQuery !== query ||
-        nextLimit !== limit ||
-        !!options.matchesOnly !== matchesOnly;
+      const nextFilter = options.filter;
+      const otherFilter = nextFilter !== filter;
       // What doesn't have "err" doesn't have "error" either.
       const narrower = query !== "" && nextQuery.includes(query);
       const searched = nextQuery !== query;
+      let changed =
+        searched ||
+        nextLimit !== limit ||
+        !!options.matchesOnly !== matchesOnly;
       query = nextQuery;
       limit = nextLimit;
       matchesOnly = !!options.matchesOnly;
+      filter = nextFilter;
 
       const dropped = countDropped(items);
       const replaced = dropped === -1 && known.length + items.length > 0;
       const removed = replaced ? entries : entries.slice(0, dropped);
-      const kept = replaced ? [] : entries.slice(removed.length);
+      const stayed = replaced ? [] : entries.slice(removed.length);
+
+      // A function written in the markup can be another one each time.
+      let refiltered = false;
+      if (otherFilter) {
+        for (const entry of stayed) {
+          const kept = passes(entry.item);
+          if (kept !== entry.kept) refiltered = true;
+          entry.kept = kept;
+        }
+      }
+      changed ||= refiltered;
 
       if (searched) {
-        for (const entry of kept) {
+        for (const entry of stayed) {
           entry.found = (!narrower || entry.found) && hasQuery(entry.rows);
         }
       }
-      const added = items.slice(kept.length).map(toEntry);
+      const added = items.slice(stayed.length).map(toEntry);
       if (!changed && added.length === 0 && removed.length === 0) {
-        if (state.replaced) state = { ...state, replaced: false };
+        if (state.replaced || state.refiltered) {
+          state = { ...state, replaced: false, refiltered: false };
+        }
         return state;
       }
 
-      const levelCounts =
-        added.length > 0 || removed.length > 0
-          ? countLevels(added, removed)
-          : state.levelCounts;
-      let { rows, matches } = state;
+      let { rows, matches, levelCounts } = state;
+      if (refiltered || replaced) {
+        const none = { error: 0, warn: 0, info: 0, debug: 0 };
+        levelCounts = countLevels(none, stayed.concat(added), 1);
+      } else if (added.length > 0 || removed.length > 0) {
+        levelCounts = countLevels(levelCounts, added, 1);
+        levelCounts = countLevels(levelCounts, removed, -1);
+      }
       if (changed || replaced) {
-        entries = kept.concat(added);
+        entries = stayed.concat(added);
         rows = rowsOf(entries);
         matches = matchesOf(entries);
       } else {
         const goneMatches = matchesOf(removed).length;
         const newMatches = matchesOf(added);
-        entries = kept.concat(added);
+        entries = stayed.concat(added);
         rows = rows.slice(rowsOf(removed).length).concat(rowsOf(added));
         if (goneMatches > 0 || newMatches.length > 0) {
           matches = matches.slice(goneMatches).concat(newMatches);
         }
       }
       known = items.slice();
-      state = { rows, matches, levelCounts, replaced };
+      state = { rows, matches, levelCounts, replaced, refiltered };
       return state;
     },
     closestMatch(item) {
