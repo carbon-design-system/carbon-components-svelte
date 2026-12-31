@@ -8,6 +8,7 @@ import {
   compareDays,
   DAY_MS,
   daysInMonth,
+  exactDate,
   formatDate,
   formatMonthYear,
   getCalendarLocale,
@@ -79,6 +80,7 @@ const QUIET_OPTIONS = new Set([
   "ignoredFocusElements",
   "inert",
   "parseDate",
+  "parseText",
   "position",
   "positionElement",
   "prevLabel",
@@ -2713,8 +2715,25 @@ export function createCalendarEngine(element, userConfig = {}) {
     }
   }
 
+  /** @param {string} text */
+  function askParseText(text) {
+    const { dateFormat, locale, parseText } = config;
+    const now = new Date();
+    const date = parseText?.(text, {
+      today: new Date(now.getFullYear(), now.getMonth(), now.getDate()),
+      locale,
+      dateFormat,
+      firstDayOfWeek: self.l10n.firstDayOfWeek,
+    });
+    if (!(date instanceof Date) || Number.isNaN(date.getTime())) {
+      return undefined;
+    }
+    return exactDate(date.getFullYear(), date.getMonth(), date.getDate());
+  }
+
   /**
-   * One typed date. A custom `parseDate` is the only one that reads it.
+   * One typed date. A custom `parseDate` reads it alone, and `parseText` is
+   * asked last.
    *
    * @param {string} text
    * @param {{ after?: Date; needsFullYear?: boolean }} [options]
@@ -2723,22 +2742,26 @@ export function createCalendarEngine(element, userConfig = {}) {
   function readDate(text, options) {
     const format = config.altInput ? config.altFormat : config.dateFormat;
     const exact = parseTypedDate(text, parseContext, format);
-    if (
-      config.parseDate ||
-      !(isRange || isMultiple || pickerMode === "single")
-    ) {
+    if (!(isRange || isMultiple || pickerMode === "single")) {
       return { date: exact };
     }
-    const read = readTypedDate(text, {
-      format,
-      locale: config.locale,
-      l10n: self.l10n,
-      today: new Date(),
-      min: config._minDate,
-      max: config._maxDate,
-      ...options,
-    });
-    if (!exact) return read ?? {};
+    const read = config.parseDate
+      ? undefined
+      : readTypedDate(text, {
+          format,
+          locale: config.locale,
+          l10n: self.l10n,
+          today: new Date(),
+          min: config._minDate,
+          max: config._maxDate,
+          ...options,
+        });
+    if (!exact) {
+      // A part of a list isn't words that can have its separator.
+      return (
+        read ?? (options?.needsFullYear ? {} : { date: askParseText(text) })
+      );
+    }
     const same = read?.date && compareDays(read.date, exact) === 0;
     return { date: exact, other: same ? read.other : undefined };
   }

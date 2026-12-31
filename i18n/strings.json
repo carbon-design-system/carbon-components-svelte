@@ -1739,6 +1739,13 @@
     },
     {
       "component": "DatePicker",
+      "prop": "parseText",
+      "type": "undefined | ((text: string, context: import(\"./natural-date.js\").ParseTextContext) => Date | undefined)",
+      "default": null,
+      "defaultKind": "none"
+    },
+    {
+      "component": "DatePicker",
       "prop": "presetsLabelText",
       "type": "string",
       "default": "Shortcuts",

@@ -1,4 +1,5 @@
 import type { CalendarLocale } from "./calendar-dates.js";
+import type { ParseTextContext } from "./natural-date.js";
 import type { TypedDate } from "./typed-date.js";
 
 export type CalendarMode =
@@ -109,6 +110,8 @@ export interface CalendarOptions extends Partial<
     missing?: boolean,
   ) => void;
   parseDate?: (value: string, format: string) => Date | undefined;
+  /** Asked last, for typed text that nothing else reads. */
+  parseText?: (text: string, context: ParseTextContext) => Date | undefined;
   /**
    * `"auto"`, `"above"` or `"below"`, then an optional `"start"`,
    * `"center"` or `"end"` (or physical `"left"`/`"right"`), or a function
