@@ -101,6 +101,85 @@ describe("DataTable groupBy", () => {
     expect(screen.getByRole("button", { name: "EMEA 2" })).toBe(emea);
   });
 
+  const headings = () => names().filter((name) => /\d$/.test(name));
+  const SPARSE = [
+    { id: "a", region: "APAC", name: "Japan", plan: null },
+    { id: "b", region: "EMEA", name: "Ireland", plan: 5 },
+    { id: "c", region: "Americas", name: "Peru", plan: 9 },
+    { id: "d", region: "EMEA", name: "Spain", plan: null },
+    { id: "e", region: "EMEA", name: "Germany", plan: 1 },
+  ];
+
+  it("sorts the groups by their total, and those without one last", async () => {
+    render(DataTableRowGroups, { rows: SPARSE });
+    await clickHeader("Plan");
+    expect(headings()).toEqual(["EMEA 3", "Americas 1", "APAC 1"]);
+    await clickHeader("Plan");
+    expect(headings()).toEqual(["Americas 1", "EMEA 3", "APAC 1"]);
+    await clickHeader("Plan");
+    expect(headings()).toEqual(["APAC 1", "EMEA 3", "Americas 1"]);
+  });
+
+  it.each([
+    [
+      ["name", "plan", "region"],
+      ["EMEA 2", "Americas 3"],
+    ],
+    [
+      ["region", "plan"],
+      ["Americas 3", "EMEA 2"],
+    ],
+  ] as const)(
+    "orders the groups by the first of %j that can",
+    (keys, expected) => {
+      render(DataTableRowGroups, {
+        sortBy: keys.map((key) => ({ key, direction: "ascending" as const })),
+      });
+      expect(headings()).toEqual(expected);
+    },
+  );
+
+  it.each([
+    ["deals", "ascending", ["Nordics 1", "EMEA 2"]],
+    ["region", "descending", ["Nordics 1", "EMEA 2"]],
+  ] as const)(
+    "orders groups with equal totals by %s, %s",
+    (key, direction, expected) => {
+      render(DataTableRowGroups, {
+        rows: [
+          { id: "a", region: "EMEA", name: "Spain", plan: 30, deals: 1 },
+          { id: "b", region: "Nordics", name: "Norway", plan: 40, deals: 4 },
+          { id: "c", region: "EMEA", name: "Italy", plan: 10, deals: 4 },
+        ],
+        extraHeaders: [{ key: "deals", value: "Deals", summary: "sum" }],
+        sortBy: [
+          { key: "plan", direction: "ascending" },
+          { key, direction },
+        ],
+      });
+      expect(headings()).toEqual(expected);
+    },
+  );
+
+  it("compares the totals with `sort`, except with `externalSort`", async () => {
+    const sort = vi.fn((a: unknown, b: unknown) => Number(a) - Number(b));
+    const { component } = render(DataTableRowGroups, {
+      sort,
+      sortKey: "plan",
+      sortDirection: "ascending",
+    });
+    expect(headings()).toEqual(["EMEA 2", "Americas 3"]);
+    expect(sort).toHaveBeenCalledWith(
+      60,
+      90,
+      expect.objectContaining({ key: "plan", ascending: true }),
+    );
+
+    component.externalSort = true;
+    await tick();
+    expect(headings()).toEqual(["Americas 3", "EMEA 2"]);
+  });
+
   it.each(["remove", "hide"] as const)(
     "counts and totals the rows a search finds (%s)",
     async (filterMode) => {
@@ -130,14 +209,14 @@ describe("DataTable groupBy", () => {
     await user.type(search, "emea");
     expect(names()).toEqual(["EMEA 2", "Germany", "Ireland"]);
 
-    component.groupBy = ({ plan }) => (plan > 25 ? "Large" : "Small");
+    component.groupBy = ({ plan }) => (Number(plan) > 25 ? "Large" : "Small");
     await tick();
     expect(screen.queryByText("Ireland")).not.toBeInTheDocument();
 
     await user.clear(search);
     await user.type(search, "large");
     expect(names()).toEqual(["Large 2", "United States", "Ireland"]);
-    component.groupBy = ({ plan }) => (plan > 35 ? "Large" : "Small");
+    component.groupBy = ({ plan }) => (Number(plan) > 35 ? "Large" : "Small");
     await tick();
     expect(names()).toEqual(["Large 1", "Ireland"]);
 
@@ -229,7 +308,7 @@ describe("DataTable groupBy", () => {
     });
     expect(names()).toEqual(["No group 1", "Unknown", "EMEA 1", "Germany"]);
 
-    component.groupBy = ({ plan }) => (plan > 50 ? "Large" : "Small");
+    component.groupBy = ({ plan }) => (Number(plan) > 50 ? "Large" : "Small");
     await tick();
     expect(names()).toEqual(["Small 1", "Unknown", "Large 1", "Germany"]);
   });

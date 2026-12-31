@@ -25,6 +25,11 @@ export type ActiveSortRule = {
   ascending: boolean;
   /** The column's own comparator. */
   compare?: (a: any, b: any) => number;
+  /** Whether the column holds numbers. Rows without one go last. */
+  number?: boolean;
+  /** How the column adds up the rows of a group. */
+  summary?:
+    "sum" | "average" | "min" | "max" | ((rows: ReadonlyArray<any>) => any);
 };
 
 export type SortTextId =
@@ -61,3 +66,17 @@ export function sortRows<Row extends Record<string, unknown>>(
     context: { key: any; ascending: boolean; row_a: Row; row_b: Row },
   ) => number,
 ): ReadonlyArray<Row>;
+
+export function sortGroups<
+  Row extends Record<string, unknown>,
+  Group extends { rows: ReadonlyArray<Row> },
+>(
+  groups: ReadonlyArray<Group>,
+  rules: ReadonlyArray<ActiveSortRule>,
+  groupBy: unknown,
+  tableSort?: (
+    a: any,
+    b: any,
+    context: { key: any; ascending: boolean; row_a: Row; row_b: Row },
+  ) => number,
+): ReadonlyArray<Group>;

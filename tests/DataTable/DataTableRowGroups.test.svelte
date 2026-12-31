@@ -11,7 +11,8 @@
     id: string;
     region: string | undefined;
     name: string;
-    plan: number;
+    plan: number | null;
+    deals?: number;
   };
   type Props = ComponentProps<DataTable<Row>>;
 
@@ -29,6 +30,12 @@
   export let summary:
     "sum" | "average" | "min" | "max" | ((rows: ReadonlyArray<Row>) => number) =
     "sum";
+  export let extraHeaders: NonNullable<Props["headers"]> = [];
+  export let sort: Props["sort"] = undefined;
+  export let sortKey: Props["sortKey"] = null;
+  export let sortDirection: Props["sortDirection"] = "none";
+  export let sortBy: Props["sortBy"] = undefined;
+  export let externalSort = false;
   export let groupBy: Props["groupBy"] = "region";
   export let collapsedGroups: Props["collapsedGroups"] = [];
   export let selectedRowIds: Props["selectedRowIds"] = [];
@@ -61,8 +68,14 @@
       summary,
       display: (value) => `$${value}`,
     },
+    ...extraHeaders,
   ]}
   {rows}
+  {sort}
+  {sortKey}
+  {sortDirection}
+  {sortBy}
+  {externalSort}
   {groupBy}
   {batchSelection}
   {radio}
