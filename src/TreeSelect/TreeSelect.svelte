@@ -541,6 +541,7 @@
     isTypeaheadKey,
     typeaheadIndex,
   } from "../utils/typeahead.js";
+  import { scrollIntoViewWithin } from "../utils/scroll-into-view-within.js";
   import { resetVirtualScrollOnClose } from "../utils/virtualize.js";
   import TreeSelectRow from "./TreeSelectRow.svelte";
   import {
@@ -883,6 +884,26 @@
       menuWindow,
     });
   });
+
+  // A window of rows scrolls by itself, and so does a list of what a search
+  // found.
+  $: if (
+    open &&
+    !(shouldVirtualize || searching) &&
+    highlightedIndex > -1 &&
+    highlightOrigin === "keyboard"
+  ) {
+    showRow(highlightedIndex);
+  }
+
+  /** @param {number} index */
+  async function showRow(index) {
+    await tick();
+    // Also ends it on the server.
+    if (!listRef) return;
+    const row = listRef.querySelectorAll('[role="treeitem"]')[index];
+    if (row instanceof HTMLElement) scrollIntoViewWithin(row, '[role="tree"]');
+  }
 
   /**
    * The rows of the window `menuWindow` resolved. It types them loosely, since
