@@ -127,4 +127,24 @@
       />
     </FluidForm>
   </div>
+
+  <div data-testid="nri-fluid-invalid">
+    <NumberRangeInput
+      fluid
+      labelText="Price"
+      value={[10, 250]}
+      invalid
+      invalidText="No listings in this price range."
+    />
+  </div>
+
+  <div data-testid="nri-fluid-warn" style="width: 200px">
+    <NumberRangeInput
+      fluid
+      labelText="Price"
+      value={[10, 250]}
+      warn
+      warnText="Few listings in this price range."
+    />
+  </div>
 </Stack>
