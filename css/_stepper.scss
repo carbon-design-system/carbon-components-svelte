@@ -1,6 +1,10 @@
 @import "carbon-components/scss/globals/scss/vars";
 @import "carbon-components/scss/globals/scss/helper-mixins";
+@import "carbon-components/scss/globals/scss/typography";
 @import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+
+// Under it, the list of steps leaves too little room for the fields.
+$stepper-list-width: to-rem(672px);
 
 /// Stepper: progress, the current step's content, then Back and Continue.
 /// @access private
@@ -29,6 +33,80 @@
     flex-wrap: wrap;
     justify-content: flex-end;
     gap: $carbon--spacing-03;
+  }
+
+  .#{$prefix}--stepper--vertical {
+    container: #{$prefix}--stepper / inline-size;
+    display: block;
+    inline-size: 100%;
+  }
+
+  .#{$prefix}--stepper__layout {
+    display: grid;
+    min-block-size: 100%;
+  }
+
+  .#{$prefix}--stepper__list {
+    display: none;
+  }
+
+  .#{$prefix}--stepper__form {
+    box-sizing: border-box;
+    min-inline-size: 0;
+    padding: $carbon--spacing-06 $carbon--spacing-05 $carbon--spacing-07;
+
+    .#{$prefix}--stepper__actions {
+      margin-block-start: $carbon--spacing-07;
+    }
+  }
+
+  .#{$prefix}--stepper__count {
+    @include type-style("label-01");
+
+    color: $text-secondary;
+    margin-block-end: $carbon--spacing-02;
+  }
+
+  // Focused on each step change, like the panel. The space above keeps the
+  // count of the steps in view.
+  .#{$prefix}--stepper__form
+    .#{$prefix}--stepper__panel
+    :is(h1, h2, h3, h4, h5, h6)[tabindex="-1"] {
+    scroll-margin-block-start: $carbon--spacing-09;
+
+    &:focus {
+      outline: none;
+    }
+  }
+
+  @container #{$prefix}--stepper (width < #{$stepper-list-width}) {
+    .#{$prefix}--stepper__form
+      .#{$prefix}--stepper__actions
+      > .#{$prefix}--btn {
+      flex: 1;
+      max-inline-size: none;
+    }
+  }
+
+  @container #{$prefix}--stepper (width >= #{$stepper-list-width}) {
+    .#{$prefix}--stepper__layout {
+      grid-template-columns: to-rem(240px) minmax(0, 1fr);
+    }
+
+    .#{$prefix}--stepper__list {
+      display: block;
+      border-inline-end: 1px solid $border-subtle;
+    }
+
+    .#{$prefix}--stepper__form {
+      inline-size: 100%;
+      max-inline-size: to-rem(736px);
+      padding: $carbon--spacing-07;
+    }
+
+    .#{$prefix}--stepper__count {
+      display: none;
+    }
   }
 
   // Back and Continue point to the inline start and end.

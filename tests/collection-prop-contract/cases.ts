@@ -1027,6 +1027,8 @@ export const exempt: Exemptions = {
   "StepLine.steps": NO_REFERENCE_CHECK,
   "StepLineHeader.labels": NO_REFERENCE_CHECK,
   "Stepper.steps": NO_REFERENCE_CHECK,
+  "Stepper.invalidSteps": NO_REFERENCE_CHECK,
+  "Stepper.actions": NO_REFERENCE_CHECK,
   "PeoplePicker.items": NO_REFERENCE_CHECK,
   "PeoplePicker.suggestions": NO_REFERENCE_CHECK,
   "PeoplePicker.unresolved": NO_REFERENCE_CHECK,
