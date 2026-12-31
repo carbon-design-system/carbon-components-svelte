@@ -351,6 +351,10 @@
     left: 0;
     right: 0;
     top: $ccs-header-height;
+    // ccs: ends in the window, or in a `UIShellContainer`, and scrolls
+    max-height: calc(var(--ccs-shell-height, 100vh) - #{$ccs-header-height} - var(--ccs-shell-offset, 0px));
+    overflow-y: auto;
+    scroll-padding-bottom: to-rem(16px);
     border: 1px solid $border-subtle;
     border-top: none;
     @include overlay-fill;

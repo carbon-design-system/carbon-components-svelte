@@ -11,10 +11,16 @@
   // Slow enough to inspect mid-exit.
   const transition = { duration: "slow02" } as const;
 
-  const results = [
-    { href: "#a", text: "Databases" },
-    { href: "#b", text: "Data Store for Memcache" },
-  ];
+  const count = Number(new URLSearchParams(location.search).get("count") ?? 0);
+  const results = count
+    ? Array.from({ length: count }, (_, i) => ({
+        href: `#${i}`,
+        text: `Result ${i + 1}`,
+      }))
+    : [
+        { href: "#a", text: "Databases" },
+        { href: "#b", text: "Data Store for Memcache" },
+      ];
 </script>
 
 <Header companyName="E2E" platformName="Header search">

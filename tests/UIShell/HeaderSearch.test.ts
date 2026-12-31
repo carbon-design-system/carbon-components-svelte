@@ -509,6 +509,20 @@ describe("HeaderSearch Enter without results", () => {
   });
 });
 
+describe("HeaderSearch results list", () => {
+  it("keeps the focus in the field when its scrollbar is pressed", async () => {
+    render(HeaderSearchTest, { props: { active: true, results } });
+    const input = screen.getByRole("textbox");
+    expect(input).toHaveFocus();
+
+    await user.pointer({
+      target: screen.getByRole("menu"),
+      keys: "[MouseLeft>]",
+    });
+    expect(input).toHaveFocus();
+  });
+});
+
 describe("HeaderSearch results shrinking", () => {
   it("moves the selection back into range", async () => {
     const onSelect = vi.fn();
