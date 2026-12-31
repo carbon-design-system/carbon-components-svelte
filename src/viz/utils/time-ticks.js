@@ -303,6 +303,24 @@ export function momentFormat(span, locale, options = {}) {
 }
 
 /**
+ * Midnight some days after a moment. A day can have 23 or 25 hours.
+ * @param {number} ms
+ * @param {number} days
+ * @param {boolean} [utc]
+ */
+export function midnight(ms, days, utc) {
+  const date = new Date(ms);
+  if (utc) {
+    date.setUTCHours(0, 0, 0, 0);
+    date.setUTCDate(date.getUTCDate() + days);
+  } else {
+    date.setHours(0, 0, 0, 0);
+    date.setDate(date.getDate() + days);
+  }
+  return date.getTime();
+}
+
+/**
  * @param {number} ms
  * @param {boolean} [utc]
  */

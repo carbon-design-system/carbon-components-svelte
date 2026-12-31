@@ -11,9 +11,53 @@
     @include type-style("label-01");
   }
 
+  // Outside, as the names that stay cover a ring on the inside.
+  .#{$prefix}--viz-gantt--scrolls:focus-visible {
+    outline: $ccs-focus-width solid $focus;
+  }
+
+  .#{$prefix}--viz-gantt--columns {
+    --bx-viz-name-color: #{$text-primary};
+  }
+
+  // The header of the table takes the room above the rows.
+  .#{$prefix}--viz-gantt--beside {
+    --bx-viz-line: #{$border-subtle};
+
+    isolation: isolate;
+    overflow-x: auto;
+    padding-block-start: 0;
+    // The names, which stay, don't cover the task that has the focus.
+    scroll-padding-inline-start: calc(var(--bx-viz-name) + #{$carbon--spacing-06});
+  }
+
   .#{$prefix}--viz-gantt__back {
     position: absolute;
     inset: 0 to-rem(16px) 0 var(--bx-viz-side);
+  }
+
+  .#{$prefix}--viz-gantt--beside .#{$prefix}--viz-gantt__back {
+    right: auto;
+    width: var(--bx-viz-plot);
+  }
+
+  .#{$prefix}--viz-gantt__closed,
+  .#{$prefix}--viz-gantt__closed-name {
+    position: absolute;
+    top: to-rem(20px);
+    background: var(--bx-viz-closed, #{$layer});
+  }
+
+  .#{$prefix}--viz-gantt__closed {
+    bottom: 0;
+  }
+
+  // Over the lines of time, which would go through it.
+  .#{$prefix}--viz-gantt__closed-name {
+    color: $text-secondary;
+    line-height: to-rem(16px);
+    padding-inline: $carbon--spacing-02;
+    white-space: nowrap;
   }
 
   .#{$prefix}--viz-gantt__tick {
@@ -108,7 +152,7 @@
   .#{$prefix}--viz-gantt__name {
     display: block;
     overflow: hidden;
-    color: $text-secondary;
+    color: var(--bx-viz-name-color, #{$text-secondary});
     max-inline-size: var(--bx-viz-name);
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -116,6 +160,110 @@
 
   .#{$prefix}--viz-gantt__task--selected .#{$prefix}--viz-gantt__name {
     color: $text-primary;
+  }
+
+  // On the line of the dates, which is above the rows.
+  .#{$prefix}--viz-gantt__table .#{$prefix}--viz-gantt__header {
+    padding: 0;
+    block-size: to-rem(44px);
+    color: $text-primary;
+    font-weight: 600;
+    padding-inline-end: $carbon--spacing-05;
+    text-align: start;
+    vertical-align: top;
+    white-space: nowrap;
+  }
+
+  .#{$prefix}--viz-gantt__table .#{$prefix}--viz-gantt__column {
+    padding: 0;
+    color: $text-secondary;
+    padding-inline-end: $carbon--spacing-05;
+    text-align: start;
+    vertical-align: middle;
+  }
+
+  .#{$prefix}--viz-gantt__table .#{$prefix}--viz-gantt__header--end,
+  .#{$prefix}--viz-gantt__table .#{$prefix}--viz-gantt__column--end {
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+  }
+
+  .#{$prefix}--viz-gantt__table .#{$prefix}--viz-gantt__header--after,
+  .#{$prefix}--viz-gantt__table .#{$prefix}--viz-gantt__column--after {
+    padding-inline: $carbon--spacing-05 0;
+  }
+
+  // The columns take what they need, and the bars take the rest.
+  .#{$prefix}--viz-gantt--columns .#{$prefix}--viz-gantt__table {
+    table-layout: auto;
+  }
+
+  .#{$prefix}--viz-gantt--columns .#{$prefix}--viz-gantt__cell {
+    inline-size: 100%;
+  }
+
+  .#{$prefix}--viz-gantt--beside .#{$prefix}--viz-gantt__name {
+    inline-size: var(--bx-viz-name);
+    margin-inline-end: $carbon--spacing-05;
+  }
+
+  // As high as the row, as the links expect, whatever is in the slot.
+  .#{$prefix}--viz-gantt__value {
+    display: flex;
+    align-items: center;
+    block-size: var(--bx-viz-row);
+    white-space: nowrap;
+  }
+
+  .#{$prefix}--viz-gantt__column--end .#{$prefix}--viz-gantt__value {
+    justify-content: flex-end;
+  }
+
+  .#{$prefix}--viz-gantt--beside .#{$prefix}--viz-gantt__track {
+    min-inline-size: to-rem(240px);
+  }
+
+  // A shadow, as a border would make the rows higher than the links expect.
+  .#{$prefix}--viz-gantt--beside .#{$prefix}--viz-gantt__task > *,
+  .#{$prefix}--viz-gantt--beside .#{$prefix}--viz-gantt__heading {
+    box-shadow: inset 0 to-rem(-1px) var(--bx-viz-line);
+  }
+
+  .#{$prefix}--viz-gantt--narrow .#{$prefix}--viz-gantt__table .#{$prefix}--viz-gantt__column {
+    padding: 0;
+  }
+
+  // Only here, as the names take the color of the page to cover the bars.
+  .#{$prefix}--viz-gantt--scrolls .#{$prefix}--viz-gantt__header:first-child,
+  .#{$prefix}--viz-gantt--scrolls .#{$prefix}--viz-gantt__side,
+  .#{$prefix}--viz-gantt--scrolls .#{$prefix}--viz-gantt__heading > bdi {
+    position: sticky;
+    z-index: 1;
+    left: 0;
+    background: var(--bx-viz-surface, #{$background});
+  }
+
+  .#{$prefix}--viz-gantt--scrolls
+    .#{$prefix}--viz-gantt__table
+    .#{$prefix}--viz-gantt__heading {
+    padding: 0;
+  }
+
+  .#{$prefix}--viz-gantt--scrolls .#{$prefix}--viz-gantt__heading > bdi {
+    display: inline-block;
+    box-shadow: inset 0 to-rem(-1px) var(--bx-viz-line);
+    min-inline-size: calc(var(--bx-viz-name) + #{$carbon--spacing-05});
+    padding-block: to-rem(12px) $carbon--spacing-02;
+  }
+
+  // The names go on covering what is behind them.
+  .#{$prefix}--viz-gantt--scrolls .#{$prefix}--viz-gantt__task.#{$prefix}--viz-gantt__faded {
+    opacity: 1;
+  }
+
+  .#{$prefix}--viz-gantt--scrolls .#{$prefix}--viz-gantt__faded > td > *,
+  .#{$prefix}--viz-gantt--scrolls .#{$prefix}--viz-gantt__faded > th > * {
+    opacity: 0.3;
   }
 
   .#{$prefix}--viz-gantt__track {
@@ -279,6 +427,18 @@
       border-left-style: dotted;
     }
 
+    .#{$prefix}--viz-gantt--beside {
+      --bx-viz-line: color-mix(in srgb, CanvasText 45%, Canvas);
+    }
+
+    .#{$prefix}--viz-gantt__closed,
+    .#{$prefix}--viz-gantt__closed-name {
+      background: color-mix(in srgb, CanvasText 28%, Canvas);
+    }
+
+    .#{$prefix}--viz-gantt__closed-name,
+    .#{$prefix}--viz-gantt__table .#{$prefix}--viz-gantt__header,
+    .#{$prefix}--viz-gantt__table .#{$prefix}--viz-gantt__column,
     .#{$prefix}--viz-gantt__tick,
     .#{$prefix}--viz-gantt__name,
     .#{$prefix}--viz-gantt__task:hover .#{$prefix}--viz-gantt__name,

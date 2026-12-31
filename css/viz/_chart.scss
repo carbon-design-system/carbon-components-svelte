@@ -187,6 +187,7 @@
   .#{$prefix}--card,
   .#{$prefix}--tile {
     --bx-viz-surface: var(--ccs-panel-color, #{$layer});
+    --bx-viz-closed: #{$layer-accent};
   }
 
   .#{$prefix}--viz-chart__plot {

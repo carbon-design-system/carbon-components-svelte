@@ -1,7 +1,12 @@
 // @ts-check
 import { labelWidth } from "../Chart/label-layout.js";
 import { groupBy } from "../utils/accessor.js";
-import { axisTimeFormat, isMidnight, timeTicks } from "../utils/time-ticks.js";
+import {
+  axisTimeFormat,
+  isMidnight,
+  midnight,
+  timeTicks,
+} from "../utils/time-ticks.js";
 import { toTime } from "../utils/time-value.js";
 
 const HOUR = 3_600_000;
@@ -11,24 +16,6 @@ const BAR = 16;
 const TURN = 8;
 const TICK_ROOM = 72;
 const TICK_GAP = 8;
-
-/**
- * Midnight some days after a moment. A day can have 23 or 25 hours.
- * @param {number} ms
- * @param {number} days
- * @param {boolean} [utc]
- */
-function midnight(ms, days, utc) {
-  const date = new Date(ms);
-  if (utc) {
-    date.setUTCHours(0, 0, 0, 0);
-    date.setUTCDate(date.getUTCDate() + days);
-  } else {
-    date.setHours(0, 0, 0, 0);
-    date.setDate(date.getDate() + days);
-  }
-  return date.getTime();
-}
 
 /**
  * A diamond is over at its own moment, unless it is late.
