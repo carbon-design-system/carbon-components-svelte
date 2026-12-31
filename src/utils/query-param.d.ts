@@ -18,12 +18,27 @@ export interface QueryParamOptions<T> {
    * pass a router's navigation API instead.
    */
   replace?: (href: string) => void;
+  /**
+   * Set to `true` to add a history entry when the value leaves
+   * `defaultValue`, so the browser's Back returns to it. From one value to
+   * another replaces the entry. Setting `defaultValue` goes back to the
+   * entry before, or replaces when the rest of the URL has changed.
+   * @default false
+   */
+  addHistory?: boolean;
+  /**
+   * Add a history entry with the new URL. Defaults to `history.pushState`;
+   * pass a router's navigation API instead. Setting `defaultValue` then
+   * replaces the entry, as the store can't know what the router added.
+   */
+  push?: (href: string) => void;
 }
 
 /**
  * A writable store mirrored to a URL query parameter. The initial value is
  * read from the URL; each `set` replaces the current history entry.
  * Back/forward navigation re-reads the parameter while subscribed.
+ * With `addHistory`, the browser's Back returns to the default value.
  */
 export function queryParam<T>(
   key: string,

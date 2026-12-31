@@ -79,6 +79,48 @@ describe("queryParam", () => {
     expect(replace).not.toHaveBeenCalled();
   });
 
+  it("stays on the page when a shared link is closed", () => {
+    history.replaceState(null, "", "/?item=5&status=open");
+    const back = vi.spyOn(history, "back");
+    const { length } = history;
+    const store = queryParam("item", { defaultValue: "", addHistory: true });
+    store.set("");
+    expect(location.search).toBe("?status=open");
+    expect(back).not.toHaveBeenCalled();
+    store.set("6");
+    expect(history.length).toBe(length + 1);
+    back.mockRestore();
+  });
+
+  it("leaves each history entry to a router's `push` and `replace`", () => {
+    const calls: string[] = [];
+    const store = queryParam("item", {
+      defaultValue: "",
+      addHistory: true,
+      push: (href) => {
+        calls.push(`push ${new URL(href).search}`);
+        history.pushState(null, "", href);
+      },
+      replace: (href) => {
+        calls.push(`replace ${new URL(href).search}`);
+        history.replaceState(null, "", href);
+      },
+    });
+    store.set("1");
+    store.set("2");
+    store.set("");
+    expect(calls).toEqual(["push ?item=1", "replace ?item=2", "replace "]);
+  });
+
+  it("warns once about `addHistory` with `replace` alone", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const options = { defaultValue: "", addHistory: true, replace: () => {} };
+    queryParam("item", options);
+    queryParam("item", options);
+    expect(warn).toHaveBeenCalledTimes(1);
+    warn.mockRestore();
+  });
+
   it("re-reads the URL on popstate while subscribed", () => {
     const store = queryParam("tab", { defaultValue: "overview" });
     const values: string[] = [];
