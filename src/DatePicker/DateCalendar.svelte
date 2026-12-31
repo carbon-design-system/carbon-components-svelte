@@ -251,6 +251,9 @@
       month = date;
     }
     await tick();
+    // No `focusin` when the day stands where the last one stood.
+    focusedKey = date.toDateString();
+    hoveredKey = undefined;
     /** @type {HTMLElement | null | undefined} */ (
       grid?.querySelector(`[data-date="${date.toDateString()}"]`)
     )?.focus?.();

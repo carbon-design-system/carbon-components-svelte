@@ -89,6 +89,18 @@ describe("DateCalendar", () => {
       );
     });
 
+    it("follows the focus to the same place in the next month", async () => {
+      render(DateCalendar, {
+        value: new Date(2023, 1, 8),
+        dayNote: (date: Date) => `Month ${date.getMonth() + 1}`,
+      });
+
+      day("Wednesday, February 8, 2023. Month 2").focus();
+      await user.keyboard("{PageDown}");
+
+      expect(line()?.trim()).toBe("Month 3");
+    });
+
     it("shows a day's note under the pointer, else what the mark means", async () => {
       render(DateCalendar, {
         month: new Date(2024, 2, 1),
