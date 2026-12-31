@@ -127,6 +127,7 @@ export const COMPONENT_CATEGORIES: ComponentCategory[] = [
       "DecisionQueue",
       "CommentThread",
       "ActivityFeed",
+      "TextAnnotations",
       "ChatSession",
       "ChatSteps",
       "ChatTask",
