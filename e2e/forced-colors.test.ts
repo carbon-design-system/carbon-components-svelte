@@ -2591,3 +2591,17 @@ test("forced colors: an icon on a selected fill takes the label's color", async 
     .soft((await style(page, `${action} svg`)).fill)
     .toBe(system.ButtonText);
 });
+
+test("forced colors: an OperationalTag has one edge, and a ring on focus", async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName === "webkit", "WebKit does not force colors");
+  await page.emulateMedia({ forcedColors: "active" });
+  await page.goto("/forced-colors-icons.html");
+  const tag = ".bx--tag--operational";
+  await expect(page.locator(tag)).toBeVisible();
+  expect((await style(page, tag)).outline).toMatch(/^none /);
+  await page.locator(tag).focus();
+  expect((await style(page, tag)).outline).toBe("solid 2px");
+});
