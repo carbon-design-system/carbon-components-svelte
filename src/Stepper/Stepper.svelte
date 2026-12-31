@@ -37,8 +37,10 @@
    * returns a promise, the submit button shows its loading state until the
    * promise settles: on success `submitted` becomes `true`, and on failure
    * the stepper dispatches `submit:error` and focuses the submit button.
+   * Return `false`, or a promise of `false`, when the work was refused, as
+   * `submit` of `createForm` does: the stepper stays on the step.
    * Without it, set `submitting` and `submitted` yourself.
-   * @type {undefined | (() => void | Promise<unknown>)}
+   * @type {undefined | (() => void | boolean | Promise<unknown>)}
    */
   export let submit = undefined;
 
@@ -163,14 +165,21 @@
     dispatch("submit");
     if (!submit) return;
     try {
-      const result = submit();
+      /** @type {unknown} */
+      let result = submit();
       if (
         typeof (
           /** @type {PromiseLike<unknown> | undefined} */ (result)?.then
         ) === "function"
       ) {
         pending = true;
-        await result;
+        result = await result;
+      }
+      if (result === false) {
+        await tick();
+        // `submit` may have moved the focus to what was wrong.
+        if (document.activeElement === document.body) nextRef?.focus();
+        return;
       }
       submitted = true;
     } catch (error) {
