@@ -3182,15 +3182,30 @@
     stopObservingFill = noop;
     bounded = true;
     fillHeight = 0;
-    const parent = scrollContainerRef?.parentElement?.parentElement;
-    if (!fill || !scrollContainerRef || !parent) return;
+    if (!fill) return;
     measureFill();
-    const stopBox = observeResize(scrollContainerRef, measureFill);
-    const stopParent = observeResize(parent, measureFill);
+    watchFill();
+  }
+
+  function watchFill() {
+    const parent = scrollContainerRef?.parentElement?.parentElement;
+    if (!scrollContainerRef || !parent) return;
+    const stopBox = observeResize(scrollContainerRef, handleFillResize);
+    const stopParent = observeResize(parent, handleFillResize);
     stopObservingFill = () => {
       stopBox();
       stopParent();
     };
+  }
+  function handleFillResize() {
+    const wasBounded = bounded;
+    measureFill();
+    if (bounded === wasBounded) return;
+    // The table gets another height in this same frame, which the browser
+    // reports as a ResizeObserver loop if it is still observed.
+    stopObservingFill();
+    const frame = requestAnimationFrame(watchFill);
+    stopObservingFill = () => cancelAnimationFrame(frame);
   }
   // Read in a function, so that setting it doesn't run the statement again.
   function isObservingFill() {
