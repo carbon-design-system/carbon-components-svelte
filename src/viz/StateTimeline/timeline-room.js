@@ -6,7 +6,7 @@ export const AXIS = 24;
 
 const LABEL_GAP = 8;
 /** Where the plot of a `Chart` ends too, so the times line up. */
-const END = 16;
+export const END = 16;
 
 /**
  * @param {ReadonlyArray<string>} names

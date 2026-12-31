@@ -65,6 +65,67 @@ test.describe("viz charts of what happened when", () => {
     expect(await names()).not.toContain("cut");
   });
 
+  test("names stay while columns and time scroll by keyboard", async ({
+    page,
+  }) => {
+    const region = page
+      .getByTestId("many")
+      .locator(".bx--viz-timeline__scroll");
+    const name = region.locator(".bx--viz-timeline__name").first();
+    const track = region.locator(".bx--viz-timeline__track").first();
+    const [nameAt, trackAt] = [
+      await name.boundingBox(),
+      await track.boundingBox(),
+    ];
+    expect(trackAt.width).toBeGreaterThanOrEqual(240);
+    await region.locator(".bx--viz-timeline__button").first().focus();
+    await page.keyboard.press("Shift+Tab");
+    await expect(region).toBeFocused();
+    await page.keyboard.press("ArrowRight");
+    await expect
+      .poll(async () => (await track.boundingBox()).x)
+      .toBeLessThan(trackAt.x);
+    expect((await name.boundingBox()).x).toBeCloseTo(nameAt.x, 0);
+  });
+
+  test("a time of the axis is under the time of the spans beside columns", async ({
+    page,
+  }) => {
+    const apart = () =>
+      page.getByTestId("night").evaluate((chart) => {
+        const ticks = [...chart.querySelectorAll(".bx--viz-timeline__tick")];
+        const track = chart
+          .querySelector(".bx--viz-timeline__track")
+          .getBoundingClientRect();
+        const middle = (node: Element) => {
+          const box = node.getBoundingClientRect();
+          return (box.left + box.right) / 2;
+        };
+        // 16 hours from 18:00.
+        const at = (hours: number) => track.left + (hours / 16) * track.width;
+        const tick = (text: string) =>
+          ticks.find((node) => node.textContent === text);
+        return Math.max(
+          Math.abs(middle(tick("18:00")) - at(0)),
+          Math.abs(middle(tick("06:00")) - at(12)),
+        );
+      });
+    await expect.poll(apart).toBeLessThan(1);
+  });
+
+  test("a phone has the columns in the tooltip", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 1200 });
+    const chart = page.getByTestId("many");
+    await expect(chart.locator(".bx--viz-timeline__scroll")).toHaveCount(0);
+    await chart.locator(".bx--viz-timeline__button").first().focus();
+    const tip = chart.locator(".bx--viz-chart-tooltip");
+    await expect(tip).toContainText("Daily, 03:00");
+    await expect(tip).toContainText("€4.00");
+    await expect(chart.getByRole("cell", { name: "Daily, 03:00" })).toHaveCount(
+      1,
+    );
+  });
+
   test("a year that doesn't fit starts at its last day, beside the weekdays", async ({
     page,
   }) => {

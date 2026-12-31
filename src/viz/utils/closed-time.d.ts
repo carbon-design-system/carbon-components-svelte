@@ -9,7 +9,7 @@ export type ClosedTime = {
 export type ClosedBand = {
   key: string;
   label: string;
-  /** Epoch milliseconds. `last` is the end as it was given, to write it. */
+  /** Epoch milliseconds. `last` is still the last day, to write it. */
   from: number;
   last: number;
   /** Shares of the time that is shown, in percent. */

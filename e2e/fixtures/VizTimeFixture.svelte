@@ -1,6 +1,6 @@
 <script lang="ts">
   import "carbon-components-svelte/css/viz.css";
-  import { Tile } from "carbon-components-svelte";
+  import { Tag, Tile } from "carbon-components-svelte";
   import {
     CalendarHeatmap,
     HorizonChart,
@@ -119,6 +119,60 @@
     day,
     change: i % 9 === 0 ? (i % 4) * 6 - 9 : Math.round((parts - 1100) * 1.4),
   }));
+
+  const jobs = {
+    "Ledger Compare": { runs: "Daily, 03:00", next: "Tue, 03:00", cost: 4 },
+    "Day-End Report": { runs: "Daily, 06:30", next: "Tue, 06:30", cost: 12.5 },
+    "Bank Replies": { runs: "Weekdays, every 2 h", next: "09:00", cost: 31 },
+    "Recall Handler": { runs: "Every 30 min", next: "09:00", cost: 118 },
+    "Statement Check": { runs: "Daily, 04:00", next: "Tue, 04:00", cost: 9 },
+  };
+  const night = (minutes: number) =>
+    new Date(Date.UTC(2026, 11, 13, 18, minutes));
+  const runs = (
+    [
+      ["Ledger Compare", "Not started", 540, 12],
+      ["Day-End Report", "Failed", 750, 14],
+      ["Bank Replies", "Failed", 780, 14],
+      ["Bank Replies", "Planned", 900, 14],
+      ...Array.from({ length: 32 }, (_, i) => [
+        "Recall Handler",
+        i === 18 ? "Not started" : i > 29 ? "Planned" : "Done",
+        i * 30,
+        8,
+      ]),
+      ["Statement Check", "Done", 600, 47],
+    ] as [string, string, number, number][]
+  ).map(([job, state, from, length]) => ({
+    job,
+    state,
+    from: night(from),
+    to: night(from + length),
+  }));
+  const nightly = {
+    data: runs,
+    row: "job",
+    state: "state",
+    start: "from",
+    end: "to",
+    states: {
+      Done: "success",
+      Failed: "error",
+      "Not started": "warning",
+      Planned: "neutral",
+    },
+    domain: [night(0), night(960)],
+    rowHeader: "Job",
+    rowData: jobs,
+    closed: [{ from: night(535), to: night(560), label: "Service window" }],
+    labels: false,
+    locale: "en-GB",
+    utc: true,
+  } as const;
+  const jobColumns = [
+    { key: "runs", header: "Runs", place: "start" },
+    { key: "next", header: "Next", align: "end" },
+  ] as const;
 </script>
 
 <main>
@@ -198,6 +252,38 @@
       />
     </div>
   </div>
+  <StateTimeline
+    {...nightly}
+    columns={jobColumns}
+    title="Night to Monday"
+    toolbar
+    data-testid="night"
+  />
+  <div class="half">
+    <StateTimeline
+      {...nightly}
+      columns={[
+        ...jobColumns,
+        {
+          key: "cost",
+          header: "Cost",
+          align: "end",
+          format: { style: "currency", currency: "EUR" },
+        },
+      ]}
+      selectable
+      title="More columns than fit"
+      data-testid="many"
+    >
+      <svelte:fragment slot="cell" let:column let:formattedValue>
+        {#if column.key === "next"}
+          <Tag size="sm">{formattedValue}</Tag>
+        {:else}
+          {formattedValue}
+        {/if}
+      </svelte:fragment>
+    </StateTimeline>
+  </div>
   <CalendarHeatmap
     data={days}
     date="day"
@@ -248,6 +334,10 @@
     display: grid;
     gap: 1.5rem;
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .half {
+    max-inline-size: 560px;
   }
 
   .narrow {

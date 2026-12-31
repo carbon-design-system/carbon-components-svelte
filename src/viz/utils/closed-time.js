@@ -19,9 +19,19 @@ export function closedBands(closed, [first, end], utc) {
     const isDays =
       isDayOnly(to) || (isMidnight(from, utc) && isMidnight(last, utc));
     const left = share(from);
-    const size = share(isDays ? midnight(last, 1, utc) : last) - left;
+    const until = isDays ? midnight(last, 1, utc) : last;
+    const size = share(until) - left;
     return size > 0
-      ? [{ key: `${index} ${label}`, label, from, last, left, size }]
+      ? [
+          {
+            key: `${index} ${label}`,
+            label,
+            from,
+            last: isDays ? until - 1 : until,
+            left,
+            size,
+          },
+        ]
       : [];
   });
 }

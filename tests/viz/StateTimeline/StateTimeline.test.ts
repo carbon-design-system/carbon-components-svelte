@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/svelte";
+import { fireEvent, render, screen, within } from "@testing-library/svelte";
 import { tick } from "svelte";
 import { joinSync } from "../../../src/viz/Chart/sync.js";
 import { user } from "../../utils/user";
@@ -23,6 +23,75 @@ describe("StateTimeline", () => {
     expect(plain(press.querySelector("td")?.textContent)).toContain(
       "Off, Dec 14, 2026, 2:00 – 4:30 PM, 2h 30m",
     );
+  });
+
+  const COLUMNS = [
+    { key: "site", header: "Site", place: "start" },
+    { key: "share", header: "Share", format: { style: "percent" } },
+  ] as const;
+  const FIELDS: Record<string, object> = {
+    Press: { site: "Hall 3", share: 0.4 },
+    Drill: { site: "Hall 4", share: 1 },
+  };
+
+  it.each([
+    ["an object", FIELDS],
+    ["a function", (name: string) => FIELDS[name]],
+  ])(
+    "writes columns from %s, and none for a row it leaves out",
+    (_, rowData) => {
+      render(StateTimeline, { options: { columns: COLUMNS, rowData } });
+      const table = within(screen.getByRole("table", { name: "Machines" }));
+      const [head, ...rows] = table.getAllByRole("row");
+      expect(head).toHaveTextContent(/^Machine ?Site ?Dec 14.* ?Share$/);
+      const cells = rows.slice(0, 2).map((row) => {
+        const [site, , share] = within(row).getAllByRole("cell");
+        return [site, share].map((cell) => plain(cell.textContent));
+      });
+      expect(rows[0]).toHaveTextContent(/^Press/);
+      expect(cells).toEqual([
+        ["Hall 3", "40%"],
+        ["", ""],
+      ]);
+      expect(table.queryByText("Drill")).toBeNull();
+    },
+  );
+
+  it("gives the cell slot its row", () => {
+    render(StateTimeline, {
+      withCell: true,
+      options: { columns: [COLUMNS[0]], rowData: FIELDS },
+    });
+    expect(
+      screen.getAllByTestId("cell").map((cell) => plain(cell.textContent)),
+    ).toEqual(["Press site Hall 3", "Welder site"]);
+  });
+
+  it("tells the closed time once, and names it in the legend", () => {
+    render(StateTimeline, {
+      options: {
+        closed: [
+          {
+            from: "2026-12-14T12:00Z",
+            to: "2026-12-14T12:30Z",
+            label: "Lunch",
+          },
+          { from: "2026-12-14T15:00Z", to: "2026-12-14T15:10Z" },
+          { from: "2026-12-14", to: "2026-12-14", label: "Holiday" },
+          { from: "2026-12-15", to: "2026-12-15", label: "Later" },
+        ],
+      },
+    });
+    const table = screen.getByRole("table", { name: "Machines" });
+    const id = table.getAttribute("aria-describedby") ?? "";
+    expect(plain(document.getElementById(id)?.textContent)).toBe(
+      "Lunch, Dec 14, 2026, 12:00 – 12:30 PM; Holiday, Dec 14, 2026, 12:00 AM – 11:59 PM",
+    );
+    expect(
+      Array.from(document.querySelectorAll(".bx--viz-legend__name"), (item) =>
+        plain(item.textContent),
+      ),
+    ).toEqual(["On", "Off", "Lunch", "Holiday"]);
   });
 
   it("says the state, its times and its duration in the tooltip, until Escape", async () => {

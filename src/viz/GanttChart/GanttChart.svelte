@@ -184,7 +184,12 @@
   import { formatDuration, formatPercent } from "../utils/format-compact.js";
   import { rovingButtons } from "../utils/roving-buttons.js";
   import { scrollRegion } from "../utils/scroll-region.js";
-  import { measureCell, writeCell } from "../utils/side-columns.js";
+  import {
+    guessTime,
+    measureCell,
+    readCell,
+    writeCell,
+  } from "../utils/side-columns.js";
   import { toTime } from "../utils/time-value.js";
   import { placePlan, planTicks, readPlan } from "./gantt-geometry.js";
   import { GANTT_WORDS } from "./gantt-words.js";
@@ -200,7 +205,6 @@
   /** Between a name and the bars, and around the text of a late task. */
   const GAP = 16;
   const DAY = 86_400_000;
-  const LEAST_BARS = 240;
   const STATES = /** @type {const} */ (["done", "running", "planned", "late"]);
   /** @type {Record<typeof STATES[number], { color: string; shape?: import("../utils/state-shape.js").StateShape }>} */
   const LOOKS = {
@@ -251,9 +255,15 @@
   $: before = columns.filter(({ place }) => place === "start");
   $: after = columns.filter(({ place }) => place !== "start");
   $: hasColumns = columns.length > 0 && !isNarrow;
-  // A guess until the table is drawn, as a cell can have more than text.
   $: guessed = hasColumns
-    ? guessPlot(before, after, plan.tasks, side, width, locale)
+    ? guessTime({
+        columns,
+        rows: plan.tasks.map(({ datum }) => datum),
+        side,
+        width,
+        end: END,
+        locale,
+      })
     : { start: side, size: Math.max(40, width - side - END) };
   $: plotStart = hasColumns && bars ? bars.start : guessed.start;
   $: plotWidth = hasColumns && bars ? bars.size - END : guessed.size;
@@ -331,7 +341,7 @@
     .filter((band) => band.label)
     .map(
       ({ label: name, from, last }) =>
-        `${name}, ${dateFormat.formatRange(from, Math.max(from, last))}`,
+        `${name}, ${dateFormat.formatRange(from, last)}`,
     )
     .join("; ");
   $: write = {
@@ -394,7 +404,7 @@
       ...(isNarrow ? columns : [])
         .map((column) => ({
           label: column.header,
-          value: writeCell(column, read(column, active), locale),
+          value: writeCell(column, readCell(column, active.datum), locale),
         }))
         .filter(({ value }) => value),
     ],
@@ -416,47 +426,9 @@
       task.hasDates ? new Date(task.last).toISOString() : "",
       ...(progress === undefined ? [] : [task.progress]),
       ...(dependsOn === undefined ? [] : [write.waitsFor(task)]),
-      ...columns.map((column) => read(column, task) ?? ""),
+      ...columns.map((column) => readCell(column, task.datum) ?? ""),
     ]),
   });
-
-  /**
-   * @param {GanttColumn} column
-   * @param {{ datum: T }} task
-   */
-  function read({ key }, { datum }) {
-    return /** @type {any} */ (datum)?.[key];
-  }
-
-  /**
-   * @param {ReadonlyArray<GanttColumn>} before
-   * @param {ReadonlyArray<GanttColumn>} after
-   * @param {ReadonlyArray<{ datum: T }>} tasks
-   * @param {number} side
-   * @param {number} width
-   * @param {string | undefined} locale
-   */
-  function guessPlot(before, after, tasks, side, width, locale) {
-    /** @param {ReadonlyArray<GanttColumn>} list */
-    const sum = (list) =>
-      list.reduce(
-        (all, column) =>
-          all +
-          GAP +
-          Math.max(
-            textWidth(column.header),
-            ...tasks.map((task) =>
-              textWidth(writeCell(column, read(column, task), locale)),
-            ),
-          ),
-        0,
-      );
-    const start = side + sum(before);
-    return {
-      start,
-      size: Math.max(LEAST_BARS, width - start - END - sum(after)),
-    };
-  }
 
   /**
    * Where the tooltip points, as a share of what is in view.
@@ -709,7 +681,7 @@
                 >
               </th>
               {#each before as column (column.key)}
-                {@const value = read(column, task)}
+                {@const value = readCell(column, task.datum)}
                 {@const formattedValue = writeCell(column, value, locale)}
                 <td
                   class:bx--viz-gantt__column={true}
@@ -796,7 +768,7 @@
                 </div>
               </td>
               {#each after as column (column.key)}
-                {@const value = read(column, task)}
+                {@const value = readCell(column, task.datum)}
                 {@const formattedValue = writeCell(column, value, locale)}
                 <td
                   class:bx--viz-gantt__column={true}
