@@ -98,6 +98,8 @@ const RANGE_END = "bx--date-picker__day--range-end";
 /** Months and years are picked in a 3-wide grid of 12 cells. */
 const GRID_SHIFTS = { 40: 3, 38: -3 };
 
+const TEXT_KEYS = new Set([32, 37, 39]);
+
 /** @param {number} index */
 const monthDate = (index) => new Date(Math.floor(index / 12), index % 12, 1);
 
@@ -2617,7 +2619,11 @@ export function createCalendarEngine(element, userConfig = {}) {
           break;
       }
     }
-    if (isGridMode && (inCalendar || isInput)) onGridKeyDown(event);
+    // A field that takes text keeps the space, and left and right.
+    const isTyping = isInput && allowInput && TEXT_KEYS.has(code);
+    if (isGridMode && (inCalendar || isInput) && !isTyping) {
+      onGridKeyDown(event);
+    }
   }
 
   /**
