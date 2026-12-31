@@ -2424,6 +2424,14 @@ Add a toolbar for batch actions when rows are selected. Rows stay selected when 
 
 For an action that changes a value on every selected row, with a preview, errors, and Undo, see [Bulk edit](/bulk-edit).
 
+### Pick rows in a dialog
+
+To pick many rows out of hundreds, put the table in a [Tearsheet](/components/Tearsheet#flush-body) with `flush` and list what is picked beside it. Group the picked rows, so that the list stays short and one press removes a whole group. That press removes its own button too, so move the focus to the next one. Set a [`priority`](#priority-by-width) on the columns that can leave on a phone.
+
+<FileSource src="/framed/DataTable/DataTablePickInDialog" />
+
+When the rows come from a server page by page, use `selectAllRows` for the ones that aren't loaded, as in the next section.
+
 ### Select every row on a server
 
 When a server sends one page of rows at a time, the header checkbox selects that page only. Offer the rest in the batch actions once the page is full: a "Select all 620" button. The table never has the ids of those rows, so keep a selection that the server can read. It is one of two objects, both safe to send as JSON:
