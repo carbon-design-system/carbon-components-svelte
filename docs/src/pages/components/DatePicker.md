@@ -249,9 +249,29 @@ Set `allowInput={false}` when you want calendar-only selection: the field still 
 
 <FileSource src="/framed/DatePicker/DatePickerAllowInput" />
 
+### Typed dates
+
+People type dates in more ways than one format. With a calendar for days, the field also reads the ones below, and shows the date in its own format on <DocKbd label="Enter" /> or when it's left. The examples are for `m/d/Y` on December 2, 2026.
+
+| Typed | Read as | Why |
+| :--- | :--- | :--- |
+| `4.11.27`, `4 11 2027`, `04112027` | 04/11/2027 | Any separator, or none between eight digits. The order is the one of `dateFormat` |
+| `24.12.2026` | 12/24/2026 | That order gives no date here, so the other one is read |
+| `24 dec`, `Dec 24, 2026`, `Thu, Dec 24` | 12/24/2026 | Names of months in the `locale` and in English, from three letters. A weekday is skipped, and not checked |
+| `2026-12-24T09:00:00Z`, `2026年12月24日` | 12/24/2026 | The day as written |
+| `nov 4` | 11/04/2027 | Without a year, the next such day |
+
+Without a year, `minDate` and `maxDate` count too. When no later day is within them, it's the last one before today, so `nov 4` with a `maxDate` of today is 11/04/2026. In a range, the end is the next such day after the start.
+
+<DatePicker datePickerType="single" readBack="always">
+  <DatePickerInput labelText="Start" placeholder="mm/dd/yyyy" />
+</DatePicker>
+
+This is for the "single", "range" and "multiple" types. With your own `parseDate`, only that one reads the text.
+
 ### Handle invalid dates
 
-Typed text that isn't a date in `dateFormat`, such as 31/12/2026 or 02/30/2026 in `m/d/Y`, stays in the field. The field shows its invalid state with an example of the format, and blocks a surrounding form from submitting. `value` then has the text as typed, and `selectedDates` is empty. Set `patternInvalidText` on `DatePickerInput` to change the message.
+Typed text that isn't a date, such as "soon" or 45/13/2026, stays in the field. The field shows its invalid state with an example of the format, and blocks a surrounding form from submitting. `value` then has the text as typed, and `selectedDates` is empty. Set `patternInvalidText` on `DatePickerInput` to change the message, and `noSuchDayText` for a day that doesn't exist, such as 02/30/2027.
 
 Listen for `on:error` to show your own error instead. The `error` event fires before the following `change`, and that `change` has an empty `selectedDates`, so only clear the error once a `change` reports a real selection.
 
@@ -688,9 +708,9 @@ Show an invalid state when the input value is not valid.
 
 ### Required and format errors
 
-Set `required` to keep a surrounding form from submitting while the date is empty. Text that isn't a date in `dateFormat` also blocks submission. Either way, the field shows its invalid state instead of the browser's error bubble, and the first such field takes focus. The state clears once the input changes or the form resets.
+Set `required` to keep a surrounding form from submitting while the date is empty. Text that isn't a date also blocks submission. Either way, the field shows its invalid state instead of the browser's error bubble, and the first such field takes focus. The state clears once the input changes or the form resets.
 
-Set `requiredInvalidText` and `patternInvalidText` to change the messages, which default to "Enter a date" and an example of the format, such as "Enter a date like 12/24/2026". Your own `invalid` and `invalidText` take precedence.
+Set `requiredInvalidText`, `patternInvalidText` and `noSuchDayText` to change the messages, which default to "Enter a date", an example of the format, such as "Enter a date like 12/24/2026", and "This day doesn't exist". Your own `invalid` and `invalidText` take precedence.
 
 <FileSource src="/framed/DatePicker/DatePickerRequired" />
 
