@@ -673,6 +673,20 @@ assets:
         url: https://svelte.carbondesignsystem.com/components/CodeEditor
     tags:
       - input-control
+  code-find:
+    name: Code find
+    status: stable
+    type: component
+    platform: web
+    framework: svelte
+    thumbnailPath: './thumbnails/code-find.svg'
+    demoLinks:
+      - type: other
+        name: Documentation
+        action: link
+        url: https://svelte.carbondesignsystem.com/components/CodeFind
+    tags:
+      - input-control
   code-hint:
     name: Code hint
     status: stable
