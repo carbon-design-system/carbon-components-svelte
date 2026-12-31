@@ -58,6 +58,16 @@ description: Span waterfall shows a trace as a tree of intervals on one time sca
     },
   ];
 
+  const night = (minutes) => Date.UTC(2027, 0, 11, 22, minutes);
+  const batch = [
+    { id: "cards", name: "Card files in", state: "Ran", start: night(0), end: night(24) },
+    { id: "clearing", name: "Payments clearing", state: "Ran", start: night(24), end: night(55) },
+    { id: "postings", name: "Postings to accounts", state: "Ran", start: night(55), end: night(190) },
+    { id: "interest", name: "Interest accrual", state: "Planned", start: night(295), end: night(343) },
+    { id: "ledger", name: "General ledger", state: "Planned", start: night(343), end: night(391) },
+    { id: "balances", name: "Balances for channels", state: "Planned", start: night(391), end: night(422) },
+  ];
+
   /** @type {string | number | null} */
   let selected = "price";
 </script>
@@ -118,6 +128,31 @@ Give `end` instead of `duration` when the data has both ends. Set `absolute` to 
 
 <SpanWaterfall data={timed} id="id" parent="parent" start="at" end="until" label="name" group="service" absolute title="Nightly export at 14:03" />
 
+## Markers
+
+Set `markers` to mark moments with a line over all rows, such as now and a deadline of planned work. Each has an `x`, which is a time like a span's `start`, a `label` and a `kind` for its color. Write the time into the label if it matters. A marker outside the time range is not drawn, and it never makes the range longer, so set `domain` to make room for a deadline.
+
+<SpanWaterfall
+  data={batch}
+  id="id"
+  parent={() => null}
+  start="start"
+  end="end"
+  label="name"
+  group="state"
+  groups={{ Planned: "info", Ran: "neutral" }}
+  criticalPath={false}
+  absolute
+  utc
+  locale="en-GB"
+  domain={[night(0), night(540)]}
+  markers={[
+    { x: night(287), label: "Now 02:47" },
+    { x: night(450), label: "Branches open 05:30", kind: "error" },
+  ]}
+  title="Night batch"
+/>
+
 ## Colors and sizes
 
 Set `groups` to give a group a color: a semantic name, a categorical index, a viz token name, or any CSS color. `size` is `"sm"`, `"md"`, or `"lg"`.
@@ -142,6 +177,6 @@ Set `loading` while the data is on its way, and `error` when it could not load. 
 
 ## Accessibility
 
-The waterfall is a table: the `title` is its caption and each span's name is a row header. The time of a span is read as text, such as "postgres, 18ms, starts at 30ms", together with its parts and whether it is on the critical path. A name is cut after 192 pixels, and its `title` has all of it. Set `translations` to translate the words.
+The waterfall is a table: the `title` is its caption and each span's name is a row header. The time of a span is read as text, such as "postgres, 18ms, starts at 30ms", together with its parts and whether it is on the critical path. The labels of the `markers` are a list before the table; a marker without a label is only drawn. A name is cut after 192 pixels, and its `title` has all of it. Set `translations` to translate the words.
 
 The fold buttons and, with `selectable`, the names are one tab stop. The up and down arrows move between rows, and the left and right arrows between a fold button and its name. Time runs from left to right in right-to-left languages too.
