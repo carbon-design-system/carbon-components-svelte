@@ -140,7 +140,7 @@ The list has no scroll container of its own. Wrap the list in a [ScrollGradient]
 
 ### With ContainedList
 
-Render each item as a `ContainedListItem` inside a [ContainedList](/components/ContainedList). Each item overlaps the one above by 1px, so set `itemHeight` to the item height less 1px: 47 for the default size. Set `measured` too, since items wrap onto more lines on narrow screens. Measured heights include the overlap. The list header stays pinned to the top, so set `hideStartGradient` to keep the top gradient off it. Set `background` and `color` to `"background"` to match the header.
+Render each item as a `ContainedListItem` inside a [ContainedList](/components/ContainedList). Set `itemHeight` to the height of an item, 48 for the default size, and set `measured` too, since items wrap onto more lines on narrow screens. The list header stays pinned to the top, so set `hideStartGradient` to keep the top gradient off it. Set `background` and `color` to `"background"` to match the header.
 
 <FileSource src="/framed/VirtualList/VirtualListContainedList" />
 

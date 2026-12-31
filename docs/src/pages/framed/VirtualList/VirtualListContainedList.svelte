@@ -27,7 +27,7 @@
   <ContainedList labelText="Instances">
     <VirtualList
       items={instances}
-      itemHeight={47}
+      itemHeight={48}
       containerHeight={240}
       scrollElement={scrollElementRef}
       spacerTag="li"
