@@ -41,6 +41,32 @@ describe("DataTable cell slot text", () => {
     expect(texts("slotted")[1]).toContain("12.480,50");
   });
 
+  it("is a dash for a total without a number in a number column", () => {
+    const missing = { value: "Paid", summary: "sum" } as const;
+    render(DataTableCellText, {
+      props: {
+        table: {
+          headers: [
+            { key: "name", value: "Bank" },
+            { ...missing, key: "paid", kind: "number" },
+            {
+              ...missing,
+              key: "due",
+              kind: "number",
+              display: (value: number) => `$${value}`,
+            },
+            { ...missing, key: "open" },
+          ],
+          rows: [{ id: "a", name: "Nord", paid: null, due: null, open: "" }],
+          groupBy: "name",
+        },
+      },
+    });
+
+    expect(texts("slotted")).toEqual(texts("plain"));
+    expect(texts("slotted")[1]).toMatch(/^Nord 1 ?– ?–$/);
+  });
+
   it("is a dash on the heading of a group without a record", () => {
     const { headers, rows, groupBy } = pivot(
       [

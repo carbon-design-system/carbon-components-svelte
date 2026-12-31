@@ -3421,7 +3421,9 @@
    * @param {string | undefined} locale
    */
   function totalText(header, total, locale) {
-    if (total === undefined) return "";
+    if (total === undefined) {
+      return header.kind === "number" ? formatNumberValue(total) : "";
+    }
     return String(displayColumnValue(header, total, locale) ?? "");
   }
 
