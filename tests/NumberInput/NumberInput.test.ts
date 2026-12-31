@@ -1261,6 +1261,32 @@ describe("NumberInput", () => {
       },
     );
 
+    it.each([
+      [{ locale: "en-US", prefix: "$" }, "$48,200", "48,200", "48200"],
+      [{ locale: "de-DE", suffix: "€" }, "-1.234,5 €", "-1.234,5", "-1234.5"],
+      [{ locale: "en-US", suffix: "%" }, "26%", "26", "26"],
+      [{ allowDecimal: true, suffix: "GiB" }, "1.50 GiB", "1.50", "1.5"],
+      [{ allowDecimal: true, suffix: "m2" }, "12 m2", "12", "12"],
+      // Without its sign, it would be another number.
+      [{ allowDecimal: true, prefix: "-" }, "-5", "-5", "-5"],
+    ])(
+      "reads its own prefix and suffix with a number: %j, %s",
+      async (props, text, shown, expected) => {
+        render(NumberInput, { props: { ...props, value: 1 } });
+
+        const input = screen.getByRole("textbox");
+        await fireEvent.input(input, {
+          target: { value: text },
+          inputType: "insertFromPaste",
+        });
+        expect(getBoundText()).toBe(expected);
+        expect(input).not.toHaveAttribute("aria-invalid");
+        await fireEvent.change(input);
+        expect(input).toHaveValue(shown);
+        expect(getBoundText()).toBe(expected);
+      },
+    );
+
     // Text the locale never puts beside a number is a typo, so the field
     // keeps its value.
     it.each([

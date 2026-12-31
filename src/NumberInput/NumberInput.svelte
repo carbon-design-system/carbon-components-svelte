@@ -279,6 +279,7 @@
     isGroupedForLocale,
     parse,
     parseLocaleValue,
+    removeOwnText,
     roundToStep,
   } from "../utils/numeric-format.js";
   import { pointerDrag } from "../utils/pointer-drag.js";
@@ -523,15 +524,16 @@
    * @param {boolean} [normalize] Tell thousands from decimals, without a locale.
    */
   function parseText(text, normalize) {
+    const number = removeOwnText(text, [prefix, suffix]);
     return locale
       ? parseLocaleValue(
-          text,
+          number,
           groupSeparator,
           decimalSeparator,
           formatOptions?.style,
           affixes,
         )
-      : parse(text, normalize);
+      : parse(number, normalize);
   }
 
   // A form reset restores the field without an input event. Without
@@ -565,7 +567,11 @@
       parsed !== null &&
       groupTyped &&
       separatorParts !== null &&
-      !isGroupedForLocale(text, separatorParts, affixes)
+      !isGroupedForLocale(
+        removeOwnText(text, [prefix, suffix]),
+        separatorParts,
+        affixes,
+      )
     );
   }
 
@@ -642,6 +648,8 @@
       // Format the display value on blur when locale is set
       if (formatter && value !== null) {
         inputValue = formatter.format(value);
+      } else if (useTextMode) {
+        inputValue = removeOwnText(input.value, [prefix, suffix]);
       }
     }
 

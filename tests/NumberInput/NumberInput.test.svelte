@@ -13,6 +13,8 @@
   export let locale: ComponentProps<NumberInput>["locale"] = undefined;
   export let formatOptions: ComponentProps<NumberInput>["formatOptions"] =
     undefined;
+  export let prefix = "";
+  export let suffix = "";
   export let disabled = false;
   export let hideSteppers = false;
   export let disableWheel = false;
@@ -55,6 +57,8 @@
   {allowDecimal}
   {locale}
   {formatOptions}
+  {prefix}
+  {suffix}
   {disabled}
   {hideSteppers}
   {disableWheel}

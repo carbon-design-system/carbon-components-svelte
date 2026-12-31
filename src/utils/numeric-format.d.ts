@@ -23,6 +23,9 @@ export function parseLocaleValue(
   affixes?: string[],
 ): number | null;
 
+/** Remove the `prefix` and `suffix` of a field from text with a number. */
+export function removeOwnText(raw: string, own: string[]): string;
+
 /**
  * Whether each group separator stands where the locale puts one ("1,234", not
  * "0,75" in en-US). `sample` is a formatted number with two groups and a
