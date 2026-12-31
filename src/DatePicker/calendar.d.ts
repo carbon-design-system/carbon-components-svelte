@@ -5,6 +5,19 @@ import type { TypedDate } from "./typed-date.js";
 export type CalendarMode =
   "single" | "multiple" | "range" | "week" | "month" | "quarter" | "year";
 
+/** Typed text that stays in its field, because it can't be picked. */
+export interface UnreadText {
+  text: string;
+  /** Set for a date that can't be picked. */
+  closed?:
+    | { min: Date | undefined; max: Date | undefined }
+    | { reason: string | undefined; next: Date | undefined };
+  /** A date the calendar doesn't have, such as February 30. */
+  missing?: boolean;
+  /** The text is being corrected, so its error is hidden. */
+  hidden?: boolean;
+}
+
 /** Why the calendar closed, when it was not a pick. */
 export type CalendarCloseReason =
   "escape-key" | "outside-click" | "programmatic";
@@ -98,17 +111,10 @@ export interface CalendarOptions extends Partial<
   /** Called with the first day of the first month, when the header changes. */
   onNavigate?: (month: Date) => void;
   /**
-   * Reports a field's typed text that isn't a date, and `undefined` once
-   * that no longer applies. `closed` is set for a date that a rule disables
-   * with a reason: that reason, and the next day that can be picked.
-   * `missing` is `true` for a date the calendar doesn't have.
+   * Reports a field's typed text that can't be picked, and `undefined` once
+   * that no longer applies.
    */
-  onUnread?: (
-    input: HTMLInputElement,
-    text: string | undefined,
-    closed?: { reason: string; next: Date | undefined },
-    missing?: boolean,
-  ) => void;
+  onUnread?: (input: HTMLInputElement, unread: UnreadText | undefined) => void;
   parseDate?: (value: string, format: string) => Date | undefined;
   /** Asked last, for typed text that nothing else reads. */
   parseText?: (text: string, context: ParseTextContext) => Date | undefined;
@@ -167,10 +173,12 @@ export interface CalendarInstance {
   /** A range's start and end. `selectedDates` can hold only the end. */
   rangeEnds(): [start: Date | undefined, end: Date | undefined];
   /**
-   * The text of a field whose typed text isn't a date, `undefined` for a
+   * The text of a field whose typed text can't be picked, `undefined` for a
    * field that shows its date.
    */
   unreadText(input: HTMLInputElement): string | undefined;
+  /** What `value` has for that text: nothing for a date. */
+  unreadValue(input: HTMLInputElement): string | undefined;
   /** What a text typed in `input` would be read as. */
   readTyped(text: string, input: HTMLInputElement): TypedDate;
   /**

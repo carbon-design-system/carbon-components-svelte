@@ -182,9 +182,7 @@
     clear,
     locale,
     conjunction,
-    unreadTexts,
-    closedTexts,
-    missingDays,
+    unreadFields,
     formatExample,
     setFieldError,
     readBack,
@@ -213,18 +211,20 @@
   // A calendar pick always matches the pattern, so only typed text needs the
   // submit-attempt listeners before the field is required.
   let typed = false;
-  $: if (nativeError && currentValue !== nativeErrorValue) {
+  $: if (nativeError && shownValue !== nativeErrorValue) {
     nativeError = undefined;
   }
-  $: unreadText = $unreadTexts[$inputIds.indexOf(id)];
-  $: closedText = $closedTexts[$inputIds.indexOf(id)];
-  $: missingText = $missingDays[$inputIds.indexOf(id)]
-    ? (noSuchDayText ?? patternInvalidText ?? "This day doesn't exist")
-    : undefined;
+  $: unread = $unreadFields[$inputIds.indexOf(id)];
+  $: isUnread = !!unread && !unread.hidden;
+  $: closedText = isUnread ? unread?.closedText : undefined;
+  $: missingText =
+    isUnread && unread?.missing
+      ? (noSuchDayText ?? patternInvalidText ?? "This day doesn't exist")
+      : undefined;
   $: typedError =
     closedText ??
     missingText ??
-    (unreadText !== undefined || nativeError === "patternMismatch"
+    (isUnread || nativeError === "patternMismatch"
       ? (patternInvalidText ??
         (pattern
           ? "Enter a valid date"
@@ -238,10 +238,10 @@
 
   let held = false;
   let isUnreadShown = false;
-  $: if (!held) isUnreadShown = unreadText !== undefined;
+  $: if (!held) isUnreadShown = isUnread;
 
   let fieldError = "";
-  $: setUnreadError(ref, unreadText === undefined ? "" : typedError);
+  $: setUnreadError(ref, isUnread ? typedError : "");
 
   /**
    * Blocks submission while the text isn't a date.
@@ -257,7 +257,7 @@
 
   /** @param {boolean} blocked */
   function handleNativeInvalid(blocked) {
-    nativeErrorValue = currentValue;
+    nativeErrorValue = shownValue;
     if (blocked) {
       nativeError = ref?.validity.valueMissing
         ? "valueMissing"
@@ -288,21 +288,24 @@
     !readonly &&
     !effectiveDisabled &&
     $inputIds[$inputIds.length - 1] === id &&
-    ($range
-      ? $inputValueFrom !== "" || $inputValueTo !== ""
-      : $inputValue !== "");
+    ($unreadFields.some(Boolean) ||
+      ($range
+        ? $inputValueFrom !== "" || $inputValueTo !== ""
+        : $inputValue !== ""));
   $: currentValue = $range
     ? $inputIds.indexOf(id) === 0
       ? $inputValueFrom
       : $inputValueTo
     : $inputValue;
+  // `value` is empty for a date that can't be picked. Its text stays here.
+  $: shownValue = unread?.closedText === undefined ? currentValue : unread.text;
   // The "multiple"-mode ghost overlay (see below) mirrors this instead of
   // `currentValue` directly: while a calendar exists, `updateValue` only
   // pushes typed keystrokes into the shared store on "change" (blur/Enter),
   // not "input", to avoid fighting the calendar's own value management. That
   // deliberate lag would otherwise leave the overlay showing stale text
   // while the (invisible) real input already has the freshly typed value.
-  $: overlayValue = currentValue;
+  $: overlayValue = shownValue;
   // The calendar formats a timestamp in the input only, not in `value`.
   $: overlayText =
     typeof overlayValue === "number"
@@ -490,7 +493,7 @@
       use:requiredInvalid={{
         enabled: required || typed,
         pattern: true,
-        custom: unreadText !== undefined,
+        custom: isUnread,
         onChange: handleNativeInvalid,
       }}
       data-invalid={showInvalid || undefined}
@@ -510,7 +513,7 @@
         showReadBack && readBackId,
         $$restProps["aria-describedby"],
       )}
-      value={currentValue}
+      value={shownValue}
       class:bx--date-picker__input={true}
       class:bx--date-picker__input--invalid={showInvalid}
       class:bx--date-picker__input--with-icon={hasIcon}

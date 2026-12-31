@@ -12,6 +12,8 @@
     tags: string[];
   }>;
 
+  export let maxDate: string | undefined = undefined;
+
   const start = form.field("freezes.0.start");
   const name = form.field("name");
   const tags = form.field("tags");
@@ -27,7 +29,7 @@
     bind:items={$freezes.value}
     {...$freezes.props}
   >
-    <DatePicker datePickerType="single" bind:value={$start.value}>
+    <DatePicker datePickerType="single" {maxDate} bind:value={$start.value}>
       <DatePickerInput labelText="Start" {...$start.props} />
     </DatePicker>
   </FieldRepeater>

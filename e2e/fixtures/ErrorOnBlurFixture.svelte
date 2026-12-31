@@ -15,6 +15,7 @@
     "CidrInput",
     "TimePicker",
     "DatePicker",
+    "DatePicker with maxDate",
     "DatePicker with readBack",
   ] as const;
 
@@ -42,7 +43,8 @@
     {:else}
       <DatePicker
         datePickerType="single"
-        readBack={field === "DatePicker" ? "none" : "always"}
+        maxDate="12/31/2027"
+        readBack={field === "DatePicker with readBack" ? "always" : "none"}
       >
         <DatePickerInput labelText="Field" />
       </DatePicker>
