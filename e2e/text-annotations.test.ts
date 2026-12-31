@@ -274,6 +274,221 @@ test("what opens in the active comment stays in view @webkit", async ({
     .toBe(true);
 });
 
+const drag = async (page: Page, words: string) => {
+  const { x, y, width, height } = await boxOf(page, words);
+  await page.mouse.move(x + 1, y + height / 2);
+  await page.mouse.down();
+  await page.mouse.move(x + width - 1, y + height / 2, { steps: 4 });
+  await page.mouse.up();
+};
+
+test("comments on words that were selected @webkit", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/text-annotations.html?active=price");
+  await drag(page, "up to €40,000 for each delivery");
+  const button = page.getByRole("button", { name: "Comment", exact: true });
+  const [box, words] = [
+    await button.boundingBox(),
+    await boxOf(page, "up to €40,000 for each delivery"),
+  ];
+  if (!box) throw new Error("no button");
+  expect(box.y - words.y - words.height).toBeGreaterThanOrEqual(0);
+  expect(box.y - words.y - words.height).toBeLessThan(10);
+  expect(Math.abs(box.x + box.width / 2 - words.x - words.width)).toBeLessThan(
+    12,
+  );
+
+  await button.click();
+  const field = page.getByRole("textbox", { name: "Comment" });
+  await expect(field).toBeFocused();
+  await expect(button).toHaveCount(0);
+  await field.fill("Who pays the rest?");
+  await page.getByRole("button", { name: "Send" }).click();
+  await expect(active(page)).toHaveText("up to €40,000 for each delivery");
+  await expect(active(page)).toBeFocused();
+  await expect(page.getByText("Who pays the rest?")).toBeVisible();
+});
+
+/** Selects the words, their last line `left` pixels above the lower edge. */
+const selectNearEnd = (page: Page, words: string, left: number) =>
+  text(page).evaluate(
+    (root, [searched, space]) => {
+      for (const { firstChild: node } of root.querySelectorAll("p")) {
+        const at = node?.textContent?.indexOf(searched) ?? -1;
+        if (!node || at === -1) continue;
+        const range = document.createRange();
+        range.setStart(node, at);
+        range.setEnd(node, at + searched.length);
+        const { bottom } = range.getBoundingClientRect();
+        root.scrollTop += bottom + space - root.getBoundingClientRect().bottom;
+        document.getSelection()?.removeAllRanges();
+        document.getSelection()?.addRange(range);
+      }
+    },
+    [words, left] as const,
+  );
+
+/** What of the selected lines the button covers. */
+const covered = (page: Page) =>
+  page
+    .getByRole("button", { name: "Comment", exact: true })
+    .evaluate((button) => {
+      const box = button.getBoundingClientRect();
+      const lines = document.getSelection()?.getRangeAt(0).getClientRects();
+      return Array.from(lines ?? []).filter(
+        ({ left, right, top, bottom }) =>
+          left < box.right &&
+          right > box.left &&
+          top < box.bottom &&
+          bottom > box.top,
+      ).length;
+    });
+
+for (const [width, left] of [
+  [1280, 10],
+  [1280, 30],
+  [390, 10],
+] as const)
+  test(`the button keeps clear of words ${left}px above the edge at ${width}px @webkit`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 420 });
+    await page.goto("/text-annotations.html");
+    await selectNearEnd(page, "up to €40,000 for each delivery", left);
+    const button = page.getByRole("button", { name: "Comment", exact: true });
+    await expect(button).toBeVisible();
+    await nextFrames(page);
+    expect(await covered(page)).toBe(0);
+    const box = await button.boundingBox();
+    if (!box) throw new Error("no button");
+    expect(await isInside(text(page), box.y, box.height)).toBe(true);
+  });
+
+test("the button follows the words when the text wraps anew @webkit", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/text-annotations.html");
+  await drag(page, "within three working days");
+  await page.setViewportSize({ width: 900, height: 800 });
+  await expect
+    .poll(async () => {
+      const box = await page
+        .getByRole("button", { name: "Comment", exact: true })
+        .boundingBox();
+      const end = await page.evaluate(() => {
+        const rects = document.getSelection()?.getRangeAt(0).getClientRects();
+        return Array.from(rects ?? []).at(-1)?.right ?? 0;
+      });
+      return box && Math.abs(box.x + box.width / 2 - end);
+    })
+    .toBeLessThan(12);
+});
+
+test("leaves room for the handle of a selection made by touch", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 700 });
+  await page.goto("/text-annotations.html");
+  await text(page).evaluate((root) => {
+    const title = root.querySelector(".contract > *");
+    if (!title) throw new Error("no title");
+    title.dispatchEvent(
+      new PointerEvent("pointerdown", { bubbles: true, pointerType: "touch" }),
+    );
+    document.getSelection()?.selectAllChildren(title);
+    // The browser takes the touch over for the selection.
+    window.dispatchEvent(new PointerEvent("pointercancel"));
+  });
+  const button = page.getByRole("button", { name: "Comment", exact: true });
+  await expect(button).toBeVisible();
+  const [box, words] = [
+    await button.boundingBox(),
+    await boxOf(page, "What is delivered"),
+  ];
+  if (!box) throw new Error("no button");
+  expect(box.y - words.y - words.height).toBeGreaterThanOrEqual(24);
+});
+
+test("a new comment that grows stays in view @webkit", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 420 });
+  await page.goto("/text-annotations.html");
+  await text(page).evaluate((root) => {
+    const last = root.querySelector(".contract > p:last-of-type");
+    if (!last) throw new Error("no paragraph");
+    root.focus();
+    document.getSelection()?.selectAllChildren(last);
+  });
+  await page.getByRole("button", { name: "Comment", exact: true }).click();
+  await page
+    .getByRole("textbox", { name: "Comment" })
+    .fill("One\nTwo\nThree\nFour\nFive");
+  await expect
+    .poll(async () => {
+      const send = await page
+        .getByRole("button", { name: "Send", exact: true })
+        .boundingBox();
+      return send && isInside(list(page), send.y, send.height);
+    })
+    .toBe(true);
+});
+
+test("reaches the button for selected words with the keyboard @webkit", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/text-annotations.html");
+  await drag(page, "within three working days");
+  const button = page.getByRole("button", { name: "Comment", exact: true });
+  const selection = () =>
+    page.evaluate(() => document.getSelection()?.toString());
+
+  await expect(text(page)).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(button).toBeFocused();
+  await page.keyboard.press("Shift+Tab");
+  await expect(text(page)).toBeFocused();
+  expect(await selection()).toContain("three working");
+  await page.keyboard.press("Escape");
+  await expect(button).toHaveCount(0);
+  expect(await selection()).toBe("");
+  await expect(text(page)).toBeFocused();
+
+  await drag(page, "within three working days");
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("textbox", { name: "Comment" })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("textbox", { name: "Comment" })).toHaveCount(0);
+  await expect(text(page)).toBeFocused();
+});
+
+test("the button stays in the box, and goes with the selection @webkit", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 500 });
+  await page.goto("/text-annotations.html");
+  const button = page.getByRole("button", { name: "Comment", exact: true });
+  const isWhole = async () => {
+    const box = await button.boundingBox();
+    const outer = await text(page).boundingBox();
+    if (!box || !outer) throw new Error("no box");
+    return (
+      box.x >= outer.x &&
+      box.x + box.width <= outer.x + outer.width &&
+      box.y >= outer.y &&
+      box.y + box.height <= outer.y + outer.height
+    );
+  };
+  await text(page).evaluate((root) =>
+    document.getSelection()?.selectAllChildren(root.firstElementChild ?? root),
+  );
+  await expect(button).toBeVisible();
+  expect(await isWhole()).toBe(true);
+  await press(page, "What is delivered");
+  await expect(button).toHaveCount(0);
+});
+
 test("follows the text to another version", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/text-annotations.html");

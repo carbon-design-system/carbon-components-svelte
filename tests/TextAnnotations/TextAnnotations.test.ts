@@ -33,6 +33,26 @@ const quotes = () =>
 
 const state = () => JSON.parse(screen.getByTestId("state").textContent ?? "");
 
+/** Selects words in the text, as a pointer or the keyboard would. */
+const select = async (words: string) => {
+  const node = screen.getByRole("region", { name: "Text" }).querySelector("p")
+    ?.firstChild as Text;
+  const start = node.data.indexOf(words);
+  document
+    .getSelection()
+    ?.setBaseAndExtent(node, start, node, start + words.length);
+  document.dispatchEvent(new Event("selectionchange"));
+  await tick();
+};
+
+const button = () => screen.queryByRole("button", { name: "Comment" });
+
+const startComment = async (words: string) => {
+  await select(words);
+  await user.click(button() as HTMLElement);
+  return screen.getByRole("textbox", { name: "Comment" });
+};
+
 const setup = (props = {}) => {
   const onReanchor = vi.fn();
   const result = render(TextAnnotationsTest, {
@@ -152,7 +172,7 @@ describe("TextAnnotations", () => {
     expect(state().open).toBe(false);
     await rerender({ activeId: "days" });
     await tick();
-    expect(state()).toEqual({ activeId: "days", open: true });
+    expect(state()).toMatchObject({ activeId: "days", open: true });
   });
 
   it("says nothing of the words while the text is still to come", async () => {
@@ -229,5 +249,83 @@ describe("TextAnnotations", () => {
     expect(state().activeId).toBe("plants");
     await fireEvent.click(quote);
     expect(state().activeId).toBe("days");
+  });
+
+  describe("a new comment", () => {
+    it("stands at its place in the text, and becomes an annotation", async () => {
+      const onComment = vi.fn();
+      setup({ activeId: "price", onComment });
+      await tick();
+      const field = await startComment("Each invoice");
+      expect(field).toHaveFocus();
+      expect(state().activeId).toBeNull();
+      expect(quotes()).toEqual([
+        "Hamburg, Leipzig and Verona",
+        "1.2 million a year, in twelve equal parts",
+        "1.2 million",
+        "Each invoice",
+        "within thirty days",
+      ]);
+      expect(
+        screen.getByRole("heading", { name: /^Comments 4/ }),
+      ).toBeInTheDocument();
+
+      await user.type(field, "Also partial ones?");
+      await user.click(screen.getByRole("button", { name: "Send" }));
+      expect(onComment).toHaveBeenCalledWith({
+        text: "Also partial ones?",
+        mentions: [],
+        ...annotate("", "Each invoice"),
+        id: undefined,
+      });
+      expect(quotes()).toHaveLength(5);
+      expect(state().activeId).toBe("Also partial ones?");
+      expect(
+        screen.getByRole("button", { name: "Each invoice" }),
+      ).toHaveFocus();
+    });
+
+    it("keeps its text while another comment is active", async () => {
+      setup();
+      await tick();
+      const field = await startComment("Each invoice");
+      await user.type(field, "Also partial ones?");
+      await user.keyboard("{Escape}");
+      expect(field).toHaveFocus();
+      await user.click(screen.getByRole("button", { name: "1.2 million" }));
+      expect(state().activeId).toBe("price");
+      expect(screen.getByRole("textbox", { name: "Comment" })).toHaveValue(
+        "Also partial ones?",
+      );
+    });
+
+    it("goes without a text, back to the words", async () => {
+      setup();
+      await tick();
+      await startComment("Each invoice");
+      await user.keyboard("{Escape}");
+      expect(quotes()).toHaveLength(4);
+      expect(screen.getByRole("region", { name: "Text" })).toHaveFocus();
+
+      await startComment("Each invoice");
+      await user.click(screen.getByRole("button", { name: "1.2 million" }));
+      expect(quotes()).toHaveLength(4);
+    });
+
+    it("stays open until its annotation comes when the page keeps it", async () => {
+      const { rerender } = setup({ refuse: true });
+      await tick();
+      const field = await startComment("Each invoice");
+      await user.type(field, "Also partial ones?");
+      await user.click(screen.getByRole("button", { name: "Send" }));
+      expect(field).toHaveValue("Also partial ones?");
+
+      await rerender({
+        annotations: [...ANNOTATIONS, annotate("new", "Each invoice")],
+      });
+      await tick();
+      expect(quotes()).toHaveLength(5);
+      expect(state()).toMatchObject({ activeId: "new", value: "" });
+    });
   });
 });

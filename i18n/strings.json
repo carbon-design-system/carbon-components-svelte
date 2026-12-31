@@ -6716,10 +6716,24 @@
     },
     {
       "component": "TextAnnotations",
+      "prop": "cancelText",
+      "type": "string",
+      "default": "Cancel",
+      "defaultKind": "text"
+    },
+    {
+      "component": "TextAnnotations",
       "prop": "changedText",
       "type": "(quote: string) => string",
       "default": "(quote) => `Changed since, it was “${quote}”`",
       "defaultKind": "function"
+    },
+    {
+      "component": "TextAnnotations",
+      "prop": "commentText",
+      "type": "string",
+      "default": "Comment",
+      "defaultKind": "text"
     },
     {
       "component": "TextAnnotations",
@@ -6737,6 +6751,13 @@
     },
     {
       "component": "TextAnnotations",
+      "prop": "helperText",
+      "type": "((draft: { text: string; mentions: ReadonlyArray<TextAnnotationMention> }) => string) | undefined",
+      "default": null,
+      "defaultKind": "none"
+    },
+    {
+      "component": "TextAnnotations",
       "prop": "labelText",
       "type": "string",
       "default": "Text",
@@ -6747,6 +6768,13 @@
       "prop": "panelText",
       "type": "string",
       "default": "Comments",
+      "defaultKind": "text"
+    },
+    {
+      "component": "TextAnnotations",
+      "prop": "sendText",
+      "type": "string",
+      "default": "Send",
       "defaultKind": "text"
     },
     {

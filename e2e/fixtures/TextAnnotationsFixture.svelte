@@ -221,6 +221,23 @@
     bind:activeId
     labelText="Contract"
     goneText="This text is no longer in the contract"
+    readonly={params.has("readonly")}
+    helperText={() => "Only Tidewell Energy reads this"}
+    on:comment={(event) => {
+      const { text, mentions, ...anchor } = event.detail;
+      if (params.has("refuse")) {
+        event.preventDefault();
+        return;
+      }
+      threads = [
+        ...threads,
+        {
+          id: `new-${threads.length}`,
+          ...anchor,
+          comments: [{ ...comment(priya, "29T10:42", text), mentions }],
+        },
+      ];
+    }}
     on:reanchor={({ detail }) => {
       reports = [...reports, detail.changes];
     }}

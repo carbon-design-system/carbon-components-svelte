@@ -172,6 +172,8 @@ export const KNOWN: Known = {
       "Enter on div.bx--viz-canvas__node",
       "Enter on div.bx--visually-hidden",
     ],
+    // The list opens to be read.
+    TextAnnotations: ["closed: click on button.bx--text-annotations__toggle"],
     TreeSelect: [
       "closed: click on button.bx--list-box__field",
       "closed: Enter on button.bx--list-box__field",

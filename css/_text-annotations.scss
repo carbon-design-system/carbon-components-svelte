@@ -37,6 +37,7 @@
   }
 
   .#{$prefix}--text-annotations__text {
+    position: relative;
     overflow: auto;
     min-block-size: 0;
     overscroll-behavior: contain;
@@ -49,6 +50,12 @@
       outline: 2px solid $focus;
       outline-offset: -2px;
     }
+  }
+
+  .#{$prefix}--text-annotations__tool {
+    position: absolute;
+    z-index: 1;
+    inline-size: max-content;
   }
 
   // Only in the text: a rule for every element slows each style pass.
@@ -231,6 +238,10 @@
     overflow-wrap: anywhere;
     padding-block-start: $carbon--spacing-02;
     padding-inline: $carbon--spacing-05;
+  }
+
+  .#{$prefix}--text-annotations__new {
+    padding-block-start: $carbon--spacing-04;
   }
 
   @media (any-hover: hover) {

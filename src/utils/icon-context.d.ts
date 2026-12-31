@@ -7,6 +7,7 @@ import type { IconComponent } from "./icon-component.js";
  */
 export type IconName =
   | "Add"
+  | "AddComment"
   | "ArrowDown"
   | "ArrowLeft"
   | "ArrowRight"
