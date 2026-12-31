@@ -74,6 +74,16 @@ test("the menu stays on a 320px screen", async ({ page }) => {
   expect(menu.right).toBeLessThanOrEqual(width);
 });
 
+test("a menu without items lines up with the trigger's end without room", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 900, height: 600 });
+  await page.goto("/header-switcher-items.html?end=slot");
+  await page.click(".bx--header-switcher__trigger");
+  const { trigger, menu } = await edges(page);
+  expect(menu.right).toBeCloseTo(trigger.right, 0);
+});
+
 function headerAndMenu(page: import("statius/test").Page) {
   return page.evaluate(() => {
     const menu = document.querySelector(".bx--header-switcher__menu");

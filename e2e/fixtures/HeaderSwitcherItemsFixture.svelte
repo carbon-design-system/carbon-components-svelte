@@ -87,7 +87,15 @@
     </HeaderSwitcher>
   {:else}
     <HeaderUtilities>
-      <HeaderSwitcher {items} {selectedId} />
+      {#if params.get("end") === "slot"}
+        <HeaderSwitcher text="Finance Europe">
+          <ProfileMenuList>
+            <ProfileMenuItem icon={Add}>Create account</ProfileMenuItem>
+          </ProfileMenuList>
+        </HeaderSwitcher>
+      {:else}
+        <HeaderSwitcher {items} {selectedId} />
+      {/if}
     </HeaderUtilities>
   {/if}
 </Header>

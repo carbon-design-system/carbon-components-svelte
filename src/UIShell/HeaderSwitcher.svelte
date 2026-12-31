@@ -258,7 +258,7 @@
 
   $: label = text ?? items?.find((item) => item.id === selectedId)?.text;
 
-  $: if (isOpen && items && !inSideNav) tick().then(alignMenu);
+  $: if (isOpen && !inSideNav) tick().then(alignMenu);
 
   // A menu that runs past the header lines up with the trigger's end instead.
   function alignMenu() {
