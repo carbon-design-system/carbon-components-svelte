@@ -17,6 +17,7 @@ export const COMPONENT_SINCE_VERSIONS: Record<string, string> = {
   BeeswarmChart: "0.115.0",
   BigNumber: "0.112.0",
   Bleed: "0.113.0",
+  Board: "0.115.0",
   BottomNav: "0.115.0",
   Box: "0.109.0",
   BoxplotChart: "0.115.0",
