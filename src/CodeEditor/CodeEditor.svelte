@@ -2,6 +2,7 @@
   /**
    * @typedef {{ type: string | null; text: string }} CodeEditorToken
    * @typedef {{ line: number; column: number }} CodeEditorPosition - Both from 1
+   * @typedef {{ line: number; column: number; endColumn: number }} CodeEditorMatch - Within a line, all from 1. `endColumn` is after its last letter
    * @typedef {object} CodeEditorProblem
    * @property {number} line - From 1
    * @property {number} [column] - Where it starts, from 1. Defaults to the first letter of the line
@@ -144,6 +145,30 @@
   export let caret = undefined;
 
   /**
+   * Specify the text to mark in the code. Accents and spaces always count.
+   * `CodeFind` sets it itself.
+   */
+  export let searchText = "";
+
+  /** Set to `true` to tell uppercase from lowercase letters in the search */
+  export let matchCase = false;
+
+  /**
+   * What the search finds, in order.
+   * @type {ReadonlyArray<CodeEditorMatch>}
+   * @bindable readonly
+   */
+  export let matches = [];
+
+  /**
+   * The match that stands out: the first from the caret on, until the search
+   * goes to another. `null` without a match.
+   * @type {null | CodeEditorMatch}
+   * @bindable readonly
+   */
+  export let currentMatch = null;
+
+  /**
    * Specify a name for the field in a form.
    * @type {string | undefined}
    */
@@ -173,7 +198,67 @@
     follow();
   }
 
-  import { createEventDispatcher, onMount } from "svelte";
+  /**
+   * Go to the match after the current one, or from the last to the first. The
+   * focus stays where it is.
+   * @type {() => void}
+   */
+  export function nextMatch() {
+    step(1);
+  }
+
+  /**
+   * Go to the match before the current one, or from the first to the last.
+   * @type {() => void}
+   */
+  export function previousMatch() {
+    step(-1);
+  }
+
+  /**
+   * Replace the current match and go to the next. Not in a field that is
+   * `readonly` or `disabled`.
+   * @type {(text: string) => void}
+   */
+  export function replaceMatch(text) {
+    const match = found[currentIndex];
+    if (!match || !canReplace) return;
+    const from = offsetAt(lines, match.line, match.column);
+    const end = from + text.length;
+    applyEdit(
+      {
+        from,
+        to: from + match.endColumn - match.column,
+        insert: text,
+        start: end,
+        end,
+      },
+      showMatch,
+    );
+    // Not from the start of the new text, which can have the match again.
+    searchAgain({ line: match.line, column: match.column + text.length });
+    sayMatch();
+  }
+
+  /**
+   * Replace every match, in one step that undo takes back. Returns how many.
+   * @type {(text: string) => number}
+   */
+  export function replaceAllMatches(text) {
+    const count = found.length;
+    if (!ref || !scroller || count === 0 || !canReplace) return 0;
+    const { selectionStart, selectionEnd } = ref;
+    const { scrollTop, scrollLeft } = scroller;
+    const stay = () => {
+      if (scroller) Object.assign(scroller, { scrollTop, scrollLeft });
+    };
+    const edit = replaceEdit(lines, found, text, selectionStart, selectionEnd);
+    applyEdit(edit, stay);
+    searchAgain(positionAt(ref.value, edit.start));
+    return count;
+  }
+
+  import { createEventDispatcher, onMount, tick } from "svelte";
   import Tag from "../Tag/Tag.svelte";
   import BuiltinWarningAltFilled from "../icons/WarningAltFilled.svelte";
   import BuiltinWarningFilled from "../icons/WarningFilled.svelte";
@@ -186,13 +271,22 @@
     resolveValidationVisibility,
   } from "../utils/field-status.js";
   import { fieldsetDisabled } from "../utils/fieldset-disabled.js";
+  import { focusQuietly } from "../utils/focus.js";
   import { formReset } from "../utils/form-reset.js";
   import { getIconContext } from "../utils/icon-context.js";
   import { useId } from "../utils/id-scope.js";
   import { isImeComposition } from "../utils/ime-composition.js";
+  import { moveIndex } from "../utils/move-index.js";
   import { requiredInvalid } from "../utils/required-invalid.js";
   import { observeResize } from "../utils/shared-observer.js";
   import { createColors, linesInView, toSegments } from "./code-rows.js";
+  import {
+    codeSearchOf,
+    findMatches,
+    matchFrom,
+    partsByLine,
+    replaceEdit,
+  } from "./code-search.js";
   import {
     columnsOf,
     indentEdit,
@@ -206,6 +300,7 @@
   const PROBLEM_DELAY = 500;
   /** Characters that stay in view beside the caret. */
   const CARET_ROOM = 3;
+  const MANY_LINES = 50;
   const FIRST_LETTER = /\S|$/;
   const MODIFIERS = new Set(["Shift", "Control", "Alt", "Meta"]);
 
@@ -234,6 +329,10 @@
    */
   let cover = null;
   let isOwnEdit = false;
+  let hasSelection = false;
+  let lastStart = 0;
+  /** @type {CodeEditorPosition} */
+  let searchFrom = { line: 1, column: 1 };
 
   // What the server draws, until the field has been measured.
   let lineHeight = 20;
@@ -285,6 +384,17 @@
   $: indents = indentWithTab && !readonly && !isDisabled;
   $: leaveId = `leave-${id}`;
   $: showsLeave = indents && leaveText !== "";
+
+  $: canReplace = !readonly && !isDisabled;
+  $: found = isDisabled ? [] : findMatches(lines, searchText, matchCase);
+  $: currentIndex = matchFrom(found, searchFrom);
+  $: matches = found;
+  $: currentMatch = found[currentIndex] ?? null;
+  $: foundParts = partsByLine(found, from, to);
+  // The inverse text couldn't be read on the color of a selection.
+  $: standout = focused && hasSelection ? undefined : found[currentIndex];
+  $: showSearch(searchText, matchCase);
+  $: publish(ref, value ?? "", found.length, currentIndex, canReplace);
 
   $: activeLine = focused && !isDisabled ? caret?.line : undefined;
   $: activeRange = caret && problemOf.get(caret.line);
@@ -343,6 +453,12 @@
 
   function readCaret() {
     if (!ref) return;
+    hasSelection = ref.selectionStart !== ref.selectionEnd;
+    // The focus alone leaves the search where it is.
+    if (ref.selectionStart !== lastStart) {
+      lastStart = ref.selectionStart;
+      searchFrom = positionAt(ref.value, lastStart);
+    }
     const isBackward = ref.selectionDirection === "backward";
     const next = positionAt(
       ref.value,
@@ -369,9 +485,18 @@
   }
 
   function followSideways() {
-    if (!scroller || !ref || !caret || scroller.clientHeight === 0) return;
+    if (caret) showColumn(caret.line, caret.column, cover?.offsetWidth);
+  }
+
+  /**
+   * @param {number} line
+   * @param {number} column
+   * @param {number} [covered] - The width of what lies over the end
+   */
+  function showColumn(line, column, covered = 0) {
+    if (!scroller || !ref || scroller.clientHeight === 0) return;
     const measure = createTextMeasure(ref);
-    const before = (lines[caret.line - 1] ?? "").slice(0, caret.column - 1);
+    const before = (lines[line - 1] ?? "").slice(0, column - 1);
     const columns = columnsOf(before, tabSize);
     // The canvas has no tab stops.
     const left =
@@ -379,8 +504,7 @@
       measure(" ") *
         (columns - columnsOf(before.replaceAll("\t", ""), tabSize));
     const room = measure(" ") * CARET_ROOM;
-    const width =
-      scroller.clientWidth - ref.offsetLeft - (cover?.offsetWidth ?? 0);
+    const width = scroller.clientWidth - ref.offsetLeft - covered;
     if (left < scroller.scrollLeft + room) {
       scroller.scrollLeft = left - width / 4;
     } else if (left > scroller.scrollLeft + width - room) {
@@ -409,17 +533,179 @@
     return { update, destroy: () => update(undefined) };
   }
 
-  /** @param {import("./code-text.js").CodeEdit} edit */
-  function applyEdit(edit) {
+  /**
+   * Not when the code changes, or the reader's place would move away.
+   * @param {string} _searchText
+   * @param {boolean} _matchCase
+   */
+  async function showSearch(_searchText, _matchCase) {
+    if (typeof window === "undefined") return;
+    await tick();
+    showMatch();
+  }
+
+  function showMatch() {
+    const match = found[currentIndex];
+    if (!scroller || !match || scroller.clientHeight === 0) return;
+    const { clientHeight, scrollTop } = scroller;
+    const top = (match.line - 1) * lineHeight;
+    if (top < scrollTop || top + 2 * lineHeight > scrollTop + clientHeight) {
+      scroller.scrollTop = top - clientHeight / 3;
+    }
+    // Back to the start of the lines, unless the match isn't in view there.
+    const { scrollLeft } = scroller;
+    scroller.scrollLeft = 0;
+    showColumn(match.line, match.endColumn);
+    if (scroller.scrollLeft === 0) return;
+    scroller.scrollLeft = scrollLeft;
+    showColumn(match.line, match.endColumn);
+    showColumn(match.line, match.column);
+  }
+
+  /**
+   * @param {CodeEditorMatch | undefined} match
+   * @param {number} line
+   * @param {number} start - From 0
+   */
+  function isStandout(match, line, start) {
+    return match?.line === line && match.column === start + 1;
+  }
+
+  function sayMatch() {
+    const match = found[currentIndex];
+    if (!match) return;
+    const text = lines[match.line - 1].trim();
+    announcer.announce(`${lineDescription(match.line)}, ${text}`);
+  }
+
+  /** @param {1 | -1} by */
+  function step(by) {
+    if (found.length === 0) return;
+    currentIndex = moveIndex(currentIndex, by, found.length);
+    const { line, column } = found[currentIndex];
+    searchFrom = { line, column };
+    showMatch();
+    sayMatch();
+  }
+
+  /**
+   * At once, or a bar says "No matches" in between.
+   * @param {CodeEditorPosition} place
+   */
+  function searchAgain(place) {
+    searchFrom = place;
+    found = findMatches(lines, searchText, matchCase);
+    currentIndex = matchFrom(found, place);
+    publish(ref, value ?? "", found.length, currentIndex, canReplace);
+  }
+
+  const searchActions = {
+    /** @type {(text: string, isCaseMatched: boolean) => void} */
+    find(text, isCaseMatched) {
+      searchText = text;
+      matchCase = isCaseMatched;
+      searchAgain(searchFrom);
+    },
+    next: nextMatch,
+    previous: previousMatch,
+    replace: replaceMatch,
+    replaceAll: replaceAllMatches,
+    undo: () => goThroughEdits("undo"),
+    redo: () => goThroughEdits("redo"),
+    select: selectMatch,
+    selected() {
+      const text = ref?.value.slice(ref.selectionStart, ref.selectionEnd) ?? "";
+      return text.includes("\n") ? "" : text;
+    },
+  };
+
+  /**
+   * For the `CodeFind` of the field.
+   * @param {null | HTMLTextAreaElement} field
+   * @param {string} code
+   * @param {number} count
+   * @param {number} index
+   * @param {boolean} canReplace
+   */
+  function publish(field, code, count, index, canReplace) {
+    if (!field) return;
+    codeSearchOf(field).set({
+      ...searchActions,
+      code,
+      count,
+      position: index + 1,
+      canReplace,
+    });
+  }
+
+  function selectMatch() {
+    const match = found[currentIndex];
+    if (!ref) return;
+    ref.focus({ preventScroll: true });
+    if (!match) return;
+    const start = offsetAt(lines, match.line, match.column);
+    ref.setSelectionRange(start, start + match.endColumn - match.column);
+    readCaret();
+  }
+
+  /**
+   * Replaces the selection, with the only edit that the browser can undo.
+   * @param {HTMLTextAreaElement} field
+   * @param {string} insert
+   * @param {string} expected - The code after it
+   */
+  function write(field, insert, expected) {
+    if (insert.split("\n").length > MANY_LINES) {
+      // `insertText` lays out the field for each line: seconds, not
+      // milliseconds.
+      const before = field.value;
+      const html = insert.replaceAll("&", "&amp;").replaceAll("<", "&lt;");
+      document.execCommand?.("insertHTML", false, html);
+      if (field.value === expected) return;
+      // Safari drops a line break at the end.
+      if (field.value !== before) document.execCommand("undo");
+    }
+    document.execCommand?.(insert ? "insertText" : "delete", false, insert);
+  }
+
+  /**
+   * The browser edits only what has the focus.
+   * @param {() => void} edit
+   */
+  function borrowFocus(edit) {
+    const before = document.activeElement;
+    if (!ref || before === ref) return edit();
+    focusQuietly(ref, { preventScroll: true });
+    edit();
+    if (before instanceof HTMLElement && before !== document.body) {
+      focusQuietly(before, { preventScroll: true });
+    } else ref.blur();
+  }
+
+  /** @param {"undo" | "redo"} command */
+  async function goThroughEdits(command) {
+    borrowFocus(() => document.execCommand(command));
+    searchAgain(searchFrom);
+    // The sheet gets its new height first.
+    await tick();
+    showMatch();
+  }
+
+  /**
+   * @param {import("./code-text.js").CodeEdit} edit
+   * @param {() => void} [show] - Brings into view what the edit leads to
+   */
+  function applyEdit(edit, show = follow) {
     if (!ref) return;
     const field = ref;
     const { from, to, insert, start, end } = edit;
     const expected =
       field.value.slice(0, from) + insert + field.value.slice(to);
     isOwnEdit = true;
-    field.setSelectionRange(from, to);
-    // The only edit that the browser can undo.
-    document.execCommand?.(insert ? "insertText" : "delete", false, insert);
+    borrowFocus(() => {
+      field.setSelectionRange(from, to);
+      write(field, insert, expected);
+    });
     if (field.value !== expected) {
       field.setRangeText(insert, from, to, "end");
       field.dispatchEvent(new InputEvent("input", { bubbles: true }));
@@ -433,7 +719,7 @@
       if (field.selectionStart !== start || field.selectionEnd !== end) {
         select();
       }
-      follow();
+      show();
     });
   }
 
@@ -608,6 +894,22 @@
             style:--ccs-code-editor-line={activeLine - 1}
           ></div>
         {/if}
+        {#each [...foundParts] as [line, parts] (line)}
+          <div
+            class:bx--code-editor__found={true}
+            style:--ccs-code-editor-line={line - 1}
+            aria-hidden="true"
+          >
+            {#each toSegments(lines[line - 1], undefined, [], parts) as { start, text, match } (start)}{#if match}<span
+                  class:bx--code-editor__match={true}
+                  class:bx--code-editor__match--current={isStandout(
+                    standout,
+                    line,
+                    start,
+                  )}>{text}</span
+                >{:else}{text}{/if}{/each}
+          </div>
+        {/each}
         <textarea
           bind:this={ref}
           bind:value
@@ -669,9 +971,12 @@
                 >{line}</span
               >
               <span class:bx--code-editor__text={true} aria-hidden="true"
-                >{#each toSegments( text, colors[i], ranges.flatMap( (r) => (r.line === line ? [[r.start, r.end]] : []) ) ) as segment (segment.start)}{#if segment.type || segment.marked}<span
+                >{#each toSegments( text, colors[i], ranges.flatMap( (r) => (r.line === line ? [[r.start, r.end]] : []) ), foundParts.get(line) ) as segment (segment.start)}{#if segment.type || segment.marked || segment.match}<span
                       class={segment.type ? `tok-${segment.type}` : undefined}
                       class:bx--code-editor__mark={segment.marked}
+                      class:bx--code-editor__text-match={segment.match}
+                      class:bx--code-editor__text-match--current={segment.match &&
+                        isStandout(standout, line, segment.match[0])}
                       >{segment.text}</span
                     >{:else}{segment.text}{/if}{/each}</span
               >

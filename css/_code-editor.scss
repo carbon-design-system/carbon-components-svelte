@@ -160,6 +160,7 @@
   }
 
   .#{$prefix}--code-editor__active,
+  .#{$prefix}--code-editor__found,
   .#{$prefix}--code-editor__lines {
     position: absolute;
     inset-block-start: calc(
@@ -172,6 +173,26 @@
   .#{$prefix}--code-editor__active {
     background-color: var(--ccs-code-editor-active-fill);
     block-size: var(--ccs-code-editor-row);
+  }
+
+  // The fills of the matches, under the caret and the selection.
+  .#{$prefix}--code-editor__found {
+    overflow: hidden;
+    block-size: var(--ccs-code-editor-row);
+    color: transparent;
+    inset-inline-start: var(--ccs-code-editor-gutter);
+    white-space: pre;
+  }
+
+  // An inline fill is lower than its line, which cuts the rest of the padding.
+  // An inline block would count the columns of a tab from its own start.
+  .#{$prefix}--code-editor__match {
+    background-color: var(--ccs-code-match, $highlight);
+    padding-block: $carbon--spacing-03;
+  }
+
+  .#{$prefix}--code-editor__match--current {
+    background-color: $background-inverse;
   }
 
   .#{$prefix}--code-editor__field {
@@ -272,6 +293,12 @@
     text-decoration: underline wavy $support-error;
     text-decoration-skip-ink: none;
     text-underline-offset: 3px;
+  }
+
+  // Over the color of a token.
+  .#{$prefix}--code-editor__text .#{$prefix}--code-editor__text-match--current {
+    color: $text-inverse;
+    text-decoration-color: $support-error-inverse;
   }
 
   // At the end of its line, or of what is in view of it.
@@ -401,6 +428,51 @@
 
     .#{$prefix}--code-editor__mark {
       text-decoration-color: CanvasText;
+    }
+
+    // Over the text that the field draws, since the fills below keep the
+    // color of the text.
+    .#{$prefix}--code-editor__found {
+      display: none;
+    }
+
+    .#{$prefix}--code-editor__text-match {
+      background-color: Mark;
+      padding-block: 1px;
+      -webkit-text-fill-color: MarkText;
+
+      &.#{$prefix}--code-editor__mark {
+        text-decoration-color: MarkText;
+      }
+    }
+
+    .#{$prefix}--code-editor__text .#{$prefix}--code-editor__text-match--current {
+      background-color: Highlight;
+      text-decoration-color: HighlightText;
+      -webkit-text-fill-color: HighlightText;
+    }
+
+    // The fills lie over the field, so they would hide its caret.
+    .#{$prefix}--code-editor--focused {
+      .#{$prefix}--code-editor__text-match {
+        // Beside the outline of the caret's line, not on it.
+        padding-block: 0;
+        background-color: transparent;
+        box-shadow:
+          inset 0 1px 0 Highlight,
+          inset 0 -1px 0 Highlight;
+        -webkit-text-fill-color: transparent;
+      }
+
+      .#{$prefix}--code-editor__text-match--current {
+        box-shadow:
+          inset 0 2px 0 Highlight,
+          inset 0 -2px 0 Highlight;
+      }
+
+      .#{$prefix}--code-editor__mark {
+        text-decoration-color: CanvasText;
+      }
     }
 
     .#{$prefix}--code-editor__fix {

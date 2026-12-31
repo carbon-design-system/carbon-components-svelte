@@ -16,6 +16,8 @@ const KEPT = /^(?:border|outline|font-weight|text-decoration|content|display)/;
 
 /** Shown some other way, or by an element the class doesn't name. */
 const SHOWN_ELSEWHERE: Record<string, string> = {
+  ".bx--code-editor__match--current":
+    "the text over the field has the fill in its place",
   ".bx--data-grid__cell--active": "the active cell has the focus outline",
   ".bx--menu-option--active": "its submenu is open beside it",
   ".bx--progress-step--current": "its icon is the current step's",
