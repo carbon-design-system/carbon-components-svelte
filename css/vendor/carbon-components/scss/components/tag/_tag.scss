@@ -408,7 +408,10 @@
   // Windows HCM fix
   /* stylelint-disable */
   .#{$prefix}--tag {
-    @include high-contrast-mode('outline');
+    @include high-contrast-mode('outline') {
+      // ccs: inside, as a parent with `overflow: hidden` cuts it off.
+      outline-offset: -1px;
+    }
   }
 
   .#{$prefix}--tag__close-icon svg,
