@@ -114,7 +114,7 @@
   .#{$prefix}--number-range-input--fluid
     .#{$prefix}--number-range-input__fields
     > .#{$prefix}--form-requirement {
-    padding-inline: $carbon--spacing-05;
+    padding: $carbon--spacing-03 $carbon--spacing-05;
   }
 
   // Too narrow for two fields side by side: stack them, and drop the

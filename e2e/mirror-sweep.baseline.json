@@ -161,6 +161,7 @@
   ],
   "field-line.html": ["bx--text-input"],
   "file-tree.html": ["bx--menu"],
+  "fluid-form-fields.html": ["bx--text-input"],
   "fluid-label.html": ["bx--text-input"],
   "focus-ring-cover.html": ["bx--btn"],
   "focus-ring.html": ["div"],

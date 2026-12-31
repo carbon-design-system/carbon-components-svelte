@@ -1,0 +1,118 @@
+// @depends-on src/**/*.svelte
+import { readdirSync, readFileSync } from "node:fs";
+import { basename, join } from "node:path";
+import { expect, test } from "./helpers/host";
+
+const SRC = join(import.meta.dir, "../src");
+
+// A label alone, a part of TimePicker, and a menu in a table header.
+const NOT_A_FIELD = ["FormLabel", "TimePickerSelect", "TableColumnFilter"];
+
+test.beforeEach(async ({ page }) => {
+  await page.goto("/fluid-form-fields.html");
+});
+
+test("the page shows every component with a label", async ({ page }) => {
+  const labeled = readdirSync(SRC, { recursive: true, encoding: "utf8" })
+    .filter((file) => file.endsWith(".svelte") && !file.includes("Skeleton"))
+    .filter((file) =>
+      readFileSync(join(SRC, file), "utf8").includes("class:bx--label={true}"),
+    )
+    .map((file) => basename(file, ".svelte"))
+    .filter((name) => !NOT_A_FIELD.includes(name));
+  const shown = await page
+    .locator("[data-field]")
+    .evaluateAll((fields: HTMLElement[]) => fields.map((f) => f.dataset.field));
+  expect(labeled.filter((name) => !shown.includes(name))).toEqual([]);
+});
+
+test("a label stays inside its field", async ({ page }) => {
+  const outside = await page
+    .locator("[data-field]")
+    .evaluateAll((fields: HTMLElement[]) =>
+      fields
+        .filter((field) => {
+          const box = field.getBoundingClientRect();
+          const labels = [
+            ...field.querySelectorAll(".bx--label:not(.bx--visually-hidden)"),
+          ].filter((label) => label.getClientRects().length > 0);
+          return labels.some((label) => {
+            const { top, bottom, left, right } = label.getBoundingClientRect();
+            return (
+              top < box.top ||
+              bottom > box.bottom ||
+              left < box.left ||
+              right > box.right
+            );
+          });
+        })
+        .map((field) => field.dataset.field),
+    );
+  expect(outside).toEqual([]);
+});
+
+test("a field with no fluid look keeps its helper text and its height", async ({
+  page,
+}) => {
+  const plain = page.locator("[data-plain]");
+  const hidden = await plain.evaluateAll((fields: HTMLElement[]) =>
+    fields
+      .filter((field) => {
+        const help = [...field.querySelectorAll("*")].find(
+          (el) => el.childElementCount === 0 && el.textContent === "Help",
+        );
+        return !help?.getClientRects().length;
+      })
+      .map((field) => field.dataset.field),
+  );
+  expect(hidden).toEqual([]);
+  const heights = await plain
+    .locator("input.bx--text-input")
+    .evaluateAll((inputs) =>
+      inputs.map((input) => input.getBoundingClientRect().height),
+    );
+  // Slider has one, RangeSlider two and DurationInput three.
+  expect(heights).toEqual([40, 40, 40, 40, 40, 40]);
+});
+
+for (const state of ["invalid", "warn"])
+  test(`a field with no fluid look shows its ${state} text and icon as in a Form`, async ({
+    page,
+  }) => {
+    await page.goto(`/fluid-form-fields.html?state=${state}`);
+    const plain = page.locator("[data-plain]");
+    // Without the class, the same fields stand in a plain form.
+    const read = () =>
+      plain.evaluateAll((fields: HTMLElement[]) =>
+        fields.map((field) => {
+          const { left, top } = field.getBoundingClientRect();
+          return [
+            field.dataset.field,
+            ...[
+              ...field.querySelectorAll(
+                "input, textarea, svg, .bx--form-requirement",
+              ),
+            ]
+              .filter((el) => el.checkVisibility())
+              .map((el) => {
+                const box = el.getBoundingClientRect();
+                const { outlineStyle, outlineColor } = getComputedStyle(el);
+                return [
+                  el.classList[0] ?? el.tagName,
+                  Math.round(box.left - left),
+                  Math.round(box.top - top),
+                  Math.round(box.width),
+                  Math.round(box.height),
+                  outlineStyle,
+                  outlineColor,
+                ].join(" ");
+              }),
+          ];
+        }),
+      );
+    const inFluidForm = await read();
+    await page
+      .locator("form")
+      .evaluate((form) => form.classList.remove("bx--form--fluid"));
+    expect(inFluidForm).toEqual(await read());
+  });

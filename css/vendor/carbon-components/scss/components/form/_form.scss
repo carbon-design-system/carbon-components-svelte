@@ -152,11 +152,12 @@
     }
   }
 
-  .#{$prefix}--form--fluid input[data-invalid] {
+  // ccs: only in a text input, as in `_text-input.scss`
+  .#{$prefix}--form--fluid :where(.#{$prefix}--text-input-wrapper) input[data-invalid] {
     outline: none;
   }
 
-  .#{$prefix}--form--fluid .#{$prefix}--form-requirement {
+  .#{$prefix}--form--fluid :where(.#{$prefix}--text-input-wrapper) .#{$prefix}--form-requirement {
     padding: $carbon--spacing-03 to-rem(40px) $carbon--spacing-03
       $carbon--spacing-05;
     margin: 0;
