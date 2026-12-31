@@ -151,6 +151,7 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 0.5rem 1rem;
+    border-block-end: 1px solid var(--cds-border-subtle);
   }
 
   .field {
