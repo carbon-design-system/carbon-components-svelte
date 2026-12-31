@@ -42,4 +42,28 @@ test.describe("viz units", () => {
     });
     await expect.poll(height).toBe(wide);
   });
+
+  test("a chart that was hidden shows at its size at once", async ({
+    page,
+  }) => {
+    await page.goto("/viz-units.html");
+    const svg = page.getByTestId("fill").locator("svg");
+    await expect(svg).not.toHaveAttribute("width", "200");
+
+    const widths = await page.evaluate(async () => {
+      const app = document.querySelector<HTMLElement>("#app");
+      const drawn = app?.querySelector("[data-testid='fill'] svg");
+      if (!app || !drawn) return [];
+      const before = drawn.getAttribute("width");
+      app.style.display = "none";
+      // The size is delivered in the frame after the change.
+      for (const _ of [1, 2, 3]) {
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+      }
+      app.style.display = "";
+      return [before, drawn.getAttribute("width")];
+    });
+    expect(widths).toHaveLength(2);
+    expect(widths[1]).toBe(widths[0]);
+  });
 });

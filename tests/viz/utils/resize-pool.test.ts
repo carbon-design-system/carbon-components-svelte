@@ -108,6 +108,18 @@ describe("observeResize", () => {
     keep();
   });
 
+  test("keeps the last size of a node that is hidden", async () => {
+    const node = document.createElement("div");
+    const callback = vi.fn();
+    const stop = observeResize(node, callback);
+
+    instances[0].resize(node, 300);
+    instances[0].resize(node, 0, 0);
+    await nextFrame();
+    expect(callback.mock.calls).toEqual([[300, 100]]);
+    stop();
+  });
+
   test("disconnects with the last node and starts fresh afterwards", () => {
     const stop = observeResize(document.createElement("div"), () => {});
     stop();
