@@ -71,6 +71,31 @@ describe("queryParam", () => {
     expect(replace).toHaveBeenCalledWith(`${location.origin}/?ids=a%2Cb`);
   });
 
+  it("doesn't serialize a `null` default", () => {
+    history.replaceState(null, "", "/?q=a");
+    const store = queryParam("lines", {
+      defaultValue: null,
+      parse(raw) {
+        const [from, to] = raw.split("-").map(Number);
+        return to ? { from, to } : undefined;
+      },
+      serialize: ({ from, to }) => `${from}-${to}`,
+    });
+    store.set({ from: 2, to: 4 });
+    expect(location.search).toBe("?q=a&lines=2-4");
+    store.set(null);
+    expect(location.search).toBe("?q=a");
+  });
+
+  it("serializes `null` when it isn't the default", () => {
+    const store = queryParam<string | null>("owner", {
+      defaultValue: "me",
+      serialize: (owner) => owner ?? "nobody",
+    });
+    store.set(null);
+    expect(location.search).toBe("?owner=nobody");
+  });
+
   it("skips replace when the URL is unchanged", () => {
     history.replaceState(null, "", "/?tab=settings");
     const replace = vi.fn();
