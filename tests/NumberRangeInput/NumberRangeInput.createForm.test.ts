@@ -16,8 +16,8 @@ const setup = (props = {}) => {
   return {
     submit,
     group,
-    min: group.getByRole("spinbutton", { name: /^Minimum/ }),
-    max: group.getByRole("spinbutton", { name: /^Maximum/ }),
+    min: group.getByLabelText(/^Minimum/),
+    max: group.getByLabelText(/^Maximum/),
     save: () => user.click(screen.getByRole("button", { name: "Save" })),
   };
 };
@@ -44,6 +44,18 @@ describe("NumberRangeInput with createForm", () => {
     await user.type(max, "300");
     await save();
     expect(submit.mock.calls[0][0]).toEqual({ price: [200, 300] });
+  });
+
+  it("shows a misplaced separator once, on its end", async () => {
+    const { submit, group, min, max, save } = setup({ locale: "en-US" });
+    await user.type(min, "1,2");
+    await save();
+    expect(submit).not.toHaveBeenCalled();
+    const text = "Enter a number like 12,345.6.";
+    expect(group.getAllByRole("alert")).toHaveLength(1);
+    expect(min).toHaveAccessibleErrorMessage(text);
+    expect(max).not.toHaveAttribute("aria-invalid");
+    expect(screen.getByRole("link")).toHaveTextContent(text);
   });
 
   it("names both empty ends on submit", async () => {

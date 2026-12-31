@@ -243,6 +243,7 @@
     FORM_SIZE_CONTEXT_KEY,
   } from "../constants/context-keys.js";
   import { splitAriaNaming } from "../utils/aria-naming.js";
+  import { claimValidity } from "../utils/claimed-validity.js";
   import {
     buildFieldIds,
     joinDescribedBy,
@@ -628,6 +629,8 @@
   /** @type {null | HTMLInputElement} */
   let maxRef = null;
   // A form can't submit a range the component calls invalid.
+  $: claimValidity(minRef);
+  $: claimValidity(maxRef);
   $: minRef?.setCustomValidity(minMessage);
   $: maxRef?.setCustomValidity(maxMessage);
 </script>
@@ -695,6 +698,7 @@
             hideLabel={hideInputLabels && !isFluid}
             invalid={minInvalid}
             invalidText={minText}
+            requiredInvalidText=""
             warn={showGroupWarn}
             validate={returnTrue}
             disabled={effectiveDisabled}
@@ -734,6 +738,7 @@
             hideLabel={hideInputLabels && !isFluid}
             invalid={maxInvalid}
             invalidText={maxText}
+            requiredInvalidText=""
             warn={showGroupWarn}
             validate={returnTrue}
             disabled={effectiveDisabled}

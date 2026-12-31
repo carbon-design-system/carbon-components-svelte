@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/svelte";
+import { fireEvent, render, screen } from "@testing-library/svelte";
 import { tick } from "svelte";
 import { attemptSubmit } from "../utils/attempt-submit";
 import { flushFormReset } from "../utils/flush-form-reset";
@@ -61,6 +61,19 @@ describe("NumberRangeInput submit", () => {
     await flushFormReset();
     expect(minInput()).not.toHaveAttribute("aria-invalid");
     expect(maxInput()).not.toHaveAttribute("aria-invalid");
+  });
+
+  it("still blocks a submit when a misplaced separator gives way to another error", async () => {
+    render(NumberRangeInput, { locale: "en-US", max: 10 });
+    const input = screen.getByRole("textbox", { name: /^Minimum/ });
+    await user.type(input, "0,75");
+    await user.tab();
+    await fireEvent.input(input, {
+      target: { value: "20" },
+      inputType: "insertFromPaste",
+    });
+    expect(input).toBeInvalid();
+    expect(await attemptSubmit()).toBe(false);
   });
 
   it("blocks a submit with a misplaced group separator until the form resets", async () => {

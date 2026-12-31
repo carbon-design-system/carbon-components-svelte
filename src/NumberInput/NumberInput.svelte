@@ -167,7 +167,8 @@
   /**
    * Specify the invalid state text shown when a required field blocks
    * submission. Cleared once the field has a value. `invalid` and
-   * `invalidText` take precedence.
+   * `invalidText` take precedence. Without `invalidText`, also shown for a
+   * group separator in the wrong place, with `locale`.
    */
   export let requiredInvalidText = "Enter a number";
 
@@ -252,6 +253,7 @@
   import BuiltinSubtract from "../icons/Subtract.svelte";
   import BuiltinWarningAltFilled from "../icons/WarningAltFilled.svelte";
   import BuiltinWarningFilled from "../icons/WarningFilled.svelte";
+  import { isValidityClaimed } from "../utils/claimed-validity.js";
   import { estimateTextWidth } from "../utils/estimate-text-width.js";
   import {
     buildFieldIds,
@@ -432,9 +434,30 @@
   $: valueInvalid = computeEffectiveInvalid(invalid, customValid, autoInvalid);
 
   let requiredError = false;
-  $: if (!required || value != null) requiredError = false;
+  $: if (!required || value != null || groupInvalid) requiredError = false;
   $: shownInvalidText =
-    requiredError && !valueInvalid ? requiredInvalidText : invalidText;
+    requiredError && !valueInvalid
+      ? requiredInvalidText
+      : invalidText || (groupInvalidShown ? requiredInvalidText : "");
+
+  let groupError = "";
+  // A message can't be empty, or it blocks nothing.
+  $: setGroupError(
+    ref,
+    groupInvalid ? invalidText || requiredInvalidText || inputValue : "",
+  );
+
+  /**
+   * Blocks a form submit while the text has no value.
+   *
+   * @param {null | HTMLInputElement} input
+   * @param {string} message
+   */
+  function setGroupError(input, message) {
+    if (!input || message === groupError || isValidityClaimed(input)) return;
+    groupError = message;
+    input.setCustomValidity(message);
+  }
   // Invalid/warn states are suppressed when the input is disabled or read-only.
   $: ({ showInvalid, showWarn } = resolveValidationVisibility({
     invalid: valueInvalid || requiredError || groupInvalidShown,
@@ -883,8 +906,9 @@
         use:preserveFocusSelection={selectTextOnFocus && !effectiveDisabled}
         use:formReset={handleFormReset}
         use:requiredInvalid={{
-          enabled: required,
-          onChange: (missing) => (requiredError = missing),
+          enabled: required || !!locale,
+          custom: groupInvalid,
+          onChange: (missing) => (requiredError = missing && !groupInvalid),
         }}
         use:reflectDefaultValue={allowEmpty
           ? undefined
