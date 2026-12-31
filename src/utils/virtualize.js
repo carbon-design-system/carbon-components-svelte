@@ -570,6 +570,7 @@ export function getBoundedScrollTop({
  * @param {number} options.containerHeight
  * @param {ItemHeights} [options.heights] Per-option heights,
  * indexed by item.
+ * @param {number} [options.offset]
  * @returns {number}
  */
 export function getItemScrollTop({
@@ -580,6 +581,7 @@ export function getItemScrollTop({
   itemHeight,
   containerHeight,
   heights = undefined,
+  offset = 0,
 }) {
   const accumulated = heights
     ? accumulateOffsets({ itemCount, heights, itemHeight })
@@ -594,7 +596,7 @@ export function getItemScrollTop({
   const end = Math.min(top, top + height - containerHeight);
 
   let next = currentScrollTop;
-  if (block === "start") next = top;
+  if (block === "start") next = top - offset;
   else if (block === "end") next = end;
   else if (block === "center") {
     next = Math.min(top, top - (containerHeight - height) / 2);

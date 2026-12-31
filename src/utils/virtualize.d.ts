@@ -154,6 +154,8 @@ export function getBoundedScrollTop(
 export type GetItemScrollTopOptions = GetBoundedScrollTopOptions & {
   block: "start" | "center" | "end" | "nearest";
   currentScrollTop: number;
+  /** With `block: "start"`, how far below the viewport's top the item goes. */
+  offset?: number;
 };
 
 /**

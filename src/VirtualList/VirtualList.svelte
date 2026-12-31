@@ -17,6 +17,7 @@
   /**
    * @typedef {object} ScrollToIndexOptions
    * @property {"start" | "center" | "end" | "nearest"} [block] - Where the item ends up in the viewport. `"nearest"` scrolls no further than it has to, and not at all when the item is in view (default: "nearest")
+   * @property {number} [offset] - With `block: "start"`, how far below the top of the viewport the item goes, in pixels (default: 0)
    */
 
   /**
@@ -55,6 +56,13 @@
    * in place, also when the oldest items are dropped from the start.
    */
   export let followEnd = false;
+
+  /**
+   * With `followEnd`, whether the list stays at its end. Set it to `false` to
+   * hold the list where it is, and to `true` to go to the end.
+   * @bindable writable
+   */
+  export let following = true;
 
   /**
    * Whether the end of the list is in view.
@@ -157,13 +165,14 @@
    * ```
    */
   export async function scrollToIndex(index, options = {}) {
-    const { block = "nearest" } = options;
+    const { block = "nearest", offset = 0 } = options;
     // `items` set just before the call arrive with the next update.
     await tick();
     if (items.length === 0) return;
     const bounded = Math.max(0, Math.min(index, items.length - 1));
-    goal = { index: bounded, item: items[bounded], block };
+    goal = { index: bounded, item: items[bounded], block, offset };
     placeGoal();
+    following = isNearEnd();
     await tick();
   }
 
@@ -223,13 +232,11 @@
   let bounded = true;
   let stopFill = noop;
 
-  /** Whether the list is held at its end, with `followEnd`. */
-  let following = true;
   let prevFollowEnd = followEnd;
 
   /**
    * The item last scrolled to, while the rows around it are measured.
-   * @type {null | { index: number; item: Item; block: "start" | "center" | "end" | "nearest" }}
+   * @type {null | { index: number; item: Item; block: "start" | "center" | "end" | "nearest"; offset: number }}
    */
   let goal = null;
   let goalFrame = 0;
@@ -326,11 +333,15 @@
       itemHeight,
       containerHeight: viewportHeight,
       heights: measured ? heights : undefined,
+      offset: goal.offset,
     });
     if (Math.abs(top - current) >= 1) {
       moveTo(target, target.scrollTop + top - current);
+    } else {
+      // The browser may have cut the position to a shorter list.
+      scrollTop = current;
     }
-    following = isNearEnd();
+    if (!isNearEnd()) following = false;
 
     if (!measured) {
       goal = null;
@@ -604,9 +615,9 @@
     if (scrollTop !== previousTop) {
       goal = null;
       cutPixels = 0;
+      if (isNearEnd()) following = true;
+      else if (scrollTop < previousTop) following = false;
     }
-    if (isNearEnd()) following = true;
-    else if (scrollTop < previousTop) following = false;
 
     const detail = scrollEndTracker.observe({
       scrollTop: target.scrollTop,
