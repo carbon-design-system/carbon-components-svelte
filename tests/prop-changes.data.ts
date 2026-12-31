@@ -23,6 +23,7 @@ const ITEMS = [
   { id: "a", text: "Alpha" },
   { id: "b", text: "Beta" },
 ];
+const DECISION = { id: "a", titleText: "Which one?", options: ITEMS };
 const MORE_ITEMS = [...ITEMS, { id: "c", text: "Gamma" }];
 const NODES = [
   { id: "a", text: "Alpha", nodes: [{ id: "a1", text: "Alpha one" }] },
@@ -413,6 +414,10 @@ export const SETUPS: Record<string, Setup> = {
       month: new Date(2026, 10, 1),
     },
     to: { value: new Date(2026, 10, 9) },
+  },
+  DecisionQueue: {
+    props: { items: [DECISION] },
+    to: { items: [{ ...DECISION, titleText: "Which day?" }], max: 1 },
   },
   DeltaIndicator: { props: { value: 0.123 }, to: { value: -0.4 } },
   DiffViewer: {

@@ -2032,6 +2032,62 @@
       "defaultKind": "text"
     },
     {
+      "component": "DecisionQueue",
+      "prop": "decideText",
+      "type": "string",
+      "default": "Use",
+      "defaultKind": "text"
+    },
+    {
+      "component": "DecisionQueue",
+      "prop": "deferText",
+      "type": "string",
+      "default": "Later",
+      "defaultKind": "text"
+    },
+    {
+      "component": "DecisionQueue",
+      "prop": "emptyText",
+      "type": "string",
+      "default": "Nothing to decide",
+      "defaultKind": "text"
+    },
+    {
+      "component": "DecisionQueue",
+      "prop": "labelText",
+      "type": "string",
+      "default": "Decisions",
+      "defaultKind": "text"
+    },
+    {
+      "component": "DecisionQueue",
+      "prop": "moreText",
+      "type": "(count: number) => string",
+      "default": "(count) => `${count} more`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "DecisionQueue",
+      "prop": "replyText",
+      "type": "string",
+      "default": "Reply",
+      "defaultKind": "text"
+    },
+    {
+      "component": "DecisionQueue",
+      "prop": "suggestedText",
+      "type": "string",
+      "default": "Suggested",
+      "defaultKind": "text"
+    },
+    {
+      "component": "DecisionQueue",
+      "prop": "waitingText",
+      "type": "string",
+      "default": "Waiting",
+      "defaultKind": "text"
+    },
+    {
       "component": "DiffViewer",
       "prop": "countText",
       "type": "undefined | ((added: number, removed: number) => string)",

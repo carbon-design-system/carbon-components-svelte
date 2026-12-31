@@ -19,6 +19,7 @@ import ContextMenuRadioGroup from "carbon-components-svelte/ContextMenu/ContextM
 import CopyButton from "carbon-components-svelte/CopyButton/CopyButton.svelte";
 import CopyText from "carbon-components-svelte/CopyText/CopyText.svelte";
 import Countdown from "carbon-components-svelte/Countdown/Countdown.svelte";
+import DecisionQueue from "carbon-components-svelte/DecisionQueue/DecisionQueue.svelte";
 import Dialog from "carbon-components-svelte/Dialog/Dialog.svelte";
 import DiffViewer from "carbon-components-svelte/DiffViewer/DiffViewer.svelte";
 import Disclosure from "carbon-components-svelte/Disclosure/Disclosure.svelte";
@@ -745,6 +746,11 @@ export const interactive: AriaEntry[] = [
     name: "HoverCard",
     render: (attrs) => render(HoverCard, { props: { open: true, ...attrs } }),
     target: () => screen.getByRole("dialog"),
+  },
+  {
+    name: "DecisionQueue",
+    render: (attrs) => render(DecisionQueue, { props: attrs }),
+    target: () => screen.getByRole("region"),
   },
   {
     name: "SearchMatches",

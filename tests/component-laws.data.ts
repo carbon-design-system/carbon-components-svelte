@@ -108,6 +108,7 @@ export const KNOWN: Known = {
       "Enter on span.bx--date-picker__day",
       "Space on span.bx--date-picker__day",
     ],
+    DecisionQueue: ["Enter on input.bx--tile-input"],
     Dropdown: ["Enter on button.bx--list-box__field"],
     HeaderNavMenu: [
       "Enter on a.bx--header__menu-item",
