@@ -60,7 +60,11 @@ $form-row-stack-width: to-rem(416px);
         align-self: start;
         grid-row: span 4;
       }
+    }
 
+    // A `ChangedField` passes the lines on to its field.
+    .#{$prefix}--form-row__fields--lines,
+    .#{$prefix}--form-row__fields--lines > .#{$prefix}--changed-field {
       // A field, and the elements in it that hold its label and message.
       > .#{$prefix}--form-item:not(.#{$prefix}--file-uploader),
       > .#{$prefix}--list-box__wrapper,
@@ -123,7 +127,7 @@ $form-row-stack-width: to-rem(416px);
       > .#{$prefix}--form-item > .#{$prefix}--select:not(.#{$prefix}--skeleton) > .#{$prefix}--form-requirement,
       > .#{$prefix}--form-item > .#{$prefix}--number:not(.#{$prefix}--skeleton) > .#{$prefix}--form-requirement,
       .#{$prefix}--toggle__validation-msg {
-        grid-row: 3 / -1;
+        grid-row: 3 / var(--ccs-form-row-message-end, -1);
       }
 
       // A fieldset can't share its lines with its legend.
@@ -153,7 +157,7 @@ $form-row-stack-width: to-rem(416px);
         }
 
         > .#{$prefix}--form-requirement {
-          grid-row: 2 / -1;
+          grid-row: 2 / var(--ccs-form-row-message-end, -1);
         }
       }
 

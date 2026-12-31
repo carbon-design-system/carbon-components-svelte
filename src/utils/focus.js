@@ -1,5 +1,6 @@
 // @ts-check
 import { tick } from "svelte";
+import { keepClosed } from "./closed-focus.js";
 import { selectorTabbable } from "./trap-focus.js";
 
 /**
@@ -115,6 +116,40 @@ export function focusFirstQuietly(target, { container, isOpen, focusOptions }) {
  */
 export function isQuietFocus(node) {
   return node != null && node === quietTarget;
+}
+
+/**
+ * Move focus to a field after its value was put back. A field that opens on
+ * focus, such as a date picker, stays closed: see `isClosedFocus`. A dialog's
+ * first focus doesn't use this, so a date there opens.
+ *
+ * @param {HTMLElement} target
+ * @param {FocusOptions} [options]
+ * @returns {void}
+ */
+export function focusClosed(target, options) {
+  keepClosed(target, () => focusQuietly(target, options));
+}
+
+const TYPES_WITHOUT_KEYBOARD =
+  /^(button|checkbox|color|file|image|radio|range|reset|submit)$/;
+
+/**
+ * Whether focus in `node` opens the keyboard of a phone.
+ *
+ * @param {Element} node
+ * @returns {boolean}
+ */
+export function opensKeyboard(node) {
+  if (node instanceof HTMLTextAreaElement) return !node.readOnly;
+  if (node instanceof HTMLInputElement) {
+    return (
+      !node.readOnly &&
+      node.inputMode !== "none" &&
+      !TYPES_WITHOUT_KEYBOARD.test(node.type)
+    );
+  }
+  return node instanceof HTMLElement && node.isContentEditable;
 }
 
 /**
