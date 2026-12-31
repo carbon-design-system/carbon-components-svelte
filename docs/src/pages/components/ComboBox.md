@@ -125,6 +125,14 @@ items={[
   {id: "2", text: "Webhook"}
   ]}  />
 
+### Mixed value
+
+Set `mixed` to `true` when the field stands for several objects whose values differ. No item is marked in the list, and choosing any of them dispatches `select`. Leaving the field without a choice changes nothing. See [Several objects at once](/components/Form#several-objects-at-once).
+
+<ComboBox labelText="Contact" mixed items="{[{id: "0", text: "Slack"},
+  {id: "1", text: "Email"},
+  {id: "2", text: "Fax"}]}" />
+
 ### Clear selection
 
 Use `bind:this` to access the component instance and call `ComboBox.clear()` to clear the selection. Pass `focus: false` in the options to prevent re-focusing the input.

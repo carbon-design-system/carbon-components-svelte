@@ -93,6 +93,12 @@ ensures the user interacts with the input before submitting a value.
 
 <NumberInput stepStartValue={2026} allowEmpty min={2026} max={2100} labelText="Year" />
 
+## Mixed value
+
+Set `mixed` to `true` when the field stands for several objects whose values differ. Typing dispatches `input` and `change` with one value for all of them. A step dispatches `adjust` instead, with the amount to add to each. For a whole panel, see [Several objects at once](/components/Form#several-objects-at-once).
+
+<FileSource src="/framed/NumberInput/NumberInputMixed" />
+
 ## Prefix and suffix
 
 Set `suffix` for a unit and `prefix` for text before the number. Neither is part of `value`. A number with a suffix ends at the unit, so the decimal points of fields in a column line up. People can paste them along with the number, as in `16 GiB`. When people choose the unit, use an [InputGroup](/components/InputGroup#field-set) with a Select.
