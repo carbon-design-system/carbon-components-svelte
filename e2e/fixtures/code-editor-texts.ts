@@ -36,3 +36,14 @@ export const alertRule = `export const ledger = group("ledger", {
   },
 });
 `;
+
+export const alertRules = `- alert: PaymentsLate
+  expr: payments:settle_seconds:p99 > 10
+  for: 2m
+  labels:
+    severity: critical
+    team: reliability
+  annotations:
+    summary: "1 of 100 payments takes {{ $value }} s"
+    runbook: runbooks/payments-late.md
+`;
