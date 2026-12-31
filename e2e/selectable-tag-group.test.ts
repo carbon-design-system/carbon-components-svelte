@@ -10,6 +10,16 @@ test.describe("SelectableTagGroup", () => {
 
   testAxeInThemes();
 
+  test("a disabled tag still shows that it's selected", async ({ page }) => {
+    const fill = (name: string) =>
+      page
+        .getByRole("button", { name })
+        .evaluate((tag) => getComputedStyle(tag).backgroundColor);
+    expect(await fill("Payments")).not.toBe(await fill("Risk"));
+    await page.getByRole("button", { name: "Payments" }).hover({ force: true });
+    expect(await fill("Payments")).not.toBe(await fill("Risk"));
+  });
+
   test("Tab goes from group to group, and the arrows follow the reading direction", async ({
     page,
   }) => {
