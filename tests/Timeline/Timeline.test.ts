@@ -73,6 +73,20 @@ describe("Timeline", () => {
     expect(screen.getByRole("listitem")).not.toHaveTextContent("ago");
   });
 
+  it("shows the time alone before the title at size xs, in composed events too", async () => {
+    const { rerender } = render(Timeline, { items, withChildren: true });
+    const composed = () => screen.getAllByRole("listitem")[3];
+    expect(composed()).toHaveTextContent("now");
+
+    await rerender({ size: "xs" });
+    const shipped = screen.getAllByRole("listitem")[1];
+    expect(shipped).not.toHaveTextContent("ago");
+    expect(composed()).not.toHaveTextContent("now");
+    expect(shipped).toHaveTextContent(
+      /9:00 AM\s*Shipped\s*Left the warehouse\.$/,
+    );
+  });
+
   it("sorts newest first on request", () => {
     render(Timeline, { items, order: "desc" });
 

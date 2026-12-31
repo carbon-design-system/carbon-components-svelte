@@ -6,6 +6,78 @@
 @import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
 @import "./status-tokens";
 
+/// The columns of the `xs` size: the time, the marker, then the text. Every
+/// list and event takes its columns from the timeline, so the times of all
+/// days are in one column.
+/// @access private
+/// @group components
+@mixin timeline-columns {
+  .#{$prefix}--timeline__list,
+  .#{$prefix}--timeline__group,
+  .#{$prefix}--timeline__item {
+    display: grid;
+    column-gap: inherit;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+  }
+
+  // A sticky heading in a row of its own could not leave it, so it spans the
+  // whole day, and an unseen copy of its text holds its place.
+  .#{$prefix}--timeline__group::before,
+  .#{$prefix}--timeline__heading {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+
+  .#{$prefix}--timeline__group[data-heading]::before {
+    @include type-style("heading-compact-01");
+
+    padding-block: $carbon--spacing-03;
+    content: attr(data-heading);
+    visibility: hidden;
+  }
+
+  .#{$prefix}--timeline__heading {
+    align-self: start;
+    grid-row-end: span 2;
+  }
+
+  .#{$prefix}--timeline__group > .#{$prefix}--timeline__list {
+    grid-row: 2;
+  }
+
+  .#{$prefix}--timeline__item > .#{$prefix}--timeline__marker {
+    grid-column: 2;
+  }
+
+  .#{$prefix}--timeline__item > .#{$prefix}--timeline__time {
+    grid-column: 1;
+    grid-row: 1;
+    // Its own end, so an English time on an RTL page lines up too.
+    justify-self: self-end;
+  }
+
+  .#{$prefix}--timeline__item > .#{$prefix}--timeline__line {
+    grid-column: 3;
+    grid-row: 1;
+  }
+
+  .#{$prefix}--timeline__item > .#{$prefix}--timeline__content {
+    grid-column: 3;
+    grid-row: 2;
+  }
+
+  .#{$prefix}--timeline__item::before {
+    grid-column: 2 / 3;
+    inset-inline-start: 50%;
+  }
+
+  .#{$prefix}--timeline__more {
+    grid-column: 3;
+    margin-inline-start: -$carbon--spacing-05;
+  }
+}
+
 /// Timeline: dated events down a rail, each with a marker, a title, a
 /// time, a description and optional content. The rail is a border, so it
 /// follows the theme and forced colors with no image. Each event draws the
@@ -273,6 +345,81 @@
     .#{$prefix}--timeline--alternate .#{$prefix}--timeline__more {
       margin-inline: 0;
       text-align: center;
+    }
+  }
+
+  // Extra small: an event is one line of 32px, with the time in a column
+  // before the rail. The time goes above the title without subgrid, which
+  // the shared column needs, and without day headings on a narrow timeline,
+  // where a date and time would leave the text little room.
+  .#{$prefix}--timeline--xs {
+    display: grid;
+    column-gap: $gap;
+    grid-template-columns: max-content $marker minmax(0, 1fr);
+  }
+
+  .#{$prefix}--timeline--xs > * {
+    grid-column: 1 / -1;
+  }
+
+  .#{$prefix}--timeline--xs
+    .#{$prefix}--timeline__list
+    > .#{$prefix}--timeline__item {
+    padding-block: to-rem(7px);
+  }
+
+  .#{$prefix}--timeline--xs
+    .#{$prefix}--timeline__list
+    > .#{$prefix}--timeline__item::before {
+    inset-block-end: to-rem(-4px);
+    inset-block-start: to-rem(28px);
+  }
+
+  .#{$prefix}--timeline--xs .#{$prefix}--timeline__time {
+    @include type-style("body-compact-01");
+
+    color: $text-primary;
+    white-space: nowrap;
+  }
+
+  .#{$prefix}--timeline--xs .#{$prefix}--timeline__line {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: $carbon--spacing-03;
+  }
+
+  .#{$prefix}--timeline--xs .#{$prefix}--timeline__title,
+  .#{$prefix}--timeline--xs .#{$prefix}--timeline__description {
+    min-inline-size: 0;
+  }
+
+  .#{$prefix}--timeline--xs .#{$prefix}--timeline__description {
+    margin-block-start: 0;
+  }
+
+  .#{$prefix}--timeline--xs .#{$prefix}--timeline__content {
+    margin-block-end: $carbon--spacing-02;
+  }
+
+  .#{$prefix}--timeline--xs > .#{$prefix}--timeline__more {
+    margin-block: 0;
+  }
+
+  .#{$prefix}--timeline--dated {
+    container: #{$prefix}--timeline / inline-size;
+    contain-intrinsic-inline-size: to-rem(672px);
+    min-inline-size: 0;
+  }
+
+  @supports (grid-template-columns: subgrid) {
+    .#{$prefix}--timeline--xs:not(.#{$prefix}--timeline--dated) {
+      @include timeline-columns;
+    }
+
+    @container #{$prefix}--timeline (width >= #{to-rem(672px)}) {
+      .#{$prefix}--timeline--dated {
+        @include timeline-columns;
+      }
     }
   }
 

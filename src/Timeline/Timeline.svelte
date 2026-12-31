@@ -66,14 +66,18 @@
   /**
    * Specify the layout. `"alternate"` puts the events on both sides of a
    * rail down the middle, with the time opposite, when the timeline is wider
-   * than 40rem, and on one side below that.
+   * than 40rem, and on one side below that. It has no effect with
+   * `size="xs"`.
    * @type {"start" | "alternate"}
    */
   export let layout = "start";
 
   /**
-   * Specify the density. `"sm"` tightens the space between events.
-   * @type {"md" | "sm"}
+   * Specify the density. `"sm"` tightens the space between events. `"xs"`
+   * puts the times in a column before the rail, so they can be compared, and
+   * the title and description in one line. With `groupBy="none"`, the time
+   * goes above the title when the timeline is narrower than 42rem.
+   * @type {"md" | "sm" | "xs"}
    */
   export let size = "md";
 
@@ -101,7 +105,8 @@
    * Specify how old an event can be, in milliseconds, and still show how
    * long ago it was beside its time. Older events show the time alone, which
    * also keeps their times from updating. `0` never shows it and `Infinity`
-   * always does.
+   * always does. It has no effect with `size="xs"`, which shows the time
+   * alone.
    */
   export let relativeWithin = 604_800_000;
 
@@ -171,7 +176,8 @@
    */
   export let showLessText = defaultShowLessText;
 
-  import { getContext, onMount } from "svelte";
+  import { getContext, onMount, setContext } from "svelte";
+  import { writable } from "svelte/store";
   import Button from "../Button/Button.svelte";
   import { createAnnouncerChannel } from "../utils/announcer.js";
   import { splitAriaNaming } from "../utils/aria-naming.js";
@@ -211,6 +217,10 @@
   // Undefined outside a `Section`; `$sectionLevel` is read only when it is set.
   /** @type {import("svelte/store").Readable<1 | 2 | 3 | 4 | 5 | 6>} */
   const sectionLevel = getContext("carbon:Section");
+
+  const itemSize = writable(size);
+  $: itemSize.set(size);
+  setContext("carbon:Timeline", { size: itemSize });
 
   /** @type {null | HTMLDivElement} */
   let root = null;
@@ -299,7 +309,9 @@
   bind:this={root}
   class:bx--timeline={true}
   class:bx--timeline--sm={size === "sm"}
-  class:bx--timeline--alternate={layout === "alternate"}
+  class:bx--timeline--xs={size === "xs"}
+  class:bx--timeline--dated={size === "xs" && !grouped}
+  class:bx--timeline--alternate={layout === "alternate" && size !== "xs"}
   class:bx--timeline--sticky={stickyHeaders}
   {id}
   {...rest}
@@ -324,7 +336,10 @@
   >
     {#each timeline.groups as group (group.key)}
       {#if grouped}
-        <li class:bx--timeline__group={true}>
+        <li
+          class:bx--timeline__group={true}
+          data-heading={size === "xs" ? group.label : undefined}
+        >
           {#if group.label !== null}
             <svelte:element
               this={headingTag}

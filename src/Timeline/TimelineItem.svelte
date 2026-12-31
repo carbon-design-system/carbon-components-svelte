@@ -47,7 +47,7 @@
    * Specify how old an event can be, in milliseconds, and still show how
    * long ago it was beside its time. Older events show the time alone, so
    * a long history keeps few live times. `0` never shows it and `Infinity`
-   * always does.
+   * always does. It has no effect in a `Timeline` with `size="xs"`.
    */
   export let relativeWithin = 604_800_000;
 
@@ -81,7 +81,8 @@
    */
   export let statusDescription = defaultStatusDescription;
 
-  import { onMount } from "svelte";
+  import { getContext, onMount } from "svelte";
+  import { readable } from "svelte/store";
   import IconIndicator from "../IconIndicator/IconIndicator.svelte";
   import RelativeTime from "../RelativeTime/RelativeTime.svelte";
   import { getDateTimeFormatter } from "../utils/intl-formatter-cache.js";
@@ -100,6 +101,8 @@
     info: "informative",
     pending: "in-progress",
   };
+
+  const size = getContext("carbon:Timeline")?.size ?? readable("md");
 
   // The server and the first client render know no clock, locale or zone of
   // the browser, so they print "en" and UTC with no relative time. Once
@@ -124,7 +127,9 @@
         zone ? { ...timeFormat, timeZone: zone } : timeFormat,
       ).format(timestamp)
     : "";
+  $: inline = $size === "xs";
   $: relative =
+    !inline &&
     reference !== undefined &&
     isWithinRelative(timestamp, reference, relativeWithin);
   $: kind = status ? KINDS[status] : undefined;
@@ -151,35 +156,57 @@
       <span class:bx--timeline__dot={true}></span>
     {/if}
   </div>
-  {#if titleText || $$slots.titleChildren}
-    <div class:bx--timeline__title={true}>
-      <slot name="titleChildren">{titleText}</slot>
-    </div>
-  {/if}
-  {#if valid}
-    {#if relative}
-      <RelativeTime
-        class="bx--timeline__time"
-        date={time}
-        {now}
-        locale={language}
-        timeZone={zone}
-        let:formatted
-      >
-        {absolute} · <bdi>{formatted}</bdi>
-      </RelativeTime>
-    {:else}
+  {#if inline}
+    {#if valid}
       <time
         class:bx--timeline__time={true}
         datetime={iso}
         dir={localeDirection(language)}>{absolute}</time
       >
     {/if}
-  {/if}
-  {#if descriptionText || $$slots.descriptionChildren}
-    <div class:bx--timeline__description={true}>
-      <slot name="descriptionChildren">{descriptionText}</slot>
+    <div class:bx--timeline__line={true}>
+      {#if titleText || $$slots.titleChildren}
+        <div class:bx--timeline__title={true}>
+          <slot name="titleChildren">{titleText}</slot>
+        </div>
+      {/if}
+      {#if descriptionText || $$slots.descriptionChildren}
+        <div class:bx--timeline__description={true}>
+          <slot name="descriptionChildren">{descriptionText}</slot>
+        </div>
+      {/if}
     </div>
+  {:else}
+    {#if titleText || $$slots.titleChildren}
+      <div class:bx--timeline__title={true}>
+        <slot name="titleChildren">{titleText}</slot>
+      </div>
+    {/if}
+    {#if valid}
+      {#if relative}
+        <RelativeTime
+          class="bx--timeline__time"
+          date={time}
+          {now}
+          locale={language}
+          timeZone={zone}
+          let:formatted
+        >
+          {absolute} · <bdi>{formatted}</bdi>
+        </RelativeTime>
+      {:else}
+        <time
+          class:bx--timeline__time={true}
+          datetime={iso}
+          dir={localeDirection(language)}>{absolute}</time
+        >
+      {/if}
+    {/if}
+    {#if descriptionText || $$slots.descriptionChildren}
+      <div class:bx--timeline__description={true}>
+        <slot name="descriptionChildren">{descriptionText}</slot>
+      </div>
+    {/if}
   {/if}
   {#if $$slots.default}
     <div class:bx--timeline__content={true}>

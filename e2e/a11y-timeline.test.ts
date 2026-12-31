@@ -28,5 +28,8 @@ test.describe("Timeline a11y", () => {
       document.documentElement.setAttribute("dir", "rtl");
     });
     expect.soft((await axe(page)).violations, "gray 100, rtl").toEqual([]);
+
+    await open(page, "only=xs-days");
+    expect.soft((await axe(page)).violations, "size xs").toEqual([]);
   });
 });

@@ -638,7 +638,10 @@ export const SETUPS: Record<string, Setup> = {
       now: DAY,
       items: [{ id: "a", time: DAY - HOUR, titleText: "Up" }],
     },
-    to: { items: [{ id: "b", time: DAY - HOUR, titleText: "Down" }] },
+    to: {
+      items: [{ id: "b", time: DAY - HOUR, titleText: "Down" }],
+      size: "xs",
+    },
   },
   TokenSearch: {
     props: { open: false, facets: FACETS, filters: FILTERS },

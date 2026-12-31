@@ -1,5 +1,10 @@
 <script lang="ts">
-  import { Button, Timeline, TimelineItem } from "carbon-components-svelte";
+  import {
+    Button,
+    CodeSnippet,
+    Timeline,
+    TimelineItem,
+  } from "carbon-components-svelte";
   import Edit from "carbon-components-svelte/icons/Edit.svelte";
 
   // A fixed clock and zone keep the days and relative times the same on
@@ -111,6 +116,56 @@
     { id: "c6", time: at(40, 8), titleText: "Initial release" },
   ];
 
+  const night = [
+    {
+      id: "n1",
+      time: at(1, 16, 40),
+      titleText: "Token of svc-backup renewed",
+      descriptionText: "By the schedule",
+    },
+    {
+      id: "n2",
+      time: at(1, 22, 5),
+      titleText: "Backup started",
+      descriptionText: "file-01 to file-04",
+    },
+    {
+      id: "n3",
+      time: at(0, 2, 12),
+      titleText: "Signed in with a token",
+      descriptionText: "svc-backup, vpn-02",
+      status: "warning" as const,
+    },
+    {
+      id: "n4",
+      time: at(0, 3, 14),
+      titleText: "Alert",
+      descriptionText: "38 GB in an hour, usual is 0.3",
+      status: "error" as const,
+    },
+    {
+      id: "n5",
+      time: at(0, 3, 21),
+      titleText: "Both accounts blocked",
+      descriptionText:
+        "Marte Lien closed the sessions on vpn-02 and vpn-03, and asked the night shift in Tromsø to watch the sign-ins of the backup accounts until eight o'clock",
+      status: "success" as const,
+    },
+    {
+      id: "n6",
+      time: at(0, 3, 30),
+      titleText: "Marte Lien wrote",
+      descriptionText: "Copy the disk before anyone restarts file-01.",
+      icon: Edit,
+    },
+    {
+      id: "n7",
+      titleText: "Look for other uses of the token",
+      descriptionText: "Since December 1",
+      status: "pending" as const,
+    },
+  ];
+
   let expanded = false;
 
   // `?live` leaves the clock to the page, so the relative times tick.
@@ -206,6 +261,32 @@
           locale="en-US"
           timeZone="UTC"
         />
+      </div>
+    {/if}
+
+    {#if only?.startsWith("xs")}
+      <div data-testid="xs" style="max-width: 45rem">
+        <Timeline
+          aria-label="Case 4811"
+          items={night}
+          size="xs"
+          order={params.get("order") === "desc" ? "desc" : "asc"}
+          groupBy={only === "xs-days" ? "day" : "none"}
+          limit={Number(params.get("limit") ?? Infinity)}
+          {now}
+          locale={params.get("locale") ?? "en-US"}
+          timeZone="UTC"
+        >
+          <svelte:fragment slot="content" let:item>
+            {#if item.id === "n4"}
+              <CodeSnippet
+                type="multi"
+                hideCopyButton
+                code={"02:58 svc-backup GET /plans/net 7.3 GB\n03:14 rule out-of-hours: 38 GB"}
+              />
+            {/if}
+          </svelte:fragment>
+        </Timeline>
       </div>
     {/if}
 
