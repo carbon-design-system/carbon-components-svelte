@@ -50,6 +50,11 @@
     z-index: 3;
   }
 
+  .#{$prefix}--data-table-pins--start .#{$prefix}--data-table thead .#{$prefix}--table-column--pinned-start:focus-within,
+  .#{$prefix}--data-table-pins--end .#{$prefix}--data-table thead .#{$prefix}--table-column--pinned-end:focus-within {
+    z-index: 4;
+  }
+
   .#{$prefix}--data-table-pins--start .#{$prefix}--data-table > thead,
   .#{$prefix}--data-table-pins--end .#{$prefix}--data-table > thead {
     z-index: 3;
