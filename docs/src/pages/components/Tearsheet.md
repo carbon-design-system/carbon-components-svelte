@@ -28,6 +28,12 @@ Set `size` to `"narrow"` for a single column. The default is `"wide"`, which spa
 
 <FileSource src="/framed/Tearsheet/TearsheetSizes" />
 
+## Flush body
+
+Set `flush` to remove the body's padding and give its content the height between the header and the footer. Use it for content that scrolls by itself, such as a [DataTable](/components/DataTable#fill-the-pane) or a [ListDetail](/components/ListDetail) with `fill`: its header stays in view, and only the rows scroll. Other content that is taller than the body still scrolls with it.
+
+<FileSource src="/framed/Tearsheet/TearsheetFlush" />
+
 ## Header
 
 Use the `descriptionChildren` slot for a description with markup, such as a link. It replaces `descriptionText` and still describes the dialog. `labelText` renders only with a `titleText`.
