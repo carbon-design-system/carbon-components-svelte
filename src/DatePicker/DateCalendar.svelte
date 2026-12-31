@@ -173,7 +173,8 @@
   let placedValue = value;
   $: if (value && !(placedValue && compareDays(value, placedValue) === 0)) {
     placedValue = value;
-    focusTarget = value;
+    // The arrow keys go on from the day that has the focus.
+    if (!grid?.contains(document.activeElement)) focusTarget = value;
   }
   // Keep the Tab stop in the month on show.
   $: if (

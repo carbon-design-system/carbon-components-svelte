@@ -21,6 +21,21 @@ describe("DateCalendar", () => {
     );
   });
 
+  it("goes on from the focused day when value changes from outside", async () => {
+    const { rerender } = render(DateCalendar, {
+      value: new Date(2024, 2, 15),
+    });
+
+    screen.getByRole("gridcell", { name: "Friday, March 15, 2024" }).focus();
+    await user.keyboard("{ArrowRight}");
+    await rerender({ value: new Date(2024, 2, 4) });
+    await user.keyboard("{ArrowRight}");
+
+    expect(document.activeElement).toHaveAccessibleName(
+      "Sunday, March 17, 2024",
+    );
+  });
+
   it.each([
     ["{PageUp}", new Date(2024, 2, 31), "Thursday, February 29, 2024"],
     ["{PageDown}", new Date(2024, 0, 31), "Thursday, February 29, 2024"],
