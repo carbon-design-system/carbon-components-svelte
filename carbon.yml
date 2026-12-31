@@ -771,6 +771,21 @@ assets:
         name: Documentation
         action: link
         url: https://svelte.carbondesignsystem.com/components/CommandPalette
+  comment-field:
+    name: Comment field
+    description: A field of one line that grows with a comment, and says who gets a message.
+    status: experimental
+    type: component
+    platform: web
+    framework: svelte
+    thumbnailPath: './thumbnails/comment-field.svg'
+    demoLinks:
+      - type: other
+        name: Documentation
+        action: link
+        url: https://svelte.carbondesignsystem.com/components/CommentField
+    tags:
+      - input-control
   combo-chart:
     name: Combo chart
     status: stable
