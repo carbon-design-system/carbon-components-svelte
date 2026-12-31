@@ -145,6 +145,20 @@ test.describe("viz activity lanes", () => {
     });
   }
 
+  test("fits a bar around a picture that loads later", async ({ page }) => {
+    await page.setViewportSize({ width: 1000, height: 500 });
+    await page.goto("/viz-activity-lanes.html?view=slot&slow");
+    const width = async (name: string) => {
+      const box = await page.getByRole("button", { name }).boundingBox();
+      return Math.round(box?.width ?? 0);
+    };
+
+    await expect.poll(() => width("15:39, Omar Nasser")).toBe(36);
+    // With a ring of 2px.
+    await expect.poll(() => width("15:31, Lena Vogt")).toBe(24);
+    expect(await width("14:26, Omar Nasser")).toBeGreaterThan(60);
+  });
+
   test("puts bars below each other where they would touch", async ({
     page,
   }) => {

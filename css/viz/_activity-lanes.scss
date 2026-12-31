@@ -220,6 +220,20 @@
     unicode-bidi: plaintext;
   }
 
+  // As wide as its content even where the bar isn't yet, so that a picture
+  // that loads changes its size.
+  .#{$prefix}--viz-lanes__text--slot {
+    flex: none;
+    inline-size: max-content;
+    max-inline-size: calc(100cqi - var(--bx-viz-label-size) - #{to-rem(16px)});
+
+    img,
+    svg {
+      max-block-size: to-rem(20px);
+      vertical-align: middle;
+    }
+  }
+
   @media (any-hover: hover) {
     .#{$prefix}--viz-lanes__bar:hover {
       background: $layer-selected-hover;
@@ -258,6 +272,32 @@
     padding-inline: 7px;
   }
 
+  .#{$prefix}--viz-lanes__bar--picture {
+    padding-inline: 1px;
+
+    .#{$prefix}--viz-lanes__text {
+      display: flex;
+      justify-content: center;
+      min-inline-size: to-rem(20px);
+    }
+  }
+
+  .#{$prefix}--viz-lanes__bar--picture:is(
+      .#{$prefix}--viz-lanes__bar--open,
+      .#{$prefix}--viz-lanes__bar--marked
+    ):not(.#{$prefix}--viz-lanes__bar--later) {
+    padding-inline: 0;
+  }
+
+  // A picture has colors of its own, which would look as if it had happened.
+  .#{$prefix}--viz-lanes__bar--later,
+  .#{$prefix}--viz-lanes__bar--removed {
+    img,
+    svg {
+      opacity: 0.5;
+    }
+  }
+
   // Away from the bar, so it isn't taken for the ring of a lane.
   .#{$prefix}--viz-lanes__bar[aria-pressed="true"] {
     box-shadow:
@@ -272,17 +312,8 @@
 
   // The avatar stands for the name, which screen readers still read.
   @container (max-width: #{to-rem(479.98px)}) {
-    .#{$prefix}--viz-lanes__head,
-    .#{$prefix}--viz-lanes__foot {
-      padding-inline-start: to-rem(56px);
-    }
-
-    .#{$prefix}--viz-lanes__back {
-      inset-inline-start: to-rem(56px);
-    }
-
-    .#{$prefix}--viz-lanes__who {
-      flex-basis: to-rem(56px);
+    .#{$prefix}--viz-lanes {
+      --bx-viz-label-size: #{to-rem(56px)};
     }
 
     .#{$prefix}--viz-lanes__name {
