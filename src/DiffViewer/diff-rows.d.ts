@@ -28,13 +28,39 @@ export interface DiffLine {
   /** The old side of an unchanged line. */
   isTwin: boolean;
   key: string;
+  /** Row of a change's grid. */
+  place: number | undefined;
 }
 
-export interface DiffGroup {
-  /** The index of its first row. */
+export interface DiffDetail {
+  side: "old" | "new";
+  number: number;
+  id?: string | number;
+}
+
+export interface LineDetails<Item extends DiffDetail> {
+  old: Item[];
+  new: Item[];
+}
+
+export type DiffPart<Item extends DiffDetail> = { key: string } & (
+  | { kind: "fold"; fold: DiffFold; isBelowDetails: boolean }
+  | { kind: "code"; lines: DiffLine[] }
+  | {
+      kind: "details";
+      side: "old" | "new";
+      row: DiffRow;
+      place: number | undefined;
+      /** Whether it is the first in its row of the grid. */
+      isFirst: boolean;
+      items: { key: string | number; item: Item }[];
+    }
+);
+
+export interface DiffGroup<Item extends DiffDetail> {
+  /** The index of its first row, folded or not. */
   index: number;
-  changed: boolean;
-  lines: DiffLine[];
+  parts: DiffPart<Item>[];
 }
 
 /** Firefox puts all rows of a grid after the 10,000th in one place. */
@@ -83,21 +109,29 @@ export function buildDiff(
  */
 export function findScope(rows: DiffRow[], index: number): string;
 
-/** Fold the lines that are further than `context` lines from a change. */
+/** The details of each line, by the index of its row. */
+export function placeDetails<Item extends DiffDetail>(
+  rows: DiffRow[],
+  details: ReadonlyArray<Item>,
+): Map<number, LineDetails<Item>>;
+
+/**
+ * Fold the lines that are further than `context` lines from a change. The
+ * rows around a hidden line with details are added to `opened`.
+ */
 export function foldRows(
   rows: DiffRow[],
   context: number,
-  opened: ReadonlySet<number>,
+  opened: [from: number, to: number][],
+  withDetails?: Iterable<number>,
 ): Array<DiffRow | DiffFold>;
 
-/**
- * Group the rows between two folds. With both sides beside each other, each
- * change and each run of unchanged lines is a group.
- */
-export function groupRows(
+/** Group the rows: each change, and each run of unchanged lines. */
+export function groupRows<Item extends DiffDetail>(
   rows: Array<DiffRow | DiffFold>,
   split: boolean,
-): Array<DiffFold | DiffGroup>;
+  placed: ReadonlyMap<number, LineDetails<Item>>,
+): DiffGroup<Item>[];
 
 /** The tokens of each line of `text`. */
 export function tokenizeLines(

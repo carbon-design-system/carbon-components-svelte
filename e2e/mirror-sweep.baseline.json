@@ -134,6 +134,7 @@
     "bx--table-sort__icon-unsorted"
   ],
   "date-picker.html": ["draws other boxes in RTL"],
+  "diff-viewer-details.html": ["bx--diff-viewer__details"],
   "disabled-fields.html": ["bx--text-input"],
   "due-line.html": [
     "bx--due-line__left",

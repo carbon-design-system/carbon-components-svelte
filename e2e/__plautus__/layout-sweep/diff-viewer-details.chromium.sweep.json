@@ -1,0 +1,30 @@
+[
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--diff-viewer__detail > div.note > div.comment > span.bx--user-avatar.bx--user-avatar--sm",
+    "message": "div.bx--diff-viewer__detail > div.note > div.comment > span.bx--user-avatar.bx--user-avatar--sm: 1px outline inside bordered box div.bx--diff-viewer__group:nth-of-type(2) > div.bx--diff-viewer__details.bx--diff-viewer__details--old:nth-of-type(1) > div.bx--diff-viewer__detail > div.note, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--diff-viewer__detail > div.note > div.comment:nth-of-type(1) > span.bx--user-avatar.bx--user-avatar--sm",
+    "message": "div.bx--diff-viewer__detail > div.note > div.comment:nth-of-type(1) > span.bx--user-avatar.bx--user-avatar--sm: 1px outline inside bordered box div.bx--diff-viewer__group:nth-of-type(2) > div.bx--diff-viewer__details.bx--diff-viewer__details--first:nth-of-type(2) > div.bx--diff-viewer__detail > div.note, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--diff-viewer__detail > div.note > div.comment:nth-of-type(2) > span.bx--user-avatar.bx--user-avatar--sm",
+    "message": "div.bx--diff-viewer__detail > div.note > div.comment:nth-of-type(2) > span.bx--user-avatar.bx--user-avatar--sm: 1px outline inside bordered box div.bx--diff-viewer__group:nth-of-type(2) > div.bx--diff-viewer__details.bx--diff-viewer__details--first:nth-of-type(2) > div.bx--diff-viewer__detail > div.note, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.note > div.bx--form-item:nth-of-type(1) > div.bx--text-area__wrapper:nth-of-type(2) > textarea.bx--text-area",
+    "message": "div.note > div.bx--form-item:nth-of-type(1) > div.bx--text-area__wrapper:nth-of-type(2) > textarea.bx--text-area: 2px outline inside bordered box div.bx--diff-viewer__group:nth-of-type(4) > div.bx--diff-viewer__details.bx--diff-viewer__details--first > div.bx--diff-viewer__detail > div.note, both on rgb(255, 255, 255)"
+  }
+]

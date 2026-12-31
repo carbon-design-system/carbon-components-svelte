@@ -22,6 +22,7 @@ import DatePicker from "../DatePicker/DatePicker.test.svelte";
 import DatePickerProps from "../DatePicker/DatePickerProps.test.svelte";
 import DatePickerSelectedDates from "../DatePicker/DatePickerSelectedDates.test.svelte";
 import { getDayByNumber, openCalendar } from "../DatePicker/helpers";
+import DiffViewerDetails from "../DiffViewer/DiffViewerDetails.test.svelte";
 import { openMenu, optionTexts } from "../MultiSelect/helpers";
 import SelectableTileGroup from "../Tile/SelectableTileGroup.test.svelte";
 import CheckboxGroupField from "../form-field-contract/fixtures/CheckboxGroupField.test.svelte";
@@ -97,6 +98,22 @@ export const cases: CollectionCase[] = [
     check: () => {
       expect(screen.getAllByText("Charlie")).not.toHaveLength(0);
       expect(screen.queryByText("Alpha")).not.toBeInTheDocument();
+    },
+  },
+  {
+    name: "DiffViewer",
+    component: DiffViewerDetails,
+    prop: "details",
+    props: { oldText: "a\nb", newText: "a\nc" },
+    initial: () => [{ id: "first", side: "new", number: 1 }],
+    replacement: () => [{ id: "second", side: "new", number: 2 }],
+    check: () => {
+      expect(
+        screen.getByRole("textbox", { name: "Reply to second" }),
+      ).toBeInTheDocument();
+      expect(
+        screen.queryByRole("textbox", { name: "Reply to first" }),
+      ).not.toBeInTheDocument();
     },
   },
   {
