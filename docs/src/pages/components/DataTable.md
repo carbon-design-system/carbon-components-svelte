@@ -423,7 +423,7 @@ Set `columnAlign` in `headers` to align a column's header and cells. Values are 
 
 ### Numbers
 
-Set `kind: "number"` in a header for a column of numbers. The header and cells stand at the right edge, in right-to-left text too, so the ones line up in every language. All digits have the same width, a minus stays in front of its number, and `null` and `undefined` show a dash.
+Set `kind: "number"` in a header for a column of numbers. The header and cells stand at the right edge, in right-to-left text too, so the ones line up in every language. All digits have the same width, a minus stays in front of its number, and `null` and `undefined` show a dash. A sort puts them last in both directions.
 
 Rows keep the plain number, so sorting, filters and totals work with it. The table writes it in its `locale`, which defaults to the runtime locale. Set `format` to `Intl.NumberFormat` options, such as a currency or a sign. Thousands are separated in every locale; set `useGrouping: false` for years and ids.
 
@@ -1573,7 +1573,7 @@ Set `groupBy` to a column key, or to a function that names a group, to put rows 
 
 A click on a heading collapses its group. Bind to `collapsedGroups` to read or set which groups are collapsed, by name.
 
-- **Sorting** moves rows inside their group. Sorting by the grouped column moves the groups, also as one of [several columns](#several-columns).
+- **Sorting** moves rows inside their group. Sorting by the grouped column moves the groups, and sorting by a column with a `summary` puts them in the order of their totals. A group without a total goes last. With [several columns](#several-columns), groups that are equal in the first one of these go by the next.
 - **Searching** updates the counts and totals. A group with no match goes away.
 - **Selecting** a group with `batchSelection` selects all its rows.
 
