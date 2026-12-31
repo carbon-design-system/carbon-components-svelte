@@ -61,6 +61,38 @@ describe("buildDiff", () => {
     ]);
   });
 
+  it("keeps a change whole when an empty line was added inside it", () => {
+    const before = `const LIMIT = millis(5000);
+
+const LIFETIME = minutes(30);
+
+connect(LIFETIME);
+close();`;
+    const after = `const LIMIT = millis(5000);
+
+/** The slowest took 1.9 s. */
+const SOCKET = seconds(3);
+
+const LIFETIME = minutes(10);
+
+connect(LIFETIME);
+timeout(SOCKET);
+close();`;
+    const { rows } = buildDiff(before, after);
+    expect(
+      rows
+        .filter((row) => row.change)
+        .map((row) => `${row.text}|${row.text.slice(...row.words)}`),
+    ).toEqual([
+      "const LIFETIME = minutes(30);|30",
+      "/** The slowest took 1.9 s. */|/** The slowest took 1.9 s. */",
+      "const SOCKET = seconds(3);|const SOCKET = seconds(3);",
+      "|",
+      "const LIFETIME = minutes(10);|10",
+      "timeout(SOCKET);|timeout(SOCKET);",
+    ]);
+  });
+
   it("marks the words that differ in a line and its replacement", () => {
     const { rows } = buildDiff("return wait(attempt);", "return wait(1);");
     expect(rows.map((row) => row.text.slice(...row.words))).toEqual([
