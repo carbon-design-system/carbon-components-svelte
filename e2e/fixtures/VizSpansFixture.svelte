@@ -111,65 +111,140 @@
       { start: tool[0], duration: tool[1], group: "Tool", failed: call.failed },
     ],
   }));
+
+  // One night of batch jobs: `?marks=now,due` picks the marks, in minutes
+  // after 22:00.
+  const params = new URLSearchParams(window.location.search);
+  const minute = (value: number) => Date.UTC(2027, 0, 11, 22, value);
+  const night = [
+    ["Card files in", 0, 24],
+    ["Payments clearing", 24, 31],
+    ["Postings to accounts", 55, 135],
+    ["Interest accrual", 295, 26],
+    ["Fees", 321, 22],
+    ["General ledger", 343, 48],
+    ["Balances for channels", 391, 31],
+    ["Open online systems", 422, 19],
+  ].map(([name, from, length], i) => ({
+    id: i,
+    name: String(name),
+    kind: i < 3 ? "Ran" : "Planned",
+    start: minute(Number(from)),
+    end: minute(Number(from) + Number(length)),
+  }));
+  const MARKS = {
+    now: { x: minute(287), label: "Now 02:47" },
+    clock: { x: minute(287), label: "" },
+    late: { x: minute(438), label: "Now 05:18" },
+    restart: { x: minute(304), label: "Last restart 03:04" },
+    due: {
+      x: minute(450),
+      label: "Branches open 05:30",
+      kind: "error" as const,
+    },
+    short: { x: minute(450), label: "Open 05:30", kind: "error" as const },
+    warning: { x: minute(120), label: "Backup", kind: "warning" as const },
+    success: { x: minute(60), label: "Files", kind: "success" as const },
+    info: { x: minute(180), label: "Shift", kind: "info" as const },
+    out: { x: minute(900), label: "ATMs 13:00" },
+  };
+  const marks = params.get("marks")?.split(",") as
+    (keyof typeof MARKS)[] | undefined;
+  let clock = 287;
+  $: current = {
+    ...MARKS,
+    clock: {
+      x: minute(clock),
+      label: `現在の処理時刻 ${new Date(minute(clock)).toISOString().slice(11, 16)}`,
+    },
+  };
 </script>
 
-<Stack gap={7} style="max-inline-size: 44rem">
-  <h1 class="bx--visually-hidden">Spans</h1>
-  <SpanWaterfall
-    data={checkout}
-    id="id"
-    parent="parent"
-    start="start"
-    duration="ms"
-    label="name"
-    group="service"
-    failed="failed"
-    title="POST /checkout"
-    data-testid="trace"
-  />
-  <SpanWaterfall
-    data={run}
-    id="id"
-    parent={() => null}
-    start={() => Number.NaN}
-    parts="parts"
-    label="name"
-    failed="failed"
-    columns={[
-      { key: "tokens", header: "Tokens", align: "end" },
-      { key: "answer", header: "Answer" },
-    ]}
-    criticalPath={false}
-    selectable
-    selected={3}
-    title="Calls of a run"
-    data-testid="run"
-  />
-  <SpanWaterfall
-    data={checkout}
-    id="id"
-    parent="parent"
-    start="start"
-    duration="ms"
-    label="name"
-    collapsed={["api"]}
-    size="sm"
-    title="Small and folded"
-  />
-  <SpanWaterfall
-    loading
-    data={[]}
-    id="id"
-    parent="id"
-    start="id"
-    title="Loading"
-  />
-  <SpanWaterfall
-    error
-    data={[]}
-    id="id"
-    parent="id"
-    start="id"
-    title="Failed"
-  />
-</Stack>
+{#if marks}
+  <div data-testid="marks" style="max-inline-size: 50rem; padding: 1rem">
+    <SpanWaterfall
+      data={night}
+      id="id"
+      parent={() => null}
+      start="start"
+      end="end"
+      label="name"
+      group="kind"
+      groups={{ Ran: "var(--cds-border-strong)", Planned: "info" }}
+      criticalPath={false}
+      absolute
+      utc
+      locale="en-GB"
+      size="lg"
+      domain={[minute(0), minute(540)]}
+      selectable
+      selected={params.has("selected") ? 3 : null}
+      title="Night batch"
+      markers={marks.map((name) => current[name])}
+    />
+    {#if marks.includes("clock")}
+      <button type="button" on:click={() => (clock += 10)}>Later</button>
+    {/if}
+  </div>
+{:else}
+  <Stack gap={7} style="max-inline-size: 44rem">
+    <h1 class="bx--visually-hidden">Spans</h1>
+    <SpanWaterfall
+      data={checkout}
+      id="id"
+      parent="parent"
+      start="start"
+      duration="ms"
+      label="name"
+      group="service"
+      failed="failed"
+      title="POST /checkout"
+      data-testid="trace"
+    />
+    <SpanWaterfall
+      data={run}
+      id="id"
+      parent={() => null}
+      start={() => Number.NaN}
+      parts="parts"
+      label="name"
+      failed="failed"
+      columns={[
+        { key: "tokens", header: "Tokens", align: "end" },
+        { key: "answer", header: "Answer" },
+      ]}
+      criticalPath={false}
+      selectable
+      selected={3}
+      title="Calls of a run"
+      data-testid="run"
+    />
+    <SpanWaterfall
+      data={checkout}
+      id="id"
+      parent="parent"
+      start="start"
+      duration="ms"
+      label="name"
+      collapsed={["api"]}
+      size="sm"
+      title="Small and folded"
+    />
+    <SpanWaterfall
+      loading
+      data={[]}
+      id="id"
+      parent="id"
+      start="id"
+      title="Loading"
+    />
+    <SpanWaterfall
+      error
+      data={[]}
+      id="id"
+      parent="id"
+      start="id"
+      title="Failed"
+    />
+  </Stack>
+{/if}

@@ -109,6 +109,25 @@ describe("SpanWaterfall", () => {
     expect(cells("html").slice(1)).toEqual(["api", "4,500", "$45"]);
   });
 
+  it("reads the marks inside the time range that have a label, in order", () => {
+    render(SpanWaterfall, {
+      options: {
+        markers: [
+          { x: 150, label: "Deadline", kind: "error" },
+          { x: 100, label: "Now" },
+          { x: 50 },
+          { x: 400, label: "Too late" },
+        ],
+      },
+    });
+
+    const marks = within(screen.getAllByRole("list")[0]).getAllByRole(
+      "listitem",
+    );
+    expect(marks.map((mark) => mark.textContent)).toEqual(["Now", "Deadline"]);
+    expect(screen.queryByText("Too late")).toBeNull();
+  });
+
   it("folds the children of a span away", async () => {
     const ontoggle = vi.fn();
     render(SpanWaterfall, { ontoggle });

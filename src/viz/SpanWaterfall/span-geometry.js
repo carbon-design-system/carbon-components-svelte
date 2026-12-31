@@ -33,7 +33,7 @@ const CLOCK_STEPS = [
  * @param {import("./span-geometry.d.ts").TimeLike | undefined} value
  * @returns {number}
  */
-function toTime(value) {
+export function toTime(value) {
   if (value === undefined) return Number.NaN;
   return typeof value === "number" ? value : new Date(value).getTime();
 }

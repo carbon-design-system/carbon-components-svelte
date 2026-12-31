@@ -1,5 +1,32 @@
+import type { Page } from "statius/test";
 import { testAxeInThemes } from "./helpers/axe-themes";
 import { expect, test } from "./helpers/host";
+
+const measureMarks = (page: Page) =>
+  page.getByTestId("marks").evaluate((node) => {
+    const boxes = (selector: string) =>
+      Array.from(node.querySelectorAll(selector))
+        .filter((item) => getComputedStyle(item).visibility !== "hidden")
+        .map((item) => item.getBoundingClientRect());
+    const labels = boxes(".bx--viz-spans__mark-label");
+    const lines = boxes(".bx--viz-spans__mark");
+    const texts = [...labels, ...boxes(".bx--viz-spans__tick")];
+    const covers = (a: DOMRect, b: DOMRect) =>
+      a.left < b.right &&
+      b.left < a.right &&
+      a.top < b.bottom &&
+      b.top < a.bottom;
+    return {
+      tops: lines.map(({ top }) => Math.round(top)),
+      firstRow: Math.round(boxes("tbody")[0].top),
+      reach: lines.map(({ bottom }, i) => bottom >= labels[i].bottom),
+      covered: labels.filter((label) =>
+        [...lines, ...texts].some(
+          (other) => other !== label && covers(label, other),
+        ),
+      ).length,
+    };
+  });
 
 test.describe("viz spans", () => {
   test.beforeEach(async ({ page }) => {
@@ -27,6 +54,41 @@ test.describe("viz spans", () => {
       expect(Math.min(...gaps)).toBeGreaterThan(0);
     });
   }
+
+  test("a mark runs from the first row to its label, which covers no other text", async ({
+    page,
+  }) => {
+    for (const marks of ["now,due", "now,restart,due", "late,due"]) {
+      for (const width of [800, 390]) {
+        await page.setViewportSize({ width, height: 900 });
+        await page.goto(`/viz-spans.html?marks=${marks}`);
+        await expect
+          .poll(
+            async () => (await measureMarks(page)).covered,
+            `${marks} at ${width}`,
+          )
+          .toBe(0);
+        const { tops, firstRow, reach } = await measureMarks(page);
+        expect(new Set(tops)).toEqual(new Set([firstRow]));
+        expect(reach).not.toContain(false);
+      }
+    }
+  });
+
+  test("the label of a mark that moves on covers no other text", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 800, height: 900 });
+    await page.goto("/viz-spans.html?marks=clock,due");
+    const labels = page.locator(".bx--viz-spans__mark-label");
+    for (const time of ["02:57", "03:07", "03:17", "03:27", "03:37"]) {
+      await page.getByRole("button", { name: "Later" }).click();
+      await expect(labels.first()).toContainText(time);
+      await expect
+        .poll(async () => (await measureMarks(page)).covered, time)
+        .toBe(0);
+    }
+  });
 
   test("every bar has an edge in forced colors", async ({ page }) => {
     await page.emulateMedia({ forcedColors: "active" });
