@@ -94,7 +94,7 @@ The arrow keys go from event to event: left and right in a lane, up and down to 
 
 ## Pick a moment
 
-Press an event to pick it. What came after it turns into an outline. Bind to `selected` to show how things were at that moment, and press the event again to let go.
+Press an event to pick it. The axis shows its time, and what came after it turns into an outline. Bind to `selected` to show how things were at that moment, and press the event again to let go.
 
 <ActivityLanes
   label="Changes to the plan"
@@ -104,6 +104,22 @@ Press an event to pick it. What came after it turns into an outline. Bind to `se
   utc
   bind:selected
 />
+
+## Play the events
+
+Set `playable` for a button that selects the events one after another, in the order of their `start`. It goes on after the selected event. `playInterval` is the time for each one. A click or a key in the chart stops it, and a click on an event keeps that event selected.
+
+`select` doesn't fire while it plays, so bind to `selected` to follow along. Bind to `playing` to start and stop from a button of your own.
+
+<ActivityLanes
+  label="Work on the poster"
+  lanes={studio}
+  events={drawings}
+  utc
+  playable
+/>
+
+With reduced motion, the line jumps from event to event instead of gliding.
 
 ## Events that belong together
 
