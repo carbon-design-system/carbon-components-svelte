@@ -42,3 +42,26 @@
     <DatePickerInput labelText="Start date" placeholder="mm/dd/yyyy" />
   </DatePicker>
 </div>
+<!-- Ranges whose fields differ in what is above and below the input. -->
+<div data-testid="range-message" style="margin: 1rem;">
+  <DatePicker datePickerType="range">
+    <DatePickerInput
+      labelText="From"
+      invalid
+      invalidText="Enter a date after the last freeze, which ended on March 12."
+    />
+    <DatePickerInput labelText="To" helperText="The last day." />
+  </DatePicker>
+</div>
+<div data-testid="range-label" style="margin: 1rem;">
+  <DatePicker datePickerType="range">
+    <DatePickerInput labelText="First day of the change freeze" />
+    <DatePickerInput labelText="To" helperText="The last day." />
+  </DatePicker>
+</div>
+<div data-testid="range-hidden-label" style="margin: 1rem;">
+  <DatePicker datePickerType="range">
+    <DatePickerInput labelText="From" helperText="The first day." />
+    <DatePickerInput labelText="To" hideLabel />
+  </DatePicker>
+</div>
