@@ -265,6 +265,22 @@ test.describe("Timeline", () => {
     expect(sm).toBeLessThan(md);
   });
 
+  for (const [only, testId, width] of [
+    ["alternate", "alternate", 640],
+  ] as const) {
+    test(`has a width in a flex row: ${only}`, async ({ page }) => {
+      await page.setViewportSize({ width: 1000, height: 900 });
+      await open(page, `only=${only}`);
+      await page.getByTestId(testId).evaluate((node) => {
+        node.style.display = "flex";
+      });
+      expect((await box(page, ".bx--timeline")).width).toBe(width);
+
+      await page.setViewportSize({ width: 390, height: 900 });
+      expect((await box(page, ".bx--timeline")).width).toBe(358);
+    });
+  }
+
   test("shows nothing in motion", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await open(page);
