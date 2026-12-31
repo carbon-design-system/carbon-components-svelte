@@ -106,6 +106,21 @@ assets:
         name: Documentation
         action: link
         url: https://svelte.carbondesignsystem.com/components/ActionSet
+  address-form:
+    name: Address form
+    description: The fields of an address in the order of its country, with its postal code and regions.
+    status: experimental
+    type: component
+    platform: web
+    framework: svelte
+    thumbnailPath: './thumbnails/address-form.svg'
+    demoLinks:
+      - type: other
+        name: Documentation
+        action: link
+        url: https://svelte.carbondesignsystem.com/components/AddressForm
+    tags:
+      - form
   agent-avatar:
     name: Agent avatar
     description: A square with a creature for a software agent, with its status and the color of the person who answers for it, next to the round avatars of people.
