@@ -378,12 +378,27 @@
     if (!filled) return;
     // Hidden, such as in a closed tab. It is measured when it shows.
     if (filled.getClientRects().length === 0) return;
+    if (!bounded && ref) {
+      // The parent can get a height later, such as from a breakpoint up.
+      // eslint-disable svelte/no-dom-manipulating -- set back in the same pass
+      ref.classList.add("bx--virtual-list--fill");
+      ref.style.height = "100%";
+      const height = ref.clientHeight;
+      ref.classList.remove("bx--virtual-list--fill");
+      ref.style.height = `${containerHeight}px`;
+      // eslint-enable svelte/no-dom-manipulating
+      if (height > 0) {
+        fillHeight = height;
+        bounded = true;
+      }
+      return;
+    }
     if (filled.clientHeight > 0) {
       fillHeight = filled.clientHeight;
       return;
     }
     const parent = ref?.parentElement;
-    if (filled !== ref || !parent || !bounded) return;
+    if (filled !== ref || !parent) return;
     // `contain: size` leaves the list without a height in a parent that has
     // none of its own, rather than as tall as all of its items. Such a parent
     // grows with the list, and one that is closed to nothing doesn't.
@@ -404,9 +419,31 @@
     bounded = true;
     if (!element) return;
     measureFill();
-    if (typeof ResizeObserver !== "undefined") {
-      stopFill = observeResize(element, measureFill);
-    }
+    watchFill();
+  }
+
+  function watchFill() {
+    if (!filled || typeof ResizeObserver === "undefined") return;
+    const parent = filled === ref ? filled.parentElement : null;
+    const stopList = observeResize(filled, handleFillResize);
+    const stopParent = parent
+      ? observeResize(parent, handleFillResize)
+      : undefined;
+    stopFill = () => {
+      stopList();
+      stopParent?.();
+    };
+  }
+
+  function handleFillResize() {
+    const wasBounded = bounded;
+    measureFill();
+    if (bounded === wasBounded) return;
+    // The list gets another height in this same frame, which the browser
+    // reports as a ResizeObserver loop if it is still observed.
+    stopFill();
+    const frame = requestAnimationFrame(watchFill);
+    stopFill = () => cancelAnimationFrame(frame);
   }
 
   // Rows in a parent list sit straight in its flow, where a margin such as

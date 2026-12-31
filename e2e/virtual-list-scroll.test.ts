@@ -42,6 +42,34 @@ test.describe("VirtualList scrolling", () => {
     await expect.poll(() => lastRow(page)).toBeGreaterThan(before + 6);
   });
 
+  test("fill follows a parent that gets a height and loses it", async ({
+    page,
+  }) => {
+    await page.goto("/virtual-list-scroll.html?auto");
+    // The browser reports a resize that sets off another in one frame.
+    await page.evaluate(() => {
+      window.addEventListener("error", ({ message }) => {
+        document.body.dataset.error = message;
+      });
+    });
+    const list = page.getByTestId("list");
+    for (const [parent, height] of [
+      ["auto", "200px"],
+      ["360px", "360px"],
+      ["auto", "200px"],
+      ["500px", "500px"],
+    ]) {
+      await page.getByTestId("pane").evaluate((pane, parent) => {
+        pane.style.height = parent;
+      }, parent);
+      await expect(list).toHaveCSS("height", height);
+    }
+    await expect.poll(() => lastRow(page)).toBeGreaterThan(11);
+    expect(await page.evaluate(() => document.body.dataset.error)).toBe(
+      undefined,
+    );
+  });
+
   test("fill is containerHeight tall in a parent without a height", async ({
     page,
   }) => {
