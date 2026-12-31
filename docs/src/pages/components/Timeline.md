@@ -126,11 +126,19 @@ Set `size` to control the space between events. The default is `"md"`. Set it to
 
 <Timeline aria-label="Account history, small" items={events} size="sm" {now} timeZone="UTC" />
 
+### Extra small
+
+Set `size` to `"xs"` to compare the times of many events, such as the ones of a security case or a night shift. The times stand in a column before the rail, and the title and description share a line. The description goes below the title when there is no room for it. Each event shows its time alone, without how long ago it was.
+
+<FileSource src="/framed/Timeline/CaseTimeline" />
+
+With `groupBy="none"`, each time has a date too. The time then goes above the title when the timeline is narrower than 42rem. Set `timeFormat={{ timeStyle: "short" }}` for events of one day.
+
 ## Layout
 
 ### Alternate
 
-Set `layout` to `"alternate"` to put the events on both sides of a rail down the middle, with the time opposite each. It needs room: below a timeline width of 40rem, it falls back to one side, and it reads the timeline's own width, not the window's.
+Set `layout` to `"alternate"` to put the events on both sides of a rail down the middle, with the time opposite each. It needs room: below a timeline width of 40rem, it falls back to one side, and it reads the timeline's own width, not the window's. It has no effect with `size="xs"`.
 
 <Timeline aria-label="Order, alternating" items={order} layout="alternate" {now} timeZone="UTC" />
 
