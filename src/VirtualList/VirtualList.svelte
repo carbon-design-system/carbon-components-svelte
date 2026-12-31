@@ -457,9 +457,9 @@
     stopFill = () => cancelAnimationFrame(frame);
   }
 
-  // Rows in a parent list sit straight in its flow, where a margin such as
-  // ContainedList's 1px overlap changes how far each row advances. Read once:
-  // the measurer is created with the component.
+  // Rows in a parent list sit straight in its flow, where a margin changes how
+  // far each row advances. Read once: the measurer is created with the
+  // component.
   const heightMeasurer = createHeightMeasurer({
     onMeasure: handleMeasure,
     includeMargins: Boolean(spacerTag),

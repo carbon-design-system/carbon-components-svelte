@@ -25,8 +25,7 @@ function readEntryHeight(entry) {
 
 /**
  * The vertical margins of an element, which its border box leaves out. Rows
- * that sit straight in a list, such as ContainedList items overlapping by 1px,
- * advance by their height plus these.
+ * that sit straight in a list advance by their height plus these.
  *
  * @param {Element} element
  * @returns {number}

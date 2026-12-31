@@ -91,15 +91,12 @@ test.describe("VirtualList spacerTag", () => {
     }
   });
 
-  test("ContainedList advances rows by their overlapped height", async ({
-    page,
-  }) => {
+  test("ContainedList advances rows by their full height", async ({ page }) => {
     const scroller = page.getByTestId("contained-scroller");
     const scrollHeight = () => scroller.evaluate((el) => el.scrollHeight);
 
-    // 5000 rows advancing 47px (48px tall, overlapping by 1px) below a 48px
-    // header. The height holds as the window moves.
-    const expected = 5000 * 47 + 48;
+    // 5000 rows below a 48px header. The height holds as the window moves.
+    const expected = 5000 * 48 + 48;
     await expect.poll(scrollHeight).toBe(expected);
     await scroller.evaluate((el) => {
       el.scrollTop = 120_000;
