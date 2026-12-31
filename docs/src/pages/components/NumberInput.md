@@ -123,8 +123,9 @@ display value is formatted on blur using Intl.NumberFormat. When locale is set,
 the input uses text mode with decimal input.
 
 A group separator has to stand where the locale puts one. With `en-US`, `0,75`
-and `1.234,56` are invalid on blur and on paste, and `value` is `null`. Say so in
-`invalidText`.
+and `1.234,56` are invalid on blur and on paste, `value` is `null`, and a form
+doesn't submit. The field shows `invalidText`, or `requiredInvalidText` if that
+is empty.
 
 <NumberInput locale="de-DE" value={1234.5} labelText="Amount (German)" />
 
