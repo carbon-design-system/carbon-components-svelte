@@ -162,6 +162,25 @@ function removeAffixes(text, affixes) {
   return result;
 }
 
+/** More than digits, signs and separators, which would take from a number. */
+const RE_WORD = /[^\d\s.,'’+\-−()]/;
+
+/**
+ * Remove the `prefix` and `suffix` of a field, which people copy along with
+ * the number ("$48,200", "16 GiB").
+ *
+ * @param {string} raw
+ * @param {string[]} own
+ * @returns {string}
+ */
+export function removeOwnText(raw, own) {
+  const text = raw.replace(RE_INVISIBLE, "");
+  const found = own
+    .map((each) => each.replace(RE_INVISIBLE, ""))
+    .filter((each) => RE_WORD.test(each) && text.includes(each));
+  return found.length > 0 ? removeAffixes(raw, found) : raw;
+}
+
 /**
  * Whether each group separator stands where the locale puts one. "0,75" and
  * "1.234,56" don't in en-US: they are numbers of another locale, and lose
