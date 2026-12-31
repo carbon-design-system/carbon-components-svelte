@@ -2838,10 +2838,87 @@
     },
     {
       "component": "HeaderSwitcher",
+      "prop": "allText",
+      "type": "(count: number) => string",
+      "default": "(count) => `All ${count}`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "HeaderSwitcher",
+      "prop": "clearSearchText",
+      "type": "string",
+      "default": "Clear search input",
+      "defaultKind": "text"
+    },
+    {
+      "component": "HeaderSwitcher",
+      "prop": "emptyText",
+      "type": "string",
+      "default": "No items",
+      "defaultKind": "text"
+    },
+    {
+      "component": "HeaderSwitcher",
+      "prop": "errorText",
+      "type": "string",
+      "default": "The list didn't load.",
+      "defaultKind": "text"
+    },
+    {
+      "component": "HeaderSwitcher",
+      "prop": "filterResultsText",
+      "type": "(count: number) => string",
+      "default": "(count) => `${count.toLocaleString()} result${count === 1 ? \"\" : \"s\"} available`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "HeaderSwitcher",
       "prop": "iconDescription",
       "type": "string",
       "default": "Switch account",
       "defaultKind": "text"
+    },
+    {
+      "component": "HeaderSwitcher",
+      "prop": "loadingText",
+      "type": "string",
+      "default": "Loading",
+      "defaultKind": "text"
+    },
+    {
+      "component": "HeaderSwitcher",
+      "prop": "noResultsText",
+      "type": "(value: string) => string",
+      "default": "(value) => `No results for \"${value}\"`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "HeaderSwitcher",
+      "prop": "recentText",
+      "type": "string",
+      "default": "Last used",
+      "defaultKind": "text"
+    },
+    {
+      "component": "HeaderSwitcher",
+      "prop": "retryText",
+      "type": "string",
+      "default": "Try again",
+      "defaultKind": "text"
+    },
+    {
+      "component": "HeaderSwitcher",
+      "prop": "searchLabelText",
+      "type": "string",
+      "default": "Search",
+      "defaultKind": "text"
+    },
+    {
+      "component": "HeaderSwitcher",
+      "prop": "similarText",
+      "type": "(value: string) => string",
+      "default": "(value) => `No match for \"${value}\". Similar:`",
+      "defaultKind": "function"
     },
     {
       "component": "HeaderUtilities",
