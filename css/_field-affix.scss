@@ -127,10 +127,14 @@
     );
   }
 
-  // Numbers end at the unit, so the decimal points of a column line up. The
-  // input runs left to right on every page, so this names the page's side.
+  // Numbers end at the unit, and amounts at the end of the field, so the
+  // decimal points of a column line up. The input runs left to right on every
+  // page, so this names the page's side.
   .#{$prefix}--number
     .#{$prefix}--number__input-wrapper.#{$prefix}--field--suffix
+    input[type],
+  .#{$prefix}--number
+    .#{$prefix}--number__input-wrapper.#{$prefix}--field--amount
     input[type] {
     text-align: right;
 

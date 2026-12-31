@@ -15,6 +15,23 @@
     if (isCustomValid === true) return false;
     return isAutoInvalid;
   }
+
+  /**
+   * @param {string | undefined} locale
+   * @param {Intl.NumberFormatOptions | undefined} options
+   * @param {string | undefined} currency
+   * @returns {Intl.NumberFormat | null}
+   */
+  function getFormatter(locale, options, currency) {
+    if (currency)
+      return getNumberFormatter(locale || "en-US", {
+        currencyDisplay: "narrowSymbol",
+        ...options,
+        style: "currency",
+        currency,
+      });
+    return locale ? getNumberFormatter(locale, options) : null;
+  }
 </script>
 
 <script>
@@ -117,6 +134,20 @@
    */
   export let formatOptions = undefined;
 
+  /**
+   * Specify an ISO 4217 code, such as `"EUR"`, for an amount of money.
+   * Its sign stands in the field on the side `locale` puts it (`"en-US"` when
+   * unset), its digits follow the currency, and an amount is read as people
+   * paste it: `"€1,234.56"`, `"1.234,56 €"` or `"(12.50)"`. Text that isn't
+   * an amount in this currency stays, with `invalidText`.
+   * @type {string | undefined}
+   * @example
+   * ```svelte
+   * <NumberInput currency="EUR" locale="de-DE" hideSteppers value={48200.5} />
+   * ```
+   */
+  export let currency = undefined;
+
   /** Set to `true` to disable the input */
   export let disabled = false;
 
@@ -168,8 +199,8 @@
    * Specify the invalid state text shown when a required field blocks
    * submission. Cleared once the field has a value. `invalid` and
    * `invalidText` take precedence. Without `invalidText`, also shown for
-   * pasted text that isn't a number, and for a group separator in the wrong
-   * place, with `locale`.
+   * pasted text that isn't a number, for a group separator in the wrong
+   * place, with `locale`, and for text that isn't an amount, with `currency`.
    */
   export let requiredInvalidText = "Enter a number";
 
@@ -224,7 +255,7 @@
 
   /**
    * Specify a name attribute for the input.
-   * With `locale` or `allowDecimal`, the form submits the numeric value
+   * With `locale`, `currency` or `allowDecimal`, the form submits the numeric value
    * (for example `1234.5`), not the formatted display text.
    * @type {string | undefined}
    */
@@ -273,6 +304,7 @@
     getLayoutDirection,
     resolveLayoutDirection,
   } from "../utils/layout-direction.js";
+  import { toMoney } from "../utils/money.js";
   import {
     clamp,
     getAffixes,
@@ -337,7 +369,7 @@
     if ((value === null || value === 0) && stepStartValue !== undefined) {
       value = stepStartValue;
       if (useTextMode) {
-        inputValue = formatter ? formatter.format(value) : value.toString();
+        inputValue = toText(value);
       } else if (ref) {
         ref.value = value.toString();
       }
@@ -352,10 +384,11 @@
         min,
         max,
         stepStartValue,
+        money ? currentValue : undefined,
       );
 
       value = newValue;
-      inputValue = formatter ? formatter.format(newValue) : newValue.toString();
+      inputValue = toText(newValue);
     } else {
       // When allowEmpty is false and value is null, set to default value first
       if (!allowEmpty && value === null) {
@@ -383,12 +416,15 @@
   $: autoInvalid =
     value !== null &&
     ((min !== undefined && value < min) || (max !== undefined && value > max));
-  $: formatter = locale ? getNumberFormatter(locale, formatOptions) : null;
+  $: formatter = getFormatter(locale, formatOptions, currency);
+  $: money = currency && formatter ? toMoney(formatter) : null;
+  $: startText = money?.isBefore ? money.sign : prefix;
+  $: endText = money && !money.isBefore ? money.sign : suffix;
   $: affixes =
     formatter && formatOptions?.style && formatOptions.style !== "decimal"
       ? getAffixes(formatter)
       : [];
-  $: useTextMode = allowDecimal || !!locale;
+  $: useTextMode = allowDecimal || !!formatter;
   // Probe the marks with the style being displayed: a locale's money can use
   // other marks than its plain numbers (fr-CH), and a percent shows no
   // decimal mark unless a fraction digit is forced.
@@ -406,9 +442,11 @@
           : undefined,
       ).formatToParts(1234567.8)
     : null;
-  $: groupSeparator = separatorParts
-    ? (separatorParts.find((p) => p.type === "group")?.value ?? "")
-    : "";
+  $: groupSeparator = money
+    ? money.marks.group
+    : separatorParts
+      ? (separatorParts.find((p) => p.type === "group")?.value ?? "")
+      : "";
   $: decimalSeparator = separatorParts
     ? (separatorParts.find((p) => p.type === "decimal")?.value ?? ".")
     : ".";
@@ -425,8 +463,8 @@
   let groupTyped = false;
   // The text after a paste. It can be a number of another locale.
   let pastedText = "";
-  // The text has a group separator in the wrong place, or was pasted and
-  // isn't a number, so it has no value.
+  // The text has a group separator in the wrong place, isn't an amount of
+  // `currency`, or was pasted and isn't a number, so it has no value.
   let textInvalid = false;
   let held = false;
   let textInvalidShown = false;
@@ -492,19 +530,32 @@
     const formatterChanged = formatter !== prevFormatter;
     prevFormatter = formatter;
 
+    // "$12.50" in a euro field has a value once the currency is the dollar.
+    if (money && textInvalid && formatterChanged && value === null) {
+      groupTyped = true;
+      const amount = readNumber(inputValue, money.marks);
+      if (amount !== null) {
+        value = amount;
+        prevValue = amount;
+        dispatch("change", value);
+      }
+    }
+
     if (userInputActive) {
       // Don't interfere with user typing
     } else if (value != null) {
-      const valueStr = formatter ? formatter.format(value) : value.toString();
-      const parsedInput = locale
-        ? parseLocaleValue(
-            inputValue,
-            groupSeparator,
-            decimalSeparator,
-            formatOptions?.style,
-            affixes,
-          )
-        : parse(inputValue);
+      const valueStr = toText(value);
+      const parsedInput = money
+        ? readNumber(inputValue, money.marks)
+        : locale
+          ? parseLocaleValue(
+              inputValue,
+              groupSeparator,
+              decimalSeparator,
+              formatOptions?.style,
+              affixes,
+            )
+          : parse(inputValue);
       // Sync inputValue to value when:
       // - The numeric values differ AND input is valid (preserves "1.0" formatting)
       // - OR value changed programmatically (force sync even if input is temporarily invalid)
@@ -531,6 +582,14 @@
    * @param {boolean} [normalize] Tell thousands from decimals, without a locale.
    */
   function parseText(text, normalize) {
+    if (money) {
+      const { marks, isBefore } = money;
+      // Editing a formatted amount moves its separators, not its digits.
+      return readNumber(groupTyped ? text : text.split(marks.group).join(""), {
+        ...marks,
+        words: [...marks.words, isBefore ? suffix : prefix],
+      });
+    }
     const number = removeOwnText(text, [prefix, suffix]);
     return locale
       ? parseLocaleValue(
@@ -549,7 +608,8 @@
    */
   function readPasted(text) {
     const number = parseText(text, true);
-    if (number !== null && !hasInvalidGroup(text, number)) return number;
+    if (money || (number !== null && !hasInvalidGroup(text, number)))
+      return number;
     return readNumber(text, {
       words: [...affixes, prefix, suffix],
       group: groupSeparator,
@@ -573,6 +633,12 @@
     groupTyped = false;
     textInvalid = false;
     value = parseText(ref.value);
+  }
+
+  /** @param {number} number */
+  function toText(number) {
+    if (money) return money.format(number);
+    return formatter ? formatter.format(number) : number.toString();
   }
 
   /** @param {string} text */
@@ -676,7 +742,9 @@
 
     textInvalid =
       (textInvalid && parsedValue === null) ||
-      (!fromPaste && hasInvalidGroup(input.value, parsedValue));
+      (money
+        ? parsedValue === null && input.value !== ""
+        : !fromPaste && hasInvalidGroup(input.value, parsedValue));
     if (textInvalid) {
       value = null;
       dispatch("change", value);
@@ -690,9 +758,7 @@
     if (!allowEmpty && parsedValue === null && input.value === "") {
       parsedValue = getDefaultValue(stepStartValue, min);
       if (useTextMode) {
-        inputValue = formatter
-          ? formatter.format(parsedValue)
-          : parsedValue.toString();
+        inputValue = toText(parsedValue);
         value = parsedValue;
       } else if (ref) {
         ref.value = parsedValue.toString();
@@ -707,12 +773,12 @@
       // In text mode, normalize invalid input (e.g., "1.5.") back to
       // the last valid value on blur. This provides a clean UX where typos
       // are corrected when the user leaves the field.
-      inputValue = formatter ? formatter.format(value) : value.toString();
+      inputValue = toText(value);
     } else {
       value = parsedValue;
       // Format the display value on blur when locale is set
       if (formatter && value !== null) {
-        inputValue = formatter.format(value);
+        inputValue = toText(value);
       } else if (useTextMode) {
         inputValue = removeOwnText(input.value, [prefix, suffix]);
       }
@@ -791,6 +857,7 @@
       min,
       max,
       stepStartValue,
+      money ? current : undefined,
     );
     if (next === value) return;
     userInputActive = false;
@@ -946,18 +1013,19 @@
       class:bx--number__input-wrapper={true}
       class:bx--number__input-wrapper--warning={showWarn}
       class:bx--number__input-wrapper--ai-label={$aiLabelState === "active"}
-      style:--ccs-prefix-width={prefix
-        ? (prefixWidth ?? estimateTextWidth(prefix))
+      style:--ccs-prefix-width={startText
+        ? (prefixWidth ?? estimateTextWidth(startText))
         : undefined}
-      style:--ccs-suffix-width={suffix
-        ? (suffixWidth ?? estimateTextWidth(suffix))
+      style:--ccs-suffix-width={endText
+        ? (suffixWidth ?? estimateTextWidth(endText))
         : undefined}
-      class:bx--field--prefix={!!prefix}
-      class:bx--field--suffix={!!suffix}
-      class:bx--field--suffix-decorator={!!suffix &&
+      class:bx--field--prefix={!!startText}
+      class:bx--field--suffix={!!endText}
+      class:bx--field--amount={!!money}
+      class:bx--field--suffix-decorator={!!endText &&
         $$slots.decorator &&
         !isFluid}
-      class:bx--field--suffix-icon={!!suffix &&
+      class:bx--field--suffix-icon={!!endText &&
         !isFluid &&
         (readonly ? hideSteppers : showInvalid || showWarn)}
     >
@@ -979,7 +1047,7 @@
         use:preserveFocusSelection={selectTextOnFocus && !effectiveDisabled}
         use:formReset={handleFormReset}
         use:requiredInvalid={{
-          enabled: required || !!locale || textInvalid,
+          enabled: required || !!formatter || textInvalid,
           custom: textInvalid,
           onChange: (missing) => (requiredError = missing && !textInvalid),
         }}
@@ -1009,8 +1077,8 @@
         {required}
         {...controlProps}
         aria-describedby={joinDescribedBy(
-          prefix && prefixId,
-          suffix && suffixId,
+          startText && prefixId,
+          endText && suffixId,
           resolveStatusDescribedBy({
             showInvalid,
             showWarn,
@@ -1053,19 +1121,19 @@
           />
         {/if}
       {/if}
-      {#if prefix}
+      {#if startText}
         <FieldAffix
           id={prefixId}
-          text={prefix}
+          text={startText}
           disabled={effectiveDisabled}
           onMeasure={(width) => (prefixWidth = width)}
         />
       {/if}
-      {#if suffix}
+      {#if endText}
         <FieldAffix
           end
           id={suffixId}
-          text={suffix}
+          text={endText}
           disabled={effectiveDisabled}
           onMeasure={(width) => (suffixWidth = width)}
         />

@@ -102,6 +102,64 @@ test.describe("prefix and suffix", () => {
     await expect(field).toHaveAttribute("aria-invalid", "true");
   });
 
+  for (const query of ["ltr", "rtl"]) {
+    test(`an amount ends at the end of the field, ${query}`, async ({
+      page,
+    }) => {
+      await page.goto(`/field-affix.html?${query}`);
+      const isRtl = query === "rtl";
+      const inset = (box: { left: number; right: number }, of: typeof box) =>
+        isRtl ? box.left - of.left : of.right - box.right;
+
+      const cap = await edges(page, "Cap");
+      expect(cap.textAlign).toBe(isRtl ? "left" : "right");
+      near(inset(cap.value, cap.field), 16);
+
+      const payment = await edges(page, "Payment");
+      if (!payment.icon) throw new Error("no icon");
+      near(inset(payment.icon, payment.field), 16);
+      near(inset(payment.value, payment.field), 48);
+    });
+  }
+
+  test("a pasted amount is read, and undo takes it back", async ({
+    page,
+    context,
+  }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await page.goto("/field-affix.html");
+    const field = page.getByLabel("Payment");
+    const paste = async (text: string) => {
+      await page.evaluate((text) => navigator.clipboard.writeText(text), text);
+      await page.keyboard.press("ControlOrMeta+V");
+    };
+
+    await field.click();
+    await page.keyboard.press("ControlOrMeta+A");
+    await paste("$9,000.00");
+    await expect(field).toHaveValue("$9,000.00");
+    await expect(field).toHaveAttribute("aria-invalid", "true");
+
+    await page.keyboard.press("ControlOrMeta+z");
+    await expect(field).toHaveValue("12,500.00");
+
+    await page.keyboard.press("ControlOrMeta+A");
+    await paste("9.000,50 €");
+    await expect(field).not.toHaveAttribute("aria-invalid", "true");
+    await page.keyboard.press("Tab");
+    await expect(field).toHaveValue("9,000.50");
+
+    // Digits pasted between others are an edit.
+    await field.evaluate((input) =>
+      (input as HTMLInputElement).setSelectionRange(1, 1),
+    );
+    await field.focus();
+    await paste("12");
+    await expect(field).toHaveValue("912,000.50");
+    await page.keyboard.press("Tab");
+    await expect(field).toHaveValue("912,000.50");
+  });
+
   test("a press on the unit focuses the field", async ({ page }) => {
     await page.goto("/field-affix.html");
     const { suffix } = await edges(page, "Timeout");

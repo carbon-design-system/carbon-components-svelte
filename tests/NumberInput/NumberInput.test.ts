@@ -1482,6 +1482,175 @@ describe("NumberInput", () => {
     });
   });
 
+  describe("currency", () => {
+    /** Paste over the whole text, or `data` into the middle of it. */
+    const paste = (input: HTMLElement, text: string, data = text) =>
+      fireEvent.input(input, {
+        target: { value: text },
+        inputType: "insertFromPaste",
+        data,
+      });
+
+    const props = { value: 48200.5, currency: "EUR", hideSteppers: true };
+
+    it.each([
+      { locale: undefined, text: "48,200.50", sign: "before" },
+      { locale: "de-DE", text: "48.200,50", sign: "after" },
+    ])(
+      "shows the sign $sign the number in $locale",
+      ({ locale, text, sign }) => {
+        render(NumberInput, { props: { ...props, locale } });
+
+        const input = screen.getByRole("textbox", { description: "€" });
+        expect(input).toHaveValue(text);
+        const side = sign === "before" ? "start" : "end";
+        expect(screen.getByText("€")).toHaveClass(`bx--field-affix--${side}`);
+      },
+    );
+
+    it("reads a pasted amount of another locale, and formats it on leaving", async () => {
+      const onchange = vi.fn();
+      render(NumberInput, { props: { ...props, onchange } });
+      const input = screen.getByRole("textbox");
+
+      await paste(input, "1.234,56 €");
+      expect(screen.getByTestId("bound")).toHaveTextContent("1234.56");
+      expect(input).toHaveValue("1.234,56 €");
+
+      await fireEvent.change(input);
+      expect(input).toHaveValue("1,234.56");
+      expect(onchange.mock.calls.map(([event]) => event.detail)).toEqual([
+        1234.56,
+      ]);
+    });
+
+    it("keeps an amount in another currency, without a value", async () => {
+      render(NumberInput, {
+        props: { ...props, invalidText: "Enter an amount in euros." },
+      });
+      const input = screen.getByRole("textbox");
+
+      await paste(input, "$12,500.00");
+      expect(screen.getByRole("alert")).toHaveTextContent(
+        "Enter an amount in euros.",
+      );
+      await fireEvent.change(input);
+
+      expect(input).toHaveValue("$12,500.00");
+      expect(input).toBeInvalid();
+      expect(screen.getByTestId("bound")).toHaveTextContent("null");
+    });
+
+    it("keeps typed text that isn't an amount, with an error on leaving", async () => {
+      render(NumberInput, { props });
+      const input = screen.getByRole("textbox");
+
+      await user.clear(input);
+      await user.type(input, "12 or 13");
+      expect(input).toBeValid();
+      await user.tab();
+
+      expect(input).toHaveValue("12 or 13");
+      expect(screen.getByRole("alert")).toHaveTextContent("Enter a number");
+    });
+
+    it("reads kept text again when the currency changes", async () => {
+      const onchange = vi.fn();
+      const { rerender } = render(NumberInput, {
+        props: { ...props, onchange },
+      });
+      const input = screen.getByRole("textbox");
+      await paste(input, "$12,500");
+      await fireEvent.change(input);
+
+      await rerender({ ...props, onchange, value: null, currency: "USD" });
+
+      expect(input).toHaveValue("12,500.00");
+      expect(input).toBeValid();
+      expect(screen.getByTestId("bound")).toHaveTextContent("12500");
+      expect(onchange.mock.lastCall?.[0].detail).toBe(12500);
+    });
+
+    it.each([
+      { piece: "99", text: "48,99200.50", value: "4899200.5", shown: true },
+      { piece: "1.5", text: "48,1.5200.50", value: "null", shown: false },
+    ])(
+      "reads the whole text after $piece is pasted into it",
+      async ({ piece, text, value, shown }) => {
+        render(NumberInput, { props });
+        const input = screen.getByRole("textbox");
+
+        await paste(input, text, piece);
+        await fireEvent.change(input);
+
+        expect(screen.getByTestId("bound")).toHaveTextContent(value);
+        expect(input).toHaveValue(shown ? "4,899,200.50" : text);
+      },
+    );
+
+    it("keeps the digits when one is deleted from a formatted amount", async () => {
+      render(NumberInput, { props });
+      const input = screen.getByRole("textbox");
+
+      await fireEvent.input(input, { target: { value: "48,20.50" } });
+      await fireEvent.change(input);
+
+      expect(input).toHaveValue("4,820.50");
+    });
+
+    it("changes the sign and the digits with the currency and locale, not the value", async () => {
+      const { rerender } = render(NumberInput, { props });
+      const input = screen.getByRole("textbox", { description: "€" });
+
+      await rerender({ ...props, currency: "KWD", locale: "de-DE" });
+      expect(input).toHaveValue("48.200,500");
+      expect(input).toHaveAccessibleDescription("KWD");
+
+      await rerender({ ...props, currency: "JPY" });
+      expect(input).toHaveAccessibleDescription("¥");
+      expect(screen.getByTestId("bound")).toHaveTextContent("48200.5");
+    });
+
+    it.each([
+      { currency: "EUR", text: "48.200" },
+      { currency: "JPY", text: "12.345" },
+    ])(
+      "keeps $text $currency as an error, not as a smaller amount",
+      async ({ currency, text }) => {
+        render(NumberInput, { props: { ...props, currency } });
+        const input = screen.getByRole("textbox");
+
+        await user.clear(input);
+        await user.type(input, text);
+        await user.tab();
+
+        expect(input).toHaveValue(text);
+        expect(input).toBeInvalid();
+        expect(screen.getByTestId("bound")).toHaveTextContent("null");
+      },
+    );
+
+    it("keeps the cents when stepping", async () => {
+      render(NumberInput, { props: { ...props, value: 12.5 } });
+
+      await user.click(screen.getByRole("textbox"));
+      await user.keyboard("{ArrowUp}");
+
+      expect(screen.getByRole("textbox")).toHaveValue("13.50");
+    });
+
+    it("is invalid out of range", async () => {
+      render(NumberInput, { props: { ...props, min: 0, max: 1000 } });
+      const input = screen.getByRole("textbox");
+      expect(input).toBeInvalid();
+
+      await paste(input, "1.000,00 €");
+      expect(input).toBeValid();
+      await paste(input, "(12.50)");
+      expect(input).toBeInvalid();
+    });
+  });
+
   describe("click:stepper event", () => {
     it.each([
       ["up", "Increment", 6],
