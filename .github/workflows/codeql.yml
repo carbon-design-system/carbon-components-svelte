@@ -59,12 +59,27 @@ jobs:
       - uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           category: /language:${{ matrix.language }}
-      # CodeQL's own check doesn't fail for an alert of medium severity.
+
+  # CodeQL's own check doesn't fail for an alert of medium severity. The
+  # alerts are those of the whole PR, so this waits for every language.
+  alerts:
+    name: open alerts
+    needs: analyze
+    if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      security-events: read
+    steps:
       - name: Fail on open alerts
-        if: github.event_name == 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
+          ANALYZE: ${{ needs.analyze.result }}
         run: |
+          if [ "$ANALYZE" != "success" ]; then
+            echo "::error::The scan didn't finish: $ANALYZE"
+            exit 1
+          fi
           alerts=$(gh api --paginate "repos/$GITHUB_REPOSITORY/code-scanning/alerts?state=open&ref=$GITHUB_REF&per_page=100" \
             --jq '.[] | "::error file=\(.most_recent_instance.location.path),line=\(.most_recent_instance.location.start_line)::\(.rule.description): \(.html_url)"')
           if [ -n "$alerts" ]; then
