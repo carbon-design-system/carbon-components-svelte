@@ -108,6 +108,33 @@ test("has the edge of a button in forced colors, except in a field", async ({
   await expect(button).toHaveCSS("border-top-style", "none");
 });
 
+for (const name of ["Copy the first", "Copy the second"]) {
+  test(`looks disabled at rest and on hover: ${name}`, async ({ page }) => {
+    await page.goto("/copy-button.html");
+    const button = page.getByRole("button", { name });
+    const look = () =>
+      button.evaluate((node) => {
+        const probe = document.createElement("span");
+        probe.style.color = "var(--cds-icon-disabled)";
+        node.after(probe);
+        const disabled = getComputedStyle(probe).color;
+        probe.remove();
+        return {
+          gray:
+            getComputedStyle(node.querySelector("svg") ?? node).fill ===
+            disabled,
+          cursor: getComputedStyle(node).cursor,
+          fill: getComputedStyle(node).backgroundColor,
+        };
+      });
+    const rest = await look();
+    expect(rest).toMatchObject({ gray: true, cursor: "not-allowed" });
+
+    await button.hover({ force: true });
+    expect(await look()).toEqual(rest);
+  });
+}
+
 test("is gray in forced colors when disabled", async ({ page }) => {
   await page.emulateMedia({ forcedColors: "active" });
   await page.goto("/copy-button.html");

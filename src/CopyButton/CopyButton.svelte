@@ -210,6 +210,7 @@
     !feedbackPortalled && (feedbackOpen || copyPending);
   $: tooltipHoverActive =
     !hideTooltip &&
+    !$$restProps.disabled &&
     !showingInlineFeedback &&
     !dismissed &&
     (hovered || focused) &&
@@ -229,7 +230,8 @@
   }
 
   function handleTooltipMouseEnter() {
-    if (hideTooltip) return;
+    // `:disabled` also holds in a disabled fieldset.
+    if (hideTooltip || ref?.matches(":disabled")) return;
     // Skip the enter delay when another icon tooltip is already open so moving
     // between adjacent buttons feels instant.
     dismissed = false;

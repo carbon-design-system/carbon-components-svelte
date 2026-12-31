@@ -8,6 +8,7 @@ import { openTooltips } from "../utils/open-tooltips";
 import { user } from "../utils/user";
 import CopyButton from "./CopyButton.test.svelte";
 import CopyButtonAsync from "./CopyButtonAsync.test.svelte";
+import CopyButtonDisabled from "./CopyButtonDisabled.test.svelte";
 import CopyButtonIcon from "./CopyButtonIcon.test.svelte";
 import CopyButtonInModal from "./CopyButtonInModal.test.svelte";
 import CopyButtonPortalTooltipTimeout from "./CopyButtonPortalTooltipTimeout.test.svelte";
@@ -239,6 +240,35 @@ describe("CopyButton", () => {
 
       await user.click(document.body);
       expect(openTooltips()).toHaveLength(0);
+    });
+
+    describe("of a disabled button", () => {
+      beforeEach(() => {
+        vi.useFakeTimers();
+      });
+
+      afterEach(() => {
+        vi.useRealTimers();
+      });
+
+      it.each([
+        { name: "itself", props: { disabled: true } },
+        { name: "in a disabled fieldset", props: { groupDisabled: true } },
+      ])("doesn't show ($name)", async ({ props }) => {
+        render(CopyButtonDisabled, { props });
+        await fireEvent.mouseEnter(getCopyButton("Copy region"));
+        await vi.advanceTimersByTimeAsync(TOOLTIP_ENTER_DELAY_MS);
+        expect(openTooltips()).toHaveLength(0);
+      });
+
+      it("closes when the button is disabled under the pointer", async () => {
+        const { rerender } = render(CopyButtonDisabled);
+        await fireEvent.mouseEnter(getCopyButton("Copy region"));
+        await vi.advanceTimersByTimeAsync(TOOLTIP_ENTER_DELAY_MS);
+        expect(openTooltips()).toHaveLength(1);
+        await rerender({ disabled: true });
+        expect(openTooltips()).toHaveLength(0);
+      });
     });
 
     it("hides the focused tooltip while the inline caret shows feedback", async () => {
