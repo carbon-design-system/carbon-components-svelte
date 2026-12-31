@@ -219,14 +219,13 @@
   import BuiltinCheckmark from "../icons/Checkmark.svelte";
   import BuiltinCheckmarkFilled from "../icons/CheckmarkFilled.svelte";
   import { createAnnouncerChannel } from "../utils/announcer.js";
-  import { focusIsFree, focusQuietly } from "../utils/focus.js";
   import { getIconContext } from "../utils/icon-context.js";
   import { createIdScope, useId } from "../utils/id-scope.js";
-  import { getDateTimeFormatter } from "../utils/intl-formatter-cache.js";
   import { toTimestamp } from "../utils/relative-time.js";
   import { titleWhenTruncated } from "../utils/title-when-truncated.js";
   import CommentItem from "./CommentItem.svelte";
   import CommentText from "./CommentText.svelte";
+  import { createCommentFocus } from "./comment-focus.js";
   import { commentTime } from "./comment-time.js";
 
   /** The first comment and the last two always show. */
@@ -243,8 +242,6 @@
   let ref = null;
   /** @type {null | HTMLTextAreaElement} */
   let fieldRef = null;
-  /** @type {null | HTMLTextAreaElement} */
-  let editRef = null;
   /** @type {null | HTMLButtonElement | HTMLAnchorElement} */
   let toggleRef = null;
 
@@ -266,24 +263,14 @@
    * @type {"done" | "reopen" | null}
    */
   let asked = null;
-  /**
-   * The comment for which "Delete" was pressed, and those after it.
-   * @type {{ id: string; next: string[] } | null}
-   */
-  let deleting = null;
-
-  let editValue = "";
-  /** @type {CommentThreadMention[]} */
-  let editMentions = [];
-  /** @type {Comment["id"] | null | undefined} */
-  let editedId = null;
-  /**
-   * Changed texts that weren't saved when the user went on to another one.
-   * @type {Map<Comment["id"], { text: string; mentions: CommentThreadMention[] }>}
-   */
-  const unsaved = new Map();
+  /** @type {Map<Comment["id"], { text: string; mentions: CommentThreadMention[] }>} */
+  const drafts = new Map();
 
   const channel = createAnnouncerChannel(() => ref);
+  const focus = createCommentFocus(
+    () => ref,
+    () => fieldRef ?? toggleRef,
+  );
 
   /**
    * @param {ReadonlyArray<Comment>} list
@@ -330,111 +317,14 @@
     if (messages.size > 0) channel.announce([...messages].join(". "));
   }
 
-  /**
-   * @param {Comment["id"] | null | undefined} next
-   * @param {ReadonlyArray<Comment>} list
-   */
-  function trackEditing(next, list) {
-    if (next === editedId) return;
-    const comment = list.find(({ id: key }) => key === next);
-    if (!comment && next != null) return;
-    const before = known?.get(/** @type {Comment["id"]} */ (editedId));
-    if (before && editValue && editValue !== before.text) {
-      unsaved.set(before.id, { text: editValue, mentions: editMentions });
-    }
-    editedId = next;
-    if (!comment) return;
-    const draft = unsaved.get(comment.id) ?? comment;
-    unsaved.delete(comment.id);
-    editValue = draft.text;
-    editMentions = [...(draft.mentions ?? [])];
-  }
-
-  /** @param {string | undefined} key */
-  function itemOf(key) {
-    for (const item of ref?.querySelectorAll("[data-comment]") ?? []) {
-      if (item instanceof HTMLElement && item.dataset.comment === key)
-        return item;
-    }
-  }
-
-  /** @param {string | undefined} key */
-  function menuOf(key) {
-    const button = itemOf(key)?.querySelector(".bx--overflow-menu");
-    return button instanceof HTMLElement ? button : undefined;
-  }
-
-  /** @param {HTMLElement | undefined} item */
-  function focusItem(item) {
-    if (!item) return;
-    item.tabIndex = -1;
-    item.addEventListener("blur", () => item.removeAttribute("tabindex"), {
-      once: true,
-    });
-    focusQuietly(item);
-  }
-
-  /**
-   * What is left at the place of the control that had the focus: the field or
-   * the menu of its comment, or the next one's menu after a comment that is
-   * gone, or the field of the thread.
-   *
-   * @param {string | undefined} key
-   * @param {ReadonlyArray<string>} next
-   */
-  function focusNear(key, next) {
-    const item = itemOf(key);
-    if (item && !item.classList.contains("bx--comment--deleted")) {
-      const control = item.querySelector("textarea") ?? menuOf(key);
-      if (control) focusQuietly(control);
-      else focusItem(item);
-      return;
-    }
-    const menu = next.map(menuOf).find(Boolean);
-    const target = menu ?? fieldRef ?? toggleRef;
-    if (target) focusQuietly(target);
-  }
-
-  /** @param {Element} item */
-  function keysAfter(item) {
-    const keys = [];
-    let sibling = item.nextElementSibling;
-    while (sibling) {
-      if (sibling instanceof HTMLElement && sibling.dataset.comment)
-        keys.push(sibling.dataset.comment);
-      sibling = sibling.nextElementSibling;
-    }
-    return keys;
-  }
-
   // Runs before the page is patched, while the control that goes still has
   // the focus.
-  /** @param {ReadonlyArray<unknown>} _changes */
-  function keepFocus(_changes) {
-    if (!ref) return;
-    const focused = document.activeElement;
-    if (focused instanceof HTMLElement && ref.contains(focused)) {
-      const item = focused.closest("[data-comment]");
-      const key = item instanceof HTMLElement ? item.dataset.comment : "";
-      const next = item ? keysAfter(item) : [];
-      tick().then(() => {
-        if (!focused.isConnected && focusIsFree(null)) focusNear(key, next);
-      });
-    } else if (deleting && !shows(deleting.id)) {
-      // The page asked in a dialog, which has the focus until it is closed.
-      const { id: key, next } = deleting;
-      tick().then(() => {
-        if (focusIsFree(null)) focusNear(key, next);
-      });
-    }
-    if (deleting && !shows(deleting.id)) deleting = null;
-  }
-
-  /** @param {string} key */
-  function shows(key) {
-    return comments.some(
-      (comment) => String(comment.id) === key && !comment.deleted,
-    );
+  /**
+   * @param {ReadonlyArray<Comment>} list
+   * @param {ReadonlyArray<unknown>} _changes
+   */
+  function keepFocus(list, _changes) {
+    focus.keep(list);
   }
 
   /** @param {CustomEvent<{ text: string; mentions: CommentThreadMention[] }>} event */
@@ -444,44 +334,23 @@
       event.preventDefault();
   }
 
-  /** @param {Comment} comment */
-  async function edit(comment) {
-    editingId = comment.id;
-    await tick();
-    editRef?.focus();
-    editRef?.setSelectionRange(editRef.value.length, editRef.value.length);
-  }
-
-  /**
-   * @param {CustomEvent<{ text: string; mentions: CommentThreadMention[] }>} event
-   * @param {Comment} comment
-   */
-  function save(event, comment) {
-    const isChanged =
-      event.detail.text !== comment.text || comment.state === "failed";
-    if (
-      comment.state === "sending" ||
-      (isChanged &&
-        !dispatch("edit", { comment, ...event.detail }, { cancelable: true }))
-    ) {
+  /** @param {CustomEvent<{ comment: Comment; text: string; mentions: CommentThreadMention[] }>} event */
+  function edit(event) {
+    if (!dispatch("edit", event.detail, { cancelable: true }))
       event.preventDefault();
-      return;
-    }
-    editingId = null;
   }
 
-  /** @param {Comment} comment */
-  function remove(comment) {
-    const item = itemOf(String(comment.id));
-    deleting = { id: String(comment.id), next: item ? keysAfter(item) : [] };
-    dispatch("delete", { comment });
+  /** @param {CustomEvent<{ comment: Comment }>} event */
+  function remove({ detail }) {
+    focus.willDelete(detail.comment.id);
+    dispatch("delete", detail);
   }
 
   async function showRest() {
     const [first] = hidden;
     folded = new Set();
     await tick();
-    focusItem(itemOf(String(first.id)));
+    focus.focusItem(focus.itemOf(first.id));
   }
 
   function toggleDone() {
@@ -491,7 +360,6 @@
 
   $: isDone = Boolean(done);
   $: track(comments, isDone);
-  $: trackEditing(editingId, comments);
   $: isOpen = !isDone || expanded;
   $: present = comments.filter((comment) => !comment.deleted);
   $: visible = comments.filter(
@@ -503,7 +371,7 @@
   );
   $: hidden = foldable.length > 1 ? foldable : [];
   $: shown = visible.filter((comment) => !hidden.includes(comment));
-  $: keepFocus([comments, isDone, expanded, editingId]);
+  $: keepFocus(comments, [isDone, expanded, editingId]);
 
   $: if (mounted) readClock(comments);
   $: context = {
@@ -511,11 +379,6 @@
     locale: locale ?? (mounted ? undefined : "en"),
     timeZone: timeZone ?? (mounted ? undefined : "UTC"),
   };
-  $: fullTime = getDateTimeFormatter(context.locale, {
-    dateStyle: "medium",
-    timeStyle: "short",
-    timeZone: context.timeZone,
-  });
   $: doneTime = toTimestamp(done?.date);
 
   /** @param {ReadonlyArray<Comment>} _comments */
@@ -568,26 +431,29 @@
     {#if visible.length > 0}
       <ol class:bx--comment-thread__list={true}>
         {#each shown as comment, index (comment.id)}
-          {@const time = toTimestamp(comment.date)}
-          {@const isValid = !Number.isNaN(time)}
           <CommentItem
             {comment}
-            own={userId !== undefined && comment.author.id === userId}
-            editing={comment.id === editingId}
-            timeText={isValid ? timeText(time, context) : ""}
-            timeTitle={isValid ? fullTime.format(time) : ""}
-            dateTime={isValid ? new Date(time).toISOString() : undefined}
+            {userId}
+            bind:editingId
+            {drafts}
+            {triggers}
+            {helperText}
+            {context}
+            {timeText}
             {editedText}
-            deletedText={comment.deleted ? deletedText(comment) : ""}
+            {deletedText}
             {actionsText}
             {editText}
             {deleteText}
+            {editLabelText}
+            {saveText}
+            {cancelText}
             {sendingText}
             {failedText}
             {retryText}
-            on:edit={() => edit(comment)}
-            on:delete={() => remove(comment)}
-            on:retry={() => dispatch("retry", { comment })}
+            on:edit={edit}
+            on:delete={remove}
+            on:retry={({ detail }) => dispatch("retry", detail)}
           >
             <slot name="text" {comment}>
               <CommentText
@@ -595,25 +461,6 @@
                 mentions={comment.mentions ?? []}
               />
             </slot>
-            <CommentField
-              slot="field"
-              open
-              bind:ref={editRef}
-              bind:value={editValue}
-              bind:mentions={editMentions}
-              labelText={editLabelText}
-              helperText={helperText?.({
-                text: editValue,
-                mentions: editMentions,
-                comment,
-              }) ?? ""}
-              sendText={saveText}
-              {cancelText}
-              {triggers}
-              readonly={comment.state === "sending"}
-              on:cancel={() => (editingId = null)}
-              on:submit={(event) => save(event, comment)}
-            />
           </CommentItem>
           {#if index === 0 && hidden.length > 0}
             <li class:bx--comment-thread__more={true}>
@@ -629,7 +476,7 @@
       </ol>
     {/if}
     <CommentField
-      class="bx--comment-thread__field"
+      class="bx--comment-field--flush"
       bind:ref={fieldRef}
       bind:value
       bind:mentions
