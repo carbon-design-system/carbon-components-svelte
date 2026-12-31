@@ -22,6 +22,7 @@ components:
     "ProfileMenuDivider",
     "HeaderSwitcher",
     "SideNav",
+    "SideNavFilter",
     "SideNavItems",
     "SideNavLink",
     "SideNavMenu",
@@ -169,6 +170,16 @@ A nested item with an icon places the icon where its siblings' text starts, as a
 | Keep icons on top-level items | A nested icon adds its width to that row and to every row below it. |
 | Mark the current page with `isSelected` instead of setting `expanded` | Every menu that contains the current page opens on mount. |
 | Keep labels short at deep levels | Truncated labels show their full text on hover, but a scannable nav shouldn't need it. |
+
+### Find a page
+
+With 30 pages or more, wrap `SideNavItems` in `SideNavFilter` to put a search field above them. While there is text in it, one list of the matching pages takes the place of the nav, each with the menus it's in. The name of a menu finds all its pages.
+
+<DocKbd label="Enter" /> opens the first page, <DocKbd label="ArrowDown" /> goes into the list, and <DocKbd label="Escape" /> clears the field. Choosing a page clears it too, and opens the menus around the page.
+
+<FileSource src="/framed/UIShell/SideNavFilter" />
+
+The filter reads the links in the nav, so it also finds slotted text, and items you add later. A click goes to the nav's own link, with its `on:click` handlers and your router. In a [rail](#rail), the field narrows to its icon.
 
 ### Badges
 
