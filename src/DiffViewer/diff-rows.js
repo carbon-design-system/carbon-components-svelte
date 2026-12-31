@@ -14,6 +14,9 @@ const LINE_BREAKS = /\r\n|\n/g;
 const FINAL_BREAK = /\n$/;
 const LEADING_SPACES = /^ */;
 const INDENT = /^\s*/;
+// Up to the first place in the word where a browser breaks by itself: after a
+// hyphen or question mark before a letter.
+const INDENT_AND_WORD = /^\s+(?:\S*?\w[-?]+(?=[A-Za-z])|\S+)/;
 const CLOSES_OR_COMMENTS = /^\s*(?:[}\])/*@#]|--|<\/)/;
 const OPENS = /\s*[{:([]\s*$/;
 
@@ -450,10 +453,13 @@ export function tokenizeLines(text, tokenize, language) {
  * @property {string} text
  * @property {string | null} type - Syntax token type.
  * @property {boolean} changed
+ * @property {boolean} head - Whether it is in the indent or the start of the word after it.
  */
 
 /**
- * Cut a line where its color changes, and at the words that differ.
+ * Cut a line where its color changes, at the words that differ, and after its
+ * indent and the start of its first word: a row that wraps would break
+ * between the two, and leave its number alone.
  * @param {DiffRow} row
  * @param {DiffToken[] | undefined} tokens
  * @returns {DiffSegment[]}
@@ -461,6 +467,7 @@ export function tokenizeLines(text, tokenize, language) {
 export function toSegments(row, tokens) {
   /** @type {DiffSegment[]} */
   const segments = [];
+  const headEnd = INDENT_AND_WORD.exec(row.text)?.[0].length ?? 0;
   let start = 0;
   let word = 0;
   for (const { type, text } of tokens ?? [{ type: null, text: row.text }]) {
@@ -469,8 +476,10 @@ export function toSegments(row, tokens) {
       while (word < row.words.length && row.words[word + 1] <= start) word += 2;
       const [from = end, to = end] = row.words.slice(word, word + 2);
       const changed = from <= start;
-      const cut = Math.min(end, changed ? to : from);
-      segments.push({ start, text: row.text.slice(start, cut), type, changed });
+      const head = start < headEnd;
+      const cut = Math.min(end, changed ? to : from, head ? headEnd : end);
+      const part = row.text.slice(start, cut);
+      segments.push({ start, text: part, type, changed, head });
       start = cut;
     }
   }

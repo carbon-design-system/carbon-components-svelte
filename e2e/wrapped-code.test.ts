@@ -5,7 +5,7 @@ test.beforeEach(async ({ page }) => {
   await page.goto("/wrapped-code.html");
 });
 
-for (const name of ["numbers", "diff"]) {
+for (const name of ["numbers", "diff", "viewer", "split"]) {
   test(`${name}: code starts on the row of its number @webkit`, async ({
     page,
   }) => {
@@ -82,7 +82,7 @@ test("without numbers, code starts beside its indent @webkit", async ({
   ).toContain("\n    config.setMaximumPoolSize(settings.size());\n\tconfig.");
 });
 
-for (const name of ["plain", "numbers"]) {
+for (const name of ["plain", "numbers", "viewer"]) {
   test(`${name}: a first word breaks after its hyphen @webkit`, async ({
     page,
   }) => {
