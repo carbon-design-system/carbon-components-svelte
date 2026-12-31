@@ -22,6 +22,7 @@ export const KNOWN: Known = {
     FileUploader: ["add"],
     LocalStorage: ["save"],
     SessionStorage: ["save"],
+    TimeSlotPicker: ["view"],
   },
   "leaves arrow keys with a modifier to the browser": {
     ActivityLanes: arrowsOn("button.bx--viz-lanes__bar"),
@@ -65,6 +66,7 @@ export const KNOWN: Known = {
     TagInput: ["ArrowLeft on input.bx--tag-input__input"],
     ThemeDropdown: upAndDownOn("button.bx--list-box__field"),
     TimeRangePicker: ["ArrowDown on button.bx--time-range-picker__range"],
+    TimeSlotPicker: arrowsOn("span.bx--date-picker__day"),
     TimezonePicker: upAndDownOn("input.bx--text-input"),
     TokenSearch: ["ArrowDown on input.bx--search-input"],
     TreeSelect: arrowsOn("button.bx--list-box__field"),
@@ -157,6 +159,13 @@ export const KNOWN: Known = {
     TimeRangePicker: [
       "click on button.bx--time-range-picker__range",
       "ArrowDown on button.bx--time-range-picker__range",
+    ],
+    // Other months can still be looked at.
+    TimeSlotPicker: [
+      "click on button.bx--date-picker__nav-button",
+      "ArrowDown on div.bx--date-picker__month-days",
+      "ArrowDown on div.bx--date-picker__week",
+      "ArrowDown on span.bx--date-picker__day",
     ],
     TreeSelect: ["click on div.bx--list-box__menu-item"],
   },

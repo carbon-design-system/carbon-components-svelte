@@ -15,6 +15,7 @@ import MultiSelect from "carbon-components-svelte/MultiSelect/MultiSelect.svelte
 import PromptInput from "carbon-components-svelte/PromptInput/PromptInput.svelte";
 import TextAnnotations from "carbon-components-svelte/TextAnnotations/TextAnnotations.svelte";
 import TileGrid from "carbon-components-svelte/TileGrid/TileGrid.svelte";
+import TimeSlotPicker from "carbon-components-svelte/TimeSlotPicker/TimeSlotPicker.svelte";
 import Timeline from "carbon-components-svelte/Timeline/Timeline.svelte";
 import TokenSearch from "carbon-components-svelte/TokenSearch/TokenSearch.svelte";
 import TreeSelect from "carbon-components-svelte/TreeSelect/TreeSelect.svelte";
@@ -127,6 +128,22 @@ export const cases: CollectionCase[] = [
       expect(screen.queryByText("Alpha")).toBeNull();
       expect(screen.getByText("Bravo")).toBeInTheDocument();
       expect(screen.getAllByRole("listitem")).toHaveLength(2);
+    },
+  },
+  {
+    name: "TimeSlotPicker",
+    component: TimeSlotPicker,
+    prop: "slots",
+    props: { timeZone: "UTC", locale: "en-GB", today: new Date(2026, 11, 2) },
+    initial: () => [new Date("2026-12-03T09:00:00Z")],
+    replacement: () => [
+      new Date("2026-12-03T10:00:00Z"),
+      new Date("2026-12-03T11:00:00Z"),
+    ],
+    check: () => {
+      expect(
+        screen.getAllByRole("radio").map((radio) => radio.textContent?.trim()),
+      ).toEqual(["10:00", "11:00"]);
     },
   },
   {

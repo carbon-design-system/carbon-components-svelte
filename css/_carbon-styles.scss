@@ -320,6 +320,7 @@ $ccs-theme-switching: false !default;
 @import "./tree-select";
 @import "./touch-areas";
 @import "./time-range-picker";
+@import "./time-slot-picker";
 // Last: ties with the disabled rules of the fields above.
 @import "./field-disabled-forced-colors";
 @import "./heading-font";
