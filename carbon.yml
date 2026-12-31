@@ -970,6 +970,21 @@ assets:
         name: Documentation
         action: link
         url: https://svelte.carbondesignsystem.com/components/DateRangePicker
+  decision-queue:
+    name: Decision queue
+    description: Holds the choices that agents need a person to make, one open and the others below it.
+    status: experimental
+    type: component
+    platform: web
+    framework: svelte
+    thumbnailPath: './thumbnails/decision-queue.svg'
+    demoLinks:
+      - type: other
+        name: Documentation
+        action: link
+        url: https://svelte.carbondesignsystem.com/components/DecisionQueue
+    tags:
+      - input-control
   definition-tooltip:
     status: stable
     framework: svelte
