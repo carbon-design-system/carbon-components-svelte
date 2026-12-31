@@ -1230,6 +1230,12 @@ describe("NumberInput", () => {
         "1'234.56 CHF",
         "1234.56",
       ],
+      [
+        "en-US",
+        { style: "currency", currency: "EUR" },
+        "EUR 48,200.50",
+        "48200.5",
+      ],
       ["en-US", { style: "percent" }, "26%", "0.26"],
       ["en-US", { style: "unit", unit: "kilogram" }, "12.5 kg", "12.5"],
       // The symbol holds dots, and bidi marks wrap the number.
@@ -1259,6 +1265,7 @@ describe("NumberInput", () => {
     // keeps its value.
     it.each([
       ["en-US", { style: "currency", currency: "USD" }, "abc5def"],
+      ["en-US", { style: "currency", currency: "USD" }, "EUR 5"],
       ["en-US", { style: "percent" }, "a12b"],
     ] as const)(
       "should reject stray text around the number in %s %j (%s)",
