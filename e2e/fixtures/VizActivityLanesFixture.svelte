@@ -139,6 +139,7 @@
           { x: on("15:34"), label: "Print shop" },
         ];
 
+  let playing = false;
   let selected: string | undefined;
 </script>
 
@@ -172,6 +173,9 @@
     utc
     locale="en-GB"
     label="Work on the poster"
+    playable={params.has("play")}
+    playInterval={Number(params.get("play")) || undefined}
+    bind:playing
     bind:selected
   />
 {:else}

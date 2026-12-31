@@ -48,6 +48,22 @@
    */
   export let selected = undefined;
 
+  /**
+   * Set to `true` for a button that selects the events one after another, in
+   * the order of their `start`. A click or a key in the chart stops it.
+   */
+  export let playable = false;
+
+  /**
+   * Set to `true` to play the events, and to `false` to stop. It starts after
+   * the selected event. `select` does not fire for an event that is played.
+   * @bindable writable
+   */
+  export let playing = false;
+
+  /** Specify how long each event is selected while it plays, in milliseconds */
+  export let playInterval = 1200;
+
   /** Specify the accessible name */
   export let label = "";
 
@@ -61,9 +77,9 @@
   export let locale = undefined;
 
   /**
-   * Override the words that only screen readers read, for the state of an
-   * event and before its cause.
-   * @type {{ proposed?: string; removed?: string; open?: string; because?: string }}
+   * Override the names of the play button, and the words that only screen
+   * readers read, for the state of an event and before its cause.
+   * @type {{ play?: string; pause?: string; proposed?: string; removed?: string; open?: string; because?: string }}
    */
   export let translations = {};
 
@@ -75,8 +91,13 @@
   export let ref = null;
 
   import { afterUpdate, createEventDispatcher, onMount } from "svelte";
+  import Button from "../../Button/Button.svelte";
   import UserAvatar from "../../UserAvatar/UserAvatar.svelte";
+  import BuiltinPause from "../../icons/Pause.svelte";
+  import BuiltinPlay from "../../icons/Play.svelte";
   import { getAvatarBackgroundColor } from "../../utils/avatar-color.js";
+  import { getIconContext } from "../../utils/icon-context.js";
+  import { resolveLayoutDirection } from "../../utils/inline-direction.js";
   import { getDateTimeFormatter } from "../../utils/intl-formatter-cache.js";
   import { overflowTitle } from "../../utils/overflow-title.js";
   import { placeMarks } from "../SpanWaterfall/mark-layout.js";
@@ -100,10 +121,27 @@
   const MARKER_GAP = 6;
   const MARKER_ROW = 20;
 
+  /** Keys that press a button, or move away from the chart. */
+  const PASSED_KEYS = new Set([
+    "Enter",
+    " ",
+    "Tab",
+    "Shift",
+    "Control",
+    "Alt",
+    "AltGraph",
+    "Meta",
+  ]);
+
+  const { Pause = BuiltinPause, Play = BuiltinPlay } = getIconContext();
   const dispatch = createEventDispatcher();
 
   /** @type {null | HTMLDivElement} */
   let axis = null;
+  /** @type {null | HTMLDivElement} */
+  let playRef = null;
+  /** @type {"left" | "right"} */
+  let playTooltipSide = "right";
   let width = DEFAULT_WIDTH;
 
   /** @type {Record<string, number>} */
@@ -117,6 +155,15 @@
 
   /** @type {string | undefined} */
   let focusedId;
+
+  /** @type {ReturnType<typeof setTimeout> | undefined} */
+  let timer;
+
+  /**
+   * The event that play selected last.
+   * @type {string | undefined}
+   */
+  let playedId;
 
   /** @type {string | undefined} */
   let measured;
@@ -163,10 +210,72 @@
     return () => {
       current = false;
       stop();
+      clearTimeout(timer);
     };
   });
 
+  /** Follow `playing`, `selected` and `events`, which the page can set too. */
+  function syncPlay() {
+    if (playing && !timer) {
+      playedId = undefined;
+      timer = setTimeout(playNext);
+      return;
+    }
+    const isInterrupted =
+      playedId !== undefined &&
+      (selected !== playedId ||
+        !bars.some(({ event }) => event.id === selected));
+    if (playing && isInterrupted) playing = false;
+    if (!playing) {
+      clearTimeout(timer);
+      timer = undefined;
+    }
+  }
+
+  function playNext() {
+    const order = bars
+      .map(({ event }) => event)
+      .sort((a, b) => Number(a.start) - Number(b.start));
+    const index = order.findIndex((event) => event.id === selected);
+    const isOver = playedId !== undefined && index === order.length - 1;
+    const next = order[(index + 1) % order.length];
+    if (isOver || !next) {
+      playing = false;
+      return;
+    }
+    timer = setTimeout(playNext, playInterval);
+    playedId = next.id;
+    selected = next.id;
+    // Tab goes to it, not back to the one that had the focus before.
+    focusedId = next.id;
+  }
+
+  /** @param {KeyboardEvent} event */
+  function handleKeydown(event) {
+    if (!playing || PASSED_KEYS.has(event.key)) return;
+    if (event.key === "Escape") {
+      // A Modal around the chart stays open.
+      event.preventDefault();
+      event.stopPropagation();
+    }
+    playing = false;
+  }
+
+  /** At the end side, where the tooltip covers no lane. */
+  function placePlayTooltip() {
+    playTooltipSide =
+      resolveLayoutDirection(undefined, playRef) === "rtl" ? "left" : "right";
+  }
+
+  /** @param {MouseEvent} event */
+  function handleClick(event) {
+    // The icon that was clicked is gone from the button by now.
+    if (playRef && event.composedPath().includes(playRef)) return;
+    playing = false;
+  }
+
   afterUpdate(() => {
+    syncPlay();
     const texts = JSON.stringify([
       bars.map(({ event }) => [event.id, event.text]),
       named.map((marker) => marker.label),
@@ -206,6 +315,8 @@
     removed: "taken back",
     open: "in progress",
     because: "because of",
+    play: "Play",
+    pause: "Pause",
     ...translations,
   };
   $: bars = layout.lanes.flatMap((lane) => lane.bars);
@@ -329,7 +440,9 @@
    * @param {Event} originalEvent
    */
   function select(event, originalEvent) {
-    const picked = event.id !== selected;
+    // While it plays, the event under the pointer may just have been selected.
+    const picked = playing || event.id !== selected;
+    playedId = undefined;
     selected = picked ? event.id : undefined;
     dispatch("select", { event: picked ? event : null, originalEvent });
   }
@@ -352,7 +465,26 @@
         focusedId = bars[index]?.event.id;
       },
     }}
+    on:keydown={handleKeydown}
+    on:click={handleClick}
   >
+    {#if playable}
+      <div bind:this={playRef} class:bx--viz-lanes__play={true}>
+        <Button
+          kind="ghost"
+          size="small"
+          icon={playing ? Pause : Play}
+          iconDescription={playing ? words.pause : words.play}
+          tooltipAlign={playTooltipSide}
+          disabled={bars.length === 0}
+          on:mouseenter={placePlayTooltip}
+          on:focus={placePlayTooltip}
+          on:click={() => {
+            playing = !playing;
+          }}
+        />
+      </div>
+    {/if}
     <div class:bx--viz-lanes__head={true} aria-hidden="true">
       <div bind:this={axis} class:bx--viz-lanes__axis={true}>
         {#each axisTicks.marks as { time, x, text } (time)}
@@ -366,6 +498,7 @@
         {#if moment}
           <span
             class:bx--viz-lanes__moment={true}
+            class:bx--viz-lanes__moment--played={selected === playedId}
             data-activity-moment={moment.text}
             style:inset-inline-start="{(moment.start / width) * 100}%"
             >{moment.text}</span
@@ -415,6 +548,7 @@
         {#if moment}
           <span
             class:bx--viz-lanes__moment-line={true}
+            class:bx--viz-lanes__moment--played={selected === playedId}
             style:inset-inline-start="{(moment.x / width) * 100}%"
           ></span>
         {/if}

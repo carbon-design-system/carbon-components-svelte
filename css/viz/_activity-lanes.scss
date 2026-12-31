@@ -12,6 +12,7 @@
   .#{$prefix}--viz-lanes {
     --bx-viz-label-size: #{to-rem(152px)};
 
+    position: relative;
     border-block-start: to-rem(1px) solid $border-subtle;
     color: $text-primary;
     font-variant-numeric: tabular-nums;
@@ -23,6 +24,14 @@
     background: $layer;
     border-block-end: to-rem(1px) solid $border-subtle;
     padding-inline-start: var(--bx-viz-label-size);
+  }
+
+  // Its icon is in line with the centers of the avatars.
+  .#{$prefix}--viz-lanes__play {
+    position: absolute;
+    z-index: 1;
+    inset-block-start: 0;
+    inset-inline-start: to-rem(12px);
   }
 
   .#{$prefix}--viz-lanes__axis {
@@ -53,6 +62,15 @@
     position: absolute;
     border-inline-start: 2px solid $background-brand;
     inset-block: to-rem(-5px) 0;
+  }
+
+  .#{$prefix}--viz-lanes__moment--played {
+    transition: inset-inline-start $duration--moderate-01
+      carbon--motion(standard, productive);
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
   }
 
   .#{$prefix}--viz-lanes__body {
