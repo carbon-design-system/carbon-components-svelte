@@ -670,6 +670,16 @@
     border-bottom: 1px solid $layer-active;
   }
 
+  // ccs: the focus ring of "select all" is wider than its cell. The next cell
+  // would cover it. The position loses to that of a sticky or pinned cell.
+  .#{$prefix}--data-table thead .#{$prefix}--table-column-checkbox {
+    position: relative;
+  }
+
+  .#{$prefix}--data-table thead .#{$prefix}--table-column-checkbox:focus-within {
+    z-index: 2;
+  }
+
   @include sticky-header($max-width: 100%);
 
   .#{$prefix}--data-table

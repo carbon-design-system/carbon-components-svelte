@@ -1,4 +1,6 @@
+import { pixels } from "plautus";
 import type { Page } from "statius/test";
+import { cssColor } from "./helpers/colors";
 import { expect, test } from "./helpers/host";
 
 const SCROLLER = [
@@ -173,3 +175,35 @@ test("a sort button in a column that let go scrolls into view", async ({
   await header.getByRole("button").focus();
   await expect(header).toBeInViewport({ ratio: 1 });
 });
+
+// At 420px there is no room for the pins.
+for (const [query, width] of [
+  ["batch", 420],
+  ["batch&sticky&rows=20", 420],
+  ["batch", 800],
+  ["batch&sticky&rows=20", 800],
+  ["batch&sticky&rows=20&rtl", 800],
+] as const) {
+  test(`the ring of select all is whole (${query}, ${width}px)`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 500 });
+    await page.goto(`/data-table-pins.html?${query}`);
+    await page.locator("thead input").focus();
+    const box = await page.locator("thead .bx--checkbox-label").boundingBox();
+    if (!box) throw new Error("no checkbox");
+    const around = 8;
+    const image = await pixels(
+      await page.screenshot({
+        clip: { ...box, x: box.x - around, width: box.width + 2 * around },
+      }),
+    );
+    const outside = Array.from({ length: around }, (_, x) => x);
+    const y = image.height / 2;
+    const focus = await cssColor(page, "var(--cds-focus)");
+    const ringWidth = (side: number[]) =>
+      side.filter((x) => image.at(x, y) === focus).length;
+    expect(ringWidth(outside)).toBe(2);
+    expect(ringWidth(outside.map((x) => image.width - 1 - x))).toBe(2);
+  });
+}
