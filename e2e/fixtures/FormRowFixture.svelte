@@ -2,6 +2,7 @@
   import {
     Button,
     Checkbox,
+    CheckboxGroup,
     ComboBox,
     DatePicker,
     DatePickerInput,
@@ -124,6 +125,35 @@
     </FormRow>
     <TextInput labelText="Note" />
   </FormSection>
+  {#if params.has("groups")}
+    <FormSection titleText="Groups">
+      <FormRow columns={2} data-testid="group-one">
+        <RadioButtonGroup
+          legendText="Format"
+          orientation="vertical"
+          helperText={params.get("groups") === "helper" ? "For all" : ""}
+          invalid={params.get("groups") === "error"}
+          invalidText="Choose a format."
+        >
+          <RadioButton labelText="PDF" value="pdf" />
+          <RadioButton labelText="CSV" value="csv" />
+          <RadioButton labelText="JSON" value="json" />
+        </RadioButtonGroup>
+        <TextInput labelText="File name" />
+        <CheckboxGroup
+          legendText="Who gets it"
+          helperText={params.get("groups") === "helper" ? "By email" : ""}
+          invalid={params.get("groups") === "error"}
+          invalidText="Choose one or more."
+        >
+          <Checkbox labelText="Owners" value="owners" />
+          <Checkbox labelText="Finance" value="finance" />
+        </CheckboxGroup>
+        <TextInput labelText="Subject" />
+      </FormRow>
+      <TextInput labelText="After" data-testid="after" />
+    </FormSection>
+  {/if}
   <FormSection>
     <div><Button type="submit">Create</Button></div>
   </FormSection>

@@ -2,6 +2,10 @@
 @import "carbon-components/scss/globals/scss/helper-mixins";
 @import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
 
+// The lines of the label and the field. With a fixed maximum, a high item in
+// the row makes the line of the message higher, not these.
+$lines: minmax(min-content, 0) minmax(min-content, 0);
+
 // Under it, two fields side by side are too narrow to type in.
 $form-row-stack-width: to-rem(416px);
 
@@ -61,7 +65,7 @@ $form-row-stack-width: to-rem(416px);
   // Without `subgrid`, the fields start at the top.
   @supports (grid-template-rows: subgrid) {
     .#{$prefix}--form-row__fields--lines {
-      grid-auto-rows: auto auto auto $carbon--spacing-07;
+      grid-auto-rows: $lines minmax(min-content, auto) $carbon--spacing-07;
       margin-block-end: -$carbon--spacing-07;
       row-gap: 0;
 
@@ -75,7 +79,7 @@ $form-row-stack-width: to-rem(416px);
     .#{$prefix}--form-row__fields--lines,
     .#{$prefix}--form-row__fields--lines > .#{$prefix}--changed-field {
       // A field, and the elements in it that hold its label and message.
-      > .#{$prefix}--form-item:not(.#{$prefix}--file-uploader),
+      > .#{$prefix}--form-item:not(.#{$prefix}--file-uploader):not(:has(> fieldset)),
       > .#{$prefix}--list-box__wrapper,
       > .#{$prefix}--form-item > .#{$prefix}--select:not(.#{$prefix}--skeleton),
       > .#{$prefix}--form-item > .#{$prefix}--number:not(.#{$prefix}--skeleton),
@@ -139,8 +143,6 @@ $form-row-stack-width: to-rem(416px);
         grid-row: 3 / var(--ccs-form-row-message-end, -1);
       }
 
-      // A fieldset can't share its lines with its legend.
-      > .#{$prefix}--form-item > fieldset,
       > .#{$prefix}--form-item > .#{$prefix}--select:not(.#{$prefix}--skeleton),
       > .#{$prefix}--form-item > .#{$prefix}--number:not(.#{$prefix}--skeleton),
       > .#{$prefix}--form-item > .#{$prefix}--date-picker,
@@ -204,8 +206,30 @@ $form-row-stack-width: to-rem(416px);
       }
     }
 
+    // A fieldset can't share the lines with its legend. A group can be higher
+    // than a field and the space of the row, so it brings its own space.
+    .#{$prefix}--form-row__fields--lines > .#{$prefix}--form-item:has(> fieldset) {
+      padding-block-end: var(--ccs-form-row-space, #{$carbon--spacing-07});
+
+      > fieldset {
+        inline-size: 100%;
+      }
+    }
+
     .#{$prefix}--form-row__fields--with-helper {
-      grid-auto-rows: auto auto minmax(to-rem(20px), auto) $carbon--spacing-07;
+      grid-auto-rows: $lines minmax(to-rem(20px), auto) $carbon--spacing-07;
+    }
+
+    // A minimum here would make the line of the label higher. The group keeps
+    // the line of the message instead.
+    .#{$prefix}--form-row__fields--with-helper:has(fieldset) {
+      grid-auto-rows: $lines minmax(min-content, auto) $carbon--spacing-07;
+    }
+
+    @container #{$prefix}--form-row (width >= #{$form-row-stack-width}) {
+      .#{$prefix}--form-row__fields--with-helper > .#{$prefix}--form-item:has(> fieldset) {
+        min-block-size: to-rem(116px);
+      }
     }
   }
 }
