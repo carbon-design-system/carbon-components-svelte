@@ -786,6 +786,21 @@ assets:
         url: https://svelte.carbondesignsystem.com/components/CommentField
     tags:
       - input-control
+  comment-thread:
+    name: Comment thread
+    description: What people say about one thing, with a field to answer and a button to end it.
+    status: experimental
+    type: component
+    platform: web
+    framework: svelte
+    thumbnailPath: './thumbnails/comment-thread.svg'
+    demoLinks:
+      - type: other
+        name: Documentation
+        action: link
+        url: https://svelte.carbondesignsystem.com/components/CommentThread
+    tags:
+      - data-display
   combo-chart:
     name: Combo chart
     status: stable
