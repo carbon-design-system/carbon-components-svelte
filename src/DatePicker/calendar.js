@@ -401,7 +401,7 @@ export function createCalendarEngine(element, userConfig = {}) {
       if (built) {
         const [, end] = rangeEnds();
         self.selectedDates = self.selectedDates.filter(
-          (/** @type {Date} */ d) => isEnabled(d),
+          (/** @type {Date} */ d) => isSelectable(d),
         );
         endOnly = !!end && self.selectedDates[0] === end;
         updateValue();
@@ -549,9 +549,8 @@ export function createCalendarEngine(element, userConfig = {}) {
   /**
    * @param {unknown} input
    * @param {string} [format]
-   * @param {typeof isEnabled} [fits]
    */
-  function setSelectedDate(input, format, fits = isEnabled) {
+  function setSelectedDate(input, format) {
     /** @type {any[]} */
     let dates = [];
     if (Array.isArray(input)) {
@@ -575,7 +574,7 @@ export function createCalendarEngine(element, userConfig = {}) {
     }
     self.selectedDates = config.allowInvalidPreload
       ? dates
-      : dates.filter((d) => d instanceof Date && fits(d, false));
+      : dates.filter((d) => d instanceof Date && isSelectable(d, false));
     endOnly =
       isRange &&
       self.selectedDates.length === 1 &&
@@ -636,12 +635,13 @@ export function createCalendarEngine(element, userConfig = {}) {
   self.isEnabled = isEnabled;
 
   /**
-   * Whether a typed date can be picked. In a week, any day stands for it.
+   * Whether a date that is typed or set can be selected. In a week, any day
+   * stands for it.
    *
    * @param {Date} date
    * @param {boolean} [timeless]
    */
-  function isTypeable(date, timeless) {
+  function isSelectable(date, timeless) {
     if (isEnabled(date, timeless)) return true;
     if (pickerMode !== "week") return false;
     const start = weekStartOf(date);
@@ -733,7 +733,7 @@ export function createCalendarEngine(element, userConfig = {}) {
    */
   function whyClosed(dates) {
     if (config.allowInvalidPreload) return undefined;
-    const closed = dates?.find((date) => !isTypeable(date));
+    const closed = dates?.find((date) => !isSelectable(date));
     if (!closed) return undefined;
     const day = new Date(closed);
     day.setHours(0, 0, 0, 0);
@@ -2071,13 +2071,12 @@ export function createCalendarEngine(element, userConfig = {}) {
    * @param {unknown} date
    * @param {boolean} notify
    * @param {string} [format]
-   * @param {typeof isEnabled} [fits]
    */
-  function applyDate(date, notify, format, fits) {
+  function applyDate(date, notify, format) {
     if ((date !== 0 && !date) || (Array.isArray(date) && date.length === 0)) {
       return clear(notify);
     }
-    setSelectedDate(date, format, fits);
+    setSelectedDate(date, format);
     halfRangePicked = false;
     latestSelectedDate = self.selectedDates[self.selectedDates.length - 1];
     // Redraws the grid, at the selection's month.
@@ -2881,7 +2880,9 @@ export function createCalendarEngine(element, userConfig = {}) {
     const closed = whyClosed(dates);
     if (dates && !closed) return { dates };
     return {
-      dates: isMultiple ? dates?.filter((date) => isTypeable(date)) : undefined,
+      dates: isMultiple
+        ? dates?.filter((date) => isSelectable(date))
+        : undefined,
       kept: { text, closed, missing },
     };
   }
@@ -2909,9 +2910,7 @@ export function createCalendarEngine(element, userConfig = {}) {
         !wasUnread &&
         dates.length === self.selectedDates.length &&
         dates.every((date, i) => +date === +self.selectedDates[i]);
-      if (dates?.length) {
-        return applyDate(dates, always || !same, undefined, isTypeable);
-      }
+      if (dates?.length) return applyDate(dates, always || !same);
       emptySelection();
       updateValue();
       if (always || !same) triggerEvent("onChange");
