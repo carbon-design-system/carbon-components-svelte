@@ -253,12 +253,13 @@
    */
   export let ref = null;
 
-  import { createEventDispatcher, onMount, tick } from "svelte";
+  import { createEventDispatcher, onMount, setContext, tick } from "svelte";
   import Button from "../Button/Button.svelte";
   import { hasFiles } from "../FileUploader/file-drop-area.js";
   import Kbd from "../Kbd/Kbd.svelte";
   import ShortcutBinding from "../Kbd/ShortcutBinding.svelte";
   import TextArea from "../TextArea/TextArea.svelte";
+  import { FORM_CONTEXT_KEY } from "../constants/context-keys.js";
   import BuiltinArrowUp from "../icons/ArrowUp.svelte";
   import BuiltinAttachment from "../icons/Attachment.svelte";
   import BuiltinClose from "../icons/Close.svelte";
@@ -291,6 +292,8 @@
   const dispatch = createEventDispatcher();
   // TextArea and the buttons draw their inner ids from this scope.
   createIdScope(id);
+  // The box around the text has no room for a fluid field.
+  setContext(FORM_CONTEXT_KEY, { isFluid: false });
   // Attach, remove and reject messages share one channel, so a quick
   // remove after an attach says only the remove.
   const fileStatus = createAnnouncerChannel(() => ref);
