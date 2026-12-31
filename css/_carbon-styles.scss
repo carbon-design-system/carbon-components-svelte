@@ -108,6 +108,7 @@ $ccs-theme-switching: false !default;
 @import "./bottom-nav";
 @import "./ui-shell-focus-mode";
 @import "./ui-shell-container";
+@import "./side-nav-filter";
 @import "carbon-components/scss/components/treeview/treeview";
 
 // 2. post-base library partials

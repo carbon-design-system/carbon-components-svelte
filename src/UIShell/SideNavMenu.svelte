@@ -121,6 +121,7 @@
   $: current = currentKeys.size > 0;
 
   const key = {};
+  const filter = getContext("carbon:SideNavFilter");
 
   $: parentMenu?.setCurrent(key, isActive || current);
 
@@ -132,7 +133,15 @@
   onMount(() => {
     if (menuRef?.querySelector('[aria-current="page"]')) expanded = true;
 
-    return () => parentMenu?.setCurrent(key, false);
+    const unregister = ref
+      ? filter?.registerMenu(ref, () => {
+          expanded = true;
+        })
+      : undefined;
+    return () => {
+      parentMenu?.setCurrent(key, false);
+      unregister?.();
+    };
   });
 </script>
 

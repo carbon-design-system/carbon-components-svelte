@@ -26,6 +26,7 @@ import ProfileMenu from "carbon-components-svelte/UIShell/ProfileMenu.svelte";
 import ProfileMenuHeader from "carbon-components-svelte/UIShell/ProfileMenuHeader.svelte";
 import ShellBanner from "carbon-components-svelte/UIShell/ShellBanner.svelte";
 import SideNav from "carbon-components-svelte/UIShell/SideNav.svelte";
+import SideNavFilter from "carbon-components-svelte/UIShell/SideNavFilter.svelte";
 import SideNavMenu from "carbon-components-svelte/UIShell/SideNavMenu.svelte";
 import SkipToContent from "carbon-components-svelte/UIShell/SkipToContent.svelte";
 import SubHeader from "carbon-components-svelte/UIShell/SubHeader.svelte";
@@ -322,6 +323,11 @@ export const navigation: AriaEntry[] = [
     name: "SideNav",
     render: (attrs) => render(SideNav, { props: { isOpen: true, ...attrs } }),
     target: () => screen.getByRole("navigation"),
+  },
+  {
+    name: "SideNavFilter",
+    render: (attrs) => render(SideNavFilter, { props: attrs }),
+    target: () => screen.getByRole("searchbox"),
   },
   {
     name: "SideNavMenu",

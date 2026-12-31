@@ -5196,6 +5196,41 @@
       "defaultKind": "none"
     },
     {
+      "component": "SideNavFilter",
+      "prop": "closeButtonLabelText",
+      "type": "string",
+      "default": "Clear search input",
+      "defaultKind": "text"
+    },
+    {
+      "component": "SideNavFilter",
+      "prop": "emptyText",
+      "type": "string",
+      "default": "No pages",
+      "defaultKind": "text"
+    },
+    {
+      "component": "SideNavFilter",
+      "prop": "filterResultsText",
+      "type": "(count: number) => string",
+      "default": "function filterResultsText(count) {\n  if (count === 0) return \"No pages\";\n  return count === 1 ? \"1 page\" : `${count} pages`;\n}",
+      "defaultKind": "function"
+    },
+    {
+      "component": "SideNavFilter",
+      "prop": "labelText",
+      "type": "string",
+      "default": "Find a page",
+      "defaultKind": "text"
+    },
+    {
+      "component": "SideNavFilter",
+      "prop": "similarText",
+      "type": "(value: string) => string",
+      "default": "(value) => `No match for \"${value}\". Similar:`",
+      "defaultKind": "function"
+    },
+    {
       "component": "SideNavLink",
       "prop": "badgeDescription",
       "type": "string | undefined",

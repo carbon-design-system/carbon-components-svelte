@@ -1,0 +1,78 @@
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/typography";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+
+/// `SideNavFilter`: a field above the items of a side nav, and the pages it
+/// finds in their place.
+/// @access private
+/// @group ui-shell
+@mixin side-nav-filter {
+  // The nav lays out the field and its scrolling list as its own children.
+  .#{$prefix}--side-nav-filter,
+  .#{$prefix}--side-nav-filter__items:not([hidden]) {
+    display: contents;
+  }
+
+  // The magnifier is in line with the icons of the items.
+  .#{$prefix}--side-nav-filter__field {
+    flex: none;
+    padding: $carbon--spacing-05 $carbon--spacing-03 0;
+  }
+
+  .#{$prefix}--side-nav-filter__field > .#{$prefix}--side-nav__submenu {
+    justify-content: center;
+    padding: 0;
+  }
+
+  .#{$prefix}--side-nav-filter__field > .#{$prefix}--side-nav__submenu > .#{$prefix}--side-nav__icon {
+    margin: 0;
+  }
+
+  .#{$prefix}--side-nav-filter__field--mobile {
+    padding: 0;
+  }
+
+  // Text below 16px makes iOS zoom into the page.
+  .#{$prefix}--side-nav-filter__field--mobile .#{$prefix}--search-input {
+    @include type-style("body-compact-02");
+  }
+
+  .#{$prefix}--side-nav-filter__message {
+    @include type-style("body-01");
+
+    color: $text-secondary;
+    padding: to-rem(6px) $carbon--spacing-05;
+  }
+
+  .#{$prefix}--side-nav-filter__results .#{$prefix}--side-nav__link {
+    align-items: flex-start;
+    padding-block: to-rem(6px);
+  }
+
+  .#{$prefix}--side-nav-filter__results .#{$prefix}--side-nav__icon {
+    block-size: to-rem(20px);
+  }
+
+  // The names of pages wrap here. A cut one could hide what was found.
+  .#{$prefix}--side-nav-filter__results .#{$prefix}--side-nav__link-text {
+    min-inline-size: 0;
+    font-weight: 400;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+
+  .#{$prefix}--side-nav-filter__results .#{$prefix}--list-box__match {
+    color: $text-primary;
+  }
+
+  .#{$prefix}--side-nav-filter__group {
+    @include type-style("helper-text-01");
+
+    display: block;
+    color: $text-secondary;
+  }
+}
+
+@include exports("side-nav-filter") {
+  @include side-nav-filter;
+}
