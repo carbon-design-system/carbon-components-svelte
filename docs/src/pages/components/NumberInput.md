@@ -95,7 +95,7 @@ ensures the user interacts with the input before submitting a value.
 
 ## Prefix and suffix
 
-Set `suffix` for a unit and `prefix` for a sign. Neither is part of `value`. A number with a suffix ends at the unit, so the decimal points of fields in a column line up. With `locale` or `allowDecimal`, people can paste them along with the number, as in `16 GiB`. When people choose the unit, use an [InputGroup](/components/InputGroup#field-set) with a Select.
+Set `suffix` for a unit and `prefix` for a sign. Neither is part of `value`. A number with a suffix ends at the unit, so the decimal points of fields in a column line up. People can paste them along with the number, as in `16 GiB`. When people choose the unit, use an [InputGroup](/components/InputGroup#field-set) with a Select.
 
 <NumberInput labelText="Timeout" suffix="seconds" hideSteppers value={30} />
 
@@ -126,6 +126,9 @@ A group separator has to stand where the locale puts one. With `en-US`, `0,75`
 and `1.234,56` are invalid on blur and on paste, `value` is `null`, and a form
 doesn't submit. The field shows `invalidText`, or `requiredInvalidText` if that
 is empty.
+
+Pasted text that isn't a number, such as `1.5k`, stays in the field with the
+same error, also without `locale`.
 
 <NumberInput locale="de-DE" value={1234.5} labelText="Amount (German)" />
 

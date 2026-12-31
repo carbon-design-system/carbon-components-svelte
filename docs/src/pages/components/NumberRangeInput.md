@@ -73,7 +73,7 @@ Enter a maximum below the minimum, then leave the field.
 
 ### Messages
 
-Set `translateWithId` to return the text for each message. It receives the message id and `params`, where `params.limit` is the bound, step or other end, formatted for the `locale`. For `misplacedSeparator`, shown for a number like "0,75" in `en-US`, it is a sample number. Unset, it asks the function an app sets once with `setTranslateContext`, then falls back to English. A function that returns no value for an id keeps the English text.
+Set `translateWithId` to return the text for each message. It receives the message id and `params`, where `params.limit` is the bound, step or other end, formatted for the `locale`. For `misplacedSeparator`, shown for a number like "0,75" in `en-US` and for pasted text that isn't a number, it is a sample number. Unset, it asks the function an app sets once with `setTranslateContext`, then falls back to English. A function that returns no value for an id keeps the English text.
 
 <FileSource src="/framed/NumberRangeInput/NumberRangeInputMessages" />
 
