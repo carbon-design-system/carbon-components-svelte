@@ -619,6 +619,40 @@ Say what a changed column shows under its name, and in the names of an export. T
 
 <FileSource src="/framed/DataTable/DataTableShowAs" />
 
+## Pivot
+
+Use `pivot` to turn records into a table of totals: the values of one field become columns, and each row has a number for each of them. It returns `headers`, `rows` and `groupBy` for the table, and `totals` for the `footerCell` slot.
+
+```js
+const { headers, rows, groupBy, totals } = pivot(payments, {
+  rows: ["bank", "month"],
+  columns: "reason",
+  value: "amount",
+});
+totals["column:Timed out"]; // 59800
+```
+
+| Option | Description |
+| :--- | :--- |
+| `rows` | The fields whose values are the rows. Each is a key or a header with its own `value`, `display` or `width`. With two or more, the first one names the [row groups](#row-groups) and has no column |
+| `columns` | The field whose values are the columns, as a key or as `{ key, display }` |
+| `columnOrder` | Values to put first, also without records. The others follow in the order of the records |
+| `value` | The number field. Without it, records are counted |
+| `summary` | `"sum"`, `"average"`, `"min"`, `"max"` or `"count"` |
+| `share` | `"row"`, `"column"` or `"all"` shows each cell as a percentage of that total. Works with `"sum"` and `"count"` |
+| `format` | `Intl.NumberFormat` options for the amounts |
+| `totalText` | Heading of the last column, `"All"` by default |
+| `emptyText` | Name for the records without a value in a field, `"None"` by default |
+
+- **Keys:** a column's key is `column:` and its value, and the last column is `column-total`. They stay the same when new records add a column.
+- **Dashes:** a pair without records is `null`, not 0.
+- **Totals** come from the records, so an average isn't an average of averages. With `share` they stay amounts. A search updates the headings of the groups, but not `totals` and not what a share is a part of.
+- **Order:** rows and columns follow the records. Sort the records to change it.
+
+Shares are on one scale in every row, so [HeatCell](/components/HeatCell) can shade them.
+
+<FileSource src="/framed/DataTable/DataTablePivot" />
+
 ## Column groups
 
 Give neighboring headers the same `group` to put one heading above them, such as a quarter over its plan and actual figures. Sorting stays on the columns. A header with no `group` spans both rows, and a group whose columns are all [hidden](#column-visibility) is gone.
@@ -1547,7 +1581,7 @@ A click on a heading collapses its group. Bind to `collapsedGroups` to read or s
 
 For a long table, set [`virtualize`](#virtualization) instead of `pageSize`. Pages count rows and not headings, a group that goes on repeats its heading, and groups don't collapse, since the rows of a collapsed group would leave a page almost empty.
 
-Use the `groupHeading` and `groupCell` slots to change what a heading shows. The table has one level of groups.
+Use the `groupHeading` and `groupCell` slots to change what a heading shows. In `groupCell`, `let:text` is the total as the table writes it. The table has one level of groups.
 
 ## Reorder rows
 
