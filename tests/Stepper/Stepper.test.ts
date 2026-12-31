@@ -188,6 +188,36 @@ describe("Stepper", () => {
     expect(screen.queryByText("Order placed")).toBeNull();
   });
 
+  it.each([
+    ["returns", () => false],
+    ["resolves", () => Promise.resolve(false)],
+  ])("stays on the last step when submit %s false", async (_, submit) => {
+    const { component } = render(Stepper, { currentIndex: 2, submit });
+
+    await user.click(screen.getByRole("button", { name: "Place order" }));
+    await tick();
+
+    expect(screen.getByText("Step 3 content")).toBeVisible();
+    expect(screen.queryByText("Placing order")).toBeNull();
+    expect(screen.getByRole("button", { name: "Place order" })).toHaveFocus();
+    expect(component.errors).toEqual([]);
+  });
+
+  it("leaves the focus where a refused submit put it", async () => {
+    render(Stepper, {
+      currentIndex: 2,
+      submit: () => {
+        screen.getByRole("button", { name: /Cart/ }).focus();
+        return Promise.resolve(false);
+      },
+    });
+
+    await user.click(screen.getByRole("button", { name: "Place order" }));
+    await tick();
+
+    expect(screen.getByRole("button", { name: /Cart/ })).toHaveFocus();
+  });
+
   it("goes back to a completed step when it is clicked", async () => {
     const { component } = render(Stepper, { currentIndex: 2 });
 
