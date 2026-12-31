@@ -1,5 +1,6 @@
 // @ts-check
 import { diffInline, diffSequence } from "../utils/diff-lines.js";
+import { joinBlocks } from "./join-blocks.js";
 import { pairLines } from "./pair-lines.js";
 
 /** A fold takes a row itself, so a shorter one saves little. */
@@ -142,7 +143,8 @@ export function buildDiff(before, after) {
   let added = 0;
   let removed = 0;
   let longest = 0;
-  for (const { aStart, aEnd, bStart, bEnd } of diffSequence(a, b)) {
+  const blocks = joinBlocks(a, b, diffSequence(a, b));
+  for (const { aStart, aEnd, bStart, bEnd } of blocks) {
     while (i < aStart) push(undefined, a[i]);
     const first = rows.length;
     while (i < aEnd) push("removed", a[i]);
