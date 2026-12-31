@@ -5119,6 +5119,62 @@
       "defaultKind": "text"
     },
     {
+      "component": "SessionTimeoutModal",
+      "prop": "closeText",
+      "type": "string",
+      "default": "Close and stay signed in",
+      "defaultKind": "text"
+    },
+    {
+      "component": "SessionTimeoutModal",
+      "prop": "endedDescription",
+      "type": "(info: { time: string; day: string | undefined }) => string",
+      "default": "({ time, day }) => day\n  ? `You were signed out on ${day} at ${time}.`\n  : `You were signed out at ${time}.`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "SessionTimeoutModal",
+      "prop": "errorText",
+      "type": "string",
+      "default": "Check your connection and try again.",
+      "defaultKind": "text"
+    },
+    {
+      "component": "SessionTimeoutModal",
+      "prop": "loadingText",
+      "type": "string",
+      "default": "Loading",
+      "defaultKind": "text"
+    },
+    {
+      "component": "SessionTimeoutModal",
+      "prop": "otherAccountText",
+      "type": "string",
+      "default": "Other account",
+      "defaultKind": "text"
+    },
+    {
+      "component": "SessionTimeoutModal",
+      "prop": "signInText",
+      "type": "string",
+      "default": "Sign in",
+      "defaultKind": "text"
+    },
+    {
+      "component": "SessionTimeoutModal",
+      "prop": "signOutText",
+      "type": "string",
+      "default": "Sign out",
+      "defaultKind": "text"
+    },
+    {
+      "component": "SessionTimeoutModal",
+      "prop": "stayText",
+      "type": "string",
+      "default": "Stay signed in",
+      "defaultKind": "text"
+    },
+    {
       "component": "ShellBanner",
       "prop": "closeButtonDescription",
       "type": "string",
