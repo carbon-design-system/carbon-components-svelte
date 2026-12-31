@@ -106,4 +106,36 @@ test.describe("UIShellContainer", () => {
 
     expect((await box(nav)).width).toBeCloseTo(start + 40, 0);
   });
+
+  for (const [name, query, button, menu] of [
+    [
+      "HeaderSwitcher",
+      "switcher=narrow",
+      ".bx--header-switcher__trigger",
+      ".bx--header-switcher__menu",
+    ],
+    [
+      "ProfileMenu",
+      "long=ProfileMenu",
+      ".bx--profile-menu__trigger",
+      ".bx--profile-menu",
+    ],
+    [
+      "HeaderAction",
+      "long=HeaderAction",
+      ".bx--header__global .bx--header__action",
+      ".bx--header-panel",
+    ],
+  ] as const) {
+    test(`a long ${name} ends inside the container`, async ({ page }) => {
+      await page.goto(`/uishell-container.html?${query}`);
+      const shell = page.getByTestId("narrow");
+      await shell.locator(button).click();
+      const container = await box(shell);
+      const panel = await box(shell.locator(menu));
+      expect(panel.y + panel.height).toBeLessThanOrEqual(
+        container.y + container.height,
+      );
+    });
+  }
 });

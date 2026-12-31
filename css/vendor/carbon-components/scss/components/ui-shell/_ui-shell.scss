@@ -407,7 +407,7 @@
     // instead of overflowing off-screen with no way to reach the lower rows.
     max-height: min(
       to-rem(360px),
-      calc(100vh - #{$ccs-header-height} - var(--ccs-shell-offset, 0px))
+      calc(var(--ccs-shell-height, 100vh) - #{$ccs-header-height} - var(--ccs-shell-offset, 0px))
     );
     overflow-y: auto;
     border: 1px solid $border-subtle;
