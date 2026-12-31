@@ -4,6 +4,12 @@
 @import "carbon-components/scss/globals/scss/typography";
 @import "./text-tokens";
 
+/// From here on `sideBySide` has room for two sides.
+/// @type Number
+/// @access private
+/// @group components
+$diff-viewer-split-width: to-rem(1056px);
+
 /// A line that wraps has its edge along all of its rows.
 /// @access private
 /// @group components
@@ -63,7 +69,7 @@
     margin-inline-start: auto;
 
     // Its margin below would lift it off the line of the name.
-    > .#{$prefix}--form-item.#{$prefix}--checkbox-wrapper {
+    .#{$prefix}--form-item.#{$prefix}--checkbox-wrapper {
       margin: 0;
     }
   }
@@ -230,6 +236,90 @@
 
     .#{$prefix}--diff-viewer__lines .#{$prefix}--code-line {
       @include diff-viewer-wrapped-line;
+    }
+  }
+
+  .#{$prefix}--diff-viewer__blank,
+  .#{$prefix}--diff-viewer__twin {
+    display: none;
+  }
+
+  // Both sides beside each other. A side without a line shows the ground.
+  @container #{$prefix}--diff-viewer (width >= #{$diff-viewer-split-width}) {
+    .#{$prefix}--diff-viewer__lines--split {
+      --ccs-code-line-gutter: calc(
+        (var(--ccs-diff-viewer-digits) + 3) * (1ch + 0.32px) + #{$carbon--spacing-06}
+      );
+
+      inline-size: auto;
+
+      .#{$prefix}--diff-viewer__group {
+        position: relative;
+        display: grid;
+        background-color: $layer;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+
+        // A border, which stays in forced colors.
+        &::before {
+          position: absolute;
+          border-left: 1px solid $border-subtle;
+          content: "";
+          inset-block: 0;
+          inset-inline-start: calc(50% - 1px);
+          pointer-events: none;
+        }
+      }
+
+      .#{$prefix}--code-line {
+        @include diff-viewer-wrapped-line;
+
+        grid-column: 2;
+
+        &::before {
+          content: attr(data-gutter);
+
+          @supports (content: "a" / "b") {
+            content: attr(data-gutter) / "";
+          }
+        }
+      }
+
+      .#{$prefix}--code-line--removed,
+      .#{$prefix}--diff-viewer__twin {
+        display: block;
+        grid-column: 1;
+      }
+
+      // A copy leaves out an empty line without it.
+      .#{$prefix}--diff-viewer__blank {
+        display: inline;
+      }
+
+      code:not([data-side="old"]) .#{$prefix}--diff-viewer__twin,
+      [data-side="new"] .#{$prefix}--code-line--removed,
+      [data-side="old"]
+        .#{$prefix}--code-line:not(
+          .#{$prefix}--code-line--removed,
+          .#{$prefix}--diff-viewer__twin
+        ) {
+        user-select: none;
+      }
+
+      .#{$prefix}--diff-viewer__twin::before {
+        content: attr(data-previous) " ";
+
+        @supports (content: "a" / "b") {
+          content: attr(data-previous) " " / "";
+        }
+      }
+
+      .#{$prefix}--code-line--removed::before {
+        content: attr(data-previous) "\2212";
+
+        @supports (content: "a" / "b") {
+          content: attr(data-previous) "\2212" / "";
+        }
+      }
     }
   }
 

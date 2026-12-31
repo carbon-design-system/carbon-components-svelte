@@ -71,6 +71,13 @@
    */
   export let wrapText = false;
 
+  /**
+   * Set to `true` to show the text before the change on the left and the text
+   * after it on the right, where the diff is at least 1056px wide. Long lines
+   * then wrap. A new or a deleted file stays in one column.
+   */
+  export let sideBySide = false;
+
   /** @type {(status: DiffViewerStatus) => string} */
   const defaultStatusText = (status) =>
     ({ new: "New", deleted: "Deleted", renamed: "Renamed" })[status];
@@ -135,9 +142,12 @@
   import {
     buildDiff,
     foldRows,
+    groupRows,
+    MAX_GRID_ROWS,
     tokenizeLines,
     toSegments,
   } from "./diff-rows.js";
+  import { selectSide } from "./select-side.js";
 
   const { RowExpand = BuiltinRowExpand } = getIconContext();
 
@@ -171,6 +181,8 @@
 
   $: opened = closeFolds(oldText, newText);
   $: rows = hasChanges ? foldRows(diff.rows, contextLines, opened) : [];
+  $: isSplit = sideBySide && !isWhole && diff.longest <= MAX_GRID_ROWS;
+  $: groups = groupRows(rows, isSplit);
   $: oldTokens = tokenizeLines(oldText, highlight, language);
   $: newTokens = tokenizeLines(newText, highlight, language);
 
@@ -213,13 +225,13 @@
   const pad = (number, digits) => String(number ?? "").padStart(digits);
 
   /**
-   * @param {import("./diff-rows.js").DiffRow} row
+   * @param {import("./diff-rows.js").DiffLine} line
    * @param {import("./diff-rows.js").DiffToken[][]} oldTokens
    * @param {import("./diff-rows.js").DiffToken[][]} newTokens
    */
-  function segmentsOf(row, oldTokens, newTokens) {
+  function segmentsOf({ row, isTwin }, oldTokens, newTokens) {
     const tokens =
-      row.number === undefined
+      isTwin || row.number === undefined
         ? oldTokens[(row.previousNumber ?? 0) - 1]
         : newTokens[row.number - 1];
     return toSegments(row, tokens);
@@ -280,43 +292,54 @@
           class:bx--code-lines={true}
           class:bx--diff-viewer__lines={true}
           class:bx--diff-viewer__lines--whole={isWhole}
-          style:--ccs-diff-viewer-digits={diff.digits}><code bind:this={codeRef}
-            >{#each rows as row (row.index)}{#if "rows" in row}<button
+          class:bx--diff-viewer__lines--split={isSplit}
+          style:--ccs-diff-viewer-digits={diff.digits}><code
+            bind:this={codeRef}
+            use:selectSide
+            >{#each groups as group (group.index)}{#if "rows" in group}<button
               type="button"
               class:bx--diff-viewer__fold={true}
-              on:click={() => openFold(row.index)}
-              ><RowExpand /><span dir="auto">{foldText(row.rows.length)}</span
-              >{#if row.scope}<span
+              on:click={() => openFold(group.index)}
+              ><RowExpand /><span dir="auto">{foldText(group.rows.length)}</span
+              >{#if group.scope}<span
                 use:titleWhenTruncated
-                class:bx--diff-viewer__scope={true}>{row.scope}</span
+                class:bx--diff-viewer__scope={true}>{group.scope}</span
               >{/if}</button
-            >{:else}<span
-              class:bx--code-line={true}
-              class:bx--code-line--added={!isWhole && row.change === "added"}
-              class:bx--code-line--removed={!isWhole &&
-                row.change === "removed"}
-              style:--ccs-code-line-indent={row.indent || undefined}
-              data-line={row.index}
-              data-previous={isWhole
-                ? undefined
-                : `${pad(row.previousNumber, diff.digits)}  `}
-              data-gutter={isWhole
-                ? pad(row.number ?? row.previousNumber, diff.digits)
-                : `${pad(row.number, diff.digits)}  ${row.change ? SIGNS[row.change] : " "}`}
-              >{#if row.change && !isWhole}<span
-                class:bx--visually-hidden={true}
-                class:bx--diff-viewer__change={true}
-                dir="auto"
-                >{lineDescription(
-                  row.change,
-                  row.number ?? row.previousNumber ?? 0,
-                )}{" "}</span
-              >{/if}{#each segmentsOf(row, oldTokens, newTokens) as segment (segment.start)}{#if segment.type || segment.changed}<span
-                class={segment.type ? `tok-${segment.type}` : undefined}
-                class:bx--code-line__change={segment.changed}
-                >{segment.text}</span
-              >{:else}{segment.text}{/if}{/each}</span
-            >{"\n"}{/if}{/each}</code
+            >{:else}<span class:bx--diff-viewer__group={true}
+              >{#each group.lines as line (line.key)}{@const row =
+                line.row}<span
+                class:bx--code-line={true}
+                class:bx--code-line--added={!isWhole && row.change === "added"}
+                class:bx--code-line--removed={!isWhole &&
+                  row.change === "removed"}
+                class:bx--diff-viewer__twin={line.isTwin}
+                style:--ccs-code-line-indent={row.indent || undefined}
+                style:grid-row={isSplit && row.change ? row.place : undefined}
+                aria-hidden={line.isTwin || undefined}
+                data-line={line.isTwin ? undefined : row.index}
+                data-previous={isWhole
+                  ? undefined
+                  : `${pad(row.previousNumber, diff.digits)}  `}
+                data-gutter={isWhole
+                  ? pad(row.number ?? row.previousNumber, diff.digits)
+                  : `${pad(row.number, diff.digits)}  ${row.change ? SIGNS[row.change] : " "}`}
+                >{#if row.change && !isWhole}<span
+                  class:bx--visually-hidden={true}
+                  class:bx--diff-viewer__change={true}
+                  dir="auto"
+                  >{lineDescription(
+                    row.change,
+                    row.number ?? row.previousNumber ?? 0,
+                  )}{" "}</span
+                >{/if}{#each segmentsOf(line, oldTokens, newTokens) as segment (segment.start)}{#if segment.type || segment.changed}<span
+                  class={segment.type ? `tok-${segment.type}` : undefined}
+                  class:bx--code-line__change={segment.changed}
+                  >{segment.text}</span
+                >{:else}{segment.text}{/if}{/each}{#if isSplit && !row.text.trim()}<br
+                  class:bx--diff-viewer__blank={true}
+                />{/if}</span
+              >{#if !line.isTwin}{"\n"}{/if}{/each}</span
+            >{/if}{/each}</code
           ></pre>
       </div>
       <!-- The lines cover a ring on the scroller itself. -->
