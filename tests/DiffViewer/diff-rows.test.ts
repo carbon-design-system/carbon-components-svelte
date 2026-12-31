@@ -35,6 +35,20 @@ describe("buildDiff", () => {
     expect([added, removed]).toEqual([2, 1]);
   });
 
+  it("marks them below a line that was added above", () => {
+    const { rows } = buildDiff(
+      "minSize: 5\nmaxSize: 20",
+      "name: ledger\nminSize: 8\nmaxSize: 40",
+    );
+    expect(rows.map((row) => row.text.slice(...row.words))).toEqual([
+      "5",
+      "20",
+      "name: ledger",
+      "8",
+      "40",
+    ]);
+  });
+
   it("marks the words that differ in a line and its replacement", () => {
     const { rows } = buildDiff("return wait(attempt);", "return wait(1);");
     expect(rows.map((row) => row.text.slice(...row.words))).toEqual([

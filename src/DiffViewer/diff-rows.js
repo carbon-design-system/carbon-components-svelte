@@ -1,5 +1,6 @@
 // @ts-check
 import { diffInline, diffSequence } from "../utils/diff-lines.js";
+import { pairLines } from "./pair-lines.js";
 
 /** A fold takes a row itself, so a shorter one saves little. */
 const MIN_FOLD = 4;
@@ -131,8 +132,11 @@ export function buildDiff(before, after) {
     const to = bEnd - bStart;
     removed += from;
     added += to;
-    for (let k = 0; k < Math.min(from, to); k++) {
-      const [was, is] = [rows[first + k], rows[first + from + k]];
+    const pairs = pairLines(a.slice(aStart, aEnd), b.slice(bStart, bEnd));
+    for (const pair of pairs) {
+      if (!pair.alike) continue;
+      const was = rows[first + (pair.removed ?? 0)];
+      const is = rows[first + from + (pair.added ?? 0)];
       const words = diffInline(was.text, is.text);
       if (!words) continue;
       was.words = words.old;
