@@ -2207,6 +2207,83 @@
       "defaultKind": "text"
     },
     {
+      "component": "FieldRepeater",
+      "prop": "addedText",
+      "type": "(name: string) => string",
+      "default": "(name) => `${name} added`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "FieldRepeater",
+      "prop": "addText",
+      "type": "(itemName: string, count: number) => string",
+      "default": "(itemName, count) => count === 0 ? `Add ${itemName}` : `Add another ${itemName}`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "FieldRepeater",
+      "prop": "helperText",
+      "type": "string",
+      "default": "",
+      "defaultKind": "text"
+    },
+    {
+      "component": "FieldRepeater",
+      "prop": "invalidText",
+      "type": "string",
+      "default": "",
+      "defaultKind": "text"
+    },
+    {
+      "component": "FieldRepeater",
+      "prop": "itemText",
+      "type": "(itemName: string, number: number) => string",
+      "default": "(itemName, number) => `${itemName} ${number}`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "FieldRepeater",
+      "prop": "legendText",
+      "type": "string",
+      "default": "",
+      "defaultKind": "text"
+    },
+    {
+      "component": "FieldRepeater",
+      "prop": "maxText",
+      "type": "(max: number) => string",
+      "default": "(max) => `That is the maximum of ${max}.`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "FieldRepeater",
+      "prop": "minText",
+      "type": "(min: number) => string",
+      "default": "(min) => `At least ${min} required.`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "FieldRepeater",
+      "prop": "removedText",
+      "type": "(name: string) => string",
+      "default": "(name) => `${name} removed`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "FieldRepeater",
+      "prop": "removeText",
+      "type": "(name: string) => string",
+      "default": "(name) => `Remove ${name}`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "FieldRepeater",
+      "prop": "undoText",
+      "type": "string",
+      "default": "Undo",
+      "defaultKind": "text"
+    },
+    {
       "component": "Figure",
       "prop": "closeText",
       "type": "string",

@@ -10,6 +10,7 @@ import DateCalendar from "carbon-components-svelte/DatePicker/DateCalendar.svelt
 import DateRangePicker from "carbon-components-svelte/DateRangePicker/DateRangePicker.svelte";
 import Dropdown from "carbon-components-svelte/Dropdown/Dropdown.svelte";
 import DurationInput from "carbon-components-svelte/DurationInput/DurationInput.svelte";
+import FieldRepeater from "carbon-components-svelte/FieldRepeater/FieldRepeater.svelte";
 import FileField from "carbon-components-svelte/FileField/FileField.svelte";
 import FileUploader from "carbon-components-svelte/FileUploader/FileUploader.svelte";
 import FileUploaderButton from "carbon-components-svelte/FileUploader/FileUploaderButton.svelte";
@@ -609,6 +610,12 @@ export const forms: AriaEntry[] = [
     name: "ThemeContentSwitcher",
     render: (attrs) => render(ThemeContentSwitcher, { props: attrs }),
     target: () => screen.getByRole("tablist"),
+  },
+  {
+    name: "FieldRepeater",
+    render: (attrs) =>
+      render(FieldRepeater, { props: { legendText: "People", ...attrs } }),
+    target: () => screen.getByRole("group"),
   },
   {
     name: "FormGroup",

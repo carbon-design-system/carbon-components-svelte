@@ -440,6 +440,15 @@ export const SETUPS: Record<string, Setup> = {
     props: { errors: [{ fieldId: "a", message: "Enter a name" }] },
     to: { errors: [{ fieldId: "b", message: "Enter a size" }] },
   },
+  FieldRepeater: {
+    props: { items: [{ name: "Lena" }], legendText: "People" },
+    to: {
+      items: [{ name: "Tomasz" }, { name: "Ines" }],
+      min: 2,
+      layout: "row",
+      nameOf: (item: { name: string }) => item.name,
+    },
+  },
   FileField: {
     props: { files: [FILE], multiple: true },
     to: { files: [FILE, OTHER_FILE] },
