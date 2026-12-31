@@ -427,6 +427,15 @@ export const SETUPS: Record<string, Setup> = {
     to: { data: MORE_POINTS, highlight: ["2"], order: ["west", "east"] },
   },
   DumbbellChart: { props: CHART, to: CHART_TO },
+  PasswordRequirements: {
+    props: {
+      value: "a",
+      requirements: [
+        { id: "number", text: "A number", test: (v: string) => v.length > 1 },
+      ],
+    },
+    to: { value: "a1", invalid: true, labelText: "Needs" },
+  },
   ErrorSummary: {
     props: { errors: [{ fieldId: "a", message: "Enter a name" }] },
     to: { errors: [{ fieldId: "b", message: "Enter a size" }] },
