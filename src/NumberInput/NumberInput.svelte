@@ -167,8 +167,9 @@
   /**
    * Specify the invalid state text shown when a required field blocks
    * submission. Cleared once the field has a value. `invalid` and
-   * `invalidText` take precedence. Without `invalidText`, also shown for a
-   * group separator in the wrong place, with `locale`.
+   * `invalidText` take precedence. Without `invalidText`, also shown for
+   * pasted text that isn't a number, and for a group separator in the wrong
+   * place, with `locale`.
    */
   export let requiredInvalidText = "Enter a number";
 
@@ -421,11 +422,12 @@
   // The user typed or pasted a group separator. Those of a formatted value end
   // up in the wrong place when a digit is deleted, and the digits still count.
   let groupTyped = false;
-  // The text has a group separator in the wrong place, so it has no value.
-  let groupInvalid = false;
+  // The text has a group separator in the wrong place, or was pasted and
+  // isn't a number, so it has no value.
+  let textInvalid = false;
   let held = false;
-  let groupInvalidShown = false;
-  $: if (!held) groupInvalidShown = groupInvalid;
+  let textInvalidShown = false;
+  $: if (!held) textInvalidShown = textInvalid;
 
   $: customValid =
     typeof validate === "function"
@@ -435,17 +437,17 @@
   $: valueInvalid = computeEffectiveInvalid(invalid, customValid, autoInvalid);
 
   let requiredError = false;
-  $: if (!required || value != null || groupInvalid) requiredError = false;
+  $: if (!required || value != null || textInvalid) requiredError = false;
   $: shownInvalidText =
     requiredError && !valueInvalid
       ? requiredInvalidText
-      : invalidText || (groupInvalidShown ? requiredInvalidText : "");
+      : invalidText || (textInvalidShown ? requiredInvalidText : "");
 
-  let groupError = "";
+  let textError = "";
   // A message can't be empty, or it blocks nothing.
-  $: setGroupError(
+  $: setTextError(
     ref,
-    groupInvalid ? invalidText || requiredInvalidText || inputValue : "",
+    textInvalid ? invalidText || requiredInvalidText || inputValue : "",
   );
 
   /**
@@ -454,14 +456,14 @@
    * @param {null | HTMLInputElement} input
    * @param {string} message
    */
-  function setGroupError(input, message) {
-    if (!input || message === groupError || isValidityClaimed(input)) return;
-    groupError = message;
+  function setTextError(input, message) {
+    if (!input || message === textError || isValidityClaimed(input)) return;
+    textError = message;
     input.setCustomValidity(message);
   }
   // Invalid/warn states are suppressed when the input is disabled or read-only.
   $: ({ showInvalid, showWarn } = resolveValidationVisibility({
-    invalid: valueInvalid || requiredError || groupInvalidShown,
+    invalid: valueInvalid || requiredError || textInvalidShown,
     warn,
     disabled: effectiveDisabled,
     readonly,
@@ -513,10 +515,12 @@
         inputValue = valueStr;
         groupTyped = false;
       }
-      groupInvalid = false;
-    } else if (value == null && inputValue !== "" && !groupInvalid) {
+      textInvalid = false;
+    } else if (value == null && inputValue !== "" && !textInvalid) {
       inputValue = "";
     }
+  } else if (value != null) {
+    textInvalid = false;
   }
 
   /**
@@ -549,7 +553,7 @@
     }
     userInputActive = false;
     groupTyped = false;
-    groupInvalid = false;
+    textInvalid = false;
     value = parseText(ref.value);
   }
 
@@ -575,21 +579,37 @@
     );
   }
 
+  /**
+   * Whether pasted text still isn't a number, also after typing in it.
+   * @param {HTMLInputElement} input
+   * @param {null | number} parsed
+   * @param {boolean} pasted
+   */
+  function isUnread(input, parsed, pasted) {
+    return (
+      parsed === null &&
+      (pasted ||
+        (textInvalid && (input.value !== "" || input.validity.badInput)))
+    );
+  }
+
   /** @param {Event} event */
   function handleInput(event) {
     const input = /** @type {HTMLInputElement} */ (event.target);
+    const pasted =
+      /** @type {InputEvent} */ (event).inputType === "insertFromPaste";
     if (useTextMode) {
       userInputActive = true;
-      const pasted =
-        /** @type {InputEvent} */ (event).inputType === "insertFromPaste";
       const groups = countGroups(input.value);
       if (groups === 0) groupTyped = false;
       else if (pasted || groups > countGroups(inputValue)) groupTyped = true;
       inputValue = input.value;
-      const parsed = parseText(input.value);
+      const parsed = parseText(input.value, pasted);
       // Only a paste is complete. "1,2" can be on its way to "1,234".
-      groupInvalid = pasted && hasInvalidGroup(input.value, parsed);
-      if (groupInvalid) {
+      textInvalid =
+        isUnread(input, parsed, pasted) ||
+        (pasted && hasInvalidGroup(input.value, parsed));
+      if (textInvalid) {
         value = null;
         dispatch("input", value);
         return;
@@ -601,6 +621,7 @@
       }
     } else {
       value = parse(input.value);
+      textInvalid = isUnread(input, value, pasted);
     }
 
     dispatch("input", value);
@@ -612,8 +633,10 @@
     userInputActive = false;
     let parsedValue = parseText(input.value, useTextMode);
 
-    groupInvalid = hasInvalidGroup(input.value, parsedValue);
-    if (groupInvalid) {
+    textInvalid =
+      (textInvalid && parsedValue === null) ||
+      hasInvalidGroup(input.value, parsedValue);
+    if (textInvalid) {
       value = null;
       dispatch("change", value);
       return;
@@ -914,9 +937,9 @@
         use:preserveFocusSelection={selectTextOnFocus && !effectiveDisabled}
         use:formReset={handleFormReset}
         use:requiredInvalid={{
-          enabled: required || !!locale,
-          custom: groupInvalid,
-          onChange: (missing) => (requiredError = missing && !groupInvalid),
+          enabled: required || !!locale || textInvalid,
+          custom: textInvalid,
+          onChange: (missing) => (requiredError = missing && !textInvalid),
         }}
         use:reflectDefaultValue={allowEmpty
           ? undefined

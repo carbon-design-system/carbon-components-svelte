@@ -1138,6 +1138,66 @@ describe("NumberInput", () => {
       expect(input).toHaveAttribute("aria-invalid", "true");
     });
 
+    it.each([
+      { props: { locale: "en-US" }, text: "USD 5" },
+      { props: { allowDecimal: true }, text: "1.5k" },
+    ])(
+      "should keep pasted text that isn't a number: $text",
+      async ({ props, text }) => {
+        const onchange = vi.fn();
+        render(NumberInput, { props: { ...props, value: 1234, onchange } });
+        const input = screen.getByRole("textbox");
+
+        await fireEvent.input(input, {
+          target: { value: text },
+          inputType: "insertFromPaste",
+        });
+        expect(input).toHaveAccessibleErrorMessage("Enter a number");
+        await fireEvent.input(input, { target: { value: `${text}!` } });
+        await fireEvent.change(input);
+
+        expect(input).toHaveValue(`${text}!`);
+        expect(input).toBeInvalid();
+        expect(getBoundText()).toBe("null");
+        expect(onchange.mock.lastCall?.[0].detail).toBeNull();
+
+        await user.clear(input);
+        await user.type(input, "5");
+        expect(input).toBeValid();
+      },
+    );
+
+    it("should read a pasted number with groups with allowDecimal", async () => {
+      render(NumberInput, { props: { allowDecimal: true, value: 1 } });
+      const input = screen.getByRole("textbox");
+
+      await fireEvent.input(input, {
+        target: { value: "1,234.50" },
+        inputType: "insertFromPaste",
+      });
+
+      expect(input).toBeValid();
+      expect(getBoundText()).toBe("1234.5");
+    });
+
+    it("should be invalid, not 0, after a paste a native field can't read", async () => {
+      render(NumberInput, { props: { value: 30 } });
+      const input = screen.getByRole("spinbutton");
+
+      await fireEvent.input(input, {
+        target: { value: "abc" },
+        inputType: "insertFromPaste",
+      });
+      await fireEvent.change(input);
+
+      expect(input).toBeInvalid();
+      expect(getBoundText()).toBe("null");
+
+      await user.click(input);
+      await user.keyboard("{PageUp}");
+      expect(input).toBeValid();
+    });
+
     it("should reject a group separator that was typed, not one that Backspace moved", async () => {
       render(NumberInput, { props: { locale: "en-US", value: 1234 } });
 
