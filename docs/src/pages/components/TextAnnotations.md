@@ -14,6 +14,14 @@ The component fills a container that has a height. The text and the list scroll 
 
 For comments on the lines of a change, use a [DiffViewer](/components/DiffViewer). For comments on a record as a whole, use an [ActivityFeed](/components/ActivityFeed).
 
+### New comments
+
+Select words, and a "Comment" button shows below them. It opens a field in the list, at the place of the words. On `comment`, add an annotation with the `range`, `quote`, `prefix` and `suffix` of the event, and its `text` as the first comment. The new one becomes active.
+
+To save it first, call `preventDefault()` on the event. The field then stays open until an annotation with the same `quote` and `range` comes.
+
+A new comment with text in it stays in the list while the user reads on. Bind to `value` to keep it for the next visit. Give `triggers` to mention people, and `helperText` to say who gets a message. Set `readonly` for a text that users can't comment on.
+
 ### Active comment
 
 A press on marked words, or focus in the list, makes a comment active. Words can have more than one comment: the first press takes the shortest quote, and each further press the next one. Bind to `activeId` to know which one is active, or set it to go to one. The text and the annotations can load later: the component goes there once both are in, unless the reader has scrolled by then.
@@ -47,10 +55,13 @@ In a text that is being edited, the words are looked for once there is a pause.
 
 ## Keyboard
 
-The text is one tab stop. The words in the list are buttons, one for each comment.
+The text is one tab stop. The words in the list are buttons, one for each comment. To select words, turn on caret browsing in the browser, or start from the words of a comment, where <DocKbd label="Escape" /> puts the caret.
 
 | Key | Action |
 | :--- | :--- |
 | <DocKbd label="ArrowUp" />, <DocKbd label="ArrowDown" /> | Scroll the text |
+| <DocKbd label="Shift" />+<DocKbd label="ArrowRight" />, <DocKbd label="Shift" />+<DocKbd label="ArrowDown" /> | Select words from the caret on |
+| <DocKbd label="Tab" /> with words selected | Go to "Comment" |
 | <DocKbd label="Enter" /> on the words in the list | Go to them in the text |
+| <DocKbd label="Escape" /> in the text | Drop the selection |
 | <DocKbd label="Escape" /> in the list | Go back to the words in the text, unless a field has text |
