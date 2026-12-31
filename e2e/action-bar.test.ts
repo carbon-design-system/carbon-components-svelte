@@ -536,6 +536,27 @@ test.describe("ActionBar flush", () => {
   });
 });
 
+test("a text in a flush bar is on the line of the buttons in any size", async ({
+  page,
+}) => {
+  await page.goto("/action-bar-flush.html");
+  const offsets = await page.locator("#query > *").evaluateAll((bars) =>
+    bars.map((bar) => {
+      const topOf = (selector: string) => {
+        const range = document.createRange();
+        const element = bar.querySelector(selector);
+        if (element) range.selectNodeContents(element);
+        return range.getBoundingClientRect().top;
+      };
+      return (
+        topOf(".bx--action-bar__words") -
+        topOf(".bx--action-bar__button:not(.bx--btn--icon-only)")
+      );
+    }),
+  );
+  expect(offsets).toEqual([0, 0, 0, 0]);
+});
+
 test("a flush bar shows a mistake in the menu of its field, not below it", async ({
   page,
 }) => {

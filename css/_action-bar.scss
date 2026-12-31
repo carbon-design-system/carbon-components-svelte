@@ -358,8 +358,11 @@
     align-items: stretch;
   }
 
-  .#{$prefix}--action-bar--flush .#{$prefix}--action-bar__text {
-    line-height: calc(var(--ccs-action-bar-size) - 1px);
+  // Centered as the text of a button is. A line as high as the bar would
+  // stand half a pixel higher.
+  .#{$prefix}--action-bar--flush .#{$prefix}--action-bar__text:not(.#{$prefix}--action-bar__text--collapsed) {
+    display: flex;
+    align-items: center;
   }
 
   .#{$prefix}--action-bar--flush.#{$prefix}--action-bar--sm
