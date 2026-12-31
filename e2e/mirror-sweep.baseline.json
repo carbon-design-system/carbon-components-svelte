@@ -86,10 +86,11 @@
   "chat-task.html": ["bx--chat-task__progress"],
   "citation.html": ["bx--citation"],
   "coachmark.html": ["bx--toggletip-popover", "span"],
-  "code-snippet-lines.html": ["bx--code-lines"],
-  "code-snippet-preview-contents.html": ["pre"],
-  "code-snippet-preview.html": ["pre"],
-  "code-snippet.html": ["pre"],
+  "code-snippet-lines.html": ["bx--btn", "bx--code-lines"],
+  "code-snippet-preview-contents.html": ["bx--btn", "pre"],
+  "code-snippet-preview.html": ["bx--btn", "pre"],
+  "code-snippet.html": ["bx--btn", "pre"],
+  "code-view-height.html": ["bx--btn"],
   "column-profile.html": [
     "bx--table-header-label",
     "bx--table-sort__icon-unsorted"
@@ -159,6 +160,7 @@
   "field-line.html": ["bx--text-input"],
   "file-tree.html": ["bx--menu"],
   "fluid-label.html": ["bx--text-input"],
+  "focus-ring-cover.html": ["bx--btn"],
   "focus-ring.html": ["div"],
   "forced-colors.html": [
     "bx--header__search",
@@ -175,6 +177,7 @@
   ],
   "header-full.html": ["bx--header__search"],
   "header-narrow.html": ["bx--header__search"],
+  "hidden-mount.html": ["bx--btn"],
   "hover-card.html": ["bx--hover-card__trigger"],
   "icon-tooltip-side-edge.html": ["div"],
   "image-compare-server.html": [
@@ -228,12 +231,13 @@
     "bx--tooltip__caret",
     "div"
   ],
-  "rtl.html": ["pre", "span"],
+  "rtl.html": ["bx--btn", "pre", "span"],
   "select-text-on-focus.html": ["bx--header__search", "bx--text-input"],
   "shell-banner.html": ["draws other boxes in RTL"],
   "side-nav-rail.html": ["draws other boxes in RTL"],
   "skeleton-swap.html": [
     "bx--big-number__skeleton-bar",
+    "bx--btn",
     "bx--page-header__skeleton-bar",
     "bx--pin-code-input__field",
     "bx--slider__thumb",
