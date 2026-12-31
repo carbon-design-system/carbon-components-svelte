@@ -4979,6 +4979,90 @@
       "defaultKind": "text"
     },
     {
+      "component": "SaveBar",
+      "prop": "countText",
+      "type": "(count: number) => string",
+      "default": "(count) => `${count} ${count === 1 ? \"change\" : \"changes\"} not saved`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "SaveBar",
+      "prop": "discardText",
+      "type": "string",
+      "default": "Discard",
+      "defaultKind": "text"
+    },
+    {
+      "component": "SaveBar",
+      "prop": "emptyText",
+      "type": "string",
+      "default": "empty",
+      "defaultKind": "text"
+    },
+    {
+      "component": "SaveBar",
+      "prop": "failedText",
+      "type": "(error: any) => string",
+      "default": "() => \"Not saved. Something went wrong.\"",
+      "defaultKind": "function"
+    },
+    {
+      "component": "SaveBar",
+      "prop": "offText",
+      "type": "string",
+      "default": "Off",
+      "defaultKind": "text"
+    },
+    {
+      "component": "SaveBar",
+      "prop": "onText",
+      "type": "string",
+      "default": "On",
+      "defaultKind": "text"
+    },
+    {
+      "component": "SaveBar",
+      "prop": "retryText",
+      "type": "string",
+      "default": "Try again",
+      "defaultKind": "text"
+    },
+    {
+      "component": "SaveBar",
+      "prop": "savedText",
+      "type": "string",
+      "default": "Saved",
+      "defaultKind": "text"
+    },
+    {
+      "component": "SaveBar",
+      "prop": "saveText",
+      "type": "string",
+      "default": "Save",
+      "defaultKind": "text"
+    },
+    {
+      "component": "SaveBar",
+      "prop": "savingText",
+      "type": "string",
+      "default": "Saving",
+      "defaultKind": "text"
+    },
+    {
+      "component": "SaveBar",
+      "prop": "undoDescription",
+      "type": "(label: string) => string",
+      "default": "(label) => `${undoText} ${label}`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "SaveBar",
+      "prop": "undoText",
+      "type": "string",
+      "default": "Undo",
+      "defaultKind": "text"
+    },
+    {
       "component": "SavingStatus",
       "prop": "detailsDescription",
       "type": "string",

@@ -15,10 +15,19 @@ $form-row-stack-width: to-rem(416px);
     min-inline-size: 0;
 
     // A container is a stacking context in some browsers, so an open menu
-    // would be under the next row.
-    &:focus-within {
+    // would be under the next row, or under a sticky `SaveBar`. A row that only
+    // has the focus stays under the bar.
+    &:has(
+        .#{$prefix}--list-box--expanded,
+        .#{$prefix}--date-picker__calendar--open,
+        .#{$prefix}--overflow-menu-options--open,
+        .#{$prefix}--popover--open,
+        .#{$prefix}--toggletip--open,
+        .#{$prefix}--tooltip--visible,
+        .#{$prefix}--tooltip--shown
+      ) {
       position: relative;
-      z-index: 1;
+      z-index: 2;
     }
   }
 

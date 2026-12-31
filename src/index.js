@@ -303,6 +303,7 @@ export { default as RadioButtonGroup } from "./RadioButtonGroup/RadioButtonGroup
 export { default as RecursiveList } from "./RecursiveList/RecursiveList.svelte";
 export { default as RecurrencePicker } from "./RecurrencePicker/RecurrencePicker.svelte";
 export { default as RelativeTime } from "./RelativeTime/RelativeTime.svelte";
+export { default as SaveBar } from "./SaveBar/SaveBar.svelte";
 export { default as SavingStatus } from "./SavingStatus/SavingStatus.svelte";
 export { default as Scheduler } from "./Scheduler/Scheduler.svelte";
 export { default as ScrollGradient } from "./ScrollGradient/ScrollGradient.svelte";

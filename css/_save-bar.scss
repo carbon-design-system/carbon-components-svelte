@@ -1,0 +1,163 @@
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/helper-mixins";
+@import "carbon-components/scss/globals/scss/typography";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+
+/// SaveBar: the changes of a form, and the buttons to save or discard them
+/// @access private
+/// @group components
+@mixin save-bar {
+  .#{$prefix}--save-bar {
+    @include type-style("body-compact-01");
+
+    position: sticky;
+    z-index: 1;
+    background: $layer;
+    border-block-start: 1px solid $border-subtle;
+    color: $text-primary;
+    container: #{$prefix}--save-bar / inline-size;
+    contain-intrinsic-inline-size: to-rem(672px);
+    inset-block-end: 0;
+    min-inline-size: 0;
+  }
+
+  // It keeps its place, so nothing moves when it appears.
+  .#{$prefix}--save-bar--hidden,
+  .#{$prefix}--save-bar__actions--hidden {
+    visibility: hidden;
+  }
+
+  .#{$prefix}--save-bar__row {
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .#{$prefix}--save-bar__summary {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    min-block-size: $carbon--spacing-09;
+    min-inline-size: 0;
+
+    > span {
+      min-inline-size: 0;
+      overflow-wrap: anywhere;
+      padding-block: $carbon--spacing-02;
+      padding-inline: $carbon--spacing-05;
+    }
+  }
+
+  .#{$prefix}--save-bar__failed {
+    color: $text-error;
+  }
+
+  .#{$prefix}--save-bar__count {
+    @include button-reset($width: false, $omit: (display));
+
+    display: flex;
+    align-items: center;
+    align-self: stretch;
+    color: $link-primary;
+    font: inherit;
+    gap: $carbon--spacing-03;
+    letter-spacing: inherit;
+    padding-inline: $carbon--spacing-05;
+    text-align: start;
+
+    svg {
+      flex: none;
+      fill: currentColor;
+    }
+
+    &[aria-expanded="true"] svg {
+      transform: rotate(180deg);
+    }
+
+    &:focus {
+      @include focus-outline("outline");
+    }
+  }
+
+  @media (any-hover: hover) {
+    .#{$prefix}--save-bar__count:hover {
+      background: $background-hover;
+      color: $link-primary-hover;
+    }
+  }
+
+  .#{$prefix}--save-bar__actions {
+    display: flex;
+    flex: none;
+
+    > .#{$prefix}--btn {
+      max-inline-size: none;
+      min-inline-size: to-rem(128px);
+    }
+  }
+
+  .#{$prefix}--save-bar__changes {
+    border-block-end: 1px solid $border-subtle;
+    max-block-size: to-rem(256px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .#{$prefix}--save-bar__change {
+    display: grid;
+    align-items: center;
+    column-gap: $carbon--spacing-05;
+    grid-template-columns: to-rem(192px) minmax(0, 1fr) auto;
+    padding-block: $carbon--spacing-02;
+    padding-inline-start: $carbon--spacing-05;
+
+    + .#{$prefix}--save-bar__change {
+      border-block-start: 1px solid $border-subtle;
+    }
+
+    > .#{$prefix}--btn {
+      grid-column: 3;
+    }
+
+    .#{$prefix}--value-change__to {
+      @include carbon--font-weight("regular");
+    }
+  }
+
+  .#{$prefix}--save-bar__name {
+    @include carbon--font-weight("semibold");
+
+    overflow-wrap: anywhere;
+  }
+
+  @container #{$prefix}--save-bar (width < #{to-rem(480px)}) {
+    .#{$prefix}--save-bar__row {
+      flex-direction: column;
+    }
+
+    .#{$prefix}--save-bar__actions > .#{$prefix}--btn {
+      flex: 1;
+      min-inline-size: 0;
+    }
+
+    .#{$prefix}--save-bar__change {
+      grid-template-columns: minmax(0, 1fr) auto;
+
+      // A name without a value is in the middle of its row.
+      > .#{$prefix}--save-bar__name:nth-last-child(2) {
+        grid-row: span 2;
+      }
+
+      > .#{$prefix}--value-change {
+        grid-area: 2 / 1;
+      }
+
+      > .#{$prefix}--btn {
+        grid-area: 1 / 2 / span 2;
+      }
+    }
+  }
+}
+
+@include exports("save-bar") {
+  @include save-bar;
+}
