@@ -30,6 +30,160 @@
       "defaultKind": "none"
     },
     {
+      "component": "ActivityFeed",
+      "prop": "actionsText",
+      "type": "string",
+      "default": "Actions",
+      "defaultKind": "text"
+    },
+    {
+      "component": "ActivityFeed",
+      "prop": "addedText",
+      "type": "(comment: ActivityFeedComment) => string",
+      "default": "({ author }) => `New comment by ${author.name}`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "ActivityFeed",
+      "prop": "cancelText",
+      "type": "string",
+      "default": "Cancel",
+      "defaultKind": "text"
+    },
+    {
+      "component": "ActivityFeed",
+      "prop": "commentText",
+      "type": "string",
+      "default": "Comment",
+      "defaultKind": "text"
+    },
+    {
+      "component": "ActivityFeed",
+      "prop": "deleteText",
+      "type": "string",
+      "default": "Delete",
+      "defaultKind": "text"
+    },
+    {
+      "component": "ActivityFeed",
+      "prop": "earlierText",
+      "type": "(count: number) => string",
+      "default": "(count) => `Show ${count} earlier`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "ActivityFeed",
+      "prop": "editedText",
+      "type": "(time: string) => string",
+      "default": "(time) => `${time}, edited`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "ActivityFeed",
+      "prop": "editLabelText",
+      "type": "string",
+      "default": "Edit comment",
+      "defaultKind": "text"
+    },
+    {
+      "component": "ActivityFeed",
+      "prop": "editText",
+      "type": "string",
+      "default": "Edit",
+      "defaultKind": "text"
+    },
+    {
+      "component": "ActivityFeed",
+      "prop": "emptyText",
+      "type": "string",
+      "default": "Nothing yet",
+      "defaultKind": "text"
+    },
+    {
+      "component": "ActivityFeed",
+      "prop": "failedText",
+      "type": "string",
+      "default": "Not sent",
+      "defaultKind": "text"
+    },
+    {
+      "component": "ActivityFeed",
+      "prop": "helperText",
+      "type": "((draft: { text: string; mentions: ReadonlyArray<ActivityFeedMention>; comment?: ActivityFeedComment }) => string) | undefined",
+      "default": null,
+      "defaultKind": "none"
+    },
+    {
+      "component": "ActivityFeed",
+      "prop": "jumpText",
+      "type": "(count: number) => string",
+      "default": "(count) => `${count} new`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "ActivityFeed",
+      "prop": "labelText",
+      "type": "string",
+      "default": "Activity",
+      "defaultKind": "text"
+    },
+    {
+      "component": "ActivityFeed",
+      "prop": "newText",
+      "type": "string",
+      "default": "New",
+      "defaultKind": "text"
+    },
+    {
+      "component": "ActivityFeed",
+      "prop": "noCommentsText",
+      "type": "string",
+      "default": "No comments",
+      "defaultKind": "text"
+    },
+    {
+      "component": "ActivityFeed",
+      "prop": "onlyCommentsText",
+      "type": "string",
+      "default": "Only comments",
+      "defaultKind": "text"
+    },
+    {
+      "component": "ActivityFeed",
+      "prop": "retryText",
+      "type": "string",
+      "default": "Try again",
+      "defaultKind": "text"
+    },
+    {
+      "component": "ActivityFeed",
+      "prop": "saveText",
+      "type": "string",
+      "default": "Save",
+      "defaultKind": "text"
+    },
+    {
+      "component": "ActivityFeed",
+      "prop": "sendingText",
+      "type": "string",
+      "default": "Sending",
+      "defaultKind": "text"
+    },
+    {
+      "component": "ActivityFeed",
+      "prop": "sendText",
+      "type": "string",
+      "default": "Send",
+      "defaultKind": "text"
+    },
+    {
+      "component": "ActivityFeed",
+      "prop": "timeText",
+      "type": "(time: number, context: ActivityFeedTimeContext) => string",
+      "default": "commentTime",
+      "defaultKind": "described"
+    },
+    {
       "component": "AgentAvatar",
       "prop": "ownerText",
       "type": "(owner: string) => string",

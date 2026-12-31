@@ -379,6 +379,33 @@ export const SETUPS: Record<string, Setup> = {
     },
     to: { groups: [{ id: "g", label: "Files", items: MORE_ITEMS }] },
   },
+  ActivityFeed: {
+    props: {
+      items: [
+        {
+          id: "1",
+          author: { id: "jw", name: "Jana Wendt" },
+          date: "2026-12-29T09:31:00Z",
+          text: "We have two",
+        },
+        {
+          id: "2",
+          kind: "event",
+          author: { name: "Tobias Kern" },
+          date: "2026-12-29T09:32:00Z",
+          text: "started",
+        },
+      ],
+      now: new Date("2026-12-29T10:42:00Z"),
+      locale: "en",
+      timeZone: "UTC",
+    },
+    to: {
+      onlyComments: true,
+      lastVisit: "2026-12-29T09:00:00Z",
+      earlier: 3,
+    },
+  },
   CommentField: {
     props: { labelText: "Comment" },
     to: { value: "Order them", open: true, helperText: "Message to Jana" },

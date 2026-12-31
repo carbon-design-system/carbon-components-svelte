@@ -1,0 +1,79 @@
+[
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "ol.bx--activity-feed__list > li.bx--comment:nth-of-type(1) > span.bx--comment__face > span.bx--user-avatar.bx--user-avatar--sm",
+    "message": "ol.bx--activity-feed__list > li.bx--comment:nth-of-type(1) > span.bx--comment__face > span.bx--user-avatar.bx--user-avatar--sm: 1px outline inside bordered box div[data-testid=\"comments\"], both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "ol.bx--activity-feed__list > li.bx--comment:nth-of-type(10) > span.bx--comment__face > span.bx--user-avatar.bx--user-avatar--sm",
+    "message": "ol.bx--activity-feed__list > li.bx--comment:nth-of-type(10) > span.bx--comment__face > span.bx--user-avatar.bx--user-avatar--sm: 1px outline inside bordered box div[data-testid=\"new\"], both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "ol.bx--activity-feed__list > li.bx--comment:nth-of-type(11) > span.bx--comment__face > span.bx--user-avatar.bx--user-avatar--sm",
+    "message": "ol.bx--activity-feed__list > li.bx--comment:nth-of-type(11) > span.bx--comment__face > span.bx--user-avatar.bx--user-avatar--sm: 1px outline inside bordered box div[data-testid=\"live\"], both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "ol.bx--activity-feed__list > li.bx--comment:nth-of-type(12) > span.bx--comment__face > span.bx--user-avatar.bx--user-avatar--sm",
+    "message": "ol.bx--activity-feed__list > li.bx--comment:nth-of-type(12) > span.bx--comment__face > span.bx--user-avatar.bx--user-avatar--sm: 1px outline inside bordered box div[data-testid=\"new\"], both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "ol.bx--activity-feed__list > li.bx--comment:nth-of-type(2) > span.bx--comment__face > span.bx--user-avatar.bx--user-avatar--sm",
+    "message": "ol.bx--activity-feed__list > li.bx--comment:nth-of-type(2) > span.bx--comment__face > span.bx--user-avatar.bx--user-avatar--sm: 1px outline inside bordered box div[data-testid=\"comments\"], both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "ol.bx--activity-feed__list > li.bx--comment:nth-of-type(3) > span.bx--comment__face > span.bx--user-avatar.bx--user-avatar--sm",
+    "message": "ol.bx--activity-feed__list > li.bx--comment:nth-of-type(3) > span.bx--comment__face > span.bx--user-avatar.bx--user-avatar--sm: 1px outline inside bordered box div[data-testid=\"new\"], both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "ol.bx--activity-feed__list > li.bx--comment:nth-of-type(4) > span.bx--comment__face > span.bx--user-avatar.bx--user-avatar--sm",
+    "message": "ol.bx--activity-feed__list > li.bx--comment:nth-of-type(4) > span.bx--comment__face > span.bx--user-avatar.bx--user-avatar--sm: 1px outline inside bordered box div[data-testid=\"comments\"], both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "ol.bx--activity-feed__list > li.bx--comment:nth-of-type(5) > span.bx--comment__face > span.bx--user-avatar.bx--user-avatar--sm",
+    "message": "ol.bx--activity-feed__list > li.bx--comment:nth-of-type(5) > span.bx--comment__face > span.bx--user-avatar.bx--user-avatar--sm: 1px outline inside bordered box div[data-testid=\"new\"], both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "ol.bx--activity-feed__list > li.bx--comment:nth-of-type(7) > span.bx--comment__face > span.bx--user-avatar.bx--user-avatar--sm",
+    "message": "ol.bx--activity-feed__list > li.bx--comment:nth-of-type(7) > span.bx--comment__face > span.bx--user-avatar.bx--user-avatar--sm: 1px outline inside bordered box div[data-testid=\"live\"], both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "ol.bx--activity-feed__list > li.bx--comment:nth-of-type(8) > span.bx--comment__face > span.bx--user-avatar.bx--user-avatar--sm",
+    "message": "ol.bx--activity-feed__list > li.bx--comment:nth-of-type(8) > span.bx--comment__face > span.bx--user-avatar.bx--user-avatar--sm: 1px outline inside bordered box div[data-testid=\"new\"], both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "ol.bx--activity-feed__list > li.bx--comment:nth-of-type(9) > span.bx--comment__face > span.bx--user-avatar.bx--user-avatar--sm",
+    "message": "ol.bx--activity-feed__list > li.bx--comment:nth-of-type(9) > span.bx--comment__face > span.bx--user-avatar.bx--user-avatar--sm: 1px outline inside bordered box div[data-testid=\"live\"], both on rgb(255, 255, 255)"
+  }
+]

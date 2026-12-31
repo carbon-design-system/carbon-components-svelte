@@ -8,6 +8,7 @@ export { default as ActionBarGroup } from "./ActionBar/ActionBarGroup.svelte";
 export { default as ActionBarItem } from "./ActionBar/ActionBarItem.svelte";
 export { default as ActionBarText } from "./ActionBar/ActionBarText.svelte";
 export { default as ActionSet } from "./ActionSet/ActionSet.svelte";
+export { default as ActivityFeed } from "./ActivityFeed/ActivityFeed.svelte";
 export { default as AddressForm } from "./AddressForm/AddressForm.svelte";
 export {
   addressRules,

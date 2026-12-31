@@ -1,0 +1,185 @@
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/helper-mixins";
+@import "carbon-components/scss/globals/scss/typography";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+
+/// ActivityFeed: comments and events in one list that scrolls, with a field
+/// below it
+/// @access private
+/// @group components
+@mixin activity-feed {
+  .#{$prefix}--activity-feed {
+    @include type-style("body-01");
+
+    display: flex;
+    flex-direction: column;
+    block-size: 100%;
+    color: $text-primary;
+    min-block-size: 0;
+    min-inline-size: 0;
+
+    > * {
+      flex: none;
+    }
+  }
+
+  .#{$prefix}--activity-feed__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    border-block-end: 1px solid $border-subtle;
+    column-gap: $carbon--spacing-05;
+    min-block-size: $carbon--spacing-09;
+    padding-block: $carbon--spacing-02;
+    padding-inline: $carbon--spacing-05;
+
+    .#{$prefix}--form-item {
+      flex: none;
+      margin: 0;
+      max-inline-size: 100%;
+    }
+
+    // On one line with the title.
+    .#{$prefix}--checkbox-label {
+      margin-block: $carbon--spacing-02 0;
+    }
+  }
+
+  .#{$prefix}--activity-feed__title {
+    @include type-style("heading-compact-01");
+
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .#{$prefix}--activity-feed > .#{$prefix}--activity-feed__scroller {
+    flex: 1 1 auto;
+    min-block-size: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+
+    &:focus {
+      outline: none;
+    }
+
+    &:focus-visible {
+      outline: 2px solid $focus;
+      outline-offset: -2px;
+    }
+  }
+
+  .#{$prefix}--activity-feed__content {
+    display: grid;
+    padding: $carbon--spacing-05;
+    gap: $carbon--spacing-05;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .#{$prefix}--activity-feed__list {
+    display: grid;
+    gap: $carbon--spacing-05;
+    grid-template-columns: minmax(0, 1fr);
+    list-style: none;
+  }
+
+  .#{$prefix}--activity-feed__earlier {
+    // Below the texts, past the icons.
+    margin-inline-start: calc(#{$carbon--spacing-06} + #{$carbon--spacing-04});
+  }
+
+  .#{$prefix}--activity-feed__empty {
+    @include type-style("body-01");
+
+    color: $text-secondary;
+  }
+
+  .#{$prefix}--activity-feed__event {
+    display: flex;
+    color: $text-secondary;
+    gap: $carbon--spacing-04;
+
+    > div {
+      flex: 1;
+      min-inline-size: 0;
+      overflow-wrap: anywhere;
+      text-align: match-parent;
+      text-align: -webkit-match-parent;
+    }
+
+    .#{$prefix}--comment__time {
+      white-space: nowrap;
+    }
+  }
+
+  .#{$prefix}--activity-feed__icon {
+    display: grid;
+    flex: none;
+    block-size: to-rem(20px);
+    inline-size: $carbon--spacing-06;
+    place-items: center;
+
+    svg {
+      fill: currentColor;
+    }
+  }
+
+  .#{$prefix}--activity-feed__author {
+    color: $text-primary;
+  }
+
+  .#{$prefix}--activity-feed__new {
+    @include type-style("label-01");
+
+    display: flex;
+    align-items: center;
+    color: $link-primary;
+    gap: $carbon--spacing-03;
+
+    &::before,
+    &::after {
+      border-block-start: 1px solid $border-interactive;
+      content: "";
+    }
+
+    &::before {
+      flex: none;
+      inline-size: $carbon--spacing-06;
+    }
+
+    &::after {
+      flex: 1;
+    }
+  }
+
+  .#{$prefix}--activity-feed__jump {
+    border-block-start: 1px solid $border-subtle;
+
+    // The text stands below the texts of the list.
+    .#{$prefix}--btn {
+      --ccs-button-corners: initial;
+      --ccs-corner-limit: 0px;
+
+      inline-size: 100%;
+      max-inline-size: none;
+      padding-inline-start: calc(
+        #{$carbon--spacing-05} + #{$carbon--spacing-06} + #{$carbon--spacing-04} -
+          1px
+      );
+    }
+  }
+
+  .#{$prefix}--activity-feed > .#{$prefix}--comment-field--flush {
+    border-block-start: 1px solid $border-subtle;
+  }
+
+  @media (forced-colors: active) {
+    .#{$prefix}--activity-feed > .#{$prefix}--comment-field--flush {
+      border-block-end: 1px solid;
+    }
+  }
+}
+
+@include exports("activity-feed") {
+  @include activity-feed;
+}
