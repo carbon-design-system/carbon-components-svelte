@@ -62,7 +62,7 @@ Set `searchText` to mark a text in the log. Nothing is hidden, so readers see wh
 
 The match closest to where the reader is becomes `currentMatch`, and the log stops following. `matches` has all of them: a match is an item, however often it has the text. Call `nextMatch` and `previousMatch` to go through them, which also announces the line. Announce the count yourself, as the example does with `role="status"`.
 
-`minLevel` shows a level and the more severe ones, each item with all of its lines. `levelCounts` has the number of items of each level. Set `matchesOnly` to show only the matches. What the reader looks at stays in place when one of them changes.
+`minLevel` shows a level and the more severe ones, each item with all of its lines. `levelCounts` has the number of items of each level, also of the levels that are hidden. Set `matchesOnly` to show only the matches. What the reader looks at stays in place when one of them changes.
 
 <FileSource src="/framed/LogViewer/LogViewerSearch" />
 
@@ -72,6 +72,14 @@ The match closest to where the reader is becomes `currentMatch`, and the log sto
 | `"warn"` | Warnings and errors |
 | `"info"` | All but debug lines. An item without one of the four levels shows too |
 | `"debug"` or none | Everything |
+
+## Filter
+
+Set `filter` to a function that returns `true` for the items to show, such as those of one service. `matches` and `levelCounts` then go by those items, so a menu of levels says what each choice gives.
+
+The log filters again when it gets another function, not when a variable in the function changes. Make the function in a reactive statement, as the example does.
+
+<FileSource src="/framed/LogViewer/LogViewerFilter" />
 
 ## A complete log
 
