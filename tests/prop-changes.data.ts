@@ -613,6 +613,7 @@ export const SETUPS: Record<string, Setup> = {
     },
     to: { rows: MORE_ITEMS, items: [] },
   },
+  SearchMatches: { props: { count: 3, position: 1 }, to: { count: 0 } },
   // Its `open` says whether the menu shows, and follows the focus.
   SearchMenu: { props: { open: false } },
   ShellBanner: {
