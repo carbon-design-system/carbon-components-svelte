@@ -141,6 +141,10 @@
 
   .#{$prefix}--recurrence-picker__note-icon--warning {
     fill: $support-warning;
+
+    path[fill] {
+      fill: $carbon__black-100;
+    }
   }
 
   .#{$prefix}--recurrence-picker__question {

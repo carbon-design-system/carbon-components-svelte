@@ -44,6 +44,10 @@
     margin-inline-end: $carbon--spacing-03;
     fill: $support-warning;
     vertical-align: text-bottom;
+
+    path[fill] {
+      fill: $carbon__black-100;
+    }
   }
 
   .#{$prefix}--popconfirm__description {
