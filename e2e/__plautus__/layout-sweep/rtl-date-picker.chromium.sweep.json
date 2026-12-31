@@ -22,6 +22,13 @@
   },
   {
     "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--date-picker__main > div.bx--date-picker__days > div.bx--date-picker__grid > span.bx--date-picker__grid-cell.bx--date-picker__grid-cell--selected:nth-of-type(8)",
+    "message": "div.bx--date-picker__main > div.bx--date-picker__days > div.bx--date-picker__grid > span.bx--date-picker__grid-cell.bx--date-picker__grid-cell--selected:nth-of-type(8): 1px outline inside 1px outline div.bx--form-item.bx--form-item--fit > div.bx--date-picker.bx--date-picker--single > div.bx--date-picker-container > div.bx--date-picker__calendar.bx--date-picker__calendar--month:nth-of-type(2), both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
     "rule": "ring",
     "kind": "ring",
     "path": "div.bx--date-picker__days:nth-of-type(2) > div.bx--date-picker__month-days > div.bx--date-picker__week:nth-of-type(3) > span.bx--date-picker__day.bx--date-picker__day--selected:nth-of-type(3)",
