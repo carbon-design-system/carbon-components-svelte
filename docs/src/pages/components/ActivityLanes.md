@@ -6,6 +6,8 @@ description: Activity lanes show what several people and agents did at the same 
 <script>
   import { ActivityLanes } from "carbon-components-svelte/viz";
   import AiAgent from "carbon-icons-svelte/lib/AiAgent.svelte";
+  import Pen from "carbon-icons-svelte/lib/Pen.svelte";
+  import View from "carbon-icons-svelte/lib/View.svelte";
 
   const at = (time) => Date.parse(`2026-12-27T${time}Z`);
 
@@ -68,6 +70,8 @@ description: Activity lanes show what several people and agents did at the same 
     { id: "bleed", lane: "hana", start: on("15:31"), text: "Bleed 3 mm" },
   ];
 
+  const icons = { eye: View, thin: View, bee: Pen };
+
   /** @type {import("carbon-components-svelte/viz").ActivityMarker[]} */
   const markers = [
     { x: on("14:15"), label: "Icon library" },
@@ -120,6 +124,27 @@ Set `playable` for a button that selects the events one after another, in the or
 />
 
 With reduced motion, the line jumps from event to event instead of gliding.
+
+## Pictures
+
+Use the slot `event` for a picture of what changed, up to 20px high. It takes the place of the `text`, so give the events without a picture their text there. The slot has the `event` and its `lane`.
+
+<ActivityLanes
+  label="Work on the poster"
+  lanes={studio}
+  events={drawings}
+  utc
+>
+  <svelte:fragment slot="event" let:event>
+    {#if icons[event.id]}
+      <svelte:component this={icons[event.id]} />
+    {:else}
+      {event.text}
+    {/if}
+  </svelte:fragment>
+</ActivityLanes>
+
+The slot is inside a button, so it takes only pictures and text. `text` stays required: screen readers read it, or the `label`, in place of the picture.
 
 ## Events that belong together
 
