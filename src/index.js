@@ -106,6 +106,7 @@ export { default as DataTable } from "./DataTable/DataTable.svelte";
 export { default as DataTableSkeleton } from "./DataTable/DataTableSkeleton.svelte";
 export { relaxFilters } from "./DataTable/column-filters.js";
 export { toCsv, toJson } from "./DataTable/data-table-utils.js";
+export { pivot } from "./DataTable/pivot.js";
 export { showAs } from "./DataTable/show-as.js";
 export { default as Table } from "./DataTable/Table.svelte";
 export { default as TableBody } from "./DataTable/TableBody.svelte";
