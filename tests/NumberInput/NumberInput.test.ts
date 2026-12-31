@@ -1130,7 +1130,7 @@ describe("NumberInput", () => {
 
       const input = screen.getByRole("textbox");
       await fireEvent.input(input, {
-        target: { value: "0,75" },
+        target: { value: "1,23,45" },
         inputType: "insertFromPaste",
       });
 
@@ -1203,6 +1203,64 @@ describe("NumberInput", () => {
       await user.click(input);
       await user.keyboard("{PageUp}");
       expect(input).toBeValid();
+    });
+
+    it.each([
+      {
+        locale: "en-US",
+        text: "1.234,56",
+        value: "1234.56",
+        shown: "1,234.56",
+      },
+      { locale: "en-US", text: "48'200.00", value: "48200", shown: "48,200" },
+      { locale: "en-US", text: "0,75", value: "0.75", shown: "0.75" },
+      { locale: "en-US", text: "48.200", value: "48.2", shown: "48.2" },
+      { locale: "de-DE", text: "48.200", value: "48200", shown: "48.200" },
+      {
+        locale: "en-US",
+        formatOptions: { style: "percent" } as const,
+        text: "26,0 %",
+        value: "0.26",
+        shown: "26%",
+      },
+      {
+        locale: "en-US",
+        formatOptions: { style: "unit", unit: "kilogram" } as const,
+        text: "12,5 kilograms",
+        value: "12.5",
+        shown: "12.5 kg",
+      },
+    ])(
+      "should read a pasted $text in $locale",
+      async ({ text, value, shown, ...props }) => {
+        render(NumberInput, { props: { ...props, value: 1 } });
+        const input = screen.getByRole("textbox");
+
+        await fireEvent.input(input, {
+          target: { value: text },
+          inputType: "insertFromPaste",
+        });
+        expect(getBoundText()).toBe(value);
+        await fireEvent.change(input);
+
+        expect(getBoundText()).toBe(value);
+        expect(input).toHaveValue(shown);
+        expect(input).toBeValid();
+      },
+    );
+
+    it("should read digits pasted between others as an edit", async () => {
+      render(NumberInput, { props: { locale: "en-US", value: 1234.5 } });
+      const input = screen.getByRole("textbox");
+
+      await fireEvent.input(input, {
+        target: { value: "1,29934.5" },
+        inputType: "insertFromPaste",
+        data: "99",
+      });
+      await fireEvent.change(input);
+
+      expect(input).toHaveValue("129,934.5");
     });
 
     it("should reject a group separator that was typed, not one that Backspace moved", async () => {
