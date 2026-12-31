@@ -212,6 +212,9 @@
   // A browser without container queries keeps the one-sided layout.
   .#{$prefix}--timeline--alternate {
     container: #{$prefix}--timeline / inline-size;
+    // A container has no width of its own, so none in a flex row.
+    contain-intrinsic-inline-size: to-rem(640px);
+    min-inline-size: 0;
   }
 
   @container #{$prefix}--timeline (width >= #{to-rem(640px)}) {
