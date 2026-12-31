@@ -63,7 +63,10 @@
   /**
    * Set to `"side"` to put the title of each `FormSection` beside its fields,
    * where the section is at least 52rem wide, as on a settings page.
-   * @type {"side" | undefined}
+   * Set to `"panel"` to put the label of each field beside it, with a line
+   * between the sections, as in a narrow panel of properties. Where the panel
+   * is under 17.5rem wide, labels stand above their fields.
+   * @type {"side" | "panel" | undefined}
    */
   export let layout = undefined;
 
@@ -89,6 +92,10 @@
 <form
   class:bx--form={true}
   class:bx--form--side={layout === "side"}
+  class:bx--form--panel={layout === "panel"}
+  class:bx--form--panel--xs={layout === "panel" && $sharedSize === "xs"}
+  class:bx--form--panel--sm={layout === "panel" && $sharedSize === "sm"}
+  class:bx--form--panel--xl={layout === "panel" && $sharedSize === "xl"}
   bind:this={ref}
   {...$$restProps}
   on:click
