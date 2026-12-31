@@ -41,7 +41,9 @@
 
   .#{$prefix}--comment-field--with-end .#{$prefix}--text-area {
     border-end-end-radius: 0;
+    border-inline-end-width: 0;
     border-start-end-radius: 0;
+    padding-inline-end: $ccs-field-pad;
   }
 
   .#{$prefix}--comment-field__row,
@@ -54,11 +56,42 @@
   }
 
   .#{$prefix}--comment-field__end {
+    position: relative;
     flex: none;
     background-color: $field;
     border-end-end-radius: $ccs-field-radius;
-    border-inline-start: 1px solid $border-subtle;
     border-start-end-radius: $ccs-field-radius;
+    padding-inline-start: 1px;
+
+    &::before,
+    &::after {
+      position: absolute;
+      content: "";
+      inset: 0;
+      pointer-events: none;
+    }
+
+    &::before {
+      border-inline-start: 1px solid $border-subtle;
+    }
+
+    // The field's edge goes on around it, over the line between the two.
+    &::after {
+      --ccs-field-edge-start: 0px;
+      @include field-edge;
+
+      border-end-end-radius: inherit;
+      border-start-end-radius: inherit;
+    }
+
+    // Leaves the focus ring of a button whole.
+    &:focus-within::after {
+      display: none;
+    }
+  }
+
+  .#{$prefix}--comment-field--disabled .#{$prefix}--comment-field__end::after {
+    border-color: $ccs-field-edge-disabled;
   }
 
   .#{$prefix}--comment-field__row {
@@ -107,6 +140,10 @@
 
     .#{$prefix}--comment-field .#{$prefix}--text-area:not(:focus) {
       outline: none;
+    }
+
+    .#{$prefix}--comment-field__end::after {
+      display: none;
     }
 
     .#{$prefix}--comment-field__row {
