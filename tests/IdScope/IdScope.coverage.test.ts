@@ -26,6 +26,7 @@ const EXEMPT: Record<string, string> = {
   "Layer/Layer": "ambient",
   "Modal/Modal": "ambient",
   "ShortcutProvider/ShortcutProvider": "ambient",
+  "UIShell/Header": "ambient",
   "UIShell/SideNav": "ambient",
   "viz/Chart/ChartColors": "ambient",
   "SidePanel/SidePanel": "ambient",

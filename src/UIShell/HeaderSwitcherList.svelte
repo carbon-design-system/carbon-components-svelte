@@ -54,6 +54,9 @@
   /** Set to `true` to draw the slot below the list */
   export let footer = false;
 
+  /** Set to `true` in a `SideNav`, where Tab leaves the list open */
+  export let inSideNav = false;
+
   /**
    * Called with the chosen item. Return `false` to stop a link.
    * @type {(item: any) => boolean}
@@ -172,7 +175,8 @@
         ...groupEntries(items, hasField ? allText : undefined),
       ];
   $: twoLine = items.some((item) => item.description);
-  $: rowHeight = twoLine ? TWO_LINE_ROW_HEIGHT : ROW_HEIGHT;
+  $: tall = inSideNav || twoLine;
+  $: rowHeight = tall ? TWO_LINE_ROW_HEIGHT : ROW_HEIGHT;
   $: groupRows = entries.some((entry) => entry.group)
     ? buildGroupRows(entries)
     : null;
@@ -361,7 +365,10 @@
    */
   function handleClick(event, item) {
     if (item.href && isModifiedClick(event)) return;
-    if (!onPick(item)) event.preventDefault();
+    if (onPick(item)) return;
+    event.preventDefault();
+    // A side nav closes for a link that is pressed in it.
+    if (inSideNav) event.stopPropagation();
   }
 
   /**
@@ -422,7 +429,7 @@
 
   /** @param {KeyboardEvent} event */
   function handleTab(event) {
-    if (event.key !== "Tab" || !rootRef) return;
+    if (event.key !== "Tab" || !rootRef || inSideNav) return;
     /** @type {EventTarget[]} */
     const stops = [...rootRef.querySelectorAll(selectorTabbable)];
     const index = event.target ? stops.indexOf(event.target) : -1;
@@ -487,7 +494,7 @@
     aria-busy={loading || undefined}
     aria-activedescendant={optionId}
     class:bx--header-switcher__list={true}
-    class:bx--header-switcher__list--two-line={twoLine}
+    class:bx--header-switcher__list--tall={tall}
     on:keydown={handleKeydown}
     on:scroll={handleScroll}
   >
