@@ -51,3 +51,23 @@ test("hideLabel leaves no space for the hidden label", async ({ page }) => {
     }
   }
 });
+
+test("an inline list box has no gap beside a hidden label", async ({
+  page,
+}) => {
+  await page.goto("/hidden-label.html");
+
+  for (const id of ["dropdown-inline", "multi-select-inline"]) {
+    const wrapper = page.getByTestId(id).locator(".bx--list-box__wrapper");
+    const wrapperBox = await wrapper.boundingBox();
+    const controlBox = await wrapper.locator(".bx--list-box").boundingBox();
+    expect.soft(controlBox?.width, id).toBeCloseTo(wrapperBox?.width ?? 0, 0);
+  }
+
+  const withHelper = page.getByTestId("dropdown-inline-helper");
+  const field = await withHelper.locator(".bx--list-box").boundingBox();
+  const helper = await withHelper
+    .locator(".bx--form__helper-text")
+    .boundingBox();
+  expect(helper?.x).toBeCloseTo(field?.x ?? 0, 0);
+});

@@ -58,6 +58,18 @@ $list-box-width: 100%;
     }
   }
 
+  // ccs: without a label that shows, there is no second column.
+  .#{$prefix}--list-box__wrapper--inline:not(
+      :has(> .#{$prefix}--label:not(.#{$prefix}--visually-hidden))
+    ) {
+    column-gap: 0;
+
+    > .#{$prefix}--form-requirement,
+    > .#{$prefix}--form__helper-text {
+      grid-column: 1;
+    }
+  }
+
   .#{$prefix}--list-box {
     @include reset;
 

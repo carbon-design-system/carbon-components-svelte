@@ -67,6 +67,16 @@
       selectedId="0"
     />
   </div>
+  <div data-testid="dropdown-inline-helper">
+    <Dropdown
+      type="inline"
+      hideLabel
+      labelText="Contact"
+      helperText="For urgent messages"
+      {items}
+      selectedId="0"
+    />
+  </div>
   <div data-testid="multi-select">
     <MultiSelect hideLabel labelText="Contact" {items} />
   </div>
