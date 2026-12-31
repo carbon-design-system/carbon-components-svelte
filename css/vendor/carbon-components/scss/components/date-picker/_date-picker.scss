@@ -273,8 +273,10 @@
   }
 
   // Windows HCM fix
+  // ccs: a status icon keeps its color, as on other fields. In one color with
+  // its mark, a warning was a blank triangle.
   // stylelint-disable-next-line no-duplicate-selectors
-  .#{$prefix}--date-picker__icon {
+  .#{$prefix}--date-picker__icon:where(:not(.#{$prefix}--date-picker__icon--invalid, .#{$prefix}--date-picker__icon--warn)) {
     @include high-contrast-mode('icon-fill');
   }
 }
