@@ -18,7 +18,7 @@
     "bun-plugin-page": "^0.3.1",
     "carbon-icons-svelte": "^13.18.2",
     "carbon-pictograms-svelte": "^13.22.0",
-    "svelte-ast": "^0.19.0",
+    "svelte-ast": "^0.21.0",
     "svelte-bun": "^0.15.0"
   },
   "type": "module"
