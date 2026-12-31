@@ -90,7 +90,7 @@ Use `bind:open` to open or close the calendar from outside the component. It als
 
 ### Programmatic access
 
-For everything else, use `bind:calendar`: it has `open()`, `close()`, `showMonth(date)`, `focusDate(date)`, `isOpen`, `view` (the month on show), and `selectedDates`. Set dates through `bind:selectedDates` instead.
+For everything else, use `bind:calendar`: it has `open()`, `close()`, `clear()`, `showMonth(date)`, `focusDate(date)`, `isOpen`, `view` (the month on show), and `selectedDates`. Set dates through `bind:selectedDates` instead.
 
 <FileSource src="/framed/DatePicker/DatePickerCalendarInstance" />
 
@@ -140,6 +140,8 @@ Use `minDate` and `maxDate` to constrain selectable dates. Values may be a Date,
 
 <FileSource src="/framed/DatePicker/DatePickerMinMax" />
 
+A typed date outside the limits stays in the field, and the error gives the limits: "Enter a date from January 4, 2027 to December 31, 2027". Set `dateLimitsText` to change the text of the error. See [dates that can't be picked](#dates-that-cant-be-picked).
+
 ### Disabled dates
 
 Set `disabledDates` to restrict which individual dates are selectable, in addition to or instead of `minDate`/`maxDate`. It accepts an array mixing date strings, `Date` objects, `{ from, to }` range objects, and predicate functions. Disabled days receive `aria-disabled` automatically.
@@ -152,7 +154,7 @@ Set `disabledDates` to restrict which individual dates are selectable, in additi
 
 Give a rule in `disabledDates` a `reason` to say why its days can't be picked. Use `{ from, to, reason }` for a range, or `{ match, reason }` for one date or a function.
 
-The calendar then has a line below the days with the reason for the day under the pointer or the focus. The arrow keys also reach such a day, and screen readers hear the reason with it. A typed date with a reason stays in the field, and the error gives the reason and the next free day. Set `disabledDateText` to change the text of the error.
+The calendar then has a line below the days with the reason for the day under the pointer or the focus. The arrow keys also reach such a day, and screen readers hear the reason with it. For a typed date, the error gives the reason and the next free day.
 
 <FileSource src="/framed/DatePicker/DatePickerReasons" />
 
@@ -161,6 +163,22 @@ The calendar then has a line below the days with the reason for the day under th
 Set `enabledDates` for the inverse of [disabled dates](#disabled-dates): every date is disabled except those that match. It accepts the same entry types as `disabledDates`, and is reactive the same way.
 
 <FileSource src="/framed/DatePicker/DatePickerEnableDates" />
+
+### Dates that can't be picked
+
+A typed date that is outside the limits or disabled stays in the field, so it can be corrected. The field shows its invalid state and blocks a surrounding form from submitting. `value` is empty, and `selectedDates` doesn't have the date, so neither ever holds a date that you ruled out. In a range the other end stays, and in a list ("multiple") the other days. A pick in the calendar replaces the text.
+
+With "week", any day stands for its week. It can be typed as long as one day of that week can be picked.
+
+| Typed date | Error | Prop |
+| :--- | :--- | :--- |
+| Before `minDate` or after `maxDate` | Enter a date up to December 31, 2027 | `dateLimitsText` |
+| Disabled with a `reason` | Year-end freeze. The next free day is January 4 | `disabledDateText` |
+| Disabled without one, or left out of `enabledDates` | This day can't be picked. The next free day is January 4 | `disabledDateText` |
+
+Both props are functions on `DatePicker`. They receive dates in words, in the `locale`. Your own `invalid` and `invalidText` take precedence.
+
+Setting `value` to `""` doesn't remove the text, because `value` is empty already. Call `clear()` on the `calendar` that you bind instead: it empties the field, both of them in a range, and fires no `change`. A native form reset and `reset()` of [createForm](/components/Form) remove the text too.
 
 ### Range length
 
