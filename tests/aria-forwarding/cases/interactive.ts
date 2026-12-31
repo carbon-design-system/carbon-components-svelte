@@ -22,6 +22,7 @@ import ContextMenuRadioGroup from "carbon-components-svelte/ContextMenu/ContextM
 import CopyButton from "carbon-components-svelte/CopyButton/CopyButton.svelte";
 import CopyText from "carbon-components-svelte/CopyText/CopyText.svelte";
 import Countdown from "carbon-components-svelte/Countdown/Countdown.svelte";
+import DashboardGrid from "carbon-components-svelte/DashboardGrid/DashboardGrid.svelte";
 import DecisionQueue from "carbon-components-svelte/DecisionQueue/DecisionQueue.svelte";
 import Dialog from "carbon-components-svelte/Dialog/Dialog.svelte";
 import DiffViewer from "carbon-components-svelte/DiffViewer/DiffViewer.svelte";
@@ -912,6 +913,12 @@ export const interactive: AriaEntry[] = [
     name: "Board",
     render: (attrs) => render(Board, { props: { id: "board", ...attrs } }),
     target: () => document.querySelector("#board") as HTMLElement,
+  },
+  {
+    name: "DashboardGrid",
+    render: (attrs) =>
+      render(DashboardGrid, { props: { id: "dashboard", ...attrs } }),
+    target: () => document.querySelector("#dashboard") as HTMLElement,
   },
   {
     name: "TimeSlotPicker",

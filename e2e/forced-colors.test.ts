@@ -2813,3 +2813,25 @@ test("forced colors: a board marks the place a card would take", async ({
   ).toMatchObject({ borderColor: system.GrayText });
   await page.mouse.up();
 });
+
+test("forced colors: a dashboard draws the line where a tile goes", async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName === "webkit", "WebKit does not force colors");
+  await page.emulateMedia({ forcedColors: "active" });
+  await page.goto("/dashboard-grid.html");
+  const handle = page.getByRole("button", { name: "Change Liquidity" });
+  const from = await handle.boundingBox();
+  if (!from) throw new Error("no box");
+  await page.mouse.move(from.x + 16, from.y + 16);
+  await page.mouse.down();
+  await page.mouse.move(40, 40);
+  const system = await systemColors(page);
+  const line = ".bx--dashboard-grid__line";
+  await expect(page.locator(line)).toBeVisible();
+  expect(await style(page, line)).toMatchObject({
+    background: system.Highlight,
+  });
+  await page.mouse.up();
+});

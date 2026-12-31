@@ -107,6 +107,7 @@ export { default as FluidCopyInputSkeleton } from "./CopyInput/FluidCopyInputSke
 export { default as CopyText } from "./CopyText/CopyText.svelte";
 export { default as Countdown } from "./Countdown/Countdown.svelte";
 export { default as CountryPicker } from "./CountryPicker/CountryPicker.svelte";
+export { default as DashboardGrid } from "./DashboardGrid/DashboardGrid.svelte";
 export { default as DataGrid } from "./DataGrid/DataGrid.svelte";
 export { default as DataGridSummary } from "./DataGrid/DataGridSummary.svelte";
 export {
