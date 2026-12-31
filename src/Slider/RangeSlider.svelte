@@ -209,6 +209,7 @@
   import { hasModifierKey } from "../utils/has-modifier-key.js";
   import { getIconContext } from "../utils/icon-context.js";
   import { useId } from "../utils/id-scope.js";
+  import { inputsBelow } from "../utils/inputs-below.js";
   import { getLayoutDirection } from "../utils/layout-direction.js";
   import { clamp, parse } from "../utils/numeric-format.js";
   import { pointerDrag } from "../utils/pointer-drag.js";
@@ -251,6 +252,8 @@
   /** @typedef {RangeSliderChangeDetail & { handle: ActiveHandle }} RangeSliderFocusDetail */
 
   $: textInputWidth = getTextInputWidth(min, max, step);
+  $: minText = formatSliderRangeLabel(minLabel, min, formatValue);
+  $: maxText = formatSliderRangeLabel(maxLabel, max, formatValue);
 
   /** @type {(type: "change" | "input" | "focus" | "blur", detail: RangeSliderChangeDetail | RangeSliderFocusDetail) => void} */
   const dispatch = createEventDispatcher();
@@ -640,6 +643,15 @@
     rest: wrapperProps,
   } = splitAriaNaming($$restProps));
   $: ariaLabelId = `aria-label-${id}`;
+  $: lineKey =
+    hideTextInput || orientation === "vertical"
+      ? ""
+      : [
+          textInputWidth,
+          effectiveSize,
+          showInvalid || showWarn,
+          hideRangeLabels || `${minText} ${maxText}`,
+        ].join();
   $: groupLabelledBy = ariaLabelledBy ?? (ariaLabel ? ariaLabelId : labelId);
   $: ({ errorId, warnId, readonlyId, helperId } = buildFieldIds(id));
   $: inputDescribedBy = joinDescribedBy(
@@ -769,6 +781,7 @@
     <span id={ariaLabelId} hidden>{ariaLabel}</span>
   {/if}
   <div
+    use:inputsBelow={lineKey}
     class:bx--slider-container={true}
     class:bx--slider-container--full-width={fullWidth}
     class:bx--slider-container--no-range-labels={hideRangeLabels}
@@ -839,9 +852,7 @@
       {/if}
     </div>
     {#if !hideRangeLabels}
-      <span class:bx--slider__range-label={true}
-        >{formatSliderRangeLabel(minLabel, min, formatValue)}</span
-      >
+      <span class:bx--slider__range-label={true}>{minText}</span>
     {/if}
     <div
       bind:this={ref}
@@ -1028,9 +1039,7 @@
       {/if}
     </div>
     {#if !hideRangeLabels}
-      <span class:bx--slider__range-label={true}
-        >{formatSliderRangeLabel(maxLabel, max, formatValue)}</span
-      >
+      <span class:bx--slider__range-label={true}>{maxText}</span>
     {/if}
     <div
       class:bx--slider-text-input-wrapper={true}

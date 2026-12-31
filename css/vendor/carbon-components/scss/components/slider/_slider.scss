@@ -434,6 +434,32 @@ $ccs-handle-grow: scale(var(--ccs-slider-handle-grow, 1.4286));
     > .#{$prefix}--slider ~ .#{$prefix}--slider-text-input-wrapper {
       margin-inline-start: $carbon--spacing-05;
     }
+
+    // ccs: too narrow for one line. Both inputs go under the track, in line
+    // with its ends. The empty box breaks the line and adds a second gap.
+    &.#{$prefix}--slider-container--inputs-below {
+      justify-content: space-between;
+      row-gap: $carbon--spacing-02;
+
+      &::after {
+        content: "";
+        flex-basis: 100%;
+        order: 1;
+      }
+
+      > .#{$prefix}--slider {
+        max-width: none;
+      }
+
+      > .#{$prefix}--slider__range-label:last-of-type {
+        margin-inline-end: 0;
+      }
+
+      > .#{$prefix}--slider-text-input-wrapper {
+        margin-inline: 0;
+        order: 2;
+      }
+    }
   }
 
   .#{$prefix}--slider-text-input-wrapper--hidden {
