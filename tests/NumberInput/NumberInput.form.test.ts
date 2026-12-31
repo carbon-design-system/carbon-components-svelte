@@ -59,6 +59,21 @@ describe("NumberInput form participation", () => {
       expect(submitted()).toEqual(["1234.5"]);
     });
 
+    it("submits a plain number for an amount, and none for text that isn't one", async () => {
+      render(NumberInputForm, { props: { currency: "EUR", value: 1234.5 } });
+      const input = screen.getByRole("textbox", { name: "Amount" });
+      expect(submitted()).toEqual(["1234.5"]);
+
+      await user.clear(input);
+      await user.type(input, "$5");
+      expect(await attemptSubmit()).toBe(false);
+      expect(submitted()).toEqual([""]);
+
+      await resetForm();
+      expect(input).toBeValid();
+      expect(input).toHaveValue("");
+    });
+
     it("submits an empty string when empty", () => {
       render(NumberInputForm, { props: { locale: "en-US" } });
 

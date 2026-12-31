@@ -11,6 +11,8 @@
   const params = new URLSearchParams(location.search);
   const rtl = params.has("rtl");
   if (rtl) document.documentElement.dir = "rtl";
+
+  let currency = "EUR";
 </script>
 
 <div
@@ -58,6 +60,47 @@
   <TextInput warn labelText="Name" value="draft" suffix=".txt">
     <AILabel slot="decorator" />
   </TextInput>
+  <NumberInput hideSteppers currency="EUR" labelText="Cap" value={48200.5} />
+  <NumberInput
+    hideSteppers
+    currency="EUR"
+    invalidText="Enter at most €10,000.00"
+    labelText="Payment"
+    max={10000}
+    value={12500}
+  />
+  <NumberInput currency="EUR" invalid labelText="Fee" value={48200.5} />
+  <NumberInput
+    hideSteppers
+    currency="EUR"
+    labelText="Betrag"
+    locale="de-DE"
+    value={48200.5}
+  />
+  <NumberInput
+    readonly
+    hideSteppers
+    currency="JPY"
+    labelText="Total"
+    value={48200}
+  />
+  <NumberInput invalid currency="CHF" labelText="Rent" size="sm" value={1850}>
+    <AILabel slot="decorator" />
+  </NumberInput>
+  <InputGroup legendText="Transfer">
+    <NumberInput
+      hideLabel
+      hideSteppers
+      {currency}
+      labelText="Amount"
+      value={250}
+    />
+    <Select hideLabel labelText="Currency" bind:selected={currency}>
+      <SelectItem value="EUR" />
+      <SelectItem value="USD" />
+      <SelectItem value="JPY" />
+    </Select>
+  </InputGroup>
   <InputGroup legendText="Disk">
     <NumberInput hideLabel hideSteppers labelText="Size" value={250} />
     <Select hideLabel labelText="Unit" selected="GiB">

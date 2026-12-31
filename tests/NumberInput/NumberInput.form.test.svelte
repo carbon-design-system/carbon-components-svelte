@@ -7,6 +7,7 @@
   export let allowDecimal: ComponentProps<NumberInput>["allowDecimal"] = false;
   export let formatOptions: ComponentProps<NumberInput>["formatOptions"] =
     undefined;
+  export let currency: ComponentProps<NumberInput>["currency"] = undefined;
   export let disabled: ComponentProps<NumberInput>["disabled"] = false;
   export let allowEmpty: ComponentProps<NumberInput>["allowEmpty"] = false;
   export let invalidText: ComponentProps<NumberInput>["invalidText"] =
@@ -20,6 +21,7 @@
     {locale}
     {allowDecimal}
     {formatOptions}
+    {currency}
     {disabled}
     {allowEmpty}
     {readonly}
