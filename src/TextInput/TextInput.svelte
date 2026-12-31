@@ -26,6 +26,17 @@
    */
   export let value = "";
 
+  /**
+   * Set to `true` when the field stands for several objects whose values
+   * differ. It shows `mixedText` in place of the value, submits nothing, and
+   * `required` doesn't block it. Typing dispatches `input` and `change` with
+   * one value for all.
+   */
+  export let mixed = false;
+
+  /** Specify the text to show in the field while `mixed` */
+  export let mixedText = "Mixed";
+
   /** Specify the placeholder text */
   export let placeholder = "";
 
@@ -194,12 +205,41 @@
   // A form reset restores the field without an input event. Svelte 5 syncs
   // `bind:value` back on its own; Svelte 3 and 4 do not, so read the field.
   function handleFormReset() {
-    if (ref) value = parse(ref.value);
+    if (ref && !mixed) value = parse(ref.value);
+  }
+
+  // Set while there is typed text in a `mixed` field.
+  let mixedEdited = false;
+  /**
+   * `undefined` when nothing was typed since the last `change`.
+   * @type {undefined | { value: typeof value }}
+   */
+  let beforeEdit;
+  $: if (!mixed) {
+    mixedEdited = false;
+    beforeEdit = undefined;
+  }
+  $: showsMixed = mixed && !mixedEdited;
+  $: shownValue = showsMixed ? "" : value;
+
+  /** The field shows `mixedText` again, unless the page turns `mixed` off. */
+  function endMixedEdit() {
+    mixedEdited = false;
+    beforeEdit = undefined;
+    tick().then(() => {
+      if (showsMixed && ref) ref.value = "";
+    });
   }
 
   /** @type {(e: Event) => void} */
   function handleInput(event) {
-    value = parse(/** @type {HTMLInputElement} */ (event.target).value);
+    const input = /** @type {HTMLInputElement} */ (event.target);
+    if (mixed) {
+      beforeEdit ??= { value };
+      // A native number field has no `value` for text like "-".
+      mixedEdited = input.value !== "" || input.validity.badInput;
+    }
+    value = parse(input.value);
     dispatch("input", value);
   }
 
@@ -209,6 +249,14 @@
       "change",
       parse(/** @type {HTMLInputElement} */ (event.target).value),
     );
+    if (mixed) endMixedEdit();
+  }
+
+  function handleBlur() {
+    // Typed text that was deleted again changes nothing.
+    if (!beforeEdit) return;
+    value = beforeEdit.value;
+    endMixedEdit();
   }
 
   function handleFocus() {
@@ -219,7 +267,8 @@
 
   /** Set when the field, required and empty, blocked form submission. */
   let requiredError = false;
-  $: if (!required || (value != null && value !== "")) requiredError = false;
+  $: if (!required || showsMixed || (value != null && value !== ""))
+    requiredError = false;
   $: shownInvalidText =
     requiredError && !invalid ? requiredInvalidText : invalidText;
   $: ({ showInvalid, showWarn } = resolveValidationVisibility({
@@ -231,12 +280,12 @@
   $: isFluid = !inline && (fluid || !!ctx?.isFluid);
   $: ({ helperId, errorId, warnId } = buildFieldIds(id));
   $: counterId = `counter-${id}`;
-  $: count = graphemeCount((value ?? "").toString());
+  $: count = graphemeCount((shownValue ?? "").toString());
   $: resolvedCounterText = counterText ?? ((c, m) => `${c} of ${m} characters`);
   $: resolvedLimitReachedText = limitReachedText ?? "Character limit reached";
 
   const limitAnnouncement = createLimitAnnouncement(
-    graphemeCount((value ?? "").toString()),
+    graphemeCount(mixed ? "" : (value ?? "").toString()),
   );
 
   onMount(() => limitAnnouncement.cancel);
@@ -248,6 +297,8 @@
   $: typeOverride =
     readonly && $$restProps.type === "number" ? { type: "text" } : {};
 
+  $: startText = showsMixed ? "" : prefix;
+  $: endText = showsMixed ? "" : suffix;
   $: prefixId = `prefix-${id}`;
   $: suffixId = `suffix-${id}`;
   /** @type {undefined | string} */
@@ -366,18 +417,18 @@
       class:bx--text-input__field-wrapper={true}
       class:bx--text-input__field-wrapper--warning={showWarn}
       class:bx--text-input__field-wrapper--ai-label={$aiLabelState === "active"}
-      style:--ccs-prefix-width={prefix
-        ? (prefixWidth ?? estimateTextWidth(prefix))
+      style:--ccs-prefix-width={startText
+        ? (prefixWidth ?? estimateTextWidth(startText))
         : undefined}
-      style:--ccs-suffix-width={suffix
-        ? (suffixWidth ?? estimateTextWidth(suffix))
+      style:--ccs-suffix-width={endText
+        ? (suffixWidth ?? estimateTextWidth(endText))
         : undefined}
-      class:bx--field--prefix={!!prefix}
-      class:bx--field--suffix={!!suffix}
-      class:bx--field--suffix-decorator={!!suffix &&
+      class:bx--field--prefix={!!startText}
+      class:bx--field--suffix={!!endText}
+      class:bx--field--suffix-decorator={!!endText &&
         $$slots.decorator &&
         !isFluid}
-      class:bx--field--suffix-icon={!!suffix &&
+      class:bx--field--suffix-icon={!!endText &&
         (readonly || (!isFluid && (showInvalid || showWarn)))}
     >
       {#if readonly}
@@ -409,10 +460,10 @@
           : undefined}
         disabled={effectiveDisabled}
         {id}
-        {name}
-        {placeholder}
-        bind:value
-        {required}
+        name={showsMixed ? undefined : name}
+        placeholder={mixed ? mixedText : placeholder}
+        bind:value={shownValue}
+        required={required && !showsMixed}
         {readonly}
         class:bx--text-input={true}
         class:bx--text-input--invalid={showInvalid}
@@ -424,8 +475,8 @@
         {...controlProps}
         {...typeOverride}
         aria-describedby={joinDescribedBy(
-          prefix && prefixId,
-          suffix && suffixId,
+          startText && prefixId,
+          endText && suffixId,
           resolveStatusDescribedBy({
             showInvalid,
             showWarn,
@@ -447,22 +498,23 @@
         on:keyup
         on:focus
         on:focus={handleFocus}
+        on:blur={handleBlur}
         on:blur
         on:paste
       />
-      {#if prefix}
+      {#if startText}
         <FieldAffix
           id={prefixId}
-          text={prefix}
+          text={startText}
           disabled={effectiveDisabled}
           onMeasure={(width) => (prefixWidth = width)}
         />
       {/if}
-      {#if suffix}
+      {#if endText}
         <FieldAffix
           end
           id={suffixId}
-          text={suffix}
+          text={endText}
           disabled={effectiveDisabled}
           onMeasure={(width) => (suffixWidth = width)}
         />

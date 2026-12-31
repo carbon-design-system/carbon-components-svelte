@@ -1,0 +1,42 @@
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/helper-mixins";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+
+/// `mixed` on a field: "Mixed" in the color of a placeholder. Two classes, over
+/// the text color of an inline list box.
+/// @access private
+/// @group components
+@mixin mixed-field {
+  .#{$prefix}--list-box .#{$prefix}--list-box__label--mixed,
+  .#{$prefix}--select .#{$prefix}--select-input--mixed {
+    color: $text-placeholder;
+
+    // As browsers show a placeholder.
+    @media (forced-colors: active) {
+      color: GrayText;
+    }
+  }
+
+  // Its edge takes the color of the text there, and would look disabled.
+  .#{$prefix}--select .#{$prefix}--select-input--mixed:not(:focus),
+  .#{$prefix}--select
+    .#{$prefix}--select-input__wrapper[data-invalid]
+    .#{$prefix}--select-input--mixed:not(:focus) {
+    @media (forced-colors: active) {
+      border-color: FieldText;
+      outline-color: FieldText;
+    }
+  }
+
+  .#{$prefix}--number input::placeholder {
+    @include placeholder-colors;
+  }
+
+  .#{$prefix}--number input:disabled::placeholder {
+    color: $text-disabled;
+  }
+}
+
+@include exports("mixed-field") {
+  @include mixed-field;
+}

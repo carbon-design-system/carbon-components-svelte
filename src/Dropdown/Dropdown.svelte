@@ -73,6 +73,18 @@
   export let selectedId = undefined;
 
   /**
+   * Set to `true` when the field stands for several objects whose values
+   * differ. It shows `mixedText` in place of the selected item, submits
+   * nothing, and `required` doesn't block it. No item is marked in the list,
+   * and choosing any of them dispatches `select`, also the one in
+   * `selectedId`.
+   */
+  export let mixed = false;
+
+  /** Specify the text to show in the field while `mixed` */
+  export let mixedText = "Mixed";
+
+  /**
    * Specify the type of dropdown.
    * @type {"default" | "inline"}
    */
@@ -727,7 +739,7 @@
   $: ({ helperId, errorId, warnId, readonlyId } = buildFieldIds(id));
   $: selectionId = `selection-${id}`;
   // Invalid/warn states are suppressed when the dropdown is disabled or read-only.
-  $: if (!required || hiddenInputValue !== "") requiredError = false;
+  $: if (!required || mixed || hiddenInputValue !== "") requiredError = false;
   $: shownInvalidText =
     requiredError && !invalid ? requiredInvalidText : invalidText;
   $: ({ showInvalid, showWarn } = resolveValidationVisibility({
@@ -736,8 +748,7 @@
     disabled: effectiveDisabled,
     readonly,
   }));
-  $: hasSelectionDescription =
-    clearable && !readonly && selectedId !== undefined;
+  $: hasSelectionDescription = clearable && !readonly && shownId !== undefined;
   $: statusDescribedById = resolveStatusDescribedBy({
     showInvalid,
     showWarn,
@@ -771,7 +782,8 @@
     highlightedIndex > -1 && menuItems[highlightedIndex]
       ? `${id}-${menuItems[highlightedIndex].id}`
       : undefined;
-  $: selectedItem = itemsById.get(selectedId);
+  $: shownId = mixed ? undefined : selectedId;
+  $: selectedItem = itemsById.get(shownId);
   // Mirrors native `<select><option value>`: a disabled selection is not a
   // successful control, so it serializes as empty like nothing being selected.
   // A disabled Dropdown disables the input itself, so the field is omitted
@@ -912,8 +924,8 @@
     const wasJustOpened = open && !prevOpen;
     if (wasJustOpened && search) focusSearch();
     const selectedIndex =
-      wasJustOpened && !found && selectedId !== undefined && selectedItem
-        ? menuItems.findIndex((item) => item.id === selectedId)
+      wasJustOpened && !found && shownId !== undefined && selectedItem
+        ? menuItems.findIndex((item) => item.id === shownId)
         : -1;
     if (wasJustOpened && selectedIndex >= 0) {
       // Set highlighted index to selected item so keyboard nav starts there
@@ -928,7 +940,7 @@
       wasJustOpened &&
       !shouldVirtualize &&
       listRef &&
-      selectedId !== undefined &&
+      shownId !== undefined &&
       selectedItem
     ) {
       tick().then(() => {
@@ -1045,7 +1057,7 @@
     }
     highlightedQuery = text;
     return shown.findIndex((item) =>
-      text === "" ? item.id === selectedId : !item.disabled,
+      text === "" ? item.id === shownId : !item.disabled,
     );
   }
 
@@ -1227,7 +1239,7 @@
    * @param {Item} item
    */
   function selectItem(item) {
-    if (item.id === selectedId) {
+    if (item.id === shownId) {
       // Same rule as selectHighlighted: re-picking the current item is not a
       // selection, so close without `select` or `close`.
       open = false;
@@ -1254,7 +1266,7 @@
       sayReason(highlighted);
       return;
     }
-    if (highlighted && highlighted.id !== selectedId) {
+    if (highlighted && highlighted.id !== shownId) {
       selectedId = highlighted.id;
       dispatchSelect();
       close("select");
@@ -1271,8 +1283,8 @@
     placement === "top" && !sheet && "bx--list-box--up",
     showInvalid && "bx--dropdown--invalid",
     showWarn && "bx--dropdown--warning",
-    clearable && selectedId !== undefined && "bx--dropdown--clearable",
-    clearable && selectedId !== undefined && "bx--list-box--clearable",
+    clearable && shownId !== undefined && "bx--dropdown--clearable",
+    clearable && shownId !== undefined && "bx--list-box--clearable",
     open && "bx--dropdown--open",
     effectiveSize === "xs" && "bx--dropdown--xs",
     effectiveSize === "sm" && "bx--dropdown--sm",
@@ -1337,7 +1349,7 @@
       <slot name="labelChildren">{labelText}</slot>
     </label>
   {/if}
-  {#if name}
+  {#if name && !mixed}
     <input
       type="hidden"
       {name}
@@ -1409,7 +1421,7 @@
         role="combobox"
         class:bx--list-box__field={true}
         class:bx--list-box__field--clearable={clearable &&
-          selectedId !== undefined}
+          shownId !== undefined}
         tabindex="0"
         aria-label={ariaLabel}
         aria-labelledby={ariaLabelledBy}
@@ -1499,7 +1511,7 @@
             if (!isImeComposition(event)) close("escape-key");
           } else if (
             clearable &&
-            selectedId !== undefined &&
+            shownId !== undefined &&
             (event.key === "Delete" || event.key === "Backspace")
           ) {
             // Clear the selection from the keyboard, menu open or closed,
@@ -1554,14 +1566,20 @@
             </slot>
           </span>
         {/if}
-        <span class:bx--list-box__label={true} use:titleWhenTruncated>
-          {#if selectedItem}
+        <span
+          class:bx--list-box__label={true}
+          class:bx--list-box__label--mixed={mixed && !effectiveDisabled}
+          use:titleWhenTruncated
+        >
+          {#if mixed}
+            {mixedText}
+          {:else if selectedItem}
             {itemToString(selectedItem)}
           {:else}
             {label ?? ""}
           {/if}
         </span>
-        {#if clearable && selectedId !== undefined}
+        {#if clearable && shownId !== undefined}
           <ListBoxSelection
             on:clear
             on:clear={() => clear({ open: openOnClear })}
@@ -1573,7 +1591,7 @@
         <ListBoxMenuIcon {translateWithId} {open} />
       </button>
     </div>
-    {#if required}
+    {#if required && !mixed}
       <ListBoxRequiredInput
         hasValue={hiddenInputValue !== ""}
         disabled={effectiveDisabled}
@@ -1684,11 +1702,11 @@
                       </slot>
                     </div>
                   {:else}
-                    {@const selected = selectedId === item.id}
+                    {@const selected = shownId === item.id}
                     {@const optionId = `${id}-${item.id}`}
                     <ListBoxMenuItem
                       id={optionId}
-                      active={selectedId === item.id}
+                      active={shownId === item.id}
                       disabled={item.disabled}
                       aria-setsize={menuItems.length}
                       aria-posinset={actualIndex + 1}
@@ -1828,11 +1846,11 @@
                     </slot>
                   </div>
                 {:else}
-                  {@const selected = selectedId === item.id}
+                  {@const selected = shownId === item.id}
                   {@const optionId = `${id}-${item.id}`}
                   <ListBoxMenuItem
                     id={optionId}
-                    active={selectedId === item.id}
+                    active={shownId === item.id}
                     disabled={item.disabled}
                     data-virtual-index={isMeasured ? rowIndex : undefined}
                     on:click={(event) => {

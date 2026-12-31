@@ -14,6 +14,17 @@
   export let selected = undefined;
 
   /**
+   * Set to `true` when the field stands for several objects whose values
+   * differ. It shows `mixedText` in place of the value, submits nothing, and
+   * `required` doesn't block it. Choosing an option
+   * dispatches `update`, also for the one that is in `selected`.
+   */
+  export let mixed = false;
+
+  /** Specify the text to show in the field while `mixed` */
+  export let mixedText = "Mixed";
+
+  /**
    * Set the size of the select input.
    * Inherits the parent `Form` size when unset.
    * Also accepts Carbon v11's `"md"` (the 40px default, which overrides a
@@ -193,11 +204,25 @@
     }));
   }
 
+  /**
+   * The value whose option is selected in the list, `null` while `mixed`.
+   * @type {import("svelte/store").Writable<string | number | null | undefined>}
+   */
+  const listedValue = writable(mixed ? null : selected);
+
   setContext("carbon:Select", {
-    selectedValue,
+    selectedValue: listedValue,
     setDefaultValue,
     syncNativeSelectValue,
   });
+
+  /**
+   * Keep `mixedText` in the field when the form resets.
+   * @param {HTMLOptionElement} node
+   */
+  function selectByDefault(node) {
+    node.defaultSelected = true;
+  }
 
   /** @param {Event} event */
   function handleChange(event) {
@@ -217,6 +242,11 @@
     }
 
     selectedValue.set(value);
+    if (mixed) {
+      // `afterUpdate` reports only another value.
+      if (value === selected) dispatch("update", value);
+      syncNativeSelectValue();
+    }
   }
 
   /** @type {(e: MouseEvent) => void} */
@@ -281,6 +311,10 @@
   function syncNativeSelectValue() {
     tick().then(() => {
       if (!ref) return;
+      if (mixed) {
+        ref.selectedIndex = 0;
+        return;
+      }
       const nextValue = $selectedValue == null ? "" : String($selectedValue);
       if (ref.selectedIndex === -1 || ref.value !== nextValue) {
         ref.value = nextValue;
@@ -293,9 +327,17 @@
     selectedValue.set(selected ?? $defaultValue);
     syncNativeSelectValue();
   }
+  // Under the statement that sets `selectedValue`: Svelte 3 and 4 don't run
+  // the ones above it again.
+  $: listedValue.set(mixed ? null : $selectedValue);
+  $: if (!mixed) syncNativeSelectValue();
   /** Set when the select, required and empty, blocked form submission. */
   let requiredError = false;
-  $: if (!required || ($selectedValue != null && $selectedValue !== "")) {
+  $: if (
+    !required ||
+    mixed ||
+    ($selectedValue != null && $selectedValue !== "")
+  ) {
     requiredError = false;
   }
   $: shownInvalidText =
@@ -370,14 +412,15 @@
             aria-invalid={showInvalid ? "true" : undefined}
             aria-readonly={readonly ? "true" : undefined}
             disabled={effectiveDisabled || undefined}
-            required={required || undefined}
+            required={(required && !mixed) || undefined}
             use:requiredInvalid={{
               enabled: required,
               onChange: (missing) => (requiredError = missing),
             }}
             {id}
-            {name}
+            name={mixed ? undefined : name}
             class:bx--select-input={true}
+            class:bx--select-input--mixed={mixed && !effectiveDisabled}
             class:bx--select-input--xs={effectiveSize === "xs"}
             class:bx--select-input--sm={effectiveSize === "sm"}
             class:bx--select-input--xl={effectiveSize === "xl"}
@@ -394,6 +437,11 @@
             on:mousedown={handleMousedown}
             on:keydown={handleKeydown}
           >
+            {#if mixed}
+              <option use:selectByDefault value="" disabled hidden selected
+                >{mixedText}</option
+              >
+            {/if}
             <slot />
           </select>
           <ChevronDown class="bx--select__arrow" />
@@ -451,9 +499,9 @@
         <select
           bind:this={ref}
           {id}
-          {name}
+          name={mixed ? undefined : name}
           disabled={effectiveDisabled || undefined}
-          required={required || undefined}
+          required={(required && !mixed) || undefined}
           use:requiredInvalid={{
             enabled: required,
             onChange: (missing) => (requiredError = missing),
@@ -461,6 +509,7 @@
           aria-invalid={showInvalid ? "true" : undefined}
           aria-readonly={readonly ? "true" : undefined}
           class:bx--select-input={true}
+          class:bx--select-input--mixed={mixed && !effectiveDisabled}
           class:bx--select-input--xs={effectiveSize === "xs"}
           class:bx--select-input--sm={effectiveSize === "sm"}
           class:bx--select-input--xl={effectiveSize === "xl"}
@@ -477,6 +526,11 @@
           on:mousedown={handleMousedown}
           on:keydown={handleKeydown}
         >
+          {#if mixed}
+            <option use:selectByDefault value="" disabled hidden selected
+              >{mixedText}</option
+            >
+          {/if}
           <slot />
         </select>
         <ChevronDown class="bx--select__arrow" />
