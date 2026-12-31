@@ -71,6 +71,8 @@
       .#{$prefix}--btn__icon,
       .#{$prefix}--btn__icon path {
         fill: $icon-disabled;
+
+        @include high-contrast-mode("disabled");
       }
     }
   }

@@ -371,6 +371,8 @@
     .#{$prefix}--overflow-menu-options__btn
     svg {
     fill: $icon-disabled;
+
+    @include high-contrast-mode('disabled');
   }
 
   .#{$prefix}--overflow-menu--flip {
@@ -410,6 +412,8 @@
   .#{$prefix}--overflow-menu:disabled .#{$prefix}--overflow-menu__icon,
   .#{$prefix}--overflow-menu:disabled:hover .#{$prefix}--overflow-menu__icon {
     fill: $icon-disabled;
+
+    @include high-contrast-mode('disabled');
   }
 
   .#{$prefix}--overflow-menu:disabled::after,

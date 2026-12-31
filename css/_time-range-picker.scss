@@ -67,6 +67,8 @@
 
       svg {
         fill: $icon-disabled;
+
+        @include high-contrast-mode("disabled");
       }
     }
   }
@@ -108,6 +110,8 @@
 
       svg {
         fill: $icon-disabled;
+
+        @include high-contrast-mode("disabled");
       }
 
       .#{$prefix}--time-range-picker__label,

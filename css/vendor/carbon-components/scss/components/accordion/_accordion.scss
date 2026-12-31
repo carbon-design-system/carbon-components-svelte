@@ -101,6 +101,8 @@
 
   .#{$prefix}--accordion__heading[disabled] .#{$prefix}--accordion__arrow {
     fill: $icon-disabled;
+
+    @include high-contrast-mode('disabled');
   }
 
   .#{$prefix}--accordion__heading[disabled]:hover::before {

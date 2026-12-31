@@ -55,6 +55,8 @@
 
   .#{$prefix}--tooltip__trigger:not(.#{$prefix}--btn--icon-only)[disabled] svg {
     fill: $icon-disabled;
+
+    @include high-contrast-mode('disabled');
   }
 
   .#{$prefix}--tooltip__label .#{$prefix}--tooltip__trigger {
