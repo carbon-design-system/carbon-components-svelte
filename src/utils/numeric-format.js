@@ -122,7 +122,8 @@ const affixCache = new WeakMap();
 
 /**
  * The symbols and words a formatter puts around its numbers: currency and
- * percent signs, unit names and literals, longest first.
+ * percent signs, unit names and literals, longest first. Also the code of its
+ * currency, as in "EUR 48,200.00" from a spreadsheet.
  *
  * @param {Intl.NumberFormat} formatter
  * @returns {string[]}
@@ -132,6 +133,8 @@ export function getAffixes(formatter) {
   if (cached) return cached;
   /** @type {Set<string>} */
   const affixes = new Set();
+  const { currency } = formatter.resolvedOptions();
+  if (currency) affixes.add(currency);
   for (const sample of AFFIX_SAMPLES) {
     for (const part of formatter.formatToParts(sample)) {
       const text = part.value.replace(RE_INVISIBLE, "");
