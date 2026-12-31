@@ -17,7 +17,7 @@ Pass `tokenize` from the [syntax subpackage](/components/CodeSnippet#syntax-subp
 
 To show code that nobody edits, use [CodeSnippet](/components/CodeSnippet).
 
-To suggest names as the reader types, add [CodeHint](/components/CodeHint).
+To suggest names as the reader types, add [CodeHint](/components/CodeHint). To find and replace, add [CodeFind](/components/CodeFind).
 
 ## In a form
 
@@ -44,6 +44,20 @@ Keep `text` to a few words, since it stands at the end of the line. In a field n
 Give a problem a `fix` for a button that replaces the marked code with `value`, in one step that undo takes back. The `fix` event runs first, and `preventDefault()` leaves the code as it is, so a page can make a larger change itself.
 
 <FileSource src="/framed/CodeEditor/CodeEditorProblems" />
+
+## Search
+
+[CodeFind](/components/CodeFind) is the whole bar to find and replace. For a search of your own, set `searchText`, and `matchCase` to tell uppercase from lowercase. Every match is marked, and the current one stands out: the first from the caret on. Bind to `matches` and `currentMatch` for the count.
+
+<FileSource src="/framed/CodeEditor/CodeEditorSearch" />
+
+| Method | Does |
+| :--- | :--- |
+| `nextMatch()`, `previousMatch()` | Goes to another match and brings it into view, around the ends |
+| `replaceMatch(text)` | Replaces the current match and goes to the next |
+| `replaceAllMatches(text)` | Replaces every match in one step that undo takes back, and returns how many |
+
+The focus stays where it is with each of them. Nothing is replaced in a field that is `readonly` or `disabled`.
 
 ## Indent with Tab
 

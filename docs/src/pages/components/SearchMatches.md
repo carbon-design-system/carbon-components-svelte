@@ -49,4 +49,5 @@ Set `size` to the `size` of the `Search` beside it.
 ## Usage
 
 - [LogViewer](/components/LogViewer#search-and-levels) and [TreeView](/components/TreeView#search) find the matches themselves, and have methods for the previous and next one.
+- To find and replace in a [CodeEditor](/components/CodeEditor), use [CodeFind](/components/CodeFind).
 - To list the results of a search instead of marking them in place, use [SearchMenu](/components/SearchMenu).
