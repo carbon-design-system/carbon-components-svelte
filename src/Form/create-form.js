@@ -4,6 +4,7 @@ import { tick } from "svelte";
 import { focusField } from "../ErrorSummary/focus-field.js";
 import { deepEqual } from "../utils/deep-equal.js";
 import { useId } from "../utils/id-scope.js";
+import { isRequiredDraft } from "../utils/required-draft.js";
 import { addPooledListener } from "../utils/window-listener-pool.js";
 import {
   getIn,
@@ -30,9 +31,9 @@ const SLOW_MS = 5000;
 
 /**
  * What an error came from decides when it goes: a "rule" when it passes, a
- * "check" when its value changes, and a "server" answer also on the next
- * submit, when the server decides again.
- * @typedef {{ message: string, from: "rule" | "check" | "server" }} FieldError
+ * "field" also when the user leaves it, a "check" when its value changes, and
+ * a "server" answer also on the next submit, when the server decides again.
+ * @typedef {{ message: string, from: "rule" | "field" | "check" | "server" }} FieldError
  */
 
 /**
@@ -347,11 +348,40 @@ export function createForm(options) {
   }
 
   /**
-   * The paths with a rule, in the order the rules were given.
+   * What a field says against its own text, such as a date that isn't one.
+   * @param {string} path
+   * @returns {string}
+   */
+  function ownMessage(path) {
+    if (typeof document === "undefined" || !isVisible(path)) return "";
+    const node = document.getElementById(pathToId(formId, path));
+    if (!node) return "";
+    const control = /** @type {HTMLInputElement[]} */ ([
+      node,
+      ...node.querySelectorAll("input"),
+    ]).find(
+      (input) =>
+        // A field in a group is the one with the error, not the group.
+        pathOf(input) === path &&
+        input.willValidate &&
+        input.validity.customError &&
+        !isRequiredDraft(input),
+    );
+    return control?.validationMessage ?? "";
+  }
+
+  /**
+   * The paths with a rule, in the order the rules were given, and those of
+   * other fields with an error of their own.
    * @param {ReadonlyArray<string>} [names] Only these, and what is in them.
    */
-  function rulePaths(names) {
-    const paths = templates.flatMap(expand);
+  function pathsToCheck(names) {
+    const paths = [
+      ...new Set([
+        ...templates.flatMap(expand),
+        ...[...pathsById.values()].filter(ownMessage),
+      ]),
+    ];
     return names
       ? paths.filter((path) => names.some((name) => isWithin(path, name)))
       : paths;
@@ -397,6 +427,27 @@ export function createForm(options) {
     }
   }
 
+  /** @param {string} path */
+  function checkField(path) {
+    const own = ownMessage(path);
+    const message = own || ruleMessage(path);
+    if (message || errors.get(path)?.from !== "check") {
+      setError(path, message, own ? "field" : "rule");
+    }
+  }
+
+  /**
+   * The field takes the new value, and says what it thinks of it, with the
+   * flush.
+   * @param {string} path
+   */
+  async function recheckField(path) {
+    await tick();
+    if (errors.get(path)?.from !== "field") return;
+    checkField(path);
+    flush();
+  }
+
   /**
    * An error that shows is checked on each change, and goes when the value
    * is right. No other field gets an error while the user types.
@@ -408,7 +459,9 @@ export function createForm(options) {
         changed === undefined ||
         isWithin(path, changed) ||
         isWithin(changed, path);
-      if (own || from === "rule" || !isVisible(path)) {
+      if (own && from === "field") {
+        recheckField(path);
+      } else if (own || from === "rule" || !isVisible(path)) {
         setError(path, ruleMessage(path), "rule");
       }
     }
@@ -445,7 +498,7 @@ export function createForm(options) {
       job.running = true;
       let message = "";
       const value = getIn(values, path);
-      if (!isEmpty(value) && !ruleMessage(path)) {
+      if (!isEmpty(value) && !ownMessage(path) && !ruleMessage(path)) {
         flush();
         try {
           message = await check(value, { ...contextOf(path), values, signal });
@@ -501,7 +554,13 @@ export function createForm(options) {
    * @param {string} path
    */
   function leave(path) {
-    if (errors.has(path) || isEmpty(getIn(values, path))) return;
+    // A field can refuse a text, or drop one, with its value as it was.
+    const from = errors.get(path)?.from;
+    if (from === "field" || (from === "rule" && ownMessage(path))) {
+      checkField(path);
+      return flush();
+    }
+    if (from || isEmpty(getIn(values, path))) return;
     const message = ruleMessage(path);
     if (!message) return;
     setError(path, message, "rule");
@@ -514,12 +573,7 @@ export function createForm(options) {
    * @returns {boolean} Whether they all pass.
    */
   function showErrors(paths) {
-    for (const path of paths) {
-      const message = ruleMessage(path);
-      if (message || errors.get(path)?.from !== "check") {
-        setError(path, message, "rule");
-      }
-    }
+    for (const path of paths) checkField(path);
     return reportErrors(paths);
   }
 
@@ -533,7 +587,7 @@ export function createForm(options) {
 
   /** @param {ReadonlyArray<string>} [names] */
   async function validate(names) {
-    const paths = rulePaths(names);
+    const paths = pathsToCheck(names);
     if (!showErrors(paths)) return false;
     await settleChecks(paths);
     return reportErrors(paths);
@@ -574,7 +628,7 @@ export function createForm(options) {
     const controller = new AbortController();
     sending = controller;
     submitError = undefined;
-    const paths = rulePaths();
+    const paths = pathsToCheck();
     for (const [path, { from }] of [...errors]) {
       if (from === "server") setError(path, "", from);
     }
@@ -919,7 +973,7 @@ export function createForm(options) {
       if (send) {
         event.preventDefault();
         submit();
-      } else if (!showErrors(rulePaths())) {
+      } else if (!showErrors(pathsToCheck())) {
         event.preventDefault();
         focusError();
       }

@@ -188,6 +188,7 @@
     getLayoutDirection,
     resolveLayoutDirection,
   } from "../utils/layout-direction.js";
+  import { setRequiredDraft } from "../utils/required-draft.js";
   import { requiredInvalid } from "../utils/required-invalid.js";
   import { normalizeFieldSize } from "../utils/size-aliases.js";
 
@@ -248,7 +249,8 @@
 
   // `required` alone is satisfied by text that isn't a tag yet, and that
   // text isn't submitted.
-  $: ref?.setCustomValidity(
+  $: setRequiredDraft(
+    ref,
     required && value.length === 0 && draft !== "" ? requiredText : "",
   );
 
