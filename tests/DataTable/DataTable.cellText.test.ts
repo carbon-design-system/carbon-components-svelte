@@ -1,4 +1,5 @@
 import { render, screen, within } from "@testing-library/svelte";
+import { pivot } from "carbon-components-svelte/DataTable/pivot.js";
 import DataTableCellText from "./DataTableCellText.test.svelte";
 
 const props = {
@@ -23,6 +24,11 @@ const props = {
   ],
 };
 
+const texts = (id: string) =>
+  within(screen.getByTestId(id))
+    .getAllByRole("row")
+    .map((row) => row.textContent?.replace(/\s+/g, " ").trim());
+
 describe("DataTable cell slot text", () => {
   it.each([
     ["rows", {}],
@@ -30,12 +36,24 @@ describe("DataTable cell slot text", () => {
     ["virtualized rows", { virtualize: { threshold: 1 } }],
   ])("is what the table writes without the slot, with %s", (_, extra) => {
     render(DataTableCellText, { props: { table: { ...props, ...extra } } });
-    const texts = (id: string) =>
-      within(screen.getByTestId(id))
-        .getAllByRole("row")
-        .map((row) => row.textContent?.replace(/\s+/g, " ").trim());
 
     expect(texts("slotted")).toEqual(texts("plain"));
     expect(texts("slotted")[1]).toContain("12.480,50");
+  });
+
+  it("is a dash on the heading of a group without a record", () => {
+    const { headers, rows, groupBy } = pivot(
+      [
+        { bank: "Nord", month: "Oct", reason: "Closed", amount: 1200 },
+        { bank: "Sur", month: "Oct", reason: "Timed out", amount: 5 },
+      ],
+      { rows: ["bank", "month"], columns: "reason", value: "amount" },
+    );
+    render(DataTableCellText, {
+      props: { table: { locale: "de-DE", headers, rows, groupBy } },
+    });
+
+    expect(texts("slotted")).toEqual(texts("plain"));
+    expect(texts("slotted")[1]).toMatch(/^Nord 1 ?1\.200 ?– ?1\.200$/);
   });
 });

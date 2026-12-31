@@ -292,7 +292,7 @@
    * @slot {{ row: Row; cell: DataTableCell<Row>; size: "xs" | "sm" | "md" | "lg"; labelText: string; invalid: boolean; describedBy: string | undefined; set: (value: DataTableValue) => void; }} editCell - The field of a column with `editable: true`. Call `set` with each new value.
    * @slot {{ header: DataTableHeader<Row>; index: number; }} footerCell
    * @slot {{ group: string; rows: ReadonlyArray<Row>; }} groupHeading - Replaces the name and count on the heading of a group. It names the button that collapses the group, so keep it short.
-   * @slot {{ group: string; rows: ReadonlyArray<Row>; header: DataTableNonEmptyHeader<Row> | DataTableComputedHeader<Row>; value: DataTableValue; }} groupCell - Replaces a total on the heading of a group. Renders for each header with a `summary`.
+   * @slot {{ group: string; rows: ReadonlyArray<Row>; header: DataTableNonEmptyHeader<Row> | DataTableComputedHeader<Row>; value: DataTableValue; text: string; }} groupCell - Replaces a total on the heading of a group. Renders for each header with a `summary`. `text` is what the table would write.
    * @slot {{ header: DataTableNonEmptyHeader<Row> | DataTableComputedHeader<Row>; }} headerDecorator
    * @slot {{ header: DataTableNonEmptyHeader<Row> | DataTableComputedHeader<Row>; }} headerMenu - A menu for each column, such as `TableColumnMenu`. It shows while the header is hovered, focused or open, and always on a touch screen.
    * @slot {{ header: DataTableNonEmptyHeader<Row> | DataTableComputedHeader<Row>; }} headerBelow - A row under the column names that stays with them, such as a `ColumnProfile` for each column. It hides while the slot has no element.
@@ -2109,11 +2109,9 @@
             const name = row.name || translateWithId("noGroup");
             return `${name} (${row.rows.length})`;
           }
-          const total =
-            summary && summarizeColumn(String(key), summary, row.rows);
-          return total == null
-            ? ""
-            : String(displayColumnValue(column, total, locale) ?? "");
+          if (!summary) return "";
+          const total = summarizeColumn(String(key), summary, row.rows);
+          return totalText(column, total, locale);
         }
         const value = resolvePath(row, key);
         return String(
@@ -3397,6 +3395,17 @@
   }
 
   /**
+   * What the table writes for a total on the heading of a group.
+   * @param {{ kind?: string; display?: (value: any, row: any) => any; format?: Intl.NumberFormatOptions }} header
+   * @param {any} total - `undefined` when no row has a number
+   * @param {string | undefined} locale
+   */
+  function totalText(header, total, locale) {
+    if (total === undefined) return "";
+    return String(displayColumnValue(header, total, locale) ?? "");
+  }
+
+  /**
    * What the table writes in a cell, for the `cell` slot.
    * @param {{ value: any; kind?: string; display?: (value: any, row: any) => any; format?: Intl.NumberFormatOptions }} cell
    * @param {Row | undefined} row
@@ -4016,15 +4025,16 @@
                 >
               </svelte:fragment>
               <svelte:fragment slot="cell" let:header let:value>
+                {@const text = totalText(header, value, locale)}
                 <slot
                   name="groupCell"
                   {header}
                   {value}
+                  {text}
                   group={row.name}
                   rows={row.rows}
-                  >{#if value !== undefined}
+                  >{#if text}
                     {#if header.kind === "number"}
-                      {@const text = displayColumnValue(header, value, locale)}
                       <bdi
                         dir={numberDirection(
                           {
@@ -4038,8 +4048,7 @@
                           />{:else}{text}{/if}</bdi
                       >
                     {:else}
-                      <bdi>{header.display ? header.display(value) : value}</bdi
-                      >
+                      <bdi>{text}</bdi>
                     {/if}
                   {/if}</slot
                 >
