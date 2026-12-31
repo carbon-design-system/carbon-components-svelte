@@ -13,7 +13,12 @@ export interface CodeSegment {
   text: string;
   type: string | null;
   marked: boolean;
+  /** The whole match that it is a part of. */
+  match: CodePart | undefined;
 }
+
+/** From 0, without its end. */
+export type CodePart = readonly [start: number, end: number];
 
 /** The lines to draw, from 0. */
 export function linesInView(
@@ -32,9 +37,13 @@ export function createColors(): (
   to: number,
 ) => Array<CodeToken[] | undefined>;
 
-/** Cuts a line where its color changes, and around the marked parts. */
+/**
+ * Cuts a line where its color changes, and around the marked parts and the
+ * matches of a search.
+ */
 export function toSegments(
   text: string,
   tokens: ReadonlyArray<CodeToken> | undefined,
-  marks: ReadonlyArray<readonly [start: number, end: number]>,
+  marks: ReadonlyArray<CodePart>,
+  matches?: ReadonlyArray<CodePart>,
 ): CodeSegment[];

@@ -106,15 +106,24 @@ export function createColors() {
   };
 }
 
+/** @typedef {readonly [start: number, end: number]} Part */
+
 /**
- * Cuts a line where its color changes, and around the marked parts.
+ * Cuts a line where its color changes, and around the marked parts and the
+ * matches of a search.
  * @param {string} text
  * @param {ReadonlyArray<CodeToken> | undefined} tokens
- * @param {ReadonlyArray<readonly [start: number, end: number]>} marks
+ * @param {ReadonlyArray<Part>} marks
+ * @param {ReadonlyArray<Part>} [matches]
  */
-export function toSegments(text, tokens, marks) {
-  const cuts = marks.flat();
-  /** @type {Array<{ start: number; text: string; type: string | null; marked: boolean }>} */
+export function toSegments(text, tokens, marks, matches = []) {
+  const cuts = [...marks, ...matches].flat();
+  /**
+   * @param {ReadonlyArray<Part>} parts
+   * @param {number} at
+   */
+  const partAt = (parts, at) => parts.find(([a, b]) => a <= at && at < b);
+  /** @type {Array<{ start: number; text: string; type: string | null; marked: boolean; match: Part | undefined }>} */
   const segments = [];
   let start = 0;
   // Tokens that don't join back to the line would show other text than the
@@ -129,7 +138,8 @@ export function toSegments(text, tokens, marks) {
         start,
         text: text.slice(start, to),
         type: token.type,
-        marked: marks.some(([a, b]) => a <= from && from < b),
+        marked: partAt(marks, from) !== undefined,
+        match: partAt(matches, from),
       });
       start = to;
     }
