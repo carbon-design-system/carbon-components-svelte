@@ -1002,6 +1002,7 @@ export const exempt: Exemptions = {
   "BreakdownTree.rows": NO_REFERENCE_CHECK,
   "ActivityLanes.events": NO_REFERENCE_CHECK,
   "ActivityLanes.lanes": NO_REFERENCE_CHECK,
+  "ActivityLanes.markers": NO_REFERENCE_CHECK,
   "ImageViewer.marks": NO_REFERENCE_CHECK,
   "RankBars.data": NO_REFERENCE_CHECK,
   "ScatterChart.data": NO_REFERENCE_CHECK,

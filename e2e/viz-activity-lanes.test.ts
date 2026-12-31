@@ -26,6 +26,34 @@ test.describe("viz activity lanes", () => {
     await expect(bar("18:44, Agent")).toBeFocused();
   });
 
+  for (const dir of ["ltr", "rtl"]) {
+    test(`puts the names of markers beside their lines, ${dir}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 390, height: 500 });
+      await page.goto("/viz-activity-lanes.html?view=markers&markers=close");
+      await page.evaluate((value) => {
+        document.documentElement.dir = value;
+      }, dir);
+      const places = () =>
+        page.evaluate(() => {
+          const boxes = (selector: string) =>
+            [...document.querySelectorAll<HTMLElement>(selector)].map((el) => ({
+              left: el.getBoundingClientRect().left,
+              right: el.getBoundingClientRect().right,
+              isCut: el.scrollWidth > el.clientWidth,
+            }));
+          const lines = boxes(".bx--viz-lanes__marker");
+          return boxes(".bx--viz-lanes__marker-label").map((label, i) => {
+            const { left, right } = lines[i] ?? { left: 0, right: 0 };
+            const gap = Math.max(label.left - right, left - label.right);
+            return !label.isCut && gap > 3 && gap < 9;
+          });
+        });
+      await expect.poll(places).toEqual([true, true, true, true, true]);
+    });
+  }
+
   test("puts bars below each other where they would touch", async ({
     page,
   }) => {

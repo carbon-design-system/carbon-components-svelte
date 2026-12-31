@@ -32,6 +32,15 @@
   export let domain = undefined;
 
   /**
+   * Specify moments to mark with a dashed line over all lanes, such as a
+   * release. `x` is a time like an event's `start`. One outside the time range
+   * is not drawn. `kind` sets the color. A marker without a `label` is not
+   * told to screen readers.
+   * @type {ReadonlyArray<import("../utils/lanes.js").ActivityMarker>}
+   */
+  export let markers = [];
+
+  /**
    * Specify the id of the selected event. What came after it turns into an
    * outline.
    * @type {string | undefined}
@@ -69,6 +78,8 @@
   import UserAvatar from "../../UserAvatar/UserAvatar.svelte";
   import { getAvatarBackgroundColor } from "../../utils/avatar-color.js";
   import { getDateTimeFormatter } from "../../utils/intl-formatter-cache.js";
+  import { overflowTitle } from "../../utils/overflow-title.js";
+  import { placeMarks } from "../SpanWaterfall/mark-layout.js";
   import { getLaneLayout } from "../utils/lanes.js";
   import { observeResize } from "../utils/resize-pool.js";
   import { rovingButtons } from "../utils/roving-buttons.js";
@@ -80,6 +91,9 @@
   const TICK_GAP = 8;
   const TICK_CHARACTER = 7;
   const DAY = 86_400_000;
+  /** Between the line of a marker and its label. */
+  const MARKER_GAP = 6;
+  const MARKER_ROW = 20;
 
   const dispatch = createEventDispatcher();
 
@@ -90,6 +104,9 @@
   /** @type {Record<string, number>} */
   let textWidths = {};
 
+  /** @type {Record<string, number>} */
+  let markerWidths = {};
+
   /** @type {string | undefined} */
   let focusedId;
 
@@ -98,18 +115,28 @@
 
   function measure() {
     if (!ref) return;
+    textWidths = readWidths(ref, "data-activity-text", textWidths);
+    markerWidths = readWidths(ref, "data-activity-marker", markerWidths);
+  }
+
+  /**
+   * @param {HTMLElement} root
+   * @param {string} attribute Holds the key of each text.
+   * @param {Record<string, number>} known Returned when nothing changed.
+   */
+  function readWidths(root, attribute, known) {
     /** @type {Record<string, number>} */
     const next = {};
     let changed = false;
-    for (const text of ref.querySelectorAll("[data-activity-text]")) {
-      const id = text.getAttribute("data-activity-text") ?? "";
+    for (const text of root.querySelectorAll(`[${attribute}]`)) {
+      const key = text.getAttribute(attribute) ?? "";
       if (text.scrollWidth === 0) continue;
       // `scrollWidth` is rounded, maybe down.
       const size = text.scrollWidth + 1;
-      next[id] = size;
-      changed ||= size !== textWidths[id];
+      next[key] = size;
+      changed ||= size !== known[key];
     }
-    if (changed) textWidths = next;
+    return changed ? next : known;
   }
 
   onMount(() => {
@@ -129,9 +156,10 @@
   });
 
   afterUpdate(() => {
-    const texts = JSON.stringify(
+    const texts = JSON.stringify([
       bars.map(({ event }) => [event.id, event.text]),
-    );
+      named.map((marker) => marker.label),
+    ]);
     if (measured === texts) return;
     measured = texts;
     measure();
@@ -147,6 +175,10 @@
     textWidths,
   });
   $: nowAt = now === undefined ? undefined : layout.map(now);
+  $: placed = placeMarkers(markers, layout, width, markerWidths);
+  $: named = placed.filter((marker) => marker.label);
+  $: markerRows =
+    named.length > 0 ? 1 + Math.max(...placed.map(({ row }) => row)) : 0;
   $: tickMarks = toTickMarks(layout, width, locale, utc);
   $: timeOfDay = getDateTimeFormatter(locale, {
     hour: "2-digit",
@@ -217,6 +249,31 @@
   }
 
   /**
+   * @param {typeof markers} given
+   * @param {Pick<typeof layout, "domain" | "map">} layout
+   * @param {number} width
+   * @param {Record<string, number>} widths
+   */
+  function placeMarkers(given, { domain: [from, to], map }, width, widths) {
+    const inside = given
+      .filter(({ x }) => Number(x) >= from && Number(x) <= to)
+      .map(({ x: time, label: text = "", kind }) => {
+        // A line of 1px, or 2px with a color, stays on the axis at its end.
+        const x = Math.min(map(time), width - (kind ? 2 : 1));
+        const room = Math.max(x, width - x) - MARKER_GAP;
+        return {
+          time,
+          label: text,
+          kind,
+          x,
+          width: Math.min(room, widths[text] ?? text.length * TICK_CHARACTER),
+        };
+      })
+      .sort((a, b) => a.x - b.x);
+    return placeMarks(inside, width, 0);
+  }
+
+  /**
    * @param {import("../utils/lanes.js").ActivityEvent} event
    * @param {Event} originalEvent
    */
@@ -234,6 +291,7 @@
     aria-label={label || undefined}
     {...$$restProps}
     class:bx--viz-lanes={true}
+    class:bx--viz-lanes--marked={named.length > 0}
     use:rovingButtons={{
       enabled: true,
       selector: ".bx--viz-lanes__bar",
@@ -256,12 +314,36 @@
         {/each}
       </div>
     </div>
+    {#if named.length > 0}
+      <ul class:bx--visually-hidden={true}>
+        <!-- eslint-disable svelte/no-index-key -- a marker has no id -->
+        {#each named as { time, label: text }, i (i)}
+          <!-- eslint-enable svelte/no-index-key -->
+          <li>{timeOfDay.format(time)}, {text}</li>
+        {/each}
+      </ul>
+    {/if}
     <div class:bx--viz-lanes__body={true}>
       <div class:bx--viz-lanes__back={true} aria-hidden="true">
         {#each tickMarks as { time, x } (time)}
           <span
             class:bx--viz-lanes__grid={true}
             style:inset-inline-start="{(x / width) * 100}%"
+          ></span>
+        {/each}
+        <!-- eslint-disable svelte/no-index-key -- a marker has no id -->
+        {#each placed as { x, row, kind }, i (i)}
+          <!-- eslint-enable svelte/no-index-key -->
+          <span
+            class:bx--viz-lanes__marker={true}
+            class:bx--viz-lanes__marker--error={kind === "error"}
+            class:bx--viz-lanes__marker--warning={kind === "warning"}
+            class:bx--viz-lanes__marker--success={kind === "success"}
+            class:bx--viz-lanes__marker--info={kind === "info"}
+            style:inset-inline-start="{(x / width) * 100}%"
+            style:inset-block-end="{markerRows > 0
+              ? -(row + 1) * MARKER_ROW
+              : 0}px"
           ></span>
         {/each}
         {#if nowAt !== undefined && nowAt >= 0 && nowAt <= width}
@@ -341,5 +423,30 @@
         </div>
       {/each}
     </div>
+    {#if named.length > 0}
+      <div class:bx--viz-lanes__foot={true} aria-hidden="true">
+        <div
+          class:bx--viz-lanes__marker-labels={true}
+          style:block-size="{markerRows * MARKER_ROW}px"
+        >
+          <!-- eslint-disable svelte/no-index-key -- a marker has no id -->
+          {#each named as { x, row, before, kind, label: text }, i (i)}
+            {@const start = before ? undefined : x + MARKER_GAP}
+            {@const end = before ? width - x + MARKER_GAP : undefined}
+            <!-- eslint-enable svelte/no-index-key -->
+            <span
+              class:bx--viz-lanes__marker-label={true}
+              class:bx--viz-lanes__marker-label--error={kind === "error"}
+              data-activity-marker={text}
+              style:inset-block-start="{row * MARKER_ROW}px"
+              style:inset-inline-start={start && `${(start / width) * 100}%`}
+              style:inset-inline-end={end && `${(end / width) * 100}%`}
+              style:max-inline-size="{(1 - (start ?? end ?? 0) / width) * 100}%"
+              use:overflowTitle={{ lazy: true }}>{text}</span
+            >
+          {/each}
+        </div>
+      </div>
+    {/if}
   </div>
 </div>

@@ -94,6 +94,51 @@
     },
   ];
 
+  const on = (time: string) => Date.parse(`2026-12-28T${time}:00Z`);
+  const team: typeof lanes = [
+    { id: "lena", name: "Lena Vogt", color: "magenta" },
+    { id: "omar", name: "Omar Nasser", color: "teal" },
+    { id: "hana", name: "Hana Mori", color: "blue" },
+  ];
+  const poster: typeof events = [
+    { id: "eye", lane: "lena", start: on("14:12"), text: "Eye drawn" },
+    { id: "colors", lane: "omar", start: on("14:26"), text: "Three inks" },
+    { id: "spacing", lane: "hana", start: on("14:58"), text: "Margins" },
+    { id: "bee", lane: "lena", start: on("15:10"), text: "Bee drawn" },
+    { id: "grid", lane: "hana", start: on("15:14"), text: "Grid of 8" },
+    {
+      id: "thin",
+      lane: "omar",
+      start: on("15:26"),
+      text: "Thinner eye",
+      because: "eye",
+    },
+    { id: "letter", lane: "lena", start: on("15:31"), text: "M wider" },
+    { id: "bleed", lane: "hana", start: on("15:36"), text: "Bleed 3 mm" },
+    {
+      id: "gold",
+      lane: "omar",
+      start: on("15:39"),
+      text: "Gold ink",
+      state: "proposed",
+    },
+  ];
+  // ?markers=close: names that would touch, and one at the end of the axis.
+  const markers: ComponentProps<ActivityLanes>["markers"] =
+    params.get("markers") === "close"
+      ? [
+          { x: on("14:15"), label: "Icon library" },
+          { x: on("15:19"), label: "Sent to the lobby in Armonk" },
+          { x: on("15:24"), label: "Files locked", kind: "error" },
+          { x: on("15:29"), label: "Print shop" },
+          { x: on("15:45"), label: "Print deadline", kind: "warning" },
+        ]
+      : [
+          { x: on("14:15"), label: "Icon library" },
+          { x: on("15:20"), label: "Lobby, Armonk" },
+          { x: on("15:34"), label: "Print shop" },
+        ];
+
   let selected: string | undefined;
 </script>
 
@@ -118,6 +163,17 @@
     />
     <ActivityLanes {lanes} {now} utc locale="en-GB" label="Nothing yet" />
   </Stack>
+{:else if view === "markers"}
+  <ActivityLanes
+    lanes={team}
+    events={poster}
+    {markers}
+    domain={[on("14:00"), on("15:45")]}
+    utc
+    locale="en-GB"
+    label="Work on the poster"
+    bind:selected
+  />
 {:else}
   <ActivityLanes
     {lanes}

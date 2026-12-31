@@ -55,6 +55,49 @@
     inset-block: 0;
   }
 
+  .#{$prefix}--viz-lanes__marker {
+    position: absolute;
+    border-inline-start: 1px dashed $text-secondary;
+    inset-block-start: 0;
+  }
+
+  @each $kind,
+    $color
+      in (
+        "error": $support-error,
+        "warning": $support-warning,
+        "success": $support-success,
+        "info": $support-info
+      )
+  {
+    .#{$prefix}--viz-lanes__marker--#{$kind} {
+      border-inline-start: 2px dashed $color;
+    }
+  }
+
+  .#{$prefix}--viz-lanes__foot {
+    border-block-end: 1px solid $border-subtle;
+    padding-inline-start: var(--bx-viz-label-size);
+  }
+
+  .#{$prefix}--viz-lanes__marker-labels {
+    position: relative;
+  }
+
+  .#{$prefix}--viz-lanes__marker-label {
+    position: absolute;
+    overflow: hidden;
+    color: $text-secondary;
+    line-height: to-rem(20px);
+    text-overflow: ellipsis;
+    unicode-bidi: plaintext;
+    white-space: nowrap;
+  }
+
+  .#{$prefix}--viz-lanes__marker-label--error {
+    color: $text-error;
+  }
+
   .#{$prefix}--viz-lanes__now {
     border-color: $border-inverse;
   }
@@ -79,6 +122,11 @@
     display: flex;
     box-sizing: border-box;
     border-block-end: 1px solid $border-subtle;
+  }
+
+  // The names of the markers are below it.
+  .#{$prefix}--viz-lanes--marked .#{$prefix}--viz-lanes__lane:last-child {
+    border-block-end: 0;
   }
 
   .#{$prefix}--viz-lanes__who {
@@ -189,7 +237,8 @@
 
   // The avatar stands for the name, which screen readers still read.
   @container (max-width: #{to-rem(479.98px)}) {
-    .#{$prefix}--viz-lanes__head {
+    .#{$prefix}--viz-lanes__head,
+    .#{$prefix}--viz-lanes__foot {
       padding-inline-start: to-rem(56px);
     }
 

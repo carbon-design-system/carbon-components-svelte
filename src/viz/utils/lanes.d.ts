@@ -43,6 +43,14 @@ export type ActivityEvent = {
   because?: string;
 };
 
+/** A moment that isn't an event, such as a release. */
+export type ActivityMarker = {
+  x: Date | number;
+  /** Without it, screen readers don't read the marker. */
+  label?: string;
+  kind?: "error" | "warning" | "success" | "info";
+};
+
 export type LaneBar = {
   event: ActivityEvent;
   /** From the start of the axis, in pixels. */
