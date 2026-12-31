@@ -8,6 +8,14 @@ const slider = () => screen.getByRole("slider", { name: "Power" });
 const plain = (text: string | null | undefined) => text?.replace(/\s/g, " ");
 const tooltip = () => document.querySelector(".bx--viz-chart-tooltip");
 const at = (hour: number) => Date.UTC(2026, 11, 14, hour);
+const axisLabels = () =>
+  Array.from(
+    document.querySelectorAll(".bx--viz-axis__label[text-anchor='middle']"),
+    (label) => ({
+      x: Number(label.getAttribute("x")),
+      text: label.textContent ?? "",
+    }),
+  );
 
 describe("HorizonChart", () => {
   it("reads every series at each time with the keys, and selects one", async () => {
@@ -114,5 +122,36 @@ describe("HorizonChart", () => {
     await tick();
     expect(document.querySelector(".bx--viz-ruler")).toBeNull();
     other.leave();
+  });
+
+  it("leaves room between long numbers below the plot", () => {
+    render(HorizonChart, {
+      options: {
+        data: Array.from({ length: 48 }, (_, i) => ({
+          machine: "Press",
+          time: 1_797_235_200_000 + i * 600_000,
+          kw: i % 9,
+        })),
+        width: 700,
+      },
+    });
+
+    const labels = axisLabels();
+    expect(labels.length).toBeGreaterThan(1);
+    for (const [i, { x, text }] of labels.slice(1).entries()) {
+      const width = text.length * 7.5;
+      expect(x - labels[i].x).toBeGreaterThan(width);
+    }
+  });
+
+  it("writes a number below zero with a minus sign", () => {
+    render(HorizonChart, {
+      options: {
+        data: [-20, 0, 20].map((time) => ({ machine: "Press", time, kw: 1 })),
+        width: 400,
+      },
+    });
+
+    expect(axisLabels()[0].text).toBe("\u221220");
   });
 });

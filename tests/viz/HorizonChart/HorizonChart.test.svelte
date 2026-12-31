@@ -2,7 +2,7 @@
   import HorizonChart from "carbon-components-svelte/viz/HorizonChart/HorizonChart.svelte";
   import type { ComponentProps } from "svelte";
 
-  type Row = { machine: string; time: Date; kw: number | null };
+  type Row = { machine: string; time: Date | number; kw: number | null };
 
   const at = (hour: number) => new Date(Date.UTC(2026, 11, 14, hour));
 
