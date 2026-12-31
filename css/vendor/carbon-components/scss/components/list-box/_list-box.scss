@@ -1038,6 +1038,7 @@ $list-box-width: 100%;
     // Ties `.bx--dropdown .bx--list-box__field` in the dropdown styles.
     .#{$prefix}--list-box__field,
     .#{$prefix}--dropdown .#{$prefix}--list-box__field,
+    .#{$prefix}--list-box--disabled .#{$prefix}--list-box__field,
     .#{$prefix}--list-box__menu {
       @include focus-outline("reset");
     }

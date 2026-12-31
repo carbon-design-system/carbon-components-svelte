@@ -68,7 +68,7 @@
     background-color: $field;
     color: $text-disabled;
     cursor: not-allowed;
-    outline: none;
+    @include focus-outline('reset');
   }
 
   .#{$prefix}--text-area:disabled::placeholder {
