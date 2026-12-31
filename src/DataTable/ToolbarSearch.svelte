@@ -36,6 +36,8 @@
    *
    * If `true`, the default search excludes `id`, `cells` fields and
    * only does a basic comparison on string and number type cell values.
+   * In a table with `groupBy`, a match on the name of a group keeps all
+   * its rows.
    *
    * To implement your own client-side filtering, pass a function
    * that accepts a row and value and returns a boolean. The value is the

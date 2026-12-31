@@ -116,6 +116,37 @@ describe("DataTable groupBy", () => {
     },
   );
 
+  it("finds the rows of a group by the name on its heading", async () => {
+    const { component } = render(DataTableRowGroups, {
+      hideRegion: true,
+      rows: [
+        { id: "us", region: "Americas", name: "United States", plan: 30 },
+        { id: "de", region: "EMEA", name: "Germany", plan: 20 },
+        { id: "ie", region: "EMEA", name: "Ireland", plan: 40 },
+        { id: "aq", region: undefined, name: "Antarctica", plan: 1 },
+      ],
+    });
+    const search = screen.getByRole("searchbox");
+    await user.type(search, "emea");
+    expect(names()).toEqual(["EMEA 2", "Germany", "Ireland"]);
+
+    component.groupBy = ({ plan }) => (plan > 25 ? "Large" : "Small");
+    await tick();
+    expect(screen.queryByText("Ireland")).not.toBeInTheDocument();
+
+    await user.clear(search);
+    await user.type(search, "large");
+    expect(names()).toEqual(["Large 2", "United States", "Ireland"]);
+    component.groupBy = ({ plan }) => (plan > 35 ? "Large" : "Small");
+    await tick();
+    expect(names()).toEqual(["Large 1", "Ireland"]);
+
+    component.groupBy = "region";
+    await user.clear(search);
+    await user.type(search, "no group");
+    expect(names()).toEqual(["No group 1", "Antarctica"]);
+  });
+
   it("selects the rows of a group", async () => {
     const { component } = render(DataTableRowGroups, {
       batchSelection: true,

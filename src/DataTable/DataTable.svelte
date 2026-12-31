@@ -1585,7 +1585,12 @@
       // Default filter checks fields defined in headers
       // for a basic, case-insensitive match (non-fuzzy).
       // This supports nested keys like "contact.company".
+      const noGroup = translateWithId("noGroup");
       filteredRows = filteredRows.filter((row) => {
+        if (groupBy !== undefined) {
+          const name = groupNameOf(row, groupBy) || noGroup;
+          if (name.toLowerCase().includes(value)) return true;
+        }
         return searchableKeys.some((searchKey) => {
           const cellValue = resolvePath(row, searchKey);
           if (typeof cellValue === "string" || typeof cellValue === "number") {
@@ -1641,6 +1646,19 @@
   }
 
   $: syncFilters(filters, externalFilter);
+
+  let prevGroupBy = groupBy;
+
+  /** @param {typeof groupBy} next */
+  function searchGroupsAgain(next) {
+    if (next === prevGroupBy) return;
+    prevGroupBy = next;
+    if (prevSearchValue.trim() && typeof prevCustomFilter !== "function") {
+      applyFilters();
+    }
+  }
+
+  $: searchGroupsAgain(groupBy);
 
   $: if (stableRows !== prevFilterRows) {
     originalRows = [...stableRows];
