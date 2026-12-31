@@ -244,6 +244,7 @@
   import { getIconContext } from "../utils/icon-context.js";
   import { useId } from "../utils/id-scope.js";
   import { isImeComposition } from "../utils/ime-composition.js";
+  import { resetFieldSize } from "../utils/reset-field-size.js";
   import { scrollIntoViewWithin } from "../utils/scroll-into-view-within.js";
   import { trapFocus } from "../utils/trap-focus.js";
   import { trackModal } from "./modal-store.js";
@@ -305,6 +306,7 @@
   trackModal(sharedOpen);
 
   setContext(MODAL_CONTEXT_KEY, {});
+  resetFieldSize();
   // As in v11, the modal starts a layer at level 0 wherever it renders,
   // and its body is a layer at level 1, so a `Layer` inside sits at 2.
   setContext(LAYER_CONTEXT_KEY, readable(2));

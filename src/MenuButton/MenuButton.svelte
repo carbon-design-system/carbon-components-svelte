@@ -133,7 +133,7 @@
   import { readable } from "svelte/store";
   import Button from "../Button/Button.svelte";
   import Menu from "../Menu/Menu.svelte";
-  import { FORM_SIZE_CONTEXT_KEY } from "../constants/context-keys.js";
+  import { FORM_BUTTON_SIZE_CONTEXT_KEY } from "../constants/context-keys.js";
   import { BUTTON_SIZE_BY_MENU_SIZE } from "../constants/sizes.js";
   import BuiltinChevronDown from "../icons/ChevronDown.svelte";
   import BuiltinOverflowMenuVertical from "../icons/OverflowMenuVertical.svelte";
@@ -194,7 +194,8 @@
   // An unsized menu button takes the height of the fields beside it.
   /** @type {Record<string, "xs" | "sm" | "lg">} */
   const MENU_SIZE_BY_FORM_SIZE = { xs: "xs", sm: "sm", xl: "lg" };
-  const formSize = getContext(FORM_SIZE_CONTEXT_KEY) ?? readable(undefined);
+  const formSize =
+    getContext(FORM_BUTTON_SIZE_CONTEXT_KEY) ?? readable(undefined);
   $: effectiveSize = size ?? MENU_SIZE_BY_FORM_SIZE[$formSize] ?? "md";
 </script>
 

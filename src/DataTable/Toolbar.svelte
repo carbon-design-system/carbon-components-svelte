@@ -3,6 +3,8 @@
    * Specify the toolbar size.
    * If unset, the size is inherited from the parent `DataTable`
    * ("xs" for "compact", "sm" for "short", "default" otherwise).
+   * A field in the toolbar is as high as the toolbar (24px, 32px or 48px)
+   * unless it has a `size` of its own.
    * Also accepts Carbon v11's `"lg"` (`"default"`).
    * @type {"xs" | "sm" | "default" | "lg" | undefined}
    */
@@ -70,8 +72,9 @@
   export let collapsed = false;
 
   import { getContext, setContext } from "svelte";
-  import { writable } from "svelte/store";
+  import { derived, writable } from "svelte/store";
   import { getNavStores } from "../UIShell/nav-store.js";
+  import { FORM_SIZE_CONTEXT_KEY } from "../constants/context-keys.js";
   import { toCssLength } from "../utils/css-length.js";
   import { createIdScope } from "../utils/id-scope.js";
   import { normalizeToolbarSize } from "../utils/size-aliases.js";
@@ -111,6 +114,12 @@
    */
   const toolbarSize = writable(effectiveSize);
   $: toolbarSize.set(effectiveSize);
+
+  /** @type {import("svelte/store").Readable<"xs" | "sm" | "xl">} */
+  const fieldSize = derived(toolbarSize, ($size) =>
+    $size === "default" ? "xl" : $size,
+  );
+  setContext(FORM_SIZE_CONTEXT_KEY, fieldSize);
 
   /** @type {import("svelte/store").Writable<"visible" | "popover">} */
   const overflowMode = writable(overflow);

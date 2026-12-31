@@ -78,7 +78,7 @@
     tick,
   } from "svelte";
   import { derived, get, readable, writable } from "svelte/store";
-  import { FORM_SIZE_CONTEXT_KEY } from "../constants/context-keys.js";
+  import { FORM_BUTTON_SIZE_CONTEXT_KEY } from "../constants/context-keys.js";
   import { batchStoreUpdates } from "../utils/batch-store-updates.js";
   import { clampIndex } from "../utils/clamp-index.js";
   import { hasModifierKey } from "../utils/has-modifier-key.js";
@@ -110,7 +110,8 @@
   // An unsized switcher takes the height of the fields beside it, and in an
   // InputGroup it is as wide as its switches.
   const inputGroup = getContext("carbon:InputGroup");
-  const formSize = getContext(FORM_SIZE_CONTEXT_KEY) ?? readable(undefined);
+  const formSize =
+    getContext(FORM_BUTTON_SIZE_CONTEXT_KEY) ?? readable(undefined);
   $: effectiveSize = normalizeFieldSize(size ?? $formSize);
 
   const dispatch = createEventDispatcher();

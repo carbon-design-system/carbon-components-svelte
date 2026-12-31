@@ -41,7 +41,7 @@
 
   /**
    * Set the size of the fields in the group. Buttons in the group match
-   * the field height. Defaults to the size of a parent `Form`.
+   * the field height. Defaults to the size of a parent `Form` or `Toolbar`.
    * Also accepts Carbon v11's `"md"` (the 40px default) and `"lg"` (`"xl"`).
    * @type {"xs" | "sm" | "md" | "lg" | "xl" | undefined}
    */
@@ -52,7 +52,10 @@
 
   import { getContext, setContext } from "svelte";
   import { derived, readable, writable } from "svelte/store";
-  import { FORM_SIZE_CONTEXT_KEY } from "../constants/context-keys.js";
+  import {
+    FORM_BUTTON_SIZE_CONTEXT_KEY,
+    FORM_SIZE_CONTEXT_KEY,
+  } from "../constants/context-keys.js";
   import {
     buildFieldIds,
     resolveStatusDescribedBy,
@@ -84,6 +87,7 @@
   // Fields and menu buttons read the size like any other form size; buttons
   // read a height match, the same way they read an `ActionSet`'s size.
   setContext(FORM_SIZE_CONTEXT_KEY, sharedSize);
+  setContext(FORM_BUTTON_SIZE_CONTEXT_KEY, sharedSize);
   /** @type {import("svelte/store").Readable<"xs" | "small" | "field" | undefined>} */
   const buttonSize = derived(sharedSize, ($size) => BUTTON_SIZE[$size ?? "md"]);
   setContext("carbon:InputGroup", { size: sharedSize, buttonSize });

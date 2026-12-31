@@ -72,7 +72,7 @@
   export let fileSize = undefined;
 
   import { createEventDispatcher, getContext } from "svelte";
-  import { FORM_SIZE_CONTEXT_KEY } from "../constants/context-keys.js";
+  import { FORM_BUTTON_SIZE_CONTEXT_KEY } from "../constants/context-keys.js";
   import { clampMiddle } from "../utils/clamp-middle.js";
   import { formatFileSize } from "../utils/format-file-size.js";
   import { useId } from "../utils/id-scope.js";
@@ -99,7 +99,7 @@
   }
 
   /** @type {undefined | import("svelte/store").Readable<undefined | "xs" | "sm" | "md" | "xl">} */
-  const formSize = getContext(FORM_SIZE_CONTEXT_KEY);
+  const formSize = getContext(FORM_BUTTON_SIZE_CONTEXT_KEY);
 
   $: effectiveSize =
     normalizeFileItemSize(size) ?? fileItemSizeForForm($formSize);

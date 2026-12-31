@@ -268,7 +268,7 @@
   export let ref = null;
 
   import { createEventDispatcher, getContext, onMount, tick } from "svelte";
-  import { FORM_SIZE_CONTEXT_KEY } from "../constants/context-keys.js";
+  import { FORM_BUTTON_SIZE_CONTEXT_KEY } from "../constants/context-keys.js";
   import { splitAriaNaming } from "../utils/aria-naming.js";
   import { clampMiddle } from "../utils/clamp-middle.js";
   import { joinDescribedBy } from "../utils/field-status.js";
@@ -290,7 +290,7 @@
 
   const dispatch = createEventDispatcher();
 
-  const formSize = getContext(FORM_SIZE_CONTEXT_KEY);
+  const formSize = getContext(FORM_BUTTON_SIZE_CONTEXT_KEY);
   $: effectiveSize =
     normalizeButtonSize(size) ?? formButtonSize($formSize) ?? "small";
 

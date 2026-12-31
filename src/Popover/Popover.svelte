@@ -104,10 +104,12 @@
     resolveLayoutDirection,
   } from "../utils/layout-direction.js";
   import { rafThrottle } from "../utils/raf-throttle.js";
+  import { resetFieldSize } from "../utils/reset-field-size.js";
   import { addPooledListener } from "../utils/window-listener-pool.js";
 
   const dispatch = createEventDispatcher();
   const layoutDirection = getLayoutDirection();
+  resetFieldSize();
 
   /** @type {{ fn: typeof fade; params: import("../motion/transitions.js").FadeParams }} */
   const fadePreset = { fn: fade, params: { duration: "fast01" } };

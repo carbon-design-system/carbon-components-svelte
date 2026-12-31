@@ -171,7 +171,7 @@
   import { iconTooltipPortalGaps } from "../Portal/icon-tooltip-portal-gaps.js";
   import { observeModalClose } from "../Portal/portal-utils.js";
   import {
-    FORM_SIZE_CONTEXT_KEY,
+    FORM_BUTTON_SIZE_CONTEXT_KEY,
     MODAL_CONTEXT_KEY,
   } from "../constants/context-keys.js";
   import BuiltinOverflowMenuHorizontal from "../icons/OverflowMenuHorizontal.svelte";
@@ -219,7 +219,8 @@
   const layoutDirection = getLayoutDirection();
 
   // An unsized trigger takes the height of the fields beside it.
-  const formSize = getContext(FORM_SIZE_CONTEXT_KEY) ?? readable(undefined);
+  const formSize =
+    getContext(FORM_BUTTON_SIZE_CONTEXT_KEY) ?? readable(undefined);
   $: effectiveSize = normalizeFieldSize(size ?? $formSize);
 
   // Arrow keys the menu owns while open, so the page doesn't also scroll.

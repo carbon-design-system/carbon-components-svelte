@@ -7,10 +7,17 @@
 export const FORM_CONTEXT_KEY = "carbon:Form";
 
 /**
- * Set by `Form`; read by form fields and their skeletons to inherit `size`
- * when their own `size` is unset.
+ * Set by `Form`, `InputGroup` and `Toolbar`; read by form fields and their
+ * skeletons to inherit `size` when their own `size` is unset. A popover or a
+ * dialog sets it back to the size of the `Form`.
  */
 export const FORM_SIZE_CONTEXT_KEY = "carbon:FormSize";
+
+/**
+ * Set by `Form` and `InputGroup`, not by `Toolbar`, whose styles size its
+ * buttons; read by buttons and button groups to match the fields beside them.
+ */
+export const FORM_BUTTON_SIZE_CONTEXT_KEY = "carbon:FormButtonSize";
 
 /**
  * Set by `FormItem` and `FormGroup`; read by `FormLabel`,

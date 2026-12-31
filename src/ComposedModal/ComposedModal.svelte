@@ -103,6 +103,7 @@
   } from "../utils/focus.js";
   import { useId } from "../utils/id-scope.js";
   import { isImeComposition } from "../utils/ime-composition.js";
+  import { resetFieldSize } from "../utils/reset-field-size.js";
   import { trapFocus } from "../utils/trap-focus.js";
 
   const dispatch = createEventDispatcher();
@@ -217,6 +218,7 @@
   $: if (open) openedOnce = true;
 
   setContext(MODAL_CONTEXT_KEY, {});
+  resetFieldSize();
   // As in v11, the modal starts a layer at level 0 wherever it renders.
   // ModalHeader and ModalFooter sit on it; ModalBody steps up to level 1.
   setContext(LAYER_CONTEXT_KEY, readable(1));

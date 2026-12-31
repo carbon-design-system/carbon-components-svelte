@@ -215,6 +215,7 @@
   import { noop } from "../utils/noop.js";
   import { publishPanelOffset } from "../utils/panel-offset.js";
   import { pointerDrag } from "../utils/pointer-drag.js";
+  import { resetFieldSize } from "../utils/reset-field-size.js";
   import { observeResize } from "../utils/shared-observer.js";
   import { trapFocus } from "../utils/trap-focus.js";
 
@@ -259,6 +260,7 @@
   // Inside the panel, menus and tooltips portal out of its scrolling body,
   // as they do in a modal.
   setContext(MODAL_CONTEXT_KEY, {});
+  resetFieldSize();
 
   // As modals do in v11, the panel starts a layer at level 0 wherever it
   // renders. Its body is a layer at level 1, so a `Layer` inside sits at 2.

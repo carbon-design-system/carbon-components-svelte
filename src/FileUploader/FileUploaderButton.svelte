@@ -150,7 +150,7 @@
   export let hideTooltip = false;
 
   import { createEventDispatcher, getContext, onMount } from "svelte";
-  import { FORM_SIZE_CONTEXT_KEY } from "../constants/context-keys.js";
+  import { FORM_BUTTON_SIZE_CONTEXT_KEY } from "../constants/context-keys.js";
   import { createAnchoredTooltip } from "../utils/anchored-tooltip.js";
   import { splitAriaNaming } from "../utils/aria-naming.js";
   import { fieldsetDisabled } from "../utils/fieldset-disabled.js";
@@ -170,7 +170,7 @@
 
   const dispatch = createEventDispatcher();
 
-  const formSize = getContext(FORM_SIZE_CONTEXT_KEY);
+  const formSize = getContext(FORM_BUTTON_SIZE_CONTEXT_KEY);
   $: effectiveSize =
     normalizeButtonSize(size) ?? formButtonSize($formSize) ?? "small";
 
