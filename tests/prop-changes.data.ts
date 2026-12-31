@@ -139,6 +139,24 @@ export const SETUPS: Record<string, Setup> = {
     props: { labelText: "Visits", value: 12_345, total: 50_000 },
     to: { value: 7 },
   },
+  Board: {
+    props: {
+      columns: [
+        { id: "tests", title: "Tests", limit: 2 },
+        { id: "live", title: "Open" },
+      ],
+      items: [{ id: "a", column: "tests" }],
+    },
+    to: {
+      columns: [{ id: "tests", title: "Checks", limit: 3 }],
+      items: [
+        { id: "b", column: "tests" },
+        { id: "a", column: "tests" },
+      ],
+      cardHeight: "5rem",
+      headingLevel: 4,
+    },
+  },
   BulletChart: {
     props: { value: 40, target: 60, max: 100 },
     to: { bands: [20, 50] },

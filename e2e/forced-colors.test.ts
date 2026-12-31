@@ -2786,3 +2786,30 @@ test("forced colors: an OperationalTag has one edge, and a ring on focus", async
   await page.locator(tag).focus();
   expect((await style(page, tag)).outline).toBe("solid 2px");
 });
+
+// Forced colors drop the fill of the place under a dragged card.
+test("forced colors: a board marks the place a card would take", async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName === "webkit", "WebKit does not force colors");
+  await page.emulateMedia({ forcedColors: "active" });
+  await page.goto("/board.html");
+  const handle = page.getByRole("button", { name: "Move Banque du Vercors" });
+  const from = await handle.boundingBox();
+  const to = await page.locator(".bx--board__place").last().boundingBox();
+  if (!from || !to) throw new Error("no box");
+  await page.mouse.move(from.x + 16, from.y + 16);
+  await page.mouse.down();
+  await page.mouse.move(to.x + 16, to.y + 16);
+  const system = await systemColors(page);
+  const target = ".bx--board__place--target";
+  await expect(page.locator(target)).toBeVisible();
+  expect(await style(page, target)).toMatchObject({
+    borderColor: system.Highlight,
+  });
+  expect(
+    await style(page, ".bx--board__column--refused .bx--board__card"),
+  ).toMatchObject({ borderColor: system.GrayText });
+  await page.mouse.up();
+});

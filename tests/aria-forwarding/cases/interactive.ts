@@ -3,6 +3,7 @@ import AILabel from "carbon-components-svelte/AILabel/AILabel.svelte";
 import ActivityFeed from "carbon-components-svelte/ActivityFeed/ActivityFeed.svelte";
 import AgentAvatar from "carbon-components-svelte/AgentAvatar/AgentAvatar.svelte";
 import BigNumber from "carbon-components-svelte/BigNumber/BigNumber.svelte";
+import Board from "carbon-components-svelte/Board/Board.svelte";
 import ButtonComponent from "carbon-components-svelte/Button/Button.svelte";
 import Carousel from "carbon-components-svelte/Carousel/Carousel.svelte";
 import ChatLog from "carbon-components-svelte/Chat/ChatLog.svelte";
@@ -906,6 +907,11 @@ export const interactive: AriaEntry[] = [
     name: "TimeRangePicker",
     render: (attrs) => render(TimeRangePicker, { props: attrs }),
     target: () => screen.getByRole("button", { expanded: false }),
+  },
+  {
+    name: "Board",
+    render: (attrs) => render(Board, { props: { id: "board", ...attrs } }),
+    target: () => document.querySelector("#board") as HTMLElement,
   },
   {
     name: "TimeSlotPicker",
