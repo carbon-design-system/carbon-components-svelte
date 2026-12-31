@@ -259,4 +259,15 @@ describe("CidrInput", () => {
     await enter("10.0.9.0/24");
     expect(await attemptSubmit()).toBe(true);
   });
+
+  it("shows its error after a press that ends without a click", async () => {
+    render(CidrInput);
+    await user.type(input(), "10.0");
+    await user.pointer({ target: document.body, keys: "[MouseLeft>]" });
+    expect(input()).not.toHaveFocus();
+    expect(error()).toBeNull();
+
+    document.body.dispatchEvent(new Event("dragend", { bubbles: true }));
+    await vi.waitFor(() => expect(error()).not.toBeNull());
+  });
 });
