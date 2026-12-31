@@ -221,6 +221,28 @@ describe("CommentThread", () => {
     expect(button("Reopen")).toBeInTheDocument();
   });
 
+  it("hides its field, but not one with text in it", async () => {
+    const { rerender } = render(CommentThread, { comments: thread("ta") });
+    await user.type(field(), "Wait");
+    await rerender({ hideReply: true });
+    expect(field()).toHaveValue("Wait");
+
+    await user.clear(field());
+    expect(field()).toHaveFocus();
+    await rerender({ hideReply: false });
+    await rerender({ hideReply: true });
+    expect(screen.queryByRole("textbox")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Done" })).toBeNull();
+  });
+
+  it("keeps the focus after a delete where no field or menu is left", async () => {
+    const comments = thread("ta");
+    const { rerender } = render(CommentThread, { comments, hideReply: true });
+    await choose("Text 2", "Delete");
+    await rerender({ comments: comments.slice(0, 1) });
+    await waitFor(() => expect(item("Text 1")).toHaveFocus());
+  });
+
   it("tells that a comment opens a thread that was done", async () => {
     const onEvent = vi.fn();
     render(CommentThread, {

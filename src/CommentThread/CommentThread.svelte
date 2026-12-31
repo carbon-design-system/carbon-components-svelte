@@ -73,6 +73,13 @@
    */
   export let editingId = null;
 
+  /**
+   * Set to `true` to show the thread without its field, such as one of many
+   * in a list that isn't the current one. "Done" and "Reopen" go with it. A
+   * field with text in it stays.
+   */
+  export let hideReply = false;
+
   /** Specify the text of the comment that isn't sent yet */
   export let value = "";
 
@@ -353,6 +360,20 @@
     focus.focusItem(focus.itemOf(first.id));
   }
 
+  let hasField = true;
+  let wasHidden = false;
+
+  /**
+   * It stays while its text is being cleared, as it has the focus then.
+   * @param {boolean} isHidden
+   * @param {string} text
+   */
+  function needsField(isHidden, text) {
+    const isCleared = wasHidden && hasField;
+    wasHidden = isHidden;
+    return !isHidden || text !== "" || isCleared;
+  }
+
   function toggleDone() {
     asked = isDone ? "reopen" : "done";
     dispatch(asked);
@@ -361,6 +382,7 @@
   $: isDone = Boolean(done);
   $: track(comments, isDone);
   $: isOpen = !isDone || expanded;
+  $: hasField = needsField(hideReply, value);
   $: present = comments.filter((comment) => !comment.deleted);
   $: visible = comments.filter(
     (comment, index) => !comment.deleted || (index === 0 && present.length > 0),
@@ -475,28 +497,30 @@
         {/each}
       </ol>
     {/if}
-    <CommentField
-      class="bx--comment-field--flush"
-      bind:ref={fieldRef}
-      bind:value
-      bind:mentions
-      labelText={replyText}
-      helperText={helperText?.({ text: value, mentions }) ?? ""}
-      sendText={isDone ? sendAndReopenText : sendText}
-      {cancelText}
-      {triggers}
-      on:submit={reply}
-    >
-      <svelte:fragment slot="end">
-        {#if isDone || present.length > 0}
-          <Button
-            kind="ghost"
-            size="field"
-            icon={isDone ? undefined : Checkmark}
-            on:click={toggleDone}>{isDone ? reopenText : doneText}</Button
-          >
-        {/if}
-      </svelte:fragment>
-    </CommentField>
+    {#if hasField}
+      <CommentField
+        class="bx--comment-field--flush"
+        bind:ref={fieldRef}
+        bind:value
+        bind:mentions
+        labelText={replyText}
+        helperText={helperText?.({ text: value, mentions }) ?? ""}
+        sendText={isDone ? sendAndReopenText : sendText}
+        {cancelText}
+        {triggers}
+        on:submit={reply}
+      >
+        <svelte:fragment slot="end">
+          {#if isDone || present.length > 0}
+            <Button
+              kind="ghost"
+              size="field"
+              icon={isDone ? undefined : Checkmark}
+              on:click={toggleDone}>{isDone ? reopenText : doneText}</Button
+            >
+          {/if}
+        </svelte:fragment>
+      </CommentField>
+    {/if}
   {/if}
 </div>
