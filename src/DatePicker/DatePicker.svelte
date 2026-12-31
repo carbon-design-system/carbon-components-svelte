@@ -1062,6 +1062,8 @@
 
     const detail = buildCalendarDetail();
     syncRangeValues();
+    // Leaving a range after its first pick empties it.
+    syncSelectedDatesFromCalendar();
 
     const selectionChanged =
       selectedDatesChanged(selectedDatesAtOpen, detail.selectedDates) ||
