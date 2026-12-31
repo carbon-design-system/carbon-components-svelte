@@ -388,18 +388,27 @@ describe("NumberRangeInput", () => {
   });
 
   describe("range-wide state", () => {
-    it("marks both fields and describes the group with one message", () => {
-      render(NumberRangeInput, {
-        props: { invalid: true, invalidText: "No results in this range." },
-      });
+    it.each([false, true])(
+      "marks both fields and describes the group with one message, fluid: %s",
+      (fluid) => {
+        render(NumberRangeInput, {
+          props: {
+            fluid,
+            invalid: true,
+            invalidText: "No results in this range.",
+          },
+        });
 
-      const message = screen.getByText("No results in this range.");
-      expect(message).toHaveAttribute("role", "alert");
-      for (const input of [minInput(), maxInput()]) {
-        expect(input).toHaveAttribute("aria-invalid", "true");
-        expect(input).toHaveAccessibleErrorMessage("No results in this range.");
-      }
-    });
+        const message = screen.getByText("No results in this range.");
+        expect(message).toHaveAttribute("role", "alert");
+        for (const input of [minInput(), maxInput()]) {
+          expect(input).toHaveAttribute("aria-invalid", "true");
+          expect(input).toHaveAccessibleErrorMessage(
+            "No results in this range.",
+          );
+        }
+      },
+    );
 
     it("gives a field its own message over the range's", async () => {
       render(NumberRangeInput, {

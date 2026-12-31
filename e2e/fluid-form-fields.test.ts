@@ -120,3 +120,32 @@ for (const state of ["invalid", "warn"])
       page.locator(".bx--prompt-input .bx--text-area--fluid"),
     ).toHaveCount(0);
   });
+
+for (const state of ["invalid", "warn"])
+  test(`a fluid range shows its ${state} text and one icon in the field`, async ({
+    page,
+  }) => {
+    await page.goto(`/fluid-form-fields.html?state=${state}`);
+    const range = page.locator("[data-field=NumberRangeInput]");
+    const single = page.locator("[data-field=NumberInput]");
+    const [text, icon, field] = await range.evaluate((el) =>
+      [".bx--form-requirement", "svg", "input"].map((selector) => {
+        const all = [...el.querySelectorAll(selector)].filter((e) =>
+          e.checkVisibility(),
+        );
+        const { left, right, top, bottom } = all[0].getBoundingClientRect();
+        return { count: all.length, left, right, top, bottom };
+      }),
+    );
+    expect(text.count).toBe(1);
+    expect(icon.count).toBe(1);
+    expect(icon.top).toBeLessThan(text.bottom);
+    expect(icon.left).toBeGreaterThanOrEqual(text.right);
+    expect(text.top).toBeGreaterThanOrEqual(field.bottom);
+    // The same height as one field, without the label above.
+    const [rangeHeight, singleHeight] = await Promise.all([
+      range.locator(".bx--number-range-input__fields").boundingBox(),
+      single.locator(".bx--number").boundingBox(),
+    ]).then((boxes) => boxes.map((box) => Math.round(box?.height ?? 0)));
+    expect(Math.abs(rangeHeight - singleHeight)).toBeLessThanOrEqual(1);
+  });

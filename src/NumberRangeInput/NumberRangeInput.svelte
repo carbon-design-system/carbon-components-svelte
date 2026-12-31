@@ -242,6 +242,8 @@
     FORM_CONTEXT_KEY,
     FORM_SIZE_CONTEXT_KEY,
   } from "../constants/context-keys.js";
+  import BuiltinWarningAltFilled from "../icons/WarningAltFilled.svelte";
+  import BuiltinWarningFilled from "../icons/WarningFilled.svelte";
   import { splitAriaNaming } from "../utils/aria-naming.js";
   import { claimValidity } from "../utils/claimed-validity.js";
   import {
@@ -252,6 +254,7 @@
   } from "../utils/field-status.js";
   import { fieldsetDisabled } from "../utils/fieldset-disabled.js";
   import { holdDuringPress } from "../utils/hold-during-press.js";
+  import { getIconContext } from "../utils/icon-context.js";
   import { createIdScope, useId } from "../utils/id-scope.js";
   import { getNumberFormatter } from "../utils/intl-formatter-cache.js";
   import {
@@ -296,6 +299,11 @@
   createIdScope(id);
 
   const translate = getTranslateContext();
+  const {
+    WarningAltFilled = BuiltinWarningAltFilled,
+    WarningFilled = BuiltinWarningFilled,
+  } = getIconContext();
+
   const dispatch = createEventDispatcher();
   const formContext = getContext(FORM_CONTEXT_KEY);
   /** @type {undefined | import("svelte/store").Readable<undefined | "xs" | "sm" | "md" | "xl">} */
@@ -673,6 +681,8 @@
     {/if}
     <div
       class:bx--number-range-input__fields={true}
+      class:bx--number-range-input__fields--status={showGroupInvalid ||
+        showGroupWarn}
       data-invalid={showGroupInvalid || undefined}
       on:paste={handlePaste}
     >
@@ -696,15 +706,16 @@
             {hideSteppers}
             labelText={minLabelText}
             hideLabel={hideInputLabels && !isFluid}
-            invalid={minInvalid}
+            invalid={isFluid ? !!minText : minInvalid}
             invalidText={minText}
             requiredInvalidText=""
-            warn={showGroupWarn}
+            warn={showGroupWarn && !isFluid}
             validate={returnTrue}
             disabled={effectiveDisabled}
             placeholder={minPlaceholder ??
               (min === undefined ? undefined : format(min))}
             aria-label={minAriaLabel}
+            aria-invalid={minInvalid ? "true" : undefined}
             aria-errormessage={minErrorId}
             on:input={(event) => setEnd("min", event.detail, false)}
             on:change={(event) => setEnd("min", event.detail, true)}
@@ -736,15 +747,16 @@
             {hideSteppers}
             labelText={maxLabelText}
             hideLabel={hideInputLabels && !isFluid}
-            invalid={maxInvalid}
+            invalid={isFluid ? !!maxText : maxInvalid}
             invalidText={maxText}
             requiredInvalidText=""
-            warn={showGroupWarn}
+            warn={showGroupWarn && !isFluid}
             validate={returnTrue}
             disabled={effectiveDisabled}
             placeholder={maxPlaceholder ??
               (max === undefined ? undefined : format(max))}
             aria-label={maxAriaLabel}
+            aria-invalid={maxInvalid ? "true" : undefined}
             aria-errormessage={maxErrorId}
             on:input={(event) => setEnd("max", event.detail, false)}
             on:change={(event) => setEnd("max", event.detail, true)}
@@ -753,27 +765,34 @@
         </div>
       </div>
       <!-- As on a field, invalid or warn replaces the helper text. -->
-      {#if showGroupInvalid}
-        {#if invalidText}
-          <div
-            id={errorId}
-            class:bx--form-requirement={true}
-            class:bx--form-requirement--invalid={true}
-            role="alert"
-          >
-            {invalidText}
-          </div>
-        {/if}
-      {:else if showGroupWarn}
-        {#if warnText}
-          <div
-            id={warnId}
-            class:bx--form-requirement={true}
-            class:bx--form-requirement--warn={true}
-          >
-            {warnText}
-          </div>
-        {/if}
+      {#if showGroupInvalid || showGroupWarn}
+        <div class:bx--number-range-input__status={true}>
+          {#if showGroupInvalid && invalidText}
+            <div
+              id={errorId}
+              class:bx--form-requirement={true}
+              class:bx--form-requirement--invalid={true}
+              role="alert"
+            >
+              {invalidText}
+            </div>
+          {:else if showGroupWarn && warnText}
+            <div
+              id={warnId}
+              class:bx--form-requirement={true}
+              class:bx--form-requirement--warn={true}
+            >
+              {warnText}
+            </div>
+          {/if}
+          {#if isFluid && showGroupInvalid}
+            <WarningFilled class="bx--number-range-input__status-icon" />
+          {:else if isFluid}
+            <WarningAltFilled
+              class="bx--number-range-input__status-icon bx--number-range-input__status-icon--warning"
+            />
+          {/if}
+        </div>
       {:else if helperText && !isFluid}
         <div
           id={helperId}

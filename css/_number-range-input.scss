@@ -81,7 +81,7 @@
     margin-block-start: to-rem(24px);
   }
 
-  .#{$prefix}--number-range-input__fields > .#{$prefix}--form-requirement,
+  .#{$prefix}--number-range-input__status > .#{$prefix}--form-requirement,
   .#{$prefix}--number-range-input__fields > .#{$prefix}--form__helper-text {
     margin-block-start: $carbon--spacing-03;
   }
@@ -111,10 +111,68 @@
     gap: to-rem(1px);
   }
 
+  // The status is about both fields, so they and its row read as one field.
   .#{$prefix}--number-range-input--fluid
-    .#{$prefix}--number-range-input__fields
-    > .#{$prefix}--form-requirement {
+    .#{$prefix}--number-range-input__fields--status {
+    position: relative;
+
+    input {
+      border-block-end-color: transparent;
+    }
+
+    // Over the ring around both.
+    .#{$prefix}--number-input--fluid--focus {
+      z-index: 2;
+    }
+
+    &[data-invalid]::after {
+      @include focus-outline("invalid");
+
+      position: absolute;
+      z-index: 1;
+      content: "";
+      inset: 0;
+      pointer-events: none;
+    }
+  }
+
+  .#{$prefix}--number-range-input--fluid
+    .#{$prefix}--number-range-input__status {
+    position: relative;
+    display: flex;
+    gap: $carbon--spacing-05;
     padding: $carbon--spacing-03 $carbon--spacing-05;
+    background-color: $field;
+    border-block-end: 1px solid $border-strong;
+
+    &::before {
+      position: absolute;
+      background-color: $border-subtle;
+      block-size: 1px;
+      content: "";
+      inset-block-start: 0;
+      inset-inline: $carbon--spacing-05;
+    }
+
+    > .#{$prefix}--form-requirement {
+      flex: 1;
+      margin: 0;
+      min-inline-size: 0;
+    }
+  }
+
+  .#{$prefix}--number-range-input__status-icon {
+    flex: none;
+    fill: $support-error;
+    margin-inline-start: auto;
+  }
+
+  .#{$prefix}--number-range-input__status-icon--warning {
+    fill: $support-warning;
+
+    path[fill] {
+      fill: $carbon__black-100;
+    }
   }
 
   // Too narrow for two fields side by side: stack them, and drop the
