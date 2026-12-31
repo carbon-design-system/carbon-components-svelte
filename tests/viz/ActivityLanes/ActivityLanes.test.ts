@@ -135,6 +135,36 @@ describe("ActivityLanes", () => {
     }
   });
 
+  it("keeps its width while it is hidden", async () => {
+    const callbacks: ResizeObserverCallback[] = [];
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        constructor(callback: ResizeObserverCallback) {
+          callbacks.push(callback);
+        }
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+      },
+    );
+    const { container } = render(ActivityLanes, { props });
+    const axis = container.querySelector(".bx--viz-lanes__axis");
+    const resize = async (width: number) => {
+      const entry = { target: axis, contentRect: { width, height: 32 } };
+      callbacks[0]?.([entry as ResizeObserverEntry], {} as ResizeObserver);
+      await new Promise(requestAnimationFrame);
+      await flushMacrotask();
+    };
+
+    await resize(900);
+    const links = container.querySelector(".bx--viz-lanes__links");
+    expect(links).toHaveAttribute("width", "900");
+    await resize(0);
+    expect(links).toHaveAttribute("width", "900");
+    vi.unstubAllGlobals();
+  });
+
   it("measures the texts of lanes that load after the events", async () => {
     const width = vi
       .spyOn(Element.prototype, "scrollWidth", "get")
