@@ -46,6 +46,15 @@
       background-color: $layer-active;
     }
 
+    // ccs: the edge a `Button` has in forced colors, where the fill is gone
+    @media (forced-colors: active) {
+      border: 1px solid ButtonBorder;
+
+      &:disabled {
+        border-color: GrayText;
+      }
+    }
+
     &::before {
       @include tooltip--caret;
 

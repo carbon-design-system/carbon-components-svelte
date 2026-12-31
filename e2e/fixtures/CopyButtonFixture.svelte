@@ -27,3 +27,6 @@
   feedbackTimeout={500}
   copy={() => {}}
 />
+
+<CopyButton text="a" iconDescription="Copy the first" disabled />
+<CopyButton kind="ghost" text="b" iconDescription="Copy the second" disabled />
