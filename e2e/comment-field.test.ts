@@ -1,3 +1,4 @@
+import { pixels } from "plautus";
 import { expect, test } from "./helpers/host";
 import { parity } from "./helpers/parity";
 
@@ -26,6 +27,21 @@ test("a line is as high as the button at its end, and what stands below it doesn
     before?.y,
     before?.height,
   ]);
+});
+
+test("its line goes on under the button at its end without a gap", async ({
+  page,
+}) => {
+  await page.goto("/comment-field.html");
+  const part = page.getByTestId("end");
+  await expect(part.getByRole("button", { name: "Done" })).toBeVisible();
+
+  const image = await pixels(part);
+  const colors = (y: number) =>
+    new Set(Array.from({ length: image.width }, (_, x) => image.at(x, y)));
+  const line = colors(image.height - 1);
+  expect(line.size).toBe(1);
+  expect(line).not.toContain(image.at(2, 2));
 });
 
 test("buttons with long words stand below each other where they don't fit", async ({
