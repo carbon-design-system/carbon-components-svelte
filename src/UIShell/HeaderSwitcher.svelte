@@ -1,5 +1,19 @@
 <script>
   /**
+   * @template {HeaderSwitcherItem<any>} [Item=HeaderSwitcherItem<any>]
+   */
+
+  /**
+   * @template [Id=any]
+   * @typedef {object} HeaderSwitcherItem
+   * @property {Id} id
+   * @property {string} text - The name.
+   * @property {string} [description] - Second line below the name, such as the number and the role. `matchWords` finds it too.
+   * @property {string} [group] - Group label. Items sharing a label render together under a header.
+   * @property {string} [href] - Makes the item a link.
+   */
+
+  /**
    * @event open - Dispatched when the user opens the menu.
    * @type {object}
    * @property {"toggle"} trigger
@@ -12,6 +26,18 @@
    */
 
   /**
+   * @event select - Dispatched when the user picks another one of `items`, before `selectedId` changes. Cancel it to keep the current one and the menu open.
+   * @type {object}
+   * @property {Item["id"]} selectedId
+   * @property {Item} selectedItem
+   */
+
+  /**
+   * @event {null} retry - Dispatched by the button of `status="error"`.
+   */
+
+  /**
+   * @slot {{}} - The content of the menu. With `items`, it is below the list, and doesn't scroll with it.
    * @slot {{}} avatar - Optional leading avatar. Renders nothing by default.
    */
 
@@ -23,6 +49,7 @@
 
   /**
    * Specify the workspace or account name shown next to the avatar.
+   * With `items`, it is the `text` of the selected one by default.
    * @type {string | undefined}
    */
   export let text = undefined;
@@ -68,6 +95,95 @@
    */
   export let id = undefined;
 
+  /**
+   * Set the accounts or workspaces to list in the menu, in an order that
+   * doesn't change. Without them, the menu shows only the default slot.
+   * @type {ReadonlyArray<Item> | undefined}
+   */
+  export let items = undefined;
+
+  /**
+   * Specify the id of the current item.
+   * @type {Item["id"] | undefined}
+   * @bindable writable
+   */
+  export let selectedId = undefined;
+
+  /**
+   * Specify the ids of the items used last, newest first. Up to three show
+   * above a list with a search field. The user's choice goes to the front.
+   * Bind it to store it. Ids that aren't in `items` don't show.
+   * @type {ReadonlyArray<Item["id"]>}
+   * @bindable writable
+   */
+  export let recentIds = [];
+
+  /**
+   * Set the search that finds the items for the text typed in a field above
+   * them, such as `matchWords`. There is no field by default.
+   * @type {import("../utils/match-words.js").ItemSearch<Item> | undefined}
+   */
+  export let search = undefined;
+
+  /** With `search`, the number of items from which the field shows */
+  export let searchThreshold = 10;
+
+  /**
+   * Specify the state of `items`. While they load, placeholder rows show in
+   * an empty list. An error has a button that dispatches `retry`. Items that
+   * are there already stay.
+   * @type {"loading" | "error" | undefined}
+   */
+  export let status = undefined;
+
+  /** With `search`, the placeholder and the label of the field */
+  export let searchLabelText = "Search";
+
+  /** With `search`, the text of the button that clears the field */
+  export let clearSearchText = "Clear search input";
+
+  /** Specify the header above the items of `recentIds` */
+  export let recentText = "Last used";
+
+  /**
+   * Build the header above the items that have no group, in a list with a
+   * search field.
+   * @type {(count: number) => string}
+   */
+  export let allText = (count) => `All ${count}`;
+
+  /**
+   * Build the line above the items when `search` offers similar ones only.
+   * @type {(value: string) => string}
+   */
+  export let similarText = (value) => `No match for "${value}". Similar:`;
+
+  /**
+   * Build the message shown when nothing matches.
+   * @type {(value: string) => string}
+   */
+  export let noResultsText = (value) => `No results for "${value}"`;
+
+  /**
+   * Build the message for screen readers when typing changes how many items
+   * match.
+   * @type {(count: number) => string}
+   */
+  export let filterResultsText = (count) =>
+    `${count.toLocaleString()} result${count === 1 ? "" : "s"} available`;
+
+  /** Specify the message shown when `items` is empty */
+  export let emptyText = "No items";
+
+  /** Specify what a screen reader says while an empty list loads */
+  export let loadingText = "Loading";
+
+  /** Specify the message of `status="error"` */
+  export let errorText = "The list didn't load.";
+
+  /** Specify the text of the button that dispatches `retry` */
+  export let retryText = "Try again";
+
   import { createEventDispatcher, setContext, tick } from "svelte";
   import { get } from "svelte/store";
   import { PROFILE_MENU_CONTEXT_KEY } from "../constants/context-keys.js";
@@ -83,8 +199,11 @@
   import { useId } from "../utils/id-scope.js";
   import { isImeComposition } from "../utils/ime-composition.js";
   import { isOutsideClick } from "../utils/is-outside-click.js";
+  import { fitEdgeMenu } from "../utils/menu-placement.js";
+  import { overflowTitle } from "../utils/overflow-title.js";
   import { pickEdgeMenuItem } from "../utils/pick-edge-menu-item.js";
   import { verticalListFocus } from "../utils/vertical-list-focus.js";
+  import HeaderSwitcherList from "./HeaderSwitcherList.svelte";
 
   const { ChevronDown = BuiltinChevronDown } = getIconContext();
 
@@ -95,6 +214,58 @@
 
   /** @type {null | HTMLDivElement} */
   let refMenu = null;
+  /** @type {null | HeaderSwitcherList} */
+  let list = null;
+  let alignEnd = false;
+
+  /** One of the recent items can be the current one, which doesn't show. */
+  const RECENT_LIMIT = 4;
+
+  $: label = text ?? items?.find((item) => item.id === selectedId)?.text;
+
+  $: if (isOpen && items) tick().then(alignMenu);
+
+  // A menu that runs past the window lines up with the trigger's end instead.
+  function alignMenu() {
+    if (!(ref && refMenu)) return;
+    const rtl = getComputedStyle(ref).direction === "rtl";
+    const { left, right } = ref.getBoundingClientRect();
+    const { align } = fitEdgeMenu({
+      before: left,
+      after: right,
+      size: refMenu.offsetWidth,
+      max: document.documentElement.clientWidth,
+      align: rtl ? "end" : "start",
+    });
+    alignEnd = align === (rtl ? "start" : "end");
+  }
+
+  /** @param {Item} item */
+  function pick(item) {
+    if (item.id !== selectedId) {
+      const detail = { selectedId: item.id, selectedItem: item };
+      if (!dispatch("select", detail, { cancelable: true })) return false;
+      recentIds = withRecent(item.id);
+      selectedId = item.id;
+    }
+    close("select");
+    return true;
+  }
+
+  /** @param {Item["id"]} id */
+  function withRecent(id) {
+    const known = new Set(items?.map((item) => item.id));
+    const ids = new Set([id, selectedId, ...(recentIds ?? [])]);
+    let count = 0;
+    return [...ids].filter(
+      (id) => id !== undefined && (!known.has(id) || ++count <= RECENT_LIMIT),
+    );
+  }
+
+  function leave() {
+    ref?.focus();
+    close("escape-key");
+  }
 
   const slidePreset = { fn: slide };
 
@@ -166,6 +337,10 @@
         dispatch("open", { trigger: "toggle" });
       }
       await tick();
+      if (list) {
+        list.focus();
+        return;
+      }
       menuItemRegistry.flush();
       pickEdgeMenuItem(event.key, get(menuItems))?.focus();
     }
@@ -193,7 +368,7 @@
     type="button"
     aria-expanded={isOpen ? "true" : "false"}
     aria-controls={isOpen ? menuId : undefined}
-    aria-label={text ? undefined : iconDescription}
+    aria-label={label ? undefined : iconDescription}
     {id}
     class:bx--header__action={true}
     class:bx--header__action--active={isOpen}
@@ -205,7 +380,10 @@
       const wasOpen = isOpen;
       isOpen = !isOpen;
       dispatch(isOpen ? "open" : "close", { trigger: "toggle" });
-      if (!wasOpen && isOpen && event.detail === 0) {
+      if (!wasOpen && isOpen && items) {
+        await tick();
+        list?.focus();
+      } else if (!wasOpen && isOpen && event.detail === 0) {
         await tick();
         menuItemRegistry.flush();
         get(menuItems)[0]?.focus();
@@ -218,12 +396,13 @@
         <slot name="avatar" />
       </span>
     {/if}
-    {#if text}
+    {#if label}
       <span
+        use:overflowTitle={{ lazy: true }}
         class:bx--header__action-text={true}
         class:bx--header-switcher__text={true}
         class:bx--header-switcher__text--flush={!$$slots.avatar}
-        style:max-width={maxWidthStyle}>{text}</span
+        style:max-width={maxWidthStyle}>{label}</span
       >
     {/if}
     <span
@@ -242,9 +421,42 @@
       aria-label={iconDescription}
       class:bx--profile-menu={true}
       class:bx--header-switcher__menu={true}
+      class:bx--header-switcher__menu--items={!!items}
+      class:bx--header-switcher__menu--align-end={alignEnd}
       transition:transitionFn|local={transitionParams}
     >
-      <slot />
+      {#if items}
+        <HeaderSwitcherList
+          bind:this={list}
+          id="{menuId}-list"
+          labelText={iconDescription}
+          {items}
+          {selectedId}
+          {recentIds}
+          {search}
+          {searchThreshold}
+          {status}
+          {searchLabelText}
+          {clearSearchText}
+          {recentText}
+          {allText}
+          {similarText}
+          {noResultsText}
+          {filterResultsText}
+          {emptyText}
+          {loadingText}
+          {errorText}
+          {retryText}
+          footer={!!$$slots.default}
+          onPick={pick}
+          onLeave={leave}
+          onRetry={() => dispatch("retry")}
+        >
+          <slot />
+        </HeaderSwitcherList>
+      {:else}
+        <slot />
+      {/if}
     </div>
   {:else if isOpen}
     <div
@@ -255,8 +467,41 @@
       aria-label={iconDescription}
       class:bx--profile-menu={true}
       class:bx--header-switcher__menu={true}
+      class:bx--header-switcher__menu--items={!!items}
+      class:bx--header-switcher__menu--align-end={alignEnd}
     >
-      <slot />
+      {#if items}
+        <HeaderSwitcherList
+          bind:this={list}
+          id="{menuId}-list"
+          labelText={iconDescription}
+          {items}
+          {selectedId}
+          {recentIds}
+          {search}
+          {searchThreshold}
+          {status}
+          {searchLabelText}
+          {clearSearchText}
+          {recentText}
+          {allText}
+          {similarText}
+          {noResultsText}
+          {filterResultsText}
+          {emptyText}
+          {loadingText}
+          {errorText}
+          {retryText}
+          footer={!!$$slots.default}
+          onPick={pick}
+          onLeave={leave}
+          onRetry={() => dispatch("retry")}
+        >
+          <slot />
+        </HeaderSwitcherList>
+      {:else}
+        <slot />
+      {/if}
     </div>
   {/if}
 </span>

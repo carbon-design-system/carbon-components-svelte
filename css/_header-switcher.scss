@@ -6,6 +6,7 @@
 
 @import "carbon-components/scss/globals/scss/vars";
 @import "carbon-components/scss/globals/scss/helper-mixins";
+@import "carbon-components/scss/globals/scss/typography";
 @import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
 
 /// HeaderSwitcher component styles (trigger layout, chevron, anchored menu).
@@ -117,6 +118,183 @@
     max-width: 100vw;
   }
 
+  .#{$prefix}--header-switcher__menu--align-end {
+    @include ccs-inset-inline($start: auto, $end: 0);
+  }
+
+  // With `items`, only the list scrolls, between the field and the slot.
+  .#{$prefix}--header-switcher__menu--items {
+    display: flex;
+    overflow: hidden;
+    flex-direction: column;
+    width: to-rem(384px);
+  }
+
+  .#{$prefix}--header-switcher__items {
+    display: flex;
+    flex-direction: column;
+    min-block-size: 0;
+  }
+
+  // 6.5 rows, so a cut one shows that there are more. The heights match the
+  // ones in src/UIShell/HeaderSwitcherList.svelte.
+  .#{$prefix}--header-switcher__list {
+    max-block-size: to-rem(260px);
+    min-block-size: 0;
+    outline: none;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .#{$prefix}--header-switcher__list--two-line {
+    max-block-size: to-rem(312px);
+  }
+
+  .#{$prefix}--header-switcher__item {
+    @include type-style("body-compact-01");
+
+    display: flex;
+    box-sizing: border-box;
+    align-items: center;
+    block-size: to-rem(40px);
+    color: $text-primary;
+    cursor: pointer;
+    gap: $carbon--spacing-05;
+    padding-inline: $carbon--spacing-05;
+    text-decoration: none;
+
+    > svg {
+      flex: none;
+      fill: $icon-primary;
+    }
+  }
+
+  .#{$prefix}--header-switcher__list--two-line .#{$prefix}--header-switcher__item {
+    block-size: to-rem(48px);
+  }
+
+  .#{$prefix}--header-switcher__item-text {
+    flex: 1;
+    min-inline-size: 0;
+  }
+
+  .#{$prefix}--header-switcher__item-name,
+  .#{$prefix}--header-switcher__item-description {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .#{$prefix}--header-switcher__item-description {
+    @include type-style("helper-text-01");
+
+    color: $text-secondary;
+  }
+
+  .#{$prefix}--header-switcher__item--current {
+    background-color: $layer-selected;
+
+    .#{$prefix}--header-switcher__item-name {
+      @include carbon--font-weight("semibold");
+    }
+  }
+
+  .#{$prefix}--header-switcher__item--highlighted {
+    @include focus-outline("outline");
+  }
+
+  .#{$prefix}--header-switcher__group {
+    @include type-style("label-01");
+
+    color: $text-secondary;
+    cursor: default;
+    padding: $carbon--spacing-06 $carbon--spacing-05 $carbon--spacing-03;
+  }
+
+  .#{$prefix}--header-switcher__group--first {
+    padding-block-start: $carbon--spacing-05;
+  }
+
+  .#{$prefix}--header-switcher__skeleton {
+    display: flex;
+    box-sizing: border-box;
+    flex-direction: column;
+    justify-content: center;
+    block-size: to-rem(48px);
+    gap: $carbon--spacing-02;
+    padding-inline: $carbon--spacing-05;
+  }
+
+  .#{$prefix}--header-switcher__message,
+  .#{$prefix}--header-switcher__error {
+    @include type-style("body-compact-01");
+
+    overflow-wrap: anywhere;
+    padding: $carbon--spacing-05;
+  }
+
+  .#{$prefix}--header-switcher__message {
+    color: $text-secondary;
+  }
+
+  .#{$prefix}--header-switcher__error {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    color: $text-primary;
+    gap: $carbon--spacing-05;
+  }
+
+  .#{$prefix}--header-switcher__retry {
+    @include button-reset($width: false);
+    @include type-style("body-compact-01");
+
+    flex: none;
+    color: $link-primary;
+
+    &:focus-visible {
+      @include focus-outline("outline");
+    }
+  }
+
+  @media (any-hover: hover) {
+    .#{$prefix}--header-switcher__item:hover {
+      background-color: $layer-hover;
+    }
+
+    .#{$prefix}--header-switcher__item--current:hover {
+      background-color: $layer-selected-hover;
+    }
+
+    .#{$prefix}--header-switcher__retry:hover {
+      color: $link-primary-hover;
+      text-decoration: underline;
+    }
+  }
+
+  .#{$prefix}--header-switcher__footer {
+    flex: none;
+    border-block-start: 1px solid $border-subtle;
+  }
+
+  @media (forced-colors: active) {
+    .#{$prefix}--header-switcher__item--highlighted {
+      forced-color-adjust: none;
+      outline: none;
+      background-color: Highlight;
+      color: HighlightText;
+
+      > svg {
+        fill: HighlightText;
+      }
+
+      .#{$prefix}--header-switcher__item-description {
+        color: HighlightText;
+      }
+    }
+  }
+
   // Below the medium breakpoint the trigger can sit anywhere along the
   // header, and a menu hanging from it ran off the far edge. It spans the
   // header instead, as Carbon's header panels do.
@@ -127,6 +305,15 @@
       @include ccs-inset-inline($start: 0, $end: 0);
       width: auto;
       max-width: none;
+    }
+
+    .#{$prefix}--header-switcher__items .#{$prefix}--list-box__search {
+      block-size: $size-large;
+    }
+
+    // Text below 16px makes iOS zoom into the page.
+    .#{$prefix}--header-switcher__items .#{$prefix}--list-box__search-input {
+      @include type-style("body-compact-02");
     }
   }
 }
