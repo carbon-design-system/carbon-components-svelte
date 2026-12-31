@@ -650,6 +650,41 @@ Use the `avatar` slot to render a plain icon instead of a `UserAvatar`, for exam
 
 <FileSource src="/framed/UIShell/HeaderSwitcherIconAvatar" />
 
+### Many accounts
+
+Pass the accounts as `items` for a list with a field above it. Set `search` to `matchWords`, which finds an account by any part of its name or its `description`, such as the number on an invoice. The field shows from ten items on. Set `searchThreshold` to change that. A shorter list has the focus itself, and typing jumps to a name.
+
+`selectedId` is the current account, and the button shows its name. `recentIds` are the ones used last. Up to three of them show at the top, without the current one. The user's choice goes to the front, so bind `recentIds` to store them, for example with [LocalStorage](/components/LocalStorage).
+
+The default slot is below the list and doesn't scroll with it. <DocKbd label="Tab" /> reaches it from the field.
+
+<FileSource src="/framed/UIShell/HeaderSwitcherItems" />
+
+Items with a `group` show under its name, and items with an `href` are links. A list of more than 100 draws only the rows in view.
+
+`select` comes before `selectedId` changes, with the new `selectedId` and `selectedItem`. Cancel it to keep the current account and the menu open, for example to ask about unsaved changes first:
+
+```svelte
+<HeaderSwitcher
+  {items}
+  bind:selectedId
+  on:select={(event) => {
+    if (hasUnsavedChanges) {
+      event.preventDefault();
+      askToLeave(event.detail.selectedId);
+    }
+  }}
+/>
+```
+
+Keep the page when the account changes: someone who looks at the invoices of one account wants the invoices of the other. Close an open item that the other account doesn't have.
+
+### Loading accounts
+
+Load the accounts on `open`. Set `status` to `"loading"` or `"error"` meanwhile. An empty list shows placeholder rows, and an error a button that dispatches `retry`. Items that are there already stay.
+
+<FileSource src="/framed/UIShell/HeaderSwitcherAsync" />
+
 ### Events
 
 `HeaderSwitcher` dispatches `open` and `close` as the menu toggles, with `event.detail.trigger` set to `"toggle"`, `"outside-click"`, `"escape-key"`, or `"select"` (`close` only). Activating a `ProfileMenuItem` closes the menu and dispatches `close` with `trigger: "select"`; call `event.preventDefault()` in the item's `click` handler to keep it open:
