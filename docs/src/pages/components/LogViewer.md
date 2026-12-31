@@ -81,6 +81,20 @@ The log filters again when it gets another function, not when a variable in the 
 
 <FileSource src="/framed/LogViewer/LogViewerFilter" />
 
+## Link, range and copy
+
+Give an item an `id`, and its `number` or its `time` becomes a button that marks it. A press with <DocKbd label="Shift" /> marks from the entry pressed first up to there, and a press on a marked entry takes the mark away. The `number` stays with its item when older ones are dropped. An item with an `id` and neither a `number` nor a `time` has no button, so only the page can mark it.
+
+Bind to `selection`, the `id` of the first and the last marked item. Set it to go there, such as from the address of the page: the log goes to the item once it is in `items`. Only the reader and the page change `selection`, never the log. So it can name an item that hasn't arrived, was dropped or is hidden by a filter. `selectedItems` has those that show, and is empty for a link to a line that isn't kept. When a link can meet a filter, clear the filter as you set `selection`.
+
+Use the `details` slot for more about an item, such as its fields. While one item is marked, it is open, with its full time and the slot below it. A range isn't open.
+
+<FileSource src="/framed/LogViewer/LogViewerSelection" />
+
+Call `getText` for the text of the marked items that show, or of all that show without a `selection`. Pass `{ columns: true }` to start each with its full time, level and source. <DocKbd label="⌘" />+<DocKbd label="C" /> or <DocKbd label="Ctrl" />+<DocKbd label="C" /> in the log copies the marked items, unless some text is selected.
+
+The buttons are one tab stop. The arrow keys go from entry to entry, <DocKbd label="Page Up" /> and <DocKbd label="Page Down" /> by ten, and <DocKbd label="Home" /> and <DocKbd label="End" /> to the ends. <DocKbd label="Enter" /> marks, and <DocKbd label="Escape" /> takes the mark away. In a log narrower than 672px, a tap anywhere on the first line of an entry marks it, and the number gives way to the time.
+
 ## A complete log
 
 Set `followEnd` to `false` for a log that is complete, so it starts at the oldest line.
