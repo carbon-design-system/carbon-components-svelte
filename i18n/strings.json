@@ -2950,6 +2950,13 @@
     },
     {
       "component": "HeaderSwitcher",
+      "prop": "labelText",
+      "type": "string",
+      "default": "",
+      "defaultKind": "text"
+    },
+    {
+      "component": "HeaderSwitcher",
       "prop": "loadingText",
       "type": "string",
       "default": "Loading",

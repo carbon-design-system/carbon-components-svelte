@@ -9,6 +9,24 @@
 @import "carbon-components/scss/globals/scss/typography";
 @import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
 
+// A rail has no switcher, so the one in the header stays. The server renders
+// the header before it knows of the rail.
+$ccs-header-without-rail: ".#{$prefix}--header:not(:has(~ .#{$prefix}--side-nav--rail))";
+
+/// The search field where people type with a finger.
+/// @access private
+/// @group ui-shell
+@mixin header-switcher-search-touch {
+  .#{$prefix}--header-switcher__items .#{$prefix}--list-box__search {
+    block-size: $size-large;
+  }
+
+  // Text below 16px makes iOS zoom into the page.
+  .#{$prefix}--header-switcher__items .#{$prefix}--list-box__search-input {
+    @include type-style("body-compact-02");
+  }
+}
+
 /// The menu in a header without room for it. The trigger can sit anywhere along
 /// the header, so the menu spans the header, as Carbon's header panels do.
 /// @access private
@@ -26,13 +44,85 @@
     max-width: none;
   }
 
-  .#{$prefix}--header-switcher__items .#{$prefix}--list-box__search {
-    block-size: $size-large;
+  @include header-switcher-search-touch;
+}
+
+/// The row in a `SideNav`, which only a narrow header has room for.
+/// @access private
+/// @group ui-shell
+@mixin header-switcher-side-nav {
+  .#{$prefix}--header-switcher--side-nav {
+    display: none;
+    flex: 0 1 auto;
+    flex-direction: column;
+    min-block-size: 0;
+
+    @include header-switcher-search-touch;
   }
 
-  // Text below 16px makes iOS zoom into the page.
-  .#{$prefix}--header-switcher__items .#{$prefix}--list-box__search-input {
-    @include type-style("body-compact-02");
+  .#{$prefix}--header-switcher__row {
+    @include button-reset($omit: (display));
+
+    display: flex;
+    box-sizing: border-box;
+    flex: none;
+    align-items: center;
+    block-size: to-rem(56px);
+    border-block-end: 1px solid $border-subtle;
+    color: $text-primary;
+    gap: $carbon--spacing-03;
+    padding-inline: $carbon--spacing-05;
+    text-align: start;
+
+    &:focus-visible {
+      @include focus-outline("outline");
+    }
+
+    > .#{$prefix}--header-switcher__chevron > svg {
+      fill: $icon-primary;
+    }
+  }
+
+  .#{$prefix}--header-switcher__row-text {
+    flex: 1;
+    min-inline-size: 0;
+  }
+
+  .#{$prefix}--header-switcher__row-label {
+    @include type-style("label-01");
+
+    display: block;
+    color: $text-secondary;
+  }
+
+  .#{$prefix}--header-switcher__row-name {
+    @include type-style("heading-compact-01");
+
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .#{$prefix}--header-switcher__panel {
+    display: flex;
+    flex-direction: column;
+    border-block-end: 1px solid $border-subtle;
+    min-block-size: 0;
+    overflow-y: auto;
+  }
+}
+
+/// Where the row in the side nav takes the place of the one in the header.
+/// @access private
+/// @group ui-shell
+@mixin header-switcher-below-breakpoint {
+  #{$ccs-header-without-rail} .#{$prefix}--header-switcher--with-nav:not(.#{$prefix}--header-switcher--expanded) {
+    display: none;
+  }
+
+  .#{$prefix}--header-switcher--side-nav:not(.#{$prefix}--header-switcher--expanded) {
+    display: flex;
   }
 }
 
@@ -173,7 +263,7 @@
     overscroll-behavior: contain;
   }
 
-  .#{$prefix}--header-switcher__list--two-line {
+  .#{$prefix}--header-switcher__list--tall {
     max-block-size: to-rem(312px);
   }
 
@@ -196,7 +286,7 @@
     }
   }
 
-  .#{$prefix}--header-switcher__list--two-line .#{$prefix}--header-switcher__item {
+  .#{$prefix}--header-switcher__list--tall .#{$prefix}--header-switcher__item {
     block-size: to-rem(48px);
   }
 
@@ -286,6 +376,10 @@
   }
 
   @media (any-hover: hover) {
+    .#{$prefix}--header-switcher__row:hover {
+      background-color: $background-hover;
+    }
+
     .#{$prefix}--header-switcher__item:hover {
       background-color: $layer-hover;
     }
@@ -328,6 +422,25 @@
 
   @container #{$prefix}--ui-shell (width < #{map-get(map-get($carbon--grid-breakpoints, md), width)}) {
     @include header-switcher-menu-across;
+  }
+
+  @include header-switcher-side-nav;
+
+  @include carbon--breakpoint-down(lg) {
+    @include header-switcher-below-breakpoint;
+  }
+
+  @container #{$prefix}--ui-shell (width < #{map-get(map-get($carbon--grid-breakpoints, lg), width)}) {
+    @include header-switcher-below-breakpoint;
+  }
+
+  // At a width that the queries can't know.
+  #{$ccs-header-without-rail} .#{$prefix}--header-switcher--with-nav.#{$prefix}--header-switcher--collapsed {
+    display: none;
+  }
+
+  .#{$prefix}--header-switcher--side-nav.#{$prefix}--header-switcher--collapsed {
+    display: flex;
   }
 }
 

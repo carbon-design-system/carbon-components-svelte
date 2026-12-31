@@ -89,6 +89,19 @@
   export let preventCloseOnClickOutside = false;
 
   /**
+   * Specify the label above the name in a `SideNav`, such as `"Account"`.
+   * It has no effect in a `Header`.
+   */
+  export let labelText = "";
+
+  /**
+   * Set to `true` to hide the switcher in a `Header` that is too narrow for
+   * its `HeaderNav`. Put another one in the `SideNav`, which shows then.
+   * It has no effect beside a rail.
+   */
+  export let hideWithNav = false;
+
+  /**
    * Set an id for the trigger button. The menu id derives from it as
    * `{id}-menu`, so the server and the browser render the same id.
    * @type {string | undefined}
@@ -184,8 +197,8 @@
   /** Specify the text of the button that dispatches `retry` */
   export let retryText = "Try again";
 
-  import { createEventDispatcher, setContext, tick } from "svelte";
-  import { get } from "svelte/store";
+  import { createEventDispatcher, getContext, setContext, tick } from "svelte";
+  import { get, readable } from "svelte/store";
   import { PROFILE_MENU_CONTEXT_KEY } from "../constants/context-keys.js";
   import BuiltinChevronDown from "../icons/ChevronDown.svelte";
   import { getMotionDefault } from "../motion/context.js";
@@ -204,6 +217,8 @@
   import { pickEdgeMenuItem } from "../utils/pick-edge-menu-item.js";
   import { verticalListFocus } from "../utils/vertical-list-focus.js";
   import HeaderSwitcherList from "./HeaderSwitcherList.svelte";
+  import { EXPANSION_BREAKPOINT } from "./expansion-breakpoint.js";
+  import { getNavStores } from "./nav-store.js";
 
   const { ChevronDown = BuiltinChevronDown } = getIconContext();
 
@@ -212,6 +227,26 @@
   const fallbackId = useId("header-switcher");
   $: menuId = `${id ?? fallbackId}-menu`;
 
+  const sideNav = getContext("carbon:SideNav");
+  const inSideNav = sideNav !== undefined;
+  const { contained, isSideNavRail, isSideNavShown } = getNavStores();
+  const { expansionBreakpoint, winWidth } = sideNav ??
+    getContext("carbon:Header") ?? {
+      expansionBreakpoint: readable(EXPANSION_BREAKPOINT),
+      winWidth: readable(undefined),
+    };
+
+  // Marker classes as in `HeaderNav`, for the widths CSS doesn't know.
+  $: custom =
+    (inSideNav || hideWithNav) &&
+    ($expansionBreakpoint !== EXPANSION_BREAKPOINT || contained) &&
+    $winWidth !== undefined;
+  $: expanded = custom && $winWidth >= $expansionBreakpoint;
+
+  $: if (inSideNav && !$isSideNavShown) isOpen = false;
+
+  /** @type {null | HTMLSpanElement} */
+  let rootRef = null;
   /** @type {null | HTMLDivElement} */
   let refMenu = null;
   /** @type {null | HeaderSwitcherList} */
@@ -223,7 +258,7 @@
 
   $: label = text ?? items?.find((item) => item.id === selectedId)?.text;
 
-  $: if (isOpen && items) tick().then(alignMenu);
+  $: if (isOpen && items && !inSideNav) tick().then(alignMenu);
 
   // A menu that runs past the header lines up with the trigger's end instead.
   function alignMenu() {
@@ -331,6 +366,39 @@
     }
   }
 
+  /**
+   * The side nav closes with the next Escape. It leaves a handled one alone.
+   * @param {KeyboardEvent} event
+   */
+  function handleRowEscape(event) {
+    if (!inSideNav || !isOpen || event.key !== "Escape") return;
+    if (isImeComposition(event)) return;
+    event.preventDefault();
+    close("escape-key");
+  }
+
+  /**
+   * Before the side nav gets it. The search field in the list comes first.
+   * @param {Event} event
+   */
+  function handleSideNavEscape(event) {
+    if (rootRef?.contains(/** @type {Node | null} */ (event.target))) return;
+    handleRowEscape(/** @type {KeyboardEvent} */ (event));
+  }
+
+  const dismissListeners = inSideNav
+    ? [
+        {
+          type: "keydown",
+          handler: handleSideNavEscape,
+          options: { capture: true },
+        },
+      ]
+    : [
+        { type: "click", handler: handleOutsideClick },
+        { type: "keydown", handler: handleKeydown },
+      ];
+
   /** @param {KeyboardEvent} event */
   async function handleTriggerKeydown(event) {
     if (event.key === "ArrowDown" || event.key === "ArrowUp") {
@@ -358,153 +426,178 @@
   $: syncFocusReturn(isOpen);
 </script>
 
-<span class:bx--header-switcher={true}>
-  <button
-    bind:this={ref}
-    use:dismiss={{
-      enabled: isOpen,
-      listeners: [
-        { type: "click", handler: handleOutsideClick },
-        { type: "keydown", handler: handleKeydown },
-      ],
-    }}
-    type="button"
-    aria-expanded={isOpen ? "true" : "false"}
-    aria-controls={isOpen ? menuId : undefined}
-    aria-label={label ? undefined : iconDescription}
-    {id}
-    class:bx--header__action={true}
-    class:bx--header__action--active={isOpen}
-    class:bx--header__action--text={true}
-    class:bx--header-switcher__trigger={true}
-    {...$$restProps}
-    on:click
-    on:click={async (event) => {
-      const wasOpen = isOpen;
-      isOpen = !isOpen;
-      dispatch(isOpen ? "open" : "close", { trigger: "toggle" });
-      if (!wasOpen && isOpen && items) {
-        await tick();
-        list?.focus();
-      } else if (!wasOpen && isOpen && event.detail === 0) {
-        await tick();
-        menuItemRegistry.flush();
-        get(menuItems)[0]?.focus();
-      }
-    }}
-    on:keydown={handleTriggerKeydown}
+{#if !(inSideNav && $isSideNavRail)}
+  <!-- svelte-ignore a11y-no-static-element-interactions -->
+  <span
+    bind:this={rootRef}
+    class:bx--header-switcher={true}
+    class:bx--header-switcher--side-nav={inSideNav}
+    class:bx--header-switcher--with-nav={!inSideNav && hideWithNav}
+    class:bx--header-switcher--expanded={custom && expanded}
+    class:bx--header-switcher--collapsed={custom && !expanded}
+    on:keydown={handleRowEscape}
   >
-    {#if $$slots.avatar}
-      <span class:bx--header-switcher__avatar={true}>
-        <slot name="avatar" />
-      </span>
-    {/if}
-    {#if label}
+    <button
+      bind:this={ref}
+      use:dismiss={{ enabled: isOpen, listeners: dismissListeners }}
+      type="button"
+      aria-expanded={isOpen ? "true" : "false"}
+      aria-controls={isOpen ? menuId : undefined}
+      aria-label={inSideNav && labelText
+        ? `${labelText}, ${label ?? iconDescription}`
+        : label
+          ? undefined
+          : iconDescription}
+      {id}
+      class:bx--header__action={!inSideNav}
+      class:bx--header__action--active={!inSideNav && isOpen}
+      class:bx--header__action--text={!inSideNav}
+      class:bx--header-switcher__trigger={!inSideNav}
+      class:bx--header-switcher__row={inSideNav}
+      {...$$restProps}
+      on:click
+      on:click={async (event) => {
+        const wasOpen = isOpen;
+        isOpen = !isOpen;
+        dispatch(isOpen ? "open" : "close", { trigger: "toggle" });
+        if (!wasOpen && isOpen && items) {
+          await tick();
+          list?.focus();
+        } else if (!wasOpen && isOpen && event.detail === 0) {
+          await tick();
+          menuItemRegistry.flush();
+          get(menuItems)[0]?.focus();
+        }
+      }}
+      on:keydown={handleTriggerKeydown}
+    >
+      {#if $$slots.avatar}
+        <span class:bx--header-switcher__avatar={true}>
+          <slot name="avatar" />
+        </span>
+      {/if}
+      {#if inSideNav}
+        <span class:bx--header-switcher__row-text={true}>
+          {#if labelText}
+            <span class:bx--header-switcher__row-label={true}>{labelText}</span>
+          {/if}
+          <span
+            use:overflowTitle={{ lazy: true }}
+            class:bx--header-switcher__row-name={true}
+            ><bdi>{label ?? iconDescription}</bdi></span
+          >
+        </span>
+      {:else if label}
+        <span
+          use:overflowTitle={{ lazy: true }}
+          class:bx--header__action-text={true}
+          class:bx--header-switcher__text={true}
+          class:bx--header-switcher__text--flush={!$$slots.avatar}
+          style:max-width={maxWidthStyle}>{label}</span
+        >
+      {/if}
       <span
-        use:overflowTitle={{ lazy: true }}
-        class:bx--header__action-text={true}
-        class:bx--header-switcher__text={true}
-        class:bx--header-switcher__text--flush={!$$slots.avatar}
-        style:max-width={maxWidthStyle}>{label}</span
+        class:bx--header-switcher__chevron={true}
+        class:bx--header-switcher__chevron--open={isOpen}
       >
+        <ChevronDown size={16} />
+      </span>
+    </button>
+    {#if isOpen && animated}
+      <div
+        bind:this={refMenu}
+        use:verticalListFocus={{ selector: ".bx--profile-menu__item" }}
+        id={menuId}
+        role="group"
+        aria-label={iconDescription}
+        class:bx--profile-menu={!inSideNav}
+        class:bx--header-switcher__menu={!inSideNav}
+        class:bx--header-switcher__panel={inSideNav}
+        class:bx--header-switcher__menu--items={!inSideNav && !!items}
+        class:bx--header-switcher__menu--align-end={alignEnd}
+        transition:transitionFn|local={transitionParams}
+      >
+        {#if items}
+          <HeaderSwitcherList
+            bind:this={list}
+            id="{menuId}-list"
+            labelText={iconDescription}
+            {items}
+            {selectedId}
+            {recentIds}
+            {search}
+            {searchThreshold}
+            {status}
+            {searchLabelText}
+            {clearSearchText}
+            {recentText}
+            {allText}
+            {similarText}
+            {noResultsText}
+            {filterResultsText}
+            {emptyText}
+            {loadingText}
+            {errorText}
+            {retryText}
+            footer={!!$$slots.default}
+            {inSideNav}
+            onPick={pick}
+            onLeave={leave}
+            onRetry={() => dispatch("retry")}
+          >
+            <slot />
+          </HeaderSwitcherList>
+        {:else}
+          <slot />
+        {/if}
+      </div>
+    {:else if isOpen}
+      <div
+        bind:this={refMenu}
+        use:verticalListFocus={{ selector: ".bx--profile-menu__item" }}
+        id={menuId}
+        role="group"
+        aria-label={iconDescription}
+        class:bx--profile-menu={!inSideNav}
+        class:bx--header-switcher__menu={!inSideNav}
+        class:bx--header-switcher__panel={inSideNav}
+        class:bx--header-switcher__menu--items={!inSideNav && !!items}
+        class:bx--header-switcher__menu--align-end={alignEnd}
+      >
+        {#if items}
+          <HeaderSwitcherList
+            bind:this={list}
+            id="{menuId}-list"
+            labelText={iconDescription}
+            {items}
+            {selectedId}
+            {recentIds}
+            {search}
+            {searchThreshold}
+            {status}
+            {searchLabelText}
+            {clearSearchText}
+            {recentText}
+            {allText}
+            {similarText}
+            {noResultsText}
+            {filterResultsText}
+            {emptyText}
+            {loadingText}
+            {errorText}
+            {retryText}
+            footer={!!$$slots.default}
+            {inSideNav}
+            onPick={pick}
+            onLeave={leave}
+            onRetry={() => dispatch("retry")}
+          >
+            <slot />
+          </HeaderSwitcherList>
+        {:else}
+          <slot />
+        {/if}
+      </div>
     {/if}
-    <span
-      class:bx--header-switcher__chevron={true}
-      class:bx--header-switcher__chevron--open={isOpen}
-    >
-      <ChevronDown size={16} />
-    </span>
-  </button>
-  {#if isOpen && animated}
-    <div
-      bind:this={refMenu}
-      use:verticalListFocus={{ selector: ".bx--profile-menu__item" }}
-      id={menuId}
-      role="group"
-      aria-label={iconDescription}
-      class:bx--profile-menu={true}
-      class:bx--header-switcher__menu={true}
-      class:bx--header-switcher__menu--items={!!items}
-      class:bx--header-switcher__menu--align-end={alignEnd}
-      transition:transitionFn|local={transitionParams}
-    >
-      {#if items}
-        <HeaderSwitcherList
-          bind:this={list}
-          id="{menuId}-list"
-          labelText={iconDescription}
-          {items}
-          {selectedId}
-          {recentIds}
-          {search}
-          {searchThreshold}
-          {status}
-          {searchLabelText}
-          {clearSearchText}
-          {recentText}
-          {allText}
-          {similarText}
-          {noResultsText}
-          {filterResultsText}
-          {emptyText}
-          {loadingText}
-          {errorText}
-          {retryText}
-          footer={!!$$slots.default}
-          onPick={pick}
-          onLeave={leave}
-          onRetry={() => dispatch("retry")}
-        >
-          <slot />
-        </HeaderSwitcherList>
-      {:else}
-        <slot />
-      {/if}
-    </div>
-  {:else if isOpen}
-    <div
-      bind:this={refMenu}
-      use:verticalListFocus={{ selector: ".bx--profile-menu__item" }}
-      id={menuId}
-      role="group"
-      aria-label={iconDescription}
-      class:bx--profile-menu={true}
-      class:bx--header-switcher__menu={true}
-      class:bx--header-switcher__menu--items={!!items}
-      class:bx--header-switcher__menu--align-end={alignEnd}
-    >
-      {#if items}
-        <HeaderSwitcherList
-          bind:this={list}
-          id="{menuId}-list"
-          labelText={iconDescription}
-          {items}
-          {selectedId}
-          {recentIds}
-          {search}
-          {searchThreshold}
-          {status}
-          {searchLabelText}
-          {clearSearchText}
-          {recentText}
-          {allText}
-          {similarText}
-          {noResultsText}
-          {filterResultsText}
-          {emptyText}
-          {loadingText}
-          {errorText}
-          {retryText}
-          footer={!!$$slots.default}
-          onPick={pick}
-          onLeave={leave}
-          onRetry={() => dispatch("retry")}
-        >
-          <slot />
-        </HeaderSwitcherList>
-      {:else}
-        <slot />
-      {/if}
-    </div>
-  {/if}
-</span>
+  </span>
+{/if}
