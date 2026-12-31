@@ -25,6 +25,19 @@ keywords: ["plan", "schedule", "project", "dependencies", "roadmap", "milestones
     { name: "Start the line", start: "2026-12-15T04:00", end: "2026-12-15T04:00", done: 0, after: 2 },
   ];
 
+  const plan = tasks.map((task, i) => ({
+    ...task,
+    owner: ["Rita Sousa", "Tom Berg", "Ana Pires"][i % 3],
+    cost: [18000, 64500, 22750, 4000, 310000, 12500, 38900, 26000, 0][i],
+  }));
+  const closed = [
+    ...["2026-11-07", "2026-11-14", "2026-11-21", "2026-11-28", "2026-12-05", "2026-12-12", "2026-12-19", "2027-01-09", "2027-01-16", "2027-01-23"].map((day) => ({
+      from: day,
+      to: new Date(Date.parse(day) + 86400000).toISOString().slice(0, 10),
+    })),
+    { from: "2026-12-24", to: "2027-01-03", label: "Plant closed" },
+  ];
+
   /** @type {string | number | null} */
   let selected = "power";
 </script>
@@ -66,6 +79,20 @@ Set `group` to put the tasks of a workstream together, below its name.
 
 In a chart below 480 pixels, the names are above the bars.
 
+## Columns
+
+Set `columns` to write fields of the data beside the bars, such as who does a task. A column has a `key`, a `header`, an `align`, and a `format` for numbers. It is after the bars, or between the names and the bars with `place: "start"`. Fill the `cell` slot for anything but text. It gets the `task`, the `column`, the `value`, and the `formattedValue`.
+
+<GanttChart data={plan} id="id" label="name" group="stream" start="start" end="end" progress="done" dependsOn="after" today="2026-12-14" columns={[{ key: "owner", header: "Owner", place: "start" }, { key: "cost", header: "Cost", align: "end", format: { style: "currency", currency: "EUR", maximumFractionDigits: 0 } }]} title="Plan" />
+
+The bars keep at least 240 pixels. When the columns need more than the rest, the chart scrolls sideways and the names stay. In a chart below 480 pixels, the values are in the tooltip of a task.
+
+## Closed time
+
+Set `closed` to the time in which nobody works. Each range has a `from` and a `to`, and a day without a time counts to its end. A `label` is at the top of its band, or in the legend when it has no room there. Leave it out for weekends. The bands don't move a task, and a late task counts closed days too.
+
+<GanttChart data={plan} id="id" label="name" group="stream" start="start" end="end" progress="done" dependsOn="after" today="2026-12-14" {closed} title="Plan" />
+
 ## Hours
 
 A plan of less than two days has hours on its axis. Without `id`, `dependsOn` refers to the index of a task.
@@ -98,4 +125,4 @@ Set `toolbar` for a CSV download and fullscreen.
 
 ## Accessibility
 
-The chart is a table with a row per task. A screen reader hears its dates, its state, how much is done and what it waits for. With `selectable`, the tasks are one tab stop, and the arrow keys go from task to task. Time runs left to right in every language.
+The chart is a table with a row per task. A screen reader hears its dates, its state, how much is done and what it waits for, and hears the labeled closed time once. With `selectable`, the tasks are one tab stop, and the arrow keys go from task to task. While the columns don't fit, the chart is a tab stop too, and the arrow keys scroll it. Time runs left to right in every language.
