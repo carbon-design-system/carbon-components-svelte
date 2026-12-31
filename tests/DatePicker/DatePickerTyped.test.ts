@@ -289,6 +289,23 @@ describe("DatePicker dates in other ways than the format", () => {
     expect(input).toBeInvalid();
   });
 
+  it.each([
+    ["month", "F Y", "March 207", "March 2027"],
+    ["quarter", "\\QQ Y", "Q2 207", "Q2 2027"],
+    ["year", "Y", "207", "2027"],
+  ] as const)(
+    "takes a space and the arrows in a %s",
+    async (datePickerType, dateFormat, text, corrected) => {
+      render(DatePicker, { datePickerType, config: { dateFormat } });
+      const input = await retype("Start", text);
+      expect(input).toHaveValue(text);
+      await user.keyboard("{ArrowLeft}{ArrowLeft}{ArrowRight}2");
+      expect(input).toHaveValue(corrected);
+      await user.keyboard("{ArrowDown}");
+      expect(input).not.toHaveFocus();
+    },
+  );
+
   it("sets a pasted date on Enter, before the next one submits", async () => {
     render(DatePicker);
     const input = await retype("Start", " ");
