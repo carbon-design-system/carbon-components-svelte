@@ -212,6 +212,7 @@ export const COMPONENT_SINCE_VERSIONS: Record<string, string> = {
   SelectionBar: "0.115.0",
   SequenceSunburst: "0.115.0",
   SessionStorage: "0.102.0",
+  SessionTimeoutModal: "0.115.0",
   ShapeIndicator: "0.110.0",
   ShareOfTotal: "0.115.0",
   ShellBanner: "0.115.0",
