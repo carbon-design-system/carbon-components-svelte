@@ -1,12 +1,16 @@
 <script lang="ts">
   import {
+    createForm,
     DatePicker,
     DatePickerInput,
+    Dropdown,
+    ErrorSummary,
     FieldRepeater,
     FluidForm,
     Form,
     FormRow,
     NumberInput,
+    SaveBar,
     Select,
     SelectItem,
     TextInput,
@@ -39,6 +43,16 @@
     from: "",
   });
   if (params.has("error")) people[1].mail = "tomasz.nowak";
+  if (params.has("nameless")) people[1].name = "";
+
+  type Person = (typeof people)[number];
+  const isWrong = ({ mail }: Person) => mail !== "" && !mail.includes("@");
+  // `?late` has the errors after a click, as from a submit.
+  let checked = !params.has("late");
+
+  // `?bar` has a `SaveBar` with a change.
+  const bar = createForm({ initialValues: { note: "" }, submit: () => {} });
+  if (params.has("bar")) bar.setValue("note", "New");
 </script>
 
 <div style:width={width ? `${width}px` : undefined} style:max-width="42rem">
@@ -47,9 +61,21 @@
     data-testid="form"
     on:submit={(e) => e.preventDefault()}
   >
+    {#if params.has("summary")}
+      <ErrorSummary
+        focusOnShow={false}
+        errors={[{ message: "Enter the full address.", fieldId: "mail-1" }]}
+      />
+    {/if}
+    {#if !checked}
+      <button type="button" on:click={() => (checked = true)}>Check</button>
+    {/if}
     <FieldRepeater
       bind:items={people}
       {layout}
+      collapsible={params.has("collapsible")}
+      detailOf={(person) => `${person.mail}, ${person.role}`}
+      errorCountOf={(person) => (checked && isWrong(person) ? 1 : 0)}
       {min}
       {max}
       disabled={params.has("disabled")}
@@ -64,12 +90,29 @@
       {#if show === "form-rows"}
         <FormRow>
           <TextInput labelText="Name" bind:value={people[index].name} />
-          <TextInput labelText="Email" bind:value={people[index].mail} />
+          <TextInput
+            id="mail-{index}"
+            labelText="Email"
+            bind:value={people[index].mail}
+            invalid={checked && isWrong(people[index])}
+            invalidText="Enter the full address."
+          />
         </FormRow>
         <FormRow>
-          <Select labelText="For" bind:selected={people[index].role}>
-            {#each roles as role}<SelectItem value={role} text={role} />{/each}
-          </Select>
+          {#if params.has("bar")}
+            <Dropdown
+              labelText="For"
+              bind:selectedId={people[index].role}
+              items={roles.map((role) => ({ id: role, text: role }))}
+            />
+          {:else}
+            <Select labelText="For" bind:selected={people[index].role}>
+              {#each roles as role}<SelectItem
+                  value={role}
+                  text={role}
+                />{/each}
+            </Select>
+          {/if}
           <TextInput labelText="Phone (optional)" />
         </FormRow>
         {#if params.has("nested")}
@@ -100,8 +143,7 @@
         <TextInput
           labelText="Email"
           bind:value={people[index].mail}
-          invalid={people[index].mail !== "" &&
-            !people[index].mail.includes("@")}
+          invalid={isWrong(people[index])}
           invalidText="Enter the full address."
         />
         <Select labelText="For" bind:selected={people[index].role}>
@@ -110,5 +152,6 @@
       {/if}
       <svelte:fragment slot="empty">No contacts.</svelte:fragment>
     </FieldRepeater>
+    {#if params.has("bar")}<SaveBar form={bar} />{/if}
   </svelte:component>
 </div>

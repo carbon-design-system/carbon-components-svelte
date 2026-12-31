@@ -47,6 +47,26 @@
    */
   export let columns = undefined;
 
+  /**
+   * Set to `true` to let the user close each entry to one line. It has no
+   * effect on a `"row"`. All entries are closed at the start, except an only
+   * one and one with errors.
+   */
+  export let collapsible = false;
+
+  /**
+   * Return what to show after the name of a closed entry, such as an email.
+   * @type {((item: Item, index: number) => string | undefined) | undefined}
+   */
+  export let detailOf = undefined;
+
+  /**
+   * Return the number of errors in an entry. With `collapsible`, it shows after
+   * the name, and an entry opens when it gets its first error.
+   * @type {((item: Item, index: number) => number) | undefined}
+   */
+  export let errorCountOf = undefined;
+
   /** Specify the smallest number of entries. At it, none can be removed. */
   export let min = 0;
 
@@ -103,6 +123,13 @@
   export let addedText = (name) => `${name} added`;
 
   /**
+   * Return the text for the number of errors in an entry.
+   * @type {(count: number) => string}
+   */
+  export let errorCountText = (count) =>
+    `${count} ${count === 1 ? "error" : "errors"}`;
+
+  /**
    * Return the text shown when there are `min` entries.
    * @type {(min: number) => string}
    */
@@ -123,7 +150,9 @@
   import FormHelperText from "../FormHelperText/FormHelperText.svelte";
   import FormRow from "../FormRow/FormRow.svelte";
   import BuiltinAdd from "../icons/Add.svelte";
+  import BuiltinChevronRight from "../icons/ChevronRight.svelte";
   import BuiltinTrashCan from "../icons/TrashCan.svelte";
+  import BuiltinWarningFilled from "../icons/WarningFilled.svelte";
   import { joinDescribedBy } from "../utils/field-status.js";
   import { fieldsetDisabled } from "../utils/fieldset-disabled.js";
   import { focusQuietly } from "../utils/focus.js";
@@ -131,19 +160,26 @@
   import { createIdScope, useId } from "../utils/id-scope.js";
   import { selectorTabbable } from "../utils/trap-focus.js";
   import { createEntryKeys } from "./entry-keys.js";
+  import { createEntryStates } from "./entry-states.js";
 
   createIdScope(id);
 
-  const { Add = BuiltinAdd, TrashCan = BuiltinTrashCan } = getIconContext();
+  const {
+    Add = BuiltinAdd,
+    ChevronRight = BuiltinChevronRight,
+    TrashCan = BuiltinTrashCan,
+    WarningFilled = BuiltinWarningFilled,
+  } = getIconContext();
   const dispatch = createEventDispatcher();
   const entryKeys = createEntryKeys();
+  const entryStates = createEntryStates();
   const BUTTON_COLUMN = "2.5rem";
 
   /** @type {null | HTMLDivElement} */
   let ref = null;
   /**
    * The last removed entry, until the next change or submit.
-   * @type {null | { item: Item; index: number; text: string }}
+   * @type {null | { item: Item; index: number; text: string; state: import("./entry-states.js").EntryState | undefined }}
    */
   let removed = null;
   let statusText = "";
@@ -151,6 +187,14 @@
 
   $: count = items.length;
   $: keys = entryKeys.sync(count);
+  $: closes = collapsible && layout === "stack";
+  $: errorSource = {
+    get counts() {
+      return items.map((item, index) => errorCountOf?.(item, index) ?? 0);
+    },
+  };
+  $: errorCounts = errorSource.counts;
+  $: states = closes ? entryStates.sync(keys, errorCounts) : undefined;
   $: undoIndex = removed ? Math.min(removed.index, count) : -1;
   $: atMin = min > 0 && count <= min;
   $: atMax = count >= max;
@@ -163,6 +207,15 @@
             : columns),
           BUTTON_COLUMN,
         ];
+
+  /**
+   * Svelte 5 doesn't run a `$:` statement again for a store that only
+   * `errorCountOf` reads, but it tracks the getters of an action's argument.
+   * @type {import("svelte/action").Action<HTMLElement, typeof errorSource>}
+   */
+  function watchGetters() {
+    return { update: ({ counts }) => (errorCounts = counts) };
+  }
 
   /** @param {string} text */
   function capitalize(text) {
@@ -197,12 +250,50 @@
     if (target instanceof HTMLElement) focusQuietly(target);
   }
 
+  /** @param {number} index */
+  function focusHeader(index) {
+    const header = childrenOf("entry")[index]?.querySelector('[role="button"]');
+    if (header instanceof HTMLElement) focusQuietly(header);
+  }
+
+  /**
+   * @param {string} key
+   * @param {boolean} open
+   */
+  function setOpen(key, open) {
+    states = entryStates.set(key, open);
+  }
+
+  /**
+   * @param {KeyboardEvent} event
+   * @param {string} key
+   * @param {boolean} open
+   */
+  function handleKeydown(event, key, open) {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    event.preventDefault();
+    if (!event.repeat) setOpen(key, open);
+  }
+
+  /**
+   * The search of the browser, or a link to an error, found a closed field.
+   * It takes the focus at once, so it has to show before the next flush.
+   * @param {Event} event
+   * @param {string} key
+   */
+  function reveal({ currentTarget }, key) {
+    // The event can come from a closed entry of a repeater in this one.
+    if (!closes || !(currentTarget instanceof HTMLElement)) return;
+    currentTarget.removeAttribute("hidden");
+    setOpen(key, true);
+  }
+
   async function add() {
     const index = count;
     const item = createItem(index);
     if (!dispatch("add", { item, index }, { cancelable: true })) return;
     removed = null;
-    entryKeys.insert(index);
+    entryStates.set(entryKeys.insert(index), true);
     items = [...items, item];
     statusText = [
       addedText(titleOf(item, index)),
@@ -219,7 +310,7 @@
     const item = items[index];
     if (!dispatch("remove", { item, index }, { cancelable: true })) return;
     const text = removedText(titleOf(item, index));
-    removed = { item, index, text };
+    removed = { item, index, text, state: entryStates.get(keys[index]) };
     entryKeys.remove(index);
     items = items.filter((_, i) => i !== index);
     statusText = text;
@@ -230,14 +321,16 @@
 
   async function undo() {
     if (!removed) return;
-    const { item } = removed;
+    const { item, state } = removed;
     const index = undoIndex;
     removed = null;
-    entryKeys.insert(index);
+    const key = entryKeys.insert(index);
+    if (state) entryStates.set(key, state.open, state.errors);
     items = [...items.slice(0, index), item, ...items.slice(index)];
     statusText = "";
     await tick();
-    focusEntry(index);
+    if (closes) focusHeader(index);
+    else focusEntry(index);
   }
 
   onMount(() => {
@@ -272,15 +365,19 @@
   <div
     bind:this={ref}
     use:fieldsetDisabled={(value) => (inDisabledFieldset = value)}
+    use:watchGetters={errorSource}
     class:bx--field-repeater__list={true}
     class:bx--field-repeater__list--stack={layout === "stack" &&
       (count > 0 || removed)}
+    class:bx--field-repeater__list--collapsible={closes}
   >
     {#each keys as key, index (key)}
       {@const name = nameOf?.(items[index], index)}
       {@const fallback = itemText(itemName, index + 1)}
       {@const title = name || capitalize(fallback)}
       {@const removeLabel = removeText(name || fallback)}
+      {@const state = states?.get(key)}
+      {@const detail = detailOf?.(items[index], index)}
       {#if removed && undoIndex === index}
         <div data-field-repeater="undo" class:bx--field-repeater__undo={true}>
           <span>{removed.text}</span>
@@ -312,9 +409,39 @@
           </FormRow>
         {:else}
           <div class:bx--field-repeater__header={true}>
-            <span id="{id}-{key}-title" class:bx--field-repeater__title={true}
-              >{title}</span
-            >
+            {#if state}
+              <!-- Not a button: a disabled fieldset would disable it, and nobody could read the entry. -->
+              <div
+                role="button"
+                tabindex="0"
+                aria-expanded={state.open}
+                aria-controls="{id}-{key}-fields"
+                class:bx--field-repeater__toggle={true}
+                on:click={() => setOpen(key, !state.open)}
+                on:keydown={(event) => handleKeydown(event, key, !state.open)}
+              >
+                <ChevronRight class="bx--field-repeater__chevron" />
+                <span
+                  id="{id}-{key}-title"
+                  class:bx--field-repeater__title={true}>{title}</span
+                >
+                {#if state.errors > 0}
+                  <span class:bx--field-repeater__errors={true}
+                    ><WarningFilled /><span dir="auto"
+                      >{errorCountText(state.errors)}</span
+                    ></span
+                  >
+                {:else if !state.open && detail}
+                  <span dir="auto" class:bx--field-repeater__detail={true}
+                    >{detail}</span
+                  >
+                {/if}
+              </div>
+            {:else}
+              <span id="{id}-{key}-title" class:bx--field-repeater__title={true}
+                >{title}</span
+              >
+            {/if}
             <Button
               kind="ghost"
               size="field"
@@ -325,7 +452,12 @@
               on:click={() => remove(index)}
             />
           </div>
-          <div class:bx--field-repeater__fields={true}>
+          <div
+            id={state ? `${id}-${key}-fields` : undefined}
+            hidden={state && !state.open ? "until-found" : undefined}
+            class:bx--field-repeater__fields={true}
+            on:beforematch={(event) => reveal(event, key)}
+          >
             <slot item={items[index]} {index} />
           </div>
         {/if}

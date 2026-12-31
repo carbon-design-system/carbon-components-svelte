@@ -22,7 +22,9 @@ export function createEntryKeys() {
     },
     /** @param {number} index */
     insert(index) {
-      keys = [...keys.slice(0, index), next(), ...keys.slice(index)];
+      const key = next();
+      keys = [...keys.slice(0, index), key, ...keys.slice(index)];
+      return key;
     },
     /** @param {number} index */
     remove(index) {
