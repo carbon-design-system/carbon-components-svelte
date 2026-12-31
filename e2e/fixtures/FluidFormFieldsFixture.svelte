@@ -22,6 +22,7 @@
     PasswordInput,
     PeoplePicker,
     PinCodeInput,
+    PromptInput,
     RadioButton,
     RadioButtonGroup,
     RadioTile,
@@ -180,6 +181,9 @@
         height="5rem"
         value="npm test"
       />
+    </div>
+    <div data-field="PromptInput" data-plain>
+      <PromptInput {...status} {labelText} hintText={helperText} rows={2} />
     </div>
     <div data-field="Checkbox" data-plain>
       <Checkbox {...status} {labelText} {helperText} />

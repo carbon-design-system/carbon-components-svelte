@@ -115,4 +115,8 @@ for (const state of ["invalid", "warn"])
       .locator("form")
       .evaluate((form) => form.classList.remove("bx--form--fluid"));
     expect(inFluidForm).toEqual(await read());
+    // `PromptInput` takes the look from the context, not from the class.
+    await expect(
+      page.locator(".bx--prompt-input .bx--text-area--fluid"),
+    ).toHaveCount(0);
   });
