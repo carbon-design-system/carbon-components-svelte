@@ -41,13 +41,30 @@ const OPENS = /\s*[{:([]\s*$/;
  * @property {DiffRow} row
  * @property {boolean} isTwin - The old side of an unchanged line.
  * @property {string} key
+ * @property {number | undefined} place - Row of a change's grid.
+ */
+
+/** @typedef {{ side: "old" | "new"; number: number; id?: string | number }} DiffDetail */
+
+/**
+ * @template {DiffDetail} Item
+ * @typedef {{ old: Item[]; new: Item[] }} LineDetails
  */
 
 /**
+ * @template {DiffDetail} Item
+ * @typedef {{ key: string } & (
+ *   | { kind: "fold"; fold: DiffFold; isBelowDetails: boolean }
+ *   | { kind: "code"; lines: DiffLine[] }
+ *   | { kind: "details"; side: "old" | "new"; row: DiffRow; place: number | undefined; isFirst: boolean; items: { key: string | number; item: Item }[] }
+ * )} DiffPart
+ */
+
+/**
+ * @template {DiffDetail} Item
  * @typedef {object} DiffGroup
- * @property {number} index - The index of its first row.
- * @property {boolean} changed
- * @property {DiffLine[]} lines
+ * @property {number} index - The index of its first row, folded or not.
+ * @property {DiffPart<Item>[]} parts
  */
 
 /** @typedef {"LF" | "CRLF"} LineEnding */
@@ -212,77 +229,191 @@ export function findScope(rows, index) {
 }
 
 /**
+ * The details of each line, by the index of its row.
+ * @template {DiffDetail} Item
+ * @param {DiffRow[]} rows
+ * @param {ReadonlyArray<Item>} details
+ * @returns {Map<number, LineDetails<Item>>}
+ */
+export function placeDetails(rows, details) {
+  /** @type {Map<number, LineDetails<Item>>} */
+  const placed = new Map();
+  if (details.length === 0) return placed;
+  /** @type {Record<"old" | "new", Map<number | undefined, Item[]>>} */
+  const byNumber = { old: new Map(), new: new Map() };
+  for (const item of details) {
+    const items = byNumber[item.side]?.get(item.number);
+    if (items) items.push(item);
+    else byNumber[item.side]?.set(item.number, [item]);
+  }
+  for (const { index, previousNumber, number } of rows) {
+    const old = previousNumber && byNumber.old.get(previousNumber);
+    const next = number && byNumber.new.get(number);
+    if (old || next) placed.set(index, { old: old || [], new: next || [] });
+  }
+  return placed;
+}
+
+/**
+ * Show the hidden runs that are too short for a fold.
+ * @param {boolean[]} shown
+ */
+function showShortRuns(shown) {
+  let from = 0;
+  for (let i = 0; i <= shown.length; i++) {
+    if (i < shown.length && !shown[i]) continue;
+    if (i - from < MIN_FOLD) shown.fill(true, from, i);
+    from = i + 1;
+  }
+}
+
+/**
  * Fold the lines that are further than `context` lines from a change.
  * @param {DiffRow[]} rows
  * @param {number} context
- * @param {ReadonlySet<number>} opened - Indexes of the folds to leave open.
+ * @param {[from: number, to: number][]} opened - Rows that stay open. The
+ * ones around a hidden line with details are added.
+ * @param {Iterable<number>} [withDetails] - Rows that are never folded.
  * @returns {Array<DiffRow | DiffFold>}
  */
-export function foldRows(rows, context, opened) {
+export function foldRows(rows, context, opened, withDetails = []) {
+  const near = Math.max(0, context);
+  const shown = rows.map(() => false);
+  let change = Number.NEGATIVE_INFINITY;
+  for (let i = 0; i < rows.length; i++) {
+    if (rows[i].change) change = i;
+    if (i - change <= near) shown[i] = true;
+  }
+  change = Number.POSITIVE_INFINITY;
+  for (let i = rows.length - 1; i >= 0; i--) {
+    if (rows[i].change) change = i;
+    if (change - i <= near) shown[i] = true;
+  }
+  for (const [from, to] of opened) shown.fill(true, from, to);
+  showShortRuns(shown);
+  for (const index of withDetails) {
+    if (shown[index]) continue;
+    const from = Math.max(0, index - near);
+    const to = Math.min(rows.length, index + near + 1);
+    opened.push([from, to]);
+    shown.fill(true, from, to);
+  }
+  showShortRuns(shown);
+
   /** @type {Array<DiffRow | DiffFold>} */
   const out = [];
-  const near = Math.max(0, context);
-  let shown = 0;
-
-  /**
-   * @param {number} from
-   * @param {number} to
-   */
-  const fold = (from, to) => {
-    const hidden = rows.slice(from, to);
-    if (hidden.length < MIN_FOLD || opened.has(from)) {
-      for (const row of hidden) out.push(row);
-    } else if (hidden.length > 0) {
-      const scope = to < rows.length ? findScope(rows, to) : "";
-      out.push({ index: from, rows: hidden, scope });
+  for (let i = 0; i < rows.length; i++) {
+    if (shown[i]) {
+      out.push(rows[i]);
+      continue;
     }
-  };
-
-  rows.forEach((row, i) => {
-    if (!row.change) return;
-    if (i >= shown) {
-      const from = Math.max(shown, i - near);
-      fold(shown, from);
-      shown = from;
-    }
-    const to = Math.min(rows.length, i + near + 1);
-    while (shown < to) out.push(rows[shown++]);
-  });
-  fold(shown, rows.length);
+    const next = shown.indexOf(true, i);
+    const to = next === -1 ? rows.length : next;
+    const scope = to < rows.length ? findScope(rows, to) : "";
+    out.push({ index: i, rows: rows.slice(i, to), scope });
+    i = to - 1;
+  }
   return out;
 }
 
 /**
- * Group the rows between two folds. With both sides beside each other, each
- * change and each run of unchanged lines is a group.
+ * Group the rows: each change, and each run of unchanged lines, is a grid
+ * with both sides beside each other. The groups are the same in one column,
+ * and whatever is folded, so that details keep their state.
+ * @template {DiffDetail} Item
  * @param {Array<DiffRow | DiffFold>} rows
  * @param {boolean} split
- * @returns {Array<DiffFold | DiffGroup>}
+ * @param {ReadonlyMap<number, LineDetails<Item>>} placed
+ * @returns {DiffGroup<Item>[]}
  */
-export function groupRows(rows, split) {
-  /** @type {Array<DiffFold | DiffGroup>} */
-  const out = [];
-  /** @type {DiffGroup | undefined} */
-  let group;
+export function groupRows(rows, split, placed) {
+  /** @type {{ index: number; rows: Array<DiffRow | DiffFold> }[]} */
+  const groups = [];
+  let start = 0;
+  /** @type {boolean | undefined} */
+  let wasChanged;
   for (const row of rows) {
-    if ("rows" in row) {
-      group = undefined;
-      out.push(row);
-      continue;
-    }
-    const changed = !!row.change;
+    const changed = "change" in row && !!row.change;
+    if (changed !== wasChanged) start = row.index;
+    wasChanged = changed;
     // The lines of a change have their places in one grid.
-    const isFull = !changed && !!group && group.lines.length >= MAX_GRID_ROWS;
-    if (!group || (split && (group.changed !== changed || isFull))) {
-      group = { index: row.index, changed, lines: [] };
-      out.push(group);
-    }
-    if (split && !changed) {
-      group.lines.push({ row, isTwin: true, key: `${row.index} twin` });
-    }
-    group.lines.push({ row, isTwin: false, key: `${row.index}` });
+    const index = changed
+      ? start
+      : row.index - ((row.index - start) % MAX_GRID_ROWS);
+    const group = groups[groups.length - 1];
+    if (group?.index === index) group.rows.push(row);
+    else groups.push({ index, rows: [row] });
   }
-  return out;
+
+  let isBelowDetails = false;
+  return groups.map(({ index, rows }) => {
+    // Details take a row of the grid below their line.
+    /** @type {number[]} */
+    const places = [];
+    for (const row of rows) {
+      if ("change" in row && row.change && placed.has(row.index)) {
+        places[row.place] = 1;
+      }
+    }
+    let above = 0;
+    /** @type {number[]} */
+    const shifts = [];
+    for (let place = 1; place < places.length; place++) {
+      shifts[place] = above;
+      above += places[place] ?? 0;
+    }
+    /** @param {DiffRow} row */
+    const placeOf = ({ change, place }) =>
+      split && change ? place + (shifts[place] ?? above) : undefined;
+
+    /** @type {DiffPart<Item>[]} */
+    const parts = [];
+    /** @type {Set<number | undefined>} */
+    const taken = new Set();
+    /** @type {DiffLine[] | undefined} */
+    let lines;
+    for (const row of rows) {
+      if ("rows" in row) {
+        const key = `fold ${row.index}`;
+        parts.push({ kind: "fold", key, fold: row, isBelowDetails });
+        lines = undefined;
+        isBelowDetails = false;
+        continue;
+      }
+      if (!lines) {
+        lines = [];
+        parts.push({ kind: "code", key: `code ${row.index}`, lines });
+      }
+      const place = placeOf(row);
+      if (split && !row.change) {
+        lines.push({ row, isTwin: true, key: `${row.index} twin`, place });
+      }
+      lines.push({ row, isTwin: false, key: `${row.index}`, place });
+      isBelowDetails = false;
+
+      const details = placed.get(row.index);
+      if (!details) continue;
+      const below = place && place + 1;
+      let isFirst = !below || !taken.has(below);
+      taken.add(below);
+      for (const side of /** @type {const} */ (["old", "new"])) {
+        if (details[side].length === 0) continue;
+        parts.push({
+          kind: "details",
+          key: `${side} ${row.index}`,
+          side,
+          row,
+          place: below,
+          isFirst,
+          items: details[side].map((item, i) => ({ key: item.id ?? i, item })),
+        });
+        isFirst = false;
+      }
+      lines = undefined;
+      isBelowDetails = true;
+    }
+    return { index, parts };
+  });
 }
 
 /**

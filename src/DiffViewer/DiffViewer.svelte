@@ -3,10 +3,19 @@
    * @typedef {"new" | "deleted" | "renamed"} DiffViewerStatus
    * @typedef {{ kind: "binary" } | { kind: "lineEndings"; from: "LF" | "CRLF"; to: "LF" | "CRLF" } | { kind: "finalNewline"; added: boolean }} DiffViewerNote
    * @typedef {{ type: string | null; text: string }} DiffViewerToken
+   * @typedef {object} DiffViewerDetail
+   * @property {"old" | "new"} side - The text the line is in
+   * @property {number} number - The number of the line in that text
+   * @property {string | number} [id] - Keeps what the reader typed with its item when others come or go
+   */
+
+  /**
+   * @template {DiffViewerDetail} [Item=DiffViewerDetail]
    */
 
   /**
    * @slot {{}} actions - Controls at the end of the header, such as a "Viewed" checkbox
+   * @slot {{ item: Item }} details - What stands below the line of an item of `details`, such as a comment or a form
    * @restProps {div}
    */
 
@@ -78,6 +87,14 @@
    */
   export let sideBySide = false;
 
+  /**
+   * Specify what has a place below a line, for the `details` slot: an object
+   * of your own, such as a comment, with the `side` and the `number` of its
+   * line. Such a line is never folded.
+   * @type {ReadonlyArray<Item>}
+   */
+  export let details = [];
+
   /** @type {(status: DiffViewerStatus) => string} */
   const defaultStatusText = (status) =>
     ({ new: "New", deleted: "Deleted", renamed: "Renamed" })[status];
@@ -129,6 +146,14 @@
    */
   export let lineDescription = defaultLineDescription;
 
+  /**
+   * Specify what screen readers hear as the name of what stands below a line.
+   * Defaults to the `lineDescription` of a changed line, otherwise to
+   * "Line 21", or "Old line 18" for the side before the change.
+   * @type {undefined | ((item: Item, change: "added" | "removed" | undefined) => string)}
+   */
+  export let detailsLabel = undefined;
+
   /** Specify the text for two texts that are equal */
   export let emptyText = "No changes";
 
@@ -144,6 +169,7 @@
     foldRows,
     groupRows,
     MAX_GRID_ROWS,
+    placeDetails,
     tokenizeLines,
     toSegments,
   } from "./diff-rows.js";
@@ -162,7 +188,7 @@
   const sectionLevel = getContext("carbon:Section");
 
   /** @type {null | HTMLElement} */
-  let codeRef = null;
+  let linesRef = null;
 
   $: headingTag = `h${
     headingLevel ?? (sectionLevel ? Math.min($sectionLevel + 1, 6) : 3)
@@ -180,9 +206,13 @@
   $: isEmpty = !hasChanges && !status && notes.length === 0;
 
   $: opened = closeFolds(oldText, newText);
-  $: rows = hasChanges ? foldRows(diff.rows, contextLines, opened) : [];
+  $: placed = placeDetails(diff.rows, $$slots.details ? details : []);
+  $: rows = hasChanges
+    ? foldRows(diff.rows, contextLines, opened, placed.keys())
+    : [];
   $: isSplit = sideBySide && !isWhole && diff.longest <= MAX_GRID_ROWS;
-  $: groups = groupRows(rows, isSplit);
+  $: groups = groupRows(rows, isSplit, placed);
+  $: keepFocus(details);
   $: oldTokens = tokenizeLines(oldText, highlight, language);
   $: newTokens = tokenizeLines(newText, highlight, language);
 
@@ -201,21 +231,54 @@
   /**
    * Other texts have other folds.
    * @param {unknown[]} _texts
-   * @returns {Set<number>}
+   * @returns {[from: number, to: number][]}
    */
   function closeFolds(..._texts) {
-    return new Set();
+    return [];
   }
 
-  /** @param {number} index */
-  async function openFold(index) {
-    opened = new Set([...opened, index]);
-    await tick();
-    // The button is gone, so the focus moves to the first line it showed.
-    const line = codeRef?.querySelector(`[data-line="${index}"]`);
+  /**
+   * @param {string | undefined} index
+   * @param {FocusOptions} [options]
+   */
+  function focusLine(index, options) {
+    const line = linesRef?.querySelector(`[data-line="${index}"]`);
     if (!(line instanceof HTMLElement)) return;
     line.tabIndex = -1;
-    line.focus({ preventScroll: true });
+    line.focus(options);
+  }
+
+  /** @param {import("./diff-rows.js").DiffFold} fold */
+  async function openFold({ index, rows }) {
+    opened = [...opened, [index, index + rows.length]];
+    await tick();
+    // The button is gone, so the focus moves to the first line it showed.
+    focusLine(`${index}`, { preventScroll: true });
+  }
+
+  /**
+   * When an item goes with the focus in it, the line above it gets the focus.
+   * @param {ReadonlyArray<Item>} _details
+   */
+  async function keepFocus(_details) {
+    if (!linesRef) return;
+    const held = document.activeElement?.closest(".bx--diff-viewer__detail");
+    if (!(held instanceof HTMLElement) || !linesRef.contains(held)) return;
+    await tick();
+    if (held.isConnected || document.activeElement !== document.body) return;
+    focusLine(held.dataset.below);
+  }
+
+  /**
+   * @param {Item} item
+   * @param {"added" | "removed" | undefined} change
+   * @param {typeof defaultLineDescription} describe
+   */
+  function labelOf(item, change, describe) {
+    if (change) return describe(change, item.number);
+    return item.side === "old"
+      ? `Old line ${item.number}`
+      : `Line ${item.number}`;
   }
 
   /**
@@ -283,64 +346,106 @@
       <div
         class:bx--diff-viewer__scroller={true}
         role="region"
-        dir="ltr"
         aria-label={fileName ? undefined : labelText}
         aria-labelledby={fileName ? nameId : undefined}
         tabindex="0"
       >
-        <pre
-          class:bx--code-lines={true}
+        <div
+          bind:this={linesRef}
+          use:selectSide
           class:bx--diff-viewer__lines={true}
           class:bx--diff-viewer__lines--whole={isWhole}
           class:bx--diff-viewer__lines--split={isSplit}
-          style:--ccs-diff-viewer-digits={diff.digits}><code
-            bind:this={codeRef}
-            use:selectSide
-            >{#each groups as group (group.index)}{#if "rows" in group}<button
-              type="button"
-              class:bx--diff-viewer__fold={true}
-              on:click={() => openFold(group.index)}
-              ><RowExpand /><span dir="auto">{foldText(group.rows.length)}</span
-              >{#if group.scope}<span
-                use:titleWhenTruncated
-                class:bx--diff-viewer__scope={true}>{group.scope}</span
-              >{/if}</button
-            >{:else}<span class:bx--diff-viewer__group={true}
-              >{#each group.lines as line (line.key)}{@const row =
-                line.row}<span
-                class:bx--code-line={true}
-                class:bx--code-line--added={!isWhole && row.change === "added"}
-                class:bx--code-line--removed={!isWhole &&
-                  row.change === "removed"}
-                class:bx--diff-viewer__twin={line.isTwin}
-                style:--ccs-code-line-indent={row.indent || undefined}
-                style:grid-row={isSplit && row.change ? row.place : undefined}
-                aria-hidden={line.isTwin || undefined}
-                data-line={line.isTwin ? undefined : row.index}
-                data-previous={isWhole
-                  ? undefined
-                  : `${pad(row.previousNumber, diff.digits)}  `}
-                data-gutter={isWhole
-                  ? pad(row.number ?? row.previousNumber, diff.digits)
-                  : `${pad(row.number, diff.digits)}  ${row.change ? SIGNS[row.change] : " "}`}
-                >{#if row.change && !isWhole}<span
-                  class:bx--visually-hidden={true}
-                  class:bx--diff-viewer__change={true}
-                  dir="auto"
-                  >{lineDescription(
-                    row.change,
-                    row.number ?? row.previousNumber ?? 0,
-                  )}{" "}</span
-                >{/if}{#each segmentsOf(line, oldTokens, newTokens) as segment (segment.start)}{#if segment.type || segment.changed}<span
-                  class={segment.type ? `tok-${segment.type}` : undefined}
-                  class:bx--code-line__change={segment.changed}
-                  >{segment.text}</span
-                >{:else}{segment.text}{/if}{/each}{#if isSplit && !row.text.trim()}<br
-                  class:bx--diff-viewer__blank={true}
-                />{/if}</span
-              >{#if !line.isTwin}{"\n"}{/if}{/each}</span
-            >{/if}{/each}</code
-          ></pre>
+          style:--ccs-diff-viewer-digits={diff.digits}
+        >
+          {#each groups as group (group.index)}
+            <div class:bx--diff-viewer__group={true}>
+              {#each group.parts as part (part.key)}
+                {#if part.kind === "fold"}
+                  <button
+                    type="button"
+                    dir="ltr"
+                    class:bx--diff-viewer__fold={true}
+                    class:bx--diff-viewer__fold--below-details={part.isBelowDetails}
+                    on:click={() => openFold(part.fold)}
+                  >
+                    <RowExpand />
+                    <span dir="auto">{foldText(part.fold.rows.length)}</span>
+                    {#if part.fold.scope}
+                      <span
+                        use:titleWhenTruncated
+                        class:bx--diff-viewer__scope={true}
+                        >{part.fold.scope}</span
+                      >
+                    {/if}
+                  </button>
+                {:else if part.kind === "code"}
+                  <pre
+                    dir="ltr"
+                    class:bx--code-lines={true}
+                    class:bx--diff-viewer__code={true}><code
+                      >{#each part.lines as line (line.key)}{@const row =
+                        line.row}<span
+                        class:bx--code-line={true}
+                        class:bx--code-line--added={!isWhole &&
+                          row.change === "added"}
+                        class:bx--code-line--removed={!isWhole &&
+                          row.change === "removed"}
+                        class:bx--diff-viewer__twin={line.isTwin}
+                        style:--ccs-code-line-indent={row.indent || undefined}
+                        style:grid-row={line.place}
+                        aria-hidden={line.isTwin || undefined}
+                        data-line={line.isTwin ? undefined : row.index}
+                        data-previous={isWhole
+                          ? undefined
+                          : `${pad(row.previousNumber, diff.digits)}  `}
+                        data-gutter={isWhole
+                          ? pad(row.number ?? row.previousNumber, diff.digits)
+                          : `${pad(row.number, diff.digits)}  ${row.change ? SIGNS[row.change] : " "}`}
+                        >{#if row.change && !isWhole}<span
+                          class:bx--visually-hidden={true}
+                          class:bx--diff-viewer__change={true}
+                          dir="auto"
+                          >{lineDescription(
+                            row.change,
+                            row.number ?? row.previousNumber ?? 0,
+                          )}{" "}</span
+                        >{/if}{#each segmentsOf(line, oldTokens, newTokens) as segment (segment.start)}{#if segment.type || segment.changed}<span
+                          class={segment.type
+                            ? `tok-${segment.type}`
+                            : undefined}
+                          class:bx--code-line__change={segment.changed}
+                          >{segment.text}</span
+                        >{:else}{segment.text}{/if}{/each}{#if isSplit && !row.text.trim()}<br
+                          class:bx--diff-viewer__blank={true}
+                        />{/if}</span
+                      >{#if !line.isTwin}{"\n"}{/if}{/each}</code
+                    ></pre>
+                {:else}
+                  <div
+                    class:bx--diff-viewer__details={true}
+                    class:bx--diff-viewer__details--old={part.side === "old"}
+                    class:bx--diff-viewer__details--first={part.isFirst}
+                    style:grid-row={part.place}
+                  >
+                    {#each part.items as { key, item } (key)}
+                      <div
+                        role="group"
+                        aria-label={detailsLabel
+                          ? detailsLabel(item, part.row.change)
+                          : labelOf(item, part.row.change, lineDescription)}
+                        class:bx--diff-viewer__detail={true}
+                        data-below={part.row.index}
+                      >
+                        <slot name="details" {item} />
+                      </div>
+                    {/each}
+                  </div>
+                {/if}
+              {/each}
+            </div>
+          {/each}
+        </div>
       </div>
       <!-- The lines cover a ring on the scroller itself. -->
       <span class:bx--diff-viewer__focus={true}></span>

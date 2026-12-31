@@ -2,6 +2,8 @@ import {
   buildDiff,
   findScope,
   foldRows,
+  groupRows,
+  placeDetails,
   tokenizeLines,
   toSegments,
 } from "carbon-components-svelte/DiffViewer/diff-rows.js";
@@ -140,7 +142,7 @@ describe("foldRows", () => {
   const { rows } = buildDiff(lines(...before), lines(...after));
 
   it("folds what is further from a change than the context", () => {
-    expect(folded(foldRows(rows, 2, new Set()))).toEqual([
+    expect(folded(foldRows(rows, 2, []))).toEqual([
       "7 folded",
       "line 8",
       "line 9",
@@ -153,18 +155,47 @@ describe("foldRows", () => {
   });
 
   it("opens a fold, and shows a file without folds", () => {
-    const first = foldRows(rows, 2, new Set([0]));
+    const first = foldRows(rows, 2, [[0, 7]]);
     expect(first).toHaveLength(14);
     expect(folded(first).at(-1)).toBe("8 folded");
-    expect(foldRows(rows, Number.POSITIVE_INFINITY, new Set())).toEqual(rows);
+    expect(foldRows(rows, Number.POSITIVE_INFINITY, [])).toEqual(rows);
   });
 
   it("doesn't fold a few lines between two changes", () => {
     const next = after.with(17, "changed too");
     const between = buildDiff(lines(...before), lines(...next)).rows;
-    expect(folded(foldRows(between, 2, new Set()))).toContain("line 14");
-    expect(folded(foldRows(between, 1, new Set()))).toContain("5 folded");
+    expect(folded(foldRows(between, 2, []))).toContain("line 14");
+    expect(folded(foldRows(between, 1, []))).toContain("5 folded");
   });
+
+  it("changes nothing around a line with details that already shows", () => {
+    const opened: [number, number][] = [];
+    expect(foldRows(rows, 2, opened, [7, 9])).toEqual(foldRows(rows, 2, []));
+    expect(opened).toEqual([]);
+  });
+});
+
+it("groupRows gives the details of a change a row of their own in its grid", () => {
+  const { rows } = buildDiff("a: 1\nb: 1", "new\na: 2\nb: 2");
+  const placed = placeDetails(rows, [
+    { side: "old", number: 1 },
+    { side: "new", number: 2 },
+  ]);
+  const [{ parts }] = groupRows(rows, true, placed);
+  expect(
+    parts.map((part) => {
+      if (part.kind === "code") {
+        return part.lines.map(({ row, place }) => `${row.text} @${place}`);
+      }
+      return part.kind === "details" && [part.side, part.place, part.isFirst];
+    }),
+  ).toEqual([
+    ["a: 1 @2"],
+    ["old", 3, true],
+    ["b: 1 @4", "new @1", "a: 2 @2"],
+    ["new", 3, false],
+    ["b: 2 @4"],
+  ]);
 });
 
 it("findScope names what the line is in, from the outside in", () => {

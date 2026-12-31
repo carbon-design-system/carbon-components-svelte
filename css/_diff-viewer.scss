@@ -85,7 +85,9 @@ $diff-viewer-split-width: to-rem(1056px);
     position: relative;
   }
 
+  // Not with `dir`, which would set the direction of the details too.
   .#{$prefix}--diff-viewer__scroller {
+    direction: ltr;
     overflow-x: auto;
 
     &:focus {
@@ -110,22 +112,27 @@ $diff-viewer-split-width: to-rem(1056px);
 
   // Two numbers and a sign, with two spaces between them.
   .#{$prefix}--diff-viewer__lines {
-    --ccs-code-line-digits: var(--ccs-diff-viewer-digits);
-    --ccs-code-line-gutter: calc(
+    --ccs-diff-viewer-gutter: calc(
       (var(--ccs-diff-viewer-digits) * 2 + 5) * (1ch + 0.32px) + #{$carbon--spacing-06}
     );
+
+    inline-size: max-content;
+    min-inline-size: 100%;
+  }
+
+  .#{$prefix}--code-lines.#{$prefix}--diff-viewer__code {
+    --ccs-code-line-digits: var(--ccs-diff-viewer-digits);
+    --ccs-code-line-gutter: var(--ccs-diff-viewer-gutter);
     --ccs-code-line-size: #{to-rem(20px)};
     // The rest of a wrapped line can't be taken for a line of its own.
     --ccs-code-line-continue: 2;
 
-    inline-size: max-content;
     line-height: to-rem(20px);
-    min-inline-size: 100%;
     tab-size: 4;
   }
 
   .#{$prefix}--diff-viewer__lines--whole {
-    --ccs-code-line-gutter: calc(
+    --ccs-diff-viewer-gutter: calc(
       var(--ccs-diff-viewer-digits) * (1ch + 0.32px) + #{$carbon--spacing-07}
     );
   }
@@ -203,11 +210,12 @@ $diff-viewer-split-width: to-rem(1056px);
       flex: none;
     }
 
-    &:first-child {
+    .#{$prefix}--diff-viewer__group:first-child > &:first-child,
+    &--below-details {
       border-block-start: 0;
     }
 
-    &:last-child {
+    .#{$prefix}--diff-viewer__group:last-child > &:last-child {
       border-block-end: 0;
     }
 
@@ -229,6 +237,40 @@ $diff-viewer-split-width: to-rem(1056px);
     text-overflow: ellipsis;
   }
 
+  // In the font of the code, for `ch`: the content starts where it starts.
+  .#{$prefix}--diff-viewer__details {
+    @include type-style("code-01");
+
+    position: sticky;
+    display: flex;
+    box-sizing: border-box;
+    flex-direction: column;
+    background-color: $layer;
+    border-block: 1px solid $border-subtle;
+    gap: $carbon--spacing-04;
+    inline-size: 100cqi;
+    inset-inline-start: 0;
+    padding-block: $carbon--spacing-04;
+    padding-inline: var(--ccs-diff-viewer-gutter) $carbon--spacing-05;
+
+    & + & {
+      border-block-start: 0;
+    }
+
+    [data-side] & {
+      user-select: none;
+    }
+  }
+
+  .#{$prefix}--diff-viewer__detail {
+    @include type-style("body-01");
+    @include carbon--font-family("sans");
+
+    [dir="rtl"] & {
+      direction: ccs-dir(ltr, rtl);
+    }
+  }
+
   .#{$prefix}--diff-viewer--wrap {
     .#{$prefix}--diff-viewer__lines {
       inline-size: auto;
@@ -247,7 +289,7 @@ $diff-viewer-split-width: to-rem(1056px);
   // Both sides beside each other. A side without a line shows the ground.
   @container #{$prefix}--diff-viewer (width >= #{$diff-viewer-split-width}) {
     .#{$prefix}--diff-viewer__lines--split {
-      --ccs-code-line-gutter: calc(
+      --ccs-diff-viewer-gutter: calc(
         (var(--ccs-diff-viewer-digits) + 3) * (1ch + 0.32px) + #{$carbon--spacing-06}
       );
 
@@ -268,6 +310,45 @@ $diff-viewer-split-width: to-rem(1056px);
           inset-inline-start: calc(50% - 1px);
           pointer-events: none;
         }
+      }
+
+      .#{$prefix}--diff-viewer__code,
+      .#{$prefix}--diff-viewer__code > code {
+        display: contents;
+      }
+
+      .#{$prefix}--diff-viewer__fold {
+        grid-column: 1 / -1;
+      }
+
+      .#{$prefix}--diff-viewer__details {
+        position: relative;
+        border-block: 1px solid $border-subtle;
+        grid-column: 2;
+        inline-size: auto;
+        padding-inline: $carbon--spacing-05;
+
+        // The other half of the row, over the line between the sides.
+        &--first::before {
+          position: absolute;
+          background-color: $layer;
+          border-block: 1px solid $border-subtle;
+          content: "";
+          inset-block: -1px;
+          inset-inline: -100% 0;
+        }
+
+        &--old::before {
+          inset-inline: 0 -100%;
+        }
+      }
+
+      .#{$prefix}--diff-viewer__details--old {
+        grid-column: 1;
+      }
+
+      .#{$prefix}--diff-viewer__detail {
+        position: relative;
       }
 
       .#{$prefix}--code-line {
@@ -295,9 +376,9 @@ $diff-viewer-split-width: to-rem(1056px);
         display: inline;
       }
 
-      code:not([data-side="old"]) .#{$prefix}--diff-viewer__twin,
-      [data-side="new"] .#{$prefix}--code-line--removed,
-      [data-side="old"]
+      &:not([data-side="old"]) .#{$prefix}--diff-viewer__twin,
+      &[data-side="new"] .#{$prefix}--code-line--removed,
+      &[data-side="old"]
         .#{$prefix}--code-line:not(
           .#{$prefix}--code-line--removed,
           .#{$prefix}--diff-viewer__twin
@@ -336,11 +417,15 @@ $diff-viewer-split-width: to-rem(1056px);
       inline-size: auto;
 
       &:not(.#{$prefix}--diff-viewer__lines--whole) {
-        --ccs-code-line-gutter: calc(
+        --ccs-diff-viewer-gutter: calc(
           (var(--ccs-diff-viewer-digits) + 3) * (1ch + 0.32px) +
             #{$carbon--spacing-06}
         );
       }
+    }
+
+    .#{$prefix}--diff-viewer__details {
+      padding-inline: $carbon--spacing-05;
     }
 
     .#{$prefix}--diff-viewer__lines .#{$prefix}--code-line {
