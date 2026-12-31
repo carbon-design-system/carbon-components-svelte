@@ -356,6 +356,8 @@ Without `submit`, the browser posts a valid form, as the `name` of each control 
 | `accept()` | Makes the current values the saved ones, without a submit. |
 | `merge(theirs)` | Takes what somebody else saved in the meantime. A field with no change gets the new value. Returns the names that both sides changed, which keep the user's value. |
 
+[SaveBar](/components/SaveBar) lists the changes, and saves or discards them. [ChangedField](/components/ChangedField) marks each changed field and undoes its change.
+
 To ask before the user leaves, report `dirty` to [UnsavedChanges](/components/UnsavedChanges):
 
 ```svelte

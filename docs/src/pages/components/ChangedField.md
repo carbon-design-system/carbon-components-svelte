@@ -10,7 +10,7 @@ Wrap a field, and set `changed` while its value differs from the saved one. A li
 
 `savedText` is the value as people read it, such as "90 days" or the text of an option. `labelText` names the button, so that a screen reader says "Undo Keep reports for".
 
-[createForm](/components/Form#changes) knows `changed` and `saved` for each field, and `undo(name)` puts a value back.
+[createForm](/components/Form#changes) knows `changed` and `saved` for each field, and `undo(name)` puts a value back. A [SaveBar](/components/SaveBar) lists all changes of the form.
 
 <FileSource src="/framed/ChangedField/ChangedField" />
 
