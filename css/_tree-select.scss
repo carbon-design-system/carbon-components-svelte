@@ -123,6 +123,106 @@
     @include high-contrast-mode("disabled");
   }
 
+  // `layout="columns"`: the menu holds one list per level, which scroll by
+  // themselves, and scrolls sideways when the window has no room for them all.
+  .#{$prefix}--tree-select__columns {
+    display: flex;
+    height: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior: contain;
+  }
+
+  .#{$prefix}--tree-select__column {
+    box-sizing: border-box;
+    flex: none;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  .#{$prefix}--tree-select__column + .#{$prefix}--tree-select__column {
+    border-inline-start: 1px solid $border-subtle;
+  }
+
+  // The branch that is open looks like a selected row without the checkmark.
+  .#{$prefix}--tree-select__column [aria-expanded="true"] {
+    background-color: $layer-selected;
+
+    > .#{$prefix}--list-box__menu-item__option {
+      color: $text-primary;
+    }
+
+    > .#{$prefix}--list-box__menu-item__option,
+    + .#{$prefix}--list-box__menu-item
+      > .#{$prefix}--list-box__menu-item__option {
+      border-top-color: transparent;
+    }
+  }
+
+  @media (any-hover: hover) {
+    .#{$prefix}--tree-select__column [aria-expanded="true"]:hover {
+      background-color: $layer-selected-hover;
+    }
+  }
+
+  // In the room an option keeps for a checkmark.
+  .#{$prefix}--tree-select__onward {
+    display: flex;
+    flex: none;
+    margin-inline-end: -#{$carbon--spacing-06};
+    margin-inline-start: $carbon--spacing-03;
+
+    > svg {
+      fill: $icon-secondary;
+
+      @include ccs-mirror-rtl;
+    }
+
+    .#{$prefix}--loading {
+      width: $carbon--spacing-05;
+      height: $carbon--spacing-05;
+    }
+
+    .#{$prefix}--tree-select__toggle-error {
+      fill: $support-error;
+    }
+  }
+
+  // The path takes all of the field, to measure the names that fit.
+  .#{$prefix}--tree-select__path-label {
+    min-width: 0;
+    flex: 1;
+  }
+
+  // The last name says the most.
+  .#{$prefix}--tree-select__path-above {
+    color: $text-secondary;
+  }
+
+  .#{$prefix}--list-box--disabled .#{$prefix}--tree-select__path-above {
+    color: $text-disabled;
+  }
+
+  // The room that the text of the search input has beside its icons.
+  .#{$prefix}--tree-select__path--overlay {
+    inset-inline-end: to-rem(70px);
+  }
+
+  .#{$prefix}--list-box[data-invalid] .#{$prefix}--tree-select__path--overlay,
+  .#{$prefix}--list-box--warning .#{$prefix}--tree-select__path--overlay {
+    inset-inline-end: to-rem(105px);
+  }
+
+  // The input under the path holds the last name.
+  .#{$prefix}--tree-select__path--overlay ~ .#{$prefix}--text-input {
+    -webkit-text-fill-color: transparent;
+    caret-color: transparent;
+
+    &::selection {
+      background-color: transparent;
+    }
+  }
+
   // A highlighted row opts out of forced colors and fills with `Highlight`
   // (see `list-box-highlight-ring`), so the expander, which keeps its token
   // fill there, needs system colors of its own: `CanvasText` on the menu and
@@ -142,6 +242,26 @@
     .#{$prefix}--list-box__menu-item--highlighted
       .#{$prefix}--tree-select__count {
       color: HighlightText;
+    }
+
+    .#{$prefix}--tree-select__onward > svg {
+      fill: CanvasText;
+    }
+
+    .#{$prefix}--list-box__menu-item--highlighted
+      .#{$prefix}--tree-select__onward
+      > svg {
+      fill: HighlightText;
+    }
+
+    .#{$prefix}--tree-select__column [aria-expanded="true"]::after {
+      position: absolute;
+      width: to-rem(4px);
+      background-color: Highlight;
+      content: "";
+      forced-color-adjust: none;
+      inset-block: 0;
+      inset-inline-start: 0;
     }
   }
 }

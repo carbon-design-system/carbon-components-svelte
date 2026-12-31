@@ -19,6 +19,13 @@ export interface TreeSelectRow<T extends TreeSelectBaseNode> {
   /** Has loaded children, or is a lazy parent */
   expandable: boolean;
   expanded: boolean;
+  /** Stands for its whole branch, first in the branch's column */
+  whole?: boolean;
+}
+
+export interface TreeSelectColumn<T extends TreeSelectBaseNode> {
+  parent: T | null;
+  rows: Array<TreeSelectRow<T>>;
 }
 
 /** Id lookups for the whole tree, with a document-order ordinal per node. */
@@ -62,6 +69,22 @@ export function flattenVisible<T extends TreeSelectBaseNode>(
   nodes: ReadonlyArray<T>,
   expanded: ReadonlySet<TreeSelectNodeId>,
 ): Array<TreeSelectRow<T>>;
+
+/** The columns the menu shows, with one branch open per level. */
+export function columnsOf<T extends TreeSelectBaseNode>(
+  nodes: ReadonlyArray<T>,
+  expanded: ReadonlySet<TreeSelectNodeId>,
+  options: { way: ReadonlyArray<TreeSelectNodeId>; whole: boolean },
+): {
+  columns: Array<TreeSelectColumn<T>>;
+  openIds: Array<TreeSelectNodeId>;
+};
+
+/** The place of a node's row, or of the row of its whole branch. */
+export function selectedRowIndex(
+  rows: ReadonlyArray<TreeSelectRow<any>>,
+  nodeId: TreeSelectNodeId | undefined,
+): number;
 
 /** Overlay lazily loaded children onto a tree without mutating it. */
 export function withLoadedChildren<T extends TreeSelectBaseNode>(

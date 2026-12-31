@@ -82,6 +82,15 @@
   export let selectable = "any";
 
   /**
+   * Specify how the menu shows the nodes. `"columns"` has one column for each
+   * open level, and the closed field shows the names above the selected node
+   * too. It needs `selectionMode="single"`. In a window without room for two
+   * columns, the menu is a tree.
+   * @type {"tree" | "columns"}
+   */
+  export let layout = "tree";
+
+  /**
    * The node ids that are checked in `selectionMode="checkbox"`. Resolved
    * the way `TreeView` resolves them: with `checkMode="deep"` a checked
    * parent lists every non-disabled descendant, and a parent whose children
@@ -128,7 +137,9 @@
   export let selectionDisplay = "names";
 
   /**
-   * Specify the name of a branch whose nodes are all checked.
+   * Specify the name of a branch whose nodes are all checked. With
+   * `layout="columns"` and `selectable="any"`, it also names the first row of
+   * a branch's column, which selects the branch.
    * @type {(text: string) => string}
    */
   export let allText = function allText(text) {
@@ -191,6 +202,7 @@
   /**
    * Specify the node ids that are expanded in the menu.
    * Opening the menu expands the ancestors of the selected node.
+   * With `layout="columns"`, one branch per level is open.
    * @type {ReadonlyArray<Node["id"]>}
    * @bindable writable
    */
@@ -489,6 +501,7 @@
     ListBoxSelection,
   } from "../ListBox/index.js";
   import {
+    getMenuItemHeight,
     MENU_PAGE_STEP,
     shouldVirtualizeMenu,
   } from "../ListBox/list-box-utils.js";
@@ -532,6 +545,8 @@
   import { getLayoutDirection, inlineKey } from "../utils/layout-direction.js";
   import { matchWords } from "../utils/match-words.js";
   import { menuSide } from "../utils/menu-placement.js";
+  import { scrollIntoViewWithin } from "../utils/scroll-into-view-within.js";
+  import { observeResize } from "../utils/shared-observer.js";
   import {
     resolveCheckboxState,
     toggleCheckboxNode,
@@ -541,11 +556,16 @@
     isTypeaheadKey,
     typeaheadIndex,
   } from "../utils/typeahead.js";
-  import { scrollIntoViewWithin } from "../utils/scroll-into-view-within.js";
   import { resetVirtualScrollOnClose } from "../utils/virtualize.js";
+  import { addPooledListener } from "../utils/window-listener-pool.js";
+  import TreeSelectColumn from "./TreeSelectColumn.svelte";
+  import TreeSelectPath from "./TreeSelectPath.svelte";
   import TreeSelectRow from "./TreeSelectRow.svelte";
+  import { columnLayout, menuBox } from "./column-layout.js";
+  import { SEPARATOR } from "./fit-path.js";
   import {
     ancestorIds,
+    columnsOf,
     countLeaves,
     diffIds,
     flatRows,
@@ -553,6 +573,7 @@
     indexTree,
     isUnloaded,
     sameIds,
+    selectedRowIndex,
     shownCheckedIds,
     unresolvedIds,
     withLoadedChildren,
@@ -595,6 +616,7 @@
   $: placement = measuredSide ?? direction;
   $: if (open && !effectivePortalMenu) {
     void direction;
+    void columnsWidth;
     tick().then(placeMenu);
   } else {
     measuredSide = null;
@@ -642,6 +664,17 @@
   /** A node to highlight once the rows that hold it exist. */
   /** @type {Node["id"] | undefined} */
   let pendingHighlightId;
+  /** A branch whose column takes the highlight once it is there. */
+  /** @type {Node["id"] | undefined} */
+  let pendingColumnId;
+  /** @type {null | HTMLDivElement} */
+  let columnsRef = null;
+  /** What the menu last scrolled sideways for. */
+  let followed = {
+    last: /** @type {Node["id"] | undefined} */ (undefined),
+    width: 0,
+    index: -1,
+  };
   /** @type {import("../ListBox/menu-window.js").MenuWindowState} */
   let menuState;
 
@@ -668,14 +701,46 @@
     dispatch,
   });
 
-  onMount(() => () => {
-    destroyed = true;
-    typeahead.clear();
-    menuWindow.destroy();
+  onMount(() => {
+    updateColumnRoom();
+    const stops = [addPooledListener("resize", updateColumnRoom)];
+    if (wrapperRef) stops.push(observeResize(wrapperRef, updateColumnRoom));
+    return () => {
+      destroyed = true;
+      for (const stop of stops) stop();
+      typeahead.clear();
+      menuWindow.destroy();
+    };
   });
 
   $: checkbox = selectionMode === "checkbox";
   $: single = !checkbox;
+  $: wantsColumns = layout === "columns" && single;
+
+  let columnRoom = readColumnRoom();
+
+  function readColumnRoom() {
+    const field = (filterable ? fieldRef : ref)?.closest(".bx--list-box");
+    const page = field ? document.documentElement : undefined;
+    return columnLayout({
+      field: field?.getBoundingClientRect() ?? {
+        left: 0,
+        right: 0,
+        top: 0,
+        bottom: 0,
+      },
+      viewport: {
+        width: page?.clientWidth ?? 0,
+        height: page?.clientHeight ?? 0,
+      },
+      rtl: field ? getComputedStyle(field).direction === "rtl" : false,
+      rowHeight: getMenuItemHeight(effectiveSize, { fluid: hasFluidMenuItems }),
+    });
+  }
+
+  function updateColumnRoom() {
+    if (open && wantsColumns) columnRoom = readColumnRoom();
+  }
   $: cascade = checkMode !== "node";
   $: menuId = `menu-${id}`;
   $: ({ helperId, errorId, warnId, readonlyId } = buildFieldIds(id));
@@ -706,6 +771,13 @@
   let highlightedRow;
   /** @type {"xs" | "sm" | "default"} */
   let tagSize;
+  /** @type {ReturnType<typeof columnsOf<any>>["columns"]} */
+  let columns;
+  /** @type {Array<any>} */
+  let openIds;
+  /** @type {typeof columns} */
+  const noColumns = [];
+  const NO_COLUMNS = { columns: noColumns, openIds: [] };
 
   // The consumer's tree with any lazily loaded children laid over it.
   $: viewNodes = withLoadedChildren(nodes, loadedChildren);
@@ -795,17 +867,34 @@
         },
       )
     : null;
+  $: showsColumns = open && wantsColumns && columnRoom.fits && !found;
+  // Plain assignments, for the reason given at `isVirtualized` below.
+  $: opened = showsColumns
+    ? columnsOf(/** @type {any} */ (viewNodes), expandedSet, {
+        way: path,
+        whole: selectable === "any",
+      })
+    : NO_COLUMNS;
+  $: columns = opened.columns;
+  $: openIds = opened.openIds;
+  $: columnStarts = startsOf(columns);
+  $: columnsBox = menuBox(columnRoom, columns.length);
+  $: columnsWidth = showsColumns ? columnsBox.width : 0;
   $: rows = open
     ? found
       ? flatRows(/** @type {any} */ (found.items))
-      : flattenVisible(/** @type {any} */ (viewNodes), expandedSet)
+      : showsColumns
+        ? columns.flatMap((column) => column.rows)
+        : flattenVisible(/** @type {any} */ (viewNodes), expandedSet)
     : [];
   $: hasNoRows = open && !loading && rows.length === 0;
   $: showEmpty = hasNoRows && ($$slots.empty || emptyText !== "");
 
   // The rows showing are what gets windowed, not the whole tree: a tree of
   // 5,000 nodes with a few branches open is a short list.
-  $: shouldVirtualize = shouldVirtualizeMenu({ items: rows, virtualize });
+  // A column has a window of its own.
+  $: shouldVirtualize =
+    !showsColumns && shouldVirtualizeMenu({ items: rows, virtualize });
   $: menuState = menuWindow.update({
     items: /** @type {any[]} */ (rows),
     shouldVirtualize,
@@ -833,16 +922,24 @@
     highlightedIndex = -1;
     highlightOrigin = null;
     pendingHighlightId = undefined;
+    pendingColumnId = undefined;
     if (open) {
+      if (wantsColumns) columnRoom = readColumnRoom();
       if (single && selectedNode) {
         // Show the selection: open every branch above it, and highlight it
         // once the rows that hold it exist.
-        expandedIds = [
-          ...new Set([
-            ...expandedIds,
-            ...ancestorIds(selectedNode.id, treeIndex),
-          ]),
-        ];
+        const above = ancestorIds(selectedNode.id, treeIndex);
+        if (wantsColumns && columnRoom.fits) {
+          const isBranch =
+            selectedNode.nodes?.length > 0 || isUnloaded(selectedNode);
+          if (isBranch && selectable === "any") {
+            above.push(selectedNode.id);
+            loadAfterUpdate(selectedNode);
+          }
+          if (!sameIds(expandedIds, above)) expandedIds = above;
+        } else {
+          expandedIds = [...new Set([...expandedIds, ...above])];
+        }
         pendingHighlightId = selectedNode.id;
       }
     } else {
@@ -862,18 +959,34 @@
     const next = reconcileHighlight(
       rows,
       pendingHighlightId,
+      pendingColumnId,
       highlightedIndex,
       highlightOrigin,
     );
     highlightedIndex = next.index;
     highlightOrigin = next.origin;
     pendingHighlightId = next.pending;
+    pendingColumnId = next.pendingColumn;
   }
   $: highlightedRow =
     highlightedIndex > -1 ? rows[highlightedIndex] : undefined;
   $: highlightedId = highlightedRow
-    ? rowDomId(highlightedRow.node.id, id, treeIndex)
+    ? rowDomId(
+        highlightedRow.node.id,
+        id,
+        treeIndex,
+        highlightedRow.whole === true,
+      )
     : undefined;
+  $: highlightedColumn =
+    highlightedIndex === -1
+      ? -1
+      : columns.findIndex(
+          (column, depth) =>
+            highlightedIndex < columnStarts[depth] + column.rows.length,
+        );
+  $: keyIndex = highlightOrigin === "keyboard" ? highlightedIndex : -1;
+  $: followColumns(columns[columns.length - 1]?.parent, columnsWidth, keyIndex);
   afterUpdate(() => {
     prevHighlightedRow = scheduleHighlightScroll({
       open,
@@ -889,7 +1002,7 @@
   // found.
   $: if (
     open &&
-    !(shouldVirtualize || searching) &&
+    !(shouldVirtualize || searching || showsColumns) &&
     highlightedIndex > -1 &&
     highlightOrigin === "keyboard"
   ) {
@@ -985,22 +1098,38 @@
    * cached against the old rows would otherwise point at some other node.
    * @param {typeof rows} nextRows
    * @param {Node["id"] | undefined} pendingId
+   * @param {Node["id"] | undefined} columnId A branch to enter, once open.
    * @param {number} index
    * @param {"keyboard" | "pointer" | null} origin
    */
-  function reconcileHighlight(nextRows, pendingId, index, origin) {
+  function reconcileHighlight(nextRows, pendingId, columnId, index, origin) {
     let nextIndex = index;
     let nextOrigin = origin;
     let nextPending = pendingId;
-    if (pendingId !== undefined) {
+    let nextColumn = columnId;
+    const entered =
+      columnId === undefined
+        ? -1
+        : nextRows.findIndex((row) => row.parentId === columnId);
+    if (entered > -1) {
+      nextIndex = entered;
+      nextOrigin = "keyboard";
+      nextColumn = undefined;
+    } else if (pendingId !== undefined) {
       if (nextRows.length > 0) {
-        nextIndex = nextRows.findIndex((row) => row.node.id === pendingId);
+        nextIndex = selectedRowIndex(nextRows, pendingId);
         nextOrigin = nextIndex > -1 ? "keyboard" : null;
         nextPending = undefined;
       }
     } else if (nextRows !== prevRows && index > -1) {
-      const keep = prevRows[index]?.node.id;
-      nextIndex = nextRows.findIndex((row) => row.node.id === keep);
+      const keep = prevRows[index];
+      nextIndex = nextRows.findIndex(
+        (row) => row.node.id === keep?.node.id && row.whole === keep.whole,
+      );
+      // A branch without children has no column of its own any more.
+      if (nextIndex === -1 && keep?.whole) {
+        nextIndex = selectedRowIndex(nextRows, keep.node.id);
+      }
       if (nextIndex === -1) nextOrigin = null;
     }
     if (nextIndex >= nextRows.length) {
@@ -1008,16 +1137,88 @@
       nextOrigin = null;
     }
     prevRows = nextRows;
-    return { index: nextIndex, origin: nextOrigin, pending: nextPending };
+    return {
+      index: nextIndex,
+      origin: nextOrigin,
+      pending: nextPending,
+      pendingColumn: nextColumn,
+    };
+  }
+
+  /**
+   * The place of each column's first row in `rows`.
+   * @param {typeof columns} list
+   */
+  function startsOf(list) {
+    let start = 0;
+    return list.map((column) => {
+      const own = start;
+      start += column.rows.length;
+      return own;
+    });
+  }
+
+  /**
+   * Show the last column when it opens or the width of the menu changes, and
+   * the highlighted one when a key moves the highlight. The pointer must not
+   * scroll the menu away from itself.
+   * @param {Node | null | undefined} parent The branch of the last column.
+   * @param {number} width
+   * @param {number} index The row with the highlight of the keyboard, or -1.
+   */
+  function followColumns(parent, width, index) {
+    const last = parent?.id;
+    const isMoved = index > -1 && index !== followed.index;
+    const isChanged = last !== followed.last || width !== followed.width;
+    followed = { last, width, index };
+    if (isMoved || isChanged) {
+      showColumn(index > -1 ? highlightedColumn : columns.length - 1);
+    }
+  }
+
+  /**
+   * Scroll the menu sideways to a column.
+   * @param {number} index
+   */
+  async function showColumn(index) {
+    await tick();
+    const column = columnsRef?.children[index];
+    if (!(columnsRef && column)) return;
+    const box = column.getBoundingClientRect();
+    const view = columnsRef.getBoundingClientRect();
+    if (box.left < view.left) columnsRef.scrollLeft += box.left - view.left;
+    else if (box.right > view.right) {
+      columnsRef.scrollLeft += box.right - view.right;
+    }
+  }
+
+  /** The rows the keys move between: all of them, or those of one column. */
+  function keyRange() {
+    if (!showsColumns) return { start: 0, end: rows.length };
+    const column = Math.max(0, highlightedColumn);
+    const start = columnStarts[column] ?? 0;
+    return { start, end: start + (columns[column]?.rows.length ?? 0) };
+  }
+
+  /**
+   * Highlight a row from the keyboard.
+   * @param {number} index
+   */
+  function highlightByKey(index) {
+    highlightedIndex = index;
+    highlightOrigin = "keyboard";
+    pendingColumnId = undefined;
   }
 
   /**
    * @param {Node["id"]} nodeId
    * @param {string} instanceId
    * @param {ReturnType<typeof indexTree>} index
+   * @param {boolean} [whole] The row that stands for the whole branch.
    */
-  function rowDomId(nodeId, instanceId, index) {
-    return `${instanceId}-node-${index.ordinalById.get(nodeId)}`;
+  function rowDomId(nodeId, instanceId, index, whole = false) {
+    const rowId = `${instanceId}-node-${index.ordinalById.get(nodeId)}`;
+    return whole ? `${rowId}-all` : rowId;
   }
 
   // Single mode shows the selection in the search input, and closing the
@@ -1059,7 +1260,7 @@
   });
   $: fieldDescribedById = joinDescribedBy(
     readonly ? readonlyId : null,
-    entryNames.length > 0 ? entriesId : null,
+    entryNames.length > 0 || showsPathOverSearch ? entriesId : null,
     canClear ? selectionId : null,
     statusDescribedById,
     $$restProps["aria-describedby"],
@@ -1074,10 +1275,21 @@
   // The search input shows the typed text, and no names while it is in use.
   $: showsNames = checkbox && entryNames.length > 0;
   $: showsNamesOverSearch = showsNames && filterable && !open && !value;
+  $: pathNames =
+    wantsColumns && selectedNode
+      ? path.map((nodeId) =>
+          nodeToString(/** @type {Node} */ (treeIndex.byId.get(nodeId))),
+        )
+      : [];
+  $: pathText = pathNames.join(SEPARATOR);
+  $: showsPathOverSearch =
+    pathNames.length > 0 && filterable && !open && value === selectedText;
   // The last line takes no room from the options.
   $: menuRoom = checkbox
     ? `calc(${menuMaxHeight} + ${SUMMARY_HEIGHT / 16}rem)`
     : menuMaxHeight;
+
+  $: columnsStyle = `box-sizing: border-box; min-width: ${columnsBox.width}px; height: ${columnRoom.height}px; max-height: none; margin-inline-start: ${columnsBox.shift}px; overflow: hidden;`;
 
   const announceStatus = createStatusAnnouncer((text) => (statusText = text));
   $: if (hasNoRows && emptyText) announceStatus(emptyText);
@@ -1339,6 +1551,31 @@
     if (expanded) loadNode(node);
   }
 
+  /**
+   * Open a branch in its column, in place of the branch open there.
+   * @param {Node} node
+   * @param {boolean} enter Move the highlight into the new column.
+   */
+  function openBranch(node, enter) {
+    const way = [...ancestorIds(node.id, treeIndex), node.id];
+    const before = openIds;
+    if (!sameIds(expandedIds, way)) expandedIds = way;
+    const closed = treeIndex.byId.get(
+      before.find((nodeId, depth) => nodeId !== way[depth]),
+    );
+    if (closed) dispatch("toggle", { node: closed, expanded: false });
+    if (!before.includes(node.id)) dispatch("toggle", { node, expanded: true });
+    if (enter) pendingColumnId = node.id;
+    loadNode(node);
+  }
+
+  /** @param {Node} node */
+  async function loadAfterUpdate(node) {
+    await tick();
+    // Not on the server.
+    if (wrapperRef) loadNode(node);
+  }
+
   /** @param {Node} node */
   async function loadNode(node) {
     const isLazy =
@@ -1357,7 +1594,13 @@
     } catch (error) {
       if (destroyed) return;
       setLoadState(node.id, "error");
-      expandedIds = expandedIds.filter((expandedId) => expandedId !== node.id);
+      if (pendingColumnId === node.id) pendingColumnId = undefined;
+      // The column of a branch that can be selected keeps the row for it.
+      if (!(showsColumns && selectable === "any")) {
+        expandedIds = expandedIds.filter(
+          (expandedId) => expandedId !== node.id,
+        );
+      }
       dispatch("load:error", { node, error });
       announceStatus(loadErrorText(node));
     }
@@ -1377,11 +1620,13 @@
   /**
    * What Enter, Space or a click does to a row.
    * @param {import("./tree-select-rows.js").TreeSelectRow<Node>} row
+   * @param {boolean} fromKeyboard
    */
-  function activateRow(row) {
+  function activateRow(row, fromKeyboard) {
     const node = treeIndex.byId.get(row.node.id);
     if (!node || node.disabled) return;
     if (checkbox) toggleCheck(node);
+    else if (showsColumns && row.expandable) openBranch(node, fromKeyboard);
     else if (selectable === "leaf" && row.expandable) {
       setExpanded(node.id, !row.expanded);
     } else selectNode(node);
@@ -1400,7 +1645,8 @@
       return;
     }
     highlightedIndex = rows.indexOf(row);
-    activateRow(row);
+    pendingColumnId = undefined;
+    activateRow(row, false);
   }
 
   /** @param {number} index */
@@ -1409,36 +1655,34 @@
     if (!row || row.node.disabled) return;
     highlightedIndex = index;
     highlightOrigin = "pointer";
+    pendingColumnId = undefined;
   }
 
-  /** @param {1 | -1} step */
+  /** @param {number} step */
   function change(step) {
-    if (rows.length === 0) return;
-    highlightedIndex = clampIndex(highlightedIndex, step, rows.length);
-    highlightOrigin = "keyboard";
+    const { start, end } = keyRange();
+    if (end === start) return;
+    const from = highlightedIndex === -1 ? -1 : highlightedIndex - start;
+    highlightByKey(start + clampIndex(from, step, end - start));
   }
 
   /** @param {1 | -1} step */
   function changePage(step) {
-    highlightedIndex = clampIndex(
-      highlightedIndex,
-      step * MENU_PAGE_STEP,
-      rows.length,
-    );
-    highlightOrigin = "keyboard";
+    change(step * MENU_PAGE_STEP);
   }
 
   /** @param {string} character */
   function typeaheadSearch(character) {
-    if (rows.length === 0) return;
-    highlightedIndex = typeaheadIndex({
-      items: rows,
+    const { start, end } = keyRange();
+    if (end === start) return;
+    const index = typeaheadIndex({
+      items: rows.slice(start, end),
       query: typeahead.push(character),
       itemToString: (row) => nodeToString(row.node),
       isDisabled: (row) => Boolean(row.node.disabled),
-      index: highlightedIndex,
+      index: highlightedIndex === -1 ? -1 : highlightedIndex - start,
     });
-    highlightOrigin = "keyboard";
+    highlightByKey(index === -1 ? -1 : start + index);
   }
 
   /**
@@ -1489,6 +1733,18 @@
       const row = highlightedRow;
       if (!row) return;
       event.preventDefault();
+      if (showsColumns) {
+        if (key === "ArrowLeft") {
+          if (row.parentId != null) {
+            highlightByKey(
+              rows.findIndex(
+                (above) => above.node.id === row.parentId && !above.whole,
+              ),
+            );
+          }
+        } else if (row.expandable) activateRow(row, true);
+        return;
+      }
       if (key === "ArrowRight") {
         if (!row.expandable) return;
         if (row.expanded) change(1);
@@ -1508,7 +1764,7 @@
       if (!open) {
         openMenu("keydown");
       } else if (highlightedRow && highlightOrigin === "keyboard") {
-        activateRow(highlightedRow);
+        activateRow(highlightedRow, true);
       } else if (key === "Enter") {
         close("escape-key");
       }
@@ -1530,9 +1786,8 @@
     if (!filterable && (key === "Home" || key === "End")) {
       event.preventDefault();
       whenOpen(() => {
-        if (rows.length === 0) return;
-        highlightedIndex = key === "Home" ? 0 : rows.length - 1;
-        highlightOrigin = "keyboard";
+        const { start, end } = keyRange();
+        if (end > start) highlightByKey(key === "Home" ? start : end - 1);
       });
       return;
     }
@@ -1704,11 +1959,15 @@
           {#if showsNamesOverSearch}
             <MultiSelectNames overlay names={entryNames} />
           {/if}
+          {#if showsPathOverSearch}
+            <TreeSelectPath overlay names={pathNames} />
+          {/if}
           <input
             bind:this={inputRef}
             bind:value
             aria-invalid={showInvalid ? "true" : undefined}
             aria-required={required ? "true" : undefined}
+            title={showsPathOverSearch ? pathText : undefined}
             {...controlProps}
             role="combobox"
             tabindex="0"
@@ -1830,6 +2089,15 @@
         >
           {#if showsNames}
             <MultiSelectNames names={entryNames} />
+          {:else if pathNames.length > 0}
+            <span
+              class:bx--list-box__label={true}
+              class:bx--tree-select__path-label={true}
+              title={pathText}
+            >
+              <span class:bx--visually-hidden={true}>{pathText}</span>
+              <TreeSelectPath names={pathNames} />
+            </span>
           {:else}
             <span
               class:bx--list-box__label={true}
@@ -1874,7 +2142,7 @@
         {highlightedId}
         twoLine={searching}
         summary={checkbox}
-        highlightScroll={highlightOrigin !== "pointer"}
+        highlightScroll={highlightOrigin !== "pointer" && !showsColumns}
         aria-multiselectable={checkbox ? "true" : undefined}
         aria-readonly={readonly ? "true" : undefined}
         aria-busy={loading ? "true" : undefined}
@@ -1885,16 +2153,92 @@
           highlightOrigin = null;
         }}
         bind:ref={listRef}
-        style={isWindowed
-          ? `max-height: ${menuRoom}; overflow-y: auto;`
-          : effectivePortalMenu || checkbox
-            ? `max-height: ${menuRoom};`
-            : undefined}
+        style={showsColumns
+          ? columnsStyle
+          : isWindowed
+            ? `max-height: ${menuRoom}; overflow-y: auto;`
+            : effectivePortalMenu || checkbox
+              ? `max-height: ${menuRoom};`
+              : undefined}
       >
         {#if found?.similar}
           <ListBoxMenuStatus>{similarText(value.trim())}</ListBoxMenuStatus>
         {/if}
-        {#if isVirtualized}
+        {#if showsColumns}
+          <!-- The space below the rows of a column must not take the focus from
+               the field either. -->
+          <!-- svelte-ignore a11y-no-static-element-interactions -->
+          <div
+            bind:this={columnsRef}
+            class:bx--tree-select__columns={true}
+            on:mousedown|preventDefault
+          >
+            {#each columns as column, depth (column.parent ? column.parent.id : null)}
+              {@const parentId = column.parent
+                ? rowDomId(column.parent.id, id, treeIndex)
+                : undefined}
+              {@const start = columnStarts[depth]}
+              <TreeSelectColumn
+                rows={column.rows}
+                id={parentId ? `${parentId}-column` : undefined}
+                labelledBy={parentId ? `${parentId}-text` : undefined}
+                width={columnRoom.columnWidth}
+                height={columnRoom.height}
+                size={effectiveSize}
+                fluidRows={hasFluidMenuItems}
+                {virtualize}
+                highlightedIndex={depth === highlightedColumn &&
+                highlightOrigin === "keyboard"
+                  ? highlightedIndex - start
+                  : -1}
+                initialIndex={column.rows.findIndex(
+                  (row) => row.expanded || row.node.id === selectedId,
+                )}
+                on:scroll
+                let:row
+              >
+                {@const nodeId = row.node.id}
+                {@const rowId = rowDomId(nodeId, id, treeIndex, row.whole)}
+                {@const text = nodeToString(row.node)}
+                {@const loadState = row.whole
+                  ? undefined
+                  : loadStates.get(nodeId)}
+                <TreeSelectRow
+                  {row}
+                  column
+                  treeId={id}
+                  ordinal={treeIndex.ordinalById.get(nodeId)}
+                  optionId={rowId}
+                  ownsId={row.expanded && columns.length > depth + 1
+                    ? `${rowId}-column`
+                    : undefined}
+                  text={row.whole ? allText(text) : text}
+                  selected={selectedId === nodeId &&
+                    (selectable !== "any" || !row.expandable)}
+                  {readonly}
+                  {loadState}
+                  errorText={loadState === "error"
+                    ? loadErrorText(row.node)
+                    : ""}
+                  on:click={(event) => handleRowClick(event, row)}
+                  on:mouseenter={() => highlightByPointer(rows.indexOf(row))}
+                />
+                <svelte:fragment slot="end">
+                  {#if depth === 0 && showEmpty}
+                    <ListBoxMenuStatus>
+                      <slot name="empty" {value}>{emptyText}</slot>
+                    </ListBoxMenuStatus>
+                  {/if}
+                  {#if depth === 0 && loading}
+                    <ListBoxMenuStatus>
+                      <InlineLoading description={loadingText} />
+                    </ListBoxMenuStatus>
+                  {/if}
+                </svelte:fragment>
+              </TreeSelectColumn>
+            {/each}
+          </div>
+        {:else if isVirtualized}
           <VirtualWindow
             {totalHeight}
             {offsetY}
@@ -1972,12 +2316,12 @@
             />
           {/each}
         {/if}
-        {#if showEmpty}
+        {#if showEmpty && !showsColumns}
           <ListBoxMenuStatus>
             <slot name="empty" {value}>{emptyText}</slot>
           </ListBoxMenuStatus>
         {/if}
-        {#if loading}
+        {#if loading && !showsColumns}
           <ListBoxMenuStatus>
             <InlineLoading description={loadingText} />
           </ListBoxMenuStatus>
@@ -2052,6 +2396,9 @@
         .slice(0, 10)
         .join(", ")}</span
     >
+  {/if}
+  {#if showsPathOverSearch}
+    <span id={entriesId} class:bx--visually-hidden={true}>{pathText}</span>
   {/if}
   {#if canClear}
     <span id={selectionId} class:bx--visually-hidden={true}

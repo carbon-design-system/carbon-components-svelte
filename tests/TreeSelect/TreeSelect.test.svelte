@@ -18,6 +18,7 @@
     "names";
   export let tagLimit: ComponentProps<TreeSelect>["tagLimit"] = 100;
   export let selectable: ComponentProps<TreeSelect>["selectable"] = "any";
+  export let layout: ComponentProps<TreeSelect>["layout"] = "tree";
   export let filterable = false;
   export let value = "";
   export let open = false;
@@ -51,6 +52,7 @@
     {selectionDisplay}
     {tagLimit}
     {selectable}
+    {layout}
     {filterable}
     {labelText}
     {loadChildren}

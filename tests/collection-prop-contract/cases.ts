@@ -961,6 +961,8 @@ export const exempt: Exemptions = {
   "ListBoxMatch.indices": INTERNAL,
   "ListBoxOptionText.indices": INTERNAL,
   "MultiSelectNames.names": INTERNAL,
+  "TreeSelectColumn.rows": INTERNAL,
+  "TreeSelectPath.names": INTERNAL,
   "HeatLegend.steps": NO_REFERENCE_CHECK,
   "DotStrip.ticks": NO_REFERENCE_CHECK,
   "DotStrip.values": NO_REFERENCE_CHECK,

@@ -1,0 +1,52 @@
+<script>
+  /**
+   * Internal. The names from the top of the tree to the selected node, in the
+   * closed field. Whole names go from the start until the rest fits. Hidden
+   * from assistive tech, which gets the whole path.
+   */
+
+  /** @type {ReadonlyArray<string>} */
+  export let names = [];
+
+  /** Lies over the search input, which holds the last name only */
+  export let overlay = false;
+
+  import { onMount } from "svelte";
+  import { createTextMeasure } from "../utils/clamp-middle.js";
+  import { observeResize } from "../utils/shared-observer.js";
+  import { CUT, firstFittingName, SEPARATOR } from "./fit-path.js";
+
+  /** @type {null | HTMLSpanElement} */
+  let ref = null;
+  let room = 0;
+
+  onMount(() => {
+    if (!ref) return;
+    return observeResize(ref, ({ contentRect }) => {
+      room = contentRect.width;
+    });
+  });
+
+  $: first =
+    ref && room > 0 ? firstFittingName(names, room, createTextMeasure(ref)) : 0;
+  $: above = names
+    .slice(first, -1)
+    .map((name, index) => ({ key: first + index, name }));
+</script>
+
+<span
+  bind:this={ref}
+  aria-hidden="true"
+  class:bx--multi-select__names={true}
+  class:bx--multi-select__names--overlay={overlay}
+  class:bx--tree-select__path={true}
+  class:bx--tree-select__path--overlay={overlay}
+>
+  <span class:bx--multi-select__names-text={true}
+    ><span class:bx--tree-select__path-above={true}
+      >{#if first > 0}{CUT}{SEPARATOR}{/if}{#each above as { key, name } (key)}<bdi
+          >{name}</bdi
+        >{SEPARATOR}{/each}</span
+    ><bdi>{names[names.length - 1] ?? ""}</bdi></span
+  >
+</span>

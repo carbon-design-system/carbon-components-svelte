@@ -69,6 +69,19 @@
   export let treeId;
 
   /**
+   * Set to `true` for a row of a column: its icon is at the end, and the row
+   * itself opens its branch.
+   */
+  export let column = false;
+
+  /**
+   * The DOM id of the column with the row's children, which isn't next to it
+   * in the DOM.
+   * @type {string | undefined}
+   */
+  export let ownsId = undefined;
+
+  /**
    * The ordinal of the row's node, which scopes the checkbox id.
    * @type {number | undefined}
    */
@@ -139,6 +152,7 @@
   aria-setsize={row.setSize}
   aria-posinset={row.posInSet}
   aria-expanded={ariaExpanded}
+  aria-owns={ownsId}
   aria-selected={ariaSelected}
   aria-checked={checkbox ? toAriaChecked(checked, indeterminate) : undefined}
   aria-busy={loadState === "loading" ? "true" : undefined}
@@ -150,7 +164,7 @@
       : undefined}
   active={checkbox ? checked : selected}
   {disabled}
-  style="--ccs-tree-select-depth: {row.depth};"
+  style="--ccs-tree-select-depth: {column ? 0 : row.depth};"
   on:click
   on:mousedown
   on:mouseenter
@@ -159,7 +173,7 @@
     class:bx--tree-select__row={true}
     class:bx--tree-select__row--checkbox={checkbox}
   >
-    {#if row.expandable}
+    {#if row.expandable && !column}
       <!-- Pointer-only: a keyboard user expands with the arrow keys, from
            the field, so the toggle stays out of the tab order and the tree. -->
       <span
@@ -187,7 +201,7 @@
           <ChevronRight />
         {/if}
       </span>
-    {:else if !flat}
+    {:else if !(flat || column)}
       <span aria-hidden="true" class:bx--tree-select__toggle={true}></span>
     {/if}
     {#if errorText}
@@ -234,7 +248,28 @@
         ><span><ListBoxOptionText {text} {indices} description={place} /></span
         ></span
       >
-      {#if selected}
+      {#if column && row.expandable}
+        <span
+          bind:this={toggleRef}
+          aria-hidden="true"
+          class:bx--tree-select__onward={true}
+        >
+          {#if loadState === "loading"}
+            <Loading small withOverlay={false} description="" />
+          {:else if loadState === "error"}
+            <WarningFilled class="bx--tree-select__toggle-error" />
+            <AnchoredTooltip
+              anchor={toggleRef}
+              text={errorText}
+              enabled={errorText !== ""}
+              align="end"
+              dismissOnClick={false}
+            />
+          {:else}
+            <ChevronRight />
+          {/if}
+        </span>
+      {:else if selected}
         <Checkmark class="bx--list-box__menu-item__selected-icon" />
       {/if}
     {/if}
