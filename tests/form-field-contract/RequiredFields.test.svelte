@@ -1,4 +1,5 @@
 <script lang="ts">
+  import CodeEditor from "carbon-components-svelte/CodeEditor/CodeEditor.svelte";
   import FluidForm from "carbon-components-svelte/FluidForm/FluidForm.svelte";
   import Form from "carbon-components-svelte/Form/Form.svelte";
   import NumberInput from "carbon-components-svelte/NumberInput/NumberInput.svelte";
@@ -23,6 +24,7 @@
   />
   <PasswordInput required id="key" labelText="API key" />
   <TextArea required id="why" labelText="Purpose" />
+  <CodeEditor required id="rule" labelText="Rule" />
   <TimePicker required id="time" labelText="Start time" />
   <TagInput required id="hosts" labelText="Hosts" />
 </svelte:component>

@@ -4,8 +4,12 @@
 
   export let value = "";
   export let problems: ComponentProps<CodeEditor>["problems"] = [];
+  export let highlight: ComponentProps<CodeEditor>["highlight"] = undefined;
   export let onFix: (event: CustomEvent) => void = () => {};
+  export let closed = false;
 </script>
 
-<CodeEditor bind:value {problems} on:fix={onFix} />
+<fieldset disabled={closed}>
+  <CodeEditor bind:value {problems} {highlight} on:fix={onFix} />
+</fieldset>
 <pre data-testid="value">{value}</pre>

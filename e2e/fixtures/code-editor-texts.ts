@@ -25,3 +25,14 @@ const LINES = pool.split("\n").slice(0, -1);
 /** The same functions again and again. */
 export const long = (count: number) =>
   Array.from({ length: count }, (_, i) => LINES[i % LINES.length]).join("\n");
+
+export const alertRule = `export const ledger = group("ledger", {
+  alert: "LedgerPoolExhausted",
+  when: ({ active, max }) => active("hikaricp_connections") / max("hikaricp_connections") > 0.95,
+  for: seconds(30),
+  labels: {
+    team: "payments",
+    severity: "urgent",
+  },
+});
+`;

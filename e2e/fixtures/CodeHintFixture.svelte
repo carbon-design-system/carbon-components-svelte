@@ -34,6 +34,8 @@
     bind:value
     bind:ref={field}
     data-testid="editor"
+    flush
+    hideLabel
     labelText="pool.ts"
     language="ts"
     highlight={tokenize}

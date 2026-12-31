@@ -1,0 +1,16 @@
+[
+  {
+    "variant": "1280",
+    "rule": "focus",
+    "kind": "faint focus",
+    "path": "div.bx--code-editor.bx--code-editor--focused:nth-of-type(1) > div.bx--code-editor__scroller > div.bx--code-editor__sheet > textarea.bx--code-editor__field",
+    "message": "div.bx--code-editor.bx--code-editor--focused:nth-of-type(1) > div.bx--code-editor__scroller > div.bx--code-editor__sheet > textarea.bx--code-editor__field: focus shows an outline 2px #0f62fe over #da1e28 on its wrapper 3's ::after, 1.00:1, under 3:1"
+  },
+  {
+    "variant": "1280",
+    "rule": "focus",
+    "kind": "no focus change",
+    "path": "div.bx--code-editor.bx--code-editor--focused:nth-of-type(1) > div.bx--code-editor__scroller:nth-of-type(1) > div.bx--code-editor__sheet > textarea.bx--code-editor__field",
+    "message": "div.bx--code-editor.bx--code-editor--focused:nth-of-type(1) > div.bx--code-editor__scroller:nth-of-type(1) > div.bx--code-editor__sheet > textarea.bx--code-editor__field: focus changes no outline, box-shadow, border, background or icon, on it or on a part that fits it"
+  }
+]
