@@ -54,6 +54,14 @@
     overflow-wrap: anywhere;
   }
 
+  // Text in another script than the page reads its own way and stays on the
+  // side of the page's text.
+  .#{$prefix}--item-label__title,
+  .#{$prefix}--item-label__subtitle {
+    text-align: match-parent;
+    text-align: -webkit-match-parent;
+  }
+
   .#{$prefix}--item-label__title {
     @include type-style("body-compact-01");
 
@@ -93,9 +101,9 @@
   }
 
   .#{$prefix}--item-label--truncate .#{$prefix}--item-label__title > .#{$prefix}--link {
-    display: block;
-    width: fit-content;
+    display: inline-block;
     max-width: 100%;
+    vertical-align: top;
     overflow: hidden;
     text-overflow: ellipsis;
   }
