@@ -548,6 +548,20 @@ Use `filterTreeNodes` with a predicate function to implement custom filtering lo
 
 <FileSource src="/framed/TreeView/TreeViewFilterNodes" />
 
+### JSON
+
+Use `jsonToNodes` to show JSON, such as the payload of a request. Each node has `key`, `value` and `kind` to draw its row, and a JSONPath such as `$.shipment.containers[136]` as its `id`. Pass text rather than a parsed value to keep long numbers exactly as they are written. Text that isn't JSON throws a `SyntaxError`.
+
+- **Long lists** are split into ranges of 100. Set `rangeSize` to change that, or `0` to turn it off.
+- **Secrets** show dots when `isSecret(path, key)` returns `true`. The value isn't in the node, so a search doesn't find it, and `previous` marks it only when it is new.
+- **Changes**: pass the nodes from before as `previous`. A node gets `changed`, which is `"new"` or `"changed"`, and a branch gets `changes`, the number of them inside. Items are compared by their index, so one added at the front of a list marks those after it too.
+
+`nodeToJson` writes a node back as JSON, to copy it. A secret stays dots.
+
+In this example, a customer's endpoint refused a payload because one weight is text. Press "Send again" to see what changed in the corrected one. The colors need `css/syntax-tokens.css`.
+
+<FileSource src="/framed/TreeView/TreeViewJson" />
+
 ## Skeleton
 
 Show a loading state with `TreeViewSkeleton`. Match the tree's `size`, its `variant` and its number of top-level rows with `count`, and set `hideLabel` when the tree hides its label.
