@@ -485,6 +485,7 @@
               class:bx--viz-shape--hollow={shape === "hollow"}
               class:bx--viz-shape--outline={shape === "outline"}
               class:bx--viz-shape--none={shape === "none"}
+              class:bx--viz-shape--closed={shape === "closed"}
             ></span>
           {/if}
           <bdi>{label}</bdi>

@@ -878,6 +878,8 @@ export const exempt: Exemptions = {
   "EventTimeline.data": NO_REFERENCE_CHECK,
   "StatusGrid.data": NO_REFERENCE_CHECK,
   "GanttChart.data": NO_REFERENCE_CHECK,
+  "GanttChart.columns": NO_REFERENCE_CHECK,
+  "GanttChart.closed": NO_REFERENCE_CHECK,
   "ForestPlot.data": NO_REFERENCE_CHECK,
   "RidgelineChart.data": NO_REFERENCE_CHECK,
   "ChartWaterfall.totals": NO_REFERENCE_CHECK,

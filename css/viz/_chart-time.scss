@@ -39,6 +39,13 @@
     box-shadow: inset 0 0 0 to-rem(1px) var(--bx-viz-color);
   }
 
+  // Time in which nothing happens. The edge shows it next to the ground.
+  .#{$prefix}--viz-shape--closed {
+    background: var(--bx-viz-closed, #{$layer});
+    box-shadow: inset 0 0 0 to-rem(1px) $border-subtle;
+  }
+
+  .#{$prefix}--viz-legend__swatch.#{$prefix}--viz-shape--closed,
   .#{$prefix}--viz-legend__swatch.#{$prefix}--viz-shape--thin,
   .#{$prefix}--viz-legend__swatch.#{$prefix}--viz-shape--small,
   .#{$prefix}--viz-legend__swatch.#{$prefix}--viz-shape--hollow,
@@ -356,6 +363,12 @@
     .#{$prefix}--viz-shape--striped,
     .#{$prefix}--viz-shape--hollow,
     .#{$prefix}--viz-shape--outline {
+      forced-color-adjust: none;
+    }
+
+    .#{$prefix}--viz-shape--closed {
+      background: color-mix(in srgb, CanvasText 28%, Canvas);
+      box-shadow: inset 0 0 0 to-rem(1px) CanvasText;
       forced-color-adjust: none;
     }
 

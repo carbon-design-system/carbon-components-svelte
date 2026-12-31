@@ -63,6 +63,9 @@ export function momentFormat(
 
 export function isMidnight(ms: number, utc?: boolean): boolean;
 
+/** Midnight some days after a moment. */
+export function midnight(ms: number, days: number, utc?: boolean): number;
+
 export type TimeAxisOptions = {
   /** The width of a label, in pixels. */
   measure: (label: string) => number;

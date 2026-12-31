@@ -1,5 +1,6 @@
 <script lang="ts">
   import "carbon-components-svelte/css/viz.css";
+  import { Tag } from "carbon-components-svelte";
   import { GanttChart } from "carbon-components-svelte/viz";
 
   type Task = {
@@ -10,6 +11,9 @@
     end: string;
     done: number;
     after?: string | string[];
+    owner?: string;
+    cost?: number;
+    site?: string;
   };
   const tasks: Task[] = (
     [
@@ -137,6 +141,28 @@
     locale: "en-US",
   } as const;
   const today = "2026-12-14";
+  const owned = tasks.slice(0, 8).map((task, i) => ({
+    ...task,
+    owner: i === 2 ? "" : ["Kofi Mensah", "Hanna Lindqvist"][i % 2],
+    cost: (i + 1) * 1250,
+    site: "Porto, hall 3",
+  }));
+  const columns = [
+    { key: "owner", header: "Owner", place: "start" },
+    { key: "cost", header: "Cost", align: "end" },
+  ] as const;
+  const manyColumns = [
+    ...columns,
+    { key: "site", header: "Site" },
+    { key: "stream", header: "Stream" },
+    { key: "start", header: "Starts" },
+    { key: "end", header: "Ends", align: "end" },
+  ] as const;
+  const closed = [
+    { from: "2026-12-24", to: "2027-01-01", label: "Plant closed" },
+    { from: "2026-11-07", to: "2026-11-08" },
+    { from: "2026-11-14", to: "2026-11-15" },
+  ];
   let selected: string | number | null = "power";
 </script>
 
@@ -227,6 +253,38 @@
     title="One long and late task"
     data-testid="long"
   />
+  <GanttChart
+    {...reads}
+    data={owned}
+    group="stream"
+    progress="done"
+    {today}
+    {columns}
+    {closed}
+    title="With columns"
+    data-testid="columns"
+  />
+  <div class="scrolls">
+    <GanttChart
+      {...reads}
+      data={owned}
+      progress="done"
+      {today}
+      columns={manyColumns}
+      {closed}
+      selectable
+      title="More columns than fit"
+      data-testid="many"
+    >
+      <svelte:fragment slot="cell" let:column let:formattedValue>
+        {#if column.key === "site"}
+          <Tag size="sm">{formattedValue}</Tag>
+        {:else}
+          {formattedValue}
+        {/if}
+      </svelte:fragment>
+    </GanttChart>
+  </div>
   <div class="third">
     <GanttChart {...reads} title="Loading" loading />
     <GanttChart {...reads} title="Empty" emptyText="No tasks yet" />
@@ -246,6 +304,10 @@
     align-items: start;
     gap: 2.5rem;
     grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr));
+  }
+
+  .scrolls {
+    max-inline-size: 43.75rem;
   }
 
   main > :global(*) {

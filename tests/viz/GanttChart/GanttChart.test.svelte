@@ -41,6 +41,7 @@
   ];
   export let options: Partial<ComponentProps<GanttChart<Task>>> = {};
   export let selected: string | number | null = null;
+  export let withCell = false;
   export let onselect: (detail: unknown) => void = () => {};
   export let onhover: (detail: unknown) => void = () => {};
 </script>
@@ -61,5 +62,13 @@
   on:select={(e) => onselect(e.detail)}
   on:hover={(e) => onhover(e.detail)}
   {...options}
-/>
+>
+  <svelte:fragment slot="cell" let:task let:formattedValue>
+    {#if withCell}
+      <span data-testid="cell">{task.id} {formattedValue}</span>
+    {:else}
+      {formattedValue}
+    {/if}
+  </svelte:fragment>
+</GanttChart>
 <output>{selected ?? ""}</output>

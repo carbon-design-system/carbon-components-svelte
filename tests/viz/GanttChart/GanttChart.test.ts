@@ -127,6 +127,65 @@ describe("GanttChart", () => {
     );
   });
 
+  it("writes columns before and after the bars", () => {
+    render(GanttChart, {
+      options: {
+        columns: [
+          { key: "owner", header: "Owner", place: "start" },
+          { key: "done", header: "Share", format: { style: "percent" } },
+        ],
+      },
+    });
+    const table = within(screen.getByRole("table", { name: "Plan" }));
+    expect(
+      table.getAllByRole("columnheader").map((cell) => plain(cell.textContent)),
+    ).toEqual(["Task", "Owner", "Dates", "Share"]);
+    const cells = (name: string) =>
+      within(table.getByRole("row", { name: new RegExp(`^${name}`) }))
+        .getAllByRole("cell")
+        .map((cell) => plain(cell.textContent));
+    expect(cells("Clear the bay")).toEqual(["", "Nov 2 – 13, Done", "100%"]);
+    expect(cells("Build the press")).toEqual([
+      "",
+      "Nov 16 – Dec 18, Planned",
+      "0%",
+    ]);
+  });
+
+  it("gives the cell slot its task", () => {
+    render(GanttChart, {
+      withCell: true,
+      options: { columns: [{ key: "stream", header: "Where" }] },
+    });
+    expect(
+      screen.getAllByTestId("cell").map((cell) => plain(cell.textContent)),
+    ).toEqual(["bay Hall", "power Hall", "build Press"]);
+  });
+
+  it("tells the closed time once, and lists a name without room once", () => {
+    render(GanttChart, {
+      options: {
+        closed: [
+          { from: "2026-11-07", to: "2026-11-08" },
+          { from: "2026-11-11", to: "2026-11-11", label: "Holiday" },
+          { from: "2026-11-26", to: "2026-11-26", label: "Holiday" },
+          { from: "2026-11-30", to: "2026-12-10", label: "Freeze" },
+          { from: "2027-03-01", to: "2027-03-02", label: "Later" },
+        ],
+      },
+    });
+    expect(
+      plain(
+        document.getElementById(
+          screen
+            .getByRole("table", { name: "Plan" })
+            .getAttribute("aria-describedby") ?? "",
+        )?.textContent,
+      ),
+    ).toBe("Holiday, Nov 11; Holiday, Nov 26; Freeze, Nov 30 – Dec 10");
+    expect(legend()).toEqual(["Done", "Planned", "Late", "Holiday"]);
+  });
+
   it("goes without a task that is gone", async () => {
     const { rerender } = render(GanttChart, { options: { selectable: true } });
     await user.tab();

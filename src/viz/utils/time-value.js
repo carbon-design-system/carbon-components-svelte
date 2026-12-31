@@ -2,6 +2,10 @@
 
 const DAY_ONLY = /^\d{4}-\d{2}-\d{2}$/;
 
+/** @param {unknown} value */
+export const isDayOnly = (value) =>
+  typeof value === "string" && DAY_ONLY.test(value);
+
 /**
  * Epoch milliseconds of a moment, or `NaN`. JavaScript reads a day without a
  * time as midnight in Greenwich, which is the day before in New York. Here it

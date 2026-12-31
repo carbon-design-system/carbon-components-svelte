@@ -828,6 +828,8 @@ export const SETUPS: Record<string, Setup> = {
       progress: () => 0.5,
       dependsOn: () => 0,
       today: "2026-12-08",
+      columns: [{ key: "zone", header: "Zone" }],
+      closed: [{ from: "2026-12-02", to: "2026-12-02", label: "Holiday" }],
       selectable: true,
       selected: 1,
     },

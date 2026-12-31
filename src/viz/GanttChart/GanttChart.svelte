@@ -8,6 +8,14 @@
    * @event {{ id: string; label: string; group: string; from: number | null; to: number | null; duration: number | null; progress: number | null; state: "done" | "running" | "planned" | "late"; daysLate: number; waitsFor: string[]; datum: T; index: number; originalEvent: Event }} select Fires when a task is activated by click, Enter, or Space. Requires `selectable`.
    */
 
+  /** @typedef {import("../utils/side-columns.js").SideColumn} GanttColumn */
+
+  /** @typedef {import("../utils/closed-time.js").ClosedTime} ClosedTime */
+
+  /**
+   * @slot {{ task: { id: string; label: string; group: string; from: number | null; to: number | null; duration: number | null; progress: number | null; state: "done" | "running" | "planned" | "late"; daysLate: number; waitsFor: string[]; datum: T; index: number }; column: GanttColumn; value: any; formattedValue: string }} cell
+   */
+
   /** @restProps {figure} */
 
   /**
@@ -80,6 +88,21 @@
   /** Set to `true` to read dates and place ticks in UTC, not in local time */
   export let utc = false;
 
+  /**
+   * Specify columns to write beside the bars, such as who does a task. `key`
+   * names the field of the data to read, and `place: "start"` puts a column
+   * before the bars. In a chart below 480 pixels, they are in the tooltip.
+   * @type {ReadonlyArray<GanttColumn>}
+   */
+  export let columns = [];
+
+  /**
+   * Specify the time in which nobody works, such as weekends: a band behind
+   * all rows. A day without a time counts to its end.
+   * @type {ReadonlyArray<ClosedTime>}
+   */
+  export let closed = [];
+
   /** Specify the title, shown above the chart and used as its accessible name */
   export let title = "";
 
@@ -151,18 +174,23 @@
   export let ref = null;
 
   import { createEventDispatcher } from "svelte";
+  import { useId } from "../../utils/id-scope.js";
   import { getDateTimeFormatter } from "../../utils/intl-formatter-cache.js";
   import { overflowTitle } from "../../utils/overflow-title.js";
   import ChartFrame from "../Chart/ChartFrame.svelte";
   import { labelWidth as textWidth } from "../Chart/label-layout.js";
   import { toAccessor } from "../utils/accessor.js";
+  import { closedBands, hasRoomForName } from "../utils/closed-time.js";
   import { formatDuration, formatPercent } from "../utils/format-compact.js";
   import { rovingButtons } from "../utils/roving-buttons.js";
+  import { scrollRegion } from "../utils/scroll-region.js";
+  import { measureCell, writeCell } from "../utils/side-columns.js";
   import { toTime } from "../utils/time-value.js";
   import { placePlan, planTicks, readPlan } from "./gantt-geometry.js";
   import { GANTT_WORDS } from "./gantt-words.js";
 
   const dispatch = createEventDispatcher();
+  const closedId = useId("ccs-viz-closed");
   const NARROW = 480;
   /** Where the plot of a `Chart` ends too, so the times line up. */
   const END = 16;
@@ -172,6 +200,7 @@
   /** Between a name and the bars, and around the text of a late task. */
   const GAP = 16;
   const DAY = 86_400_000;
+  const LEAST_BARS = 240;
   const STATES = /** @type {const} */ (["done", "running", "planned", "late"]);
   /** @type {Record<typeof STATES[number], { color: string; shape?: import("../utils/state-shape.js").StateShape }>} */
   const LOOKS = {
@@ -183,6 +212,9 @@
 
   let measured = 0;
   let focusedId = "";
+  /** The cells of the bars, once they are drawn. @type {{ start: number; size: number; row: number } | null} */
+  let bars = null;
+  let scrolled = 0;
   /** The task under the pointer or the keys. @type {string | null} */
   let activeId = null;
 
@@ -211,12 +243,21 @@
       Math.min(
         width * 0.4,
         Math.max(
-          0,
+          columns.length > 0 ? textWidth(texts.task) + GAP : 0,
           ...plan.tasks.map((task) => textWidth(task.label) + GAP),
           ...plan.groups.map(({ key }) => textWidth(key) + GAP),
         ),
       ));
-  $: plotWidth = Math.max(40, width - side - END);
+  $: before = columns.filter(({ place }) => place === "start");
+  $: after = columns.filter(({ place }) => place !== "start");
+  $: hasColumns = columns.length > 0 && !isNarrow;
+  // A guess until the table is drawn, as a cell can have more than text.
+  $: guessed = hasColumns
+    ? guessPlot(before, after, plan.tasks, side, width, locale)
+    : { start: side, size: Math.max(40, width - side - END) };
+  $: plotStart = hasColumns && bars ? bars.start : guessed.start;
+  $: plotWidth = hasColumns && bars ? bars.size - END : guessed.size;
+  $: isScrolling = hasColumns && bars !== null && bars.row > width + 1;
   $: rowSize = isNarrow ? rowHeight + BAR : rowHeight;
   $: barTop = isNarrow ? rowSize - BAR - 4 : (rowSize - BAR) / 2;
   $: placed = placePlan(plan, {
@@ -237,8 +278,25 @@
       ? null
       : ((now - plan.domain[0]) / (plan.domain[1] - plan.domain[0])) * 100;
   $: isTodayBefore =
-    todayAt !== null &&
-    (1 - todayAt / 100) * plotWidth + END < textWidth(texts.today) + 8;
+    todayAt !== null && (1 - todayAt / 100) * plotWidth + END < flagSize;
+  $: flagSize = textWidth(texts.today) + 8;
+  $: flagEnd =
+    ((todayAt ?? 0) / 100) * plotWidth + (isTodayBefore ? 0 : flagSize);
+  $: flag =
+    todayAt === null
+      ? null
+      : /** @type {const} */ ([flagEnd - flagSize, flagEnd]);
+  $: allBands = closedBands(closed, plan.domain, utc);
+  $: bands = allBands
+    .filter(({ label: name }) => name || !isNarrow)
+    .map((band) => ({
+      ...band,
+      hasName: hasRoomForName(band, plotWidth, flag),
+    }));
+  $: drawnNames = bands.flatMap((band) => (band.hasName ? [band.label] : []));
+  $: listedBands = [...new Set(bands.map((band) => band.label))].filter(
+    (name) => name && !drawnNames.includes(name),
+  );
   $: tabStop = Math.max(
     0,
     [focusedId, String(selected)]
@@ -269,6 +327,13 @@
     }),
     ...(utc && { timeZone: "UTC" }),
   });
+  $: closedText = allBands
+    .filter((band) => band.label)
+    .map(
+      ({ label: name, from, last }) =>
+        `${name}, ${dateFormat.formatRange(from, Math.max(from, last))}`,
+    )
+    .join("; ");
   $: write = {
     /** @param {typeof placed.tasks[number]} task */
     dates: ({ hasDates, from, last, isPoint }) => {
@@ -308,7 +373,7 @@
       .filter(Boolean)
       .join(", ");
   $: tip = active && {
-    x: (side + (active.left / 100) * plotWidth) / width,
+    x: tipShare(active.left, plotStart, plotWidth, scrolled, width),
     y: /** @type {[number, number]} */ ([
       AXIS + active.y + barTop,
       AXIS + active.y + barTop + BAR,
@@ -326,6 +391,12 @@
       ...(active.waitsFor.length > 0
         ? [{ label: texts.waitsFor, value: write.waitsHow(active) }]
         : []),
+      ...(isNarrow ? columns : [])
+        .map((column) => ({
+          label: column.header,
+          value: writeCell(column, read(column, active), locale),
+        }))
+        .filter(({ value }) => value),
     ],
   };
   $: readRows = () => ({
@@ -336,6 +407,7 @@
       texts.end,
       ...(progress === undefined ? [] : [texts.progress]),
       ...(dependsOn === undefined ? [] : [texts.waitsFor]),
+      ...columns.map(({ header }) => header),
     ],
     rows: placed.tasks.map((task) => [
       task.label,
@@ -344,8 +416,60 @@
       task.hasDates ? new Date(task.last).toISOString() : "",
       ...(progress === undefined ? [] : [task.progress]),
       ...(dependsOn === undefined ? [] : [write.waitsFor(task)]),
+      ...columns.map((column) => read(column, task) ?? ""),
     ]),
   });
+
+  /**
+   * @param {GanttColumn} column
+   * @param {{ datum: T }} task
+   */
+  function read({ key }, { datum }) {
+    return /** @type {any} */ (datum)?.[key];
+  }
+
+  /**
+   * @param {ReadonlyArray<GanttColumn>} before
+   * @param {ReadonlyArray<GanttColumn>} after
+   * @param {ReadonlyArray<{ datum: T }>} tasks
+   * @param {number} side
+   * @param {number} width
+   * @param {string | undefined} locale
+   */
+  function guessPlot(before, after, tasks, side, width, locale) {
+    /** @param {ReadonlyArray<GanttColumn>} list */
+    const sum = (list) =>
+      list.reduce(
+        (all, column) =>
+          all +
+          GAP +
+          Math.max(
+            textWidth(column.header),
+            ...tasks.map((task) =>
+              textWidth(writeCell(column, read(column, task), locale)),
+            ),
+          ),
+        0,
+      );
+    const start = side + sum(before);
+    return {
+      start,
+      size: Math.max(LEAST_BARS, width - start - END - sum(after)),
+    };
+  }
+
+  /**
+   * Where the tooltip points, as a share of what is in view.
+   * @param {number} left
+   * @param {number} start
+   * @param {number} size
+   * @param {number} scrolled
+   * @param {number} width
+   */
+  function tipShare(left, start, size, scrolled, width) {
+    const at = start + (left / 100) * size - scrolled;
+    return Math.max(0, Math.min(1, at / width));
+  }
 
   /**
    * Where the text of a late task has room: after its stripes, before its
@@ -425,8 +549,18 @@
   height={ready ? 0 : AXIS + placeholderRows * rowSize}
   {tip}
   read={readRows}
-  legend={legend && ready && shownStates.length > 1
-    ? shownStates.map((state) => ({ label: texts[state], ...LOOKS[state] }))
+  legend={legend && ready
+    ? [
+        ...(shownStates.length > 1 ? shownStates : []).map((state) => ({
+          label: texts[state],
+          ...LOOKS[state],
+        })),
+        ...listedBands.map((name) => ({
+          label: name,
+          color: "",
+          shape: /** @type {const} */ ("closed"),
+        })),
+      ]
     : []}
   {...$$restProps}
   on:resize={({ detail: next }) => (measured = next.width)}
@@ -435,15 +569,40 @@
   <div
     class:bx--viz-gantt={true}
     class:bx--viz-gantt--narrow={isNarrow}
+    class:bx--viz-gantt--columns={columns.length > 0}
+    class:bx--viz-gantt--beside={hasColumns}
+    class:bx--viz-gantt--scrolls={isScrolling}
     dir="ltr"
-    style:--bx-viz-side="{side}px"
+    use:scrollRegion={{ enabled: isScrolling, label: title }}
+    on:scroll={(event) => {
+      scrolled = event.currentTarget.scrollLeft;
+    }}
+    style:--bx-viz-side="{plotStart}px"
+    style:--bx-viz-plot="{plotWidth}px"
     style:--bx-viz-name="{isNarrow ? plotWidth : side - GAP}px"
     style:--bx-viz-row="{rowSize}px"
     style:--bx-viz-bar-top="{barTop}px"
   >
+    {#if closedText}
+      <p id={closedId} class:bx--visually-hidden={true}>{closedText}</p>
+    {/if}
     <div class:bx--viz-gantt__back={true} aria-hidden="true">
+      {#each bands as { key, left, size } (key)}
+        <span
+          class:bx--viz-gantt__closed={true}
+          style:left="{left}%"
+          style:width="{size}%"
+        ></span>
+      {/each}
       {#each ticks as { value, at, label: name } (value)}
         <span class:bx--viz-gantt__tick={true} style:left="{at}%">{name}</span>
+      {/each}
+      {#each bands as { key, left, label: name, hasName } (key)}
+        {#if hasName}
+          <span class:bx--viz-gantt__closed-name={true} style:left="{left}%"
+            ><bdi>{name}</bdi></span
+          >
+        {/if}
       {/each}
       {#if todayAt !== null}
         <span class:bx--viz-gantt__today={true} style:left="{todayAt}%">
@@ -476,6 +635,7 @@
     <table
       class:bx--viz-gantt__table={true}
       aria-label={title || undefined}
+      aria-describedby={closedText ? closedId : undefined}
       use:rovingButtons={{
         enabled: selectable,
         selector: ".bx--viz-gantt__button",
@@ -490,10 +650,32 @@
         <col style:width="{side}px" />
         <col />
       </colgroup>
-      <thead class:bx--visually-hidden={true}>
+      <thead class:bx--visually-hidden={!hasColumns}>
         <tr>
-          <th scope="col">{texts.task}</th>
-          <th scope="col">{texts.dates}</th>
+          <th scope="col" class:bx--viz-gantt__header={true}>{texts.task}</th>
+          {#each before as { key, header, align } (key)}
+            <th
+              scope="col"
+              class:bx--viz-gantt__header={true}
+              class:bx--viz-gantt__header--end={align === "end"}
+              ><bdi>{header}</bdi></th
+            >
+          {/each}
+          <th
+            scope="col"
+            class:bx--viz-gantt__header={true}
+            use:measureCell={(place) => {
+              bars = place;
+            }}><span class:bx--visually-hidden={true}>{texts.dates}</span></th
+          >
+          {#each after as { key, header, align } (key)}
+            <th
+              scope="col"
+              class:bx--viz-gantt__header={true}
+              class:bx--viz-gantt__header--end={align === "end"}
+              class:bx--viz-gantt__header--after={true}><bdi>{header}</bdi></th
+            >
+          {/each}
         </tr>
       </thead>
       {#each byGroup as { key, tasks } (key)}
@@ -503,7 +685,7 @@
               <th
                 class:bx--viz-gantt__heading={true}
                 scope="rowgroup"
-                colspan="2"><bdi>{key}</bdi></th
+                colspan={2 + before.length + after.length}><bdi>{key}</bdi></th
               >
             </tr>
           {/if}
@@ -526,6 +708,30 @@
                   ><bdi>{task.label}</bdi></span
                 >
               </th>
+              {#each before as column (column.key)}
+                {@const value = read(column, task)}
+                {@const formattedValue = writeCell(column, value, locale)}
+                <td
+                  class:bx--viz-gantt__column={true}
+                  class:bx--viz-gantt__column--end={column.align === "end"}
+                >
+                  {#if isNarrow}
+                    <span class:bx--visually-hidden={true}
+                      >{formattedValue}</span
+                    >
+                  {:else}
+                    <div class:bx--viz-gantt__value={true}>
+                      <slot
+                        name="cell"
+                        task={detailOf(task)}
+                        {column}
+                        {value}
+                        {formattedValue}><bdi>{formattedValue}</bdi></slot
+                      >
+                    </div>
+                  {/if}
+                </td>
+              {/each}
               <td class:bx--viz-gantt__cell={true}>
                 <div class:bx--viz-gantt__track={true}>
                   {#if !task.isOut}
@@ -589,6 +795,31 @@
                   {/if}
                 </div>
               </td>
+              {#each after as column (column.key)}
+                {@const value = read(column, task)}
+                {@const formattedValue = writeCell(column, value, locale)}
+                <td
+                  class:bx--viz-gantt__column={true}
+                  class:bx--viz-gantt__column--end={column.align === "end"}
+                  class:bx--viz-gantt__column--after={true}
+                >
+                  {#if isNarrow}
+                    <span class:bx--visually-hidden={true}
+                      >{formattedValue}</span
+                    >
+                  {:else}
+                    <div class:bx--viz-gantt__value={true}>
+                      <slot
+                        name="cell"
+                        task={detailOf(task)}
+                        {column}
+                        {value}
+                        {formattedValue}><bdi>{formattedValue}</bdi></slot
+                      >
+                    </div>
+                  {/if}
+                </td>
+              {/each}
             </tr>
           {/each}
         </tbody>
