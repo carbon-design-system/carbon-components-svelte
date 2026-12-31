@@ -34,12 +34,25 @@ export interface QueryParamOptions<T> {
   push?: (href: string) => void;
 }
 
+/** Options for a parameter that has no value until one is set. */
+export interface NullableQueryParamOptions<
+  T,
+  D extends null | undefined,
+> extends Omit<QueryParamOptions<T>, "defaultValue"> {
+  /** Setting the store to `null` or `undefined` removes the parameter. */
+  defaultValue: D;
+}
+
 /**
  * A writable store mirrored to a URL query parameter. The initial value is
  * read from the URL; each `set` replaces the current history entry.
  * Back/forward navigation re-reads the parameter while subscribed.
  * With `addHistory`, the browser's Back returns to the default value.
  */
+export function queryParam<T = string, D extends null | undefined = null>(
+  key: string,
+  options: NullableQueryParamOptions<T, D>,
+): Writable<T | D>;
 export function queryParam<T>(
   key: string,
   options: QueryParamOptions<T>,

@@ -10,7 +10,8 @@ import { writable } from "svelte/store";
  *   parameter; return `undefined` to reject it. Defaults to coercing by the
  *   type of `defaultValue` (string, number, or boolean).
  * @property {(value: T) => string} [serialize] Convert a value to the
- *   parameter string. Defaults to `String`.
+ *   parameter string. Defaults to `String`. Not called with `null` or
+ *   `undefined` when that is the default.
  * @property {(href: string) => void} [replace] Write the new URL. Defaults
  *   to `history.replaceState`; pass a router's navigation API instead.
  * @property {boolean} [addHistory] Leaving `defaultValue` adds a history
@@ -181,6 +182,17 @@ export function queryParam(key, options) {
     return value === undefined ? defaultValue : value;
   }
 
+  /**
+   * The parameter for a value, or `null` for the default.
+   * @param {T} value
+   */
+  function toRaw(value) {
+    if (defaultValue == null) return value == null ? null : serialize(value);
+    const raw = serialize(value);
+    // Compare serialized so a new-but-equal array or object also clears.
+    return raw === serialize(defaultValue) ? null : raw;
+  }
+
   /** @param {T} value */
   function write(value) {
     if (typeof window === "undefined") return;
@@ -190,9 +202,8 @@ export function queryParam(key, options) {
     }
     const url = new URL(window.location.href);
     const wasDefault = !url.searchParams.has(key);
-    const raw = serialize(value);
-    // Compare serialized so a new-but-equal array or object also clears.
-    if (raw === serialize(defaultValue)) {
+    const raw = toRaw(value);
+    if (raw === null) {
       url.searchParams.delete(key);
     } else {
       url.searchParams.set(key, raw);
