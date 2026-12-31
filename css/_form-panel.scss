@@ -1,0 +1,236 @@
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/helper-mixins";
+@import "carbon-components/scss/globals/scss/typography";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+
+// Under it, a field beside its label is too narrow to type in.
+$form-panel-stack-width: to-rem(280px);
+
+$form-panel-gap: $carbon--spacing-05;
+
+// Where the second column starts.
+$form-panel-indent: calc((100% - #{$form-panel-gap}) * 0.4 + #{$form-panel-gap});
+
+// A label that shows.
+$form-panel-label: ".#{$prefix}--label:not(.#{$prefix}--visually-hidden)";
+
+/// The label in the first column, and the rest under each other in the second.
+/// @access private
+/// @group components
+@mixin form-panel-columns {
+  display: grid;
+  // A label higher than its field grows into the last line, so the message
+  // stays at the field.
+  align-items: first baseline;
+  column-gap: $form-panel-gap;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  grid-template-rows: auto auto 1fr;
+
+  > * {
+    grid-column: 2;
+  }
+}
+
+/// Form: the sections of a narrow panel, with each label beside its field
+/// @access private
+/// @group components
+@mixin form-panel {
+  .#{$prefix}--form--panel {
+    --ccs-form-panel-row: #{to-rem(40px)};
+
+    .#{$prefix}--form-section:not(:last-child) {
+      margin-block-end: 0;
+    }
+
+    .#{$prefix}--form-section + .#{$prefix}--form-section {
+      border-block-start: 1px solid $border-subtle;
+    }
+
+    .#{$prefix}--form-section__content {
+      padding: $carbon--spacing-04 $carbon--spacing-05 $carbon--spacing-05;
+      gap: $carbon--spacing-03;
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .#{$prefix}--form-section__title {
+      @include type-style("heading-compact-01");
+    }
+
+    .#{$prefix}--form-section__description {
+      @include type-style("helper-text-01");
+    }
+
+    .#{$prefix}--form-section__fields {
+      gap: $carbon--spacing-04;
+
+      > .#{$prefix}--form-item,
+      > .#{$prefix}--list-box__wrapper,
+      > .#{$prefix}--checkbox-wrapper {
+        margin: 0;
+        inline-size: 100%;
+        max-inline-size: none;
+      }
+
+      .#{$prefix}--number,
+      .#{$prefix}--number__input-wrapper,
+      .#{$prefix}--number input,
+      .#{$prefix}--select:not(.#{$prefix}--time-picker__select),
+      .#{$prefix}--select:not(.#{$prefix}--time-picker__select)
+        .#{$prefix}--select-input,
+      .#{$prefix}--date-picker,
+      .#{$prefix}--date-picker-container,
+      .#{$prefix}--date-picker__input,
+      .#{$prefix}--time-picker,
+      .#{$prefix}--time-picker__input {
+        inline-size: 100%;
+        max-inline-size: none;
+      }
+
+      // It has its width inline.
+      .#{$prefix}--time-picker__input:not(:has(.#{$prefix}--time-picker__select)) {
+        .#{$prefix}--text-input__field-wrapper,
+        .#{$prefix}--time-picker__input-field {
+          flex: 1;
+        }
+      }
+    }
+  }
+
+  // Short fields, such as X and Y, stay side by side in a panel.
+  .#{$prefix}--form--panel .#{$prefix}--form-row__fields {
+    column-gap: $form-panel-gap;
+    grid-auto-flow: column;
+
+    &--with-columns {
+      grid-auto-flow: row;
+      grid-template-columns: var(--ccs-form-row-columns);
+    }
+  }
+
+  .#{$prefix}--form--panel--xs {
+    --ccs-form-panel-row: #{to-rem(24px)};
+  }
+
+  .#{$prefix}--form--panel--sm {
+    --ccs-form-panel-row: #{to-rem(32px)};
+  }
+
+  .#{$prefix}--form--panel--xl {
+    --ccs-form-panel-row: #{to-rem(48px)};
+  }
+
+  @container #{$prefix}--form-section (width >= #{$form-panel-stack-width}) {
+    .#{$prefix}--form--panel .#{$prefix}--form-section__fields {
+      row-gap: $carbon--spacing-02;
+
+      // Each element that holds a label and its field. Fields that need the
+      // whole line are left out: a slider, a range of dates, a time with
+      // lists beside it, and a group with a legend.
+      > .#{$prefix}--form-item:not(:has(> .#{$prefix}--slider-container, > .#{$prefix}--date-range-picker__field)):has(> #{$form-panel-label}),
+      > .#{$prefix}--form-item:has(> * > #{$form-panel-label}):has(
+          > .#{$prefix}--text-input__label-wrapper,
+          > .#{$prefix}--text-area__label-wrapper
+        ),
+      > .#{$prefix}--list-box__wrapper:not(.#{$prefix}--list-box__wrapper--inline):has(> #{$form-panel-label}),
+      > .#{$prefix}--form-item > .#{$prefix}--select:not(.#{$prefix}--select--inline):has(> #{$form-panel-label}),
+      > .#{$prefix}--form-item > .#{$prefix}--number:has(> #{$form-panel-label}),
+      > .#{$prefix}--form-item
+        > .#{$prefix}--date-picker:not(.#{$prefix}--date-picker--range)
+        .#{$prefix}--date-picker-container:has(> #{$form-panel-label}),
+      > .#{$prefix}--form-item
+        > .#{$prefix}--time-picker
+        > .#{$prefix}--time-picker__input:not(:has(.#{$prefix}--time-picker__select)):has(> #{$form-panel-label}) {
+        @include form-panel-columns;
+
+        > .#{$prefix}--label,
+        > .#{$prefix}--text-input__label-wrapper,
+        > .#{$prefix}--text-area__label-wrapper {
+          margin: 0;
+          grid-column: 1;
+          grid-row: 1 / span 3;
+          max-inline-size: none;
+          overflow-wrap: anywhere;
+          white-space: normal;
+        }
+      }
+
+      // An inline button has no baseline for the label.
+      > .#{$prefix}--list-box__wrapper .#{$prefix}--list-box__field {
+        display: flex;
+      }
+
+      // The baseline of a text area is its last line.
+      > .#{$prefix}--form-item:has(> .#{$prefix}--text-area__wrapper) {
+        align-items: start;
+
+        > .#{$prefix}--text-area__label-wrapper {
+          padding-block-start: to-rem(12px);
+        }
+      }
+
+      .#{$prefix}--text-input__label-wrapper > .#{$prefix}--label,
+      .#{$prefix}--text-area__label-wrapper > .#{$prefix}--label {
+        margin: 0;
+      }
+
+      > .#{$prefix}--form-item
+        > .#{$prefix}--time-picker:not(:has(.#{$prefix}--time-picker__select))
+        ~ * {
+        margin-inline-start: $form-panel-indent;
+      }
+
+      // Its label has the switch in it.
+      > .#{$prefix}--form-item
+        > .#{$prefix}--toggle-input__label:not(
+          .#{$prefix}--toggle-input__label--end
+        ) {
+        display: grid;
+        align-items: center;
+        column-gap: $form-panel-gap;
+        grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+        inline-size: 100%;
+        min-block-size: var(--ccs-form-panel-row);
+        margin: 0;
+
+        > .#{$prefix}--toggle__switch {
+          margin: 0;
+          grid-column: 2;
+        }
+      }
+
+      > .#{$prefix}--form-item > .#{$prefix}--toggle-input__label ~ * {
+        margin-inline-start: $form-panel-indent;
+      }
+
+      // Its own label stands beside it, in the column of the fields.
+      > .#{$prefix}--checkbox-wrapper,
+      > .#{$prefix}--form-item:has(> .#{$prefix}--toggle-input__label--end) {
+        display: flex;
+        box-sizing: border-box;
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: center;
+        min-block-size: var(--ccs-form-panel-row);
+        padding-inline-start: $form-panel-indent;
+      }
+
+      // On the whole line, with a label above that needs some space.
+      > .#{$prefix}--form-row,
+      > .#{$prefix}--date-range-picker,
+      > .#{$prefix}--form-item:has(
+          > fieldset,
+          > .#{$prefix}--slider-container,
+          > .#{$prefix}--date-picker--range,
+          .#{$prefix}--time-picker__select
+        ) {
+        &:not(:first-child) {
+          margin-block-start: $carbon--spacing-03;
+        }
+      }
+    }
+  }
+}
+
+@include exports("form-panel") {
+  @include form-panel;
+}
