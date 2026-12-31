@@ -238,11 +238,16 @@ test.describe("what is written", () => {
     await page.keyboard.press("Enter");
     const read = async () =>
       JSON.parse((await page.getByTestId("mentions").textContent()) ?? "[]");
-    await expect
-      .poll(read)
-      .toEqual([
-        { trigger: "@", id: "u0", text: "Alice Johnson", start: 3, end: 9 },
-      ]);
+    await expect.poll(read).toEqual([
+      {
+        trigger: "@",
+        id: "u0",
+        text: "Alice Johnson",
+        insertText: "user0",
+        start: 3,
+        end: 9,
+      },
+    ]);
 
     // Text typed before it moves it.
     await field.evaluate((el: HTMLTextAreaElement) =>

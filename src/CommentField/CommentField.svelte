@@ -15,9 +15,11 @@
   export let value = "";
 
   /**
-   * The mentions in the text, in order.
+   * The mentions in the text, in order. Set it with a `value` that has
+   * mentions already, such as a comment to change. One whose name isn't at
+   * its place in the text is dropped.
    * @type {CommentFieldMention[]}
-   * @bindable readonly
+   * @bindable writable
    */
   export let mentions = [];
 
@@ -160,7 +162,7 @@
       <div class:bx--comment-field__end={true}><slot name="end" /></div>
     {/if}
   </div>
-  {#if triggers.length > 0}
+  {#if triggers.length > 0 || mentions.length > 0}
     <Mentions field={ref} {value} {triggers} bind:mentions />
   {/if}
   {#if hasRow}

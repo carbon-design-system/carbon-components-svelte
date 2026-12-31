@@ -4,6 +4,8 @@ export type Mention = {
   id: string | number;
   /** The item's text, without the trigger. */
   text: string;
+  /** What the value holds after the trigger, when it isn't `text`. */
+  insertText?: string;
   /** Index of the trigger in the value. */
   start: number;
   /** Index after the last character of the mention. */
@@ -59,6 +61,12 @@ export function spliceFromValues(
 export function reconcileMentions(
   mentions: ReadonlyArray<Mention>,
   splice: Splice,
+): Mention[];
+
+/** The mentions whose name still stands at their place in `value`, in order. */
+export function mentionsInText(
+  mentions: ReadonlyArray<Mention>,
+  value: string,
 ): Mention[];
 
 export function buildInsertion(options: {

@@ -175,6 +175,31 @@ describe("Mentions", () => {
     expect(read()).toEqual([]);
   });
 
+  it("keeps the mentions a text comes with, and drops one whose name isn't there", async () => {
+    render(Mentions, {
+      props: {
+        value: "Hi @Bob Brown and @Alice Smith",
+        mentions: [
+          { trigger: "@", id: "u1", text: "Alice Smith", start: 18, end: 30 },
+          { trigger: "@", id: "u3", text: "Bob Brown", start: 4, end: 14 },
+        ],
+      },
+    });
+    const read = () =>
+      JSON.parse(screen.getByTestId("mentions").textContent ?? "");
+    expect(read()).toMatchObject([{ id: "u1" }]);
+
+    const field = screen.getByLabelText<HTMLTextAreaElement>("Field");
+    field.focus();
+    field.setSelectionRange(0, 0);
+    await user.keyboard(">");
+    expect(read()).toMatchObject([{ id: "u1", start: 19, end: 31 }]);
+
+    // A new text and its mentions, set together.
+    await user.click(screen.getByRole("button", { name: "Replace" }));
+    expect(read()).toMatchObject([{ id: "u3", start: 4, end: 14 }]);
+  });
+
   it("opens again when a character is deleted back into a mention", async () => {
     render(Mentions, {
       props: {

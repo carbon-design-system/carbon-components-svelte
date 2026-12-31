@@ -20,7 +20,7 @@ To talk to an assistant, with files, a stop button and earlier prompts, use a [P
 
 ## Mentions
 
-Pass the same `triggers` as to [Mentions](/components/Mentions). `submit` has the `mentions` of the text, each with its `id` and its place.
+Pass the same `triggers` as to [Mentions](/components/Mentions). `submit` has the `mentions` of the text, each with its `id` and its place. To change a comment, set both `value` and `mentions`.
 
 Say in `helperText` who gets a message before it is sent. Only the page knows who that is: a person who can't open it, or was told already, gets none. Screen readers hear it at the field and at the button.
 

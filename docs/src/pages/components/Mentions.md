@@ -63,7 +63,7 @@ Set `format` on a trigger to choose what is written into the field. `bind:mentio
 
 The default. The trigger and the item's text are written, and the mention is recorded. Text typed before it moves it, text typed after it leaves it alone, and a change to any character of it drops it, since `@Priya` with an edit no longer names her. Deleting back into a mention opens the menu again.
 
-The record lives only as long as the field. After a reload there is a string and no ids, so send `mentions` with the value.
+The record lives only as long as the field. After a reload there is a string and no ids, so send `mentions` with the value. To change that text later, set both. A mention whose name no longer stands at its place in the text is dropped.
 
 <FileSource src="/framed/Mentions/MentionsText" />
 
