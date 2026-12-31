@@ -8,7 +8,7 @@ keywords: ["wizard"]
 
 Pass the step labels to `steps` and render each step's content from the `currentIndex` slot prop. Continue moves forward and Back moves back; passed steps are marked complete, and focus moves to the new step. Click a completed step in the progress bar to go back to it.
 
-`validate` runs when Continue is pressed: mark the step's invalid fields and return `false` to stay, and focus moves to the first invalid field. On the last step, Continue becomes `submitText`. Pass the request as `submit`: the button shows a loading state until it settles, `submitted` becomes `true` on success, and on failure `submit:error` carries the error to show in the step.
+`validate` runs when Continue is pressed: mark the step's invalid fields and return `false` to stay, and focus moves to the first invalid field. On the last step, Continue becomes `submitText`. Pass the request as `submit`: the button shows a loading state until it settles, `submitted` becomes `true` on success, and on failure `submit:error` carries the error to show in the step. When `submit` returns or resolves `false`, such as `submit` of [createForm](/components/Form#values-errors-and-changes) for a form with errors, the stepper stays on the step.
 
 <FileSource src="/framed/Stepper/Stepper" />
 
