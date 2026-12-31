@@ -60,6 +60,29 @@ test.describe("TreeSelect", () => {
     expect(await page.getByRole("treeitem").count()).toBeLessThan(40);
   });
 
+  test("a short tree that overflows its menu scrolls to the highlight", async ({
+    page,
+  }) => {
+    await page.goto("/tree-select.html");
+    const field = page.getByRole("combobox", { name: "Single", exact: true });
+    await field.click();
+    await page.keyboard.press("End");
+    const last = page.getByRole("treeitem", { name: "Antarctica" });
+    await expect(last).toHaveClass(/--highlighted/);
+    await expect
+      .poll(() =>
+        last.evaluate((row) => {
+          const menu = row.closest(".bx--list-box__menu");
+          return (
+            menu !== null &&
+            row.getBoundingClientRect().bottom <=
+              menu.getBoundingClientRect().bottom + 1
+          );
+        }),
+      )
+      .toBe(true);
+  });
+
   test("a tree of 5,000 nodes checks a branch and searches within a frame budget", async ({
     page,
   }) => {
