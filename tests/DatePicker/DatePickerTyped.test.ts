@@ -156,6 +156,13 @@ describe("DatePicker typed text", () => {
     expect(input).toHaveValue("12/24/2026, 12/31/2026");
   });
 
+  it("keeps a day once in a typed list", async () => {
+    render(DatePicker, { datePickerType: "multiple" });
+    const input = await retype("Start", "12/24/2026, 12/31/2026, 2026-12-24");
+    await user.tab();
+    expect(input).toHaveValue("12/24/2026, 12/31/2026");
+  });
+
   it("gives the example in displayFormat, on the visible field", async () => {
     render(DatePicker, { displayFormat: "F j, Y", value: "12/02/2026" });
     const input = await retype("Start", "Decembre 24");

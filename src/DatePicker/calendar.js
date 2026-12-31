@@ -2860,8 +2860,11 @@ export function createCalendarEngine(element, userConfig = {}) {
           break;
         }
       }
-      if (!read.date) return { missing: read.missing };
-      dates.push(read.date);
+      const { date, missing } = read;
+      if (!date) return { missing };
+      if (!isMultiple || dates.every((other) => compareDays(other, date))) {
+        dates.push(date);
+      }
       i += count;
     }
     return { dates };
