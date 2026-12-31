@@ -94,6 +94,18 @@ A diff narrower than 1056px is one column, so hide a control for `sideBySide` th
 
 <FileSource src="/framed/DiffViewer/DiffViewerSideBySide" />
 
+## Details below a line
+
+Set `details` to what belongs to a line, such as comments or an open form, and use the `details` slot to show each one below its line. An item is an object of your own with the `side` and the `number` of the line: `"new"` for the text after the change, `"old"` for the text before it. Side by side, it stands below its own half.
+
+<FileSource src="/framed/DiffViewer/DiffViewerDetails" />
+
+Give each item an `id`, so a form keeps what was typed when other items come or go. To close an item, take it out of the array. If it had the focus, the line above it gets it.
+
+A line with details is never folded: a fold opens around it and stays open. An item whose line isn't in the text isn't shown. Selecting code leaves the details out of the copy.
+
+Screen readers get each one as a group with the name of its line, such as "Added line 7", or "Line 7" for an unchanged one. Set `detailsLabel` to say more, such as "2 comments on line 7", or to translate it.
+
 ## Actions
 
 Use the `actions` slot for controls at the end of the header.
