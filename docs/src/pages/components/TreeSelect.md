@@ -1,7 +1,7 @@
 ---
 components: ["TreeSelect"]
 description: Tree selects pick one node, or many with checkboxes, from a hierarchy in a dropdown menu, with search, counts per branch, and lazy loading.
-keywords: ["cascader"]
+keywords: ["cascader", "miller columns"]
 ---
 
 <script>
@@ -103,6 +103,18 @@ A tag is a component that registers with `TagSet`, so thousands of them are slow
   showChecked="leaf"
   checkedIds={["germany", "us"]}
 />
+
+## Columns
+
+Set `layout="columns"` to show one column for each open level, for a tree with many nodes per level where the way to a node matters, such as a product category. The closed field shows the names above the selected node too, and leaves out names from the start when they don't fit.
+
+<FileSource src="/framed/TreeSelect/TreeSelectColumns" />
+
+A click on a branch opens its column and leaves the selection alone. With `selectable="any"`, the first row of the column selects the branch itself. `allText` names it, such as "Brakes (all)". One branch per level is open, so `expandedIds` holds the way to the last column.
+
+The menu grows past the field as more columns open. At the edge of the window it moves toward the start, and then scrolls sideways. In a window without room for two columns, such as on a phone, the menu is a tree.
+
+`layout` has no effect with `selectionMode="checkbox"`.
 
 ## Search
 
@@ -217,6 +229,14 @@ The field keeps focus, and the highlighted row is named by `aria-activedescendan
 | <DocKbd label="Escape" /> | Closes the menu |
 | <DocKbd label="Delete" /> / <DocKbd label="Backspace" /> | Clears the selection, when it can be cleared |
 
+With `layout="columns"`, these keys differ:
+
+| Key | Action |
+| --- | --- |
+| <DocKbd label="Down" /> / <DocKbd label="Up" />, <DocKbd label="Home" /> / <DocKbd label="End" /> | Move the highlight within its column |
+| <DocKbd label="Right" /> / <DocKbd label="Enter" /> | Open the highlighted branch and move to the first row of its column |
+| <DocKbd label="Left" /> | Moves back to the parent, and leaves the columns open |
+
 Type a letter on the field to highlight the next row that starts with it. In RTL layouts the arrow keys swap, so Left expands.
 
 While a search is typed, <DocKbd label="Left" /> and <DocKbd label="Right" /> move the caret.
@@ -230,5 +250,6 @@ While a search is typed, <DocKbd label="Left" /> and <DocKbd label="Right" /> mo
 | Use `TreeSelect` to choose from a hierarchy in a form | It is a field, so it takes labels, validation, and `name` |
 | Use `TreeView` to browse or navigate a hierarchy | It has links, icons, and keyboard focus inside the tree |
 | Give every node a unique `id` | Ids key the checks, the expansion, and the rows |
+| Use `layout="columns"` when each level has many nodes | Every level stays in view beside the next one |
 | Leave `showChecked` at `"parent"` for wide trees | One entry per checked branch keeps the field readable |
 | Pass `loadChildren` instead of mutating `nodes` | The component tracks loading, failure, and retry for you |
