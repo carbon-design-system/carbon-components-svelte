@@ -322,6 +322,8 @@ With the `Form` component, pass the action as `actions={[[form.node]]}`.
 | `checks` | On a server, 400 ms after the last change, once the other rules pass. Not for the saved value. | A promise of a message. Pass `signal` to `fetch`, to stop a request that is too old. |
 | `when` | On each change. While it returns `false`, the field has no rules and isn't submitted. | A boolean. Read it as `$name.visible`, to hide the field. |
 
+A field that refuses its text, such as a `DatePicker` with "soon" in it, a `CidrInput` or a `TimePicker`, blocks the submit with its own message, also without a rule.
+
 Name a field in a group by its path, such as `address.city`. A name can't have a dot of its own.
 
 ### When an error shows
