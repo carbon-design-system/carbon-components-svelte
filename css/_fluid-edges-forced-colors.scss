@@ -1,0 +1,146 @@
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+
+/// Edges of the fluid fields in forced-colors mode, which drops the fill that
+/// shows where a field is. Each field has one edge, around the control or,
+/// with a warning, around the control and its message, and one line between
+/// the two. The edge is 1px, so the 2px ring of an error differs from it.
+///
+/// An error's ring is in the partial of its field, the gray of a disabled
+/// field in `field-disabled-forced-colors`.
+/// @access private
+/// @group components
+@mixin fluid-edges-forced-colors {
+  @media (forced-colors: active) {
+    .#{$prefix}--text-input--fluid .#{$prefix}--text-input,
+    .#{$prefix}--text-input--fluid .#{$prefix}--text-input__field-wrapper--warning,
+    .#{$prefix}--number-input--fluid
+      .#{$prefix}--number--neutral
+      input:is([type="number"], [type="text"]),
+    .#{$prefix}--number-input--fluid .#{$prefix}--number__input-wrapper--warning,
+    .#{$prefix}--number-range-input--fluid
+      .#{$prefix}--number-range-input__fields--status:not([data-invalid])::after,
+    .#{$prefix}--search--fluid .#{$prefix}--search-input,
+    .#{$prefix}--search--fluid[data-warn],
+    .#{$prefix}--select--fluid
+      .#{$prefix}--select:not(.#{$prefix}--select--invalid, .#{$prefix}--select--warning)
+      .#{$prefix}--select-input,
+    .#{$prefix}--select--fluid .#{$prefix}--select--warning .#{$prefix}--select-input__wrapper,
+    .#{$prefix}--list-box__wrapper--fluid .#{$prefix}--dropdown,
+    .#{$prefix}--list-box__wrapper--fluid .#{$prefix}--multi-select .#{$prefix}--list-box__field,
+    .#{$prefix}--list-box__wrapper--fluid .#{$prefix}--combo-box:not(.#{$prefix}--multi-select) .#{$prefix}--text-input,
+    .#{$prefix}--list-box__wrapper--fluid--warning:not(:focus-within)::after,
+    .#{$prefix}--time-picker--fluid:not(.#{$prefix}--time-picker--fluid--invalid, .#{$prefix}--time-picker--fluid--warning)
+      .#{$prefix}--time-picker__input
+      .#{$prefix}--text-input,
+    .#{$prefix}--time-picker--fluid--warning,
+    .#{$prefix}--date-picker--fluid .#{$prefix}--date-picker__input,
+    .#{$prefix}--date-picker-container.#{$prefix}--date-picker--fluid--warn,
+    .#{$prefix}--date-range-picker--fluid
+      .#{$prefix}--date-range-picker__field:not([data-invalid])
+      > .#{$prefix}--date-range-picker__button:not(:focus),
+    .#{$prefix}--pin-code-input--fluid .#{$prefix}--pin-code-input__fields {
+      outline: 1px solid transparent;
+      outline-offset: -1px;
+    }
+
+    // The error's ring moves to the focused part, which leaves out the rest.
+    .#{$prefix}--number-input--fluid .#{$prefix}--number[data-invalid],
+    .#{$prefix}--pin-code-input--fluid .#{$prefix}--pin-code-input__fields[data-invalid],
+    .#{$prefix}--list-box__wrapper--fluid--invalid:not(:focus-within)::after {
+      outline: 2px solid transparent;
+      outline-offset: -2px;
+    }
+
+    // Over the controls, which are positioned and have a fill of their own.
+    .#{$prefix}--number-range-input--fluid
+      .#{$prefix}--number-range-input__fields--status:not([data-invalid])::after,
+    .#{$prefix}--list-box__wrapper--fluid--warning:not(:focus-within)::after {
+      position: absolute;
+      z-index: 3;
+      content: "";
+      pointer-events: none;
+      inset: 0;
+    }
+
+    // One edge for the field, not a second one for the control or the segments
+    // in it.
+    .#{$prefix}--list-box__wrapper--fluid--invalid:not(:focus-within)
+      :is(.#{$prefix}--list-box, .#{$prefix}--list-box__field, .#{$prefix}--text-input),
+    .#{$prefix}--list-box__wrapper--fluid--warning:not(:focus-within)
+      :is(.#{$prefix}--list-box, .#{$prefix}--list-box__field, .#{$prefix}--text-input),
+    .#{$prefix}--list-box__wrapper--fluid .#{$prefix}--dropdown .#{$prefix}--list-box__field,
+    .#{$prefix}--date-picker--fluid--warn .#{$prefix}--date-picker__input:not(:focus),
+    .#{$prefix}--time-picker--fluid:is(.#{$prefix}--time-picker--fluid--invalid, .#{$prefix}--time-picker--fluid--warning)
+      .#{$prefix}--select
+      .#{$prefix}--select-input,
+    .#{$prefix}--pin-code-input--fluid .#{$prefix}--pin-code-input__field:not(:focus) {
+      outline: none;
+    }
+
+    // A transparent border is painted too, beside the edge.
+    .#{$prefix}--select--fluid .#{$prefix}--select--warning,
+    .#{$prefix}--list-box__wrapper--fluid:not(.#{$prefix}--list-box__wrapper--fluid--invalid, .#{$prefix}--list-box__wrapper--fluid--warning)
+      .#{$prefix}--list-box,
+    .#{$prefix}--list-box__wrapper--fluid--invalid .#{$prefix}--list-box .#{$prefix}--text-input,
+    .#{$prefix}--list-box__wrapper--fluid--warning .#{$prefix}--list-box .#{$prefix}--text-input {
+      border-block-end-color: Canvas;
+    }
+
+    .#{$prefix}--time-picker--fluid:not(.#{$prefix}--time-picker--fluid--invalid)
+      .#{$prefix}--select--fluid
+      .#{$prefix}--select
+      .#{$prefix}--select-input {
+      border-block-start-color: Canvas;
+      border-inline-end-color: Canvas;
+    }
+
+    // The last select covers the end of the picker's edge, so it draws it.
+    .#{$prefix}--time-picker--fluid.#{$prefix}--time-picker--fluid--warning
+      .#{$prefix}--select--fluid:last-of-type
+      .#{$prefix}--select
+      .#{$prefix}--select-input {
+      border-inline-end: 1px solid CanvasText;
+    }
+
+    // The line before a select, for which its own edge stands at rest.
+    .#{$prefix}--time-picker--fluid:not(.#{$prefix}--time-picker--fluid--invalid, .#{$prefix}--time-picker--fluid--warning)
+      .#{$prefix}--time-picker--fluid__wrapper
+      .#{$prefix}--select
+      .#{$prefix}--select-input__wrapper::before {
+      content: none;
+    }
+
+    .#{$prefix}--time-picker--fluid:is(.#{$prefix}--time-picker--fluid--invalid, .#{$prefix}--time-picker--fluid--warning)
+      .#{$prefix}--time-picker--fluid__wrapper
+      .#{$prefix}--select
+      .#{$prefix}--select-input__wrapper::before {
+      block-size: 100%;
+      border-inline-start: 1px solid CanvasText;
+      inline-size: 0;
+      inset-block-start: 0;
+    }
+
+    // The control's own bottom line is the line above the message.
+    .#{$prefix}--text-input__divider,
+    .#{$prefix}--text-area__divider,
+    .#{$prefix}--number-input__divider,
+    .#{$prefix}--select__divider,
+    .#{$prefix}--list-box__divider,
+    .#{$prefix}--time-picker__divider,
+    .#{$prefix}--pin-code-input__divider,
+    .#{$prefix}--date-picker--fluid .#{$prefix}--date-picker-input__wrapper::after {
+      visibility: hidden;
+    }
+
+    // The input of a search has none.
+    .#{$prefix}--search--fluid .#{$prefix}--search__divider {
+      flex-basis: 100%;
+      margin-inline: 0;
+    }
+  }
+}
+
+@include exports("fluid-edges-forced-colors") {
+  @include fluid-edges-forced-colors;
+}

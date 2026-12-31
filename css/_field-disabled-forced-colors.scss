@@ -31,6 +31,7 @@
     .#{$prefix}--snippet--disabled .#{$prefix}--snippet__preview-label,
     .#{$prefix}--snippet--disabled .#{$prefix}--snippet__title,
     .#{$prefix}--snippet--disabled .#{$prefix}--code-line::before,
+    .#{$prefix}--search--fluid.#{$prefix}--search--disabled .#{$prefix}--label,
     .#{$prefix}--select--disabled .#{$prefix}--label,
     .#{$prefix}--select--disabled .#{$prefix}--form__helper-text,
     .#{$prefix}--list-box--disabled .#{$prefix}--list-box__label,
@@ -74,6 +75,17 @@
     .#{$prefix}--list-box--disabled .#{$prefix}--list-box__field,
     .#{$prefix}--text-area--fluid
       .#{$prefix}--text-area__wrapper--disabled:not([data-invalid], :focus-within)::after,
+    .#{$prefix}--number-input--fluid input:disabled,
+    .#{$prefix}--select--fluid .#{$prefix}--select-input:disabled,
+    .#{$prefix}--time-picker--fluid--disabled .#{$prefix}--text-input:disabled,
+    .#{$prefix}--list-box__wrapper--fluid .#{$prefix}--dropdown--disabled,
+    .#{$prefix}--list-box__wrapper--fluid .#{$prefix}--list-box--disabled .#{$prefix}--list-box__field,
+    .#{$prefix}--pin-code-input--fluid
+      .#{$prefix}--pin-code-input__fieldset:disabled
+      .#{$prefix}--pin-code-input__fields,
+    .#{$prefix}--pin-code-input--fluid
+      .#{$prefix}--pin-code-input__fieldset:disabled
+      .#{$prefix}--pin-code-input__segments,
     .#{$prefix}--dropdown--disabled,
     .#{$prefix}--tag-input--disabled,
     .#{$prefix}--time-range-picker--disabled,

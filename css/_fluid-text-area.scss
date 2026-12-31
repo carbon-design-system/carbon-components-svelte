@@ -177,7 +177,8 @@
       content: "";
       pointer-events: none;
       inset: 0;
-      @include focus-outline("reset");
+      outline: 1px solid transparent;
+      outline-offset: -1px;
     }
   }
 
