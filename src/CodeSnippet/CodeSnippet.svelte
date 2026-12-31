@@ -379,6 +379,7 @@
   import {
     buildRows,
     copyDiffText,
+    cutHeads,
     defaultLinesDescription,
   } from "./code-lines.js";
 
@@ -728,7 +729,13 @@
           start: activeFile?.lineNumberStart ?? lineNumberStart,
           previousStart: previousLineNumberStart,
           highlight: activeHighlightLines,
+          wrap: wrapText,
         })
+      : undefined;
+
+  $: wrapped =
+    wrapText && type === "multi" && !lines && typeof activeCode === "string"
+      ? cutHeads(activeCode)
       : undefined;
 
   $: linesText = lines
@@ -1063,13 +1070,20 @@
                 ? row.indent
                 : undefined}
               data-gutter={row.gutter}
-              >{#if row.segments}{#each row.segments as segment (segment.start)}{#if segment.changed}<span
-                class:bx--code-line__change={true}>{segment.text}</span
+              >{#if row.segments}{#each row.segments as segment (segment.start)}{#if segment.changed || segment.head}<span
+                class:bx--code-line__change={segment.changed}
+                class:bx--code-line__head={segment.head}>{segment.text}</span
               >{:else}{segment.text}{/if}{/each}{:else}{row.text}{/if}</span
             >{row.eol ? "\n" : ""}{/each}</code
           ></pre>
       {:else}
-        <pre bind:this={ref}><code><slot>{activeCode}</slot></code></pre>
+        <pre bind:this={ref}><code
+            ><slot
+              >{#if wrapped}{#each wrapped as segment (segment.start)}{#if segment.head}<span
+                class:bx--code-line__head={true}>{segment.text}</span
+              >{:else}{segment.text}{/if}{/each}{:else}{activeCode}{/if}</slot
+            ></code
+          ></pre>
       {/if}
     </div>
     {#if lines}

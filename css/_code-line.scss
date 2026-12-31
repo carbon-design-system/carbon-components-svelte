@@ -4,6 +4,20 @@
 @import "carbon-components/scss/globals/scss/layout";
 @import "carbon-components/scss/globals/scss/typography";
 
+/// A line whose code wraps. The number is a float that takes no room, since a
+/// row can break after an inline block.
+/// @access private
+/// @group components
+@mixin code-line-wrapped {
+  text-indent: calc(var(--ccs-code-line-start) - var(--ccs-code-line-hang));
+
+  &::before {
+    float: left;
+    margin-right: calc(var(--ccs-code-line-hang) - var(--ccs-code-line-start));
+    margin-left: calc(-1 * var(--ccs-code-line-hang));
+  }
+}
+
 /// The lines of code of a component that draws one element for each: a
 /// number, the room at both edges, and a tint. Each line is a full-width
 /// inline block with its line break as text beside it, not inside it: block
@@ -130,6 +144,12 @@
         color-mix(in srgb, #{$support-error} 26%, var(--ccs-code-line-base, #{$field}))
       );
     }
+  }
+
+  // The indent and the start of the first word. A row would break between the two when the
+  // word is long.
+  .#{$prefix}--code-line__head {
+    word-break: break-all;
   }
 
   .#{$prefix}--code-lines--numbered .#{$prefix}--code-line::before {

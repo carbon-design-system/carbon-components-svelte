@@ -1,0 +1,23 @@
+[
+  {
+    "variant": "1280",
+    "rule": "fits",
+    "kind": "cut by ancestor",
+    "path": "pre.bx--code-lines.bx--code-lines--numbered > code > span.bx--code-line:nth-of-type(9) > span.bx--code-line__head",
+    "message": "pre.bx--code-lines.bx--code-lines--numbered > code > span.bx--code-line:nth-of-type(9) > span.bx--code-line__head: text is cut by div.bx--snippet.bx--snippet--wraptext > div.bx--snippet-container > pre.bx--code-lines.bx--code-lines--numbered > code by 46.95px"
+  },
+  {
+    "variant": "320",
+    "rule": "fits",
+    "kind": "cut by ancestor",
+    "path": "pre.bx--code-lines.bx--code-lines--numbered > code > span.bx--code-line:nth-of-type(9) > span.bx--code-line__head",
+    "message": "pre.bx--code-lines.bx--code-lines--numbered > code > span.bx--code-line:nth-of-type(9) > span.bx--code-line__head: text is cut by div.bx--snippet.bx--snippet--wraptext > div.bx--snippet-container > pre.bx--code-lines.bx--code-lines--numbered > code by 46.95px"
+  },
+  {
+    "variant": "672",
+    "rule": "fits",
+    "kind": "cut by ancestor",
+    "path": "pre.bx--code-lines.bx--code-lines--numbered > code > span.bx--code-line:nth-of-type(9) > span.bx--code-line__head",
+    "message": "pre.bx--code-lines.bx--code-lines--numbered > code > span.bx--code-line:nth-of-type(9) > span.bx--code-line__head: text is cut by div.bx--snippet.bx--snippet--wraptext > div.bx--snippet-container > pre.bx--code-lines.bx--code-lines--numbered > code by 46.95px"
+  }
+]
