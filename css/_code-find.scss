@@ -1,0 +1,55 @@
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+@import "carbon-components/scss/globals/scss/typography";
+
+/// CodeFind: two flush bars and a button to close them, in two rows, or in one
+/// where there is room.
+/// @access private
+/// @group components
+@mixin code-find {
+  .#{$prefix}--code-find {
+    container: #{$prefix}--code-find / inline-size;
+  }
+
+  .#{$prefix}--code-find__bars {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .#{$prefix}--code-find__close {
+    grid-column: -2;
+    grid-row: 1;
+  }
+
+  // The second bar, below the first and the button.
+  .#{$prefix}--code-find__bars--replace > :nth-child(2) {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .#{$prefix}--code-find .#{$prefix}--text-input {
+    @include carbon--font-family("mono");
+
+    letter-spacing: 0;
+
+    &::placeholder {
+      @include carbon--font-family("sans");
+    }
+  }
+
+  @container #{$prefix}--code-find (width >= #{to-rem(720px)}) {
+    .#{$prefix}--code-find__bars--replace {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+
+      > :nth-child(2) {
+        border-inline-start: 1px solid $border-subtle;
+        grid-column: 2;
+        grid-row: 1;
+      }
+    }
+  }
+}
+
+@include exports("code-find") {
+  @include code-find;
+}

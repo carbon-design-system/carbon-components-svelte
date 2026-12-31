@@ -969,7 +969,98 @@
     },
     {
       "component": "CodeEditor",
+      "prop": "searchText",
+      "type": "string",
+      "default": "",
+      "defaultKind": "text"
+    },
+    {
+      "component": "CodeEditor",
       "prop": "warnText",
+      "type": "string",
+      "default": "",
+      "defaultKind": "text"
+    },
+    {
+      "component": "CodeFind",
+      "prop": "closeText",
+      "type": "string",
+      "default": "Close",
+      "defaultKind": "text"
+    },
+    {
+      "component": "CodeFind",
+      "prop": "findLabelText",
+      "type": "string",
+      "default": "Find",
+      "defaultKind": "text"
+    },
+    {
+      "component": "CodeFind",
+      "prop": "matchCaseText",
+      "type": "string",
+      "default": "Match case",
+      "defaultKind": "text"
+    },
+    {
+      "component": "CodeFind",
+      "prop": "matchesText",
+      "type": "(position: number, count: number) => string",
+      "default": "(position, count) => count === 0 ? \"No matches\" : `${position} of ${count}`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "CodeFind",
+      "prop": "nextText",
+      "type": "string",
+      "default": "Next match",
+      "defaultKind": "text"
+    },
+    {
+      "component": "CodeFind",
+      "prop": "previousText",
+      "type": "string",
+      "default": "Previous match",
+      "defaultKind": "text"
+    },
+    {
+      "component": "CodeFind",
+      "prop": "replaceAllButtonText",
+      "type": "string",
+      "default": "Replace all",
+      "defaultKind": "text"
+    },
+    {
+      "component": "CodeFind",
+      "prop": "replaceButtonText",
+      "type": "string",
+      "default": "Replace",
+      "defaultKind": "text"
+    },
+    {
+      "component": "CodeFind",
+      "prop": "replacedText",
+      "type": "(count: number) => string",
+      "default": "(count) => `${count} replaced`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "CodeFind",
+      "prop": "replaceLabelText",
+      "type": "string",
+      "default": "Replace with",
+      "defaultKind": "text"
+    },
+    {
+      "component": "CodeFind",
+      "prop": "replaceText",
+      "type": "string",
+      "default": "",
+      "defaultKind": "text"
+    },
+    {
+      "component": "CodeFind",
+      "prop": "searchText",
       "type": "string",
       "default": "",
       "defaultKind": "text"

@@ -87,6 +87,7 @@ export type IconName =
   | "Subtract"
   | "Switcher"
   | "TableSplit"
+  | "TextFont"
   | "Time"
   | "TrashCan"
   | "UndefinedFilled"

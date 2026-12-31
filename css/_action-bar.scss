@@ -384,7 +384,7 @@
 
   .#{$prefix}--action-bar--flush
     .#{$prefix}--action-bar__item
-    :is(.#{$prefix}--search-wrapper, .#{$prefix}--search, .#{$prefix}--search-input, .#{$prefix}--search-close, .#{$prefix}--list-box__wrapper, .#{$prefix}--list-box, .#{$prefix}--list-box__field, .#{$prefix}--time-range-picker) {
+    :is(.#{$prefix}--search-wrapper, .#{$prefix}--search, .#{$prefix}--search-input, .#{$prefix}--search-close, .#{$prefix}--list-box__wrapper, .#{$prefix}--list-box, .#{$prefix}--list-box__field, .#{$prefix}--time-range-picker, .#{$prefix}--text-input__field-outer-wrapper, .#{$prefix}--text-input__field-wrapper, .#{$prefix}--text-input) {
     border-block-width: 0;
     background-color: transparent;
     block-size: 100%;
@@ -520,7 +520,7 @@
 
     .#{$prefix}--action-bar--flush
       .#{$prefix}--action-bar__item
-      :is(.#{$prefix}--search-input, .#{$prefix}--search-close, .#{$prefix}--list-box__field):not(:focus),
+      :is(.#{$prefix}--search-input, .#{$prefix}--search-close, .#{$prefix}--list-box__field, .#{$prefix}--text-input):not(:focus),
     .#{$prefix}--action-bar--flush
       .#{$prefix}--action-bar__item
       .#{$prefix}--list-box:not(:focus-within),

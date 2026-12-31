@@ -7,6 +7,7 @@ import Carousel from "carbon-components-svelte/Carousel/Carousel.svelte";
 import ChatLog from "carbon-components-svelte/Chat/ChatLog.svelte";
 import Coachmark from "carbon-components-svelte/Coachmark/Coachmark.svelte";
 import CoachmarkBeacon from "carbon-components-svelte/Coachmark/CoachmarkBeacon.svelte";
+import CodeFind from "carbon-components-svelte/CodeFind/CodeFind.svelte";
 import CodeSnippet from "carbon-components-svelte/CodeSnippet/CodeSnippet.svelte";
 import ComboButton from "carbon-components-svelte/ComboButton/ComboButton.svelte";
 import CommandPalette from "carbon-components-svelte/CommandPalette/CommandPalette.svelte";
@@ -378,6 +379,11 @@ export const interactive: AriaEntry[] = [
     render: (attrs) =>
       render(InterstitialScreen, { props: { isFullScreen: true, ...attrs } }),
     target: () => screen.getByRole("main"),
+  },
+  {
+    name: "CodeFind",
+    render: (attrs) => render(CodeFind, { props: { open: true, ...attrs } }),
+    target: () => screen.getByRole("search"),
   },
   {
     name: "CodeHint",

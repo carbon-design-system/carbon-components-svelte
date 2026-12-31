@@ -359,6 +359,7 @@ export const SETUPS: Record<string, Setup> = {
     props: { value: "a = 1", problems: [{ line: 1, text: "Unknown a" }] },
     to: { height: "10rem", problems: [], value: "b = 1\n" },
   },
+  CodeFind: { props: { open: true } },
   CodeHint: { props: { items: ITEMS }, to: { items: MORE_ITEMS } },
   CodeSnippet: { props: { code: "npm install", type: "multi" } },
   ComboBox: {
