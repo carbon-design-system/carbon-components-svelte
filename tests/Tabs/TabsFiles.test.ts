@@ -2,6 +2,7 @@ import { fireEvent, render, screen, within } from "@testing-library/svelte";
 import { tick } from "svelte";
 import { user } from "../utils/user";
 import TabsFiles from "./TabsFiles.test.svelte";
+import TabsListFooter from "./TabsListFooter.test.svelte";
 import { mockScrollMetrics } from "./helpers";
 
 const tab = (id: string) =>
@@ -184,6 +185,41 @@ describe("Tabs for open files", () => {
         expect(field.closest(".bx--list-box")).toHaveClass(name);
       },
     );
+
+    it("has no footer without `listFooter`", async () => {
+      render(TabsFiles, { props: { tabsProps: listTabs } });
+      await overflow();
+      await user.click(await screen.findByRole("combobox"));
+
+      expect(
+        document.querySelector(".bx--list-box__menu-footer"),
+      ).not.toBeInTheDocument();
+    });
+
+    it("closes from `listFooter`, and returns focus to its button", async () => {
+      render(TabsListFooter, { props: { keep: ["b", "c"] } });
+      await overflow();
+      const field = await screen.findByRole("combobox");
+      await user.click(field);
+
+      await user.click(screen.getByRole("button", { name: "Close others" }));
+
+      expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+      expect(field).toHaveTextContent("2");
+      expect(field).toHaveFocus();
+    });
+
+    it("moves focus to the selected tab when the list goes away", async () => {
+      render(TabsListFooter);
+      await overflow();
+      await user.click(await screen.findByRole("combobox"));
+      await user.click(screen.getByRole("button", { name: "Close others" }));
+
+      await overflow(100);
+
+      expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
+      expect(tab("b")).toHaveFocus();
+    });
 
     it("passes `listProps` to the list", async () => {
       render(TabsFiles, {

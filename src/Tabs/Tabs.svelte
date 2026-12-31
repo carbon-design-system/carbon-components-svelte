@@ -4,6 +4,7 @@
    * @event {{ id: string; label: string; disabled: boolean; hasSecondaryLabel: boolean; index: number }} dismiss - Dispatched when the user dismisses a tab. Remove it from your tabs.
    * @restProps {div}
    * @slot {{}} actions - Buttons at the inline end of the tab bar, outside the tab list. They are not tabs: Tab moves to them after the tab list, and arrow keys skip them.
+   * @slot {{ close: () => void }} listFooter - Actions below the list of `overflow="list"`, such as a button that closes tabs. Call `close` to close the list and return focus to its button.
    */
 
   /**
@@ -502,7 +503,7 @@
    * not tucked under an overflow button. The browser's native focus scroll moves
    * a fixed step that lags variable-width tabs, eventually pushing the focused
    * tab off-screen, so selection is scrolled explicitly instead.
-   * @type {(tab: HTMLElement | undefined) => void}
+   * @type {(tab: HTMLElement | null | undefined) => void}
    */
   function scrollTabIntoView(tab) {
     scrollIntoViewX(refTabList, tab, SCROLL_INTO_VIEW_MARGIN);
@@ -827,6 +828,10 @@
   $: hasScrollButtons = isOverflow && !hasList;
   $: showList = isOverflow && hasList;
   $: if (showList) lazyTabsList.load();
+  // The focus would go away with the list.
+  $: if (!showList && refListButton?.contains(document.activeElement)) {
+    findSelectedTab()?.focus({ preventScroll: true });
+  }
   $: listedTabs = showList
     ? $tabs.map(({ id, label, disabled }) => ({
         ...$details.get(id),
@@ -847,10 +852,14 @@
     );
   }
 
+  /** @returns {HTMLElement | null | undefined} */
+  function findSelectedTab() {
+    return refTabList?.querySelector(".bx--tabs__nav-link--selected");
+  }
+
   async function showSelectedTab() {
     await tick();
-    const tab = refTabList?.querySelector(".bx--tabs__nav-link--selected");
-    if (tab instanceof HTMLElement) scrollTabIntoView(tab);
+    scrollTabIntoView(findSelectedTab());
   }
 
   $: maxSizeIndex = type === "container" ? 3 : 2;
@@ -955,8 +964,13 @@
         {pinnedText}
         size={resolvedSize}
         {listProps}
+        hasFooter={!!$$slots.listFooter}
         on:select={({ detail }) => update(detail.selectedId)}
-      />
+      >
+        <svelte:fragment slot="footer" let:close>
+          <slot name="listFooter" {close} />
+        </svelte:fragment>
+      </svelte:component>
     </div>
   {/if}
   {#if $$slots.actions}
