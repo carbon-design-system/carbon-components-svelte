@@ -679,6 +679,14 @@ Items with a `group` show under its name, and items with an `href` are links. A 
 
 Keep the page when the account changes: someone who looks at the invoices of one account wants the invoices of the other. Close an open item that the other account doesn't have.
 
+### On a small screen
+
+A narrow header moves its links to the side nav, and has little room for the name of an account. Put a second `HeaderSwitcher` straight in `SideNav`, above `SideNavFilter` or `SideNavItems`, and bind both to the same values. It is a row at the width of the nav and shows only where the header has no room for `HeaderNav`. `labelText` is the line above the name. Set `hideWithNav` on the one in the header to hide it there.
+
+The list opens below the row and moves the pages down. It stays open while someone uses the pages, and closes with a choice, the row, <DocKbd label="Escape" />, or the side nav. The row isn't in a [rail](#rail). `hideWithNav` has no effect beside one, so the switcher in the header stays.
+
+<FileSource src="/framed/UIShell/HeaderSwitcherSideNav" />
+
 ### Loading accounts
 
 Load the accounts on `open`. Set `status` to `"loading"` or `"error"` meanwhile. An empty list shows placeholder rows, and an error a button that dispatches `retry`. Items that are there already stay.
