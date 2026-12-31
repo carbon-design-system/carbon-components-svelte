@@ -843,6 +843,14 @@ The `day` slot receives `date`, `selected`, `today`, `disabled`, and `outside` (
 
 <FileSource src="/framed/DatePicker/DateCalendarDayContent" />
 
+### Notes and reasons
+
+Set `dayNote` to give a day a note, as in [Day notes](#day-notes). Return a string from `isDateDisabled` to say why a day can't be picked. A line below the days shows either one while the pointer or the focus is on the day, and screen readers hear it with the day.
+
+Set `noteLegendText` to say what the mark means. The line shows it while there is no note to show.
+
+<FileSource src="/framed/DatePicker/DateCalendarNotes" />
+
 ## Migrating from flatpickr
 
 The calendar used to be [flatpickr](https://flatpickr.js.org/). It is now built in, each flatpickr option it supports is a prop, and its markup uses Carbon's class names.
