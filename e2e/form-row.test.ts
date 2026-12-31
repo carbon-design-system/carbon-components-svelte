@@ -90,6 +90,64 @@ test.describe("FormRow", () => {
     expect(port.y).toBeGreaterThan(bottom(host));
   });
 
+  for (const messages of ["none", "helper", "error"]) {
+    test(`keeps the space below a group, messages: ${messages}`, async ({
+      page,
+    }) => {
+      /** Each item of the row, the group's message and what comes after. */
+      const measure = (width: number) =>
+        page
+          .setViewportSize({ width, height: 1400 })
+          .then(() => page.goto(`/form-row.html?groups=${messages}`))
+          .then(() =>
+            page.getByTestId("group-one").evaluate((row) => {
+              const box = (node: Element | null | undefined) => {
+                const rect = node?.getBoundingClientRect();
+                return { top: rect?.top ?? 0, bottom: rect?.bottom ?? 0 };
+              };
+              const items = [
+                ...(row.querySelector(".bx--form-row__fields")?.children ?? []),
+              ];
+              const [radios, name, checkboxes, subject] = items.map((item) => {
+                const parts = item.querySelectorAll(
+                  "fieldset, label.bx--label, input.bx--text-input, .bx--form__helper-text",
+                );
+                return {
+                  top: box(parts[0]).top,
+                  bottom: box(parts[parts.length - 1]).bottom,
+                };
+              });
+              const helper = row.querySelector(".bx--form__helper-text");
+              const after = document
+                .querySelector("[data-testid=after]")
+                ?.closest(".bx--form-item");
+              return {
+                radios,
+                name,
+                checkboxes,
+                subject,
+                after: box(after),
+                helperIsBelow:
+                  !helper ||
+                  box(helper).top >= box(row.querySelector("fieldset")).bottom,
+              };
+            }),
+          );
+
+      const wide = await measure(800);
+      expect(wide.helperIsBelow).toBe(true);
+      expect(wide.name.top).toBeCloseTo(wide.radios.top, 0);
+      expect(wide.subject.top).toBeCloseTo(wide.checkboxes.top, 0);
+      expect(wide.checkboxes.top - wide.radios.bottom).toBeCloseTo(32, 0);
+      expect(wide.after.top - wide.checkboxes.bottom).toBeCloseTo(32, 0);
+
+      const narrow = await measure(360);
+      expect(narrow.name.top - narrow.radios.bottom).toBeCloseTo(32, 0);
+      expect(narrow.checkboxes.top - narrow.name.bottom).toBeCloseTo(32, 0);
+      expect(narrow.subject.top - narrow.checkboxes.bottom).toBeCloseTo(32, 0);
+    });
+  }
+
   test("opens a menu over the row below", async ({ page }) => {
     await page.goto("/form-row.html");
     await page.getByLabel(/^Person who approves/).click();

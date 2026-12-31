@@ -158,6 +158,8 @@ $field-repeater-control-size: to-rem(40px);
 
     // An error makes the row higher, as the next one is close.
     .#{$prefix}--field-repeater__fields > .#{$prefix}--form-row__fields--lines {
+      --ccs-form-row-space: 0px;
+
       grid-auto-rows: auto auto auto 0;
       margin-block-end: 0;
     }
@@ -189,6 +191,8 @@ $field-repeater-control-size: to-rem(40px);
     }
 
     .#{$prefix}--field-repeater__fields > .#{$prefix}--form-row__fields--lines {
+      --ccs-form-row-space: 0px;
+
       grid-auto-rows: auto;
       padding-block-end: $carbon--spacing-03;
 
