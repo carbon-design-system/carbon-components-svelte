@@ -285,6 +285,7 @@
   } from "../utils/numeric-format.js";
   import { pointerDrag } from "../utils/pointer-drag.js";
   import { preserveFocusSelection } from "../utils/preserve-focus-selection.js";
+  import { readNumber } from "../utils/read-number.js";
   import { reflectDefaultValue } from "../utils/reflect-default-value.js";
   import { requiredInvalid } from "../utils/required-invalid.js";
   import { normalizeFieldSize } from "../utils/size-aliases.js";
@@ -422,6 +423,8 @@
   // The user typed or pasted a group separator. Those of a formatted value end
   // up in the wrong place when a digit is deleted, and the digits still count.
   let groupTyped = false;
+  // The text after a paste. It can be a number of another locale.
+  let pastedText = "";
   // The text has a group separator in the wrong place, or was pasted and
   // isn't a number, so it has no value.
   let textInvalid = false;
@@ -540,6 +543,21 @@
       : parse(number, normalize);
   }
 
+  /**
+   * Read a paste as the field's locale writes it, or else as another does.
+   * @param {string} text
+   */
+  function readPasted(text) {
+    const number = parseText(text, true);
+    if (number !== null && !hasInvalidGroup(text, number)) return number;
+    return readNumber(text, {
+      words: [...affixes, prefix, suffix],
+      group: groupSeparator,
+      decimal: decimalSeparator,
+      percent: formatOptions?.style === "percent",
+    });
+  }
+
   // A form reset restores the field without an input event. Without
   // `allowEmpty` the field cannot be empty, so its value attribute follows
   // the current value (reflectDefaultValue) and a reset keeps it; with
@@ -615,15 +633,20 @@
       /** @type {InputEvent} */ (event).inputType === "insertFromPaste";
     if (useTextMode) {
       userInputActive = true;
+      if (pasted) pastedText = input.value;
+      const { data } = /** @type {InputEvent} */ (event);
+      // Digits pasted between others are an edit, like typed ones.
+      const replaced = pasted && (!data || data === input.value);
       const groups = countGroups(input.value);
       if (groups === 0) groupTyped = false;
-      else if (pasted || groups > countGroups(inputValue)) groupTyped = true;
+      else if (replaced || groups > countGroups(inputValue)) groupTyped = true;
       inputValue = input.value;
-      const parsed = parseText(input.value, pasted);
       // Only a paste is complete. "1,2" can be on its way to "1,234".
-      textInvalid =
-        isUnread(input, parsed, pasted) ||
-        (pasted && hasInvalidGroup(input.value, parsed));
+      const parsed =
+        input.value === pastedText
+          ? readPasted(input.value)
+          : parseText(input.value);
+      textInvalid = isUnread(input, parsed, pasted);
       if (textInvalid) {
         value = null;
         dispatch("input", value);
@@ -646,17 +669,21 @@
   function handleChange(event) {
     const input = /** @type {HTMLInputElement} */ (event.target);
     userInputActive = false;
-    let parsedValue = parseText(input.value, useTextMode);
+    const fromPaste = useTextMode && input.value === pastedText;
+    let parsedValue = fromPaste
+      ? readPasted(input.value)
+      : parseText(input.value, useTextMode);
 
     textInvalid =
       (textInvalid && parsedValue === null) ||
-      hasInvalidGroup(input.value, parsedValue);
+      (!fromPaste && hasInvalidGroup(input.value, parsedValue));
     if (textInvalid) {
       value = null;
       dispatch("change", value);
       return;
     }
     groupTyped = false;
+    pastedText = "";
 
     // If allowEmpty is false and value would be null, use default value
     // This prevents the input from staying empty when allowEmpty is false

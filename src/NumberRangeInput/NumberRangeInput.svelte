@@ -271,6 +271,7 @@
     parse,
     parseLocaleValue,
   } from "../utils/numeric-format.js";
+  import { readNumber } from "../utils/read-number.js";
   import { requiredInvalid } from "../utils/required-invalid.js";
   import { normalizeFieldSize } from "../utils/size-aliases.js";
   import { getTranslateContext } from "../utils/translate-context.js";
@@ -522,10 +523,20 @@
 
   /** @param {string} text */
   function parseNumber(text) {
-    if (!marks) return parse(text, true);
-    return isGroupedForLocale(text, marks, affixes)
-      ? parseLocaleValue(text, groupMark, decimalMark, style, affixes)
-      : null;
+    const number = marks
+      ? isGroupedForLocale(text, marks, affixes)
+        ? parseLocaleValue(text, groupMark, decimalMark, style, affixes)
+        : null
+      : parse(text, true);
+    return (
+      number ??
+      readNumber(text, {
+        words: affixes,
+        group: groupMark,
+        decimal: decimalMark,
+        percent: style === "percent",
+      })
+    );
   }
 
   /** @param {string} text */

@@ -27,7 +27,7 @@ const DIGIT_RANGES = [
  * @param {string} raw
  * @returns {string}
  */
-function normalizeDigits(raw) {
+export function normalizeDigits(raw) {
   let result = "";
   for (const char of raw) {
     // `char` from `for...of` is always at least one code unit, so this is
@@ -123,7 +123,8 @@ const affixCache = new WeakMap();
 /**
  * The symbols and words a formatter puts around its numbers: currency and
  * percent signs, unit names and literals, longest first. Also the code of its
- * currency, as in "EUR 48,200.00" from a spreadsheet.
+ * currency, as in "EUR 48,200.00" from a spreadsheet, and the short and long
+ * names of its unit.
  *
  * @param {Intl.NumberFormat} formatter
  * @returns {string[]}
@@ -133,12 +134,21 @@ export function getAffixes(formatter) {
   if (cached) return cached;
   /** @type {Set<string>} */
   const affixes = new Set();
-  const { currency } = formatter.resolvedOptions();
+  const { locale, currency, unit } = formatter.resolvedOptions();
   if (currency) affixes.add(currency);
-  for (const sample of AFFIX_SAMPLES) {
-    for (const part of formatter.formatToParts(sample)) {
-      const text = part.value.replace(RE_INVISIBLE, "");
-      if (text && AFFIX_TYPES.has(part.type)) affixes.add(text);
+  const formatters = [formatter];
+  if (unit) {
+    for (const unitDisplay of /** @type {const} */ (["short", "long"]))
+      formatters.push(
+        new Intl.NumberFormat(locale, { style: "unit", unit, unitDisplay }),
+      );
+  }
+  for (const each of formatters) {
+    for (const sample of AFFIX_SAMPLES) {
+      for (const part of each.formatToParts(sample)) {
+        const text = part.value.replace(RE_INVISIBLE, "");
+        if (text && AFFIX_TYPES.has(part.type)) affixes.add(text);
+      }
     }
   }
   const sorted = [...affixes].sort((a, b) => b.length - a.length);

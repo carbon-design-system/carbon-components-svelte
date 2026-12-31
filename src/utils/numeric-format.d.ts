@@ -2,6 +2,9 @@
  * Number input string parsing and clamping.
  */
 
+/** Replace the digits of other scripts, such as Arabic, with `0` to `9`. */
+export function normalizeDigits(raw: string): string;
+
 /** Parse a raw string; `null` for `""`, `"-"`, or NaN. */
 export function parse(raw: string, useLocaleNormalize?: boolean): number | null;
 
