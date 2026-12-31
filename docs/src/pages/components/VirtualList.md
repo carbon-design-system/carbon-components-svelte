@@ -95,13 +95,15 @@ Set `fill` to `true` to make the list as tall as its parent and to follow it whe
 
 ## Go to an item
 
-Bind the list with `bind:this` and call `scrollToIndex` to bring an item into view, whether it is rendered or not. By default the list scrolls no further than it has to. Set `block` to `"start"`, `"center"`, or `"end"` to choose where the item goes. The method returns a promise that resolves once the item is rendered. It does not move focus.
+Bind the list with `bind:this` and call `scrollToIndex` to bring an item into view, whether it is rendered or not. By default the list scrolls no further than it has to. Set `block` to `"start"`, `"center"`, or `"end"` to choose where the item goes. With `"start"`, `offset` is how far below the top it goes, in pixels. The method returns a promise that resolves once the item is rendered. It does not move focus.
 
 <FileSource src="/framed/VirtualList/VirtualListScrollToIndex" />
 
 ## Follow the end
 
 Set `followEnd` to `true` to start at the last item and stay there while items are added, such as in a log. The list stops following when the reader scrolls up, so what they read stays in place, also when the oldest items are dropped, and starts again when they scroll back to the end. Bind to `atEnd` to offer a way back when the end is out of view.
+
+Bind to `following` for a button that pauses the list. Set it to `false` to hold the list where it is, and to `true` to go to the end and stay there.
 
 <FileSource src="/framed/VirtualList/VirtualListFollowEnd" />
 

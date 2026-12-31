@@ -44,7 +44,7 @@ The `level` is `"error"`, `"warn"`, `"info"` or `"debug"`. An item with another 
 
 <LogViewer labelText="Payments, all services" height="16rem" {items} />
 
-Set `labelText` to say which log it is. Only the lines in view are in the page, so a log can have many thousands. For the same reason, the browser's own search finds only those.
+Set `labelText` to say which log it is. Only the lines in view are in the page, so a log can have many thousands. For the same reason, the browser's own search finds only those. Add a [search](#search-and-levels) of your own.
 
 ## As it arrives
 
@@ -55,6 +55,23 @@ Drop the oldest items to keep the array short. What the reader sees stays in pla
 <FileSource src="/framed/LogViewer/LogViewerStream" />
 
 New lines aren't read out to screen readers, since a busy log would never stop. Announce what matters, such as a build that failed, with an [Announcer](/components/Announcer).
+
+## Search and levels
+
+Set `searchText` to mark a text in the log. Nothing is hidden, so readers see what came before and after. Case and accents don't matter. The search looks at the `text` of the items, not at their `source`.
+
+The match closest to where the reader is becomes `currentMatch`, and the log stops following. `matches` has all of them: a match is an item, however often it has the text. Call `nextMatch` and `previousMatch` to go through them, which also announces the line. Announce the count yourself, as the example does with `role="status"`.
+
+`minLevel` shows a level and the more severe ones, each item with all of its lines. `levelCounts` has the number of items of each level. Set `matchesOnly` to show only the matches. What the reader looks at stays in place when one of them changes.
+
+<FileSource src="/framed/LogViewer/LogViewerSearch" />
+
+| `minLevel` | Shows |
+| --- | --- |
+| `"error"` | Errors |
+| `"warn"` | Warnings and errors |
+| `"info"` | All but debug lines. An item without one of the four levels shows too |
+| `"debug"` or none | Everything |
 
 ## A complete log
 
