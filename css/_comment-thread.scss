@@ -223,7 +223,7 @@
 
   // Its parts have the lines and the corners of the box.
   .#{$prefix}--comment-thread__done,
-  .#{$prefix}--comment-thread__field {
+  .#{$prefix}--comment-field--flush {
     --ccs-button-corners: initial;
     --ccs-corner-limit: 0px;
     --ccs-field-radius: 0;
@@ -242,28 +242,28 @@
   }
 
   // The box is its edge.
-  .#{$prefix}--comment-thread__field {
+  .#{$prefix}--comment-field--flush {
     --ccs-field-edge-color: transparent;
     --ccs-field-edge-disabled: transparent;
     --ccs-field-shadow: none;
   }
 
-  .#{$prefix}--comment-thread__field .#{$prefix}--comment-field__row {
+  .#{$prefix}--comment-field--flush .#{$prefix}--comment-field__row {
     border: 0;
     border-block-start: 1px solid $border-subtle;
   }
 
-  .#{$prefix}--comment-thread__field .#{$prefix}--comment-field__helper {
+  .#{$prefix}--comment-field--flush .#{$prefix}--comment-field__helper {
     padding-inline-start: $carbon--spacing-05;
   }
 
-  .#{$prefix}--comment-thread__field .#{$prefix}--comment-field__end .#{$prefix}--btn {
+  .#{$prefix}--comment-field--flush .#{$prefix}--comment-field__end .#{$prefix}--btn {
     min-inline-size: 0;
     padding-inline: $carbon--spacing-05;
   }
 
   @media (forced-colors: active) {
-    .#{$prefix}--comment-thread__field.#{$prefix}--comment-field {
+    .#{$prefix}--comment-field--flush.#{$prefix}--comment-field {
       border: 0;
       border-block-start: 1px solid;
     }

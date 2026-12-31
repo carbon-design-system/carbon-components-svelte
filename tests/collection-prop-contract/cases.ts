@@ -999,6 +999,7 @@ export const exempt: Exemptions = {
   "MarkdownRuns.runs": INTERNAL,
   "CommentField.mentions": OUTPUT,
   "CommentField.triggers": NO_REFERENCE_CHECK,
+  "CommentItem.triggers": INTERNAL,
   "CommentText.mentions": INTERNAL,
   "CommentThread.mentions": OUTPUT,
   "CommentThread.triggers": NO_REFERENCE_CHECK,
