@@ -174,6 +174,7 @@ export const COMPONENT_SINCE_VERSIONS: Record<string, string> = {
   ParallelCoordinates: "0.115.0",
   ParetoChart: "0.115.0",
   PasswordInput: "0.2.0",
+  PasswordRequirements: "0.115.0",
   PeoplePicker: "0.115.0",
   PinCodeInput: "0.109.0",
   Popconfirm: "0.115.0",
