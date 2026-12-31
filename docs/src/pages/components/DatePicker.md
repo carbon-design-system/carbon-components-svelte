@@ -269,6 +269,23 @@ Without a year, `minDate` and `maxDate` count too. When no later day is within t
 
 This is for the "single", "range" and "multiple" types. With your own `parseDate`, only that one reads the text.
 
+### Words for dates
+
+Set `parseText` to `naturalDate` to read words such as "tomorrow" and "in 2 weeks". It's an import of its own, so a page without it doesn't load it. Keep `readBack="always"` with it: "next week" and "next friday" mean different days to different people, and the line below the field shows which day it is.
+
+<FileSource src="/framed/DatePicker/DatePickerNaturalDate" />
+
+| Typed | Read as |
+| :--- | :--- |
+| `today`, `tomorrow`, `yesterday` | That day |
+| `in 2 weeks`, `3 days ago`, `next month`, `last year` | That many days, weeks, months or years from today. A month after January 31 is the last day of February |
+| `friday`, `fri` | The next one after today |
+| `next friday` | Friday of next week. In English only, like `day after tomorrow`, `day before yesterday`, `in two weeks` and `end of month` |
+
+The words are the ones `Intl` has for the `locale`, such as "übermorgen" and "vor 3 Tagen" for `"de"`, and the English ones work in every language. A word for two days, such as the Hindi "कल" for both tomorrow and yesterday, isn't read. A `locale` object names no language, so it reads English only.
+
+`parseText` is a function, so it can also be your own, for example for the names of your quarters. It receives the text and `{ today, locale, dateFormat, firstDayOfWeek }`, and returns a `Date`, or `undefined` for text that isn't one. It's asked last, for typed text only, and `minDate`, `maxDate` and `disabledDates` still count.
+
 ### Handle invalid dates
 
 Typed text that isn't a date, such as "soon" or 45/13/2026, stays in the field. The field shows its invalid state with an example of the format, and blocks a surrounding form from submitting. `value` then has the text as typed, and `selectedDates` is empty. Set `patternInvalidText` on `DatePickerInput` to change the message, and `noSuchDayText` for a day that doesn't exist, such as 02/30/2027.
