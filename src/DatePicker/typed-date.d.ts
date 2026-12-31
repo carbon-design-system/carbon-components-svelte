@@ -28,3 +28,6 @@ export function readTypedDate(
   typed: string,
   context: TypedDateContext,
 ): TypedDate | undefined;
+
+/** `text` without case, accents and direction marks, and with Latin digits. */
+export function plain(text: string): string;

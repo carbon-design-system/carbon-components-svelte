@@ -14,6 +14,7 @@ import {
 /** @typedef {{ months: Array<Set<string>>; weekdays: Set<string>; fillers: Set<string> }} Vocabulary */
 
 const MARKS = /[\p{M}\p{Cf}]/gu;
+const DOTLESS_I = /ı/g;
 const ARABIC_DIGIT = /[\u0660-\u0669\u06f0-\u06f9]/g;
 const WORD = /\p{L}+/gu;
 const WORD_OR_NUMBER = /\p{L}+|\d+/gu;
@@ -45,12 +46,13 @@ const MIN_PREFIX = 3;
  *
  * @param {string} text
  */
-function plain(text) {
+export function plain(text) {
   return text
     .normalize("NFKD")
     .replace(MARKS, "")
     .replace(ARABIC_DIGIT, (digit) => String(digit.charCodeAt(0) & 15))
-    .toLowerCase();
+    .toLowerCase()
+    .replace(DOTLESS_I, "i");
 }
 
 /** @param {string} text */

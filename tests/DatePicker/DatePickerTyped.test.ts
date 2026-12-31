@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/svelte";
+import { naturalDate } from "carbon-components-svelte/DatePicker/natural-date.js";
 import { attemptSubmit } from "../utils/attempt-submit";
 import { user } from "../utils/user";
 import DatePicker from "./DatePickerTyped.test.svelte";
@@ -305,6 +306,101 @@ describe("DatePicker dates in other ways than the format", () => {
       expect(input).not.toHaveFocus();
     },
   );
+
+  describe("with parseText", () => {
+    it.each([
+      ["in 2 weeks", "12/16/2026", "Wednesday, in 14 days"],
+      ["friday", "12/04/2026", "Friday, in 2 days"],
+      [
+        "04/11",
+        "04/11/2027",
+        "Sunday, in 4 months. Or did you mean Nov 4, 2027?",
+      ],
+    ])("reads %s as %s", async (text, shown, line) => {
+      render(DatePicker, {
+        config: { readBack: "always", parseText: naturalDate },
+      });
+      const input = await retype("Start", text);
+      await user.tab();
+      expect(input).toHaveValue(shown);
+      await vi.waitFor(() => expect(readBack(input)).toBe(line));
+    });
+
+    it.each(["12/03/2026", "4 dez", "02/30/2027"])(
+      "doesn't ask it for %s, nor for `value` and `minDate`",
+      async (text) => {
+        const parseText = vi.fn();
+        render(DatePicker, {
+          config: { parseText, minDate: "12/01/2026", locale: "de" },
+          value: "12/02/2026",
+        });
+        await retype("Start", text);
+        await user.tab();
+        expect(parseText).not.toHaveBeenCalled();
+      },
+    );
+
+    it("gives it the day and the language, and drops the time", async () => {
+      const parseText = vi.fn(() => new Date(2026, 11, 24, 17, 30));
+      const onchange = vi.fn();
+      render(DatePicker, { config: { parseText, locale: "de" }, onchange });
+      const input = await retype("Start", "Heiligabend");
+      await user.tab();
+      expect(input).toHaveValue("12/24/2026");
+      expect(parseText).toHaveBeenCalledWith("Heiligabend", {
+        today: new Date(2026, 11, 2),
+        locale: "de",
+        dateFormat: "m/d/Y",
+        firstDayOfWeek: 1,
+      });
+      expect(onchange.mock.lastCall?.[0].detail.selectedDates).toEqual([
+        new Date(2026, 11, 24),
+      ]);
+    });
+
+    it("keeps a year before 100", async () => {
+      render(DatePicker, { config: { parseText: naturalDate } });
+      const input = await retype("Start", "2000 years ago");
+      await user.tab();
+      expect(input).toHaveValue("12/02/0026");
+    });
+
+    it("holds its date to the closed days", async () => {
+      render(DatePicker, {
+        config: {
+          parseText: naturalDate,
+          disabledDates: [
+            { from: "12/14/2026", to: "12/18/2026", reason: "Closed" },
+          ],
+        },
+      });
+      const input = await retype("Start", "in 2 weeks");
+      await user.tab();
+      expect(input).toHaveValue("in 2 weeks");
+      expect(screen.getByRole("alert")).toHaveTextContent(
+        "Closed. The next free day is December 19",
+      );
+    });
+
+    it("is asked after a custom `parseDate` too", async () => {
+      render(DatePicker, {
+        config: { parseDate: () => undefined, parseText: naturalDate },
+      });
+      const input = await retype("Start", "tomorrow");
+      await user.tab();
+      expect(input).toHaveValue("12/03/2026");
+    });
+
+    it("reads words in a list", async () => {
+      render(DatePicker, {
+        datePickerType: "multiple",
+        config: { parseText: naturalDate },
+      });
+      const input = await retype("Start", "tomorrow, Dec 24, 2026, in 2 weeks");
+      await user.tab();
+      expect(input).toHaveValue("12/03/2026, 12/24/2026, 12/16/2026");
+    });
+  });
 
   it("sets a pasted date on Enter, before the next one submits", async () => {
     render(DatePicker);

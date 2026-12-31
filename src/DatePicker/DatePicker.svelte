@@ -326,6 +326,16 @@
   export let parseDate = undefined;
 
   /**
+   * Read typed text that isn't a date in digits or with the name of a month.
+   * Set it to `naturalDate` for words such as "in 2 weeks". It is asked last,
+   * and only for what a person types. Return `undefined` for text that isn't
+   * a date. The time of the date is dropped.
+   * Only works with the "single", "range", and "multiple" date picker types.
+   * @type {undefined | ((text: string, context: import("./natural-date.js").ParseTextContext) => Date | undefined)}
+   */
+  export let parseText = undefined;
+
+  /**
    * Format a date for the field. Receives the date and the format in use.
    * @type {undefined | ((date: Date, format: string) => string)}
    */
@@ -1899,6 +1909,7 @@
   $: propOptions = {
     closeOnSelect,
     parseDate,
+    parseText,
     formatDate,
     conjunction,
     shorthandCurrentMonth: monthLabel === "short",
