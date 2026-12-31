@@ -66,6 +66,7 @@
     labelText="Transport contract"
     annotations={threads}
     open
+    readonly
     goneText="This text is no longer in the contract"
     on:reanchor={({ detail }) => {
       threads = threads.map((thread) => ({

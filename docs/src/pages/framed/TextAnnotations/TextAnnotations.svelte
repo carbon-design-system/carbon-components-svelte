@@ -129,6 +129,19 @@
     annotations={threads}
     bind:activeId
     goneText="This text is no longer in the contract"
+    on:comment={({ detail }) => {
+      const { text, mentions, ...anchor } = detail;
+      threads = [
+        ...threads,
+        {
+          id: crypto.randomUUID(),
+          ...anchor,
+          comments: [
+            { id: crypto.randomUUID(), author: me, date: now, text, mentions },
+          ],
+        },
+      ];
+    }}
     on:reanchor={({ detail }) => {
       for (const { id, ...anchor } of detail.changes) change(id, anchor);
     }}
