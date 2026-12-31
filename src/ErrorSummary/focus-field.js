@@ -20,8 +20,8 @@ function isShown(element) {
 
 /**
  * The control a field id stands for: the element itself when it is a
- * control, else the first shown control inside it (the checked radio of a
- * radio group, if any).
+ * control, else the checked radio inside it, the first shown control with an
+ * error, or the first shown control.
  * @param {HTMLElement} target
  * @returns {HTMLElement | null}
  */
@@ -29,10 +29,17 @@ export function resolveControl(target) {
   if (target.matches(CONTROL)) return target;
   const checked = target.querySelector('input[type="radio"]:checked');
   if (checked && isShown(checked)) return /** @type {HTMLElement} */ (checked);
-  for (const control of target.querySelectorAll(CONTROL)) {
-    if (isShown(control)) return /** @type {HTMLElement} */ (control);
-  }
-  return null;
+  const controls = /** @type {HTMLElement[]} */ ([
+    ...target.querySelectorAll(CONTROL),
+  ]);
+  return (
+    controls.find(
+      (control) =>
+        control.getAttribute("aria-invalid") === "true" && isShown(control),
+    ) ??
+    controls.find(isShown) ??
+    null
+  );
 }
 
 /**

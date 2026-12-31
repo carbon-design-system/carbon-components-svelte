@@ -559,9 +559,17 @@
     });
   }
 
+  $: minMessage = messageFor("min", result.min, translateWithId, format);
+  $: maxMessage = messageFor("max", result.max, translateWithId, format);
+  // `createForm` passes the message of a field back as `invalidText`. It
+  // belongs on that field, not on the whole range.
+  $: isFieldMessage =
+    invalid &&
+    invalidText !== "" &&
+    (invalidText === minMessage || invalidText === maxMessage);
   $: ({ showInvalid: showGroupInvalid, showWarn: showGroupWarn } =
     resolveValidationVisibility({
-      invalid,
+      invalid: invalid && !isFieldMessage,
       warn,
       disabled: effectiveDisabled,
       readonly,
@@ -590,8 +598,12 @@
   $: legendId = `legend-${id}`;
   $: minId = `${id}-min`;
   $: maxId = `${id}-max`;
-  $: minText = messageFor("min", shown.min, translateWithId, format);
-  $: maxText = messageFor("max", shown.max, translateWithId, format);
+  $: minText = isFieldMessage
+    ? minMessage
+    : messageFor("min", shown.min, translateWithId, format);
+  $: maxText = isFieldMessage
+    ? maxMessage
+    : messageFor("max", shown.max, translateWithId, format);
   // "Minimum" alone names a field in the group; "Minimum Price" names it
   // wherever the controls are listed apart from the legend.
   $: minAriaLabel = [minLabelText, labelText].filter(Boolean).join(" ");
@@ -611,17 +623,14 @@
   /** @type {null | HTMLInputElement} */
   let maxRef = null;
   // A form can't submit a range the component calls invalid.
-  $: minRef?.setCustomValidity(
-    messageFor("min", result.min, translateWithId, format),
-  );
-  $: maxRef?.setCustomValidity(
-    messageFor("max", result.max, translateWithId, format),
-  );
+  $: minRef?.setCustomValidity(minMessage);
+  $: maxRef?.setCustomValidity(maxMessage);
 </script>
 
 <div
   use:fieldsetDisabled={(isDisabled) => (inDisabledFieldset = isDisabled)}
   bind:this={ref}
+  {id}
   class:bx--form-item={true}
   class:bx--number-range-input={true}
   class:bx--number-range-input--fluid={isFluid}
