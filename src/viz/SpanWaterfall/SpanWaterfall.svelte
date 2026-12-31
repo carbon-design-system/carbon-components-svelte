@@ -102,6 +102,15 @@
   export let domain = undefined;
 
   /**
+   * Specify moments to mark with a line over all rows, such as now or a
+   * deadline. `x` is a time like a span's `start`. One outside the time range
+   * is not drawn. `kind` sets the color. A mark without a `label` is not told
+   * to screen readers.
+   * @type {ReadonlyArray<{ x: import("./span-geometry.js").TimeLike; label?: string; kind?: "error" | "warning" | "success" | "info" }>}
+   */
+  export let markers = [];
+
+  /**
    * Specify a color per group: a semantic name such as `"warning"`, a
    * categorical index, a viz token name, or any CSS color. Groups not named
    * take the categorical colors in first-seen order.
@@ -195,11 +204,14 @@
   import { getIconContext } from "../../utils/icon-context.js";
   import { getDateTimeFormatter } from "../../utils/intl-formatter-cache.js";
   import { overflowTitle } from "../../utils/overflow-title.js";
+  import { labelWidth } from "../Chart/label-layout.js";
   import { toAccessor } from "../utils/accessor.js";
   import { formatDuration, resolveFormat } from "../utils/format-compact.js";
   import { getPageColors } from "../utils/page-colors.js";
+  import { observeResize } from "../utils/resize-pool.js";
   import { rovingButtons } from "../utils/roving-buttons.js";
-  import { buildSpans } from "./span-geometry.js";
+  import { isCovered, placeMarks } from "./mark-layout.js";
+  import { buildSpans, toTime } from "./span-geometry.js";
 
   /** Start and width of each skeleton bar. */
   const SKELETON = [
@@ -216,6 +228,13 @@
   const dispatch = createEventDispatcher();
 
   let focused = "";
+  let axisWidth = 640;
+  let rowsHeight = 0;
+  /**
+   * The width of each label of a mark, once it is drawn.
+   * @type {Record<string, number>}
+   */
+  let labelWidths = {};
 
   $: tree = buildSpans(data, {
     id: toAccessor(id),
@@ -278,6 +297,12 @@
     if (typeof value !== "number") return String(value ?? "");
     return resolveFormat(column.format ?? {}, locale)(value);
   };
+  $: marks = placeMarks(
+    readMarks(markers, tree.domain, axisWidth, labelWidths),
+    axisWidth,
+  );
+  $: markRows = Math.max(0, ...marks.map(({ row }) => row));
+  $: named = marks.filter((mark) => mark.label);
   // Every button of the first column is in one tab stop.
   $: stops = tree.rows.flatMap((row) => [
     ...(row.branch ? [`toggle ${row.key}`] : []),
@@ -286,6 +311,79 @@
   $: tabStop =
     [focused, `select ${selected}`].find((stop) => stops.includes(stop)) ??
     stops[0];
+
+  /**
+   * @param {typeof markers} given
+   * @param {[number, number]} domain
+   * @param {number} width
+   * @param {Record<string, number>} widths
+   */
+  function readMarks(given, [from, to], width, widths) {
+    return given
+      .map(({ x, label: text = "", kind }) => {
+        const pct = ((toTime(x) - from) / Math.max(to - from, 1)) * 100;
+        return {
+          label: text,
+          kind,
+          pct,
+          x: (pct / 100) * width,
+          width: text ? (widths[text] ?? labelWidth(text)) : 0,
+        };
+      })
+      .filter(({ pct }) => pct >= 0 && pct <= 100)
+      .sort((a, b) => a.x - b.x);
+  }
+
+  /**
+   * @param {{ pct: number; label: string }} tick
+   * @param {number} index
+   * @param {number} width
+   */
+  function tickExtent({ pct, label: text }, index, width) {
+    const own = labelWidth(text);
+    const from = (pct / 100) * width - (index === 0 ? 0 : own / 2);
+    return { from, to: from + own };
+  }
+
+  /**
+   * @param {HTMLElement} node
+   * @param {(width: number, height: number) => void} onSize
+   */
+  function measure(node, onSize) {
+    let report = onSize;
+    return {
+      update(/** @type {typeof onSize} */ next) {
+        report = next;
+      },
+      destroy: observeResize(node, (width, height) => report(width, height)),
+    };
+  }
+
+  /**
+   * A new text can have the size of the old one, as the minutes of a clock do,
+   * so a change of the text is measured too.
+   *
+   * @param {HTMLElement} node
+   * @param {string} label
+   */
+  function measureLabel(node, label) {
+    let text = label;
+    /** @param {number} width */
+    const keep = (width) => {
+      if (labelWidths[text] === width) return;
+      const drawn = Object.entries(labelWidths).filter(([key]) =>
+        named.some((mark) => mark.label === key),
+      );
+      labelWidths = { ...Object.fromEntries(drawn), [text]: width };
+    };
+    return {
+      update(/** @type {string} */ next) {
+        text = next;
+        keep(node.offsetWidth);
+      },
+      destroy: observeResize(node, keep),
+    };
+  }
 
   /** @param {number} index */
   function moveTo(index) {
@@ -319,9 +417,19 @@
   class:bx--viz-spans--lg={size === "lg"}
   class:bx--viz-spans--tree={ready && tree.rows.some((row) => row.branch)}
   class:bx--viz-spans--selectable={selectable}
+  class:bx--viz-spans--marked={marks.length > 0}
   aria-busy={loading ? "true" : undefined}
   {...$$restProps}
 >
+  {#if ready && named.length > 0}
+    <ul class:bx--visually-hidden={true}>
+      <!-- eslint-disable svelte/no-index-key -- a mark has no id -->
+      {#each named as mark, i (i)}
+        <!-- eslint-enable svelte/no-index-key -->
+        <li>{mark.label}</li>
+      {/each}
+    </ul>
+  {/if}
   <div class:bx--viz-spans__scroll={true}>
     <table
       class:bx--viz-spans__table={true}
@@ -352,7 +460,11 @@
           {/each}
         </tr>
       </thead>
-      <tbody>
+      <tbody
+        use:measure={(_, height) => {
+          rowsHeight = height;
+        }}
+      >
         {#if loading}
           <!-- eslint-disable svelte/no-index-key -- skeleton rows are placeholders -->
           {#each SKELETON as [from, width], i (i)}
@@ -517,13 +629,45 @@
           <tr>
             <td></td>
             <td class:bx--viz-spans__time={true}>
-              <div class:bx--viz-spans__axis={true}>
-                {#each tree.ticks as tick (tick.value)}
+              <div
+                class:bx--viz-spans__axis={true}
+                style:--bx-viz-mark-rows={markRows || undefined}
+                use:measure={(width) => {
+                  axisWidth = width;
+                }}
+              >
+                {#each tree.ticks as tick, i (tick.value)}
                   <span
                     class:bx--viz-spans__tick={true}
+                    class:bx--viz-spans__tick--covered={isCovered(
+                      tickExtent(tick, i, axisWidth),
+                      marks,
+                    )}
                     style:--bx-viz-start={tick.pct}
                     ><bdi>{tick.label}</bdi></span
                   >
+                {/each}
+                <!-- eslint-disable svelte/no-index-key -- a mark has no id -->
+                {#each marks as mark, i (i)}
+                  <!-- eslint-enable svelte/no-index-key -->
+                  <div
+                    class:bx--viz-spans__mark={true}
+                    class:bx--viz-spans__mark--before={mark.before}
+                    class:bx--viz-spans__mark--error={mark.kind === "error"}
+                    class:bx--viz-spans__mark--warning={mark.kind === "warning"}
+                    class:bx--viz-spans__mark--success={mark.kind === "success"}
+                    class:bx--viz-spans__mark--info={mark.kind === "info"}
+                    style:--bx-viz-start={mark.pct}
+                    style:--bx-viz-mark-row={mark.row || undefined}
+                    style:--bx-viz-rows-size="{rowsHeight}px"
+                  >
+                    {#if mark.label}
+                      <bdi
+                        class:bx--viz-spans__mark-label={true}
+                        use:measureLabel={mark.label}>{mark.label}</bdi
+                      >
+                    {/if}
+                  </div>
                 {/each}
               </div>
             </td>

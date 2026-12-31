@@ -224,6 +224,12 @@
     .#{$prefix}--viz-spans--selectable .#{$prefix}--viz-spans__row:hover {
       background: $layer-hover;
     }
+
+    .#{$prefix}--viz-spans--marked.#{$prefix}--viz-spans--selectable
+      .#{$prefix}--viz-spans__row:hover
+      .#{$prefix}--viz-spans__duration {
+      background: $layer-hover;
+    }
   }
 
   .#{$prefix}--viz-spans--selectable .#{$prefix}--viz-spans__row--selected {
@@ -233,7 +239,7 @@
   .#{$prefix}--viz-spans__axis {
     position: relative;
     container-type: inline-size;
-    block-size: to-rem(20px);
+    block-size: calc(#{to-rem(20px)} + var(--bx-viz-mark-rows, 0) * #{to-rem(16px)});
     border-block-start: to-rem(1px) solid $border-strong;
     color: $text-secondary;
   }
@@ -243,6 +249,76 @@
     top: to-rem(3px);
     left: calc(var(--bx-viz-start) * 1%);
     transform: translateX(-50%);
+  }
+
+  .#{$prefix}--viz-spans__tick--covered {
+    visibility: hidden;
+  }
+
+  // From the top of the rows, 3px over the axis with its padding and border,
+  // to the row of its label below.
+  .#{$prefix}--viz-spans__mark {
+    position: absolute;
+    top: calc(-1 * var(--bx-viz-rows-size, 0px) - #{to-rem(3px)});
+    left: calc(var(--bx-viz-start) * 1%);
+    background: $border-inverse;
+    block-size: calc(
+      var(--bx-viz-rows-size, 0px) + #{to-rem(22px)} +
+        var(--bx-viz-mark-row, 0) * #{to-rem(16px)}
+    );
+    color: $text-primary;
+    font-weight: 600;
+    inline-size: to-rem(1px);
+    pointer-events: none;
+  }
+
+  .#{$prefix}--viz-spans__mark-label {
+    position: absolute;
+    bottom: 0;
+    left: to-rem(6px);
+    white-space: nowrap;
+  }
+
+  .#{$prefix}--viz-spans__mark--before .#{$prefix}--viz-spans__mark-label {
+    right: to-rem(6px);
+    left: auto;
+  }
+
+  @each $kind,
+    $color
+      in (
+        "error": $support-error,
+        "warning": $support-warning,
+        "success": $support-success,
+        "info": $support-info
+      )
+  {
+    .#{$prefix}--viz-spans__mark--#{$kind} {
+      background: $color;
+      inline-size: to-rem(2px);
+    }
+  }
+
+  .#{$prefix}--viz-spans__mark--error {
+    color: $text-error;
+  }
+
+  // A line stops at the length of a bar and goes on after it.
+  .#{$prefix}--viz-spans--marked .#{$prefix}--viz-spans__scroll {
+    isolation: isolate;
+  }
+
+  .#{$prefix}--viz-spans--marked .#{$prefix}--viz-spans__duration {
+    z-index: 1;
+    background: var(--bx-viz-surface, #{$background});
+    margin-left: to-rem(-2px);
+    padding-inline: to-rem(2px);
+  }
+
+  .#{$prefix}--viz-spans--marked.#{$prefix}--viz-spans--selectable
+    .#{$prefix}--viz-spans__row--selected
+    .#{$prefix}--viz-spans__duration {
+    background: $layer-selected;
   }
 
   // The first label would hang off the track.
@@ -304,6 +380,25 @@
 
     .#{$prefix}--viz-spans__row--critical .#{$prefix}--viz-spans__bar {
       box-shadow: 0 0 0 to-rem(2px) CanvasText;
+    }
+
+    .#{$prefix}--viz-spans__mark {
+      background: CanvasText;
+      forced-color-adjust: none;
+    }
+
+    .#{$prefix}--viz-spans__mark-label {
+      color: CanvasText;
+    }
+
+    .#{$prefix}--viz-spans--marked .#{$prefix}--viz-spans__duration {
+      background: Canvas;
+    }
+
+    .#{$prefix}--viz-spans--marked.#{$prefix}--viz-spans--selectable
+      .#{$prefix}--viz-spans__row--selected
+      .#{$prefix}--viz-spans__duration {
+      background: Highlight;
     }
 
     .#{$prefix}--viz-spans--selectable .#{$prefix}--viz-spans__row--selected {

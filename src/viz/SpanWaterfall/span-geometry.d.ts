@@ -90,6 +90,9 @@ export type SpanTree<T> = {
   rows: SpanRow<T>[];
 };
 
+/** Milliseconds, or `NaN` without a usable time. */
+export function toTime(value: TimeLike | undefined): number;
+
 /**
  * Order spans as a tree and place each on a shared time scale. The critical
  * path runs from each root through whichever child ends last. A span without

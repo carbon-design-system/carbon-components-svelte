@@ -967,6 +967,7 @@ export const exempt: Exemptions = {
   "SpanWaterfall.collapsed": NO_REFERENCE_CHECK,
   "SpanWaterfall.columns": NO_REFERENCE_CHECK,
   "SpanWaterfall.data": NO_REFERENCE_CHECK,
+  "SpanWaterfall.markers": NO_REFERENCE_CHECK,
   "Sparkline.values": NO_REFERENCE_CHECK,
   "StackedBar.data": NO_REFERENCE_CHECK,
   "StageCompare.data": NO_REFERENCE_CHECK,
