@@ -202,6 +202,7 @@
   import { nextEnabledIndex } from "../utils/move-index.js";
   import { noop } from "../utils/noop.js";
   import { rovingFocus } from "../utils/roving-focus.js";
+  import { scrolledOffset } from "../utils/scrolled-offset.js";
   import { normalizeFieldSize } from "../utils/size-aliases.js";
   import { insertByDomOrder } from "../utils/sort-by-dom-order.js";
   import { tooltipPlacement } from "../utils/tooltip-align.js";
@@ -541,8 +542,8 @@
       const right = (flipped !== rtl) !== fitFlip;
 
       if (!effectivePortalMenu) {
-        // Menu is a button sibling; position from offsetTop/offsetLeft.
-        const { offsetTop, offsetLeft } = buttonRef;
+        // The menu is a sibling of the button.
+        const { top: offsetTop, left: offsetLeft } = scrolledOffset(buttonRef);
         const menu = /** @type {HTMLUListElement} */ (menuRef);
         // Read before writing: a read after a style write lays the page out
         // a second time.
