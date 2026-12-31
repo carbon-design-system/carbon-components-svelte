@@ -225,7 +225,7 @@
    * @property {"start" | "end"} [columnPinned] - Keep the column in view at an edge of the table while the rest scrolls. The column shows at that edge, wherever it is in `headers`. Give it a `width`.
    * @property {number} [print] - Width of the column on paper, in pixels. Defaults to 104. The table needs `print`.
    * @property {"start" | "end"} [columnAlign] - Horizontal alignment of the column header and cells. Logical, so `end` is the right edge in LTR and the left edge in RTL. Defaults to `"start"`.
-   * @property {"number"} [kind] - `"number"` puts the header and cells at the right edge in both directions, writes numbers in the table's `locale`, and shows a dash for `null` and `undefined`. `columnAlign` has no effect with it. `display` and the `cell` slot replace the text.
+   * @property {"number"} [kind] - `"number"` puts the header and cells at the right edge in both directions, writes numbers in the table's `locale`, and shows a dash for `null` and `undefined`. A sort puts these last in both directions. `columnAlign` has no effect with it. `display` and the `cell` slot replace the text.
    * @property {Intl.NumberFormatOptions} [format] - How a `kind: "number"` column writes its numbers. Thousands are separated in every locale unless you set `useGrouping`.
    * @property {"text" | "number" | true} [editable] - Let the reader change the column's values, in a text or a number field. `true` leaves the field to the `editCell` slot. Has no effect with `virtualize`.
    * @property {"sum" | "average" | "min" | "max" | ((rows: ReadonlyArray<Row>) => DataTableValue)} [summary] - With `groupBy`, the column's total on each group's heading. `display` formats it, called without a row.
@@ -256,7 +256,7 @@
    * @property {"start" | "end"} [columnPinned] - Keep the column in view at an edge of the table while the rest scrolls. The column shows at that edge, wherever it is in `headers`. Give it a `width`.
    * @property {number} [print] - Width of the column on paper, in pixels. Defaults to 104. The table needs `print`.
    * @property {"start" | "end"} [columnAlign] - Horizontal alignment of the column header and cells. Logical, so `end` is the right edge in LTR and the left edge in RTL. Defaults to `"start"`.
-   * @property {"number"} [kind] - `"number"` puts the header and cells at the right edge in both directions, writes numbers in the table's `locale`, and shows a dash for `null` and `undefined`. `columnAlign` has no effect with it. `display` and the `cell` slot replace the text.
+   * @property {"number"} [kind] - `"number"` puts the header and cells at the right edge in both directions, writes numbers in the table's `locale`, and shows a dash for `null` and `undefined`. A sort puts these last in both directions. `columnAlign` has no effect with it. `display` and the `cell` slot replace the text.
    * @property {Intl.NumberFormatOptions} [format] - How a `kind: "number"` column writes its numbers. Thousands are separated in every locale unless you set `useGrouping`.
    * @property {"sum" | "average" | "min" | "max" | ((rows: ReadonlyArray<Row>) => DataTableValue)} [summary] - With `groupBy`, the column's total on each group's heading. `display` formats it, called without a row.
    */
@@ -482,7 +482,8 @@
    * Group rows by a column key, or by the name a function returns. Each
    * group starts with a heading: its name, the number of rows and the totals
    * of the columns with a `summary`. Groups follow the order of their first
-   * row in `rows`, and a sort by the same key sorts them.
+   * row in `rows`. A sort by the same key sorts them, and a sort by a column
+   * with a `summary` sorts them by their total.
    * @type {DataTableKey<Row> | ((row: Row) => string) | undefined}
    */
   export let groupBy = undefined;
@@ -1173,7 +1174,12 @@
   } from "./pinned-columns.js";
   import { createPrintView } from "./print-view.js";
   import { copyChanges, messagesOf, withChanges } from "./row-edit.js";
-  import { setSortRule, sortRows, sortRulesEqual } from "./sort-rules.js";
+  import {
+    setSortRule,
+    sortGroups,
+    sortRows,
+    sortRulesEqual,
+  } from "./sort-rules.js";
 
   const { ChevronRight = BuiltinChevronRight, Draggable = BuiltinDraggable } =
     getIconContext();
@@ -2319,6 +2325,8 @@
       direction,
       ascending: direction === "ascending",
       compare: typeof compare === "function" ? compare : undefined,
+      number: header && !header.empty && header.kind === "number",
+      summary: header && !header.empty ? header.summary : undefined,
     };
   });
   $: sorting = activeRules.length > 0;
@@ -2403,21 +2411,15 @@
 
   /** @type {ReadonlyArray<RowGroup<Row>>} */
   const NO_GROUPS = [];
-  // A sort moves rows inside their group, or the groups when it sorts by them.
-  $: groupRule = activeRules.findIndex(({ key }) => key === groupBy);
-  $: groups =
+  // A sort moves rows inside their group. By the grouped column, or by one
+  // with a total, it moves the groups too.
+  $: groupsInOrder =
     groupBy === undefined
       ? NO_GROUPS
-      : groupRows(
-          sortedRows,
-          groupBy,
-          groupRule === -1
-            ? stableRows
-            : groupRule === 0 || externalSort
-              ? sortedRows
-              : sortRows($tableRows, [activeRules[groupRule]], sort),
-          (name) => groupId(id, name),
-        );
+      : groupRows(sortedRows, groupBy, stableRows, (name) => groupId(id, name));
+  $: groups = externalSort
+    ? groupsInOrder
+    : sortGroups(groupsInOrder, activeRules, groupBy, sort);
   $: syncDisplayedRowIds(
     (hasGroups
       ? groups.flatMap(({ name, rows }) =>

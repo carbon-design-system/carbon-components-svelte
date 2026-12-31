@@ -1,5 +1,9 @@
 // @ts-check
-import { compareValues, resolvePath } from "./data-table-utils.js";
+import {
+  compareValues,
+  resolvePath,
+  summarizeColumn,
+} from "./data-table-utils.js";
 
 /** @typedef {import("./sort-rules.js").SortRule} SortRule */
 
@@ -56,29 +60,104 @@ export function setSortRule(rules, key, direction, add = false) {
 }
 
 /**
+ * @template Row
+ * @typedef {(a: any, b: any, context: { key: any; ascending: boolean; row_a: Row; row_b: Row }) => number} TableComparator
+ */
+
+/** @param {unknown} value */
+const isMissing = (value) =>
+  value === null || value === undefined || value === "" || Number.isNaN(value);
+
+/**
+ * Puts a missing value last. The direction of the sort doesn't matter.
+ * @param {unknown} a
+ * @param {unknown} b
+ * @returns {number | undefined} `undefined` when both have a value
+ */
+function compareMissing(a, b) {
+  const missing = isMissing(a);
+  if (missing || isMissing(b)) return Number(missing) - Number(isMissing(b));
+}
+
+/**
+ * @template Row
+ * @param {any} a
+ * @param {any} b
+ * @param {import("./sort-rules.js").ActiveSortRule} rule
+ * @param {TableComparator<Row> | undefined} tableSort
+ * @param {Row} rowA
+ * @param {Row} rowB
+ */
+function compareBy(a, b, rule, tableSort, rowA, rowB) {
+  const { key, ascending, compare, number } = rule;
+  if (!tableSort || compare) {
+    const missing = number && !compare ? compareMissing(a, b) : undefined;
+    return missing ?? compareValues(a, b, ascending, compare);
+  }
+  const order = tableSort(a, b, { key, ascending, row_a: rowA, row_b: rowB });
+  return ascending ? order : -order;
+}
+
+/**
  * Sorts by the first rule. Rows that are equal there go by the next one, and
  * rows that are equal in every rule keep their order.
  * @template {Record<string, unknown>} Row
  * @param {ReadonlyArray<Row>} rows
  * @param {ReadonlyArray<import("./sort-rules.js").ActiveSortRule>} rules
- * @param {((a: any, b: any, context: { key: any; ascending: boolean; row_a: Row; row_b: Row }) => number) | undefined} tableSort
+ * @param {TableComparator<Row> | undefined} tableSort
  * @returns {ReadonlyArray<Row>}
  */
 export function sortRows(rows, rules, tableSort) {
   if (rules.length === 0) return rows;
   return [...rows].sort((rowA, rowB) => {
-    for (const { key, path, ascending, compare } of rules) {
-      const a = resolvePath(rowA, path);
-      const b = resolvePath(rowB, path);
-      let order;
-      if (tableSort && !compare) {
-        order = tableSort(a, b, { key, ascending, row_a: rowA, row_b: rowB });
-        if (!ascending) order = -order;
-      } else {
-        order = compareValues(a, b, ascending, compare);
-      }
+    for (const rule of rules) {
+      const a = resolvePath(rowA, rule.path);
+      const b = resolvePath(rowB, rule.path);
+      const order = compareBy(a, b, rule, tableSort, rowA, rowB);
       if (order) return order;
     }
     return 0;
   });
+}
+
+/**
+ * Sorts groups by the rules that apply to a heading: those of the grouped
+ * column and of columns with a total. A group without a total goes last in
+ * both directions, and groups that are equal in every rule keep their order.
+ * @template {Record<string, unknown>} Row
+ * @template {{ rows: ReadonlyArray<Row> }} Group
+ * @param {ReadonlyArray<Group>} groups
+ * @param {ReadonlyArray<import("./sort-rules.js").ActiveSortRule>} rules
+ * @param {unknown} groupBy
+ * @param {TableComparator<Row> | undefined} tableSort - Gets the first row of each group
+ * @returns {ReadonlyArray<Group>}
+ */
+export function sortGroups(groups, rules, groupBy, tableSort) {
+  const groupRules = rules.filter(
+    ({ key, summary }) => key === groupBy || summary !== undefined,
+  );
+  if (groupRules.length === 0) return groups;
+  return groups
+    .map((group) => ({
+      group,
+      row: group.rows[0],
+      values: groupRules.map(({ key, path, summary }) =>
+        key === groupBy || summary === undefined
+          ? resolvePath(group.rows[0], path)
+          : summarizeColumn(path, summary, group.rows),
+      ),
+    }))
+    .sort((a, b) => {
+      for (const [index, rule] of groupRules.entries()) {
+        const valueA = a.values[index];
+        const valueB = b.values[index];
+        const missing =
+          rule.key === groupBy ? undefined : compareMissing(valueA, valueB);
+        const order =
+          missing ?? compareBy(valueA, valueB, rule, tableSort, a.row, b.row);
+        if (order) return order;
+      }
+      return 0;
+    })
+    .map(({ group }) => group);
 }

@@ -84,11 +84,12 @@ describe("DataTable number columns", () => {
     expect(texts(2)).toEqual(["Free"]);
   });
 
-  it("sorts by the number", async () => {
+  it("sorts by the number, and puts a missing one last", async () => {
     render(DataTableNumberColumn, {
       props: {
         headers: [{ key: "now", value: "Now", kind: "number" }],
         rows: [
+          { id: 0, now: null },
           { id: 1, now: 1000 },
           { id: 2, now: 9 },
           { id: 3, now: -20 },
@@ -96,8 +97,11 @@ describe("DataTable number columns", () => {
       },
     });
 
-    await user.click(screen.getByRole("button", { name: /^Now/ }));
-    expect(texts(1)).toEqual(["−20", "9", "1,000"]);
+    const sort = screen.getByRole("button", { name: /^Now/ });
+    await user.click(sort);
+    expect(texts(1)).toEqual(["−20", "9", "1,000", "–"]);
+    await user.click(sort);
+    expect(texts(1)).toEqual(["1,000", "9", "−20", "–"]);
   });
 
   it("writes group totals and filters like the cells", () => {
