@@ -147,6 +147,18 @@
   /** Set to `true` to visually hide the label text */
   export let hideLabel = false;
 
+  /**
+   * Set to `true` when the field stands for several objects whose values
+   * differ. It shows `mixedText` in place of the selected item, submits
+   * nothing, and `required` doesn't block it. No item is marked in the list,
+   * and choosing any of them dispatches `select`, also the one in
+   * `selectedId`. Leaving the field without a choice changes nothing.
+   */
+  export let mixed = false;
+
+  /** Specify the text to show in the field while `mixed` */
+  export let mixedText = "Mixed";
+
   /** Specify the placeholder text */
   export let placeholder = "";
 
@@ -904,10 +916,25 @@
    * @param {Item} item
    */
   function selectItem(item) {
-    selectedId = item.id;
+    choose(item);
     close("select");
     valueBeforeOpen = "";
     value = itemToString(item);
+  }
+
+  /**
+   * Select an item the user chose.
+   * @param {Item} item
+   */
+  function choose(item) {
+    selectedId = item.id;
+    if (!mixed) return;
+    prevSelectedId = item.id;
+    dispatch("select", { selectedId, selectedItem: item });
+    // The page turns `mixed` off, or the field shows `mixedText` again.
+    tick().then(() => {
+      if (mixed) value = "";
+    });
   }
 
   /**
@@ -1048,6 +1075,11 @@
   // never written to by this component, so it cannot be caught in that race.
   function handleFormReset() {
     if (!ref) return;
+    if (mixed) {
+      value = "";
+      ref.value = "";
+      return;
+    }
     const nextValue = ref.defaultValue;
     const matchedItem = findExactMatch(options, nextValue);
     const nextSelectedId = matchedItem ? matchedItem.id : undefined;
@@ -1063,7 +1095,15 @@
     ref.value = nextValue;
   }
 
+  let prevMixed = mixed;
+
   afterUpdate(() => {
+    if (mixed !== prevMixed) {
+      prevMixed = mixed;
+      valueBeforeOpen = "";
+      if (mixed) value = "";
+      else if (selectedItem) value = itemToString(selectedItem);
+    }
     syncOpenEvent();
     const wasJustOpened = open && !prevOpen;
     prevHighlightedIndex = scheduleHighlightScroll({
@@ -1075,7 +1115,7 @@
       menuWindow,
     });
 
-    if (wasJustOpened && selectedId !== undefined && selectedItem) {
+    if (wasJustOpened && shownId !== undefined && selectedItem) {
       const selectedIndex = filteredItems.findIndex(
         (item) => item.id === selectedId,
       );
@@ -1091,7 +1131,7 @@
       tick().then(() => {
         if (!listRef) return;
         const selectedIndex =
-          selectedId !== undefined && selectedItem
+          shownId !== undefined && selectedItem
             ? filteredItems.findIndex((item) => item.id === selectedId)
             : -1;
         const row = toRowIndex(selectedIndex);
@@ -1139,7 +1179,7 @@
         } else if (!inputHasFocus()) {
           restoreValue(itemToString(selectedItem));
         }
-      } else if (!inputHasFocus() && !allowCustomValue) {
+      } else if (!inputHasFocus() && (mixed || !allowCustomValue)) {
         restoreValue("");
       }
     }
@@ -1150,7 +1190,9 @@
     if (value !== text) value = text;
   }
 
-  $: if (selectedId === undefined) {
+  $: shownId = mixed ? undefined : selectedId;
+  $: if (shownId === undefined) {
+    // Going from one object to several isn't a choice.
     prevSelectedId = selectedId;
     selectedItem = undefined;
   } else {
@@ -1176,7 +1218,9 @@
   // empty in server HTML and until a lazily hydrated island hydrated. Plain
   // top-level code runs once: as a `$:` block, Svelte 3 and 4 re-evaluated it
   // on every keystroke and re-rendered the options.
-  if (!value && selectedId !== undefined) {
+  if (mixed) {
+    value = "";
+  } else if (!value && selectedId !== undefined) {
     const initialItem = items.find((item) => item.id === selectedId);
     if (initialItem) value = itemToString(initialItem);
   }
@@ -1198,7 +1242,7 @@
   $: comboId = `combo-${id}`;
   $: ({ helperId, errorId, warnId, readonlyId } = buildFieldIds(id));
   // Invalid/warn states are suppressed when the combo box is disabled or read-only.
-  $: if (!required || value !== "") requiredError = false;
+  $: if (!required || mixed || value !== "") requiredError = false;
   $: shownInvalidText =
     requiredError && !invalid ? requiredInvalidText : invalidText;
   $: ({ showInvalid, showWarn } = resolveValidationVisibility({
@@ -1463,7 +1507,7 @@
     "bx--combo-box",
     $aiLabelState === "active" && "bx--list-box--ai-label",
     // A clear button shows by the chevron.
-    value && "bx--list-box--clearable",
+    value && !mixed && "bx--list-box--clearable",
     placement === "top" && "bx--list-box--up",
     showWarn && "bx--combo-box--warning",
     readonly && "bx--combo-box--readonly",
@@ -1511,7 +1555,7 @@
   function commitOnLeave(item) {
     valueBeforeOpen = "";
     value = itemToString(item);
-    selectedId = item.id;
+    choose(item);
     return true;
   }
 
@@ -1538,8 +1582,10 @@
    * @returns {boolean}
    */
   function commitExactMatch() {
-    const item = findExactMatch(filteredItems, ref?.value ?? value);
-    if (!item || item.id === selectedId) return false;
+    const text = ref?.value ?? value;
+    if (mixed && text === "") return false;
+    const item = findExactMatch(filteredItems, text);
+    if (!item || item.id === shownId) return false;
     return commitOnLeave(item);
   }
 
@@ -1564,7 +1610,7 @@
       highlightedIndex > -1 &&
       item &&
       !item.disabled &&
-      item.id !== selectedId
+      item.id !== shownId
     ) {
       return commitOnLeave(item);
     }
@@ -1582,10 +1628,10 @@
     // A handler earlier in this same event may have just set `selectedId`,
     // and the `$:` block that derives `selectedItem` has not re-run yet.
     const currentSelectedItem =
-      selectedId === undefined ? undefined : itemsById.get(selectedId);
+      mixed || selectedId === undefined ? undefined : itemsById.get(selectedId);
     if (currentSelectedItem) {
       value = itemToString(currentSelectedItem);
-    } else if (!allowCustomValue) {
+    } else if (mixed || !allowCustomValue) {
       value = "";
     }
   }
@@ -1658,7 +1704,7 @@
       <slot name="labelChildren">{labelText}</slot>
     </label>
   {/if}
-  {#if name}
+  {#if name && !mixed}
     <input
       type="hidden"
       {name}
@@ -1737,11 +1783,11 @@
             : undefined}
           disabled={effectiveDisabled}
           {readonly}
-          {placeholder}
+          placeholder={mixed ? mixedText : placeholder}
           {id}
-          name={inputName}
+          name={mixed ? undefined : inputName}
           {form}
-          {required}
+          required={required && !mixed}
           {...controlProps}
           inputmode={quiet ? "none" : controlProps.inputmode}
           aria-describedby={joinDescribedBy(
@@ -1763,11 +1809,16 @@
             // any old selection so that reset cannot restore its label over
             // the filled text.
             if (effectiveDisabled || readonly || inputHasFocus()) return;
-            const hadSelection = selectedId !== undefined;
-            selectedId = findExactMatch(
+            const hadSelection = shownId !== undefined;
+            const match = findExactMatch(
               options,
               /** @type {HTMLInputElement} */ (event.target).value,
-            )?.id;
+            );
+            if (mixed) {
+              if (match) choose(match);
+              return;
+            }
+            selectedId = match?.id;
             // A match fires `select` reactively. Dropping a selection is a
             // clear, like Escape and the clear button.
             if (hadSelection && selectedId === undefined) {
@@ -1846,14 +1897,14 @@
               if (
                 highlightOrigin === "keyboard" &&
                 highlightedIndex > -1 &&
-                filteredItems[highlightedIndex]?.id !== selectedId
+                filteredItems[highlightedIndex]?.id !== shownId
               ) {
                 open = false;
                 valueBeforeOpen = "";
                 if (filteredItems[highlightedIndex]) {
                   value = itemToString(filteredItems[highlightedIndex]);
                   selectedItem = filteredItems[highlightedIndex];
-                  selectedId = filteredItems[highlightedIndex].id;
+                  choose(selectedItem);
                   if (wasOpen) dispatch("close", { trigger: "select" });
                 }
               } else {
@@ -1866,7 +1917,7 @@
                   valueBeforeOpen = "";
                   selectedItem = matchedItem;
                   value = itemToString(selectedItem);
-                  selectedId = selectedItem.id;
+                  choose(selectedItem);
                   if (wasOpen) dispatch("close", { trigger: "select" });
                 } else if (wasOpen && showCreateOption) {
                   // Novel custom text with no highlight: signal create and
@@ -1944,7 +1995,7 @@
               changePage(event.key === "PageDown" ? 1 : -1);
             } else if (event.key === "Escape") {
               // Dispatch before `clear()` flips `open`, so the guard still sees it open.
-              const hadSelection = selectedId !== undefined;
+              const hadSelection = shownId !== undefined;
               // Clearing a closed field consumes Escape, default included so a
               // native modal `<dialog>` stays open; with nothing to close or
               // clear, it bubbles to an ancestor such as a Modal.
@@ -1955,7 +2006,8 @@
               close("escape-key");
               // Clearing a selection is a clear, like the clear button.
               if (hadSelection) dispatch("clear", event);
-              resetSelection({}, hadSelection);
+              if (mixed) value = "";
+              else resetSelection({}, hadSelection);
             }
           }}
           on:keyup
@@ -1992,7 +2044,7 @@
             class="bx--list-box__invalid-icon bx--list-box__invalid-icon--warning"
           />
         {/if}
-        {#if value}
+        {#if value && (sheet || !mixed)}
           <ListBoxSelection
             on:clear={(event) => {
               // Over the whole screen it clears the search. The selection is
@@ -2103,7 +2155,7 @@
                     {@const indices = foundIndices(found, item)}
                     <ListBoxMenuItem
                       id={optionId}
-                      active={selectedId === item.id}
+                      active={shownId === item.id}
                       disabled={item.disabled}
                       aria-setsize={optionSetSize}
                       aria-posinset={actualIndex + 1}
@@ -2236,7 +2288,7 @@
                   {@const slotIndex = matchIndex ?? index}
                   <ListBoxMenuItem
                     id={optionId}
-                    active={selectedId === item.id}
+                    active={shownId === item.id}
                     disabled={item.disabled}
                     hidden={hideMode && matchIndex === undefined
                       ? true

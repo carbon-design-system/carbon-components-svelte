@@ -1207,6 +1207,13 @@
     },
     {
       "component": "ComboBox",
+      "prop": "mixedText",
+      "type": "string",
+      "default": "Mixed",
+      "defaultKind": "text"
+    },
+    {
+      "component": "ComboBox",
       "prop": "readonlyText",
       "type": "string",
       "default": "Read-only",
@@ -2253,6 +2260,13 @@
       "prop": "loadingText",
       "type": "string",
       "default": "Loading...",
+      "defaultKind": "text"
+    },
+    {
+      "component": "Dropdown",
+      "prop": "mixedText",
+      "type": "string",
+      "default": "Mixed",
       "defaultKind": "text"
     },
     {
@@ -4350,6 +4364,13 @@
     },
     {
       "component": "NumberInput",
+      "prop": "mixedText",
+      "type": "string",
+      "default": "Mixed",
+      "defaultKind": "text"
+    },
+    {
+      "component": "NumberInput",
       "prop": "requiredInvalidText",
       "type": "string",
       "default": "Enter a number",
@@ -5512,6 +5533,13 @@
     },
     {
       "component": "Select",
+      "prop": "mixedText",
+      "type": "string",
+      "default": "Mixed",
+      "defaultKind": "text"
+    },
+    {
+      "component": "Select",
       "prop": "readonlyText",
       "type": "string",
       "default": "Read-only",
@@ -6419,6 +6447,13 @@
       "type": "string | undefined",
       "default": "\"Character limit reached\"",
       "defaultKind": "described"
+    },
+    {
+      "component": "TextInput",
+      "prop": "mixedText",
+      "type": "string",
+      "default": "Mixed",
+      "defaultKind": "text"
     },
     {
       "component": "TextInput",

@@ -44,6 +44,7 @@
    * @event {{ value: null | number, direction: "up" | "down" }} click:stepper - Dispatched when a stepper button is clicked, after the value changed.
    * @event {{ event: FocusEvent, value: null | number }} blur - Dispatched when the field loses focus.
    * @event {{ event: FocusEvent, value: null | number, direction: "up" | "down" }} blur:stepper - Dispatched when a stepper button loses focus.
+   * @event {{ by: number, done: boolean }} adjust - Dispatched instead of `input` and `change` for a step, with `mixed`. Add `by` to the value of each object. A drag on the label dispatches it many times, and a last time with `by: 0` and `done: true`.
    */
 
   /**
@@ -64,6 +65,17 @@
    * @bindable writable
    */
   export let value = null;
+
+  /**
+   * Set to `true` when the field stands for several objects whose values
+   * differ. It shows `mixedText` in place of the value, submits nothing, and
+   * `required` doesn't block it. Typing dispatches `input` and `change` with
+   * one value for all, and a step dispatches `adjust`.
+   */
+  export let mixed = false;
+
+  /** Specify the text to show in the field while `mixed` */
+  export let mixedText = "Mixed";
 
   /** Specify the step increment */
   export let step = 1;
@@ -364,6 +376,10 @@
    * @param {number} [multiplier]
    */
   function updateValue(isIncrementing, multiplier = 1) {
+    if (showsMixed) {
+      adjust((isIncrementing ? 1 : -1) * multiplier, true);
+      return;
+    }
     // When the input is empty (null) or zero and stepStartValue is set,
     // jump directly to stepStartValue on the first step.
     if ((value === null || value === 0) && stepStartValue !== undefined) {
@@ -409,17 +425,28 @@
 
     dispatch("input", value);
     dispatch("change", value);
+    if (mixed) endMixedEdit();
+  }
+
+  /**
+   * @param {number} steps
+   * @param {boolean} done
+   */
+  function adjust(steps, done) {
+    // 0.3, not 0.30000000000000004.
+    dispatch("adjust", { by: Number((steps * step).toPrecision(12)), done });
   }
 
   $: incrementLabel = translateWithId("increment");
   $: decrementLabel = translateWithId("decrement");
   $: autoInvalid =
+    !showsMixed &&
     value !== null &&
     ((min !== undefined && value < min) || (max !== undefined && value > max));
   $: formatter = getFormatter(locale, formatOptions, currency);
   $: money = currency && formatter ? toMoney(formatter) : null;
-  $: startText = money?.isBefore ? money.sign : prefix;
-  $: endText = money && !money.isBefore ? money.sign : suffix;
+  $: startText = showsMixed ? "" : money?.isBefore ? money.sign : prefix;
+  $: endText = showsMixed ? "" : money && !money.isBefore ? money.sign : suffix;
   $: affixes =
     formatter && formatOptions?.style && formatOptions.style !== "decimal"
       ? getAffixes(formatter)
@@ -458,6 +485,19 @@
   let prevFormatter;
   let userInputActive = false;
   let inputFocused = false;
+  // Set while there is typed text in a `mixed` field.
+  let mixedEdited = false;
+  /**
+   * `undefined` when nothing was typed since the last `change`.
+   * @type {undefined | null | number}
+   */
+  let valueBeforeEdit;
+  $: if (!mixed) {
+    mixedEdited = false;
+    valueBeforeEdit = undefined;
+  }
+  $: showsMixed = mixed && !mixedEdited;
+  $: if (showsMixed) textInvalid = false;
   // The user typed or pasted a group separator. Those of a formatted value end
   // up in the wrong place when a digit is deleted, and the digits still count.
   let groupTyped = false;
@@ -471,14 +511,15 @@
   $: if (!held) textInvalidShown = textInvalid;
 
   $: customValid =
-    typeof validate === "function"
+    typeof validate === "function" && !showsMixed
       ? validate(useTextMode ? inputValue : String(value ?? ""), locale)
       : undefined;
 
   $: valueInvalid = computeEffectiveInvalid(invalid, customValid, autoInvalid);
 
   let requiredError = false;
-  $: if (!required || value != null || textInvalid) requiredError = false;
+  $: if (!required || value != null || textInvalid || showsMixed)
+    requiredError = false;
   $: shownInvalidText =
     requiredError && !valueInvalid
       ? requiredInvalidText
@@ -625,6 +666,10 @@
   // keep a read-only field's state.
   function handleFormReset() {
     if (!ref) return;
+    if (showsMixed) {
+      ref.value = "";
+      return;
+    }
     if (readonly) {
       ref.value = useTextMode ? inputValue : String(value ?? "");
       return;
@@ -633,6 +678,15 @@
     groupTyped = false;
     textInvalid = false;
     value = parseText(ref.value);
+  }
+
+  /** The field shows `mixedText` again, unless the page turns `mixed` off. */
+  function endMixedEdit() {
+    mixedEdited = false;
+    valueBeforeEdit = undefined;
+    tick().then(() => {
+      if (showsMixed && ref) ref.value = "";
+    });
   }
 
   /** @param {number} number */
@@ -697,6 +751,12 @@
     const input = /** @type {HTMLInputElement} */ (event.target);
     const pasted =
       /** @type {InputEvent} */ (event).inputType === "insertFromPaste";
+    if (mixed) {
+      if (valueBeforeEdit === undefined) valueBeforeEdit = value;
+      if (showsMixed) inputValue = "";
+      // A native number field has no `value` for text like "-".
+      mixedEdited = input.value !== "" || input.validity.badInput;
+    }
     if (useTextMode) {
       userInputActive = true;
       if (pasted) pastedText = input.value;
@@ -733,7 +793,12 @@
 
   /** @param {Event} event */
   function handleChange(event) {
-    const input = /** @type {HTMLInputElement} */ (event.target);
+    commitText(/** @type {HTMLInputElement} */ (event.target));
+    if (mixed) endMixedEdit();
+  }
+
+  /** @param {HTMLInputElement} input */
+  function commitText(input) {
     userInputActive = false;
     const fromPaste = useTextMode && input.value === pastedText;
     let parsedValue = fromPaste
@@ -792,7 +857,7 @@
     if (readonly || effectiveDisabled) return;
 
     if (
-      useTextMode &&
+      (useTextMode || showsMixed) &&
       !isImeComposition(event) &&
       (event.key === "ArrowUp" || event.key === "ArrowDown")
     ) {
@@ -816,6 +881,10 @@
   let scrubRemainder = 0;
   /** @type {null | number} */
   let scrubStartValue = null;
+  // A drag that began on a mixed field reports steps until its release, also
+  // once the values are equal and `mixed` is off.
+  let scrubMixed = false;
+  let scrubAdjusted = false;
   // 1 when dragging right raises the value, -1 in a right-to-left layout,
   // where the inline end is on the left.
   let scrubSign = 1;
@@ -833,6 +902,8 @@
     scrubLastX = event.clientX;
     scrubRemainder = 0;
     scrubStartValue = value;
+    scrubMixed = showsMixed;
+    scrubAdjusted = false;
     const node =
       event.currentTarget instanceof Element ? event.currentTarget : null;
     scrubSign =
@@ -850,6 +921,11 @@
     const steps = Math.trunc(scrubRemainder / SCRUB_STEP_PIXELS);
     if (!steps) return;
     scrubRemainder -= steps * SCRUB_STEP_PIXELS;
+    if (scrubMixed) {
+      scrubAdjusted = true;
+      adjust(steps * (event.shiftKey ? 10 : 1), false);
+      return;
+    }
     const current = value ?? getDefaultValue(stepStartValue, min);
     const next = roundToStep(
       clamp(current + steps * step * (event.shiftKey ? 10 : 1), min, max),
@@ -867,7 +943,23 @@
 
   /** Dispatch `change` once, if the drag moved the value. */
   function handleScrubEnd() {
-    if (value !== scrubStartValue) dispatch("change", value);
+    if (scrubMixed) {
+      if (scrubAdjusted) adjust(0, true);
+      return;
+    }
+    if (value === scrubStartValue) return;
+    dispatch("change", value);
+    if (mixed) endMixedEdit();
+  }
+
+  /** @param {WheelEvent} event */
+  function handleWheel(event) {
+    if (disableWheel) event.preventDefault();
+    // The browser steps a native number field from the value it holds.
+    if (!showsMixed || useTextMode || readonly || effectiveDisabled) return;
+    if (document.activeElement !== ref || !event.deltaY) return;
+    event.preventDefault();
+    if (!disableWheel) updateValue(event.deltaY < 0);
   }
 
   function handleInputFocus() {
@@ -880,6 +972,12 @@
   /** @param {FocusEvent} event */
   function handleBlur(event) {
     if (isFluid) inputFocused = false;
+    // Typed text that was deleted again changes nothing.
+    if (valueBeforeEdit !== undefined) {
+      userInputActive = false;
+      value = valueBeforeEdit;
+      endMixedEdit();
+    }
     dispatch("blur", { event, value });
   }
 
@@ -916,7 +1014,7 @@
       const previous = value;
       updateValue(isIncrementing);
       repeated = true;
-      if (value === previous) return stopRepeat();
+      if (value === previous && !showsMixed) return stopRepeat();
       repeatTimer = setTimeout(repeat, STEPPER_REPEAT_INTERVAL_MS);
     };
     repeatTimer = setTimeout(repeat, STEPPER_REPEAT_DELAY_MS);
@@ -1029,7 +1127,7 @@
         !isFluid &&
         (readonly ? hideSteppers : showInvalid || showWarn)}
     >
-      {#if useTextMode && name}
+      {#if useTextMode && name && !showsMixed}
         <!-- The visible input shows formatted text (for example 1,234.5);
              submit the number itself, like a native number input. -->
         <input
@@ -1053,9 +1151,11 @@
         }}
         use:reflectDefaultValue={allowEmpty
           ? undefined
-          : useTextMode
-            ? inputValue
-            : value}
+          : showsMixed
+            ? ""
+            : useTextMode
+              ? inputValue
+              : value}
         type={useTextMode || readonly ? "text" : "number"}
         inputmode="decimal"
         aria-errormessage={hasErrorMessage ? errorId : undefined}
@@ -1068,14 +1168,15 @@
         aria-readonly={readonly ? "true" : undefined}
         disabled={effectiveDisabled}
         {id}
-        name={useTextMode ? undefined : name}
+        name={useTextMode || showsMixed ? undefined : name}
         {max}
         {min}
         {step}
-        value={useTextMode ? inputValue : (value ?? "")}
+        value={showsMixed ? "" : useTextMode ? inputValue : (value ?? "")}
         {readonly}
-        {required}
+        required={required && !showsMixed}
         {...controlProps}
+        placeholder={mixed ? mixedText : $$restProps.placeholder}
         aria-describedby={joinDescribedBy(
           startText && prefixId,
           endText && suffixId,
@@ -1103,9 +1204,7 @@
         on:blur={handleBlur}
         on:paste={handlePaste}
         on:paste
-        on:wheel|nonpassive={(event) => {
-          if (disableWheel) event.preventDefault();
-        }}
+        on:wheel|nonpassive={handleWheel}
       />
       {#if readonly && hideSteppers && !isFluid}
         <!-- Read-only steppers stay visible but inert and mark the state
