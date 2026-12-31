@@ -2006,6 +2006,43 @@ test("forced colors: a picked week boxes only its ends", async ({
   expect(middle.outline).toMatch(/^none /);
 });
 
+// Forced colors drop the fills and the grays that tell a calendar's states.
+test("forced colors: a calendar tells its states apart", async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName === "webkit", "WebKit does not force colors");
+  await page.emulateMedia({ forcedColors: "active" });
+  await page.goto("/date-picker-calendar-states.html");
+  const day = '[data-testid="single"] .bx--date-picker__day';
+  const cell = '[data-testid="year"] .bx--date-picker__grid-cell';
+  await expect(page.locator(cell).first()).toBeVisible();
+  const system = await systemColors(page);
+  for (const disabled of [`${day}--disabled`, `${cell}--disabled`]) {
+    const { color } = await style(page, disabled);
+    expect.soft(color, disabled).toBe(system.GrayText);
+  }
+  expect(await style(page, `${cell}--selected`)).toMatchObject({
+    color: system.Highlight,
+    outline: "dotted 1px",
+  });
+  const mark = async (selector: string) =>
+    (await style(page, selector, "::before")).background;
+  expect(await mark(`${day}--described`)).toBe(system.CanvasText);
+  const selected = ".bx--date-picker__day--selected";
+  expect(await mark(`${day}--described${selected}`)).toBe(system.Highlight);
+
+  await page.goto("/date-picker-day-line.html");
+  const warning = page.locator(".bx--date-picker__day--note-warning >> nth=0");
+  await expect(warning).toBeVisible();
+  const note = `.bx--date-picker__day--note${selected}`;
+  expect(await mark(note)).toBe(system.Highlight);
+  await warning.click();
+  const picked = `.bx--date-picker__day--note-warning${selected}`;
+  await expect(page.locator(picked)).toBeVisible();
+  expect(await mark(picked)).toBe(system.Highlight);
+});
+
 // A CountryPicker code box fills with the menu's surface on a selected or
 // hovered row. Forced colors repaint it like any text, also on the
 // `Highlight` row, which opts out of forcing.

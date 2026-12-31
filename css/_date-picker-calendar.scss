@@ -623,6 +623,13 @@
     }
   }
 
+  .#{$prefix}--date-picker__day.#{$prefix}--date-picker__day--disabled,
+  .#{$prefix}--date-picker__grid-cell.#{$prefix}--date-picker__grid-cell--disabled {
+    @include high-contrast-mode {
+      color: GrayText;
+    }
+  }
+
   .#{$prefix}--date-picker__calendar {
     @include high-contrast-mode("outline");
   }
@@ -685,6 +692,10 @@
   .#{$prefix}--date-picker__grid-cell.#{$prefix}--date-picker__grid-cell--selected {
     background-color: $background-brand;
     color: ccs-on-brand();
+
+    @include high-contrast-mode("focus") {
+      outline-style: dotted;
+    }
   }
 
   .#{$prefix}--date-picker__grid-cell--disabled {
@@ -832,6 +843,10 @@
     &[aria-disabled="true"] {
       color: $text-disabled;
       cursor: not-allowed;
+
+      @include high-contrast-mode {
+        color: GrayText;
+      }
     }
   }
 
@@ -935,6 +950,20 @@
 
   .#{$prefix}--date-picker__day.#{$prefix}--date-picker__day--note.#{$prefix}--date-picker__day--selected::before {
     background-color: ccs-on-brand();
+  }
+
+  @media (forced-colors: active) {
+    .#{$prefix}--date-picker__day.#{$prefix}--date-picker__day--described::before,
+    .#{$prefix}--date-picker__day.#{$prefix}--date-picker__day--note::before {
+      background-color: CanvasText;
+    }
+
+    .#{$prefix}--date-picker__day.#{$prefix}--date-picker__day--selected.#{$prefix}--date-picker__day--described::before,
+    .#{$prefix}--date-picker__day.#{$prefix}--date-picker__day--selected.#{$prefix}--date-picker__day--note::before,
+    .#{$prefix}--date-picker__day.#{$prefix}--date-picker__day--today::after,
+    .#{$prefix}--date-picker__grid-cell.#{$prefix}--date-picker__grid-cell--today::after {
+      background-color: Highlight;
+    }
   }
 
   // `datePickerType="week"`: the calendar marks all seven days `--week` and
