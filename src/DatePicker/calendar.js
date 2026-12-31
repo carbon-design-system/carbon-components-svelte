@@ -1,5 +1,6 @@
 // @ts-check
 
+import { RESTORE_EVENT } from "../constants/events.js";
 import { isClosedFocus } from "../utils/closed-focus.js";
 import { isImeComposition } from "../utils/ime-composition.js";
 import { resolveLayoutDirection } from "../utils/inline-direction.js";
@@ -35,6 +36,7 @@ import { readTypedDate } from "./typed-date.js";
  */
 
 /** @typedef {{ dates?: Date[]; missing?: boolean }} Typed */
+/** @typedef {import("./calendar.js").UnreadText} UnreadText */
 
 const PREV_ARROW =
   '<svg width="16px" height="16px" viewBox="0 0 16 16"><polygon points="5,8 10,3 10.7,3.7 6.4,8 10.7,12.3 10,13 "/><rect width="16" height="16" style="fill: none" /></svg>';
@@ -261,34 +263,27 @@ export function createCalendarEngine(element, userConfig = {}) {
   self.rangeEnds = rangeEnds;
 
   /**
-   * Typed text that isn't a date, by the field it stays in.
-   * @type {Map<HTMLInputElement, string>}
+   * Typed text that can't be picked, by the field it stays in.
+   * @type {Map<HTMLInputElement, UnreadText>}
    */
   const unread = new Map();
   self.unreadText = (/** @type {HTMLInputElement} */ input) =>
-    unread.get(input);
+    unread.get(input)?.text;
+  self.unreadValue = (/** @type {HTMLInputElement} */ input) => {
+    const kept = unread.get(input);
+    if (!kept?.closed) return kept?.text;
+    // A list keeps its other days.
+    return isMultiple ? dateString(config.dateFormat) : "";
+  };
 
   /**
    * @param {HTMLInputElement} input
-   * @param {string} [text]
-   * @param {Typed} [typed] What `text` was read as.
+   * @param {UnreadText} [kept]
    */
-  function setUnread(input, text, typed = {}) {
-    if (text === undefined) {
-      if (!unread.delete(input)) return;
-    } else {
-      unread.set(input, text);
-    }
-    const closed = closedDate(typed.dates);
-    config.onUnread?.(
-      input,
-      text,
-      closed && {
-        reason: /** @type {string} */ (closedBy(closed)?.reason),
-        next: findDay(closed, 1, isOpenDay),
-      },
-      typed.missing,
-    );
+  function setUnread(input, kept) {
+    if (kept) unread.set(input, kept);
+    else if (!unread.delete(input)) return;
+    config.onUnread?.(input, kept);
   }
 
   function clearUnread() {
@@ -503,6 +498,7 @@ export function createCalendarEngine(element, userConfig = {}) {
   // The month and quarter grids both show one year.
   const isYearView = pickerMode === "month" || isQuarter;
   const isGridMode = isYearView || pickerMode === "year";
+  const monthsPerCell = isQuarter ? 3 : isYearView ? 1 : 12;
   const isRange = pickerMode === "range";
   const isMultiple = pickerMode === "multiple";
   config.pickerMode = pickerMode;
@@ -550,8 +546,12 @@ export function createCalendarEngine(element, userConfig = {}) {
 
   // --- Dates ------------------------------------------------------------
 
-  /** @param {unknown} input @param {string} [format] */
-  function setSelectedDate(input, format) {
+  /**
+   * @param {unknown} input
+   * @param {string} [format]
+   * @param {typeof isEnabled} [fits]
+   */
+  function setSelectedDate(input, format, fits = isEnabled) {
     /** @type {any[]} */
     let dates = [];
     if (Array.isArray(input)) {
@@ -575,7 +575,7 @@ export function createCalendarEngine(element, userConfig = {}) {
     }
     self.selectedDates = config.allowInvalidPreload
       ? dates
-      : dates.filter((d) => d instanceof Date && isEnabled(d, false));
+      : dates.filter((d) => d instanceof Date && fits(d, false));
     endOnly =
       isRange &&
       self.selectedDates.length === 1 &&
@@ -623,12 +623,7 @@ export function createCalendarEngine(element, userConfig = {}) {
       return true;
     }
     const target = self.parseDate(date, undefined, timeless);
-    if (
-      (min && target && compareDays(target, min) < 0) ||
-      (max && target && compareDays(target, max) > 0)
-    ) {
-      return false;
-    }
+    if (target && isOutside(target)) return false;
     if (!config._enable && config._disable.length === 0) return true;
     if (target === undefined) return false;
     const allow = !!config._enable;
@@ -639,6 +634,50 @@ export function createCalendarEngine(element, userConfig = {}) {
       : !allow;
   }
   self.isEnabled = isEnabled;
+
+  /**
+   * Whether a typed date can be picked. In a week, any day stands for it.
+   *
+   * @param {Date} date
+   * @param {boolean} [timeless]
+   */
+  function isTypeable(date, timeless) {
+    if (isEnabled(date, timeless)) return true;
+    if (pickerMode !== "week") return false;
+    const start = weekStartOf(date);
+    return [0, 1, 2, 3, 4, 5, 6].some((day) =>
+      isEnabled(
+        new Date(start.getFullYear(), start.getMonth(), start.getDate() + day),
+      ),
+    );
+  }
+
+  /**
+   * Whether `date` is before `minDate` or after `maxDate`. A month, quarter
+   * or year that holds the limit is inside.
+   *
+   * @param {Date} date
+   */
+  function isOutside(date) {
+    const { _minDate: min, _maxDate: max } = config;
+    return (
+      (!!min && compareCells(date, min) < 0) ||
+      (!!max && compareCells(date, max) > 0)
+    );
+  }
+
+  /** The month, quarter or year of `date`, counted in cells of the grid. */
+  /** @param {Date} date */
+  function cellIndex(date) {
+    return Math.floor(
+      (date.getFullYear() * 12 + date.getMonth()) / monthsPerCell,
+    );
+  }
+
+  /** @param {Date} a @param {Date} b */
+  function compareCells(a, b) {
+    return isGridMode ? cellIndex(a) - cellIndex(b) : compareDays(a, b);
+  }
 
   /**
    * @param {any} rule
@@ -666,14 +705,7 @@ export function createCalendarEngine(element, userConfig = {}) {
    * @returns {undefined | { reason: string; from?: Date; to?: Date }}
    */
   function closedBy(date) {
-    const { _minDate: min, _maxDate: max } = config;
-    if (
-      config._enable ||
-      (min && compareDays(date, min) < 0) ||
-      (max && compareDays(date, max) > 0)
-    ) {
-      return undefined;
-    }
+    if (config._enable || isOutside(date)) return undefined;
     return config._disable.find(
       (/** @type {any} */ rule) => rule.reason && matchRule(rule, date),
     );
@@ -695,12 +727,40 @@ export function createCalendarEngine(element, userConfig = {}) {
   self.noteOf = noteOf;
 
   /**
-   * The first of typed dates that a rule gives a reason against.
+   * Why the first of typed dates that can't be picked is closed.
    * @param {Date[] | undefined} dates
+   * @returns {UnreadText["closed"]}
    */
-  function closedDate(dates) {
+  function whyClosed(dates) {
     if (config.allowInvalidPreload) return undefined;
-    return dates?.find((date) => closedBy(date));
+    const closed = dates?.find((date) => !isTypeable(date));
+    if (!closed) return undefined;
+    const day = new Date(closed);
+    day.setHours(0, 0, 0, 0);
+    return isOutside(day)
+      ? { min: config._minDate, max: config._maxDate }
+      : { reason: closedBy(day)?.reason, next: nextFree(day) };
+  }
+
+  /**
+   * The next day, or start of a week, month, quarter or year, that can be
+   * picked.
+   *
+   * @param {Date} date
+   */
+  function nextFree(date) {
+    if (!isGridMode) {
+      if (pickerMode !== "week") return findDay(date, 1, isOpenDay);
+      const start = weekStartOf(date);
+      const next = findDay(start, 7, isOpenDay);
+      return next && weekStartOf(next);
+    }
+    const first = Math.floor(date.getMonth() / monthsPerCell);
+    for (let i = 1; i <= 12; i++) {
+      const next = new Date(date.getFullYear(), (first + i) * monthsPerCell);
+      if (isEnabled(next)) return next;
+    }
+    return undefined;
   }
 
   /**
@@ -762,7 +822,7 @@ export function createCalendarEngine(element, userConfig = {}) {
       if (!unread.has(secondInput)) secondInput.value = to;
       if (self.altInput) self.input.value = dateString(config.dateFormat);
     } else if (unread.has(self._input)) {
-      self.input.value = self._input.value;
+      if (self.altInput) self.input.value = self.unreadValue(self._input);
     } else {
       self.input.value = dateString(config.dateFormat);
       if (self.altInput) self.altInput.value = dateString(config.altFormat);
@@ -1362,19 +1422,7 @@ export function createCalendarEngine(element, userConfig = {}) {
       cell.removeAttribute("aria-selected");
       cell.tabIndex = -1;
       const year = date.getFullYear();
-      const outOfRange =
-        (config._minDate &&
-          (isYear
-            ? year < config._minDate.getFullYear()
-            : compareMonths(
-                isQuarter ? new Date(year, i * 3 + 2) : date,
-                config._minDate,
-              ) < 0)) ||
-        (config._maxDate &&
-          (isYear
-            ? year > config._maxDate.getFullYear()
-            : compareMonths(date, config._maxDate) > 0));
-      if (outOfRange) {
+      if (isOutside(date)) {
         cell.classList.add("bx--date-picker__grid-cell--disabled");
         cell.setAttribute("aria-disabled", "true");
       }
@@ -1417,15 +1465,6 @@ export function createCalendarEngine(element, userConfig = {}) {
     if (isYear) {
       decadeRef.textContent = `${start} - ${start + 11}`;
     }
-  }
-
-  /** @param {Date} a @param {Date} b */
-  function compareMonths(a, b) {
-    return (
-      a.getFullYear() * 12 +
-      a.getMonth() -
-      (b.getFullYear() * 12 + b.getMonth())
-    );
   }
 
   // --- Week picker ------------------------------------------------------
@@ -1927,6 +1966,7 @@ export function createCalendarEngine(element, userConfig = {}) {
         selected.getMonth() > self.currentMonth + config.showMonths - 1) &&
       !isRange;
     self.selectedDateElem = target;
+    dropReplaced();
     if (changeView) {
       const isNewYear = self.currentYear !== selected.getFullYear();
       self.currentYear = selected.getFullYear();
@@ -1956,6 +1996,17 @@ export function createCalendarEngine(element, userConfig = {}) {
       self.selectedDateElem?.focus();
     }
     triggerEvent("onChange");
+  }
+
+  /**
+   * A pick takes the place of the typed text it gives a date for, and of the
+   * text in the field that had the focus.
+   */
+  function dropReplaced() {
+    setUnread(self._input);
+    if (secondInput && (secondFocused || rangeEnds()[1])) {
+      setUnread(secondInput);
+    }
   }
 
   /** Clicks on the month or year grids. */
@@ -2020,12 +2071,13 @@ export function createCalendarEngine(element, userConfig = {}) {
    * @param {unknown} date
    * @param {boolean} notify
    * @param {string} [format]
+   * @param {typeof isEnabled} [fits]
    */
-  function applyDate(date, notify, format) {
+  function applyDate(date, notify, format, fits) {
     if ((date !== 0 && !date) || (Array.isArray(date) && date.length === 0)) {
       return clear(notify);
     }
-    setSelectedDate(date, format);
+    setSelectedDate(date, format, fits);
     halfRangePicked = false;
     latestSelectedDate = self.selectedDates[self.selectedDates.length - 1];
     // Redraws the grid, at the selection's month.
@@ -2817,32 +2869,49 @@ export function createCalendarEngine(element, userConfig = {}) {
   }
 
   /**
+   * The dates typed in an input, and its text if any of them can't be picked.
+   * A list then has the ones that can.
+   *
+   * @param {HTMLInputElement} input
+   * @param {string} text
+   * @returns {{ dates?: Date[]; kept?: UnreadText }}
+   */
+  function readInput(input, text) {
+    const { dates, missing } = parseTyped(text, input);
+    const closed = whyClosed(dates);
+    if (dates && !closed) return { dates };
+    return {
+      dates: isMultiple ? dates?.filter((date) => isTypeable(date)) : undefined,
+      kept: { text, closed, missing },
+    };
+  }
+
+  /**
    * Applies what was typed in an input. Range inputs each edit one end.
-   * Text that isn't a date stays, with nothing selected for it.
+   * Text that can't be picked stays. Of a list, the other days are selected.
    *
    * @param {HTMLInputElement} input
    * @param {boolean} [always] Report a change even to the same date.
    */
   function commitTypedValue(input, always = true) {
     const text = input.value;
-    const typed = parseTyped(text, input);
-    const closed = closedDate(typed.dates);
-    const dates = closed ? undefined : typed.dates;
+    const { dates, kept } = readInput(input, text);
     const wasUnread = unread.has(input);
     const before = rangeEnds().map(Number);
-    if (dates) {
-      setUnread(input);
-    } else {
-      setUnread(input, text, typed);
-      report(`${closed ? "Disabled" : "Invalid"} date provided: ${text}`);
+    setUnread(input, kept);
+    if (kept) {
+      report(`${kept.closed ? "Disabled" : "Invalid"} date provided: ${text}`);
     }
     if (!secondInput) {
       const same =
         !!dates &&
+        !kept &&
         !wasUnread &&
         dates.length === self.selectedDates.length &&
         dates.every((date, i) => +date === +self.selectedDates[i]);
-      if (dates?.length) return applyDate(dates, always || !same);
+      if (dates?.length) {
+        return applyDate(dates, always || !same, undefined, isTypeable);
+      }
       emptySelection();
       updateValue();
       if (always || !same) triggerEvent("onChange");
@@ -2863,12 +2932,12 @@ export function createCalendarEngine(element, userConfig = {}) {
    */
   function commitIfEdited(input) {
     const text = input.value.trimEnd();
-    const kept = unread.get(input);
-    // Typing hid the error, and the text is the same again.
-    if (kept !== undefined && kept.trimEnd() === text) {
-      return setUnread(input, kept, parseTyped(kept, input));
-    }
-    if (kept === undefined && text === fieldText(input)) return;
+    const known = unread.get(input);
+    if (known?.text.trimEnd() === text) {
+      // Typing hid the error, and the text is the same again.
+      const { kept } = readInput(input, known.text);
+      if (kept) return setUnread(input, kept);
+    } else if (!known && text === fieldText(input)) return;
     commitTypedValue(input, false);
   }
   self.commitIfEdited = commitIfEdited;
@@ -2891,9 +2960,21 @@ export function createCalendarEngine(element, userConfig = {}) {
    */
   function hideUnread(event) {
     const input = /** @type {HTMLInputElement} */ (event.target);
-    if (unread.has(input) && !isCalendarEvent(event)) {
-      config.onUnread?.(input, undefined);
+    const kept = unread.get(input);
+    if (kept && !isCalendarEvent(event)) {
+      config.onUnread?.(input, { ...kept, hidden: true });
     }
+  }
+
+  /**
+   * Drops a text that `value` doesn't have.
+   * @param {Event} event
+   */
+  function dropUnread(event) {
+    const input = /** @type {HTMLInputElement} */ (event.target);
+    if (!unread.get(input)?.closed) return;
+    setUnread(input);
+    updateValue();
   }
 
   /** @param {FocusEvent} event */
@@ -2983,6 +3064,7 @@ export function createCalendarEngine(element, userConfig = {}) {
     on(self.calendarContainer, "keydown", onKeyDown);
     for (const input of [self._input, secondInput]) {
       on(input, "input", hideUnread);
+      on(input, RESTORE_EVENT, dropUnread);
       if (config.allowInput) on(input, "blur", onBlur);
     }
     bindOpenTriggers();

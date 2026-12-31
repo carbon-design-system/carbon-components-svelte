@@ -6,6 +6,7 @@ const TYPED = {
   CidrInput: "10.0",
   TimePicker: "abc",
   DatePicker: "soon",
+  "DatePicker with maxDate": "12/21/2028",
   "DatePicker with readBack": "12/24/2026",
 };
 

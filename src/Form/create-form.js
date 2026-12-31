@@ -2,6 +2,7 @@
 
 import { tick } from "svelte";
 import { focusField } from "../ErrorSummary/focus-field.js";
+import { RESTORE_EVENT } from "../constants/events.js";
 import { deepEqual } from "../utils/deep-equal.js";
 import { useId } from "../utils/id-scope.js";
 import { isRequiredDraft } from "../utils/required-draft.js";
@@ -716,8 +717,24 @@ export function createForm(options) {
     flush();
   }
 
+  /** @param {string} path */
+  function announceRestore(path) {
+    if (typeof document === "undefined") return;
+    document
+      .getElementById(pathToId(formId, path))
+      ?.dispatchEvent(new Event(RESTORE_EVENT));
+  }
+
+  /** @param {string} path */
+  function undo(path) {
+    announceRestore(path);
+    setValue(path, getIn(saved, path));
+    recheckField(path);
+  }
+
   /** @param {any} [next] */
   function reset(next = saved) {
+    for (const path of pathsById.values()) announceRestore(path);
     sending?.abort();
     sending = undefined;
     for (const path of [...jobs.keys()]) cancelCheck(path);
@@ -1094,7 +1111,7 @@ export function createForm(options) {
     focusError,
     submit,
     reset,
-    undo: (path) => setValue(path, getIn(saved, path)),
+    undo,
     accept,
     merge,
     add,

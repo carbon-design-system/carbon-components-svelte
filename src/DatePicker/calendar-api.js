@@ -4,6 +4,7 @@
  * @typedef {{
  *   open: () => void;
  *   close: () => void;
+ *   clear: () => void;
  *   showMonth: (date: Date) => void;
  *   focusDate: (date: Date) => void;
  *   readonly isOpen: boolean;
@@ -17,12 +18,14 @@
  * instance.
  *
  * @param {import("./calendar.js").CalendarInstance} engine
+ * @param {() => void} clear
  * @returns {DatePickerCalendar}
  */
-export function createCalendarApi(engine) {
+export function createCalendarApi(engine, clear) {
   return {
     open: () => engine.open(),
     close: () => engine.close(),
+    clear,
     showMonth: (date) => engine.jumpToDate(date),
     focusDate: (date) => {
       if (!engine.isOpen) engine.open();

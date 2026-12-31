@@ -4,14 +4,18 @@ import { createForm } from "../../src/Form/create-form.js";
 import { user } from "../utils/user";
 import Fixture from "./CreateFormOwnErrors.test.svelte";
 
-const setup = async (required = {}) => {
+const setup = async (required = {}, initialStart = "", maxDate = "") => {
   const submit = vi.fn();
   const form = createForm({
-    initialValues: { freezes: [{ start: "" }], name: "", tags: [] as string[] },
+    initialValues: {
+      freezes: [{ start: initialStart }],
+      name: "",
+      tags: [] as string[],
+    },
     required,
     submit,
   });
-  render(Fixture, { form });
+  render(Fixture, { form, maxDate: maxDate || undefined });
   await screen.findByRole("dialog", { hidden: true });
   const start = screen.getByLabelText("Start");
   const save = () => user.click(screen.getByRole("button", { name: "Save" }));
@@ -61,6 +65,46 @@ describe("createForm with a field that refuses its text", () => {
     await save();
     await vi.waitFor(() => expect(start).toHaveFocus());
     expect(header).toHaveAttribute("aria-expanded", "true");
+  });
+
+  describe.each(["", "12/02/2027"])("with %j saved", (saved) => {
+    it.each(["reset", "undo"] as const)(
+      "drops a day that can't be picked on %s",
+      async (action) => {
+        const { form, start, save, errors } = await setup(
+          {},
+          saved,
+          "12/31/2027",
+        );
+        await user.clear(start);
+        await user.type(start, "12/21/2028");
+        await save();
+        expect(get(form.errorList)[0].message).toBe(
+          "Enter a date up to December 31, 2027",
+        );
+
+        if (action === "reset") form.reset();
+        else form.undo("freezes.0.start");
+        await vi.waitFor(() => expect(start).toHaveValue(saved));
+        await vi.waitFor(() => expect(errors()).toEqual([]));
+      },
+    );
+  });
+
+  it("says why a day can't be picked after it asked for one", async () => {
+    const { start, save } = await setup(
+      { "freezes.*.start": "Enter a date" },
+      "",
+      "12/31/2027",
+    );
+    await save();
+    await user.type(start, "12/21/2028");
+    await user.tab();
+    await vi.waitFor(() =>
+      expect(start).toHaveAccessibleErrorMessage(
+        "Enter a date up to December 31, 2027",
+      ),
+    );
   });
 
   it("keeps the form's own text for a tag that isn't added yet", async () => {

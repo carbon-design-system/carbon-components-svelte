@@ -232,13 +232,27 @@
   export let disabledDates = [];
 
   /**
-   * The error for a typed date that is disabled with a `reason`. Receives the
-   * reason and the next day that can be picked, such as "January 4", or
-   * `undefined` when there is none within a year.
-   * @type {(reason: string, nextDay: string | undefined) => string}
+   * The error for a typed date that is disabled. Receives the rule's `reason`,
+   * if it has one, and the next day that can be picked, such as "January 4",
+   * or `undefined` when there is none within a year. For the other types it's
+   * the next week, month, quarter, or year.
+   * @type {(reason: string | undefined, nextDay: string | undefined) => string}
    */
   export let disabledDateText = (reason, nextDay) =>
-    nextDay ? `${reason}. The next free day is ${nextDay}` : reason;
+    `${reason ?? `This ${unitOf(datePickerType)} can't be picked`}${nextDay ? `. The next free ${unitOf(datePickerType)} is ${nextDay}` : ""}`;
+
+  /**
+   * The error for a typed date before `minDate` or after `maxDate`. Receives
+   * both in words, such as "January 4, 2027", or `undefined` for one that
+   * isn't set.
+   * @type {(earliest: string | undefined, latest: string | undefined) => string}
+   */
+  export let dateLimitsText = (earliest, latest) =>
+    earliest && latest
+      ? `Enter a date from ${earliest} to ${latest}`
+      : latest
+        ? `Enter a date up to ${latest}`
+        : `Enter a date from ${earliest}`;
 
   /**
    * The text of the button that goes back to today's month, in the line below
@@ -635,7 +649,7 @@
     hasDay,
     hasNumericDayAndMonth,
   } from "./date-readback.js";
-  import { dayInWords, daysInWords } from "./day-words.js";
+  import { daysInWords, freeInWords, limitInWords } from "./day-words.js";
   import { getPropWarnings, getShortWarning } from "./unsupported-options.js";
 
   // The sizes in `_date-picker-calendar.scss`.
@@ -644,6 +658,9 @@
   const CALENDAR_PADDING = 8;
   const DAY_MODES = new Set(["single", "range", "multiple"]);
   const GRID_MODES = new Set(["month", "quarter", "year"]);
+
+  /** What one pick is called. @param {string} type */
+  const unitOf = (type) => (DAY_MODES.has(type) ? "day" : type);
 
   const dispatch = createEventDispatcher();
   const insideModal = getContext(MODAL_CONTEXT_KEY);
@@ -698,20 +715,11 @@
   const sharedLocale = writable(locale);
   const sharedConjunction = writable(conjunction);
   /**
-   * Typed text that isn't a date, in the first and the second input.
-   * @type {import("svelte/store").Writable<[string | undefined, string | undefined]>}
+   * Typed text that can't be picked, in the first and the second input.
+   * `closedText` says why, for a date.
+   * @type {import("svelte/store").Writable<Array<undefined | { text: string; closedText?: string; missing?: boolean; hidden?: boolean }>>}
    */
-  const unreadTexts = writable([undefined, undefined]);
-  /**
-   * Why a typed date can't be picked, in the first and the second input.
-   * @type {import("svelte/store").Writable<[string | undefined, string | undefined]>}
-   */
-  const closedTexts = writable([undefined, undefined]);
-  /**
-   * Whether the calendar has no such day, in the first and the second input.
-   * @type {import("svelte/store").Writable<[boolean | undefined, boolean | undefined]>}
-   */
-  const missingDays = writable([undefined, undefined]);
+  const unreadFields = writable([undefined, undefined]);
   const sharedClearable = writable(clearable);
   const sharedClearButtonLabelText = writable(clearButtonLabelText);
   /**
@@ -768,7 +776,8 @@
   let pendingOptions = null;
   /** @type {import("./calendar.js").CalendarInstance | null} */
   let engine = null;
-  $: calendar = engine ? createCalendarApi(engine) : null;
+  const clearing = { fromCode: clearFromCode };
+  $: calendar = engine ? createCalendarApi(engine, clearing.fromCode) : null;
 
   // A portalled calendar leaves a ThemeZone and a LayoutDirection in the
   // DOM, so it takes the zone's theme class and the direction, as Portal
@@ -943,25 +952,25 @@
   /** @type {number[]} */
   let selectedDatesAtOpen = [];
 
-  /** The string the calendar writes to the input for its current selection. */
+  /** The `value` for the calendar's current selection. */
   function formatSelectedDates() {
     const instance = /** @type {NonNullable<typeof engine>} */ (engine);
     const { dateFormat, conjunction } = instance.config;
     return (
-      instance.unreadText(instance._input) ??
+      instance.unreadValue(instance._input) ??
       instance.selectedDates
         .map((date) => instance.formatDate(date, dateFormat))
         .join(conjunction)
     );
   }
 
-  /** The strings the calendar writes to the start and end inputs. */
+  /** The `valueFrom` and `valueTo` for the calendar's current selection. */
   function formatRangeEnds() {
     const instance = /** @type {NonNullable<typeof engine>} */ (engine);
     return instance.rangeEnds().map((date, i) => {
       const field = /** @type {HTMLInputElement} */ (i ? inputRefTo : inputRef);
       return (
-        instance.unreadText(field) ??
+        instance.unreadValue(field) ??
         (date ? instance.formatDate(date, instance.config.dateFormat) : "")
       );
     });
@@ -979,12 +988,13 @@
   }
 
   function currentDateStr() {
-    return $range
-      ? {
-          from: /** @type {HTMLInputElement} */ (inputRef).value,
-          to: /** @type {HTMLInputElement} */ (inputRefTo).value,
-        }
-      : /** @type {HTMLInputElement} */ (inputRef).value;
+    const from = /** @type {HTMLInputElement} */ (inputRef);
+    if (!$range) return engine?.unreadValue(engine._input) ?? from.value;
+    const to = /** @type {HTMLInputElement} */ (inputRefTo);
+    return {
+      from: engine?.unreadValue(from) ?? from.value,
+      to: engine?.unreadValue(to) ?? to.value,
+    };
   }
 
   /**
@@ -994,8 +1004,11 @@
   function syncRangeValues() {
     if (!$range || !engine) return;
     const [from, to] = formatRangeEnds();
-    if (inputRef?.value === from) valueFrom = from;
-    if (inputRefTo?.value === to) valueTo = to;
+    /** @param {HTMLInputElement | null} input @param {string} end */
+    const isRead = (input, end) =>
+      !!input && input.value === (engine?.unreadText(input) ?? end);
+    if (isRead(inputRef, from)) valueFrom = from;
+    if (isRead(inputRefTo, to)) valueTo = to;
   }
 
   function snapshotCloseBaseline() {
@@ -1153,7 +1166,7 @@
     }
 
     if ((!engine && type === "input") || type === "change") {
-      inputValue.set(value);
+      inputValue.set(engine?.unreadValue(input) ?? value);
     }
 
     if (fromCalendar) return;
@@ -1281,6 +1294,12 @@
     (engine?.altInput ?? inputRef)?.focus();
   }
 
+  function clearFromCode() {
+    engine?.clear(false);
+    writeSelectionToValue();
+    syncSelectedDatesFromCalendar();
+  }
+
   /**
    * Focus alone opens the calendar, which would cover the text that a press
    * on it has just changed.
@@ -1331,6 +1350,22 @@
     return engine
       ? engine.formatDate(date, format)
       : formatWithTokens(date, format, getCalendarLocale(locale));
+  }
+
+  /** @param {NonNullable<import("./calendar.js").UnreadText["closed"]>} closed */
+  function describeClosed(closed) {
+    if ("next" in closed) {
+      const { reason, next } = closed;
+      return disabledDateText(
+        reason,
+        next && freeInWords(next, datePickerType, locale),
+      );
+    }
+    const { min, max } = closed;
+    return dateLimitsText(
+      min && limitInWords(min, datePickerType, locale),
+      max && limitInWords(max, datePickerType, locale),
+    );
   }
 
   /** @type {(input: HTMLInputElement, message: string) => void} */
@@ -1402,9 +1437,7 @@
     dateFormat: sharedDateFormat,
     locale: sharedLocale,
     conjunction: sharedConjunction,
-    unreadTexts,
-    closedTexts,
-    missingDays,
+    unreadFields,
     formatExample,
     setFieldError,
     clearable: sharedClearable,
@@ -1552,21 +1585,13 @@
           mode: /** @type {import("./calendar.js").CalendarMode} */ ($mode),
           rtl: isRtl,
           /** @type {import("./calendar.js").CalendarOptions["onUnread"]} */
-          onUnread: (field, text, closed, missing) => {
-            const closedText =
-              closed &&
-              disabledDateText(
-                closed.reason,
-                closed.next && dayInWords(closed.next, locale),
-              );
-            unreadTexts.update(([from, to]) =>
-              field === inputRefTo ? [from, text] : [text, to],
-            );
-            closedTexts.update(([from, to]) =>
-              field === inputRefTo ? [from, closedText] : [closedText, to],
-            );
-            missingDays.update(([from, to]) =>
-              field === inputRefTo ? [from, missing] : [missing, to],
+          onUnread: (field, unread) => {
+            const next = unread && {
+              ...unread,
+              closedText: unread.closed && describeClosed(unread.closed),
+            };
+            unreadFields.update(([from, to]) =>
+              field === inputRefTo ? [from, next] : [next, to],
             );
           },
           /** @type {import("./calendar.js").CalendarOptions["onNavigate"]} */
@@ -1711,9 +1736,7 @@
     destroyCalendar();
     creationFailed = false;
     prevAppliedOptions = {};
-    unreadTexts.set([undefined, undefined]);
-    closedTexts.set([undefined, undefined]);
-    missingDays.set([undefined, undefined]);
+    unreadFields.set([undefined, undefined]);
     calendarEpoch += 1;
   }
 

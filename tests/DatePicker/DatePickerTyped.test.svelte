@@ -1,3 +1,5 @@
+<svelte:options accessors />
+
 <script lang="ts">
   import DatePicker from "carbon-components-svelte/DatePicker/DatePicker.svelte";
   import DatePickerInput from "carbon-components-svelte/DatePicker/DatePickerInput.svelte";
@@ -9,6 +11,7 @@
     undefined;
   export let config: Partial<ComponentProps<DatePicker>> = {};
   export let field: Partial<ComponentProps<DatePickerInput>> = {};
+  export let calendar: ComponentProps<DatePicker>["calendar"] = null;
   export let value = "";
   export let valueFrom = "";
   export let valueTo = "";
@@ -19,6 +22,7 @@
   <DatePicker
     {datePickerType}
     {displayFormat}
+    bind:calendar
     bind:value
     bind:valueFrom
     bind:valueTo

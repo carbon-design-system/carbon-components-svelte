@@ -1830,6 +1830,13 @@
     },
     {
       "component": "DatePicker",
+      "prop": "dateLimitsText",
+      "type": "(earliest: string | undefined, latest: string | undefined) => string",
+      "default": "(earliest, latest) => earliest && latest\n  ? `Enter a date from ${earliest} to ${latest}`\n  : latest\n    ? `Enter a date up to ${latest}`\n    : `Enter a date from ${earliest}`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "DatePicker",
       "prop": "dayDescription",
       "type": "undefined | ((date: Date) => string | undefined)",
       "default": null,
@@ -1838,8 +1845,8 @@
     {
       "component": "DatePicker",
       "prop": "disabledDateText",
-      "type": "(reason: string, nextDay: string | undefined) => string",
-      "default": "(reason, nextDay) => nextDay ? `${reason}. The next free day is ${nextDay}` : reason",
+      "type": "(reason: string | undefined, nextDay: string | undefined) => string",
+      "default": "(reason, nextDay) => `${reason ?? `This ${unitOf(datePickerType)} can't be picked`}${nextDay ? `. The next free ${unitOf(datePickerType)} is ${nextDay}` : \"\"}`",
       "defaultKind": "function"
     },
     {
