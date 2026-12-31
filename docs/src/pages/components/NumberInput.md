@@ -95,7 +95,7 @@ ensures the user interacts with the input before submitting a value.
 
 ## Prefix and suffix
 
-Set `suffix` for a unit and `prefix` for a sign. Neither is part of `value`. A number with a suffix ends at the unit, so the decimal points of fields in a column line up. When people choose the unit, use an [InputGroup](/components/InputGroup#field-set) with a Select.
+Set `suffix` for a unit and `prefix` for a sign. Neither is part of `value`. A number with a suffix ends at the unit, so the decimal points of fields in a column line up. With `locale` or `allowDecimal`, people can paste them along with the number, as in `16 GiB`. When people choose the unit, use an [InputGroup](/components/InputGroup#field-set) with a Select.
 
 <NumberInput labelText="Timeout" suffix="seconds" hideSteppers value={30} />
 
