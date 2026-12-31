@@ -27,6 +27,12 @@
  * @property {number} setSize - Number of siblings
  * @property {boolean} expandable - Has loaded children, or is a lazy parent
  * @property {boolean} expanded
+ * @property {boolean} [whole] - Stands for its whole branch, first in the branch's column
+ */
+
+/**
+ * @template {{ id: TreeSelectNodeId; disabled?: boolean; hasChildren?: boolean; nodes?: T[] }} T
+ * @typedef {{ parent: T | null, rows: Array<TreeSelectRow<T>> }} TreeSelectColumn
  */
 
 /**
@@ -203,6 +209,88 @@ export function flattenVisible(nodes, expanded) {
   }
 
   return rows;
+}
+
+/**
+ * The columns the menu shows: the top of the tree, and one for each open
+ * branch below it. One branch is open per level. With several expanded, it is
+ * the one on the way to the selected node, or else the first.
+ *
+ * @template {{ id: TreeSelectNodeId; disabled?: boolean; hasChildren?: boolean; nodes?: T[] }} T
+ * @param {ReadonlyArray<T>} nodes
+ * @param {ReadonlySet<TreeSelectNodeId>} expanded
+ * @param {{ way: ReadonlyArray<TreeSelectNodeId>, whole: boolean }} options `way`
+ *   leads to the selected node. With `whole`, a branch's column starts with a
+ *   row for the branch itself, so a branch that has not loaded has one too.
+ * @returns {{ columns: Array<TreeSelectColumn<T>>, openIds: Array<TreeSelectNodeId> }}
+ */
+export function columnsOf(nodes, expanded, { way, whole }) {
+  /** @type {Array<TreeSelectColumn<T>>} */
+  const columns = [];
+  /** @type {Array<TreeSelectNodeId>} */
+  const openIds = [];
+  /** @type {T | null} */
+  let parent = null;
+  let list = nodes;
+
+  while (true) {
+    const depth = columns.length;
+    const open = list.filter((node) => canOpen(node) && expanded.has(node.id));
+    const next = open.find((node) => node.id === way[depth]) ?? open[0];
+    const extra = parent && whole ? 1 : 0;
+    const base = {
+      depth,
+      parentId: parent?.id ?? null,
+      setSize: list.length + extra,
+    };
+    /** @type {Array<TreeSelectRow<T>>} */
+    const rows = list.map((node, index) => ({
+      ...base,
+      node,
+      posInSet: index + 1 + extra,
+      expandable: canOpen(node),
+      expanded: node === next,
+    }));
+    if (parent && whole) {
+      rows.unshift({
+        ...base,
+        node: parent,
+        posInSet: 1,
+        expandable: false,
+        expanded: false,
+        whole: true,
+      });
+    }
+    if (parent && rows.length === 0) break;
+    columns.push({ parent, rows });
+    if (!next) break;
+    openIds.push(next.id);
+    parent = next;
+    list = next.nodes ?? [];
+  }
+
+  return { columns, openIds };
+}
+
+/**
+ * @param {TreeSelectBaseNode} node
+ * @returns {boolean}
+ */
+function canOpen(node) {
+  return (node.nodes?.length ?? 0) > 0 || node.hasChildren === true;
+}
+
+/**
+ * The place of a node's row, or of the row of its whole branch when there is
+ * one. -1 without either.
+ *
+ * @param {ReadonlyArray<TreeSelectRow<any>>} rows
+ * @param {TreeSelectNodeId | undefined} nodeId
+ * @returns {number}
+ */
+export function selectedRowIndex(rows, nodeId) {
+  const whole = rows.findIndex((row) => row.whole && row.node.id === nodeId);
+  return whole > -1 ? whole : rows.findIndex((row) => row.node.id === nodeId);
 }
 
 /**
