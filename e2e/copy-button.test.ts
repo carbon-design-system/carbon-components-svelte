@@ -96,3 +96,32 @@ test.describe("CopyButton", () => {
     });
   });
 });
+
+test("has the edge of a button in forced colors, except in a field", async ({
+  page,
+}) => {
+  await page.emulateMedia({ forcedColors: "active" });
+  await page.goto("/copy-button.html");
+  const button = page.locator(".bx--copy-btn").first();
+  await expect(button).toHaveCSS("border-top-style", "solid");
+  await page.goto("/copy-input.html");
+  await expect(button).toHaveCSS("border-top-style", "none");
+});
+
+test("is gray in forced colors when disabled", async ({ page }) => {
+  await page.emulateMedia({ forcedColors: "active" });
+  await page.goto("/copy-button.html");
+  const colors = await page.evaluate(() => {
+    const probe = document.createElement("span");
+    probe.style.color = "GrayText";
+    document.body.append(probe);
+    const gray = getComputedStyle(probe).color;
+    probe.remove();
+    const buttons = document.querySelectorAll(".bx--copy-btn:disabled");
+    return [...buttons].flatMap((button) => [
+      getComputedStyle(button).borderTopColor === gray,
+      getComputedStyle(button.querySelector("svg") ?? button).fill === gray,
+    ]);
+  });
+  expect(colors).toEqual([true, true, true, true]);
+});
