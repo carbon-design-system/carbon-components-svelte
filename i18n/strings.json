@@ -6065,6 +6065,20 @@
     },
     {
       "component": "Stepper",
+      "prop": "returnText",
+      "type": "string",
+      "default": "Save and return",
+      "defaultKind": "text"
+    },
+    {
+      "component": "Stepper",
+      "prop": "stepText",
+      "type": "(step: number, total: number) => string",
+      "default": "(step, total) => `Step ${step} of ${total}`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "Stepper",
       "prop": "submitText",
       "type": "string",
       "default": "Submit",
