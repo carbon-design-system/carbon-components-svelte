@@ -664,6 +664,7 @@
     }
 
     .#{$prefix}--tag--selectable.#{$prefix}--tag--selectable-selected:not(.#{$prefix}--tag--disabled) {
+      --ccs-forced-text: HighlightText;
       forced-color-adjust: none;
       border-color: Highlight;
       background-color: Highlight;

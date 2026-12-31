@@ -14,9 +14,10 @@
     // ccs: an `svg` that sets `fill="none"` is an outline icon. A rule beats
     // a presentation attribute, so the fill turned it into a solid shape.
     // `:where()` keeps the specificity of the bare `svg` rule, so component
-    // fills outrank it as before.
+    // fills outrank it as before. A part that fills with `Highlight` sets
+    // `--ccs-forced-text`.
     svg:not(:where([fill="none"])) {
-      fill: ButtonText;
+      fill: var(--ccs-forced-text, ButtonText);
     }
   }
 }

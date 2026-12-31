@@ -595,6 +595,7 @@ $ccs-switch-radius: calc(#{$ccs-switcher-radius} - #{$ccs-switcher-pad});
     }
 
     .#{$prefix}--content-switcher-btn.#{$prefix}--content-switcher--selected:not(:disabled) {
+      --ccs-forced-text: HighlightText;
       forced-color-adjust: none;
       background-color: Highlight;
       color: HighlightText;

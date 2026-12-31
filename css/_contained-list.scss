@@ -280,11 +280,19 @@
     .#{$prefix}--contained-list-item--selected
       .#{$prefix}--contained-list-item__content {
       background-color: Highlight;
+      box-shadow: none;
       color: HighlightText;
       // Keep the browser from drawing its text backplate (Canvas) behind
       // HighlightText, which hides the label.
       forced-color-adjust: none;
       transition: none;
+    }
+
+    // An action is beside the content, not in it, so it keeps its own colors.
+    .#{$prefix}--contained-list-item--selected
+      .#{$prefix}--contained-list-item__action
+      > * {
+      background-color: Canvas;
     }
   }
 
