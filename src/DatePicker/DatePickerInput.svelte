@@ -121,6 +121,7 @@
   } from "../utils/field-status.js";
   import { fieldsetDisabled } from "../utils/fieldset-disabled.js";
   import { formReset } from "../utils/form-reset.js";
+  import { holdDuringPress } from "../utils/hold-during-press.js";
   import { getIconContext } from "../utils/icon-context.js";
   import { useId } from "../utils/id-scope.js";
   import { preserveFocusSelection } from "../utils/preserve-focus-selection.js";
@@ -235,6 +236,10 @@
       ? requiredInvalidText
       : typedError || invalidText;
 
+  let held = false;
+  let isUnreadShown = false;
+  $: if (!held) isUnreadShown = unreadText !== undefined;
+
   let fieldError = "";
   $: setUnreadError(ref, unreadText === undefined ? "" : typedError);
 
@@ -264,7 +269,7 @@
 
   // Invalid/warn states are suppressed when the input is disabled or read-only.
   $: ({ showInvalid, showWarn } = resolveValidationVisibility({
-    invalid: invalid || !!nativeError || unreadText !== undefined,
+    invalid: invalid || !!nativeError || isUnreadShown,
     warn,
     disabled: effectiveDisabled,
     readonly,
@@ -328,24 +333,27 @@
   let editing = false;
   /** @type {ReturnType<import("./date-readback.js").ReadBack["read"]>} */
   let reading = null;
+  /** @type {ReturnType<import("./date-readback.js").ReadBack["read"]>} */
+  let shownReading = null;
+  $: if (!held) shownReading = reading;
   $: readBackId = `readback-${id}`;
   $: replacesHelper = !!$readBack?.replacesHelper;
   // Fluid has no helper text. Its line is beside the label, so it only shows
   // the short text that is about every date.
   $: showReadBack =
-    !!reading?.text &&
+    !!shownReading?.text &&
     !showInvalid &&
     !showWarn &&
     (!$isFluid || replacesHelper);
   $: otherReading =
-    $isFluid || readonly || effectiveDisabled ? undefined : reading?.other;
+    $isFluid || readonly || effectiveDisabled ? undefined : shownReading?.other;
   // Room for the line beside a fluid label, which ends in an ellipsis there.
   /** @type {null | HTMLElement} */
   let readBackRef = null;
   /** @type {string | undefined} */
   let readBackWidth;
   $: readBackWidth =
-    $isFluid && showReadBack && readBackRef && reading
+    $isFluid && showReadBack && readBackRef && shownReading
       ? `${readBackRef.scrollWidth}px`
       : undefined;
   $: helperShown = showReadBack && replacesHelper ? "" : helperText;
@@ -434,6 +442,7 @@
 
 <div
   use:fieldsetDisabled={(value) => (inDisabledFieldset = value)}
+  use:holdDuringPress={(isHeld) => (held = isHeld)}
   class:bx--date-picker-container={true}
   class:bx--date-picker-container--read-back={$isFluid && showReadBack}
   class:bx--date-picker--fluid--invalid={$isFluid && showInvalid}
@@ -644,7 +653,7 @@
       <bdi
         bind:this={readBackRef}
         dir={readBackDir}
-        >{reading?.text}{#if otherReading}{otherReading.before}<span
+        >{shownReading?.text}{#if otherReading}{otherReading.before}<span
             class:bx--date-picker__other-reading={true}
             ><button
               type="button"

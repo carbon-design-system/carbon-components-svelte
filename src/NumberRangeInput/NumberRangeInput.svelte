@@ -250,6 +250,7 @@
     resolveValidationVisibility,
   } from "../utils/field-status.js";
   import { fieldsetDisabled } from "../utils/fieldset-disabled.js";
+  import { holdDuringPress } from "../utils/hold-during-press.js";
   import { createIdScope, useId } from "../utils/id-scope.js";
   import { getNumberFormatter } from "../utils/intl-formatter-cache.js";
   import {
@@ -326,6 +327,10 @@
   $: result = validateRange({ value: [lo, hi], blame, misplaced, ...rules });
   $: valid = result.valid;
   $: syncExternal([lo, hi], `${min}|${max}|${step}|${allowOpen}`);
+
+  let held = false;
+  let displayed = shown;
+  $: if (!held) displayed = shown;
 
   /**
    * A number that replaces rejected text ends the rejection.
@@ -600,10 +605,10 @@
   $: maxId = `${id}-max`;
   $: minText = isFieldMessage
     ? minMessage
-    : messageFor("min", shown.min, translateWithId, format);
+    : messageFor("min", displayed.min, translateWithId, format);
   $: maxText = isFieldMessage
     ? maxMessage
-    : messageFor("max", shown.max, translateWithId, format);
+    : messageFor("max", displayed.max, translateWithId, format);
   // "Minimum" alone names a field in the group; "Minimum Price" names it
   // wherever the controls are listed apart from the legend.
   $: minAriaLabel = [minLabelText, labelText].filter(Boolean).join(" ");
@@ -629,6 +634,7 @@
 
 <div
   use:fieldsetDisabled={(isDisabled) => (inDisabledFieldset = isDisabled)}
+  use:holdDuringPress={(isHeld) => (held = isHeld)}
   bind:this={ref}
   {id}
   class:bx--form-item={true}

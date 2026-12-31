@@ -306,6 +306,7 @@
   import { splitAriaNaming } from "../utils/aria-naming.js";
   import { dismiss } from "../utils/dismiss.js";
   import { createOpenCloseDispatcher } from "../utils/dispatch-open-close.js";
+  import { holdDuringPress } from "../utils/hold-during-press.js";
   import { getIconContext } from "../utils/icon-context.js";
   import { createIdScope, useId } from "../utils/id-scope.js";
   import { isImeComposition } from "../utils/ime-composition.js";
@@ -925,6 +926,9 @@
 
   $: fromProblem = problemFor("from", draft, fromVisited, attempted, t);
   $: toProblem = problemFor("to", draft, toVisited, attempted, t);
+  let held = false;
+  let shownProblems = { from: "", to: "" };
+  $: if (!held) shownProblems = { from: fromProblem, to: toProblem };
 
   function apply() {
     attempted = true;
@@ -1228,6 +1232,7 @@
           {/each}
         </div>
         <form
+          use:holdDuringPress={(isHeld) => (held = isHeld)}
           class:bx--time-range-picker__form={true}
           novalidate
           aria-labelledby="{id}-custom"
@@ -1242,8 +1247,8 @@
               bind:value={draftFrom}
               bind:ref={fromRef}
               labelText={t(translationIds.from)}
-              invalid={!!fromProblem}
-              invalidText={fromProblem}
+              invalid={!!shownProblems.from}
+              invalidText={shownProblems.from}
               autocomplete="off"
               spellcheck="false"
               on:blur={expandRangeText}
@@ -1254,8 +1259,8 @@
               bind:ref={toRef}
               labelText={t(translationIds.to)}
               helperText={t(translationIds.boundHelp)}
-              invalid={!!toProblem}
-              invalidText={toProblem}
+              invalid={!!shownProblems.to}
+              invalidText={shownProblems.to}
               autocomplete="off"
               spellcheck="false"
               on:blur={() => (toVisited = true)}

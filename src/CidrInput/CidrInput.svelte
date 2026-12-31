@@ -199,6 +199,7 @@
     isolateLtr,
     parseCidr,
   } from "../utils/cidr.js";
+  import { holdDuringPress } from "../utils/hold-during-press.js";
   import { useId } from "../utils/id-scope.js";
   import { getNumberFormatter } from "../utils/intl-formatter-cache.js";
   import { requiredInvalid } from "../utils/required-invalid.js";
@@ -356,7 +357,11 @@
     outsideInvalidText,
     overlapInvalidText,
   };
-  $: shownText = describe(shown, avoidEntries, texts);
+  let held = false;
+  /** @type {import("../utils/cidr.js").CidrIssue | null} */
+  let displayed = shown;
+  $: if (!held) displayed = shown;
+  $: shownText = describe(displayed, avoidEntries, texts);
   // A form submit is blocked while the value is not valid, and the
   // `invalid` event that follows shows the issue.
   $: ref?.setCustomValidity(describe(result.issue, avoidEntries, texts));
@@ -386,7 +391,7 @@
     readonly,
     required,
     requiredInvalidText,
-    invalid: invalid || !!shown,
+    invalid: invalid || !!displayed,
     invalidText: invalid ? invalidText : shownText,
     warn,
     warnText,
@@ -400,7 +405,11 @@
         shown = blocked ? result.issue : null;
       },
     });
-    return action.destroy;
+    const hold = holdDuringPress(ref, (isHeld) => (held = isHeld));
+    return () => {
+      action.destroy();
+      hold.destroy();
+    };
   });
 </script>
 

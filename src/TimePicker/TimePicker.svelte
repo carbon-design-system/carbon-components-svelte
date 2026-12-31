@@ -193,6 +193,7 @@
   } from "../utils/field-status.js";
   import { fieldsetDisabled } from "../utils/fieldset-disabled.js";
   import { formReset } from "../utils/form-reset.js";
+  import { holdDuringPress } from "../utils/hold-during-press.js";
   import { getIconContext } from "../utils/icon-context.js";
   import { createIdScope, useId } from "../utils/id-scope.js";
   import { preserveFocusSelection } from "../utils/preserve-focus-selection.js";
@@ -286,13 +287,16 @@
           minutesBetween(afterMinutes, minutes),
           minutes < afterMinutes,
         );
-  $: description = duration || helperText;
+  let held = false;
+  let shown = { parseError: "", duration: "" };
+  $: if (!held) shown = { parseError, duration };
+  $: description = shown.duration || helperText;
 
   $: shownInvalidText = invalid
     ? invalidText
-    : parseError || (requiredError ? requiredInvalidText : invalidText);
+    : shown.parseError || (requiredError ? requiredInvalidText : invalidText);
   $: ({ showInvalid, showWarn } = resolveValidationVisibility({
-    invalid: invalid || requiredError || !!parseError,
+    invalid: invalid || requiredError || !!shown.parseError,
     warn,
     disabled: effectiveDisabled,
     readonly,
@@ -340,6 +344,7 @@
 <!-- svelte-ignore a11y-no-static-element-interactions -->
 <div
   use:fieldsetDisabled={(value) => (inDisabledFieldset = value)}
+  use:holdDuringPress={(isHeld) => (held = isHeld)}
   class:bx--form-item={true}
   class:bx--form-item--fit={!isFluid && !parse}
   class:bx--time-picker__form-item--fluid={isFluid}

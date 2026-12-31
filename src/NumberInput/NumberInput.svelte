@@ -261,6 +261,7 @@
   } from "../utils/field-status.js";
   import { fieldsetDisabled } from "../utils/fieldset-disabled.js";
   import { formReset } from "../utils/form-reset.js";
+  import { holdDuringPress } from "../utils/hold-during-press.js";
   import { getIconContext } from "../utils/icon-context.js";
   import { useId } from "../utils/id-scope.js";
   import { isImeComposition } from "../utils/ime-composition.js";
@@ -419,6 +420,9 @@
   let groupTyped = false;
   // The text has a group separator in the wrong place, so it has no value.
   let groupInvalid = false;
+  let held = false;
+  let groupInvalidShown = false;
+  $: if (!held) groupInvalidShown = groupInvalid;
 
   $: customValid =
     typeof validate === "function"
@@ -433,7 +437,7 @@
     requiredError && !valueInvalid ? requiredInvalidText : invalidText;
   // Invalid/warn states are suppressed when the input is disabled or read-only.
   $: ({ showInvalid, showWarn } = resolveValidationVisibility({
-    invalid: valueInvalid || requiredError || groupInvalid,
+    invalid: valueInvalid || requiredError || groupInvalidShown,
     warn,
     disabled: effectiveDisabled,
     readonly,
@@ -800,6 +804,7 @@
 <!-- svelte-ignore a11y-no-static-element-interactions -->
 <div
   use:fieldsetDisabled={(value) => (inDisabledFieldset = value)}
+  use:holdDuringPress={(isHeld) => (held = isHeld)}
   class:bx--form-item={true}
   class:bx--number-input--fluid={isFluid}
   class:bx--number-input--fluid--focus={isFluid && inputFocused}
