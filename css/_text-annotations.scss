@@ -1,0 +1,331 @@
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/helper-mixins";
+@import "carbon-components/scss/globals/scss/typography";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+
+/// TextAnnotations: a text with marked words, and the comments on them in a
+/// list beside it
+/// @access private
+/// @group components
+@mixin text-annotations {
+  .#{$prefix}--text-annotations {
+    --ccs-annotation: #{$highlight};
+    --ccs-annotation-shared: color-mix(
+      in srgb,
+      #{$highlight} 80%,
+      #{$border-interactive}
+    );
+    --ccs-annotation-active: color-mix(
+      in srgb,
+      #{$highlight} 60%,
+      #{$border-interactive}
+    );
+
+    block-size: 100%;
+    color: $text-primary;
+    container: #{$prefix}--text-annotations / inline-size;
+    contain-intrinsic-inline-size: to-rem(768px);
+    min-block-size: 0;
+    min-inline-size: 0;
+  }
+
+  .#{$prefix}--text-annotations__panes {
+    display: grid;
+    block-size: 100%;
+    grid-template-columns: minmax(0, 1fr) to-rem(384px);
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .#{$prefix}--text-annotations__text {
+    overflow: auto;
+    min-block-size: 0;
+    overscroll-behavior: contain;
+
+    &:focus {
+      outline: none;
+    }
+
+    &:focus-visible {
+      outline: 2px solid $focus;
+      outline-offset: -2px;
+    }
+  }
+
+  // Only in the text: a rule for every element slows each style pass.
+  .#{$prefix}--text-annotations__text::highlight(ccs-annotation-open),
+  .#{$prefix}--text-annotations__text ::highlight(ccs-annotation-open) {
+    background-color: var(--ccs-annotation);
+  }
+
+  .#{$prefix}--text-annotations__text::highlight(ccs-annotation-shared),
+  .#{$prefix}--text-annotations__text ::highlight(ccs-annotation-shared) {
+    background-color: var(--ccs-annotation-shared);
+  }
+
+  .#{$prefix}--text-annotations__text::highlight(ccs-annotation-active),
+  .#{$prefix}--text-annotations__text ::highlight(ccs-annotation-active) {
+    background-color: var(--ccs-annotation-active);
+    text-decoration: underline 2px $border-interactive;
+  }
+
+  .#{$prefix}--text-annotations__panel {
+    display: flex;
+    flex-direction: column;
+    border-inline-start: 1px solid $border-subtle;
+    min-block-size: 0;
+    min-inline-size: 0;
+  }
+
+  .#{$prefix}--text-annotations__title {
+    @include type-style("heading-compact-01");
+
+    flex: none;
+    border-block-end: 1px solid $border-subtle;
+  }
+
+  .#{$prefix}--text-annotations__heading {
+    display: block;
+    padding-block: to-rem(14px);
+    padding-inline: $carbon--spacing-05;
+  }
+
+  .#{$prefix}--text-annotations__name {
+    display: flex;
+    gap: $carbon--spacing-03;
+    min-inline-size: 0;
+
+    > span:first-child {
+      min-inline-size: 0;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  .#{$prefix}--text-annotations__count {
+    @include type-style("body-compact-01");
+
+    color: $text-secondary;
+  }
+
+  .#{$prefix}--text-annotations__toggle {
+    @include button-reset($omit: (display, padding));
+    @include type-style("heading-compact-01");
+
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    color: $text-primary;
+    gap: $carbon--spacing-05;
+    padding-block: to-rem(14px);
+    padding-inline: $carbon--spacing-05;
+    text-align: start;
+
+    &:focus-visible {
+      outline: 2px solid $focus;
+      outline-offset: -2px;
+    }
+
+    svg {
+      flex: none;
+      fill: currentColor;
+    }
+  }
+
+  .#{$prefix}--text-annotations__content {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-block-size: 0;
+  }
+
+  .#{$prefix}--text-annotations__list {
+    flex: 1 1 auto;
+    list-style: none;
+    min-block-size: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .#{$prefix}--text-annotations__empty {
+    @include type-style("body-01");
+
+    color: $text-secondary;
+    padding: $carbon--spacing-05;
+  }
+
+  .#{$prefix}--text-annotations__entry {
+    position: relative;
+    border-block-end: 1px solid $border-subtle;
+
+    .#{$prefix}--comment-thread {
+      border: 0;
+      background-color: transparent;
+      border-radius: 0;
+    }
+  }
+
+  .#{$prefix}--text-annotations__entry--active::before {
+    position: absolute;
+    z-index: 1;
+    border-inline-start: 3px solid $border-interactive;
+    content: "";
+    inset-block: 0;
+    inset-inline-start: 0;
+    pointer-events: none;
+  }
+
+  .#{$prefix}--text-annotations__quote {
+    @include button-reset($omit: (display, padding));
+    @include type-style("body-compact-01");
+
+    display: block;
+    color: $text-primary;
+    padding-block: to-rem(14px) $carbon--spacing-01;
+    padding-inline: $carbon--spacing-05;
+    text-align: start;
+
+    &:focus-visible {
+      outline: 2px solid $focus;
+      outline-offset: -2px;
+    }
+  }
+
+  .#{$prefix}--text-annotations__gone {
+    @include type-style("body-compact-01");
+
+    color: $text-secondary;
+    padding-block: to-rem(14px) $carbon--spacing-01;
+    padding-inline: $carbon--spacing-05;
+  }
+
+  // The words start where the names do, with their mark around them.
+  .#{$prefix}--text-annotations__words {
+    display: block;
+    overflow: hidden;
+    inline-size: fit-content;
+    margin-inline: calc(-1 * #{$carbon--spacing-02});
+    max-inline-size: calc(100% + 2 * #{$carbon--spacing-02});
+    padding-inline: $carbon--spacing-02;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .#{$prefix}--text-annotations__quote > .#{$prefix}--text-annotations__words {
+    background-color: var(--ccs-annotation);
+  }
+
+  .#{$prefix}--text-annotations__entry--done
+    .#{$prefix}--text-annotations__words {
+    background-color: transparent;
+  }
+
+  .#{$prefix}--text-annotations__entry--active
+    .#{$prefix}--text-annotations__quote
+    > .#{$prefix}--text-annotations__words {
+    background-color: var(--ccs-annotation-active);
+  }
+
+  .#{$prefix}--text-annotations__state {
+    @include type-style("label-01");
+
+    color: $text-secondary;
+    overflow-wrap: anywhere;
+    padding-block-start: $carbon--spacing-02;
+    padding-inline: $carbon--spacing-05;
+  }
+
+  @media (any-hover: hover) {
+    .#{$prefix}--text-annotations__quote:hover {
+      text-decoration: underline;
+    }
+  }
+
+  @container #{$prefix}--text-annotations (width < #{to-rem(768px)}) {
+    .#{$prefix}--text-annotations__panes {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: minmax(0, 1fr) auto;
+    }
+
+    .#{$prefix}--text-annotations__panes--open {
+      grid-template-rows: minmax(0, 1fr) fit-content(55%);
+    }
+
+    .#{$prefix}--text-annotations__panel {
+      border-block-start: 1px solid $border-subtle;
+      border-inline-start: 0;
+    }
+
+    .#{$prefix}--text-annotations__heading {
+      display: none;
+    }
+
+    .#{$prefix}--text-annotations__toggle {
+      display: flex;
+    }
+
+    .#{$prefix}--text-annotations__panes:not(
+        .#{$prefix}--text-annotations__panes--open
+      ) {
+      .#{$prefix}--text-annotations__title {
+        border-block-end: 0;
+      }
+
+      .#{$prefix}--text-annotations__content {
+        display: none;
+      }
+    }
+  }
+
+  @media (forced-colors: active) {
+    .#{$prefix}--text-annotations {
+      --ccs-annotation: Mark;
+      --ccs-annotation-shared: Mark;
+      --ccs-annotation-active: Highlight;
+    }
+
+    // Chrome paints every highlight in the colors of a selection otherwise.
+    .#{$prefix}--text-annotations__text,
+    .#{$prefix}--text-annotations__text * {
+      forced-color-adjust: preserve-parent-color;
+    }
+
+    .#{$prefix}--text-annotations__text::highlight(ccs-annotation-open),
+    .#{$prefix}--text-annotations__text ::highlight(ccs-annotation-open) {
+      color: MarkText;
+    }
+
+    .#{$prefix}--text-annotations__text::highlight(ccs-annotation-shared),
+    .#{$prefix}--text-annotations__text ::highlight(ccs-annotation-shared) {
+      color: MarkText;
+      text-decoration: underline double 1px;
+    }
+
+    .#{$prefix}--text-annotations__text::highlight(ccs-annotation-active),
+    .#{$prefix}--text-annotations__text ::highlight(ccs-annotation-active) {
+      color: HighlightText;
+      text-decoration-color: HighlightText;
+    }
+
+    .#{$prefix}--text-annotations__quote
+      > .#{$prefix}--text-annotations__words {
+      color: MarkText;
+      forced-color-adjust: none;
+    }
+
+    .#{$prefix}--text-annotations__entry--done
+      .#{$prefix}--text-annotations__words {
+      color: inherit;
+      forced-color-adjust: auto;
+    }
+
+    .#{$prefix}--text-annotations__entry--active
+      .#{$prefix}--text-annotations__quote
+      > .#{$prefix}--text-annotations__words {
+      color: HighlightText;
+      forced-color-adjust: none;
+    }
+  }
+}
+
+@include exports("text-annotations") {
+  @include text-annotations;
+}

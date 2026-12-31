@@ -70,6 +70,7 @@ import SidePanel from "carbon-components-svelte/SidePanel/SidePanel.svelte";
 import StepGrid from "carbon-components-svelte/StepGrid/StepGrid.svelte";
 import StepLine from "carbon-components-svelte/StepLine/StepLine.svelte";
 import Tearsheet from "carbon-components-svelte/Tearsheet/Tearsheet.svelte";
+import TextAnnotations from "carbon-components-svelte/TextAnnotations/TextAnnotations.svelte";
 import ExpandableTile from "carbon-components-svelte/Tile/ExpandableTile.svelte";
 import SelectableTileGroup from "carbon-components-svelte/Tile/SelectableTileGroup.svelte";
 import TileGrid from "carbon-components-svelte/TileGrid/TileGrid.svelte";
@@ -1262,6 +1263,12 @@ export const interactive: AriaEntry[] = [
     render: (attrs) =>
       render(TimelineItem, { props: { titleText: "Ordered", ...attrs } }),
     target: () => screen.getByRole("listitem"),
+  },
+  {
+    name: "TextAnnotations",
+    render: (attrs) => render(TextAnnotations, { props: attrs }),
+    target: () =>
+      document.querySelector(".bx--text-annotations") as HTMLElement,
   },
   {
     name: "LogViewer",
