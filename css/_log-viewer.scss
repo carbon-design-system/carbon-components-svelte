@@ -62,6 +62,7 @@
     border-inline-start-color: $support-warning;
   }
 
+  .#{$prefix}--log-viewer__number,
   .#{$prefix}--log-viewer__time,
   .#{$prefix}--log-viewer__level,
   .#{$prefix}--log-viewer__source,
@@ -73,10 +74,46 @@
     vertical-align: top;
   }
 
+  .#{$prefix}--log-viewer__number,
   .#{$prefix}--log-viewer__time,
   .#{$prefix}--log-viewer__level,
   .#{$prefix}--log-viewer__source {
     color: $text-secondary;
+  }
+
+  .#{$prefix}--log-viewer__entry {
+    display: inline-block;
+    cursor: pointer;
+    margin-inline: (-$carbon--spacing-02);
+    // Room for the ring beside the text.
+    padding-inline: $carbon--spacing-02;
+    vertical-align: top;
+
+    &:focus {
+      @include focus-outline("outline");
+    }
+
+    &:focus:not(:focus-visible) {
+      outline: none;
+    }
+  }
+
+  @media (any-hover: hover) {
+    .#{$prefix}--log-viewer__entry:hover > * {
+      color: $text-primary;
+      text-decoration: underline;
+    }
+  }
+
+  .#{$prefix}--log-viewer__number {
+    inline-size: calc((var(--ccs-log-viewer-number) - 2) * 1ch);
+    margin-inline-end: 1ch;
+    text-align: end;
+  }
+
+  // With the space before the time.
+  .#{$prefix}--log-viewer--timed .#{$prefix}--log-viewer__number {
+    inline-size: calc((var(--ccs-log-viewer-number) - 1) * 1ch);
   }
 
   // One character less than the gap between columns, which has a space.
@@ -123,6 +160,60 @@
     .#{$prefix}--log-viewer__text {
       inline-size: 100%;
     }
+  }
+
+  .#{$prefix}--log-viewer__row--marked {
+    --cds-text-error: #{ccs-text-color("text-error-on-selected")};
+
+    background-color: $layer-selected;
+
+    // The list can stand between two pixels, which leaves a line between rows.
+    &:not(.#{$prefix}--log-viewer__row--marked-end) {
+      box-shadow: 0 1px $layer-selected;
+    }
+  }
+
+  // The font is for `ch`, so the panel starts below the time.
+  .#{$prefix}--log-viewer__details {
+    @include carbon--font-family("mono");
+
+    background-color: $background;
+    border-block-end: 1px solid $border-subtle;
+    font-size: to-rem(12px);
+    letter-spacing: 0;
+    padding-inline-start: calc(
+      #{$carbon--spacing-05} + var(--ccs-log-viewer-number) * 1ch
+    );
+  }
+
+  .#{$prefix}--log-viewer__details-content {
+    @include type-style("body-compact-01");
+    @include carbon--font-family("sans");
+
+    color: $text-primary;
+  }
+
+  .#{$prefix}--log-viewer__details-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-block-end: 1px solid $border-subtle;
+    gap: $carbon--spacing-05;
+    min-block-size: $carbon--spacing-08;
+  }
+
+  .#{$prefix}--log-viewer__details-time {
+    @include type-style("body-compact-01");
+
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: $carbon--spacing-05;
+    font-variant-numeric: tabular-nums;
+    padding-block: $carbon--spacing-02;
+  }
+
+  .#{$prefix}--log-viewer__details-utc {
+    color: $text-secondary;
   }
 
   .#{$prefix}--log-viewer--wrap .#{$prefix}--log-viewer__text {
@@ -177,6 +268,27 @@
       margin-inline-end: 0;
     }
 
+    // An entry with a time goes by that, since the line is short.
+    .#{$prefix}--log-viewer--timed {
+      .#{$prefix}--log-viewer__number {
+        display: none;
+      }
+
+      .#{$prefix}--log-viewer__source {
+        inline-size: calc(
+          100% -
+            (
+              var(--ccs-log-viewer-indent) - var(--ccs-log-viewer-number) -
+                var(--ccs-log-viewer-source) - 2
+            ) * 1ch
+        );
+      }
+
+      .#{$prefix}--log-viewer__details {
+        padding-inline-start: $carbon--spacing-05;
+      }
+    }
+
     .#{$prefix}--log-viewer__text {
       display: block;
       inline-size: auto;
@@ -202,6 +314,10 @@
         border-block-end: 1px solid $border-subtle;
         padding-block-end: to-rem(10px);
       }
+
+      .#{$prefix}--log-viewer__row--marked {
+        border-block-end-color: $border-subtle-selected;
+      }
     }
   }
 
@@ -217,6 +333,19 @@
 
     .#{$prefix}--log-viewer__row--warn {
       border-inline-start: 3px double CanvasText;
+    }
+
+    // Next to the shape of the level, along all lines of the entry.
+    .#{$prefix}--log-viewer__row--marked {
+      position: relative;
+
+      &::before {
+        position: absolute;
+        border-inline-start: to-rem(5px) solid Highlight;
+        content: "";
+        inset-block: 0;
+        inset-inline-start: to-rem(4px);
+      }
     }
 
     .#{$prefix}--log-viewer__mark {

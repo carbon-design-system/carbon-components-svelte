@@ -941,6 +941,7 @@ export const exempt: Exemptions = {
   "FilterFacet.filters": INTERNAL,
   "ModalFooter.secondaryButtons": NO_REFERENCE_CHECK,
   "LogViewer.matches": OUTPUT,
+  "LogViewer.selectedItems": OUTPUT,
   "MultiSelect.sortedItems": OUTPUT,
   "FieldRepeater.items": NO_REFERENCE_CHECK,
   "HeaderSwitcher.recentIds": NO_REFERENCE_CHECK,

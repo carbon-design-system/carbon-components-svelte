@@ -6,7 +6,10 @@
    * @property {Date | number | string} [time] - When it was logged. A string is read as `new Date()` reads it, so give it a time zone, such as `"2026-12-03T10:47:11.204Z"`
    * @property {LogViewerLevel | (string & {})} [level] - A level other than the four is shown without a word
    * @property {string} [source] - What logged it, such as a service
+   * @property {string | number} [id] - Identifies the item, so it can be marked. Its number, or else its time, is then a button
+   * @property {number} [number] - The number of its line, shown first. It stays the same when older items are dropped
    * @typedef {{ error: number; warn: number; info: number; debug: number }} LogViewerLevelCounts
+   * @typedef {{ from: string | number; to: string | number }} LogViewerSelection
    */
 
   /**
@@ -15,6 +18,9 @@
 
   /**
    * @restProps {div}
+   * @slot {{ item: Item }} details - More about an item. While it is the only one marked, it is open, with this below it
+   * @slot {{}} empty
+   * @event {{ selection: LogViewerSelection | null }} select - Dispatched before the reader marks items or takes the mark away. Cancel it to leave `selection` as it is.
    */
 
   /**
@@ -130,6 +136,51 @@
   export let currentMatch = null;
 
   /**
+   * The `id` of the first and the last item that are marked, in either order,
+   * or the same `id` twice for one item. Set it to go there, such as from the
+   * address of the page. Only the reader and the page change it: it stays
+   * when an item isn't in `items`, yet or any more.
+   * @type {LogViewerSelection | null}
+   * @bindable writable
+   */
+  export let selection = null;
+
+  /**
+   * The items of `selection` that show, oldest first. Writes to this prop are
+   * overwritten.
+   * @type {ReadonlyArray<Item>}
+   * @bindable readonly
+   */
+  export let selectedItems = [];
+
+  /** @type {(number: number) => string} */
+  const defaultLineDescription = (number) => `Line ${number}`;
+
+  /**
+   * Specify what screen readers say for the `number` of an item.
+   * @type {(number: number) => string}
+   */
+  export let lineDescription = defaultLineDescription;
+
+  /** @type {(count: number) => string} */
+  const defaultCopiedText = (count) =>
+    count === 1 ? "1 entry copied" : `${count} entries copied`;
+
+  /**
+   * Specify what screen readers say when the marked items are copied.
+   * @type {(count: number) => string}
+   */
+  export let copiedText = defaultCopiedText;
+
+  /** Specify the name of the button that closes the `details` */
+  export let closeText = "Close";
+
+  /**
+   * Specify the locale of the date in the `details`, such as `"de"`.
+   */
+  export let locale = "en";
+
+  /**
    * Obtain a reference to the element that scrolls.
    * @type {null | HTMLDivElement}
    * @bindable readonly
@@ -164,18 +215,57 @@
     stepMatch(-1);
   }
 
-  import { onMount, tick } from "svelte";
+  /**
+   * Get the text of the marked items that show, or of all that show without a
+   * `selection`. With `columns`, each starts with its full time, its level and
+   * its source.
+   * @type {(options?: { columns?: boolean }) => string}
+   * @example
+   * ```svelte
+   * <LogViewer bind:this={log} {items} />
+   * <Button on:click={() => copy(log.getText({ columns: true }))}>Copy</Button>
+   * ```
+   */
+  export function getText(options = {}) {
+    const list = selection ? selectedItems : view.shown();
+    return list
+      .map((item) =>
+        (options.columns
+          ? [
+              formatIso(item.time, zone),
+              isLevel(item.level) ? levelText(item.level) : "",
+              item.source,
+              item.text,
+            ]
+          : [item.text]
+        )
+          .filter(Boolean)
+          .join(" "),
+      )
+      .join("\n");
+  }
+
+  import { createEventDispatcher, onMount, tick } from "svelte";
   import Button from "../Button/Button.svelte";
   import VirtualList from "../VirtualList/VirtualList.svelte";
   import BuiltinArrowDown from "../icons/ArrowDown.svelte";
   import { createAnnouncerChannel } from "../utils/announcer.js";
   import { splitAriaNaming } from "../utils/aria-naming.js";
   import { findAllText } from "../utils/find-text.js";
+  import { focusQuietly } from "../utils/focus.js";
   import { toGraphemes } from "../utils/grapheme-count.js";
+  import { hasModifierKey } from "../utils/has-modifier-key.js";
   import { VIRTUAL_INDEX_ATTRIBUTE } from "../utils/height-measurer.js";
   import { getIconContext } from "../utils/icon-context.js";
+  import { useId } from "../utils/id-scope.js";
+  import { isImeComposition } from "../utils/ime-composition.js";
+  import { isEditableTarget } from "../utils/is-editable-target.js";
   import { titleWhenTruncated } from "../utils/title-when-truncated.js";
-  import { isTimeZone, zonedParts } from "../utils/zoned-time.js";
+  import { isTimeZone } from "../utils/zoned-time.js";
+  import LogViewerDetails from "./LogViewerDetails.svelte";
+  import LogViewerEntry from "./LogViewerEntry.svelte";
+  import { createLogRange, sameSelection } from "./log-range.js";
+  import { formatClock, formatIso } from "./log-time.js";
   import { createLogView, LOG_LEVELS, splitMarks } from "./log-view.js";
 
   const { ArrowDown = BuiltinArrowDown } = getIconContext();
@@ -186,6 +276,12 @@
   const SOURCE_END = 8;
   const GAP = 2;
 
+  /** How far Page Up and Page Down go. */
+  const PAGE = 10;
+
+  /** Below this width, in pixels, the text wraps below the columns. */
+  const NARROW = 672;
+
   /** The button with the number of new lines covers this much of the end. */
   const BUTTON_SPACE = 64;
 
@@ -195,7 +291,13 @@
 
   /** @type {import("./log-view.js").LogView<Item>} */
   const view = createLogView();
+  const range = createLogRange();
   const announcer = createAnnouncerChannel(() => ref);
+  const dispatch = createEventDispatcher();
+  const detailsId = useId("log-viewer-details");
+
+  /** @type {null | HTMLDivElement} */
+  let rootRef = null;
 
   /** @type {undefined | VirtualList<import("./log-view.js").LogRow<Item>>} */
   let list;
@@ -220,13 +322,61 @@
   /** Only the last of several moves places the log. */
   let moves = 0;
 
+  /**
+   * The selection that shows, to tell one the page sets from it.
+   * @type {LogViewerSelection | null}
+   */
+  let placedSelection = null;
+  /** Whether the log still has to go to a selection the page set. */
+  let awaited = false;
+  /**
+   * The item pressed first, which a press with Shift marks from.
+   * @type {string | number | undefined}
+   */
+  let anchor;
+  /**
+   * The item whose button is in the tab order.
+   * @type {Item | null}
+   */
+  let tabItem = null;
+  /**
+   * The item the focus is on its way to.
+   * @type {Item | null}
+   */
+  let focusing = null;
+  /**
+   * What has the focus in a line, which the list may take out of the page.
+   * @type {Element | null}
+   */
+  let held = null;
+  let frame = 0;
+
   onMount(() => {
     if (currentMatch) move(null, currentMatch);
-    return announcer.connect();
+    if (awaited && selectedItems.length > 0) goToSelected();
+    syncTabItem();
+    const scroller = ref;
+    const handleScroll = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(syncTabItem);
+    };
+    scroller?.addEventListener("scroll", handleScroll, { passive: true });
+    const disconnect = announcer.connect();
+    return () => {
+      cancelAnimationFrame(frame);
+      scroller?.removeEventListener("scroll", handleScroll);
+      disconnect();
+    };
   });
 
   $: update(items, filter, minLevel, searchText, matchesOnly);
   $: if (currentMatch !== placedMatch) goTo(currentMatch);
+  $: placeSelection(rows, selection);
+  $: marked = new Set(selectedItems);
+  $: openItem =
+    $$slots.details && selection && selection.from === selection.to
+      ? (selectedItems[0] ?? null)
+      : null;
 
   /**
    * @param {ReadonlyArray<Item>} items
@@ -254,6 +404,7 @@
 
     // The lines in the page are still the ones from before.
     const place = searched || filtered ? readPlace() : null;
+    if (state.replaced) range.reset();
     rows = state.rows;
     matches = state.matches;
     levelCounts = state.levelCounts;
@@ -291,6 +442,11 @@
 
   $: zone = isTimeZone(timeZone) ? timeZone : "UTC";
 
+  $: numberWidth = items.reduce(
+    (width, { number }) =>
+      number === undefined ? width : Math.max(width, String(number).length),
+    0,
+  );
   $: hasTime = items.some((item) => item.time !== undefined);
   $: hasLevel = items.some((item) => isLevel(item.level));
   $: hasSource = items.some((item) => item.source);
@@ -298,6 +454,7 @@
     ...LOG_LEVELS.map((level) => levelText(level).length),
   );
   $: indent =
+    (numberWidth ? numberWidth + GAP : 0) +
     (hasTime ? TIME_WIDTH + GAP : 0) +
     (hasLevel ? levelWidth + GAP : 0) +
     (hasSource ? SOURCE_WIDTH + GAP : 0);
@@ -327,23 +484,27 @@
 
   /**
    * The line in view that a change of what shows keeps in its place: the
-   * current match, or else the one at the top.
+   * current match, or else the first one marked, or else the one at the top.
    */
   function readPlace() {
     if (!ref || rows.length === 0) return null;
     const box = ref.getBoundingClientRect();
     /** @type {{ item: Item; key: number; offset: number } | null} */
     let first = null;
+    /** @type {{ item: Item; key: number; offset: number } | null} */
+    let firstMarked = null;
     for (const node of ref.querySelectorAll(`[${VIRTUAL_INDEX_ATTRIBUTE}]`)) {
       const row = rows[Number(node.getAttribute(VIRTUAL_INDEX_ATTRIBUTE))];
       const { top, bottom } = node.getBoundingClientRect();
       if (!row || bottom <= box.top + 1) continue;
       if (top >= box.bottom) break;
-      const place = { item: row.item, key: row.key, offset: top - box.top };
+      const offset = Math.round(top - box.top);
+      const place = { item: row.item, key: row.key, offset };
       if (row.item === placedMatch) return place;
+      if (marked.has(row.item)) firstMarked ??= place;
       first ??= place;
     }
-    return first;
+    return firstMarked ?? first;
   }
 
   /**
@@ -409,12 +570,351 @@
     // From here on the mark stays where it is while the lines are measured.
     const offset = mark.visible
       ? mark.offset
-      : ref.clientHeight / 3 - mark.inLine;
+      : Math.round(ref.clientHeight / 3) - mark.inLine;
     await list.scrollToIndex(index, { block: "start", offset });
     if (id === moves) following = false;
   }
 
   const nextFrame = () => new Promise(requestAnimationFrame);
+
+  /**
+   * @param {import("./log-view.js").LogRow<Item>[]} _ What `view` shows
+   * @param {LogViewerSelection | null} selection
+   */
+  function placeSelection(_, selection) {
+    if (!sameSelection(selection, placedSelection)) {
+      placedSelection = selection;
+      anchor = selection?.from;
+      awaited = selection !== null;
+    }
+    const found = range.find(items, selection);
+    const next = found ? view.shown(...found) : [];
+    if (
+      next.length !== selectedItems.length ||
+      next.some((item, i) => item !== selectedItems[i])
+    ) {
+      selectedItems = next;
+    }
+    if (awaited && next.length > 0 && ref) goToSelected();
+    if (ref) tick().then(syncTabItem);
+  }
+
+  /** @param {Item} item */
+  const rowOf = (item) => rows.findIndex((row) => row.item === item);
+
+  /** @param {number} index */
+  const nodeAt = (index) =>
+    ref?.querySelector(`[${VIRTUAL_INDEX_ATTRIBUTE}="${index}"]`) ?? null;
+
+  /** @param {Item} item */
+  const buttonOf = (item) => {
+    const button = nodeAt(rowOf(item))?.querySelector(".bx--log-viewer__entry");
+    return button instanceof HTMLElement ? button : null;
+  };
+
+  /** @param {EventTarget | null} target */
+  function rowAt(target) {
+    if (!(target instanceof Element)) return null;
+    if (target.closest(".bx--log-viewer__details")) return null;
+    const node = target.closest(`[${VIRTUAL_INDEX_ATTRIBUTE}]`);
+    return rows[Number(node?.getAttribute(VIRTUAL_INDEX_ATTRIBUTE) ?? -1)];
+  }
+
+  /**
+   * Go to what the page marked, once it is in the log.
+   */
+  async function goToSelected() {
+    awaited = false;
+    following = false;
+    const id = ++moves;
+    await tick();
+    const item = selectedItems[0];
+    if (id !== moves || !list || !ref || !item) return;
+    const box = ref.getBoundingClientRect();
+    const line = nodeAt(rowOf(item))?.getBoundingClientRect();
+    const inView =
+      line && line.top >= box.top && line.bottom <= box.bottom - BUTTON_SPACE;
+    await placeEntry(
+      item,
+      inView ? line.top - box.top : Math.round(ref.clientHeight / 3),
+    );
+  }
+
+  /**
+   * Put the first line of an item `offset` below the top, or less, so that
+   * what is open below it shows too.
+   * @param {Item} item
+   * @param {number} offset
+   */
+  async function placeEntry(item, offset) {
+    const id = moves;
+    const index = rowOf(item);
+    await list?.scrollToIndex(index, { block: "start", offset });
+    if (id !== moves) return;
+    following = false;
+    const top = nodeAt(index)?.getBoundingClientRect().top;
+    const details = ref?.querySelector(".bx--log-viewer__details");
+    if (!ref || !details || top === undefined || item !== openItem) return;
+    const height = details.getBoundingClientRect().bottom - top;
+    const room = Math.max(0, Math.floor(ref.clientHeight - height));
+    if (room >= offset) return;
+    await list?.scrollToIndex(index, { block: "start", offset: room });
+    if (id === moves) following = false;
+  }
+
+  /** @param {LogViewerSelection | null} next */
+  function select(next) {
+    if (!dispatch("select", { selection: next }, { cancelable: true })) {
+      return false;
+    }
+    moves++;
+    if (next) following = false;
+    awaited = false;
+    placedSelection = next;
+    selection = next;
+    return true;
+  }
+
+  /**
+   * @param {Item} item
+   * @param {boolean} extend Whether to mark from the item pressed first
+   */
+  async function press(item, extend) {
+    const { id } = item;
+    if (id === undefined) return;
+    if (!extend || !selection) {
+      const isMarked = marked.has(item);
+      if (!select(isMarked ? null : { from: id, to: id })) return;
+      anchor = isMarked ? undefined : id;
+      if (isMarked) return;
+    } else {
+      const start = items.findIndex((other) => other.id === anchor);
+      if (start === -1) anchor = selectedItems[0]?.id ?? id;
+      const from = anchor ?? id;
+      const isOlder =
+        items.findIndex((other) => other.id === from) <= items.indexOf(item);
+      if (!select(isOlder ? { from, to: id } : { from: id, to: from })) return;
+    }
+    await tick();
+    const line = nodeAt(rowOf(item));
+    if (item !== openItem || !ref || !line) return;
+    placeEntry(
+      item,
+      line.getBoundingClientRect().top - ref.getBoundingClientRect().top,
+    );
+  }
+
+  /** Take the mark away, and keep the focus at the item. */
+  async function clear() {
+    const item = selectedItems[0];
+    const inDetails = held?.closest(".bx--log-viewer__details");
+    if (!select(null)) return;
+    anchor = undefined;
+    if (!inDetails) return;
+    held = null;
+    await tick();
+    const button = item && buttonOf(item);
+    if (button) focusQuietly(button, { preventScroll: true });
+    else ref?.focus({ preventScroll: true });
+  }
+
+  /**
+   * The item whose button Tab goes to: the marked one, or else the first one,
+   * of those in view.
+   */
+  function syncTabItem() {
+    keepFocus();
+    if (!ref || focusing) return;
+    if (held?.matches(".bx--log-viewer__entry")) return;
+    const box = ref.getBoundingClientRect();
+    /** @type {Item | null} */
+    let first = null;
+    for (const button of ref.querySelectorAll(".bx--log-viewer__entry")) {
+      const { top, bottom } = button.getBoundingClientRect();
+      if (top < box.top - 1) continue;
+      if (bottom > box.bottom + 1) break;
+      const item = rowAt(button)?.item;
+      if (!item) continue;
+      first ??= item;
+      if (marked.has(item)) {
+        first = item;
+        break;
+      }
+    }
+    tabItem = first;
+  }
+
+  /**
+   * The list took what had the focus out of the page: the log gets it, or the
+   * button of the entry whose details had it.
+   */
+  async function keepFocus() {
+    if (!held || held.isConnected) return;
+    const inDetails = held.closest(".bx--log-viewer__details");
+    held = null;
+    if (inDetails) {
+      // The list draws the entry at its new place two updates later.
+      await tick();
+      await tick();
+    }
+    if (focusing || document.activeElement !== document.body) return;
+    const button = inDetails && openItem && buttonOf(openItem);
+    if (button) focusQuietly(button, { preventScroll: true });
+    else ref?.focus({ preventScroll: true });
+  }
+
+  /** @param {FocusEvent} event */
+  function handleFocusin({ target }) {
+    held = target instanceof Element && target !== ref ? target : null;
+    const row = rowAt(target);
+    if (row && held?.matches(".bx--log-viewer__entry")) tabItem = row.item;
+  }
+
+  async function handleFocusout() {
+    const left = held;
+    // A node that is taken out can still be in the page here.
+    await tick();
+    if (left !== held || !left) return;
+    if (!left.isConnected) keepFocus();
+    else if (!left.contains(document.activeElement)) held = null;
+  }
+
+  /** @param {Item} item */
+  async function focusItem(item) {
+    const id = ++moves;
+    focusing = item;
+    following = false;
+    const index = rowOf(item);
+    // The button to the newest line covers the last few.
+    await list?.scrollToIndex(index + 3);
+    if (id === moves) await list?.scrollToIndex(index);
+    if (id !== moves) return;
+    following = false;
+    focusing = null;
+    tabItem = item;
+    buttonOf(item)?.focus({ preventScroll: true });
+  }
+
+  /** @type {Record<string, number>} */
+  const STEPS = {
+    ArrowDown: 1,
+    ArrowUp: -1,
+    PageDown: PAGE,
+    PageUp: -PAGE,
+    End: Number.POSITIVE_INFINITY,
+    Home: Number.NEGATIVE_INFINITY,
+  };
+
+  /** @param {KeyboardEvent} event */
+  function handleKeydown(event) {
+    if (event.defaultPrevented || hasModifierKey(event)) return;
+    if (event.key === "Escape") {
+      if (isImeComposition(event) || selectedItems.length === 0) return;
+      event.preventDefault();
+      event.stopPropagation();
+      clear();
+      return;
+    }
+    const { target } = event;
+    const onButton =
+      target instanceof Element && target.matches(".bx--log-viewer__entry");
+    const item = onButton ? rowAt(target)?.item : null;
+    if (!item) return;
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      if (!event.repeat) press(item, event.shiftKey);
+    } else if (event.key in STEPS) {
+      event.preventDefault();
+      const by = STEPS[event.key];
+      const next = view.stepShown(focusing ?? item, by, isButton);
+      if (next !== item) focusItem(next);
+    }
+  }
+
+  /**
+   * The item a pointer is on: on its button, or anywhere on its first line
+   * where the text wraps below the columns, such as on a phone.
+   * @param {EventTarget | null} target
+   */
+  function pointedItem(target) {
+    const row = rowAt(target);
+    if (!row?.first || !isButton(row.item)) return null;
+    const onButton =
+      target instanceof Element && target.closest(".bx--log-viewer__entry");
+    return onButton || (rootRef?.clientWidth ?? NARROW) < NARROW
+      ? row.item
+      : null;
+  }
+
+  /** @param {MouseEvent} event */
+  function handleMousedown(event) {
+    if (!event.shiftKey) return;
+    const item = pointedItem(event.target);
+    if (!item) return;
+    // The browser would select the text up to here, and keep what was
+    // selected, which a copy would then take.
+    event.preventDefault();
+    document.getSelection()?.removeAllRanges();
+    buttonOf(item)?.focus({ preventScroll: true });
+  }
+
+  /** @param {MouseEvent} event */
+  function handleClick(event) {
+    const item = pointedItem(event.target);
+    if (!item) return;
+    if (!event.shiftKey && hasTextSelected()) return;
+    buttonOf(item)?.focus({ preventScroll: true });
+    press(item, event.shiftKey);
+  }
+
+  /** Whether some text of the log is selected. */
+  function hasTextSelected() {
+    const text = document.getSelection();
+    return !!text && !text.isCollapsed && !!ref?.contains(text.anchorNode);
+  }
+
+  /** @param {ClipboardEvent} event */
+  function handleCopy(event) {
+    const { target, clipboardData } = event;
+    if (
+      !clipboardData ||
+      event.defaultPrevented ||
+      selectedItems.length === 0 ||
+      isEditableTarget(target) ||
+      (target instanceof Element &&
+        target.closest(".bx--log-viewer__details")) ||
+      document.getSelection()?.isCollapsed === false
+    ) {
+      return;
+    }
+    event.preventDefault();
+    clipboardData.setData("text/plain", getText());
+    announcer.announce(copiedText(selectedItems.length));
+  }
+
+  /**
+   * Whether an item has a button to mark it.
+   * @param {Item} item
+   */
+  const isButton = (item) =>
+    item.id !== undefined &&
+    (item.number !== undefined || formatClock(item.time, zone) !== "");
+
+  /**
+   * What screen readers say for an item.
+   * @param {Item} item
+   * @param {string} zone
+   * @param {(number: number) => string} lineDescription
+   * @param {(level: LogViewerLevel) => string} levelText
+   */
+  const nameOf = (item, zone, lineDescription, levelText) =>
+    [
+      item.number === undefined ? "" : lineDescription(item.number),
+      formatClock(item.time, zone),
+      isLevel(item.level) ? levelText(item.level) : "",
+    ]
+      .filter(Boolean)
+      .join(", ");
 
   /** @param {Item | null} match */
   function goTo(match) {
@@ -491,20 +991,6 @@
   }
 
   /**
-   * @param {Date | number | string | undefined} time
-   * @param {string} timeZone
-   */
-  function formatTime(time, timeZone) {
-    const instant = time === undefined ? Number.NaN : new Date(time).getTime();
-    if (Number.isNaN(instant)) return "";
-    const parts = zonedParts(instant, timeZone);
-    const clock = [parts.hour, parts.minute, parts.second]
-      .map((part) => String(part).padStart(2, "0"))
-      .join(":");
-    return `${clock}.${String(parts.millisecond).padStart(3, "0")}`;
-  }
-
-  /**
    * The names of two services often differ at the end, so a long one is cut
    * before its last characters.
    * @param {string} source
@@ -528,14 +1014,26 @@
 </script>
 
 <div
+  bind:this={rootRef}
   class:bx--log-viewer={true}
   class:bx--log-viewer--wrap={wrapText}
-  class:bx--log-viewer--entries={hasTime || hasLevel || hasSource}
+  class:bx--log-viewer--entries={hasTime ||
+    hasLevel ||
+    hasSource ||
+    numberWidth > 0}
+  class:bx--log-viewer--timed={hasTime}
   {...rest}
   style:height
   style:--ccs-log-viewer-indent={indent}
+  style:--ccs-log-viewer-number={numberWidth ? numberWidth + GAP : 0}
   style:--ccs-log-viewer-source={SOURCE_WIDTH}
   style:--ccs-log-viewer-source-end={SOURCE_END}
+  on:click={handleClick}
+  on:mousedown={handleMousedown}
+  on:keydown={handleKeydown}
+  on:focusin={handleFocusin}
+  on:focusout={handleFocusout}
+  on:copy={handleCopy}
 >
   <VirtualList
     bind:this={list}
@@ -561,6 +1059,8 @@
     {@const { item, first, last } = row}
     {@const parts = partsOf(row, searchText, currentRow)}
     {@const [sourceStart, sourceEnd] = splitSource(item.source ?? "")}
+    {@const time = first ? formatClock(item.time, zone) : ""}
+    {@const isMarked = marked.has(item)}
     <!-- The spaces between the columns are text, so copied lines have them. -->
     <div
       class:bx--log-viewer__row={true}
@@ -570,10 +1070,24 @@
       class:bx--log-viewer__row--last={last}
       class:bx--log-viewer__row--match={item === currentMatch &&
         parts.some((part) => part.mark)}
+      class:bx--log-viewer__row--marked={isMarked}
+      class:bx--log-viewer__row--marked-end={isMarked &&
+        last &&
+        item === selectedItems[selectedItems.length - 1]}
     >
-      {#if first}{#if hasTime}<span class:bx--log-viewer__time={true}
-            >{formatTime(item.time, zone)}</span
-          >{" "}{/if}{#if hasLevel}<span
+      {#if first}{#if numberWidth > 0 || hasTime}<LogViewerEntry
+            pressable={item.id !== undefined &&
+              (item.number !== undefined || time !== "")}
+            label={nameOf(item, zone, lineDescription, levelText)}
+            number={item.number}
+            {time}
+            hasNumber={numberWidth > 0}
+            {hasTime}
+            tabbable={item === tabItem}
+            pressed={$$slots.details ? undefined : isMarked}
+            expanded={$$slots.details ? item === openItem : undefined}
+            controls={item === openItem ? detailsId : undefined}
+          />{/if}{#if hasLevel}<span
             class:bx--log-viewer__level={true}
             style:--ccs-log-viewer-level={levelWidth}
             >{isLevel(item.level) ? levelText(item.level) : ""}</span
@@ -596,6 +1110,20 @@
             >{:else}{part.text}{/if}{/each}</span
       >
     </div>
+    {#if last && item === openItem}
+      <LogViewerDetails
+        id={detailsId}
+        label={nameOf(item, zone, lineDescription, levelText)}
+        title={item.number === undefined ? "" : lineDescription(item.number)}
+        time={item.time}
+        timeZone={zone}
+        {locale}
+        {closeText}
+        on:close={clear}
+      >
+        <slot name="details" {item} />
+      </LogViewerDetails>
+    {/if}
   </VirtualList>
   <!-- The rows cover a ring on the lines themselves. -->
   <span class:bx--log-viewer__focus={true}></span>
