@@ -3,6 +3,7 @@ import Citation from "carbon-components-svelte/Citation/Citation.svelte";
 import CodeEditor from "carbon-components-svelte/CodeEditor/CodeEditor.svelte";
 import ConditionBuilder from "carbon-components-svelte/ConditionBuilder/ConditionBuilder.svelte";
 import DataTable from "carbon-components-svelte/DataTable/DataTable.svelte";
+import DecisionQueue from "carbon-components-svelte/DecisionQueue/DecisionQueue.svelte";
 import ErrorSummary from "carbon-components-svelte/ErrorSummary/ErrorSummary.svelte";
 import FileUploader from "carbon-components-svelte/FileUploader/FileUploader.svelte";
 import AppliedFilters from "carbon-components-svelte/FilterPanel/AppliedFilters.svelte";
@@ -589,6 +590,25 @@ export const cases: CollectionCase[] = [
       field.focus();
       await user.keyboard("{ArrowUp}");
       expect(field).toHaveValue("Draft the release note");
+    },
+  },
+  {
+    name: "DecisionQueue",
+    component: DecisionQueue,
+    prop: "items",
+    initial: () => [{ id: "a", titleText: "Alpha", options: [] }],
+    replacement: () => [
+      { id: "b", titleText: "Bravo", options: [{ id: "x", text: "This" }] },
+      { id: "c", titleText: "Charlie", options: [] },
+    ],
+    check: async () => {
+      expect(screen.queryByText("Alpha")).toBeNull();
+      await user.click(screen.getByRole("radio", { name: "This" }));
+      expect(screen.getByRole("button", { name: "Use" })).toBeEnabled();
+      await user.click(screen.getByRole("button", { name: "Charlie" }));
+      expect(
+        screen.getByRole("radiogroup", { name: "Charlie" }),
+      ).toBeInTheDocument();
     },
   },
   {

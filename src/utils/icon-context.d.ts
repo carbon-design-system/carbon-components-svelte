@@ -19,6 +19,7 @@ export type IconName =
   | "CaretRight"
   | "Caution"
   | "ChartLineSmooth"
+  | "Chat"
   | "Checkbox"
   | "CheckboxCheckedFilled"
   | "Checkmark"

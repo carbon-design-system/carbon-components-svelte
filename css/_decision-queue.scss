@@ -1,0 +1,244 @@
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/helper-mixins";
+@import "carbon-components/scss/globals/scss/typography";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+
+/// DecisionQueue: choices that wait for a person, one open and the others
+/// below it
+/// @access private
+/// @group components
+@mixin decision-queue {
+  .#{$prefix}--decision-queue {
+    background: $layer;
+    color: $text-primary;
+    min-inline-size: 0;
+
+    &:focus {
+      outline: none;
+    }
+
+    &:focus-visible {
+      @include focus-outline("outline");
+    }
+  }
+
+  .#{$prefix}--decision-queue__header {
+    @include type-style("body-compact-01");
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: $carbon--spacing-05;
+    min-block-size: $carbon--spacing-09;
+    padding-inline: $carbon--spacing-05;
+  }
+
+  .#{$prefix}--decision-queue__heading {
+    @include type-style("heading-compact-01");
+
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .#{$prefix}--decision-queue__count {
+    color: $text-secondary;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .#{$prefix}--decision-queue__open {
+    display: grid;
+    gap: $carbon--spacing-04;
+    grid-template-columns: minmax(0, 1fr);
+    padding-block-end: $carbon--spacing-03;
+    padding-inline: $carbon--spacing-05;
+  }
+
+  .#{$prefix}--decision-queue__answers {
+    // A fieldset is as wide as its longest word.
+    min-inline-size: 0;
+
+    > div {
+      position: relative;
+      display: grid;
+      gap: $carbon--spacing-01;
+      grid-template-columns: repeat(
+        var(--ccs-decision-queue-columns),
+        minmax(0, 1fr)
+      );
+    }
+
+    .#{$prefix}--tile {
+      block-size: 100%;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  .#{$prefix}--decision-queue__answers--drawn {
+    .#{$prefix}--tile.#{$prefix}--tile--selectable.#{$prefix}--tile--sm {
+      padding: $carbon--spacing-03;
+    }
+
+    // It would lie on the picture.
+    .#{$prefix}--tile__checkmark {
+      display: none;
+    }
+  }
+
+  .#{$prefix}--decision-queue__picture {
+    display: grid;
+    min-block-size: to-rem(64px);
+    place-items: center;
+
+    &:empty {
+      display: none;
+    }
+
+    > * {
+      max-inline-size: 100%;
+    }
+  }
+
+  .#{$prefix}--decision-queue__answer {
+    @include type-style("body-compact-01");
+
+    display: block;
+    min-block-size: to-rem(18px);
+    // The gap before the mark. A margin would indent a mark that wraps.
+    word-spacing: $carbon--spacing-02;
+
+    > * {
+      unicode-bidi: isolate;
+      word-spacing: normal;
+    }
+  }
+
+  .#{$prefix}--decision-queue__answers--drawn .#{$prefix}--decision-queue__answer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    column-gap: $carbon--spacing-02;
+  }
+
+  .#{$prefix}--decision-queue__mark {
+    display: inline-flex;
+    vertical-align: bottom;
+
+    > [aria-hidden] {
+      display: flex;
+    }
+  }
+
+  .#{$prefix}--decision-queue__suggested,
+  .#{$prefix}--decision-queue__subtitle {
+    @include type-style("helper-text-01");
+
+    color: $text-secondary;
+  }
+
+  .#{$prefix}--decision-queue__suggested {
+    white-space: nowrap;
+  }
+
+  .#{$prefix}--decision-queue__subtitle {
+    display: block;
+  }
+
+  .#{$prefix}--decision-queue__actions {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .#{$prefix}--decision-queue__reply {
+    margin-inline-start: auto;
+  }
+
+  .#{$prefix}--decision-queue__row {
+    display: flex;
+    align-items: center;
+    gap: $carbon--spacing-03;
+  }
+
+  .#{$prefix}--decision-queue__title {
+    overflow: hidden;
+    min-inline-size: 0;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .#{$prefix}--decision-queue__more {
+    color: $link-primary;
+  }
+
+  .#{$prefix}--decision-queue__empty {
+    @include type-style("body-compact-01");
+
+    color: $text-secondary;
+    padding-block-end: $carbon--spacing-05;
+    padding-inline: $carbon--spacing-05;
+  }
+
+  .#{$prefix}--decision-queue--sm {
+    .#{$prefix}--decision-queue__header {
+      min-block-size: $carbon--spacing-08;
+    }
+
+    .#{$prefix}--decision-queue__open {
+      gap: $carbon--spacing-03;
+    }
+
+    .#{$prefix}--decision-queue__answers:not(.#{$prefix}--decision-queue__answers--drawn) {
+      .#{$prefix}--tile.#{$prefix}--tile--selectable.#{$prefix}--tile--sm {
+        padding-block: $carbon--spacing-03;
+        padding-inline-start: $carbon--spacing-04;
+      }
+
+      .#{$prefix}--tile__checkmark {
+        inset-block-start: $carbon--spacing-03;
+      }
+    }
+
+    .#{$prefix}--decision-queue__answers--drawn
+      .#{$prefix}--tile.#{$prefix}--tile--selectable.#{$prefix}--tile--sm {
+      padding-block: $carbon--spacing-02;
+      padding-inline: to-rem(6px);
+    }
+
+    .#{$prefix}--decision-queue__picture {
+      min-block-size: $carbon--spacing-08;
+    }
+
+    .#{$prefix}--decision-queue__answer,
+    .#{$prefix}--decision-queue__row,
+    .#{$prefix}--decision-queue__more,
+    .#{$prefix}--decision-queue__empty {
+      @include type-style("label-01");
+    }
+
+    .#{$prefix}--decision-queue__answer {
+      min-block-size: 0;
+    }
+
+    .#{$prefix}--decision-queue__empty {
+      padding-block-end: $carbon--spacing-04;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .#{$prefix}--decision-queue__answers {
+      .#{$prefix}--tile--is-selected {
+        border-color: Highlight;
+        outline: 2px solid Highlight;
+        outline-offset: -2px;
+      }
+
+      // Outside the edge, which has the color of the ring.
+      .#{$prefix}--tile-input:focus + .#{$prefix}--tile--is-selected {
+        outline-offset: 1px;
+      }
+    }
+  }
+}
+
+@include exports("decision-queue") {
+  @include decision-queue;
+}

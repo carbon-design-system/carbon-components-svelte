@@ -138,6 +138,7 @@ export { default as DatePickerInput } from "./DatePicker/DatePickerInput.svelte"
 export { default as DatePickerSkeleton } from "./DatePicker/DatePickerSkeleton.svelte";
 export { default as FluidDatePickerSkeleton } from "./DatePicker/FluidDatePickerSkeleton.svelte";
 export { naturalDate } from "./DatePicker/natural-date.js";
+export { default as DecisionQueue } from "./DecisionQueue/DecisionQueue.svelte";
 export { default as DateRangePicker } from "./DateRangePicker/DateRangePicker.svelte";
 export { datePresets } from "./DateRangePicker/date-presets.js";
 export { default as DescriptionList } from "./DescriptionList/DescriptionList.svelte";
