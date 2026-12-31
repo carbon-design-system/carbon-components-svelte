@@ -60,7 +60,7 @@ New lines aren't read out to screen readers, since a busy log would never stop. 
 
 Set `searchText` to mark a text in the log. Nothing is hidden, so readers see what came before and after. Case and accents don't matter. The search looks at the `text` of the items, not at their `source`.
 
-The match closest to where the reader is becomes `currentMatch`, and the log stops following. `matches` has all of them: a match is an item, however often it has the text. Call `nextMatch` and `previousMatch` to go through them, which also announces the line. Announce the count yourself, as the example does with `role="status"`.
+The match closest to where the reader is becomes `currentMatch`, and the log stops following. `matches` has all of them: a match is an item, however often it has the text. Call `nextMatch` and `previousMatch` to go through them, which also announces the line. [SearchMatches](/components/SearchMatches) shows the count and has the buttons, as in the example.
 
 `minLevel` shows a level and the more severe ones, each item with all of its lines. `levelCounts` has the number of items of each level, also of the levels that are hidden. Set `matchesOnly` to show only the matches. What the reader looks at stays in place when one of them changes.
 

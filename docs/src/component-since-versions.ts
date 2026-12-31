@@ -208,6 +208,7 @@ export const COMPONENT_SINCE_VERSIONS: Record<string, string> = {
   Scheduler: "0.115.0",
   ScrollGradient: "0.112.0",
   Search: "0.2.0",
+  SearchMatches: "0.115.0",
   SearchMenu: "0.110.0",
   SegmentedProgress: "0.115.0",
   Select: "0.2.0",

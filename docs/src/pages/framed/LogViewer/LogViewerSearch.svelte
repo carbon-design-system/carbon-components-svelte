@@ -1,13 +1,11 @@
 <script>
   import {
-    Button,
     Checkbox,
     Dropdown,
     LogViewer,
     Search,
+    SearchMatches,
   } from "carbon-components-svelte";
-  import ChevronDown from "carbon-icons-svelte/lib/ChevronDown.svelte";
-  import ChevronUp from "carbon-icons-svelte/lib/ChevronUp.svelte";
 
   const calls = [
     "POST /v1/payments 201 in 118 ms",
@@ -47,6 +45,7 @@
   }));
 
   let log;
+  let field;
   let searchText = "refused";
   let matchesOnly = false;
   let minLevel = "debug";
@@ -56,11 +55,6 @@
 
   const count = (number, one, many) =>
     `${number.toLocaleString("en-US")} ${number === 1 ? one : many}`;
-
-  $: position = matches.indexOf(currentMatch) + 1;
-  $: found = position
-    ? `${position} of ${matches.length}`
-    : count(matches.length, "match", "matches");
 
   $: ({ error, warn } = levelCounts);
   $: levels = [
@@ -77,49 +71,31 @@
       text: error > 0 ? count(error, "error", "errors") : "No errors",
     },
   ];
-
-  function handleKeydown(event) {
-    if (event.key !== "Enter") return;
-    event.preventDefault();
-    if (event.shiftKey) log.previousMatch();
-    else log.nextMatch();
-  }
 </script>
 
 <div class="toolbar">
   <div class="field">
     <Search
-      size="lg"
       labelText="Search in the log"
       placeholder="Search in the log"
+      bind:ref={field}
       bind:value={searchText}
-      on:keydown={handleKeydown}
+    />
+    <SearchMatches
+      {field}
+      count={searchText.trim() ? matches.length : undefined}
+      position={matches.indexOf(currentMatch) + 1}
+      on:previous={() => log.previousMatch()}
+      on:next={() => log.nextMatch()}
     />
   </div>
-  {#if searchText.trim()}
-    <span role="status">{matches.length > 0 ? found : "Not found"}</span>
-    <div class="buttons">
-      <Button
-        kind="ghost"
-        size="field"
-        icon={ChevronUp}
-        iconDescription="Previous match"
-        disabled={matches.length === 0}
-        on:click={() => log.previousMatch()}
-      />
-      <Button
-        kind="ghost"
-        size="field"
-        icon={ChevronDown}
-        iconDescription="Next match"
-        disabled={matches.length === 0}
-        on:click={() => log.nextMatch()}
-      />
-    </div>
-    <div class="only">
-      <Checkbox labelText="Only these" bind:checked={matchesOnly} />
-    </div>
-  {/if}
+  <div class="only">
+    <Checkbox
+      labelText="Only matches"
+      disabled={!searchText.trim()}
+      bind:checked={matchesOnly}
+    />
+  </div>
   <div class="levels">
     <Dropdown
       hideLabel
@@ -155,11 +131,8 @@
   }
 
   .field {
-    flex: 1 1 18rem;
-  }
-
-  .buttons {
     display: flex;
+    flex: 1 1 24rem;
   }
 
   .only {
@@ -176,10 +149,5 @@
     .levels {
       flex-basis: 100%;
     }
-  }
-
-  span {
-    font-size: 0.875rem;
-    font-variant-numeric: tabular-nums;
   }
 </style>

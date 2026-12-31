@@ -430,7 +430,7 @@ Case and accents don't matter: "sao" finds "São Paulo". The first match from th
 
 A closed branch shows how many matches it has inside. `matchesInsideText` translates what a screen reader hears for it. In a tree that [loads its branches](#lazy-loading) on demand, only the loaded nodes count.
 
-The search field is yours. `bind:matchIds` has every match, and `TreeView.nextMatch` and `TreeView.previousMatch` step through them. In the example, <DocKbd label="Enter" /> and <DocKbd label="Shift" /> + <DocKbd label="Enter" /> do so from the field, <DocKbd label="Down" /> goes to the match in the tree, and <DocKbd label="Escape" /> goes back to the field.
+The search field is yours. `bind:matchIds` has every match, and `TreeView.nextMatch` and `TreeView.previousMatch` step through them, with [SearchMatches](/components/SearchMatches) for the count and the buttons. In the example, <DocKbd label="Enter" /> and <DocKbd label="Shift" /> + <DocKbd label="Enter" /> do so from the field, <DocKbd label="Down" /> goes to the match in the tree, and <DocKbd label="Escape" /> goes back to the field.
 
 <FileSource src="/framed/TreeView/TreeViewSearch" />
 

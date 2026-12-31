@@ -1,14 +1,11 @@
 <script>
   import {
     announce,
-    Button,
     Search,
+    SearchMatches,
     Stack,
-    Text,
     TreeView,
   } from "carbon-components-svelte";
-  import ChevronDown from "carbon-icons-svelte/lib/ChevronDown.svelte";
-  import ChevronUp from "carbon-icons-svelte/lib/ChevronUp.svelte";
 
   const services = [
     "accounts",
@@ -43,60 +40,41 @@
   let matchIds = [];
 
   $: position = matchIds.indexOf(currentMatchId) + 1;
-  $: found = position ? `${position} of ${matchIds.length}` : "No matches";
-  $: status = searchText.trim() ? found : "";
-  // A screen reader hears it once typing pauses, with the match it is at.
-  $: if (status) {
-    const { text, service } = treeView.getNode(currentMatchId) ?? {};
-    announce(
-      [status, text, service && `in ${service}`].filter(Boolean).join(", "),
-      {
-        channel: "search",
-        debounce: 300,
-      },
-    );
+  // Screen readers hear the match as well as the count, once typing pauses.
+  $: if (position) {
+    const { text, service } = treeView.getNode(currentMatchId);
+    announce(service ? `${text}, in ${service}` : text, {
+      channel: "search",
+      debounce: 300,
+    });
   }
 
   function handleKeydown(event) {
-    if (event.key === "Enter") {
-      event.preventDefault();
-      if (event.shiftKey) treeView.previousMatch();
-      else treeView.nextMatch();
-    } else if (event.key === "ArrowDown" && position) {
-      event.preventDefault();
-      treeView.showNode(currentMatchId, { select: false });
-    }
+    if (event.key !== "ArrowDown" || !position) return;
+    event.preventDefault();
+    treeView.showNode(currentMatchId, { select: false });
   }
 </script>
 
 <Stack gap={5}>
-  <Search
-    size="sm"
-    labelText="Search resources"
-    placeholder="Search by name"
-    bind:ref={field}
-    bind:value={searchText}
-    on:keydown={handleKeydown}
-  />
-  <Stack orientation="horizontal" gap={3} align="center">
-    <Button
-      kind="ghost"
-      size="small"
-      icon={ChevronUp}
-      iconDescription="Previous match"
-      disabled={!position}
-      on:click={() => treeView.previousMatch()}
+  <div class="search">
+    <Search
+      size="sm"
+      labelText="Search resources"
+      placeholder="Search by name"
+      bind:ref={field}
+      bind:value={searchText}
+      on:keydown={handleKeydown}
     />
-    <Button
-      kind="ghost"
-      size="small"
-      icon={ChevronDown}
-      iconDescription="Next match"
-      disabled={!position}
-      on:click={() => treeView.nextMatch()}
+    <SearchMatches
+      size="sm"
+      {field}
+      count={searchText.trim() ? matchIds.length : undefined}
+      {position}
+      on:previous={() => treeView.previousMatch()}
+      on:next={() => treeView.nextMatch()}
     />
-    <Text type="body-compact-01">{status}</Text>
-  </Stack>
+  </div>
   <div>
     <TreeView
       bind:this={treeView}
@@ -112,3 +90,9 @@
     />
   </div>
 </Stack>
+
+<style>
+  .search {
+    display: flex;
+  }
+</style>
