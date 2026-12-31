@@ -314,6 +314,7 @@ export { default as ScrollGradient } from "./ScrollGradient/ScrollGradient.svelt
 export { default as FluidSearchSkeleton } from "./Search/FluidSearchSkeleton.svelte";
 export { default as Search } from "./Search/Search.svelte";
 export { default as SearchSkeleton } from "./Search/SearchSkeleton.svelte";
+export { default as SearchMatches } from "./SearchMatches/SearchMatches.svelte";
 export { default as SearchMenu } from "./SearchMenu/SearchMenu.svelte";
 export { default as SearchMenuGroup } from "./SearchMenu/SearchMenuGroup.svelte";
 export { default as SearchMenuItem } from "./SearchMenu/SearchMenuItem.svelte";

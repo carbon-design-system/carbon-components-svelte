@@ -5280,6 +5280,27 @@
       "defaultKind": "text"
     },
     {
+      "component": "SearchMatches",
+      "prop": "matchesText",
+      "type": "(position: number, count: number) => string",
+      "default": "(position, count) => {\n  if (count === 0) return \"No matches\";\n  if (position > 0) return `${position} of ${count}`;\n  return count === 1 ? \"1 match\" : `${count} matches`;\n}",
+      "defaultKind": "function"
+    },
+    {
+      "component": "SearchMatches",
+      "prop": "nextText",
+      "type": "string",
+      "default": "Next match",
+      "defaultKind": "text"
+    },
+    {
+      "component": "SearchMatches",
+      "prop": "previousText",
+      "type": "string",
+      "default": "Previous match",
+      "defaultKind": "text"
+    },
+    {
       "component": "SearchMenu",
       "prop": "closeButtonLabelText",
       "type": "string",

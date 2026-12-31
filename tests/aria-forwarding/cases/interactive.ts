@@ -59,6 +59,7 @@ import QRCode from "carbon-components-svelte/QRCode/QRCode.svelte";
 import SaveBar from "carbon-components-svelte/SaveBar/SaveBar.svelte";
 import SavingStatus from "carbon-components-svelte/SavingStatus/SavingStatus.svelte";
 import Scheduler from "carbon-components-svelte/Scheduler/Scheduler.svelte";
+import SearchMatches from "carbon-components-svelte/SearchMatches/SearchMatches.svelte";
 import SelectionBar from "carbon-components-svelte/SelectionBar/SelectionBar.svelte";
 import SessionTimeoutModal from "carbon-components-svelte/SessionTimeout/SessionTimeoutModal.svelte";
 import SidePanel from "carbon-components-svelte/SidePanel/SidePanel.svelte";
@@ -738,6 +739,11 @@ export const interactive: AriaEntry[] = [
     name: "HoverCard",
     render: (attrs) => render(HoverCard, { props: { open: true, ...attrs } }),
     target: () => screen.getByRole("dialog"),
+  },
+  {
+    name: "SearchMatches",
+    render: (attrs) => render(SearchMatches, { props: { count: 3, ...attrs } }),
+    target: () => screen.getByRole("group"),
   },
   {
     name: "SaveBar",

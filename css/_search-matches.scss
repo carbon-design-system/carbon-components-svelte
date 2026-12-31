@@ -1,0 +1,45 @@
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+
+/// SearchMatches: the count of a search and the buttons to the match before
+/// and after. The parts of an ActionBar, by themselves or in a bar.
+/// @access private
+/// @group components
+@mixin search-matches {
+  .#{$prefix}--search-matches {
+    display: flex;
+    flex: none;
+    align-items: center;
+  }
+
+  // The bar lays out its parts.
+  .#{$prefix}--search-matches--bar {
+    display: contents;
+  }
+
+  // Belongs to the field before it, so no line stands between them.
+  .#{$prefix}--search-matches .#{$prefix}--action-bar__text {
+    border-inline-start-color: transparent;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .#{$prefix}--search-matches:not(.#{$prefix}--search-matches--bar)
+    .#{$prefix}--action-bar__text {
+    padding-inline: $carbon--spacing-03;
+  }
+
+  // Its end is as far from the buttons as that of any text in the bar.
+  .#{$prefix}--action-bar .#{$prefix}--search-matches--bar .#{$prefix}--action-bar__text {
+    padding-inline-start: $carbon--spacing-03;
+  }
+
+  @media (forced-colors: active) {
+    .#{$prefix}--search-matches .#{$prefix}--action-bar__text {
+      border-inline-start-color: Canvas;
+    }
+  }
+}
+
+@include exports("search-matches") {
+  @include search-matches;
+}
