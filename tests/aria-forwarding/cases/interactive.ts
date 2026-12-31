@@ -59,6 +59,7 @@ import QRCode from "carbon-components-svelte/QRCode/QRCode.svelte";
 import SavingStatus from "carbon-components-svelte/SavingStatus/SavingStatus.svelte";
 import Scheduler from "carbon-components-svelte/Scheduler/Scheduler.svelte";
 import SelectionBar from "carbon-components-svelte/SelectionBar/SelectionBar.svelte";
+import SessionTimeoutModal from "carbon-components-svelte/SessionTimeout/SessionTimeoutModal.svelte";
 import SidePanel from "carbon-components-svelte/SidePanel/SidePanel.svelte";
 import StepGrid from "carbon-components-svelte/StepGrid/StepGrid.svelte";
 import StepLine from "carbon-components-svelte/StepLine/StepLine.svelte";
@@ -80,6 +81,7 @@ import UploadList from "carbon-components-svelte/UploadList/UploadList.svelte";
 import UserAvatar from "carbon-components-svelte/UserAvatar/UserAvatar.svelte";
 import VirtualList from "carbon-components-svelte/VirtualList/VirtualList.svelte";
 import Add from "carbon-icons-svelte/lib/Add.svelte";
+import { createIdleTimer } from "../../../src/SessionTimeout/idle-timer.js";
 import { stubViewport } from "../../utils/match-media";
 import type { AriaEntry } from "../contract";
 import AccordionItem from "../fixtures/AccordionItem.test.svelte";
@@ -1109,6 +1111,17 @@ export const interactive: AriaEntry[] = [
     render: (attrs) =>
       render(ConfirmModal, {
         props: { open: true, title: "Delete this project?", ...attrs },
+      }),
+    target: () => screen.getByRole("alertdialog"),
+  },
+  {
+    name: "SessionTimeoutModal",
+    render: (attrs) =>
+      render(SessionTimeoutModal, {
+        props: {
+          timer: createIdleTimer({ expiresAt: Date.now() + 60_000 }),
+          ...attrs,
+        },
       }),
     target: () => screen.getByRole("alertdialog"),
   },

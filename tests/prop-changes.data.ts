@@ -1,3 +1,4 @@
+import { createIdleTimer } from "../src/SessionTimeout/idle-timer.js";
 import { createUnsavedChanges } from "../src/UnsavedChanges/unsaved-changes.js";
 
 /**
@@ -548,6 +549,16 @@ export const SETUPS: Record<string, Setup> = {
   ScatterChart: {
     props: { data: POINTS, x: "day", y: "load", series: "zone" },
     to: CHART_TO,
+  },
+  SessionTimeoutModal: {
+    props: { timer: createIdleTimer({ timeout: 1_800_000 }) },
+    to: {
+      timer: createIdleTimer({ expiresAt: 0 }),
+      announceAt: [20],
+      description: ({ time }: { time: string }) => `Ends in ${time}`,
+      endedDescription: ({ time }: { time: string }) => `Ended at ${time}`,
+      announcement: (seconds: number) => `${seconds} seconds`,
+    },
   },
   Scheduler: {
     props: {

@@ -1,0 +1,36 @@
+// New component: no equivalent exists in carbon-components v10, so this
+// partial is hand-written rather than ported from an upstream Sass file.
+
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+@import "carbon-components/scss/globals/scss/layout";
+
+/// SessionTimeoutModal component
+/// @access private
+/// @group components
+@mixin session-timeout-modal {
+  .#{$prefix}--session-timeout-modal__time {
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+  }
+
+  .#{$prefix}--session-timeout-modal__note {
+    margin-block-start: $carbon--spacing-05;
+    color: $text-secondary;
+  }
+
+  .#{$prefix}--session-timeout-modal .#{$prefix}--session-timeout-modal__username {
+    margin-block: $carbon--spacing-05 $carbon--spacing-06;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  .#{$prefix}--session-timeout-modal .#{$prefix}--inline-notification {
+    max-width: none;
+    margin-block: $carbon--spacing-05 0;
+  }
+}
+
+@include exports("session-timeout-modal") {
+  @include session-timeout-modal;
+}
