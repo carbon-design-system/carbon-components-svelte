@@ -28,7 +28,73 @@ Give `helperText` a function that names the people a comment will notify. While 
 
 From five comments on, the thread shows the first and the last two, and a button for those between them. A comment that isn't sent always shows, and what somebody has read doesn't fold again.
 
-## Not sent
+## Saving comments
+
+`createCommentThread` does the work of the page. It shows what the user does at once, keeps a comment that wasn't sent with its text, and takes back a deletion that failed. Its methods have the names of the events. It doesn't touch the DOM, so it is safe to create on the server.
+
+```svelte
+<script>
+  import { CommentThread, createCommentThread } from "carbon-components-svelte";
+
+  export let data;
+
+  const thread = createCommentThread({
+    user: data.user,
+    comments: data.comments,
+    done: data.done,
+    onReply: ({ comment, reopens }) => post("/comments", { comment, reopens }),
+    onEdit: ({ comment, text, mentions }) =>
+      patch(`/comments/${comment.id}`, { text, mentions }),
+    onDelete: ({ comment }) => remove(`/comments/${comment.id}`),
+    onDone: () => post("/done"),
+    onReopen: () => remove("/done"),
+    onError: ({ action }) => notify(`Could not ${action}`),
+  });
+  const { editingId } = thread;
+</script>
+
+<CommentThread
+  userId={data.user.id}
+  comments={$thread.comments}
+  done={$thread.done}
+  bind:editingId={$editingId}
+  on:reply={thread.reply}
+  on:edit={thread.edit}
+  on:delete={thread.delete}
+  on:retry={thread.retry}
+  on:done={thread.done}
+  on:reopen={thread.reopen}
+/>
+```
+
+Turn the connection off in this example to see what fails, and on again to send it.
+
+<FileSource src="/framed/CommentThread/CommentThreadStore" />
+
+### Requests
+
+Each request can return a promise. Throw to say that it failed: a `fetch` that answers with an error doesn't throw by itself.
+
+| Request | While it runs | When it fails |
+| :--- | :--- | :--- |
+| `onReply` | The comment shows as "Sending" | It stays as "Not sent", with "Try again" |
+| `onEdit` | The field stays open and can't be changed | The new text stays in the open field |
+| `onDelete` | The comment is gone | It comes back |
+| `onDone`, `onReopen` | The thread is done, or open | It is as it was |
+
+A new comment has an `id` made in the browser. Save it with that, or return the one from the server: what `onReply` and `onEdit` return is merged into the comment.
+
+A deletion, "Done" and "Reopen" show no error by themselves. Tell the user in `onError`, such as with a [notification](/components/ToastNotification).
+
+### Comments of others
+
+Call `update` with what the server has now, such as from a socket. Comments that aren't sent stay at the end.
+
+```js
+socket.on("comments", (comments) => thread.update({ comments }));
+```
+
+## Without the store
 
 Add a comment at once with the `state` `"sending"`. Remove the state when it is saved, and set it to `"failed"` when that fails. The comment then keeps its text and has "Try again".
 
