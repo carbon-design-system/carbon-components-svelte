@@ -2,6 +2,7 @@
   import {
     Button,
     ComboBox,
+    DataTable,
     DatePicker,
     DatePickerInput,
     Dropdown,
@@ -19,7 +20,8 @@
   // Modal before the tearsheet in the document, opened from it) and
   // `?inmodal` (a Tearsheet inside a Modal, rendered through a Portal;
   // with `?finish`, the Modal starts closed and the Tearsheet's Done
-  // closes both).
+  // closes both), `?flush` (a table that fills the body) and
+  // `?flush=text` (a body without padding that gets longer).
   const params = new URLSearchParams(location.search);
   const size = params.get("size") === "narrow" ? "narrow" : "wide";
   const passive = params.has("passive");
@@ -28,6 +30,8 @@
   const withPageModal = params.has("pagemodal");
   const inModal = params.has("inmodal");
   const finish = params.has("finish");
+  const flush = params.get("flush");
+  let lines = 1;
 
   let open = !params.has("closed") && !inModal;
   let modalOpen = false;
@@ -73,6 +77,36 @@
       (closeTriggers = [...closeTriggers, event.detail.trigger])}
   >
     <TextInput labelText="Connection name" />
+  </Tearsheet>
+{:else if flush !== null}
+  <Tearsheet bind:open {size} flush titleText="Choose servers">
+    {#if flush === "text"}
+      <div>
+        <Button on:click={() => (lines = 80)}>More</Button>
+        {#each Array.from({ length: lines }, (_, index) => index) as index (index)}
+          <p>Line {index + 1}</p>
+        {/each}
+      </div>
+    {:else}
+      <DataTable
+        fill
+        stickyHeader
+        virtualize
+        headers={[
+          { key: "name", value: "Name" },
+          { key: "city", value: "City" },
+        ]}
+        rows={Array.from({ length: 400 }, (_, index) => ({
+          id: index,
+          name: `Server ${index + 1}`,
+          city: "Sydney",
+        }))}
+      />
+    {/if}
+    <svelte:fragment slot="actions">
+      <Button kind="secondary" on:click={() => (open = false)}>Cancel</Button>
+      <Button>Add</Button>
+    </svelte:fragment>
   </Tearsheet>
 {:else if !inModal}
   <Tearsheet
