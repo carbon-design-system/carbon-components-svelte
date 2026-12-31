@@ -1,0 +1,62 @@
+// New feature: Carbon v10 has no table that fills its parent, so this partial
+// is hand-written.
+
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/helper-mixins";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+
+/// `fill` of `DataTable`: as high as its parent. The title and the toolbar keep
+/// their height, and the rows scroll in what is left.
+/// @access private
+/// @group components
+@mixin data-table-fill {
+  .#{$prefix}--data-table-container--fill {
+    display: flex;
+    flex-direction: column;
+    block-size: 100%;
+    box-sizing: border-box;
+    min-block-size: 0;
+
+    > * {
+      flex: none;
+    }
+
+    // From nothing, so a parent without a height of its own leaves nothing,
+    // which tells it from one that has a height. Never higher than the rows.
+    > .#{$prefix}--data-table-fill {
+      flex: 1 1 0;
+      max-block-size: max-content;
+      min-block-size: 0;
+    }
+
+    // The last row in view is mostly cut, and its line with it. At the end of
+    // the rows, this one is over the line of the last row. In front of cells
+    // that are pinned.
+    > .#{$prefix}--data-table-fill::after {
+      position: sticky;
+      z-index: 3;
+      display: block;
+      border-block-end: 1px solid $ccs-table-line;
+      content: "";
+      inset-block-end: 0;
+      inset-inline-start: 0;
+      margin-block-start: -1px;
+      pointer-events: none;
+    }
+  }
+
+  // Paper has no pane to fill.
+  @media print {
+    .#{$prefix}--data-table-container--fill {
+      block-size: auto;
+
+      > .#{$prefix}--data-table-fill {
+        flex: none;
+      }
+    }
+  }
+}
+
+@include exports("data-table-fill") {
+  @include data-table-fill;
+}

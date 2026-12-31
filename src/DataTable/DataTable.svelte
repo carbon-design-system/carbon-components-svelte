@@ -862,6 +862,14 @@
    */
   export let stickyHeaderMaxHeight = undefined;
 
+  /**
+   * Set to `true` to make the table as high as its parent and to follow it
+   * when it resizes. The title, the toolbar and the header stay in view, and
+   * the rows scroll. The parent needs a height of its own. In one without, the
+   * table has the height it has without `fill`.
+   */
+  export let fill = false;
+
   /** Set to `true` to use static width */
   export let useStaticWidth = false;
 
@@ -1251,6 +1259,11 @@
 
   /** The table has the styles of its theme only once it is in the page. */
   let isMounted = false;
+
+  /** What `fill` leaves for the rows, and whether the parent has a height. */
+  let fillHeight = 0;
+  let bounded = true;
+  $: filling = fill && bounded;
   /** @type {null | (() => void)} */
   let scrollListenerCleanup = null;
 
@@ -2298,7 +2311,9 @@
     ? $tableRows
     : sortRows($tableRows, activeRules, sort);
   // `"page"` sticks the header to the page instead of a box around the table.
-  $: boxHeader = !!stickyHeader && stickyHeader !== "page";
+  // A table that fills its parent scrolls in a box too.
+  $: boxHeader =
+    (!!stickyHeader && stickyHeader !== "page") || (filling && !virtualize);
 
   $: rowSize = (effectiveSize && ROW_SIZES[effectiveSize]) || DEFAULT_ROW_SIZE;
   $: defaultRowHeight =
@@ -2332,18 +2347,24 @@
     if (!sameArrayItems(displayedRowIds, ids)) displayedRowIds = ids;
   }
 
-  $: calculatedContainerHeight = virtualConfig
+  $: givenContainerHeight = virtualConfig
     ? (virtualConfig.containerHeight ??
       (boxHeader && typeof stickyHeaderMaxHeight === "number"
         ? stickyHeaderMaxHeight
         : virtualConfig.itemHeight * virtualConfig.maxVisibleRows))
     : null;
+  $: calculatedContainerHeight =
+    virtualConfig && filling && fillHeight > 0
+      ? fillHeight
+      : givenContainerHeight;
 
   $: virtualScrollContainer = virtualConfig && !boxHeader;
 
   // With `stickyHeader`, the `<section>` around the table scrolls.
   $: stickyMaxHeight = boxHeader
-    ? toCssLength(stickyHeaderMaxHeight ?? calculatedContainerHeight)
+    ? filling
+      ? "100%"
+      : toCssLength(stickyHeaderMaxHeight ?? calculatedContainerHeight)
     : undefined;
 
   // A search can leave fewer pages than `page`. `page` itself stays, so the
@@ -3120,6 +3141,64 @@
   }
   onMount(() => () => stopObservingWidth());
 
+  function measureFill() {
+    const box = scrollContainerRef;
+    const container = box?.parentElement;
+    const parent = container?.parentElement;
+    if (!fill || !box || !container || !parent) return;
+    // Hidden, such as in a closed tab.
+    if (box.getClientRects().length === 0) return;
+    // eslint-disable svelte/no-dom-manipulating -- set back in the same pass
+    if (!bounded) {
+      // The parent can get a height later, such as from a breakpoint up.
+      container.classList.add("bx--data-table-container--fill");
+      box.classList.add("bx--data-table-fill");
+      const height = box.clientHeight;
+      container.classList.remove("bx--data-table-container--fill");
+      box.classList.remove("bx--data-table-fill");
+      if (height > 0) {
+        fillHeight = height;
+        bounded = true;
+      }
+      return;
+    }
+    if (box.clientHeight > 0) {
+      fillHeight = box.clientHeight;
+      return;
+    }
+    // Nothing is left for the rows. A parent without a height of its own grows
+    // with them, and a pane that is closed doesn't. Less than the rows take,
+    // so the box keeps its scroll position.
+    const before = parent.clientHeight;
+    box.style.flex = "0 0 100px";
+    if (parent.clientHeight > before) bounded = false;
+    box.style.flex = "";
+    // eslint-enable svelte/no-dom-manipulating
+  }
+
+  let stopObservingFill = noop;
+  function observeFill() {
+    stopObservingFill();
+    stopObservingFill = noop;
+    bounded = true;
+    fillHeight = 0;
+    const parent = scrollContainerRef?.parentElement?.parentElement;
+    if (!fill || !scrollContainerRef || !parent) return;
+    measureFill();
+    const stopBox = observeResize(scrollContainerRef, measureFill);
+    const stopParent = observeResize(parent, measureFill);
+    stopObservingFill = () => {
+      stopBox();
+      stopParent();
+    };
+  }
+  // Read in a function, so that setting it doesn't run the statement again.
+  function isObservingFill() {
+    return stopObservingFill !== noop;
+  }
+  $: if (fill || isObservingFill()) tick().then(observeFill);
+  onMount(() => () => stopObservingFill());
+
   // No rows are displayed: `rows` is empty, or a filter left nothing. Which
   // of the two picks the slot and text.
   $: noRowsShown =
@@ -3387,7 +3466,15 @@
   }
 </script>
 
-<TableContainer {id} {useStaticWidth} {...wrapperProps}>
+<TableContainer
+  {id}
+  {useStaticWidth}
+  {...wrapperProps}
+  class={joinClasses(
+    wrapperProps.class,
+    filling ? "bx--data-table-container--fill" : undefined,
+  )}
+>
   {#if title || $$slots.titleChildren || description || $$slots.descriptionChildren || $$slots.decorator}
     <div class:bx--data-table-header={true}>
       {#if title || $$slots.titleChildren}
@@ -3430,10 +3517,11 @@
     bind:this={scrollContainerRef}
     use:formReset={handleFormReset}
     class:bx--data-table-virtual={virtualScrollContainer}
+    class:bx--data-table-fill={filling}
     class:bx--data-table-stacked={canStack}
     class:bx--data-table-pins--start={pins !== null && held.start}
     class:bx--data-table-pins--end={pins !== null && held.end}
-    style:max-height={virtualScrollContainer
+    style:max-height={virtualScrollContainer && !filling
       ? `${calculatedContainerHeight}px`
       : undefined}
     style:overflow-y={virtualScrollContainer ? "auto" : undefined}
