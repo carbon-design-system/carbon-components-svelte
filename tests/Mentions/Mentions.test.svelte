@@ -43,4 +43,13 @@
   <span data-highlighted={highlighted}>{item.text}</span>
 </Mentions>
 
+<button
+  type="button"
+  on:click={() => {
+    value = "Ask @Bob Brown";
+    mentions = [
+      { trigger: "@", id: "u3", text: "Bob Brown", start: 4, end: 14 },
+    ];
+  }}>Replace</button
+>
 <p data-testid="mentions">{JSON.stringify(mentions)}</p>

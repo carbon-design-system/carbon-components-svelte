@@ -38,6 +38,7 @@
    * @property {string} trigger - The trigger character.
    * @property {string | number} id - The item's `id`. A string when read from a `"token"`.
    * @property {string} text - The item's `text`, without the trigger.
+   * @property {string} [insertText] - What the text holds after the trigger, when the item has an `insertText`.
    * @property {number} start - Index of the trigger in the text.
    * @property {number} end - Index after the mention.
    */
@@ -87,9 +88,11 @@
 
   /**
    * The mentions in the field, in order: those written as `"text"` that
-   * the text still holds, and those read from `"token"` syntax.
+   * the text still holds, and those read from `"token"` syntax. Set it with
+   * a text that has mentions already. One whose name isn't at its place in
+   * the text is dropped.
    * @type {Mention[]}
-   * @bindable readonly
+   * @bindable writable
    */
   export let mentions = [];
 
@@ -178,6 +181,7 @@
   import { createMentionSource } from "./mention-source.js";
   import {
     buildInsertion,
+    mentionsInText,
     parseMentionTokens,
     reconcileMentions,
     spliceFromValues,
@@ -246,6 +250,13 @@
   let prevValue = "";
   /** @type {Mention[]} */
   let tracked = [];
+  /**
+   * The list last given to the page. Another one comes from the page.
+   * @type {Mention[] | undefined}
+   */
+  let published;
+  /** @type {string | undefined} */
+  let givenValue;
   let accepting = false;
   /** @type {() => void} */
   let detach = () => {};
@@ -317,9 +328,8 @@
   );
 
   $: bind(field);
-  $: syncValue(value);
-  $: syncAria(field, open, highlightedId, menuId);
-  $: syncTokens(field, tokenChars);
+  $: syncGiven(field, value, mentions, tokenChars);
+  $: syncAria(field, open, highlightedId, menuId, rules.length > 0);
   $: if (session) ensureRequest(rules);
   $: if (open && !atField) fitAlign(items, preferredAlign);
 
@@ -357,6 +367,7 @@
 
     prevValue = el.value;
     tracked = [];
+    published = undefined;
     focused = el.ownerDocument.activeElement === el;
 
     const container =
@@ -424,9 +435,14 @@
    * @param {boolean} isOpen
    * @param {string | null} activeId
    * @param {string} controls
+   * @param {boolean} completes
    */
-  function syncAria(el, isOpen, activeId, controls) {
+  function syncAria(el, isOpen, activeId, controls, completes) {
     if (!el) return;
+    if (!completes) {
+      for (const name of ARIA_NAMES) el.removeAttribute(name);
+      return;
+    }
     el.setAttribute("aria-autocomplete", "list");
     el.setAttribute("aria-haspopup", "listbox");
     if (isOpen) el.setAttribute("aria-controls", controls);
@@ -587,23 +603,28 @@
       : [];
     const next = [...tracked, ...parsed].sort((a, b) => a.start - b.start);
     if (!deepEqual(next, mentions)) mentions = next;
+    published = mentions;
   }
 
   /**
    * @param {unknown} el
+   * @param {string | undefined} text
+   * @param {ReadonlyArray<Mention>} given
    * @param {ReadonlyArray<string>} _chars
    */
-  function syncTokens(el, _chars) {
-    if (el) publish();
-  }
-
-  /** @param {string | undefined} next */
-  function syncValue(next) {
-    if (next === undefined || next === prevValue || !field) return;
-    tracked = next
-      ? reconcileMentions(tracked, spliceFromValues(prevValue, next))
-      : [];
-    prevValue = next;
+  function syncGiven(el, text, given, _chars) {
+    if (!el) return;
+    // `value` can still be the text before the last key.
+    if (text !== givenValue) {
+      givenValue = text;
+      if (text !== undefined && text !== prevValue) {
+        tracked = text
+          ? reconcileMentions(tracked, spliceFromValues(prevValue, text))
+          : [];
+        prevValue = text;
+      }
+    }
+    if (given !== published) tracked = mentionsInText(given, prevValue);
     publish();
   }
 

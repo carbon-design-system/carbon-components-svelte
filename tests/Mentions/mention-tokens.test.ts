@@ -2,6 +2,7 @@
 import {
   buildInsertion,
   formatMentionToken,
+  mentionsInText,
   mentionsToPlainText,
   parseMentionTokens,
   reconcileMentions,
@@ -134,13 +135,14 @@ describe("buildInsertion", () => {
   });
 
   it("writes insertText instead of the text", () => {
-    const { insert } = buildInsertion({
+    const { insert, mention } = buildInsertion({
       char: "@",
       format: "text",
       item: { ...alice, insertText: "alice" },
       start: 0,
     });
     expect(insert).toBe("@alice ");
+    expect(mentionsInText(mention ? [mention] : [], insert)).toHaveLength(1);
   });
 
   it("writes a token that carries the id", () => {

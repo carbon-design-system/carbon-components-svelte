@@ -9,6 +9,7 @@
  * @property {string} trigger The trigger character that started it.
  * @property {string | number} id
  * @property {string} text The item's text, without the trigger.
+ * @property {string} [insertText] What the value holds after the trigger, when it isn't `text`.
  * @property {number} start Index of the trigger in the value.
  * @property {number} end Index after the last character of the mention.
  */
@@ -175,6 +176,22 @@ export function reconcileMentions(mentions, splice) {
 }
 
 /**
+ * The mentions whose name still stands at their place in `value`, in order.
+ *
+ * @param {ReadonlyArray<Mention>} mentions
+ * @param {string} value
+ * @returns {Mention[]}
+ */
+export function mentionsInText(mentions, value) {
+  return mentions
+    .filter(
+      ({ trigger, text, insertText, start, end }) =>
+        value.slice(start, end) === trigger + (insertText ?? text),
+    )
+    .sort((a, b) => a.start - b.start);
+}
+
+/**
  * @typedef {Object} Insertion
  * @property {string} insert The text that replaces `[start, end)`.
  * @property {Mention | null} mention The record to keep, or `null` for `"plain"`.
@@ -219,6 +236,9 @@ export function buildInsertion({
             trigger: char,
             id: item.id,
             text: item.text,
+            ...(format === "text" && item.insertText
+              ? { insertText: item.insertText }
+              : {}),
             start,
             end: start + body.length,
           },
