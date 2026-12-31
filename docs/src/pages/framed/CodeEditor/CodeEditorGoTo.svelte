@@ -22,6 +22,8 @@
     bind:this={editor}
     bind:value
     bind:caret
+    flush
+    hideLabel
     labelText="routes.ts"
     language="ts"
     highlight={tokenize}

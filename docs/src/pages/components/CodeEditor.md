@@ -9,7 +9,7 @@ keywords: ["code", "editor", "ide", "json", "yaml", "query", "syntax highlightin
 
 ## Basic
 
-Bind to `value`, and name the field with `labelText`, such as the name of the file. The field is a `textarea`, so undo, dictation and forms work as in any other field. Enter keeps the indent of the line.
+Bind to `value`, and name the field with `labelText`. The field is a `textarea`, so undo, dictation and forms work as in any other field. Enter keeps the indent of the line.
 
 Pass `tokenize` from the [syntax subpackage](/components/CodeSnippet#syntax-subpackage) to `highlight` to color the code, and load `css/syntax-tokens.css` and `css/syntax.css`. Any function that returns `{ type, text }` runs works. `language` is passed on to it.
 
@@ -18,6 +18,22 @@ Pass `tokenize` from the [syntax subpackage](/components/CodeSnippet#syntax-subp
 To show code that nobody edits, use [CodeSnippet](/components/CodeSnippet).
 
 To suggest names as the reader types, add [CodeHint](/components/CodeHint).
+
+## In a form
+
+The field takes the label, helper text, error, warning, `required` and `disabled` of a [TextArea](/components/TextArea), and works with [createForm](/components/Form#values-errors-and-changes). When an error stops the submit, the focus goes to the code and the caret stays where it was.
+
+Use `invalid` for what keeps the code from being saved, and [`problems`](#problems) for what is wrong in a line. A problem alone doesn't stop a submit.
+
+<FileSource src="/framed/CodeEditor/CodeEditorForm" />
+
+## Page or pane
+
+Set `flush` to `true` where the editor is the page or fills a pane, to leave out the fill, the line and the focus ring of a form field. The name of the file is usually in a tab or a title there, so hide the label with `hideLabel`, or use `aria-label` instead of `labelText`.
+
+<FileSource src="/framed/CodeEditor/CodeEditorGoTo" />
+
+`goTo(line, column)` focuses the field, puts the caret there and brings it into view. Bind to `caret` to show where the caret is.
 
 ## Problems
 
@@ -35,15 +51,9 @@ Tab moves to the next field, as elsewhere on the page. Where the editor is the p
 
 Set `indent` to `"tabs"` to indent with tabs, and `tabSize` to the number of columns.
 
-## Go to a line
-
-`goTo(line, column)` focuses the field, puts the caret there and brings it into view. Bind to `caret` to show where the caret is.
-
-<FileSource src="/framed/CodeEditor/CodeEditorGoTo" />
-
 ## Height
 
-The field is `24rem` high and scrolls. Set `height` to another CSS length, to `"100%"` to fill a parent that has a height, or to `"auto"` to be as high as the code.
+The field is `24rem` high, without the label and the text below, and scrolls. Set `height` to another CSS length, to `"100%"` to fill a parent that has a height, label and text included, or to `"auto"` to be as high as the code.
 
 <CodeEditor labelText="Query" height="auto" value={"select region, count(*)\nfrom payments\ngroup by region"} />
 
@@ -52,6 +62,12 @@ The field is `24rem` high and scrolls. Set `height` to another CSS length, to `"
 Set `readonly` to `true` to keep the code from being changed. The reader can still move through it, select it and copy it.
 
 <CodeEditor readonly labelText="regions.ts" height="auto" value={'// Generated from regions.yaml\nexport const REGIONS = ["eu-de", "us-south"];'} />
+
+## Disabled
+
+Set `disabled` to `true`, or use a disabled `fieldset`. The code loses its colors and its problems, and still scrolls. Prefer `readonly` for code that the reader should be able to copy.
+
+<CodeEditor disabled labelText="Alert rule" height="6rem" value={'alert: LedgerPoolExhausted\nfor: 30s\nlabels:\n  severity: critical\n  team: payments'} />
 
 ## Long files
 

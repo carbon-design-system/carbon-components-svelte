@@ -25,5 +25,12 @@
   }
 </script>
 
-<CodeEditor bind:value bind:ref={field} labelText="Query" height="12rem" />
+<CodeEditor
+  bind:value
+  bind:ref={field}
+  flush
+  hideLabel
+  labelText="Query"
+  height="12rem"
+/>
 <CodeHint {field} items={suggest} labelText="Columns" />

@@ -61,6 +61,8 @@
 <CodeEditor
   bind:value
   bind:ref={field}
+  flush
+  hideLabel
   labelText="payments.ts"
   language="ts"
   highlight={tokenize}
