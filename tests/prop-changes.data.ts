@@ -473,6 +473,16 @@ export const SETUPS: Record<string, Setup> = {
     props: { id: "a" },
     to: { id: "b", href: "?request=b" },
   },
+  AddressForm: {
+    props: { value: { country: "DE", locality: "Köln" } },
+    to: {
+      value: { country: "US", locality: "Norfolk" },
+      countries: ["IS", "US"],
+      include: ["name"],
+      errors: { locality: "No such city." },
+      locale: "de",
+    },
+  },
   FieldRepeater: {
     props: { items: [{ name: "Lena" }], legendText: "People" },
     to: {

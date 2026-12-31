@@ -1,4 +1,5 @@
 import { render, screen } from "@testing-library/svelte";
+import AddressForm from "carbon-components-svelte/AddressForm/AddressForm.svelte";
 import ChangedField from "carbon-components-svelte/ChangedField/ChangedField.svelte";
 import Checkbox from "carbon-components-svelte/Checkbox/Checkbox.svelte";
 import CheckboxGroup from "carbon-components-svelte/Checkbox/CheckboxGroup.svelte";
@@ -617,6 +618,11 @@ export const forms: AriaEntry[] = [
     render: (attrs) =>
       render(ChangedField, { props: { "data-testid": "changed", ...attrs } }),
     target: () => screen.getByTestId("changed"),
+  },
+  {
+    name: "AddressForm",
+    render: (attrs) => render(AddressForm, { props: { ...attrs } }),
+    target: () => screen.getByRole("group"),
   },
   {
     name: "FieldRepeater",

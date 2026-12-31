@@ -1,0 +1,35 @@
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/helper-mixins";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+
+/// AddressForm: the fields of a country in 12 columns, on the lines of a
+/// `FormRow`
+/// @access private
+/// @group components
+@mixin address-form {
+  .#{$prefix}--address-form__field {
+    grid-column: var(--ccs-address-form-column);
+  }
+
+  // Three fields side by side would cut the names of the regions.
+  @container #{$prefix}--form-row (width < #{to-rem(640px)}) {
+    .#{$prefix}--address-form__field {
+      grid-column:
+        var(
+          --ccs-address-form-narrow-column,
+          var(--ccs-address-form-column)
+        );
+    }
+  }
+
+  // Where a row of fields has one column.
+  @container #{$prefix}--form-row (width < #{to-rem(416px)}) {
+    .#{$prefix}--address-form__field {
+      grid-column: 1 / -1;
+    }
+  }
+}
+
+@include exports("address-form") {
+  @include address-form;
+}
