@@ -54,9 +54,9 @@
 <style>
   .toolbar {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
-    gap: 0.5rem 1rem;
+    gap: 1rem;
+    padding-inline-end: 1rem;
     border-block-end: 1px solid var(--cds-border-subtle);
   }
 
@@ -65,6 +65,7 @@
   }
 
   span {
+    flex: none;
     font-size: 0.875rem;
     font-variant-numeric: tabular-nums;
   }
