@@ -636,6 +636,14 @@
     }
   }
 
+  // After the hover block, whose disabled fill ties on specificity. The dark
+  // themes' fill is translucent, so a border of the same color would show.
+  .#{$prefix}--tag--selectable.#{$prefix}--tag--disabled.#{$prefix}--tag--selectable-selected {
+    border-color: transparent;
+    background-color: $button-disabled;
+    color: $text-on-color-disabled;
+  }
+
   // After the hover block: its `outline: none` ties on specificity, and a
   // hovered tag that has focus keeps its ring.
   .#{$prefix}--tag--selectable:focus {
@@ -675,6 +683,8 @@
     }
 
     .#{$prefix}--tag--selectable.#{$prefix}--tag--disabled.#{$prefix}--tag--selectable-selected {
+      border-color: GrayText;
+      color: GrayText;
       outline: to-rem(1px) solid GrayText;
       outline-offset: to-rem(1px);
     }
