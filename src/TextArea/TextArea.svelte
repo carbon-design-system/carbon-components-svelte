@@ -480,6 +480,7 @@
   {/if}
   <div
     class:bx--text-area__wrapper={true}
+    class:bx--text-area__wrapper--disabled={effectiveDisabled}
     class:bx--text-area__wrapper--readonly={readonly}
     class:bx--text-area__wrapper--warn={showWarn}
     class:bx--text-area__wrapper--ai-label={$aiLabelState === "active"}

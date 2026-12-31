@@ -158,6 +158,27 @@
     outline: none;
   }
 
+  // ccs: the edge goes around the tag and the input. Forced colors paint
+  // the input's transparent border, which leaves the tag outside.
+  @media (forced-colors: active) {
+    .#{$prefix}--multi-select--filterable .#{$prefix}--list-box__field {
+      @include focus-outline('reset');
+    }
+
+    // A fluid field has its focus ring on the wrapper.
+    .#{$prefix}--multi-select--filterable
+      .#{$prefix}--list-box__field--wrapper--input-focused
+      > .#{$prefix}--list-box__field {
+      outline: none;
+    }
+
+    .#{$prefix}--multi-select--filterable.#{$prefix}--combo-box
+      .#{$prefix}--list-box__field
+      .#{$prefix}--text-input {
+      border-color: Canvas;
+    }
+  }
+
   .#{$prefix}--multi-select
     .#{$prefix}--list-box__field--wrapper--input-focused {
     @include focus-outline('outline', $offset: $ccs-focus-offset);

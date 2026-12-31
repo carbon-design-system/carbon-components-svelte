@@ -72,6 +72,8 @@
 
     .#{$prefix}--list-box--disabled,
     .#{$prefix}--list-box--disabled .#{$prefix}--list-box__field,
+    .#{$prefix}--text-area--fluid
+      .#{$prefix}--text-area__wrapper--disabled:not([data-invalid], :focus-within)::after,
     .#{$prefix}--dropdown--disabled,
     .#{$prefix}--tag-input--disabled,
     .#{$prefix}--time-range-picker--disabled,

@@ -56,6 +56,9 @@
       <div data-field="TextArea">
         <TextArea {disabled} rows={1} labelText="Notes" value="None" />
       </div>
+      <div data-field="TextArea fluid">
+        <TextArea fluid {disabled} rows={1} labelText="Notes" value="None" />
+      </div>
       <div data-field="NumberInput">
         <NumberInput {disabled} labelText="Instances" value={3} />
       </div>
@@ -92,6 +95,7 @@
           labelText="Contact"
           placeholder="Choose"
           {items}
+          selectedIds={["0"]}
         />
       </div>
       <div data-field="DatePicker">
