@@ -3,6 +3,7 @@ import { get } from "svelte/store";
 import { createForm } from "../../src/Form/create-form.js";
 import { user } from "../utils/user";
 import Fixture from "./CreateForm.test.svelte";
+import GroupFixture from "./CreateFormGroup.test.svelte";
 
 const setup = () => {
   const submit = vi.fn();
@@ -50,5 +51,23 @@ describe("createForm in a component", () => {
     await waitFor(() => expect(screen.getByLabelText("Phone 2")).toHaveFocus());
     expect(screen.getByLabelText("Phone 2")).toBeInvalid();
     expect(submit).not.toHaveBeenCalled();
+  });
+
+  it("shows the error of a field without a store when the user leaves it", async () => {
+    const form = createForm({
+      initialValues: { address: { street: "", city: "" } },
+      rules: {
+        "address.city": (city) => (/\d/.test(city) ? "Enter a city." : ""),
+      },
+    });
+    render(GroupFixture, { props: { form } });
+    const city = screen.getByLabelText("City");
+
+    await user.type(city, "10115");
+    expect(city).toBeValid();
+    await user.tab();
+    await waitFor(() => expect(city).toBeInvalid());
+    expect(city).toHaveAccessibleErrorMessage("Enter a city.");
+    expect(screen.getByLabelText("Street")).toBeValid();
   });
 });

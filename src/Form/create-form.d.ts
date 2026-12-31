@@ -105,6 +105,8 @@ export interface FormFieldState<Value> {
   changed: boolean;
   /** The message to show, or an empty string. */
   error: string;
+  /** The messages that show in a group, by the path inside it. */
+  errors: Record<string, string>;
   /** A server check is running. */
   checking: boolean;
   /** `false` while `when` leaves the field out. */
