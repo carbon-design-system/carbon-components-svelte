@@ -18,6 +18,19 @@
     .#{$prefix}--form__helper-text--disabled,
     fieldset[disabled] .#{$prefix}--label,
     fieldset[disabled] .#{$prefix}--form__helper-text,
+    .#{$prefix}--duration-input__unit--disabled,
+    .#{$prefix}--survey-scale__input:disabled + .#{$prefix}--survey-scale__content,
+    .#{$prefix}--survey-scale__input:disabled
+      + .#{$prefix}--survey-scale__content
+      .#{$prefix}--survey-scale__text,
+    .#{$prefix}--survey-scale--disabled .#{$prefix}--survey-scale__end,
+    .#{$prefix}--file-browse-btn--disabled .#{$prefix}--file__drop-container,
+    .#{$prefix}--file__selected-file--disabled .#{$prefix}--file-filename,
+    .#{$prefix}--file__selected-file--disabled .#{$prefix}--file-size,
+    .#{$prefix}--snippet--disabled :is(pre, code, code span),
+    .#{$prefix}--snippet--disabled .#{$prefix}--snippet__preview-label,
+    .#{$prefix}--snippet--disabled .#{$prefix}--snippet__title,
+    .#{$prefix}--snippet--disabled .#{$prefix}--code-line::before,
     .#{$prefix}--select--disabled .#{$prefix}--label,
     .#{$prefix}--select--disabled .#{$prefix}--form__helper-text,
     .#{$prefix}--list-box--disabled .#{$prefix}--list-box__label,
@@ -49,10 +62,30 @@
     }
 
     .#{$prefix}--list-box--disabled,
+    .#{$prefix}--list-box--disabled .#{$prefix}--list-box__field,
     .#{$prefix}--dropdown--disabled,
-    .#{$prefix}--tag-input--disabled {
+    .#{$prefix}--tag-input--disabled,
+    .#{$prefix}--time-range-picker--disabled,
+    .#{$prefix}--time-range-picker--disabled > .#{$prefix}--time-range-picker__part,
+    fieldset[disabled] .#{$prefix}--time-range-picker,
+    fieldset[disabled] .#{$prefix}--time-range-picker > .#{$prefix}--time-range-picker__part,
+    .#{$prefix}--prompt-input--disabled,
+    .#{$prefix}--survey-scale__input:disabled + .#{$prefix}--survey-scale__content,
+    .#{$prefix}--file-browse-btn--disabled .#{$prefix}--file__drop-container,
+    .#{$prefix}--file__selected-file--disabled,
+    .#{$prefix}--snippet--disabled,
+    .#{$prefix}--snippet--disabled.#{$prefix}--snippet--has-preview,
+    .#{$prefix}--snippet--disabled .#{$prefix}--snippet__header,
+    .#{$prefix}--snippet--disabled .#{$prefix}--snippet__preview,
+    .#{$prefix}--snippet--disabled .#{$prefix}--snippet__preview-bar {
       border-color: GrayText;
       outline-color: GrayText;
+    }
+
+    // The bar beside a marked line, as `code-line` draws it.
+    .#{$prefix}--snippet--disabled
+      .#{$prefix}--code-line--highlighted::before {
+      background-image: linear-gradient(GrayText, GrayText);
     }
 
     .#{$prefix}--radio-button:is(:disabled, [aria-disabled="true"])

@@ -32,7 +32,14 @@
   />
   <DateRangePicker disabled labelText="Dates" />
   <TimePicker parse disabled labelText="Start" />
-  <TimeRangePicker disabled labelText="Hours" />
+  <TimeRangePicker
+    disabled
+    labelText="Hours"
+    now="2026-11-06T09:30:00Z"
+    timeZone="UTC"
+    hourCycle="h23"
+    value={{ from: "now/d", to: "now" }}
+  />
   <PeoplePicker disabled labelText="Reviewers" />
   <FileUploaderItem disabled status="edit" name="report.pdf" />
   <FileDownloadItem disabled name="invoice.pdf" />
