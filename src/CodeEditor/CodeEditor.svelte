@@ -553,6 +553,7 @@
   class={rootClass ?? ""}
   style={rootStyle}
   style:height={fills ? height : undefined}
+  style:min-block-size={fills ? "0" : undefined}
 >
   {#if hasLabel}
     <label
