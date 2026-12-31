@@ -64,6 +64,8 @@
   .#{$prefix}--date-range-picker__button svg {
     flex: none;
     fill: $icon-primary;
+
+    @include high-contrast-mode("icon-fill");
   }
 
   .#{$prefix}--date-range-picker__button

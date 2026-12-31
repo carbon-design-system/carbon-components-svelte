@@ -69,6 +69,8 @@
 
     svg {
       fill: $icon-primary;
+
+      @include high-contrast-mode("icon-fill");
     }
 
     &:disabled {

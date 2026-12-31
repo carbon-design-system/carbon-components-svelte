@@ -60,6 +60,8 @@
     svg {
       margin: 0;
       fill: $icon-primary;
+
+      @include high-contrast-mode("icon-fill");
     }
 
     &.#{$prefix}--btn--disabled {
@@ -98,6 +100,8 @@
     svg {
       flex: none;
       fill: $icon-primary;
+
+      @include high-contrast-mode("icon-fill");
     }
 
     &:focus {

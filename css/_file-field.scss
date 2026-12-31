@@ -257,7 +257,8 @@
     }
 
     .#{$prefix}--file-field svg,
-    .#{$prefix}--file-field .#{$prefix}--file-field__icon {
+    .#{$prefix}--file-field .#{$prefix}--file-field__icon,
+    .#{$prefix}--file-field--readonly .#{$prefix}--file-field__button svg {
       fill: ButtonText;
     }
 
