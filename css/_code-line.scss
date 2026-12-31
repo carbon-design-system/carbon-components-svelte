@@ -4,17 +4,51 @@
 @import "carbon-components/scss/globals/scss/layout";
 @import "carbon-components/scss/globals/scss/typography";
 
-/// A line whose code wraps. The number is a float that takes no room, since a
-/// row can break after an inline block.
+/// A line whose code wraps, and goes on at its own indent. The number is a
+/// float that takes no room, since a row can break after an inline block.
+///
+/// The hanging indent takes at most half of the row. What is left for the code
+/// is then as wide as that indent, so inside the line it is `100%`.
+/// @param {Number} $edge [0px] - Border at the start of the line
 /// @access private
 /// @group components
-@mixin code-line-wrapped {
-  text-indent: calc(var(--ccs-code-line-start) - var(--ccs-code-line-hang));
+@mixin code-line-wrapped($edge: 0px) {
+  --ccs-code-line-more: calc(var(--ccs-code-line-continue, 0) * (1ch + 0.32px));
+  --ccs-code-line-hanging: calc(
+    var(--ccs-code-line-indent, 0) * (1ch + 0.32px) + var(--ccs-code-line-more)
+  );
+
+  padding-inline-start: calc(
+    var(--ccs-code-line-start) +
+      min(
+        var(--ccs-code-line-hanging),
+        (
+            100% - #{$edge} - var(--ccs-code-line-start) -
+              var(--ccs-code-line-end, #{$carbon--spacing-05})
+          ) / 2
+      )
+  );
+  text-indent: calc(-1 * var(--ccs-code-line-more));
 
   &::before {
     float: left;
-    margin-right: calc(var(--ccs-code-line-hang) - var(--ccs-code-line-start));
-    margin-left: calc(-1 * var(--ccs-code-line-hang));
+    margin-right: min(var(--ccs-code-line-hanging), 100%);
+    margin-left: calc(
+      -1 * var(--ccs-code-line-start) - min(var(--ccs-code-line-hanging), 100%)
+    );
+  }
+
+  // Leaves room for the start of a word.
+  .#{$prefix}--code-line__indent {
+    overflow: hidden;
+    max-width: calc(200% - 4ch);
+    margin-left: calc(
+      var(--ccs-code-line-more) - min(var(--ccs-code-line-hanging), 100%)
+    );
+  }
+
+  .#{$prefix}--code-line__indent ~ .#{$prefix}--code-line__indent {
+    margin-left: 0;
   }
 }
 
@@ -146,8 +180,16 @@
     }
   }
 
-  // The indent and the start of the first word. A row would break between the two when the
-  // word is long.
+  // A tab stop is counted from the edge of the box.
+  .#{$prefix}--code-line__indent {
+    display: inline-block;
+    text-indent: 0;
+    vertical-align: top;
+    white-space: pre;
+  }
+
+  // The start of the first word. A row would break before it when the word is
+  // long.
   .#{$prefix}--code-line__head {
     word-break: break-all;
   }

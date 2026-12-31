@@ -17,6 +17,11 @@
     path,
     `    ${path}`,
   ].join("\n");
+  const call = "settle(batch.entries, { currency, retries: 3 });";
+  const indents = [0, 4, 12, 20, 40, 60];
+  const spaces = indents.map((columns) => " ".repeat(columns) + call);
+  const tabs = [1, 2, 3, 9].map((count) => "\t".repeat(count) + call);
+  const deep = [...spaces, `${" ".repeat(20)}}`, ...tabs].join("\n");
   const previousCode = code.replaceAll("Maximum", "Minimum");
   const diff = [
     " class Pool {",
@@ -52,6 +57,24 @@
       oldText={previousCode}
       newText={code}
     />
+  </div>
+</div>
+<!-- Lines whose indent takes much of the row, or more. -->
+<div class="narrow">
+  <div data-testid="deep-numbers">
+    <CodeSnippet type="multi" wrapText expanded lineNumbers code={deep} />
+  </div>
+  <div data-testid="deep-tabs" style:tab-size="4">
+    <CodeSnippet
+      type="multi"
+      wrapText
+      expanded
+      lineNumbers
+      code={tabs.join("\n")}
+    />
+  </div>
+  <div data-testid="deep-viewer">
+    <DiffViewer fileName="settle.ts" newText={deep} />
   </div>
 </div>
 <div data-testid="split">

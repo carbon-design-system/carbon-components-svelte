@@ -7,7 +7,7 @@ export interface DiffRow {
   /** Line number after the change. */
   number: number | undefined;
   text: string;
-  /** Leading spaces. */
+  /** Columns before the first word. */
   indent: number;
   /** Offsets `[start, end, ...]` of the words that differ. */
   words: number[];
@@ -86,7 +86,9 @@ export interface DiffSegment {
   /** Syntax token type. */
   type: string | null;
   changed: boolean;
-  /** Whether it is in the indent or the start of the word after it. */
+  /** Whether it is in the indent. */
+  indent: boolean;
+  /** Whether it is in the start of the first word. */
   head: boolean;
 }
 

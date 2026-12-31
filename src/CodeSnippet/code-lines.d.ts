@@ -6,7 +6,9 @@ export interface CodeSegment {
   text: string;
   /** Whether the text differs from the line it replaces, or that replaces it. */
   changed: boolean;
-  /** Whether it is in the indent or the start of the word after it. */
+  /** Whether it is in the indent of a row. */
+  indent?: boolean;
+  /** Whether it is in the start of the first word, or in the indent of code that isn't drawn as rows. */
   head?: boolean;
 }
 
@@ -19,7 +21,7 @@ export interface CodeRow {
   segments: CodeSegment[] | undefined;
   /** Whether a line break ends the line. */
   eol: boolean;
-  /** Leading spaces. */
+  /** Columns before the first word. */
   indent: number;
   /** The line number and diff marker, drawn by CSS. */
   gutter: string;
@@ -43,6 +45,11 @@ export interface BuildRowsOptions {
   highlight: string | undefined;
   /** Whether long lines wrap. */
   wrap?: boolean;
+  /**
+   * Columns from one tab stop to the next.
+   * @default 8
+   */
+  tabSize?: number;
 }
 
 /**
