@@ -156,8 +156,9 @@ export function getAffixes(formatter) {
  */
 function removeAffixes(text, affixes) {
   let result = text.replace(RE_INVISIBLE, "");
+  // Once each, or "5 mm" would be 5 meters.
   for (const affix of affixes) {
-    if (affix !== "(" && affix !== ")") result = result.split(affix).join("");
+    if (affix !== "(" && affix !== ")") result = result.replace(affix, "");
   }
   return result;
 }

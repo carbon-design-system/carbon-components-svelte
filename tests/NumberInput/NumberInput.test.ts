@@ -1141,6 +1141,13 @@ describe("NumberInput", () => {
     it.each([
       { props: { locale: "en-US" }, text: "USD 5" },
       { props: { allowDecimal: true }, text: "1.5k" },
+      {
+        props: {
+          locale: "en-US",
+          formatOptions: { style: "unit", unit: "meter" } as const,
+        },
+        text: "5 mm",
+      },
     ])(
       "should keep pasted text that isn't a number: $text",
       async ({ props, text }) => {
