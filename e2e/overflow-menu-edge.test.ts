@@ -1,5 +1,6 @@
 import type { Locator } from "statius/test";
 import { expect, test } from "./helpers/host";
+import { setDirection } from "./helpers/page";
 
 async function edges(locator: Locator) {
   const box = await locator.boundingBox();
@@ -66,6 +67,32 @@ test.describe("OverflowMenu at an edge", () => {
         edges(menu),
       ]);
       expect(menuBox[side]).toBe(buttonBox[side]);
+    });
+  }
+
+  for (const dir of ["ltr", "rtl"] as const) {
+    test(`opens at the button in a box that has scrolled (${dir})`, async ({
+      page,
+    }) => {
+      await setDirection(page, dir);
+      const name = "Scrolled actions";
+      const button = page.getByRole("button", { name, exact: true });
+      await button.evaluate((node) =>
+        node.scrollIntoView({ block: "center", inline: "center" }),
+      );
+      await button.click();
+      const menu = page.getByRole("menu", { name, exact: true });
+      await expect(menu).toBeVisible();
+
+      const [from, to] = await Promise.all([
+        button.boundingBox(),
+        menu.boundingBox(),
+      ]);
+      if (!from || !to) throw new Error("no box");
+      expect(to.y).toBeCloseTo(from.y + from.height, 0);
+      const [start, end] =
+        dir === "ltr" ? [from.x, to.x] : [from.x + from.width, to.x + to.width];
+      expect(end).toBeCloseTo(start, 0);
     });
   }
 });

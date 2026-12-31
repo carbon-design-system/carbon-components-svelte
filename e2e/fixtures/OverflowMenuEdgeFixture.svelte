@@ -43,6 +43,16 @@
   </OverflowMenu>
 </div>
 
+<!-- A box that scrolls both ways and has no position. -->
+<div class="scroller" data-testid="scroller">
+  <div class="wide">
+    <OverflowMenu iconDescription="Scrolled actions">
+      <OverflowMenuItem text="Restart" />
+      <OverflowMenuItem text="Stop" />
+    </OverflowMenu>
+  </div>
+</div>
+
 <style>
   .row {
     display: flex;
@@ -69,5 +79,24 @@
     justify-content: center;
     gap: 12rem;
     margin-block-start: 1rem;
+  }
+
+  /* As wide as the menu needs on both sides, so it keeps its alignment. */
+  .scroller {
+    inline-size: 26rem;
+    max-inline-size: 100%;
+    block-size: 10rem;
+    margin-block: 1rem 6rem;
+    margin-inline: auto;
+    overflow: auto;
+    border: 1px solid var(--cds-border-subtle);
+  }
+
+  .wide {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 48rem;
+    block-size: 30rem;
   }
 </style>
