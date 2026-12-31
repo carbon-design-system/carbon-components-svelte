@@ -121,9 +121,10 @@
   @include surface-selected-text;
 }
 
-/// A selected row fills with `Highlight` in forced colors, and its cells opt
-/// out of forcing, so what they hold draws from the theme. Its tokens follow
-/// the fill. A tag or a solid button has colors of its own and keeps them.
+/// A selected row of a table, tree or list fills with `Highlight` in forced
+/// colors and opts out of forcing, so what it holds draws from the theme. Its
+/// tokens follow the fill. A tag or a solid button has colors of its own and
+/// keeps them.
 /// @access private
 /// @group components
 @mixin surface-selected-row-forced-colors {
@@ -132,6 +133,7 @@
     field-hover, layer, layer-02, layer-hover, layer-active, layer-accent,
     layer-accent-hover, border-subtle;
   $text:
+    text-primary, text-secondary, text-helper, icon-primary, icon-secondary,
     text-error, text-placeholder, link-primary, link-primary-hover,
     link-secondary, link-visited, icon-interactive, interactive,
     button-tertiary, button-danger-secondary, border-interactive,
@@ -141,7 +143,9 @@
     status-green, status-blue, status-gray;
 
   @media (forced-colors: active) {
-    .#{$prefix}--data-table--selected {
+    .#{$prefix}--data-table--selected,
+    .#{$prefix}--tree-node--selected:not(.#{$prefix}--tree-node--disabled) > .#{$prefix}--tree-node__label,
+    .#{$prefix}--contained-list-item--selected .#{$prefix}--contained-list-item__content {
       --ccs-selected-text: HighlightText;
       --ccs-selected-color: Highlight;
       --ccs-forced-text: HighlightText;
@@ -156,7 +160,9 @@
       }
     }
 
-    .#{$prefix}--data-table--selected :is(.#{$prefix}--tag, .#{$prefix}--btn) {
+    .#{$prefix}--data-table--selected :is(.#{$prefix}--tag, .#{$prefix}--btn),
+    .#{$prefix}--tree-node--selected > .#{$prefix}--tree-node__label :is(.#{$prefix}--tag, .#{$prefix}--btn),
+    .#{$prefix}--contained-list-item--selected .#{$prefix}--contained-list-item__content :is(.#{$prefix}--tag, .#{$prefix}--btn) {
       --ccs-forced-text: currentColor;
     }
 

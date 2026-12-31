@@ -2550,3 +2550,44 @@ test("forced colors: a CidrInput error keeps its icon, message and edge", async 
   await page.locator(`${row} .bx--text-input--invalid`).focus();
   await parity(page.locator(row)).toHold("ring");
 });
+
+// The global rule that paints icons `ButtonText` hits the `svg` itself, so an
+// icon on a selected fill needs its color set. In the light scheme it was
+// black on the dark fill.
+test("forced colors: an icon on a selected fill takes the label's color", async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName === "webkit", "WebKit does not force colors");
+  await page.emulateMedia({ forcedColors: "active" });
+  await page.goto("/forced-colors-icons.html");
+  const system = await systemColors(page);
+  for (const part of [
+    ".bx--tag--selectable-selected",
+    ".bx--content-switcher--selected",
+    ".bx--contained-list-item--selected .bx--contained-list-item__content",
+    ".bx--tree-node--selected .bx--tree-node__label",
+  ]) {
+    await expect
+      .poll(() => style(page, part), { message: part })
+      .toMatchObject({
+        background: system.Highlight,
+        color: system.HighlightText,
+      });
+    expect
+      .soft((await style(page, `${part} svg`)).fill, part)
+      .toBe(system.HighlightText);
+  }
+  const indicator = await style(
+    page,
+    ".bx--tree-node--selected .bx--icon-indicator",
+  );
+  expect.soft(indicator.color).toBe(system.HighlightText);
+
+  // The action is beside the fill, on a surface of its own.
+  const action = ".bx--contained-list-item__action .bx--btn";
+  expect.soft((await style(page, action)).background).toBe(system.Canvas);
+  expect
+    .soft((await style(page, `${action} svg`)).fill)
+    .toBe(system.ButtonText);
+});
