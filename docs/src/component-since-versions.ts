@@ -57,6 +57,7 @@ export const COMPONENT_SINCE_VERSIONS: Record<string, string> = {
   CodeHint: "0.115.0",
   CodeSnippet: "0.2.0",
   ComboBox: "0.2.0",
+  CommentField: "0.115.0",
   ComboButton: "0.110.0",
   ColumnProfile: "0.115.0",
   ComboChart: "0.115.0",
