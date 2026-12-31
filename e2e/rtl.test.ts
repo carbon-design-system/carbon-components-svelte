@@ -658,7 +658,7 @@ test.describe("right-to-left layout", () => {
     }
   });
 
-  test("keeps CodeSnippet code left to right and mirrors its buttons", async ({
+  test("keeps CodeSnippet code and expand button on the right and mirrors copy", async ({
     page,
   }) => {
     // The expand button shows once the snippet measures its rows.
@@ -690,17 +690,28 @@ test.describe("right-to-left layout", () => {
         expect.soft(after.mask, `${id} fade`).toBe(before.mask);
       }
 
-      for (const part of ["copy", "expand"] as const) {
-        const box = before[part];
-        const actual = after[part];
-        expect.soft(actual === null, `${id} ${part}`).toBe(box === null);
-        if (!box || !actual) continue;
+      expect.soft(after.copy === null, `${id} copy`).toBe(before.copy === null);
+      if (before.copy && after.copy) {
         expect
-          .soft(actual.left, `${id} ${part} mirrors`)
-          .toBe(before.width - box.right);
+          .soft(after.copy.left, `${id} copy mirrors`)
+          .toBe(before.width - before.copy.right);
         expect
-          .soft(actual.right - actual.left, `${id} ${part} width`)
-          .toBe(box.right - box.left);
+          .soft(after.copy.right - after.copy.left, `${id} copy width`)
+          .toBe(before.copy.right - before.copy.left);
+      }
+
+      // The expand button stays at the bottom right with the LTR code so it
+      // does not cover the start of the last visible line or its line number.
+      expect
+        .soft(after.expand === null, `${id} expand`)
+        .toBe(before.expand === null);
+      if (before.expand && after.expand) {
+        expect
+          .soft(after.expand.left, `${id} expand stays on the right`)
+          .toBe(before.expand.left);
+        expect
+          .soft(after.expand.right, `${id} expand right edge`)
+          .toBe(before.expand.right);
       }
     }
     expect(ltr["snippet-single"].copy, "single copy button").not.toBeNull();

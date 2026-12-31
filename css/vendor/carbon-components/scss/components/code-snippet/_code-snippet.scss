@@ -303,9 +303,11 @@
     align-items: center;
     padding: $spacing-03 $spacing-05;
     border: 0;
+    // ccs: code stays left to right in RTL, so keep the expand button at the
+    // bottom right instead of mirroring it over the start of the last line.
+    right: 0;
     background-color: $field;
     color: $text-primary;
-    @include ccs-inset-inline($end: 0);
   }
 
   .#{$prefix}--snippet-btn--expand .#{$prefix}--snippet-btn--text {
