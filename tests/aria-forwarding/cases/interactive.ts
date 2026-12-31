@@ -49,6 +49,7 @@ import ToastNotification from "carbon-components-svelte/Notification/ToastNotifi
 import { createMessages } from "carbon-components-svelte/Notification/messages.js";
 import NotificationsPanel from "carbon-components-svelte/NotificationsPanel/NotificationsPanel.svelte";
 import OverflowMenu from "carbon-components-svelte/OverflowMenu/OverflowMenu.svelte";
+import PasswordRequirements from "carbon-components-svelte/PasswordRequirements/PasswordRequirements.svelte";
 import Popconfirm from "carbon-components-svelte/Popconfirm/Popconfirm.svelte";
 import Popover from "carbon-components-svelte/Popover/Popover.svelte";
 import PresenceMark from "carbon-components-svelte/PresenceMark/PresenceMark.svelte";
@@ -285,6 +286,11 @@ export const interactive: AriaEntry[] = [
     render: (attrs) =>
       render(EmptyState, { props: { "data-testid": "empty", ...attrs } }),
     target: () => screen.getByTestId("empty"),
+  },
+  {
+    name: "PasswordRequirements",
+    render: (attrs) => render(PasswordRequirements, { props: attrs }),
+    target: () => screen.getByRole("list"),
   },
   {
     name: "ErrorSummary",

@@ -4139,6 +4139,34 @@
       "defaultKind": "text"
     },
     {
+      "component": "PasswordRequirements",
+      "prop": "labelText",
+      "type": "string",
+      "default": "Password requirements",
+      "defaultKind": "text"
+    },
+    {
+      "component": "PasswordRequirements",
+      "prop": "metText",
+      "type": "string",
+      "default": "met",
+      "defaultKind": "text"
+    },
+    {
+      "component": "PasswordRequirements",
+      "prop": "statusText",
+      "type": "(met: number, total: number) => string",
+      "default": "(met, total) => met === total\n  ? \"All requirements met\"\n  : `${met} of ${total} requirements met`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "PasswordRequirements",
+      "prop": "unmetText",
+      "type": "string",
+      "default": "not met",
+      "defaultKind": "text"
+    },
+    {
       "component": "PeoplePicker",
       "prop": "addedText",
       "type": "(people: Person[], count: number) => string",
