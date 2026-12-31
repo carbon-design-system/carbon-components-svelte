@@ -77,6 +77,7 @@ export { default as FluidComboBoxSkeleton } from "./ComboBox/FluidComboBoxSkelet
 export { default as ComboButton } from "./ComboButton/ComboButton.svelte";
 export { default as CommentField } from "./CommentField/CommentField.svelte";
 export { default as CommentThread } from "./CommentThread/CommentThread.svelte";
+export { createCommentThread } from "./CommentThread/create-comment-thread.js";
 export { default as CommandPalette } from "./CommandPalette/CommandPalette.svelte";
 export { default as ComposedModal } from "./ComposedModal/ComposedModal.svelte";
 export { default as ModalBody } from "./ComposedModal/ModalBody.svelte";
