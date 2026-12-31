@@ -56,6 +56,7 @@
             id: name,
             name: `${name}.ts`,
             folder: "src/port",
+            unsaved: params.get("unsaved") === name,
           })),
         ]
       : open;
@@ -66,7 +67,7 @@
   <Tabs
     {type}
     {dismissible}
-    overflow="list"
+    overflow={params.has("scroll") ? "scroll" : "list"}
     secondaryLabelPosition={params.has("below") ? "below" : "end"}
     size={params.has("sm") ? "sm" : undefined}
     aria-label="Open files"
