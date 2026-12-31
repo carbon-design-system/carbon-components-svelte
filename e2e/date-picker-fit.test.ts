@@ -59,3 +59,16 @@ test("a calendar shows the months that fit the window", async ({ page }) => {
       .locator(".bx--date-picker__month-days"),
   ).toHaveCount(2);
 });
+
+test("the inputs of a range are level", async ({ page }) => {
+  await page.goto("/date-picker-fit.html");
+
+  for (const id of ["message", "label", "hidden-label"]) {
+    const tops = await page
+      .getByTestId(`range-${id}`)
+      .locator(".bx--date-picker__input")
+      .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().top));
+    expect.soft(tops, id).toHaveLength(2);
+    expect.soft(Math.abs(tops[0] - tops[1]), id).toBeLessThan(0.5);
+  }
+});

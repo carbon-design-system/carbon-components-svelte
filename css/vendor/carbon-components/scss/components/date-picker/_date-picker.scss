@@ -477,3 +477,39 @@
 @include exports("date-picker-inline-range") {
   @include date-picker-inline-range;
 }
+
+// carbon-components-svelte patch
+// The row stretched both containers, and `space-between` pushed the input
+// with the shorter message down. The inputs line up by their bottom edges:
+// a grid takes its baseline from its first item, here an empty one that ends
+// with the input. A fluid range keeps its stretched cells.
+/// @access private
+/// @group components
+@mixin date-picker-range-level {
+  .#{$prefix}--form-item:not(.#{$prefix}--date-picker--fluid)
+    > .#{$prefix}--date-picker--range:not(.#{$prefix}--date-picker--inline) {
+    align-items: baseline;
+
+    > .#{$prefix}--date-picker-container {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+
+      &::before {
+        content: "";
+        grid-area: 1 / 1 / 3;
+      }
+
+      > .#{$prefix}--label {
+        grid-area: 1 / 1;
+      }
+
+      > .#{$prefix}--date-picker-input__wrapper {
+        grid-area: 2 / 1;
+      }
+    }
+  }
+}
+
+@include exports("date-picker-range-level") {
+  @include date-picker-range-level;
+}
