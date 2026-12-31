@@ -259,6 +259,12 @@
   }
 
   @media (forced-colors: active) {
+    // Fainter than the other lines, so a marker on a tick can be seen.
+    .#{$prefix}--viz-lanes__grid {
+      border-color: color-mix(in srgb, CanvasText 25%, Canvas);
+      forced-color-adjust: none;
+    }
+
     .#{$prefix}--viz-lanes__bar {
       border-color: ButtonText;
     }
