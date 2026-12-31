@@ -222,6 +222,8 @@ Set `minName` for the minimum and `maxName` for the maximum. An open end submits
 
 A form does not submit while `valid` is `false`: a crossed pair, an end outside the bounds or between steps, or an empty end with `allowOpen` set to `false`. Each field with a problem shows its error instead of the browser's error bubble, and the first one takes focus. There is no `required` prop: set `allowOpen` to `false` to require both ends.
 
+With [createForm](/components/Form), spread the `props` of the field on the range. A problem with one end shows on that end, and its link in the [ErrorSummary](/components/ErrorSummary) moves the focus there. Any other `invalidText` shows below both fields.
+
 <FileSource src="/framed/NumberRangeInput/NumberRangeInputForm" />
 
 ## Patterns
