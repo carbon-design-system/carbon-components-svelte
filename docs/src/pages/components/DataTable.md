@@ -2383,6 +2383,12 @@ Mark the open row's name with `aria-current="true"` in the `cell` slot, because 
 
 <FileSource src="/framed/DataTable/DataTableRowDetails" />
 
+To keep the open row in the URL, store its id with `queryParam` and set `addHistory` to `true`. Opening a row then adds a history entry, so the browser's Back closes the details. Going from row to row replaces the entry, and closing the details goes back to the one before. In an app with a router, pass its navigation API as `push` and `replace`.
+
+```js
+const openId = queryParam("invoice", { defaultValue: "", addHistory: true });
+```
+
 ## Selection
 
 Enable row selection with checkboxes or radios, with optional batch actions.
