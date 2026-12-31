@@ -28,6 +28,10 @@ Give `helperText` a function that names the people a comment will notify. While 
 
 From five comments on, the thread shows the first and the last two, and a button for those between them. A comment that isn't sent always shows, and what somebody has read doesn't fold again.
 
+### Many threads
+
+In a list of threads, set `hideReply` on all but the current one. The thread then shows without its field and "Done". A field that has text in it stays. For threads on words in a text, use [TextAnnotations](/components/TextAnnotations).
+
 ## Saving comments
 
 `createCommentThread` does the work of the page. It shows what the user does at once, keeps a comment that wasn't sent with its text, and takes back a deletion that failed. Its methods have the names of the events. It doesn't touch the DOM, so it is safe to create on the server.

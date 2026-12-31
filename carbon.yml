@@ -3223,6 +3223,21 @@ assets:
         name: Documentation
         action: link
         url: https://svelte.carbondesignsystem.com/components/Text
+  text-annotations:
+    name: Text annotations
+    description: A text with marked words, and the comments on them in a list beside it.
+    status: experimental
+    type: component
+    platform: web
+    framework: svelte
+    thumbnailPath: './thumbnails/text-annotations.svg'
+    demoLinks:
+      - type: other
+        name: Documentation
+        action: link
+        url: https://svelte.carbondesignsystem.com/components/TextAnnotations
+    tags:
+      - data-display
   text-area:
     status: stable
     framework: svelte

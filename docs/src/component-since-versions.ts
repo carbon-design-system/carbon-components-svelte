@@ -261,6 +261,7 @@ export const COMPONENT_SINCE_VERSIONS: Record<string, string> = {
   TargetIndicator: "0.115.0",
   Tearsheet: "0.115.0",
   Text: "0.109.0",
+  TextAnnotations: "0.115.0",
   TextArea: "0.2.0",
   TextChange: "0.115.0",
   TextInput: "0.2.0",
