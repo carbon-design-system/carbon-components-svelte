@@ -70,7 +70,8 @@ test.describe("CodeSnippet line features", () => {
     const [lineHeight, left, textLeft] = await wrapped.evaluate((line) => {
       const range = document.createRange();
       const walker = document.createTreeWalker(line, NodeFilter.SHOW_TEXT);
-      const text = walker.nextNode() as Text;
+      let text = walker.nextNode() as Text;
+      while (!text.data.trim()) text = walker.nextNode() as Text;
       range.selectNodeContents(line);
       range.setStart(text, text.data.search(/\S/));
       const rects = [...range.getClientRects()];

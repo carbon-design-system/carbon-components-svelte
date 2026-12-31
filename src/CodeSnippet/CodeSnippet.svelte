@@ -512,7 +512,10 @@
   let exceedsThreshold = false;
   /** Whether the content's height has been measured, which then decides. */
   let measured = false;
+  const TAB_INDENT = /^[ +-]*\t/m;
+
   let mounted = false;
+  let tabSize = 8;
   let stopObserving = noop;
 
   /** A pending threshold change from a measurement. */
@@ -730,8 +733,14 @@
           previousStart: previousLineNumberStart,
           highlight: activeHighlightLines,
           wrap: wrapText,
+          tabSize,
         })
       : undefined;
+
+  // A CSS reset can set another `tab-size` for the page.
+  $: if (mounted && wrapText && ref && TAB_INDENT.test(activeCode ?? "")) {
+    tabSize = Number.parseFloat(getComputedStyle(ref).tabSize) || 8;
+  }
 
   $: wrapped =
     wrapText && type === "multi" && !lines && typeof activeCode === "string"
@@ -1070,8 +1079,9 @@
                 ? row.indent
                 : undefined}
               data-gutter={row.gutter}
-              >{#if row.segments}{#each row.segments as segment (segment.start)}{#if segment.changed || segment.head}<span
+              >{#if row.segments}{#each row.segments as segment (segment.start)}{#if segment.changed || segment.indent || segment.head}<span
                 class:bx--code-line__change={segment.changed}
+                class:bx--code-line__indent={segment.indent}
                 class:bx--code-line__head={segment.head}>{segment.text}</span
               >{:else}{segment.text}{/if}{/each}{:else}{row.text}{/if}</span
             >{row.eol ? "\n" : ""}{/each}</code

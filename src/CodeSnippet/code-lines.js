@@ -1,4 +1,5 @@
 // @ts-check
+import { columnsOf } from "../CodeEditor/code-text.js";
 import { diffInline } from "../utils/diff-lines.js";
 
 /**
@@ -10,7 +11,7 @@ import { diffInline } from "../utils/diff-lines.js";
 
 const LINE_RANGE = /^\s*(\d+)\s*(?:-\s*(\d+)\s*)?$/;
 const TRAILING_BREAK = /\n$/;
-const LEADING_SPACES = /^ */;
+const INDENT = /^\s+(?=\S)/;
 // Up to the first place in the word where a browser breaks by itself: after a
 // hyphen or question mark before a letter.
 const INDENT_AND_WORD = /^\s+(?:\S*?\w[-?]+(?=[A-Za-z])|\S+)/;
@@ -23,7 +24,8 @@ const MARKERS = { added: "+", removed: "-" };
  * @property {number} start - Offset in the line.
  * @property {string} text
  * @property {boolean} changed - Whether the text differs from the line it replaces, or that replaces it.
- * @property {boolean} [head] - Whether it is in the indent or the start of the word after it.
+ * @property {boolean} [indent] - Whether it is in the indent of a row.
+ * @property {boolean} [head] - Whether it is in the start of the first word, or in the indent of code that isn't drawn as rows.
  */
 
 /**
@@ -32,7 +34,7 @@ const MARKERS = { added: "+", removed: "-" };
  * @property {string} text - The line's code, without its line break.
  * @property {CodeSegment[] | undefined} segments - The text in pieces, when a diff line's words differ from its pair's, or the lines wrap.
  * @property {boolean} eol - Whether a line break ends the line.
- * @property {number} indent - Leading spaces.
+ * @property {number} indent - Columns before the first word.
  * @property {string} gutter - The line number and diff marker, drawn by CSS.
  * @property {boolean} highlighted
  * @property {"added" | "removed" | undefined} change
@@ -151,25 +153,38 @@ function toSegments(text, ranges) {
 }
 
 /**
+ * Mark the segments up to `end`, and cut the one it is in.
+ * @param {CodeSegment[]} segments
+ * @param {number} end
+ * @param {Pick<CodeSegment, "indent" | "head">} mark
+ * @returns {CodeSegment[]}
+ */
+function markUntil(segments, end, mark) {
+  return segments.flatMap((segment) => {
+    const inside = end - segment.start;
+    if (inside <= 0) return segment;
+    const marked = {
+      ...segment,
+      ...mark,
+      text: segment.text.slice(0, inside),
+    };
+    if (inside >= segment.text.length) return marked;
+    return [
+      marked,
+      { ...segment, start: end, text: segment.text.slice(inside) },
+    ];
+  });
+}
+
+/**
  * Cut a line after its indent and the start of its first word. A row that
  * wraps would break between the two, and leave its number alone.
  * @param {string} text
  * @param {CodeSegment[]} [segments]
- * @returns {CodeSegment[]}
  */
 function cutHead(text, segments = [{ start: 0, text, changed: false }]) {
   const end = INDENT_AND_WORD.exec(text)?.[0].length ?? 0;
-  return segments.flatMap((segment) => {
-    const inside = end - segment.start;
-    if (inside <= 0) return segment;
-    const head = {
-      ...segment,
-      text: segment.text.slice(0, inside),
-      head: true,
-    };
-    if (inside >= segment.text.length) return head;
-    return [head, { ...segment, start: end, text: segment.text.slice(inside) }];
-  });
+  return markUntil(segments, end, { head: true });
 }
 
 /**
@@ -225,6 +240,7 @@ function markChangedWords(rows) {
  * @property {number} [previousStart] - The first line's number before a diff's change. Defaults to `start`.
  * @property {string | undefined} highlight - Numbers of the lines to highlight.
  * @property {boolean} [wrap] - Whether long lines wrap.
+ * @property {number} [tabSize] - Columns from one tab stop to the next. Defaults to 8, as in CSS.
  */
 
 /**
@@ -236,7 +252,15 @@ function markChangedWords(rows) {
  */
 export function buildRows(
   code,
-  { diff, numbers, start, previousStart = start, highlight, wrap = false },
+  {
+    diff,
+    numbers,
+    start,
+    previousStart = start,
+    highlight,
+    wrap = false,
+    tabSize = 8,
+  },
 ) {
   const lines = splitLines(code);
   const highlighted = parseLineRanges(
@@ -272,7 +296,7 @@ export function buildRows(
       text,
       segments: undefined,
       eol,
-      indent: LEADING_SPACES.exec(text)?.[0].length ?? 0,
+      indent: columnsOf(INDENT.exec(text)?.[0] ?? "", tabSize),
       gutter: columns.join(" "),
       highlighted: isHighlighted,
       change,
@@ -280,7 +304,13 @@ export function buildRows(
   });
   if (diff) markChangedWords(rows);
   if (wrap) {
-    for (const row of rows) row.segments = cutHead(row.text, row.segments);
+    for (const row of rows) {
+      row.segments = markUntil(
+        cutHead(row.text, row.segments),
+        INDENT.exec(row.text)?.[0].length ?? 0,
+        { indent: true, head: false },
+      );
+    }
   }
 
   return {

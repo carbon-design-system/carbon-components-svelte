@@ -1,4 +1,5 @@
 // @ts-check
+import { columnsOf } from "../CodeEditor/code-text.js";
 import { diffInline, diffSequence } from "../utils/diff-lines.js";
 import { joinBlocks } from "./join-blocks.js";
 import { pairLines } from "./pair-lines.js";
@@ -12,7 +13,9 @@ export const MAX_GRID_ROWS = 9_000;
 const LINE_BREAK = /\r\n|\n/;
 const LINE_BREAKS = /\r\n|\n/g;
 const FINAL_BREAK = /\n$/;
-const LEADING_SPACES = /^ */;
+/** The `tab-size` in `css/_diff-viewer.scss`. */
+const TAB_SIZE = 4;
+const INDENT_OF_WORD = /^\s+(?=\S)/;
 const INDENT = /^\s*/;
 // Up to the first place in the word where a browser breaks by itself: after a
 // hyphen or question mark before a letter.
@@ -27,7 +30,7 @@ const OPENS = /\s*[{:([]\s*$/;
  * @property {number | undefined} previousNumber - Line number before the change.
  * @property {number | undefined} number - Line number after the change.
  * @property {string} text
- * @property {number} indent - Leading spaces.
+ * @property {number} indent - Columns before the first word.
  * @property {number[]} words - Offsets `[start, end, ...]` of the words that differ.
  * @property {number} place - Place in its change with both sides beside each other, from 1.
  */
@@ -154,7 +157,7 @@ export function buildDiff(before, after) {
       previousNumber: change === "added" ? undefined : ++i,
       number: change === "removed" ? undefined : ++j,
       text,
-      indent: LEADING_SPACES.exec(text)?.[0].length ?? 0,
+      indent: columnsOf(INDENT_OF_WORD.exec(text)?.[0] ?? "", TAB_SIZE),
       words: [],
       place: 1,
     });
@@ -453,7 +456,8 @@ export function tokenizeLines(text, tokenize, language) {
  * @property {string} text
  * @property {string | null} type - Syntax token type.
  * @property {boolean} changed
- * @property {boolean} head - Whether it is in the indent or the start of the word after it.
+ * @property {boolean} indent - Whether it is in the indent.
+ * @property {boolean} head - Whether it is in the start of the first word.
  */
 
 /**
@@ -467,6 +471,7 @@ export function tokenizeLines(text, tokenize, language) {
 export function toSegments(row, tokens) {
   /** @type {DiffSegment[]} */
   const segments = [];
+  const indentEnd = INDENT_OF_WORD.exec(row.text)?.[0].length ?? 0;
   const headEnd = INDENT_AND_WORD.exec(row.text)?.[0].length ?? 0;
   let start = 0;
   let word = 0;
@@ -476,10 +481,15 @@ export function toSegments(row, tokens) {
       while (word < row.words.length && row.words[word + 1] <= start) word += 2;
       const [from = end, to = end] = row.words.slice(word, word + 2);
       const changed = from <= start;
-      const head = start < headEnd;
-      const cut = Math.min(end, changed ? to : from, head ? headEnd : end);
+      const indent = start < indentEnd;
+      const head = !indent && start < headEnd;
+      const cut = Math.min(
+        end,
+        changed ? to : from,
+        indent ? indentEnd : head ? headEnd : end,
+      );
       const part = row.text.slice(start, cut);
-      segments.push({ start, text: part, type, changed, head });
+      segments.push({ start, text: part, type, changed, indent, head });
       start = cut;
     }
   }

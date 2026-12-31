@@ -15,7 +15,7 @@ $diff-viewer-split-width: to-rem(1056px);
 /// @access private
 /// @group components
 @mixin diff-viewer-wrapped-line {
-  @include code-line-wrapped;
+  @include code-line-wrapped(3px);
 
   overflow-wrap: anywhere;
   border-left: var(--ccs-diff-viewer-edge);

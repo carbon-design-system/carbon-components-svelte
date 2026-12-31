@@ -135,6 +135,14 @@ const UNSTABLE: Record<string, SweepIgnore[]> = {
         "characters are a whole pixel wide on Linux, so a line is cut elsewhere",
     },
   ],
+  "wrapped-code.html": [
+    {
+      rule: "fits",
+      path: /code-line/,
+      reason:
+        "an inline `code` cuts nothing, and e2e/wrapped-code.test.ts reads every letter's place",
+    },
+  ],
 };
 
 /**

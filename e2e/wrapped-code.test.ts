@@ -5,7 +5,14 @@ test.beforeEach(async ({ page }) => {
   await page.goto("/wrapped-code.html");
 });
 
-for (const name of ["numbers", "diff", "viewer", "split"]) {
+for (const name of [
+  "numbers",
+  "diff",
+  "viewer",
+  "split",
+  "deep-numbers",
+  "deep-viewer",
+]) {
   test(`${name}: code starts on the row of its number @webkit`, async ({
     page,
   }) => {
@@ -108,3 +115,64 @@ for (const name of ["plain", "numbers", "viewer"]) {
     expect(rows).toEqual(["--max-connection-", "lifetime=1800"]);
   });
 }
+
+/** The left edge of each row's first letter, and whether all are in view. */
+function readRows(lines: Element[]) {
+  const range = document.createRange();
+  return lines.map((line) => {
+    // A line is wider than its row when its padding is.
+    const box = (line.closest("[data-testid]") ?? line).getBoundingClientRect();
+    const walker = document.createTreeWalker(line, NodeFilter.SHOW_TEXT);
+    const lefts: number[] = [];
+    let isInView = true;
+    let last = Number.NEGATIVE_INFINITY;
+    while (walker.nextNode()) {
+      const text = walker.currentNode as Text;
+      if (text.parentElement?.closest(".bx--visually-hidden")) continue;
+      for (const { index } of text.data.matchAll(/\S/g)) {
+        range.setStart(text, index);
+        range.setEnd(text, index + 1);
+        const { left, right, top } = range.getBoundingClientRect();
+        if (top > last + 2) lefts.push(Math.round(left - box.left));
+        last = Math.max(last, top);
+        isInView &&= left >= box.left && right <= box.right;
+      }
+    }
+    return { lefts, isInView };
+  });
+}
+
+for (const name of ["deep-numbers", "deep-tabs", "deep-viewer"]) {
+  test(`${name}: a deep indent leaves the code in view @webkit`, async ({
+    page,
+  }) => {
+    const lines = await page
+      .getByTestId(name)
+      .locator(".bx--code-line")
+      .evaluateAll(readRows);
+    expect(lines.length).toBeGreaterThan(3);
+    expect(lines.map(({ isInView }) => isInView)).toEqual(
+      lines.map(() => true),
+    );
+  });
+}
+
+test("a line goes on at its own indent, also with tabs @webkit", async ({
+  page,
+}) => {
+  const read = (name: string) =>
+    page.getByTestId(name).locator(".bx--code-line").evaluateAll(readRows);
+  const [flush, spaces] = await read("deep-numbers");
+  const tabs = (await read("deep-tabs")).slice(0, 3);
+  // A tab stop is 1px off per tab in WebKit.
+  const column = (spaces.lefts[0] - flush.lefts[0]) / 4;
+  for (const [index, { lefts }] of tabs.entries()) {
+    expect(lefts.length).toBeGreaterThan(1);
+    for (const left of lefts)
+      expect(
+        Math.abs(left - flush.lefts[0] - 4 * (index + 1) * column),
+      ).toBeLessThan(column / 2);
+  }
+  for (const { lefts } of (await read("deep-viewer")).slice(7, 9))
+    expect(Math.abs(lefts[1] - lefts[0] - 2 * column)).toBeLessThan(column / 2);
+});
