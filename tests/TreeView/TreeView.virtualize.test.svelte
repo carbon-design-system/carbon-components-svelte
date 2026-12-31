@@ -49,7 +49,8 @@
   let expandedIds: TreeNode["id"][] = [];
   $: nodes = buildTree(totalRoots, childrenPerRoot, disabledIds);
 
-  export const showNode = (id: TreeNode["id"]) => treeview.showNode(id);
+  export const showNode: TreeView<TreeNode>["showNode"] = (id, options) =>
+    treeview.showNode(id, options);
 
   /** Shows the node while the rows are still those of the collapsed tree. */
   export function expandAndShowNode(

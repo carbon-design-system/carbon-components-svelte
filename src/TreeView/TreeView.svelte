@@ -1001,6 +1001,8 @@
         }
         target?.focus();
       });
+    } else if (select && virtualConfig && !levels) {
+      scrollToRow(id);
     }
   }
 
@@ -1047,7 +1049,6 @@
     if (levels || !isNodeEditable(node)) return;
     showNode(id, { focus: false });
     startEdit(node);
-    if (virtualConfig) tick().then(() => scrollVirtualRowIntoView(id));
   }
 
   /**

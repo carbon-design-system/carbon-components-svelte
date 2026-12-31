@@ -475,6 +475,17 @@ describe("TreeView (virtualize)", () => {
     expect(ul.scrollTop).toBeLessThanOrEqual(32);
   });
 
+  it("showNode scrolls to the node it selects without the focus", async () => {
+    const { component } = render(TreeViewVirtualize);
+
+    component.showNode(1201, { focus: false });
+
+    await waitFor(() => {
+      expect(treeItemById(1201)).toHaveAttribute("aria-selected", "true");
+    });
+    expect(document.body).toHaveFocus();
+  });
+
   it("showNode scrolls a deep, offscreen node into view and focuses it", async () => {
     // root #300's id = 1200; target one of its children (id 1201).
     const { component } = render(TreeViewVirtualize);
