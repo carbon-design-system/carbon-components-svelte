@@ -3,6 +3,7 @@
 @import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
 @import "carbon-components/scss/globals/scss/typography";
 @import "./text-tokens";
+@import "./code-line";
 
 /// From here on `sideBySide` has room for two sides.
 /// @type Number
@@ -14,6 +15,8 @@ $diff-viewer-split-width: to-rem(1056px);
 /// @access private
 /// @group components
 @mixin diff-viewer-wrapped-line {
+  @include code-line-wrapped;
+
   overflow-wrap: anywhere;
   border-left: var(--ccs-diff-viewer-edge);
   white-space: pre-wrap;

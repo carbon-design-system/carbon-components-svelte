@@ -86,6 +86,8 @@ export interface DiffSegment {
   /** Syntax token type. */
   type: string | null;
   changed: boolean;
+  /** Whether it is in the indent or the start of the word after it. */
+  head: boolean;
 }
 
 /** Compare two texts. A missing one is a file that is new or deleted. */
@@ -142,7 +144,11 @@ export function tokenizeLines(
   language: string,
 ): DiffToken[][];
 
-/** Cut a line where its color changes, and at the words that differ. */
+/**
+ * Cut a line where its color changes, at the words that differ, and after its
+ * indent and the start of its first word: a row that wraps would break
+ * between the two, and leave its number alone.
+ */
 export function toSegments(
   row: DiffRow,
   tokens: DiffToken[] | undefined,

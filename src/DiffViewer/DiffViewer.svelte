@@ -410,11 +410,12 @@
                             row.change,
                             row.number ?? row.previousNumber ?? 0,
                           )}{" "}</span
-                        >{/if}{#each segmentsOf(line, oldTokens, newTokens) as segment (segment.start)}{#if segment.type || segment.changed}<span
+                        >{/if}{#each segmentsOf(line, oldTokens, newTokens) as segment (segment.start)}{#if segment.type || segment.changed || segment.head}<span
                           class={segment.type
                             ? `tok-${segment.type}`
                             : undefined}
                           class:bx--code-line__change={segment.changed}
+                          class:bx--code-line__head={segment.head}
                           >{segment.text}</span
                         >{:else}{segment.text}{/if}{/each}{#if isSplit && !row.text.trim()}<br
                           class:bx--diff-viewer__blank={true}
