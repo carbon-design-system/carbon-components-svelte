@@ -589,7 +589,7 @@ function typedPattern(format, l10n) {
  * @param {number} month
  * @param {number} day
  */
-function exactDate(year, month, day) {
+export function exactDate(year, month, day) {
   if (month < 0 || month > 11 || day < 1 || day > daysInMonth(year, month)) {
     return undefined;
   }
@@ -641,15 +641,24 @@ export function parseTypedDate(value, context, format) {
   return typed ? undefined : loose();
 }
 
+/**
+ * The year that two or four digits stand for.
+ *
+ * @param {string} digits
+ * @param {Date} today
+ */
+export function fullYear(digits, today) {
+  if (digits.length !== 2) return Number(digits);
+  const year = 2000 + Number(digits);
+  return year > today.getFullYear() + YEARS_AHEAD ? year - 100 : year;
+}
+
 /** @param {Record<string, string>} parts @param {CalendarLocale} l10n */
 function datePart(parts, l10n) {
   const { months } = l10n;
-  const thisYear = new Date().getFullYear();
-  let year = thisYear;
-  if (parts.Y?.length === 2) {
-    year = 2000 + Number(parts.Y);
-    if (year > thisYear + YEARS_AHEAD) year -= 100;
-  } else if (parts.Y) year = Number(parts.Y);
+  const today = new Date();
+  let year = today.getFullYear();
+  if (parts.Y) year = fullYear(parts.Y, today);
   else if (parts.y) year = 2000 + Number(parts.y);
 
   let month = 0;

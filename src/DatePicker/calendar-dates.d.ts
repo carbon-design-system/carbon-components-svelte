@@ -66,6 +66,16 @@ export function parseTypedDate(
   format: string,
 ): Date | undefined;
 
+/** `undefined` unless the calendar has this day. `month` starts at 0. */
+export function exactDate(
+  year: number,
+  month: number,
+  day: number,
+): Date | undefined;
+
+/** The year that two or four digits stand for. */
+export function fullYear(digits: string, today: Date): number;
+
 /**
  * Day ordering ignoring time of day: negative, zero, or positive. The
  * magnitude is not a day count.

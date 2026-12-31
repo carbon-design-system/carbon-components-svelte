@@ -1,3 +1,5 @@
+import type { TypedDate } from "./typed-date.js";
+
 /**
  * Whether `format` writes both the day and the month as numbers, with
  * neither a spelled month nor a leading year.
@@ -43,9 +45,11 @@ export interface ReadBackOptions {
   dateFormat: string;
   locale: unknown;
   parseDate?: (text: string, format: string) => Date | undefined;
+  /** Reads a text as the calendar does, for a picker that has one. */
+  readTyped?: (text: string, input: HTMLInputElement) => TypedDate;
   /** Read back each date, not only one with two readings. */
   always: boolean;
-  /** Whether a date in `dateFormat` can have two readings. */
+  /** Without `readTyped`, whether a typed date can have two readings. */
   swappable: boolean;
   text: (date: Date, locale: any) => string;
   otherText: (date: string) => string;
@@ -57,6 +61,7 @@ export interface ReadBack {
   read: (
     typed: string,
     committed: string,
+    input: HTMLInputElement,
   ) => null | { text: string; other?: OtherReading };
 }
 

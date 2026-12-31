@@ -66,8 +66,7 @@
   export let requiredInvalidText = "Enter a date";
 
   /**
-   * Specify the invalid state text for typed text that isn't a date in
-   * `dateFormat`. With a calendar it shows once the input loses focus or on
+   * Specify the invalid state text for typed text that isn't a date. With a calendar it shows once the input loses focus or on
    * Enter; the "simple" type shows it when the text blocks submission.
    * Cleared once the input changes. `invalid` and `invalidText` take
    * precedence. Defaults to an example of the format, such as "Enter a date
@@ -75,6 +74,14 @@
    * @type {string | undefined}
    */
   export let patternInvalidText = undefined;
+
+  /**
+   * Specify the invalid state text for a typed date that the calendar doesn't
+   * have, such as 02/30/2026. The "simple" type doesn't check it. Defaults to
+   * `patternInvalidText`, or to "This day doesn't exist" without one.
+   * @type {string | undefined}
+   */
+  export let noSuchDayText = undefined;
 
   /** Set to `true` to indicate a warning state */
   export let warn = false;
@@ -176,6 +183,7 @@
     conjunction,
     unreadTexts,
     closedTexts,
+    missingDays,
     formatExample,
     setFieldError,
     readBack,
@@ -209,8 +217,12 @@
   }
   $: unreadText = $unreadTexts[$inputIds.indexOf(id)];
   $: closedText = $closedTexts[$inputIds.indexOf(id)];
+  $: missingText = $missingDays[$inputIds.indexOf(id)]
+    ? (noSuchDayText ?? patternInvalidText ?? "This day doesn't exist")
+    : undefined;
   $: typedError =
     closedText ??
+    missingText ??
     (unreadText !== undefined || nativeError === "patternMismatch"
       ? (patternInvalidText ??
         (pattern
@@ -363,7 +375,7 @@
     if (editing || (typedText === "" && !$readBack.replacesHelper)) return;
     tick().then(() => {
       if (editing || !ref) return;
-      reading = $readBack ? $readBack.read(typedText, ref.value) : null;
+      reading = $readBack ? $readBack.read(typedText, ref.value, ref) : null;
     });
   }
 

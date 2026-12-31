@@ -1795,6 +1795,13 @@
     },
     {
       "component": "DatePickerInput",
+      "prop": "noSuchDayText",
+      "type": "string | undefined",
+      "default": null,
+      "defaultKind": "none"
+    },
+    {
+      "component": "DatePickerInput",
       "prop": "patternInvalidText",
       "type": "string | undefined",
       "default": null,
