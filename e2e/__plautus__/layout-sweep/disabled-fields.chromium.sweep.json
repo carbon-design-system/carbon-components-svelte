@@ -5,5 +5,33 @@
     "kind": "nested edge",
     "path": "div.bx--multi-select.bx--multi-select--selected > div.bx--list-box__field--wrapper > button.bx--list-box__field > div.bx--tag.bx--tag--filter:nth-of-type(1)",
     "message": "div.bx--multi-select.bx--multi-select--selected > div.bx--list-box__field--wrapper > button.bx--list-box__field > div.bx--tag.bx--tag--filter:nth-of-type(1): 1px outline inside 2px outline div.bx--multi-select__wrapper.bx--list-box__wrapper > div.bx--multi-select.bx--multi-select--selected > div.bx--list-box__field--wrapper > button.bx--list-box__field, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--tag-input > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > div.bx--people-picker__person.bx--tag",
+    "message": "div.bx--tag-input > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > div.bx--people-picker__person.bx--tag: 1px outline inside 2px outline div[data-testid=\"enabled\"] > div:nth-of-type(18) > div.bx--form-item.bx--people-picker > div.bx--tag-input, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--tag-input > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > div.bx--tag.bx--tag--filter",
+    "message": "div.bx--tag-input > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > div.bx--tag.bx--tag--filter: 1px outline inside 2px outline div[data-testid=\"enabled\"] > div:nth-of-type(17) > div.bx--form-item > div.bx--tag-input, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--tag-input.bx--tag-input--disabled > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > div.bx--people-picker__person.bx--tag",
+    "message": "div.bx--tag-input.bx--tag-input--disabled > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > div.bx--people-picker__person.bx--tag: 1px outline inside 2px outline div[data-testid=\"disabled\"] > div:nth-of-type(18) > div.bx--form-item.bx--people-picker > div.bx--tag-input.bx--tag-input--disabled, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--tag-input.bx--tag-input--disabled > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > div.bx--tag.bx--tag--disabled",
+    "message": "div.bx--tag-input.bx--tag-input--disabled > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > div.bx--tag.bx--tag--disabled: 1px outline inside 2px outline div[data-testid=\"disabled\"] > div:nth-of-type(17) > div.bx--form-item > div.bx--tag-input.bx--tag-input--disabled, both on rgb(255, 255, 255)"
   }
 ]

@@ -10,7 +10,42 @@
     "variant": "1280-forced",
     "rule": "borders",
     "kind": "nested edge",
+    "path": "div.bx--tag-input:nth-of-type(1) > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > div.bx--tag.bx--tag--filter:nth-of-type(1)",
+    "message": "div.bx--tag-input:nth-of-type(1) > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > div.bx--tag.bx--tag--filter:nth-of-type(1): 1px outline inside 2px outline div#app > div.bx--form-item:nth-of-type(1) > div.bx--tag-input:nth-of-type(1), both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--tag-input:nth-of-type(1) > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > div.bx--tag.bx--tag--filter:nth-of-type(2)",
+    "message": "div.bx--tag-input:nth-of-type(1) > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > div.bx--tag.bx--tag--filter:nth-of-type(2): 1px outline inside 2px outline div#app > div.bx--form-item:nth-of-type(1) > div.bx--tag-input:nth-of-type(1), both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--tag-input.bx--tag-input--disabled > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > div.bx--tag.bx--tag--disabled",
+    "message": "div.bx--tag-input.bx--tag-input--disabled > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > div.bx--tag.bx--tag--disabled: 1px outline inside 2px outline div#app > div.bx--form-item:nth-of-type(4) > div.bx--tag-input.bx--tag-input--disabled, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
     "path": "div.bx--tag-input.bx--tag-input--invalid:nth-of-type(1) > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > div.bx--tag.bx--tag--filter",
     "message": "div.bx--tag-input.bx--tag-input--invalid:nth-of-type(1) > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > div.bx--tag.bx--tag--filter: 1px outline inside 2px outline div#app > div.bx--form-item:nth-of-type(5) > div.bx--tag-input.bx--tag-input--invalid:nth-of-type(1), both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--tag-input.bx--tag-input--readonly > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > div.bx--tag.bx--tag--truncate",
+    "message": "div.bx--tag-input.bx--tag-input--readonly > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > div.bx--tag.bx--tag--truncate: 1px outline inside 2px outline div#app > div.bx--form-item:nth-of-type(3) > div.bx--tag-input.bx--tag-input--readonly, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--tag-input.bx--tag-input--status:nth-of-type(1) > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > div.bx--tag.bx--tag--filter",
+    "message": "div.bx--tag-input.bx--tag-input--status:nth-of-type(1) > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > div.bx--tag.bx--tag--filter: 1px outline inside 2px outline div#app > div.bx--form-item:nth-of-type(6) > div.bx--tag-input.bx--tag-input--status:nth-of-type(1), both on rgb(255, 255, 255)"
   }
 ]

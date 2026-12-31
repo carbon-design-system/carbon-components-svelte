@@ -10,6 +10,104 @@
     "variant": "1280-forced",
     "rule": "borders",
     "kind": "nested edge",
+    "path": "div.bx--tag-input > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > button.bx--tag.bx--tag--interactive",
+    "message": "div.bx--tag-input > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > button.bx--tag.bx--tag--interactive: 1px outline inside 2px outline div#app > main > div.bx--form-item.bx--people-picker:nth-of-type(8) > div.bx--tag-input, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--tag-input > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > div.bx--people-picker__person.bx--tag",
+    "message": "div.bx--tag-input > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > div.bx--people-picker__person.bx--tag: 1px outline inside 2px outline div#app > main > div.bx--form-item.bx--people-picker:nth-of-type(2) > div.bx--tag-input, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--tag-input > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > div.bx--people-picker__person.bx--tag:nth-of-type(1)",
+    "message": "div.bx--tag-input > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > div.bx--people-picker__person.bx--tag:nth-of-type(1): 1px outline inside 2px outline div#app > main > div.bx--form-item.bx--people-picker:nth-of-type(8) > div.bx--tag-input, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--tag-input > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > div.bx--people-picker__person.bx--tag:nth-of-type(2)",
+    "message": "div.bx--tag-input > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > div.bx--people-picker__person.bx--tag:nth-of-type(2): 1px outline inside 2px outline div#app > main > div.bx--form-item.bx--people-picker:nth-of-type(8) > div.bx--tag-input, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--tag-input > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > div.bx--people-picker__person.bx--tag:nth-of-type(3)",
+    "message": "div.bx--tag-input > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > div.bx--people-picker__person.bx--tag:nth-of-type(3): 1px outline inside 2px outline div#app > main > div.bx--form-item.bx--people-picker:nth-of-type(8) > div.bx--tag-input, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--tag-input > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > div.bx--people-picker__person.bx--tag:nth-of-type(4)",
+    "message": "div.bx--tag-input > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > div.bx--people-picker__person.bx--tag:nth-of-type(4): 1px outline inside 2px outline div#app > main > div.bx--form-item.bx--people-picker:nth-of-type(8) > div.bx--tag-input, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--tag-input > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > div.bx--people-picker__person.bx--tag:nth-of-type(5)",
+    "message": "div.bx--tag-input > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > div.bx--people-picker__person.bx--tag:nth-of-type(5): 1px outline inside 2px outline div#app > main > div.bx--form-item.bx--people-picker:nth-of-type(8) > div.bx--tag-input, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--tag-input:nth-of-type(1) > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > div.bx--people-picker__person.bx--tag:nth-of-type(2)",
+    "message": "div.bx--tag-input:nth-of-type(1) > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > div.bx--people-picker__person.bx--tag:nth-of-type(2): 1px outline inside 2px outline div#app > main > div.bx--form-item.bx--people-picker:nth-of-type(1) > div.bx--tag-input:nth-of-type(1), both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--tag-input:nth-of-type(1) > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > div.bx--people-picker__person.bx--tag:nth-of-type(3)",
+    "message": "div.bx--tag-input:nth-of-type(1) > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > div.bx--people-picker__person.bx--tag:nth-of-type(3): 1px outline inside 2px outline div#app > main > div.bx--form-item.bx--people-picker:nth-of-type(1) > div.bx--tag-input:nth-of-type(1), both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--tag-input:nth-of-type(1) > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > div.bx--tag.bx--tag--filter:nth-of-type(1)",
+    "message": "div.bx--tag-input:nth-of-type(1) > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > div.bx--tag.bx--tag--filter:nth-of-type(1): 1px outline inside 2px outline div#app > main > div.bx--form-item.bx--people-picker:nth-of-type(1) > div.bx--tag-input:nth-of-type(1), both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--tag-input:nth-of-type(1) > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > div.bx--tag.bx--tag--filter:nth-of-type(3)",
+    "message": "div.bx--tag-input:nth-of-type(1) > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > div.bx--tag.bx--tag--filter:nth-of-type(3): 1px outline inside 2px outline div#app > main > div.bx--form-item.bx--people-picker:nth-of-type(6) > div.bx--tag-input:nth-of-type(1), both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--tag-input.bx--tag-input--disabled > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > div.bx--people-picker__person.bx--tag:nth-of-type(2)",
+    "message": "div.bx--tag-input.bx--tag-input--disabled > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > div.bx--people-picker__person.bx--tag:nth-of-type(2): 1px outline inside 2px outline div#app > main > div.bx--form-item.bx--people-picker:nth-of-type(12) > div.bx--tag-input.bx--tag-input--disabled, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--tag-input.bx--tag-input--disabled > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > div.bx--people-picker__person.bx--tag:nth-of-type(3)",
+    "message": "div.bx--tag-input.bx--tag-input--disabled > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > div.bx--people-picker__person.bx--tag:nth-of-type(3): 1px outline inside 2px outline div#app > main > div.bx--form-item.bx--people-picker:nth-of-type(12) > div.bx--tag-input.bx--tag-input--disabled, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--tag-input.bx--tag-input--disabled > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > div.bx--tag.bx--tag--disabled:nth-of-type(1)",
+    "message": "div.bx--tag-input.bx--tag-input--disabled > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > div.bx--tag.bx--tag--disabled:nth-of-type(1): 1px outline inside 2px outline div#app > main > div.bx--form-item.bx--people-picker:nth-of-type(12) > div.bx--tag-input.bx--tag-input--disabled, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
     "path": "div.bx--tag-input.bx--tag-input--invalid:nth-of-type(1) > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > div.bx--people-picker__person.bx--tag:nth-of-type(1)",
     "message": "div.bx--tag-input.bx--tag-input--invalid:nth-of-type(1) > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > div.bx--people-picker__person.bx--tag:nth-of-type(1): 1px outline inside 2px outline div#app > main > div.bx--form-item.bx--people-picker:nth-of-type(9) > div.bx--tag-input.bx--tag-input--invalid:nth-of-type(1), both on rgb(255, 255, 255)"
   },
@@ -19,5 +117,82 @@
     "kind": "nested edge",
     "path": "div.bx--tag-input.bx--tag-input--invalid:nth-of-type(1) > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > div.bx--people-picker__person.bx--tag:nth-of-type(2)",
     "message": "div.bx--tag-input.bx--tag-input--invalid:nth-of-type(1) > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > div.bx--people-picker__person.bx--tag:nth-of-type(2): 1px outline inside 2px outline div#app > main > div.bx--form-item.bx--people-picker:nth-of-type(9) > div.bx--tag-input.bx--tag-input--invalid:nth-of-type(1), both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--tag-input.bx--tag-input--readonly > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > div.bx--people-picker__person.bx--tag:nth-of-type(1)",
+    "message": "div.bx--tag-input.bx--tag-input--readonly > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > div.bx--people-picker__person.bx--tag:nth-of-type(1): 1px outline inside 2px outline div#app > main > div.bx--form-item.bx--people-picker:nth-of-type(11) > div.bx--tag-input.bx--tag-input--readonly, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--tag-input.bx--tag-input--readonly > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > div.bx--people-picker__person.bx--tag:nth-of-type(2)",
+    "message": "div.bx--tag-input.bx--tag-input--readonly > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > div.bx--people-picker__person.bx--tag:nth-of-type(2): 1px outline inside 2px outline div#app > main > div.bx--form-item.bx--people-picker:nth-of-type(11) > div.bx--tag-input.bx--tag-input--readonly, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--tag-input.bx--tag-input--sm:nth-of-type(1) > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > div.bx--people-picker__person.bx--tag:nth-of-type(2)",
+    "message": "div.bx--tag-input.bx--tag-input--sm:nth-of-type(1) > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > div.bx--people-picker__person.bx--tag:nth-of-type(2): 1px outline inside 2px outline div#app > main > div.bx--form-item.bx--people-picker:nth-of-type(5) > div.bx--tag-input.bx--tag-input--sm:nth-of-type(1), both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--tag-input.bx--tag-input--sm:nth-of-type(1) > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > div.bx--tag.bx--tag--filter:nth-of-type(1)",
+    "message": "div.bx--tag-input.bx--tag-input--sm:nth-of-type(1) > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > div.bx--tag.bx--tag--filter:nth-of-type(1): 1px outline inside 2px outline div#app > main > div.bx--form-item.bx--people-picker:nth-of-type(5) > div.bx--tag-input.bx--tag-input--sm:nth-of-type(1), both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--tag-input.bx--tag-input--sm:nth-of-type(1) > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > div.bx--tag.bx--tag--filter:nth-of-type(3)",
+    "message": "div.bx--tag-input.bx--tag-input--sm:nth-of-type(1) > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > div.bx--tag.bx--tag--filter:nth-of-type(3): 1px outline inside 2px outline div#app > main > div.bx--form-item.bx--people-picker:nth-of-type(5) > div.bx--tag-input.bx--tag-input--sm:nth-of-type(1), both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--tag-input.bx--tag-input--xl:nth-of-type(1) > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > div.bx--people-picker__person.bx--tag:nth-of-type(2)",
+    "message": "div.bx--tag-input.bx--tag-input--xl:nth-of-type(1) > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > div.bx--people-picker__person.bx--tag:nth-of-type(2): 1px outline inside 2px outline div#app > main > div.bx--form-item.bx--people-picker:nth-of-type(7) > div.bx--tag-input.bx--tag-input--xl:nth-of-type(1), both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--tag-input.bx--tag-input--xl:nth-of-type(1) > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > div.bx--tag.bx--tag--filter:nth-of-type(1)",
+    "message": "div.bx--tag-input.bx--tag-input--xl:nth-of-type(1) > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > div.bx--tag.bx--tag--filter:nth-of-type(1): 1px outline inside 2px outline div#app > main > div.bx--form-item.bx--people-picker:nth-of-type(7) > div.bx--tag-input.bx--tag-input--xl:nth-of-type(1), both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--tag-input.bx--tag-input--xl:nth-of-type(1) > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > div.bx--tag.bx--tag--filter:nth-of-type(3)",
+    "message": "div.bx--tag-input.bx--tag-input--xl:nth-of-type(1) > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > div.bx--tag.bx--tag--filter:nth-of-type(3): 1px outline inside 2px outline div#app > main > div.bx--form-item.bx--people-picker:nth-of-type(7) > div.bx--tag-input.bx--tag-input--xl:nth-of-type(1), both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--tag-input.bx--tag-input--xs:nth-of-type(1) > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > div.bx--people-picker__person.bx--tag:nth-of-type(2)",
+    "message": "div.bx--tag-input.bx--tag-input--xs:nth-of-type(1) > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > div.bx--people-picker__person.bx--tag:nth-of-type(2): 1px outline inside 2px outline div#app > main > div.bx--form-item.bx--people-picker:nth-of-type(4) > div.bx--tag-input.bx--tag-input--xs:nth-of-type(1), both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--tag-input.bx--tag-input--xs:nth-of-type(1) > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > div.bx--tag.bx--tag--filter:nth-of-type(1)",
+    "message": "div.bx--tag-input.bx--tag-input--xs:nth-of-type(1) > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > div.bx--tag.bx--tag--filter:nth-of-type(1): 1px outline inside 2px outline div#app > main > div.bx--form-item.bx--people-picker:nth-of-type(4) > div.bx--tag-input.bx--tag-input--xs:nth-of-type(1), both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--tag-input.bx--tag-input--xs:nth-of-type(1) > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > div.bx--tag.bx--tag--filter:nth-of-type(3)",
+    "message": "div.bx--tag-input.bx--tag-input--xs:nth-of-type(1) > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > div.bx--tag.bx--tag--filter:nth-of-type(3): 1px outline inside 2px outline div#app > main > div.bx--form-item.bx--people-picker:nth-of-type(4) > div.bx--tag-input.bx--tag-input--xs:nth-of-type(1), both on rgb(255, 255, 255)"
   }
 ]

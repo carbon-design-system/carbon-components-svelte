@@ -22,6 +22,7 @@
       calc(#{$carbon--spacing-03} - #{$ccs-field-line});
     padding-inline: $ccs-field-pad-start $ccs-field-pad-end;
     @include field-edge;
+    @include focus-outline("reset");
 
     background-color: $field;
     cursor: text;
