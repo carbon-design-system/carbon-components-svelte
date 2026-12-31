@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/svelte";
 import AILabel from "carbon-components-svelte/AILabel/AILabel.svelte";
+import ActivityFeed from "carbon-components-svelte/ActivityFeed/ActivityFeed.svelte";
 import AgentAvatar from "carbon-components-svelte/AgentAvatar/AgentAvatar.svelte";
 import BigNumber from "carbon-components-svelte/BigNumber/BigNumber.svelte";
 import ButtonComponent from "carbon-components-svelte/Button/Button.svelte";
@@ -747,6 +748,11 @@ export const interactive: AriaEntry[] = [
     name: "HoverCard",
     render: (attrs) => render(HoverCard, { props: { open: true, ...attrs } }),
     target: () => screen.getByRole("dialog"),
+  },
+  {
+    name: "ActivityFeed",
+    render: (attrs) => render(ActivityFeed, { props: attrs }),
+    target: () => screen.getByRole("region"),
   },
   {
     name: "CommentThread",

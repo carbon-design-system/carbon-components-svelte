@@ -1,4 +1,5 @@
 import { screen } from "@testing-library/svelte";
+import ActivityFeed from "carbon-components-svelte/ActivityFeed/ActivityFeed.svelte";
 import Citation from "carbon-components-svelte/Citation/Citation.svelte";
 import CodeEditor from "carbon-components-svelte/CodeEditor/CodeEditor.svelte";
 import CommentThread from "carbon-components-svelte/CommentThread/CommentThread.svelte";
@@ -97,6 +98,21 @@ const comment = (id: string, text: string) => ({
 });
 
 export const cases: CollectionCase[] = [
+  {
+    name: "ActivityFeed",
+    component: ActivityFeed,
+    prop: "items",
+    initial: () => [comment("a", "Alpha")],
+    replacement: () => [
+      comment("b", "Bravo"),
+      { ...comment("c", "Charlie"), kind: "event" },
+    ],
+    check: () => {
+      expect(screen.queryByText("Alpha")).toBeNull();
+      expect(screen.getByText("Bravo")).toBeInTheDocument();
+      expect(screen.getAllByRole("listitem")).toHaveLength(2);
+    },
+  },
   {
     name: "CodeEditor",
     component: CodeEditor,
@@ -997,6 +1013,8 @@ export const exempt: Exemptions = {
   "LineChart.selection": NO_REFERENCE_CHECK,
   "LiveSparkline.seed": STARTING_VALUE,
   "MarkdownRuns.runs": INTERNAL,
+  "ActivityFeed.mentions": OUTPUT,
+  "ActivityFeed.triggers": NO_REFERENCE_CHECK,
   "CommentField.mentions": OUTPUT,
   "CommentField.triggers": NO_REFERENCE_CHECK,
   "CommentItem.triggers": INTERNAL,
