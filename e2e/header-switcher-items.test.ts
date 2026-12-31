@@ -1,3 +1,4 @@
+import { test as pageTest } from "statius";
 import { testAxeInThemes } from "./helpers/axe-themes";
 import { expect, test } from "./helpers/host";
 import { setDirection } from "./helpers/page";
@@ -58,21 +59,23 @@ test.describe("HeaderSwitcher with items", () => {
     await expect(page.locator(TRIGGER)).toBeFocused();
   });
 
-  test("Enter opens the highlighted link after it was scrolled away", async ({
-    page,
-  }) => {
-    await page.goto("/header-switcher-items.html?count=500&links");
-    await page.click(TRIGGER);
-    await page.keyboard.press("ArrowDown");
-    await page.keyboard.press("ArrowDown");
-    await page.evaluate(() => {
-      const list = document.querySelector('[role="listbox"]');
-      if (list) list.scrollTop = 10000;
-    });
-    await expect(page.locator('[id$="i-a1"]')).toHaveCount(0);
-    await page.keyboard.press("Enter");
-    await expect(page).toHaveURL(/to=1$/);
-  });
+  // The link leaves the page, so this one can't share it with the next test.
+  pageTest(
+    "Enter opens the highlighted link after it was scrolled away",
+    async ({ page }) => {
+      await page.goto("/header-switcher-items.html?count=500&links");
+      await page.click(TRIGGER);
+      await page.keyboard.press("ArrowDown");
+      await page.keyboard.press("ArrowDown");
+      await page.evaluate(() => {
+        const list = document.querySelector('[role="listbox"]');
+        if (list) list.scrollTop = 10000;
+      });
+      await expect(page.locator('[id$="i-a1"]')).toHaveCount(0);
+      await page.keyboard.press("Enter");
+      await expect(page).toHaveURL(/to=1$/);
+    },
+  );
 
   test("closes when Tab leaves the menu, on either side", async ({ page }) => {
     await page.goto("/header-switcher-items.html");
