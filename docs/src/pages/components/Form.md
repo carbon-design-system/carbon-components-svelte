@@ -311,7 +311,7 @@ text or message, then reference them from the control.
 
 <FileSource src="/framed/Form/FormStore" />
 
-With the `Form` component, pass the action as `actions={[[form.node]]}`.
+With the `Form` component, pass the action as `actions={[form.node]}`.
 
 ### Rules
 
