@@ -1,11 +1,11 @@
 ---
-components: ["Tag", "SelectableTag", "OperationalTag", "TagSkeleton"]
+components: ["Tag", "SelectableTag", "SelectableTagGroup", "OperationalTag", "TagSkeleton"]
 description: Tags categorize content with a keyword or label, with various styles, sizes, and interactive states like filterable and selectable.
 keywords: ["chip", "pill"]
 ---
 
 <script>
-  import { AILabel, Box, Link, OperationalTag, Stack, Tag, SelectableTag, TagSkeleton, TooltipDefinition } from "carbon-components-svelte";
+  import { AILabel, Box, Link, OperationalTag, Stack, Tag, SelectableTag, SelectableTagGroup, TagSkeleton, TooltipDefinition } from "carbon-components-svelte";
   import IbmCloud from "carbon-icons-svelte/lib/IbmCloud.svelte";
 </script>
 
@@ -289,6 +289,34 @@ Use the small size variant for selectable tags.
 Use the large size variant for selectable tags.
 
 <SelectableTag size="lg">Compliant</SelectableTag>
+
+### Group
+
+Use `SelectableTagGroup` for tags that answer one question, such as a filter. It holds the selection of its tags in one array, by the `value` of each. `legendText` says what is chosen. Set `name` to submit the values with a form.
+
+The group is one tab stop. The arrow keys move between its tags, and <DocKbd label="Enter" /> or <DocKbd label="Space" /> selects one.
+
+<FileSource src="/framed/Tag/SelectableTagGroup" />
+
+### Single selection
+
+Set `selectionMode` to `"single"` to allow at most one selected tag. Selecting it again clears it, unless `required` is set. For a choice that always has an answer, a [RadioButtonGroup](/components/RadioButton) is clearer.
+
+<SelectableTagGroup legendText="Region" selectionMode="single" selected={["eu"]}>
+  <SelectableTag value="eu">Europe</SelectableTag>
+  <SelectableTag value="us">United States</SelectableTag>
+  <SelectableTag value="ap">Asia Pacific</SelectableTag>
+</SelectableTagGroup>
+
+### Group size
+
+Set `size` on the group for all of its tags.
+
+<SelectableTagGroup legendText="Region" size="sm">
+  <SelectableTag value="eu">Europe</SelectableTag>
+  <SelectableTag value="us">United States</SelectableTag>
+  <SelectableTag value="ap">Asia Pacific</SelectableTag>
+</SelectableTagGroup>
 
 ## Skeleton
 
