@@ -146,7 +146,9 @@
       if (current) measure();
     });
     const stop = observeResize(axis, (size) => {
-      width = size || DEFAULT_WIDTH;
+      // Hidden, such as in a tab that isn't open.
+      if (size === 0) return;
+      width = size;
       measure();
     });
     return () => {
