@@ -16,6 +16,29 @@ export function writeCell(
   locale?: string,
 ): string;
 
+export function readCell(column: SideColumn, fields: unknown): any;
+
+export type GuessOptions = {
+  columns: ReadonlyArray<SideColumn>;
+  /** What the cells read. */
+  rows: ReadonlyArray<unknown>;
+  /** For the names, in pixels. */
+  side: number;
+  width: number;
+  /** After the time, in pixels. */
+  end: number;
+  locale?: string;
+};
+
+/**
+ * Where the time starts and how wide it is, from the text of the cells: a
+ * guess until the table is drawn, as a cell can have more than text.
+ */
+export function guessTime(options: GuessOptions): {
+  start: number;
+  size: number;
+};
+
 /**
  * Follow where a cell of a table starts, and how wide it and its row are. The
  * cells around it decide.

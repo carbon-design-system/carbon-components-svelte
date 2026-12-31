@@ -855,6 +855,9 @@ export const SETUPS: Record<string, Setup> = {
     to: {
       data: MORE_POINTS,
       highlight: ["west"],
+      columns: [{ key: "load", header: "Load" }],
+      rowData: { west: { load: 4 }, east: { load: 2 } },
+      closed: [{ from: "2026-12-02", to: "2026-12-02", label: "Holiday" }],
       selectable: true,
       selected: "west/0",
       states: { 1: "success" },

@@ -1,5 +1,7 @@
 export const ROW_GAP: number;
 export const AXIS: number;
+/** After the time, in pixels. */
+export const END: number;
 
 export type TimelineRoom = {
   /** For the names of the rows, in pixels. */

@@ -86,11 +86,112 @@
     padding-inline-end: $carbon--spacing-05;
   }
 
+  // The rest of this block is for columns beside the time. They take what they
+  // need, and the time takes the rest.
+  .#{$prefix}--viz-timeline__scroll {
+    position: relative;
+    isolation: isolate;
+    overflow-x: auto;
+    // The names, which stay, don't cover the span that has the focus.
+    scroll-padding-inline-start: calc(var(--bx-viz-side) + #{$carbon--spacing-03});
+  }
+
+  // Outside, as the names that stay cover a ring on the inside.
+  .#{$prefix}--viz-timeline__scroll:focus-visible {
+    outline: $ccs-focus-width solid $focus;
+  }
+
+  .#{$prefix}--viz-timeline--columns {
+    table-layout: auto;
+  }
+
+  .#{$prefix}--viz-timeline--columns .#{$prefix}--viz-timeline__name {
+    box-sizing: border-box;
+    color: $text-primary;
+    inline-size: var(--bx-viz-side);
+    max-inline-size: var(--bx-viz-side);
+    min-inline-size: var(--bx-viz-side);
+    padding-inline-end: $carbon--spacing-05;
+    text-align: start;
+  }
+
+  .#{$prefix}--viz-timeline--columns .#{$prefix}--viz-timeline__cell {
+    inline-size: 100%;
+  }
+
+  .#{$prefix}--viz-timeline .#{$prefix}--viz-timeline__header {
+    padding: 0;
+    block-size: to-rem(24px);
+    color: $text-primary;
+    font-weight: 600;
+    text-align: start;
+    vertical-align: top;
+    white-space: nowrap;
+  }
+
+  .#{$prefix}--viz-timeline .#{$prefix}--viz-timeline__column {
+    color: $text-secondary;
+    text-align: start;
+  }
+
+  .#{$prefix}--viz-timeline .#{$prefix}--viz-timeline__column--end {
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+  }
+
+  .#{$prefix}--viz-timeline__scroll .#{$prefix}--viz-timeline__header,
+  .#{$prefix}--viz-timeline__scroll .#{$prefix}--viz-timeline__column {
+    padding-inline-end: $carbon--spacing-05;
+  }
+
+  .#{$prefix}--viz-timeline__scroll .#{$prefix}--viz-timeline__column--after {
+    padding-inline: $carbon--spacing-05 0;
+  }
+
+  // As high as the row, whatever is in the slot.
+  .#{$prefix}--viz-timeline__value {
+    display: flex;
+    align-items: center;
+    block-size: max(var(--bx-viz-row), #{to-rem(16px)});
+    white-space: nowrap;
+  }
+
+  .#{$prefix}--viz-timeline__column--end .#{$prefix}--viz-timeline__value {
+    justify-content: flex-end;
+  }
+
+  .#{$prefix}--viz-timeline__scroll .#{$prefix}--viz-timeline__track {
+    min-inline-size: to-rem(240px);
+  }
+
+  // Only here, as the names take the color of the page to cover the spans.
+  .#{$prefix}--viz-timeline__scroll--moves .#{$prefix}--viz-timeline__header:first-child,
+  .#{$prefix}--viz-timeline__scroll--moves .#{$prefix}--viz-timeline__name,
+  .#{$prefix}--viz-timeline__scroll--moved .#{$prefix}--viz-timeline__corner {
+    position: sticky;
+    z-index: 3;
+    left: 0;
+    background: var(--bx-viz-surface, #{$background});
+  }
+
   .#{$prefix}--viz-timeline__track {
+    // To the next row. The name makes a row at least 16px high.
+    --bx-viz-beyond: calc(
+      (var(--bx-viz-row) - max(var(--bx-viz-row), #{to-rem(16px)})) / 2 -
+        #{to-rem(2px)}
+    );
+
     position: relative;
     background: linear-gradient($border-subtle, $border-subtle) center / 100%
       to-rem(1px) no-repeat;
     block-size: var(--bx-viz-row);
+  }
+
+  // Over the gaps between the rows too, so it reads as one band.
+  .#{$prefix}--viz-timeline__closed {
+    position: absolute;
+    background: var(--bx-viz-closed, #{$layer});
+    inset-block: var(--bx-viz-beyond);
   }
 
   // One that doesn't fit wraps to a second line, which the span cuts off. The
@@ -424,6 +525,10 @@
 
     .#{$prefix}--viz-timeline__cursor {
       background: CanvasText;
+    }
+
+    .#{$prefix}--viz-timeline__closed {
+      background: color-mix(in srgb, CanvasText 28%, Canvas);
     }
 
     .#{$prefix}--viz-horizon__selected {

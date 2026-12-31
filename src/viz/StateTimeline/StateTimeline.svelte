@@ -8,6 +8,14 @@
    * @event {{ id: string; row: string; state: string; from: number; to: number; duration: number; datum: T; index: number; originalEvent: Event }} select Fires when a span is activated by click, Enter, or Space. Requires `selectable`.
    */
 
+  /** @typedef {import("../utils/side-columns.js").SideColumn} StateTimelineColumn */
+
+  /** @typedef {import("../utils/closed-time.js").ClosedTime} ClosedTime */
+
+  /**
+   * @slot {{ row: string; column: StateTimelineColumn; value: any; formattedValue: string }} cell
+   */
+
   /** @restProps {figure} */
 
   /**
@@ -79,6 +87,29 @@
   export let utc = false;
 
   /**
+   * Specify columns to write beside the time, such as when a job runs next.
+   * `key` names the field of `rowData` to read, and `place: "start"` puts a
+   * column before the time. In a chart below 480 pixels, they are in the
+   * tooltip.
+   * @type {ReadonlyArray<StateTimelineColumn>}
+   */
+  export let columns = [];
+
+  /**
+   * Specify the fields of each row, which `columns` reads: an object with the
+   * names of the rows as keys, or a function that gets the name.
+   * @type {Record<string, object> | ((row: string) => object | null | undefined) | undefined}
+   */
+  export let rowData = undefined;
+
+  /**
+   * Specify the time in which nothing happens, such as a service window: a
+   * band behind all rows. A day without a time counts to its end.
+   * @type {ReadonlyArray<ClosedTime>}
+   */
+  export let closed = [];
+
+  /**
    * Specify the height of a row: 8, 20, or 28 pixels.
    * @type {"sm" | "md" | "lg"}
    */
@@ -98,7 +129,10 @@
    */
   export let labelWidth = undefined;
 
-  /** Specify what the rows are, for the header a screen reader hears */
+  /**
+   * Specify what the rows are. The header is visible with `columns`, and a
+   * screen reader always hears it.
+   */
   export let rowHeader = "Row";
 
   /**
@@ -168,6 +202,7 @@
   import { getDateTimeFormatter } from "../../utils/intl-formatter-cache.js";
   import ChartFrame from "../Chart/ChartFrame.svelte";
   import { toAccessor } from "../utils/accessor.js";
+  import { closedBands } from "../utils/closed-time.js";
   import { formatDuration } from "../utils/format-compact.js";
   import {
     CONTEXT_COLOR,
@@ -175,11 +210,12 @@
     getPageColors,
     pinnedColor,
   } from "../utils/page-colors.js";
+  import { guessTime, readCell, writeCell } from "../utils/side-columns.js";
   import { stateShape } from "../utils/state-shape.js";
   import { categoricalColors, onColor } from "../utils/tokens.js";
   import TimelineRows from "./TimelineRows.svelte";
   import { buildStateTimeline } from "./state-timeline-geometry.js";
-  import { AXIS, ROW_GAP, timelineRoom } from "./timeline-room.js";
+  import { AXIS, END, ROW_GAP, timelineRoom } from "./timeline-room.js";
 
   const dispatch = createEventDispatcher();
   const pageColors = getPageColors();
@@ -187,6 +223,8 @@
   const ROW = { sm: 8, md: 20, lg: 28 };
   /** The tallest a row gets when the chart fills the screen. */
   const MAX_ROW = 64;
+  const NARROW = 480;
+  const HEAD = 24;
 
   let measured = 0;
   /** What a fullscreen chart leaves for the plot, or 0. */
@@ -195,6 +233,9 @@
   let focusedId = "";
   /** The span under the pointer or the keys. */
   let hoveredId = "";
+  /** The cells of the time, once they are drawn. @type {{ start: number; size: number; row: number } | null} */
+  let time = null;
+  let scrolled = 0;
 
   // Depends on the data and the options only, so hover never rebuilds it.
   $: timeline = buildStateTimeline(data, {
@@ -210,14 +251,40 @@
   $: count = ready ? timeline.rows.length : placeholderRows;
   $: rowSize = Math.max(
     ROW[size],
-    Math.min(MAX_ROW, (room - AXIS) / count - ROW_GAP),
+    Math.min(MAX_ROW, (room - head - AXIS) / count - ROW_GAP),
   );
   $: layoutWidth = measured || 640;
-  $: ({ side, plotWidth } = timelineRoom(
-    timeline.rows.map(({ key }) => key),
+  $: isNarrow = layoutWidth < NARROW;
+  $: hasColumns = columns.length > 0 && !isNarrow;
+  $: head = hasColumns ? HEAD : 0;
+  $: names = timeline.rows.map(({ key }) => key);
+  $: fields = names.map((name) =>
+    typeof rowData === "function" ? rowData(name) : rowData?.[name],
+  );
+  $: base = timelineRoom(
+    hasColumns ? [rowHeader, ...names] : names,
     layoutWidth,
     labelWidth,
-  ));
+    columns.length > 0 ? 8 : 0,
+  );
+  $: guessed = hasColumns
+    ? guessTime({
+        columns,
+        rows: fields,
+        side: base.side,
+        width: layoutWidth,
+        end: END,
+        locale,
+      })
+    : { start: base.side, size: base.plotWidth };
+  $: plotStart = hasColumns && time ? time.start : guessed.start;
+  $: plotWidth = hasColumns && time ? time.size - END : guessed.size;
+  $: isScrolling = hasColumns && time !== null && time.row > layoutWidth + 1;
+  $: allBands = closedBands(closed, timeline.domain, utc);
+  $: bands = allBands.filter(({ label }) => label || !isNarrow);
+  $: closedNames = [
+    ...new Set(allBands.flatMap(({ label }) => (label ? [label] : []))),
+  ];
   $: writeTimes = getDateTimeFormatter(locale, {
     dateStyle: "medium",
     ...(timeline.timed && { timeStyle: "short" }),
@@ -257,14 +324,27 @@
     duration: "Duration",
     ...headerLabels,
   };
+  $: hoveredRow = timeline.rows.findIndex(({ spans }) =>
+    spans.some(({ id }) => id === hoveredId),
+  );
   $: tip = tipOf(
     all.find(({ id }) => id === hoveredId),
     {
       headers,
-      rowIndex: timeline.rows.findIndex(({ spans }) =>
-        spans.some(({ id }) => id === hoveredId),
-      ),
-      left: side,
+      rowIndex: hoveredRow,
+      // With columns, a phone has their values here.
+      values: (isNarrow ? columns : [])
+        .map((column) => ({
+          label: column.header,
+          value: writeCell(
+            column,
+            readCell(column, fields[hoveredRow]),
+            locale,
+          ),
+        }))
+        .filter(({ value }) => value),
+      left: plotStart - scrolled,
+      top: head,
       plot: plotWidth,
       width: layoutWidth,
       height: rowSize + ROW_GAP,
@@ -273,12 +353,21 @@
     },
   );
   $: readRows = () => ({
-    columns: [rowHeader, headers.state, headers.start, headers.end],
+    columns: [
+      rowHeader,
+      headers.state,
+      headers.start,
+      headers.end,
+      ...columns.map(({ header }) => header),
+    ],
     rows: all.map((span) => [
       span.row,
       span.state,
       new Date(span.from).toISOString(),
       new Date(span.to).toISOString(),
+      ...columns.map(
+        (column) => readCell(column, fields[names.indexOf(span.row)]) ?? "",
+      ),
     ]),
   });
 
@@ -297,15 +386,18 @@
 
   /**
    * @param {typeof all[number] | undefined} span
-   * @param {{ headers: typeof headers; rowIndex: number; left: number; plot: number; width: number; height: number; writeTime: (time: number) => string; locale: string | undefined }} by
+   * @param {{ headers: typeof headers; rowIndex: number; values: { label: string; value: string }[]; left: number; top: number; plot: number; width: number; height: number; writeTime: (time: number) => string; locale: string | undefined }} by
    * @returns {import("../Chart/context.js").ChartTip | null}
    */
   function tipOf(span, by) {
     if (!span) return null;
     const middle = (span.start + span.width / 2) / 100;
     return {
-      x: (by.left + middle * by.plot) / by.width,
-      y: [by.rowIndex * by.height, (by.rowIndex + 1) * by.height],
+      x: Math.max(0, Math.min(1, (by.left + middle * by.plot) / by.width)),
+      y: [
+        by.top + by.rowIndex * by.height,
+        by.top + (by.rowIndex + 1) * by.height,
+      ],
       title: span.state,
       rows: [
         { label: by.headers.start, value: by.writeTime(span.from) },
@@ -314,6 +406,7 @@
           label: by.headers.duration,
           value: formatDuration(span.duration, { locale: by.locale }),
         },
+        ...by.values,
       ],
     };
   }
@@ -354,11 +447,18 @@
   {loading}
   {error}
   empty={timeline.rows.length === 0}
-  height={ready ? 0 : count * (rowSize + ROW_GAP) + AXIS}
+  height={ready ? 0 : head + count * (rowSize + ROW_GAP) + AXIS}
   {tip}
   read={readRows}
   legend={legend
-    ? timeline.states.map((key) => ({ label: key, ...looks[key] }))
+    ? [
+        ...timeline.states.map((key) => ({ label: key, ...looks[key] })),
+        ...closedNames.map((label) => ({
+          label,
+          color: "",
+          shape: /** @type {const} */ ("closed"),
+        })),
+      ]
     : []}
   {...$$restProps}
   on:resize={({ detail: next }) => {
@@ -367,12 +467,28 @@
   }}
 >
   <TimelineRows
-    rows={timeline.rows.map(({ key }) => ({
+    rows={names.map((key, i) => ({
       key,
       strong: isMarked(key, grays),
+      fields: fields[i],
     }))}
     domain={timeline.domain}
-    room={{ side, plotWidth }}
+    room={{ side: base.side, plotWidth }}
+    {columns}
+    isBeside={hasColumns}
+    {isScrolling}
+    bind:scrolled
+    onPlace={(place) => {
+      time = place;
+    }}
+    {bands}
+    closedText={allBands
+      .filter(({ label }) => label)
+      .map(
+        ({ label, from, last }) =>
+          `${label}, ${writeTimes.formatRange(from, last)}`,
+      )
+      .join("; ")}
     {rowSize}
     {title}
     {rowHeader}
@@ -442,6 +558,17 @@
         {/if}
       </svelte:element>
     {/each}
+    <svelte:fragment
+      slot="cell"
+      let:row={name}
+      let:column
+      let:value
+      let:formattedValue
+    >
+      <slot name="cell" row={name} {column} {value} {formattedValue}
+        ><bdi>{formattedValue}</bdi></slot
+      >
+    </svelte:fragment>
   </TimelineRows>
   <svelte:fragment slot="actions"><slot name="actions" /></svelte:fragment>
   <svelte:fragment slot="empty">

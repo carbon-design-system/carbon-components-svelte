@@ -15,6 +15,7 @@
   }));
   export let options: Partial<ComponentProps<StateTimeline<Row>>> = {};
   export let selected: string | null = null;
+  export let withCell = false;
   export let onselect: (detail: unknown) => void = () => {};
   export let onhover: (detail: unknown) => void = () => {};
 </script>
@@ -34,5 +35,13 @@
   on:select={(e) => onselect(e.detail)}
   on:hover={(e) => onhover(e.detail)}
   {...options}
-/>
+>
+  <svelte:fragment slot="cell" let:row let:column let:formattedValue>
+    {#if withCell}
+      <span data-testid="cell">{row} {column.key} {formattedValue}</span>
+    {:else}
+      {formattedValue}
+    {/if}
+  </svelte:fragment>
+</StateTimeline>
 <output>{selected ?? ""}</output>
