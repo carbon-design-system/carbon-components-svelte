@@ -6,6 +6,7 @@ import CheckboxGroup from "carbon-components-svelte/Checkbox/CheckboxGroup.svelt
 import CidrInput from "carbon-components-svelte/CidrInput/CidrInput.svelte";
 import CodeEditor from "carbon-components-svelte/CodeEditor/CodeEditor.svelte";
 import ComboBox from "carbon-components-svelte/ComboBox/ComboBox.svelte";
+import CommentField from "carbon-components-svelte/CommentField/CommentField.svelte";
 import CopyInput from "carbon-components-svelte/CopyInput/CopyInput.svelte";
 import CountryPicker from "carbon-components-svelte/CountryPicker/CountryPicker.svelte";
 import DateCalendar from "carbon-components-svelte/DatePicker/DateCalendar.svelte";
@@ -551,6 +552,11 @@ export const forms: AriaEntry[] = [
   {
     name: "CodeEditor",
     render: (attrs) => render(CodeEditor, { props: attrs }),
+    target: () => screen.getByRole("textbox"),
+  },
+  {
+    name: "CommentField",
+    render: (attrs) => render(CommentField, { props: attrs }),
     target: () => screen.getByRole("textbox"),
   },
   {

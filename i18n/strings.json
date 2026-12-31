@@ -1395,6 +1395,34 @@
       "defaultKind": "function"
     },
     {
+      "component": "CommentField",
+      "prop": "cancelText",
+      "type": "string",
+      "default": "Cancel",
+      "defaultKind": "text"
+    },
+    {
+      "component": "CommentField",
+      "prop": "helperText",
+      "type": "string",
+      "default": "",
+      "defaultKind": "text"
+    },
+    {
+      "component": "CommentField",
+      "prop": "labelText",
+      "type": "string",
+      "default": "Comment",
+      "defaultKind": "text"
+    },
+    {
+      "component": "CommentField",
+      "prop": "sendText",
+      "type": "string",
+      "default": "Send",
+      "defaultKind": "text"
+    },
+    {
       "component": "ComparisonBar",
       "prop": "deltaDescription",
       "type": "string | ((change: { direction: \"up\" | \"down\" | \"flat\" | \"none\"; amount: string }) => string) | undefined",

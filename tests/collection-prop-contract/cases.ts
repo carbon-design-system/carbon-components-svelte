@@ -977,6 +977,8 @@ export const exempt: Exemptions = {
   "LineChart.selection": NO_REFERENCE_CHECK,
   "LiveSparkline.seed": STARTING_VALUE,
   "MarkdownRuns.runs": INTERNAL,
+  "CommentField.mentions": OUTPUT,
+  "CommentField.triggers": NO_REFERENCE_CHECK,
   "Mentions.mentions": OUTPUT,
   "Mentions.triggers": NO_REFERENCE_CHECK,
   "MenuItemGroup.selectedIds": NO_REFERENCE_CHECK,
