@@ -15,6 +15,8 @@
   };
   type Props = ComponentProps<DataTable<Row>>;
 
+  const REGION = [{ key: "region", value: "Region" }] as const;
+
   let table: DataTable<Row>;
 
   export let rows: Row[] = [
@@ -34,6 +36,7 @@
   export let batchSelection = false;
   export let radio = false;
   export let zebra = false;
+  export let hideRegion = false;
   export let page = 0;
   export let pageSize = 0;
   export let virtualize: Props["virtualize"] = undefined;
@@ -51,7 +54,7 @@
   sortable
   headers={[
     { key: "name", value: "Name" },
-    { key: "region", value: "Region" },
+    ...(hideRegion ? [] : REGION),
     {
       key: "plan",
       value: "Plan",
