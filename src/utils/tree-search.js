@@ -1,14 +1,6 @@
 // @ts-check
 
-const ASCII = /^[\0-\x7f]*$/;
-
-/** @param {string} text */
-function plain(text) {
-  const lower = text.toLowerCase();
-  return ASCII.test(lower)
-    ? lower
-    : text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
-}
+import { findAllText } from "./find-text.js";
 
 /**
  * @param {string} text
@@ -16,25 +8,7 @@ function plain(text) {
  * @returns {[start: number, end: number] | null}
  */
 export function findText(text, query) {
-  const plainQuery = plain(query);
-  if (plainQuery === "") return null;
-  const at = plain(text).indexOf(plainQuery);
-  if (at === -1) return null;
-  if (ASCII.test(text)) return [at, at + plainQuery.length];
-
-  // A letter can have another length without its accent.
-  let start = 0;
-  let end = 0;
-  let seen = 0;
-  for (const char of text) {
-    const { length } = plain(char);
-    if (seen + length <= at) start += char.length;
-    // An accent of its own belongs to the letter before it.
-    else if (seen >= at + plainQuery.length && length > 0) break;
-    end += char.length;
-    seen += length;
-  }
-  return [start, end];
+  return findAllText(text, query, 1)[0] ?? null;
 }
 
 /**

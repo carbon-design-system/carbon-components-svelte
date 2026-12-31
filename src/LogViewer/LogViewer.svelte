@@ -6,6 +6,7 @@
    * @property {Date | number | string} [time] - When it was logged. A string is read as `new Date()` reads it, so give it a time zone, such as `"2026-12-03T10:47:11.204Z"`
    * @property {LogViewerLevel | (string & {})} [level] - A level other than the four is shown without a word
    * @property {string} [source] - What logged it, such as a service
+   * @typedef {{ error: number; warn: number; info: number; debug: number }} LogViewerLevelCounts
    */
 
   /**
@@ -77,8 +78,49 @@
    */
   export let newItemsText = defaultNewItemsText;
 
-  /** Specify the text shown while there are no items */
+  /** Specify the text shown while there are no items to show */
   export let emptyText = "No lines";
+
+  /**
+   * Specify the least severe level to show. An item shows with all of its
+   * lines. `"error"` and `"warn"` hide the items without one of the four
+   * levels. By default, all items show.
+   * @type {LogViewerLevel | undefined}
+   */
+  export let minLevel = undefined;
+
+  /**
+   * How many of the `items` have each level, also those that `minLevel`
+   * hides. Writes to this prop are overwritten.
+   * @type {LogViewerLevelCounts}
+   * @bindable readonly
+   */
+  export let levelCounts = { error: 0, warn: 0, info: 0, debug: 0 };
+
+  /**
+   * Mark this in the `text` of the items, without hiding the others. Case
+   * and accents don't matter. The first item that has it, from the place the
+   * reader is at, becomes the current match, and the log stops following.
+   */
+  export let searchText = "";
+
+  /** With `searchText`, set to `true` to show only the items that have it */
+  export let matchesOnly = false;
+
+  /**
+   * The items that have `searchText`, of those that `minLevel` shows, oldest
+   * first. Writes to this prop are overwritten.
+   * @type {ReadonlyArray<Item>}
+   * @bindable readonly
+   */
+  export let matches = [];
+
+  /**
+   * The match the reader is at. Set it to go to another one.
+   * @type {Item | null}
+   * @bindable writable
+   */
+  export let currentMatch = null;
 
   /**
    * Obtain a reference to the element that scrolls.
@@ -87,15 +129,47 @@
    */
   export let ref = null;
 
+  /**
+   * Programmatically go to the next match of `searchText`, and from the last
+   * one to the first.
+   * @type {() => void}
+   * @example
+   * ```svelte
+   * <LogViewer bind:this={log} {items} {searchText} />
+   * <button on:click={() => log.nextMatch()}>Next match</button>
+   * ```
+   */
+  export function nextMatch() {
+    stepMatch(1);
+  }
+
+  /**
+   * Programmatically go to the previous match of `searchText`, and from the
+   * first one to the last.
+   * @type {() => void}
+   * @example
+   * ```svelte
+   * <LogViewer bind:this={log} {items} {searchText} />
+   * <button on:click={() => log.previousMatch()}>Previous match</button>
+   * ```
+   */
+  export function previousMatch() {
+    stepMatch(-1);
+  }
+
+  import { onMount, tick } from "svelte";
   import Button from "../Button/Button.svelte";
   import VirtualList from "../VirtualList/VirtualList.svelte";
   import BuiltinArrowDown from "../icons/ArrowDown.svelte";
+  import { createAnnouncerChannel } from "../utils/announcer.js";
   import { splitAriaNaming } from "../utils/aria-naming.js";
+  import { findAllText } from "../utils/find-text.js";
   import { toGraphemes } from "../utils/grapheme-count.js";
+  import { VIRTUAL_INDEX_ATTRIBUTE } from "../utils/height-measurer.js";
   import { getIconContext } from "../utils/icon-context.js";
   import { titleWhenTruncated } from "../utils/title-when-truncated.js";
   import { isTimeZone, zonedParts } from "../utils/zoned-time.js";
-  import { createLogRows, LOG_LEVELS } from "./log-rows.js";
+  import { createLogView, LOG_LEVELS, splitMarks } from "./log-view.js";
 
   const { ArrowDown = BuiltinArrowDown } = getIconContext();
 
@@ -105,16 +179,102 @@
   const SOURCE_END = 8;
   const GAP = 2;
 
-  /** @type {(items: ReadonlyArray<Item>) => import("./log-rows.js").LogRow<Item>[]} */
-  const toRows = createLogRows();
+  /** The button with the number of new lines covers this much of the end. */
+  const BUTTON_SPACE = 64;
 
-  /** @type {undefined | VirtualList<import("./log-rows.js").LogRow<Item>>} */
+  /** How many characters of a match are announced, and how many before it. */
+  const SPOKEN = 200;
+  const SPOKEN_BEFORE = 60;
+
+  /** @type {import("./log-view.js").LogView<Item>} */
+  const view = createLogView();
+  const announcer = createAnnouncerChannel(() => ref);
+
+  /** @type {undefined | VirtualList<import("./log-view.js").LogRow<Item>>} */
   let list;
+  /** @type {import("./log-view.js").LogRow<Item>[]} */
+  let rows = [];
+  let following = true;
+
+  /**
+   * Where the reader was when the search began, or went to a match.
+   * @type {Item | null}
+   */
+  let origin = null;
+  /**
+   * The match that shows, to tell one the page sets from it.
+   * @type {Item | null}
+   */
+  let placedMatch = null;
+  let prevSearchText = "";
+  let prevSearched = false;
+  let prevMinLevel = minLevel;
+  let prevMatchesOnly = matchesOnly;
+  /** Only the last of several moves places the log. */
+  let moves = 0;
+
+  onMount(() => {
+    if (currentMatch) move(null, currentMatch);
+    return announcer.connect();
+  });
+
+  $: update(items, minLevel, searchText, matchesOnly);
+  $: if (currentMatch !== placedMatch) goTo(currentMatch);
+
+  /**
+   * @param {ReadonlyArray<Item>} items
+   * @param {LogViewerLevel | undefined} minLevel
+   * @param {string} searchText
+   * @param {boolean} matchesOnly
+   */
+  function update(items, minLevel, searchText, matchesOnly) {
+    const searched = searchText !== prevSearchText;
+    const filtered =
+      minLevel !== prevMinLevel ||
+      matchesOnly !== prevMatchesOnly ||
+      (searched && matchesOnly);
+    prevSearchText = searchText;
+    prevMinLevel = minLevel;
+    prevMatchesOnly = matchesOnly;
+
+    // The lines in the page are still the ones from before.
+    const place = searched || filtered ? readPlace() : null;
+    const state = view.update(items, { minLevel, searchText, matchesOnly });
+    rows = state.rows;
+    matches = state.matches;
+    levelCounts = state.levelCounts;
+
+    /** @type {Item | null} */
+    let match = currentMatch;
+    if (matches.length === 0) {
+      match = null;
+    } else if (searched || state.replaced) {
+      if (searched && !prevSearched) origin = place?.item ?? null;
+      if (!match || match === placedMatch || !matches.includes(match)) {
+        match = view.closestMatch(
+          (origin && view.has(origin) ? origin : null) ??
+            (followEnd ? items[items.length - 1] : items[0]),
+        );
+      }
+    } else if (match && !matches.includes(match)) {
+      match = view.has(match) ? view.closestMatch(match) : null;
+    } else if (!match && filtered && origin) {
+      match = view.closestMatch(origin);
+    }
+    if (!searchText.trim()) origin = null;
+    prevSearched = searchText.trim() !== "";
+
+    const moved = match !== placedMatch;
+    placedMatch = match;
+    currentMatch = match;
+    if (!ref) return;
+    const hold = filtered && !(followEnd && following) ? place : null;
+    if (hold || (moved && match)) move(hold, moved ? match : null);
+  }
 
   $: ({ ariaLabel, ariaLabelledBy, ariaDescribedBy, rest } =
     splitAriaNaming($$restProps));
 
-  $: rows = toRows(items);
   $: zone = isTimeZone(timeZone) ? timeZone : "UTC";
 
   $: hasTime = items.some((item) => item.time !== undefined);
@@ -133,17 +293,180 @@
    * @type {Item | undefined}
    */
   let seen = items[items.length - 1];
-  $: if (atEnd) seen = items[items.length - 1];
-  $: newCount = atEnd ? 0 : countAfter(items, seen);
+  $: noteSeen(items, atEnd);
+  $: newCount = atEnd ? 0 : countNew(rows, seen);
 
   /**
-   * @param {ReadonlyArray<Item>} all
+   * @param {ReadonlyArray<Item>} items
+   * @param {boolean} _ Whether the end was in view before `items` came
+   */
+  async function noteSeen(items, _) {
+    await tick();
+    if (atEnd) seen = items[items.length - 1];
+  }
+
+  /**
+   * @param {import("./log-view.js").LogRow<Item>[]} _ What `view` counts in
    * @param {Item | undefined} item
    */
-  function countAfter(all, item) {
-    const index = item ? all.lastIndexOf(item) : -1;
-    return all.length - 1 - index;
+  const countNew = (_, item) => view.countAfter(item);
+
+  /**
+   * The line in view that a change of what shows keeps in its place: the
+   * current match, or else the one at the top.
+   */
+  function readPlace() {
+    if (!ref || rows.length === 0) return null;
+    const box = ref.getBoundingClientRect();
+    /** @type {{ item: Item; key: number; offset: number } | null} */
+    let first = null;
+    for (const node of ref.querySelectorAll(`[${VIRTUAL_INDEX_ATTRIBUTE}]`)) {
+      const row = rows[Number(node.getAttribute(VIRTUAL_INDEX_ATTRIBUTE))];
+      const { top, bottom } = node.getBoundingClientRect();
+      if (!row || bottom <= box.top + 1) continue;
+      if (top >= box.bottom) break;
+      const place = { item: row.item, key: row.key, offset: top - box.top };
+      if (row.item === placedMatch) return place;
+      first ??= place;
+    }
+    return first;
   }
+
+  /**
+   * Where the current match is, or `null` when its line isn't in the page.
+   */
+  function readMark() {
+    const mark = ref?.querySelector(".bx--log-viewer__mark--current");
+    const node = mark?.closest(`[${VIRTUAL_INDEX_ATTRIBUTE}]`);
+    if (!ref || !mark || !node) return null;
+    const box = ref.getBoundingClientRect();
+    const line = node.getBoundingClientRect();
+    const { top, bottom } = mark.getBoundingClientRect();
+    return {
+      offset: line.top - box.top,
+      inLine: top - line.top,
+      visible: top >= box.top && bottom <= box.bottom - BUTTON_SPACE,
+    };
+  }
+
+  /**
+   * Place the log before the browser paints what changed.
+   * @param {ReturnType<typeof readPlace>} place What to keep where it was
+   * @param {Item | null} match The match to show
+   */
+  async function move(place, match) {
+    const id = ++moves;
+    if (match) following = false;
+    await tick();
+    if (id !== moves || !list || !ref) return;
+
+    if (place) {
+      let index = rows.findIndex((row) => row.key === place.key);
+      if (index === -1) {
+        const item = view.closestShown(place.item);
+        index = rows.findIndex((row) => row.item === item);
+      }
+      if (index !== -1) {
+        const { offset } = place;
+        await list.scrollToIndex(index, { block: "start", offset });
+        if (id !== moves) return;
+        following = false;
+      }
+    }
+    if (!match) return;
+
+    const line = view.matchRow(match);
+    const index = line ? rows.indexOf(line) : -1;
+    if (index === -1) return;
+    let mark = readMark();
+    if (!mark?.visible) {
+      await list.scrollToIndex(index, { block: "center" });
+      if (id !== moves || !ref) return;
+      mark = readMark();
+    }
+    if (mark && !mark.visible && mark.inLine > ref.clientHeight / 2) {
+      // Far down in a line whose height the list knows from the next frame on.
+      await nextFrame();
+      await nextFrame();
+      if (id !== moves || !ref) return;
+      mark = readMark();
+    }
+    if (!mark) return;
+    // From here on the mark stays where it is while the lines are measured.
+    const offset = mark.visible
+      ? mark.offset
+      : ref.clientHeight / 3 - mark.inLine;
+    await list.scrollToIndex(index, { block: "start", offset });
+    if (id === moves) following = false;
+  }
+
+  const nextFrame = () => new Promise(requestAnimationFrame);
+
+  /** @param {Item | null} match */
+  function goTo(match) {
+    placedMatch = match && matches.includes(match) ? match : null;
+    currentMatch = placedMatch;
+    if (!placedMatch) return;
+    origin = placedMatch;
+    if (ref) move(null, placedMatch);
+  }
+
+  /** @param {-1 | 1} by */
+  function stepMatch(by) {
+    if (matches.length === 0) return;
+    const { length } = matches;
+    let index = currentMatch ? matches.indexOf(currentMatch) + by : -1;
+    if (!currentMatch) {
+      const item = readPlace()?.item;
+      const closest = item ? view.closestMatch(item) : null;
+      index = closest ? matches.indexOf(closest) : 0;
+    }
+    const match = matches[(index + length) % length];
+    if (match === currentMatch) move(null, match);
+    else goTo(match);
+    announceMatch(match);
+  }
+
+  /** @param {Item} match */
+  function announceMatch(match) {
+    const text = view.matchRow(match)?.text ?? "";
+    const at = findAllText(text, searchText, 1)[0]?.[0] ?? 0;
+    const start = Math.max(
+      0,
+      Math.min(at - SPOKEN_BEFORE, text.length - SPOKEN),
+    );
+    announcer.announce(
+      [
+        isLevel(match.level) ? levelText(match.level) : "",
+        text.slice(start, start + SPOKEN).trim(),
+      ]
+        .filter(Boolean)
+        .join(", "),
+    );
+  }
+
+  /**
+   * The parts of a line, with the places that have the search text.
+   * @param {import("./log-view.js").LogRow<Item>} row
+   * @param {string} searchText
+   * @param {import("./log-view.js").LogRow<Item> | null} currentRow
+   */
+  function partsOf(row, searchText, currentRow) {
+    let first = row === currentRow;
+    return splitMarks(row.text, searchText).map((part) => {
+      const current = part.mark && first;
+      if (current) first = false;
+      return { ...part, current };
+    });
+  }
+
+  $: currentRow = rowOfMatch(currentMatch, searchText);
+
+  /**
+   * @param {Item | null} match
+   * @param {string} _ What `view` searches for
+   */
+  const rowOfMatch = (match, _) => (match ? view.matchRow(match) : null);
 
   /**
    * @param {string | undefined} level
@@ -185,6 +508,7 @@
   async function goToEnd() {
     // The button goes away, so the focus moves to what it was for.
     ref?.focus({ preventScroll: true });
+    moves++;
     await list?.scrollToIndex(rows.length - 1, { block: "end" });
   }
 </script>
@@ -216,10 +540,12 @@
     fill
     measured
     {followEnd}
+    bind:following
     getKey={(row) => row.key}
     let:item={row}
   >
-    {@const { item, first, last, text } = row}
+    {@const { item, first, last } = row}
+    {@const parts = partsOf(row, searchText, currentRow)}
     {@const [sourceStart, sourceEnd] = splitSource(item.source ?? "")}
     <!-- The spaces between the columns are text, so copied lines have them. -->
     <div
@@ -228,6 +554,8 @@
       class:bx--log-viewer__row--warn={item.level === "warn"}
       class:bx--log-viewer__row--more={!first}
       class:bx--log-viewer__row--last={last}
+      class:bx--log-viewer__row--match={item === currentMatch &&
+        parts.some((part) => part.mark)}
     >
       {#if first}{#if hasTime}<span class:bx--log-viewer__time={true}
             >{formatTime(item.time, zone)}</span
@@ -246,13 +574,18 @@
           >{" "}{/if}{/if}<span
         use:titleWhenTruncated
         class:bx--log-viewer__text={true}
-        dir="auto">{text}</span
+        dir="auto"
+        >{#each parts as part (part.start)}{#if part.mark}<mark
+              class:bx--log-viewer__mark={true}
+              class:bx--log-viewer__mark--current={part.current}
+              >{part.text}</mark
+            >{:else}{part.text}{/if}{/each}</span
       >
     </div>
   </VirtualList>
   <!-- The rows cover a ring on the lines themselves. -->
   <span class:bx--log-viewer__focus={true}></span>
-  {#if items.length === 0}
+  {#if rows.length === 0}
     <p class:bx--log-viewer__empty={true}>
       <slot name="empty">{emptyText}</slot>
     </p>

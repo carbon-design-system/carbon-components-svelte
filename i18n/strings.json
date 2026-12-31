@@ -3482,6 +3482,13 @@
     },
     {
       "component": "LogViewer",
+      "prop": "searchText",
+      "type": "string",
+      "default": "",
+      "defaultKind": "text"
+    },
+    {
+      "component": "LogViewer",
       "prop": "wrapText",
       "type": "boolean",
       "default": "false",

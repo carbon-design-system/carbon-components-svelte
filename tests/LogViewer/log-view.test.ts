@@ -1,8 +1,14 @@
-import { createLogRows } from "carbon-components-svelte/LogViewer/log-rows.js";
+import { createLogView } from "carbon-components-svelte/LogViewer/log-view.js";
 
 const lines = (...texts: string[]) => texts.map((text) => ({ text }));
 
-describe("createLogRows", () => {
+/** The rows after each update. */
+const createLogRows = () => {
+  const view = createLogView();
+  return (items: Array<{ text: string }>) => view.update(items).rows;
+};
+
+describe("createLogView", () => {
   it("has a row for each line of an item", () => {
     const [plain, trace, windows] = lines("a", "b\n  at c\n", "d\r\n\r\ne");
     const rows = createLogRows()([plain, trace, windows]);
