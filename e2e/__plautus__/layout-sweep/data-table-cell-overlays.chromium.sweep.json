@@ -42,13 +42,6 @@
     "message": "tr > td.bx--table-cell:nth-of-type(2) > div.bx--dropdown__wrapper.bx--list-box__wrapper > div.bx--dropdown.bx--list-box: 2px outline inside 1px outline div[data-testid=\"Dropdown\"] > div.bx--data-table-container > div > div.bx--data-table-content, both on rgb(255, 255, 255)"
   },
   {
-    "variant": "1280-forced",
-    "rule": "borders",
-    "kind": "nested edge",
-    "path": "tr > td.bx--table-cell:nth-of-type(2) > span.bx--operational-tag > button.bx--tag.bx--tag--interactive",
-    "message": "tr > td.bx--table-cell:nth-of-type(2) > span.bx--operational-tag > button.bx--tag.bx--tag--interactive: 1px outline inside 1px outline div[data-testid=\"OperationalTag\"] > div.bx--data-table-container > div > div.bx--data-table-content, both on rgb(255, 255, 255)"
-  },
-  {
     "variant": "320",
     "rule": "overflow",
     "kind": "scrolls sideways",
