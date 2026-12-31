@@ -45,6 +45,19 @@ test.describe("plain messages", () => {
       ).toBe(0);
     });
 
+  test("messages out of view don't make the page higher", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 600 });
+    await page.goto("/chat-plain.html?turns=8");
+    const log = page.getByTestId("log");
+    await expect
+      .poll(() => log.evaluate((el) => el.scrollHeight - el.clientHeight))
+      .toBeGreaterThan(1000);
+    const over = await page.evaluate(
+      () => document.documentElement.scrollHeight - window.innerHeight,
+    );
+    expect(over).toBe(0);
+  });
+
   test("uses smaller text in a narrow log", async ({ page }) => {
     await page.goto("/chat-plain.html");
     const text = page

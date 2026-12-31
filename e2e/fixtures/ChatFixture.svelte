@@ -1,7 +1,14 @@
 <script lang="ts">
-  import { Button, ChatLog, ChatMessage } from "carbon-components-svelte";
+  import {
+    Button,
+    ChatLog,
+    ChatMessage,
+    OverflowMenu,
+    OverflowMenuItem,
+  } from "carbon-components-svelte";
   import Copy from "carbon-icons-svelte/lib/Copy.svelte";
 
+  const params = new URLSearchParams(location.search);
   let older: string[] = [];
   let messages = Array.from(
     { length: 30 },
@@ -17,8 +24,16 @@
     {#each messages as text, index (text)}
       <ChatMessage
         from={index % 2 ? "me" : "them"}
-        author={index % 2 ? "You" : "Sam"}>{text}</ChatMessage
+        author={index % 2 ? "You" : "Sam"}
       >
+        {text}
+        {#if params.has("menu") && index === 29}
+          <OverflowMenu>
+            <OverflowMenuItem text="Copy" />
+            <OverflowMenuItem text="Report" />
+          </OverflowMenu>
+        {/if}
+      </ChatMessage>
     {/each}
   </ChatLog>
 </div>
