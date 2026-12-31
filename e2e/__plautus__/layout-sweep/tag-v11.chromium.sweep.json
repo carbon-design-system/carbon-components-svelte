@@ -1,5 +1,47 @@
 [
   {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div[data-testid=\"shrink-filter-icon\"] > div.bx--tag.bx--tag--filter",
+    "message": "div[data-testid=\"shrink-filter-icon\"] > div.bx--tag.bx--tag--filter: 1px outline inside bordered box div[data-testid=\"shrink-filter-icon\"], both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div[data-testid=\"shrink-filter\"] > div.bx--tag.bx--tag--filter",
+    "message": "div[data-testid=\"shrink-filter\"] > div.bx--tag.bx--tag--filter: 1px outline inside bordered box div[data-testid=\"shrink-filter\"], both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div[data-testid=\"shrink-icon\"] > div.bx--tag.bx--tag--with-icon",
+    "message": "div[data-testid=\"shrink-icon\"] > div.bx--tag.bx--tag--with-icon: 1px outline inside bordered box div[data-testid=\"shrink-icon\"], both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div[data-testid=\"shrink-lg\"] > div.bx--tag.bx--tag--lg",
+    "message": "div[data-testid=\"shrink-lg\"] > div.bx--tag.bx--tag--lg: 1px outline inside bordered box div[data-testid=\"shrink-lg\"], both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div[data-testid=\"shrink-sm\"] > div.bx--tag.bx--tag--sm",
+    "message": "div[data-testid=\"shrink-sm\"] > div.bx--tag.bx--tag--sm: 1px outline inside bordered box div[data-testid=\"shrink-sm\"], both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div[data-testid=\"shrink-static\"] > div.bx--tag",
+    "message": "div[data-testid=\"shrink-static\"] > div.bx--tag: 1px outline inside bordered box div[data-testid=\"shrink-static\"], both on rgb(255, 255, 255)"
+  },
+  {
     "variant": "320",
     "rule": "overflow",
     "kind": "scrolls sideways",

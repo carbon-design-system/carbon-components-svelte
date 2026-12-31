@@ -2592,6 +2592,31 @@ test("forced colors: an icon on a selected fill takes the label's color", async 
     .toBe(system.ButtonText);
 });
 
+test("forced colors: a tree row shows the whole edge of a Tag in it", async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName === "webkit", "WebKit does not force colors");
+  await page.emulateMedia({ forcedColors: "active" });
+  await page.goto("/forced-colors-icons.html");
+  const cut = await page.evaluate(() => {
+    const tag = document.querySelector(".bx--tree .bx--tag");
+    const label = tag?.closest(".bx--tree-node__label__text");
+    if (!tag || !label) throw new Error("no tag in a label");
+    const { outlineWidth, outlineOffset } = getComputedStyle(tag);
+    const edge = Number.parseFloat(outlineWidth);
+    const outside = edge + Number.parseFloat(outlineOffset);
+    const inner = tag.getBoundingClientRect();
+    const outer = label.getBoundingClientRect();
+    return {
+      edge,
+      top: Math.max(0, outer.top - inner.top + outside),
+      bottom: Math.max(0, inner.bottom + outside - outer.bottom),
+    };
+  });
+  expect(cut).toEqual({ edge: 1, top: 0, bottom: 0 });
+});
+
 test("forced colors: an OperationalTag has one edge, and a ring on focus", async ({
   page,
   browserName,

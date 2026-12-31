@@ -8,6 +8,7 @@
     OperationalTag,
     SelectableTag,
     Switch,
+    Tag,
     TreeView,
   } from "carbon-components-svelte";
   import Star from "carbon-icons-svelte/lib/Star.svelte";
@@ -39,5 +40,9 @@
     let:node
   >
     <IconIndicator kind="pending" label={node.text} />
+  </TreeView>
+
+  <TreeView labelText="Tags" nodes={[{ id: "tag", text: "Beta" }]} let:node>
+    <Tag>{node.text}</Tag>
   </TreeView>
 </main>
