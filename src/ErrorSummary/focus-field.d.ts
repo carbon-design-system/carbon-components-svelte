@@ -8,8 +8,8 @@
  * matches `fieldId`, so a caller can let a link navigate instead.
  *
  * `fieldId` is the id of a control, or of an element that holds one (a
- * radio group's wrapper): focus goes to the first control inside it, or to
- * the checked radio.
+ * radio group's wrapper): focus goes to the checked radio inside it, the
+ * first control with an error, or the first control.
  */
 export function focusField(
   fieldId: string,
@@ -20,7 +20,7 @@ export function focusField(
   },
 ): HTMLElement | false;
 
-/** The control a field id stands for: the element, or the first inside it. */
+/** The control a field id stands for: the element, or one inside it. */
 export function resolveControl(target: HTMLElement): HTMLElement | null;
 
 /** The label or legend the user reads for a control. */
