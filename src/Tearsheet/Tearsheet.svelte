@@ -28,6 +28,13 @@
   export let size = "wide";
 
   /**
+   * Set to `true` to remove the body's padding and give its content the
+   * height between the header and the footer, for content that scrolls by
+   * itself, such as a `DataTable` or a `ListDetail` with `fill`.
+   */
+  export let flush = false;
+
+  /**
    * Specify the title. It names the tearsheet. A `title` attribute goes
    * to the dialog element.
    * @type {string | undefined}
@@ -297,12 +304,17 @@
       stopObserving = noop;
       return;
     }
-    const stopMain = observeResize(main, measureOverflow);
-    const stopContent = observeResize(content, measureOverflow);
+    const stops = [main, content, ...(flush ? content.children : [])].map(
+      (element) => observeResize(element, measureOverflow),
+    );
     stopObserving = () => {
-      stopMain();
-      stopContent();
+      for (const stop of stops) stop();
     };
+  }
+
+  /** @param {...unknown} _changes */
+  function queueObserve(..._changes) {
+    tick().then(() => observeOverflow(mainRef));
   }
 
   const sharedOpen = writable(open);
@@ -325,11 +337,11 @@
 
   $: lifecycle.syncOpen(open);
   $: syncSlideTimer(open);
-  $: observeOverflow(mainRef);
-
   // Closed content is built on the first open and kept after that.
   let openedOnce = open;
   $: if (open) openedOnce = true;
+
+  $: queueObserve(mainRef, flush, openedOnce);
 
   $: narrow = size === "narrow";
   $: titleId = `${id}-title`;
@@ -362,6 +374,7 @@
   class:bx--tearsheet--stacked={stacked}
   class:bx--tearsheet--wide={!narrow}
   class:bx--tearsheet--narrow={narrow}
+  class:bx--tearsheet--flush={flush}
   class:bx--tearsheet--decorator={$$slots.decorator}
   class:bx--tearsheet--ai-label={$aiLabelState === "active"}
   inert={open ? undefined : true}

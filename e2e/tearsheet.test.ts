@@ -278,6 +278,45 @@ test.describe("Tearsheet", () => {
     ).toBeInViewport();
   });
 
+  for (const query of ["", "&size=narrow"])
+    test(`a table fills a flush body and follows the window (${query || "wide"}) @webkit`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 1280, height: 800 });
+      await page.goto(`/tearsheet.html?flush${query}`);
+      const fills = async () => {
+        const main = await rect(page, ".bx--tearsheet__main");
+        const table = await rect(page, ".bx--data-table-container");
+        return (
+          JSON.stringify(table) === JSON.stringify(main) &&
+          main.bottom - main.top > 200
+        );
+      };
+      await expect.poll(fills).toBe(true);
+      await page.setViewportSize({ width: 390, height: 640 });
+      await expect.poll(fills).toBe(true);
+      const main = page.locator(".bx--tearsheet__main");
+      expect(
+        await main.evaluate((node) => node.scrollHeight - node.clientHeight),
+      ).toBe(0);
+      await expect(main).not.toHaveAttribute("tabindex");
+    });
+
+  test("a flush body scrolls once its content gets longer, and takes a tab stop @webkit", async ({
+    page,
+  }) => {
+    await page.goto("/tearsheet.html?flush=text");
+    const main = page.locator(".bx--tearsheet__main");
+    await expect(page.getByText("Line 1")).toBeVisible();
+    await expect(main).not.toHaveAttribute("tabindex");
+    await page.getByRole("button", { name: "More" }).click();
+    await expect(main).toHaveAttribute("tabindex", "0");
+    await main.evaluate((node) => {
+      node.scrollTop = node.scrollHeight;
+    });
+    await expect(page.getByText("Line 80")).toBeInViewport();
+  });
+
   test("has no detectable accessibility violations", async ({ page }) => {
     await page.goto("/tearsheet.html?long");
     await expect(page.getByRole("dialog")).toBeVisible();
