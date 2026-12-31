@@ -11,6 +11,7 @@ import CodeFind from "carbon-components-svelte/CodeFind/CodeFind.svelte";
 import CodeSnippet from "carbon-components-svelte/CodeSnippet/CodeSnippet.svelte";
 import ComboButton from "carbon-components-svelte/ComboButton/ComboButton.svelte";
 import CommandPalette from "carbon-components-svelte/CommandPalette/CommandPalette.svelte";
+import CommentThread from "carbon-components-svelte/CommentThread/CommentThread.svelte";
 import ConditionBuilder from "carbon-components-svelte/ConditionBuilder/ConditionBuilder.svelte";
 import ConfirmModal from "carbon-components-svelte/ConfirmModal/ConfirmModal.svelte";
 import ContextMenuDivider from "carbon-components-svelte/ContextMenu/ContextMenuDivider.svelte";
@@ -746,6 +747,11 @@ export const interactive: AriaEntry[] = [
     name: "HoverCard",
     render: (attrs) => render(HoverCard, { props: { open: true, ...attrs } }),
     target: () => screen.getByRole("dialog"),
+  },
+  {
+    name: "CommentThread",
+    render: (attrs) => render(CommentThread, { props: attrs }),
+    target: () => screen.getByRole("group"),
   },
   {
     name: "DecisionQueue",

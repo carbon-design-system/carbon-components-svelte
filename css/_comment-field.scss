@@ -94,6 +94,11 @@
     border-color: $ccs-field-edge-disabled;
   }
 
+  // The slot can hold a button that comes and goes.
+  .#{$prefix}--comment-field__end:empty {
+    display: none;
+  }
+
   .#{$prefix}--comment-field__row {
     flex-wrap: wrap;
     align-items: flex-end;

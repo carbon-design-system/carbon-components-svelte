@@ -1,0 +1,276 @@
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/helper-mixins";
+@import "carbon-components/scss/globals/scss/typography";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+
+/// One comment, in a CommentThread
+/// @access private
+/// @group components
+@mixin comment {
+  .#{$prefix}--comment {
+    display: flex;
+    gap: $carbon--spacing-04;
+
+    &:focus {
+      outline: none;
+    }
+
+    &:focus-visible {
+      outline: 2px solid $focus;
+      outline-offset: $carbon--spacing-02;
+    }
+  }
+
+  .#{$prefix}--comment__face {
+    display: grid;
+    flex: none;
+    block-size: $carbon--spacing-06;
+    inline-size: $carbon--spacing-06;
+    place-items: center;
+  }
+
+  .#{$prefix}--comment__body {
+    @include type-style("body-01");
+
+    flex: 1;
+    min-inline-size: 0;
+  }
+
+  .#{$prefix}--comment__head {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: $carbon--spacing-03;
+    min-block-size: $carbon--spacing-06;
+  }
+
+  // Room for the menu.
+  .#{$prefix}--comment__head--with-actions {
+    padding-inline-end: $carbon--spacing-07;
+  }
+
+  .#{$prefix}--comment__author {
+    font-weight: 600;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+    text-align: match-parent;
+    text-align: -webkit-match-parent;
+  }
+
+  .#{$prefix}--comment__time {
+    color: $text-secondary;
+  }
+
+  .#{$prefix}--comment__actions {
+    position: absolute;
+    inset-block-start: calc(-1 * #{$carbon--spacing-02});
+    inset-inline-end: calc(-1 * #{$carbon--spacing-03});
+  }
+
+  .#{$prefix}--comment__text {
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+
+    strong {
+      font-weight: 600;
+    }
+  }
+
+  .#{$prefix}--comment--sending .#{$prefix}--comment__text,
+  .#{$prefix}--comment--deleted {
+    color: $text-secondary;
+  }
+
+  .#{$prefix}--comment--deleted .#{$prefix}--comment__body {
+    align-self: center;
+    text-align: match-parent;
+    text-align: -webkit-match-parent;
+  }
+
+  .#{$prefix}--comment--deleted svg {
+    fill: currentColor;
+  }
+
+  .#{$prefix}--comment__failed {
+    @include type-style("label-01");
+
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    color: $text-error;
+    gap: $carbon--spacing-03;
+    margin-block-start: $carbon--spacing-03;
+
+    svg {
+      flex: none;
+      fill: $support-error;
+    }
+  }
+
+  .#{$prefix}--comment__link {
+    @include button-reset($width: false);
+
+    color: $link-primary;
+    font: inherit;
+    letter-spacing: inherit;
+
+    &:focus-visible {
+      outline: 2px solid $focus;
+      outline-offset: 2px;
+    }
+  }
+
+  @media (any-hover: hover) {
+    .#{$prefix}--comment__link:hover {
+      color: $link-primary-hover;
+      text-decoration: underline;
+    }
+  }
+}
+
+/// CommentThread: the comments on one thing in a box, with a field to answer
+/// and a button to end it
+/// @access private
+/// @group components
+@mixin comment-thread {
+  .#{$prefix}--comment-thread {
+    @include type-style("body-01");
+
+    border: 1px solid $border-subtle;
+    background-color: $background;
+    border-radius: var(--ccs-radius-container, 0);
+    color: $text-primary;
+    min-inline-size: 0;
+  }
+
+  .#{$prefix}--comment-thread__about {
+    padding-block: to-rem(10px);
+    padding-inline: $carbon--spacing-05;
+
+    > div {
+      border-inline-start: 2px solid $border-strong;
+      padding-inline-start: $carbon--spacing-04;
+
+      > div {
+        overflow: hidden;
+        text-align: match-parent;
+        text-align: -webkit-match-parent;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+    }
+  }
+
+  .#{$prefix}--comment-thread__done {
+    display: flex;
+    align-items: center;
+    column-gap: $carbon--spacing-03;
+    padding-inline-start: $carbon--spacing-05;
+
+    > svg {
+      flex: none;
+      fill: $support-success;
+    }
+
+    > strong {
+      flex: none;
+      font-weight: 600;
+    }
+
+    > span {
+      flex: 1;
+      color: $text-secondary;
+      min-inline-size: 0;
+      overflow-wrap: anywhere;
+      padding-block: to-rem(10px);
+      text-align: match-parent;
+      text-align: -webkit-match-parent;
+    }
+
+    > .#{$prefix}--btn {
+      flex: none;
+      min-inline-size: 0;
+      padding-inline: $carbon--spacing-05;
+    }
+  }
+
+  .#{$prefix}--comment-thread__list {
+    display: grid;
+    padding: $carbon--spacing-05;
+    gap: $carbon--spacing-05;
+    grid-template-columns: minmax(0, 1fr);
+    list-style: none;
+  }
+
+  .#{$prefix}--comment-thread__more {
+    display: flex;
+    align-items: center;
+    gap: $carbon--spacing-04;
+    // Below the texts, past the faces.
+    padding-inline-start: calc(#{$carbon--spacing-06} + #{$carbon--spacing-04});
+
+    &::after {
+      flex: 1;
+      border-block-start: 1px solid $border-subtle;
+      content: "";
+    }
+  }
+
+  .#{$prefix}--comment-thread > :not(:first-child) {
+    border-block-start: 1px solid $border-subtle;
+  }
+
+  // Its parts have the lines and the corners of the box.
+  .#{$prefix}--comment-thread__done,
+  .#{$prefix}--comment-thread__field {
+    --ccs-button-corners: initial;
+    --ccs-corner-limit: 0px;
+    --ccs-field-radius: 0;
+
+    overflow: hidden;
+
+    &:last-child {
+      border-end-end-radius: inherit;
+      border-end-start-radius: inherit;
+    }
+
+    &:first-child {
+      border-start-end-radius: inherit;
+      border-start-start-radius: inherit;
+    }
+  }
+
+  // The box is its edge.
+  .#{$prefix}--comment-thread__field {
+    --ccs-field-edge-color: transparent;
+    --ccs-field-edge-disabled: transparent;
+    --ccs-field-shadow: none;
+  }
+
+  .#{$prefix}--comment-thread__field .#{$prefix}--comment-field__row {
+    border: 0;
+    border-block-start: 1px solid $border-subtle;
+  }
+
+  .#{$prefix}--comment-thread__field .#{$prefix}--comment-field__helper {
+    padding-inline-start: $carbon--spacing-05;
+  }
+
+  .#{$prefix}--comment-thread__field .#{$prefix}--comment-field__end .#{$prefix}--btn {
+    min-inline-size: 0;
+    padding-inline: $carbon--spacing-05;
+  }
+
+  @media (forced-colors: active) {
+    .#{$prefix}--comment-thread__field.#{$prefix}--comment-field {
+      border: 0;
+      border-block-start: 1px solid;
+    }
+  }
+}
+
+@include exports("comment-thread") {
+  @include comment;
+  @include comment-thread;
+}

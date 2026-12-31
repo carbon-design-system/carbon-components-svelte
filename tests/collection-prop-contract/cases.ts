@@ -1,6 +1,7 @@
 import { screen } from "@testing-library/svelte";
 import Citation from "carbon-components-svelte/Citation/Citation.svelte";
 import CodeEditor from "carbon-components-svelte/CodeEditor/CodeEditor.svelte";
+import CommentThread from "carbon-components-svelte/CommentThread/CommentThread.svelte";
 import ConditionBuilder from "carbon-components-svelte/ConditionBuilder/ConditionBuilder.svelte";
 import DataTable from "carbon-components-svelte/DataTable/DataTable.svelte";
 import DecisionQueue from "carbon-components-svelte/DecisionQueue/DecisionQueue.svelte";
@@ -87,6 +88,13 @@ const treeNodes = () => [
   { id: "a", text: "Alpha", nodes: [{ id: "a1", text: "Alpha 1" }] },
   { id: "b", text: "Bravo", nodes: [{ id: "b1", text: "Bravo 1" }] },
 ];
+
+const comment = (id: string, text: string) => ({
+  id,
+  text,
+  author: { id: "tk", name: "Tobias Kern" },
+  date: "2026-12-29T09:12:00Z",
+});
 
 export const cases: CollectionCase[] = [
   {
@@ -593,6 +601,18 @@ export const cases: CollectionCase[] = [
     },
   },
   {
+    name: "CommentThread",
+    component: CommentThread,
+    prop: "comments",
+    initial: () => [comment("a", "Alpha")],
+    replacement: () => [comment("b", "Bravo"), comment("c", "Charlie")],
+    check: () => {
+      expect(screen.queryByText("Alpha")).toBeNull();
+      expect(screen.getByText("Bravo")).toBeInTheDocument();
+      expect(screen.getAllByRole("listitem")).toHaveLength(2);
+    },
+  },
+  {
     name: "DecisionQueue",
     component: DecisionQueue,
     prop: "items",
@@ -979,6 +999,9 @@ export const exempt: Exemptions = {
   "MarkdownRuns.runs": INTERNAL,
   "CommentField.mentions": OUTPUT,
   "CommentField.triggers": NO_REFERENCE_CHECK,
+  "CommentText.mentions": INTERNAL,
+  "CommentThread.mentions": OUTPUT,
+  "CommentThread.triggers": NO_REFERENCE_CHECK,
   "Mentions.mentions": OUTPUT,
   "Mentions.triggers": NO_REFERENCE_CHECK,
   "MenuItemGroup.selectedIds": NO_REFERENCE_CHECK,

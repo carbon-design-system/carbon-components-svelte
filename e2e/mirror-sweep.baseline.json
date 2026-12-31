@@ -95,6 +95,7 @@
     "bx--table-header-label",
     "bx--table-sort__icon-unsorted"
   ],
+  "comment-thread.html": ["span", "strong"],
   "context-menu.html": ["bx--menu"],
   "copy-text.html": ["bx--copy-btn", "bx--copy-text__value"],
   "data-table-edit.html": [

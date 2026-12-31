@@ -383,6 +383,33 @@ export const SETUPS: Record<string, Setup> = {
     props: { labelText: "Comment" },
     to: { value: "Order them", open: true, helperText: "Message to Jana" },
   },
+  CommentThread: {
+    props: {
+      comments: [
+        {
+          id: "1",
+          author: { id: "jw", name: "Jana Wendt" },
+          date: "2026-12-29T09:31:00Z",
+          text: "We have two",
+        },
+      ],
+      now: new Date("2026-12-29T10:42:00Z"),
+      locale: "en",
+      timeZone: "UTC",
+    },
+    to: {
+      comments: [
+        {
+          id: "1",
+          author: { id: "jw", name: "Jana Wendt" },
+          date: "2026-12-29T09:31:00Z",
+          text: "We have three",
+          editedAt: "2026-12-29T09:33:00Z",
+        },
+      ],
+      userId: "jw",
+    },
+  },
   ConditionBuilder: {
     props: {
       fields: [{ id: "size", text: "Size", type: "number" }],

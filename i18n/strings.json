@@ -1423,6 +1423,174 @@
       "defaultKind": "text"
     },
     {
+      "component": "CommentThread",
+      "prop": "actionsText",
+      "type": "string",
+      "default": "Actions",
+      "defaultKind": "text"
+    },
+    {
+      "component": "CommentThread",
+      "prop": "addedText",
+      "type": "(comment: Comment) => string",
+      "default": "({ author }) => `New comment by ${author.name}`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "CommentThread",
+      "prop": "cancelText",
+      "type": "string",
+      "default": "Cancel",
+      "defaultKind": "text"
+    },
+    {
+      "component": "CommentThread",
+      "prop": "deletedText",
+      "type": "(comment: Comment) => string",
+      "default": "({ author }) => `Deleted by ${author.name}`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "CommentThread",
+      "prop": "deleteText",
+      "type": "string",
+      "default": "Delete",
+      "defaultKind": "text"
+    },
+    {
+      "component": "CommentThread",
+      "prop": "doneByText",
+      "type": "(name: string, time: string) => string",
+      "default": "(name, time) => time ? `${name}, ${time}` : name",
+      "defaultKind": "function"
+    },
+    {
+      "component": "CommentThread",
+      "prop": "doneText",
+      "type": "string",
+      "default": "Done",
+      "defaultKind": "text"
+    },
+    {
+      "component": "CommentThread",
+      "prop": "editedText",
+      "type": "(time: string) => string",
+      "default": "(time) => `${time}, edited`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "CommentThread",
+      "prop": "editLabelText",
+      "type": "string",
+      "default": "Edit comment",
+      "defaultKind": "text"
+    },
+    {
+      "component": "CommentThread",
+      "prop": "editText",
+      "type": "string",
+      "default": "Edit",
+      "defaultKind": "text"
+    },
+    {
+      "component": "CommentThread",
+      "prop": "failedText",
+      "type": "string",
+      "default": "Not sent",
+      "defaultKind": "text"
+    },
+    {
+      "component": "CommentThread",
+      "prop": "helperText",
+      "type": "((draft: { text: string; mentions: ReadonlyArray<CommentThreadMention>; comment?: Comment }) => string) | undefined",
+      "default": null,
+      "defaultKind": "none"
+    },
+    {
+      "component": "CommentThread",
+      "prop": "hideText",
+      "type": "string",
+      "default": "Hide",
+      "defaultKind": "text"
+    },
+    {
+      "component": "CommentThread",
+      "prop": "labelText",
+      "type": "string",
+      "default": "Comments",
+      "defaultKind": "text"
+    },
+    {
+      "component": "CommentThread",
+      "prop": "moreText",
+      "type": "(count: number) => string",
+      "default": "(count) => `${count} more replies`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "CommentThread",
+      "prop": "reopenText",
+      "type": "string",
+      "default": "Reopen",
+      "defaultKind": "text"
+    },
+    {
+      "component": "CommentThread",
+      "prop": "replyText",
+      "type": "string",
+      "default": "Reply",
+      "defaultKind": "text"
+    },
+    {
+      "component": "CommentThread",
+      "prop": "retryText",
+      "type": "string",
+      "default": "Try again",
+      "defaultKind": "text"
+    },
+    {
+      "component": "CommentThread",
+      "prop": "saveText",
+      "type": "string",
+      "default": "Save",
+      "defaultKind": "text"
+    },
+    {
+      "component": "CommentThread",
+      "prop": "sendAndReopenText",
+      "type": "string",
+      "default": "Send and reopen",
+      "defaultKind": "text"
+    },
+    {
+      "component": "CommentThread",
+      "prop": "sendingText",
+      "type": "string",
+      "default": "Sending",
+      "defaultKind": "text"
+    },
+    {
+      "component": "CommentThread",
+      "prop": "sendText",
+      "type": "string",
+      "default": "Send",
+      "defaultKind": "text"
+    },
+    {
+      "component": "CommentThread",
+      "prop": "showText",
+      "type": "(count: number) => string",
+      "default": "(count) => `Show ${count}`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "CommentThread",
+      "prop": "timeText",
+      "type": "(time: number, context: CommentThreadTimeContext) => string",
+      "default": "commentTime",
+      "defaultKind": "described"
+    },
+    {
       "component": "ComparisonBar",
       "prop": "deltaDescription",
       "type": "string | ((change: { direction: \"up\" | \"down\" | \"flat\" | \"none\"; amount: string }) => string) | undefined",
