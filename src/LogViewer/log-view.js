@@ -245,6 +245,23 @@ export function createLogView() {
       const entry = entries[known.indexOf(item)];
       return entry?.rows.find((row) => hasQuery([row])) ?? null;
     },
+    shown: (start = 0, end = entries.length - 1) =>
+      entries
+        .slice(start, end + 1)
+        .filter(isShown)
+        .map((entry) => entry.item),
+    stepShown(item, by, test) {
+      const step = by < 0 ? -1 : 1;
+      let left = Math.abs(by);
+      let found = item;
+      let i = known.indexOf(item) + step;
+      for (; left > 0 && i >= 0 && i < entries.length; i += step) {
+        if (!isShown(entries[i]) || !test(entries[i].item)) continue;
+        found = entries[i].item;
+        left--;
+      }
+      return found;
+    },
     countAfter(item) {
       let count = 0;
       for (let i = entries.length - 1; i >= 0; i--) {

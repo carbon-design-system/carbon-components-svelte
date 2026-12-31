@@ -51,6 +51,13 @@ export type LogView<Item extends ItemLike> = {
   has(item: Item): boolean;
   /** The first line of `item` with the search text. */
   matchRow(item: Item): LogRow<Item> | null;
+  /** The items that show, from one place in `items` to another. */
+  shown(start?: number, end?: number): Item[];
+  /**
+   * The item `by` further down, or up, of those that show and pass `test`,
+   * or the last one there is.
+   */
+  stepShown(item: Item, by: number, test: (item: Item) => boolean): Item;
   /** How many items that show are newer than `item`. */
   countAfter(item: Item | undefined): number;
 };

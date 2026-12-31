@@ -199,6 +199,7 @@
   "link.html": ["bx--toggletip-popover"],
   "linkified-text.html": ["span"],
   "log-viewer-search.html": ["bx--log-viewer__source"],
+  "log-viewer-selection.html": ["bx--log-viewer__source"],
   "log-viewer.html": ["bx--log-viewer__source"],
   "markdown.html": ["a", "code", "li", "p"],
   "mentions-open.html": ["div"],

@@ -3475,6 +3475,20 @@
     },
     {
       "component": "LogViewer",
+      "prop": "closeText",
+      "type": "string",
+      "default": "Close",
+      "defaultKind": "text"
+    },
+    {
+      "component": "LogViewer",
+      "prop": "copiedText",
+      "type": "(count: number) => string",
+      "default": "(count) => count === 1 ? \"1 entry copied\" : `${count} entries copied`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "LogViewer",
       "prop": "emptyText",
       "type": "string",
       "default": "No lines",
@@ -3492,6 +3506,13 @@
       "prop": "levelText",
       "type": "(level: LogViewerLevel) => string",
       "default": "(level) => ({ error: \"Error\", warn: \"Warn\", info: \"Info\", debug: \"Debug\" })[level]",
+      "defaultKind": "function"
+    },
+    {
+      "component": "LogViewer",
+      "prop": "lineDescription",
+      "type": "(number: number) => string",
+      "default": "(number) => `Line ${number}`",
       "defaultKind": "function"
     },
     {
