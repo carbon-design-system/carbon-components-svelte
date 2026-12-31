@@ -117,6 +117,14 @@ section with no title, so they line up with the fields.
 
 <FileSource src="/framed/Form/FormSections" />
 
+### Panel
+
+In a narrow panel of settings beside a page, set `layout="panel"` on `Form`. Each label stands beside its field, and a line divides the sections, so many short fields fit. The panel has its own padding, so it can touch the edges of its container. Under 17.5rem wide, labels go back above their fields.
+
+<FileSource src="/framed/Form/FormPanel" />
+
+These need the whole line, so their label stays above: `Slider`, `DateRangePicker`, a `DatePicker` with a range, a `TimePicker` with lists, a group of radio buttons or checkboxes, and a `FormRow`. In a panel, a `FormRow` keeps its columns, such as for X and Y.
+
 | Component | Use it for |
 | --- | --- |
 | `FormSection` | A part of the form with a heading, and the space between its fields |
