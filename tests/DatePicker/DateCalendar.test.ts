@@ -50,6 +50,60 @@ describe("DateCalendar", () => {
     expect(day()).toHaveAttribute("aria-disabled", "true");
   });
 
+  describe("notes and reasons", () => {
+    const line = () =>
+      document.querySelector(".bx--date-picker__day-line-text")?.textContent;
+    const day = (name: string) => screen.getByRole("gridcell", { name });
+
+    it("says why the day with the focus can't be picked", async () => {
+      render(DateCalendar, {
+        value: new Date(2024, 2, 14),
+        isDateDisabled: (date: Date) =>
+          date.getDate() === 15 && "Year-end freeze",
+      });
+
+      day("Thursday, March 14, 2024").focus();
+      await user.keyboard("{ArrowRight}{Enter}");
+
+      expect(document.activeElement).toBe(
+        day("Friday, March 15, 2024. Year-end freeze"),
+      );
+      expect(line()?.trim()).toBe("Year-end freeze");
+      expect(screen.getByRole("gridcell", { selected: true })).toBe(
+        day("Thursday, March 14, 2024"),
+      );
+    });
+
+    it("shows a day's note under the pointer, else what the mark means", async () => {
+      render(DateCalendar, {
+        month: new Date(2024, 2, 1),
+        dayNote: (date: Date) =>
+          date.getDate() === 8 ? "2 free times" : undefined,
+        noteLegendText: "Few times left",
+      });
+      expect(line()?.trim()).toBe("Few times left");
+
+      const noted = day("Friday, March 8, 2024. 2 free times");
+      await user.hover(noted);
+      expect(line()?.trim()).toBe("2 free times");
+
+      await user.unhover(noted);
+      expect(line()?.trim()).toBe("Few times left");
+    });
+
+    it("keeps the line in a month without reasons", async () => {
+      render(DateCalendar, {
+        month: new Date(2024, 2, 1),
+        isDateDisabled: (date: Date) => date.getMonth() === 1 && "Closed",
+      });
+
+      await user.click(screen.getByRole("button", { name: "Next month" }));
+      await user.click(screen.getByRole("button", { name: "Next month" }));
+
+      expect(line()?.trim()).toBe("");
+    });
+  });
+
   it.each([
     ["en", "March 2024"],
     ["ja", "2024年3月"],

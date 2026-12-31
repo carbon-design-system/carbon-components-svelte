@@ -471,7 +471,11 @@ export const SETUPS: Record<string, Setup> = {
       today: new Date(2026, 10, 3),
       month: new Date(2026, 10, 1),
     },
-    to: { value: new Date(2026, 10, 9) },
+    to: {
+      value: new Date(2026, 10, 9),
+      dayNote: (date: Date) => (date.getDate() === 9 ? "Full" : undefined),
+      noteLegendText: "Has a note",
+    },
   },
   DecisionQueue: {
     props: { items: [DECISION] },

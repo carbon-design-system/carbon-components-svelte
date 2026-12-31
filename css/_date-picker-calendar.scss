@@ -891,6 +891,26 @@
     white-space: nowrap;
   }
 
+  // `noteLegendText`: what the mark of a note means, after the mark.
+  .#{$prefix}--date-picker__day-line-text--legend {
+    color: $text-secondary;
+
+    &::before {
+      display: inline-block;
+      border-radius: 50%;
+      background-color: $text-secondary;
+      block-size: to-rem(5px);
+      content: "";
+      inline-size: to-rem(5px);
+      margin-inline-end: $carbon--spacing-03;
+      vertical-align: to-rem(2px);
+
+      @include high-contrast-mode {
+        background-color: CanvasText;
+      }
+    }
+  }
+
   .#{$prefix}--date-picker__presets {
     display: flex;
     flex-wrap: wrap;

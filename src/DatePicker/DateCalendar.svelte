@@ -15,7 +15,7 @@
     getCalendarLocale,
     isoWeek,
   } from "./calendar-dates.js";
-  import { dayClassName, dayState } from "./day-state.js";
+  import { dayClassName, dayState, toNote } from "./day-state.js";
 
   /**
    * The picked date.
@@ -53,10 +53,29 @@
 
   /**
    * Days that can't be picked, besides those outside `minDate` and
-   * `maxDate`.
-   * @type {(date: Date) => boolean}
+   * `maxDate`. Return a string to say why, such as "Year-end freeze". The
+   * line below the days shows it for the day under the pointer or the focus,
+   * and screen readers read it with the day.
+   * @type {(date: Date) => boolean | string}
    */
   export let isDateDisabled = () => false;
+
+  /**
+   * A note for a day, such as "Two other windows". The day gets a mark, a
+   * circle, or a diamond with `kind: "warning"`. The calendar has a line below
+   * the days with the note of the day under the pointer or the focus, and
+   * screen readers read it with the day.
+   * @type {undefined | ((date: Date) => string | { text: string; kind?: "warning" } | undefined)}
+   */
+  export let dayNote = undefined;
+
+  /**
+   * What the mark of a note means, such as "Few times left". The line below
+   * the days shows it, after the mark, while it has no note to show and a day
+   * of the month has one.
+   * @type {string | undefined}
+   */
+  export let noteLegendText = undefined;
 
   /**
    * A language tag such as `"de"`, or a partial locale object.
@@ -104,18 +123,22 @@
   $: weeks = buildWeeks(year, monthIndex, firstDay);
   // Every input a day's state reads is named here, so Svelte 3 and 4 redo
   // the days when any of them changes.
-  $: dayContext = {
-    selected: value ? [value] : [],
-    today,
-    isEnabled: (/** @type {Date} */ date) =>
-      !isOutOfRange(date, minDate, maxDate) && !isDateDisabled(date),
-  };
+  $: selectedDays = value ? [value] : [];
+  $: closedBy = (/** @type {Date} */ date) =>
+    isOutOfRange(date, minDate, maxDate) || isDateDisabled(date);
   // Everything a cell shows, worked out once per change so each cell
   // updates a handful of attributes.
   $: rows = weeks.map((week) =>
     week.map((date) => {
       const outside = date.getMonth() !== monthIndex;
-      const state = dayState(date, dayContext);
+      const closed = closedBy(date);
+      const reason = typeof closed === "string" ? closed : "";
+      const state = dayState(date, {
+        selected: selectedDays,
+        today,
+        isEnabled: () => !closed,
+      });
+      const note = toNote(dayNote?.(date));
       return {
         date,
         outside,
@@ -123,12 +146,28 @@
         isToday: state.today,
         disabled: state.disabled,
         className: dayClassName(state, outside),
+        note,
+        reason,
         key: date.toDateString(),
         tabindex: compareDays(date, focusTarget) === 0 ? 0 : -1,
-        label: `${l10n.weekdays.longhand[date.getDay()]}, ${l10n.months.longhand[date.getMonth()]} ${date.getDate()}, ${date.getFullYear()}`,
+        label: `${l10n.weekdays.longhand[date.getDay()]}, ${l10n.months.longhand[date.getMonth()]} ${date.getDate()}, ${date.getFullYear()}${reason ? `. ${reason}` : ""}${note ? `. ${note.text}` : ""}`,
       };
     }),
   );
+  $: cells = rows.flat();
+  // Once there, the line stays, so the calendar keeps its height.
+  let hadReason = false;
+  $: if (cells.some((cell) => cell.reason)) hadReason = true;
+  $: hasLine = dayNote !== undefined || hadReason;
+  /** @type {string | undefined} */
+  let hoveredKey;
+  /** @type {string | undefined} */
+  let focusedKey;
+  $: lineKey = hoveredKey ?? focusedKey ?? value?.toDateString();
+  $: lineCell = cells.find((cell) => cell.key === lineKey);
+  $: lineText = lineCell?.reason || lineCell?.note?.text;
+  $: hasLegend =
+    !!noteLegendText && cells.some((cell) => cell.note && !cell.outside);
   $: canGoBack = !minDate || compareMonth(year, monthIndex, minDate) > 0;
   $: canGoForward = !maxDate || compareMonth(year, monthIndex, maxDate) < 0;
   let placedValue = value;
@@ -181,6 +220,15 @@
     );
   }
 
+  /** @param {Event} event */
+  function dayOf(event) {
+    return (
+      /** @type {Element} */ (event.target)
+        .closest("[data-date]")
+        ?.getAttribute("data-date") ?? undefined
+    );
+  }
+
   /** @param {number} delta */
   function showMonth(delta) {
     month = new Date(year, monthIndex + delta, 1);
@@ -188,7 +236,7 @@
 
   /** @param {Date} date */
   function select(date) {
-    if (!dayContext.isEnabled(date)) return;
+    if (closedBy(date)) return;
     value = date;
     focusTarget = date;
     if (date.getMonth() !== monthIndex) month = date;
@@ -248,6 +296,7 @@
   class:bx--date-picker__calendar={true}
   class:bx--date-picker__calendar--inline={true}
   class:bx--date-picker__calendar--week-numbers={weekNumbers}
+  class:bx--date-picker__calendar--footer={hasLine}
   role="group"
   aria-label={labelText}
   {...$$restProps}
@@ -321,6 +370,13 @@
           role="grid"
           aria-label={heading}
           on:keydown={onKeydown}
+          on:mouseover={(event) => (hoveredKey = dayOf(event) ?? hoveredKey)}
+          on:mouseleave={() => (hoveredKey = undefined)}
+          on:focusin={(event) => {
+            focusedKey = dayOf(event);
+            hoveredKey = undefined;
+          }}
+          on:focusout={() => (focusedKey = undefined)}
         >
           <!-- eslint-disable-next-line svelte/no-index-key -- calendar weeks are fixed per month -->
           {#each rows as row, w (w)}
@@ -331,6 +387,9 @@
                 <span
                   role="gridcell"
                   class={cell.className}
+                  class:bx--date-picker__day--note={cell.note !== undefined}
+                  class:bx--date-picker__day--note-warning={cell.note?.kind ===
+                    "warning"}
                   data-date={cell.key}
                   tabindex={cell.tabindex}
                   aria-selected={cell.selected ? "true" : undefined}
@@ -355,5 +414,18 @@
       </div>
     </div>
   </div>
+  {#if hasLine}
+    <!-- The day's own name has the same text. -->
+    <div class:bx--date-picker__footer={true} aria-hidden="true">
+      <div class:bx--date-picker__day-line={true}>
+        <span
+          class:bx--date-picker__day-line-text={true}
+          class:bx--date-picker__day-line-text--legend={!lineText && hasLegend}
+        >
+          {lineText || (hasLegend ? noteLegendText : "")}
+        </span>
+      </div>
+    </div>
+  {/if}
   <span class:bx--assistive-text={true} aria-live="polite">{heading}</span>
 </div>
