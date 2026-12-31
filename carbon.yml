@@ -44,6 +44,21 @@ library:
     carbon-g100-figma:
       $ref: https://unpkg.com/@carbon-platform/resources/carbon.yml#/designKits/carbon-g100-figma
 assets:
+  activity-feed:
+    name: Activity feed
+    description: Comments and events in one list, with what is new since the last visit and a field to write.
+    status: experimental
+    type: component
+    platform: web
+    framework: svelte
+    thumbnailPath: './thumbnails/activity-feed.svg'
+    demoLinks:
+      - type: other
+        name: Documentation
+        action: link
+        url: https://svelte.carbondesignsystem.com/components/ActivityFeed
+    tags:
+      - data-display
   activity-lanes:
     name: Activity lanes
     status: stable
