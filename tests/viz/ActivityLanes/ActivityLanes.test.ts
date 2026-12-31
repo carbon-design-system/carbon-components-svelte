@@ -68,6 +68,31 @@ describe("ActivityLanes", () => {
     expect(line()).not.toBeNull();
   });
 
+  it("reads the markers inside the domain with their time", () => {
+    const { container } = render(ActivityLanes, {
+      props: {
+        ...props,
+        domain: [at("18:44:00"), at("18:46:00")],
+        markers: [
+          { x: at("18:46:00"), label: "Plan sent" },
+          { x: at("18:45:00") },
+          { x: new Date(at("18:44:30")), label: "Shift starts" },
+          { x: at("18:46:01"), label: "Too late" },
+          { x: Number.NaN, label: "Never" },
+        ],
+      },
+    });
+
+    const names = screen
+      .getAllByRole("listitem")
+      .filter((item) => !within(item).queryByRole("button"))
+      .map((item) => item.textContent);
+    expect(names).toEqual(["18:44, Shift starts", "18:46, Plan sent"]);
+    expect(container.querySelectorAll(".bx--viz-lanes__marker")).toHaveLength(
+      3,
+    );
+  });
+
   it("picks an event, and lets go of it again", async () => {
     const onselect = vi.fn();
     render(ActivityLanesTest, { props: { ...props, onselect } });

@@ -2,6 +2,7 @@ export type { Span, SpanPart } from "./SpanWaterfall/span-geometry.js";
 export type {
   ActivityEvent,
   ActivityLane,
+  ActivityMarker,
   ActivityState,
 } from "./utils/lanes.js";
 export type { Bin } from "./utils/bin.js";
