@@ -49,6 +49,32 @@ description: Activity lanes show what several people and agents did at the same 
     { id: "w3", lane: "web", start: at("09:33:00"), end: at("09:44:00"), text: "Build 420", because: "p1" },
   ];
 
+  const on = (time) => Date.parse(`2026-12-28T${time}:00Z`);
+
+  /** @type {import("carbon-components-svelte/viz").ActivityLane[]} */
+  const studio = [
+    { id: "lena", name: "Lena Vogt", color: "magenta" },
+    { id: "omar", name: "Omar Nasser", color: "teal" },
+    { id: "hana", name: "Hana Mori", color: "blue" },
+  ];
+
+  /** @type {import("carbon-components-svelte/viz").ActivityEvent[]} */
+  const drawings = [
+    { id: "eye", lane: "lena", start: on("14:12"), text: "Eye drawn" },
+    { id: "inks", lane: "omar", start: on("14:26"), text: "Three inks" },
+    { id: "margins", lane: "hana", start: on("14:58"), text: "Margins" },
+    { id: "bee", lane: "lena", start: on("15:10"), text: "Bee drawn" },
+    { id: "thin", lane: "omar", start: on("15:26"), text: "Thinner eye", because: "eye" },
+    { id: "bleed", lane: "hana", start: on("15:31"), text: "Bleed 3 mm" },
+  ];
+
+  /** @type {import("carbon-components-svelte/viz").ActivityMarker[]} */
+  const markers = [
+    { x: on("14:15"), label: "Icon library" },
+    { x: on("15:20"), label: "Lobby, Armonk" },
+    { x: on("15:45"), label: "Print deadline", kind: "error" },
+  ];
+
   let selected = "piotr";
 </script>
 
@@ -90,6 +116,23 @@ Set `marked` for a ring in the color of the lane, for example around two answers
   {now}
   utc
 />
+
+## Moments across all lanes
+
+Set `markers` for moments that aren't events, such as a release or a file sent to the printer. Each has an `x`, which is a time like an event's `start`, a `label`, and a `kind` for a color.
+
+A marker outside the time range isn't drawn, and it never makes the range longer. Set `domain` to make room for one, such as a deadline.
+
+<ActivityLanes
+  label="Work on the poster"
+  lanes={studio}
+  events={drawings}
+  {markers}
+  domain={[on("14:00"), on("15:50")]}
+  utc
+/>
+
+Screen readers read the markers as a list before the lanes, each with its time, such as "15:20, Lobby, Armonk". One without a `label` is only drawn.
 
 ## With an end
 
