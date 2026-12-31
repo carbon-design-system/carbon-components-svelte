@@ -769,6 +769,16 @@ Combine `virtualize` with `stickyHeader` and a numeric `stickyHeaderMaxHeight` t
 
 <FileSource src="/framed/DataTable/VirtualizedStickyHeader" />
 
+### Fill the pane
+
+Set `fill` to make the table as high as its parent, such as a pane of a [Splitter](/components/Splitter) or a page that fills the window. The title, the toolbar and the header stay in view, and the rows scroll. The table follows its parent, so you don't measure anything: not when a pane is dragged, and not when a banner appears above it. It works with and without `virtualize`.
+
+The parent needs a height of its own. In a parent without one, the table has the height it has without `fill`. To put a `Pagination` or a banner in the same pane, make the pane a flex column.
+
+`fill` replaces `stickyHeaderMaxHeight` and the `containerHeight` and `maxVisibleRows` of `virtualize`.
+
+<FileSource src="/framed/DataTable/DataTableFill" />
+
 ### Custom overscan
 
 Overscanning renders extra rows above and below the viewport for smoother scrolling. The default overscan is 3. Set `overscan` to control how many extra rows are rendered.
