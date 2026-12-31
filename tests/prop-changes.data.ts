@@ -330,6 +330,10 @@ export const SETUPS: Record<string, Setup> = {
   },
   CellGraphic: { props: { values: [1, 5, 2] }, to: { values: [4, 5, 9] } },
   Chart: { props: CHART, to: CHART_TO },
+  ChangedField: {
+    props: { changed: true, savedText: "90 days", labelText: "Keep for" },
+    to: { savedText: "", labelText: "Name", readonly: true },
+  },
   ChatSteps: {
     props: {
       open: true,

@@ -1,4 +1,5 @@
 import { render, screen } from "@testing-library/svelte";
+import ChangedField from "carbon-components-svelte/ChangedField/ChangedField.svelte";
 import Checkbox from "carbon-components-svelte/Checkbox/Checkbox.svelte";
 import CheckboxGroup from "carbon-components-svelte/Checkbox/CheckboxGroup.svelte";
 import CidrInput from "carbon-components-svelte/CidrInput/CidrInput.svelte";
@@ -610,6 +611,12 @@ export const forms: AriaEntry[] = [
     name: "ThemeContentSwitcher",
     render: (attrs) => render(ThemeContentSwitcher, { props: attrs }),
     target: () => screen.getByRole("tablist"),
+  },
+  {
+    name: "ChangedField",
+    render: (attrs) =>
+      render(ChangedField, { props: { "data-testid": "changed", ...attrs } }),
+    target: () => screen.getByTestId("changed"),
   },
   {
     name: "FieldRepeater",

@@ -446,6 +446,20 @@ assets:
         name: Documentation
         action: link
         url: https://svelte.carbondesignsystem.com/components/ChangeCount
+  changed-field:
+    name: Changed field
+    status: stable
+    type: component
+    platform: web
+    framework: svelte
+    thumbnailPath: './thumbnails/changed-field.svg'
+    demoLinks:
+      - type: other
+        name: Documentation
+        action: link
+        url: https://svelte.carbondesignsystem.com/components/ChangedField
+    tags:
+      - form
   chart:
     name: Chart
     status: stable

@@ -1,5 +1,6 @@
 // @ts-check
 
+import { isClosedFocus } from "../utils/closed-focus.js";
 import { isImeComposition } from "../utils/ime-composition.js";
 import { resolveLayoutDirection } from "../utils/inline-direction.js";
 import { observeMove } from "../utils/observe-move.js";
@@ -2112,7 +2113,9 @@ export function createCalendarEngine(element, userConfig = {}) {
     if (!config.clickOpens) return;
     /** @param {HTMLInputElement} input @param {(e: Event) => void} handler */
     const bindInput = (input, handler) => {
-      triggerListeners.add(input, "focus", handler);
+      triggerListeners.add(input, "focus", (event) => {
+        if (!isClosedFocus(input)) handler(event);
+      });
       triggerListeners.add(input, "click", handler);
     };
     if (secondInput) {

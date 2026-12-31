@@ -1,0 +1,169 @@
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/helper-mixins";
+@import "carbon-components/scss/globals/scss/typography";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+
+/// The line at the start of a changed field
+/// @access private
+/// @group components
+@mixin changed-field-line {
+  position: absolute;
+  background: $border-interactive;
+  content: "";
+  inline-size: to-rem(3px);
+  inset-inline-start: -$carbon--spacing-04;
+
+  @media screen and (forced-colors: active) {
+    background: Highlight;
+  }
+}
+
+/// ChangedField: the mark of a changed field, and its saved value
+/// @access private
+/// @group components
+@mixin changed-field {
+  .#{$prefix}--changed-field {
+    position: relative;
+    min-inline-size: 0;
+
+    // As high as its field, also beside a higher one in a grid.
+    block-size: fit-content;
+
+    // Focus stays here after a touch, which would open the keyboard in the
+    // field.
+    &:focus {
+      outline: none;
+    }
+  }
+
+  .#{$prefix}--changed-field--changed::before {
+    @include changed-field-line;
+
+    inset-block: 0;
+  }
+
+  // In the space to the next field, so that nothing moves.
+  .#{$prefix}--changed-field__saved {
+    @include type-style("helper-text-01");
+
+    position: absolute;
+    display: flex;
+    align-items: baseline;
+    color: $text-helper;
+    column-gap: $carbon--spacing-03;
+    inset-block-start: calc(100% + #{$carbon--spacing-02});
+    inset-inline: 0;
+
+    > span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+
+  .#{$prefix}--changed-field__undo {
+    @include button-reset($width: false);
+
+    position: relative;
+    flex: none;
+    color: $link-primary;
+    font: inherit;
+    letter-spacing: inherit;
+    text-decoration: underline;
+
+    // 24px to press.
+    &::after {
+      position: absolute;
+      content: "";
+      inset: -$carbon--spacing-02;
+    }
+
+    &:focus {
+      outline: 1px solid $focus;
+    }
+  }
+
+  @media (any-hover: hover) {
+    .#{$prefix}--changed-field__undo:hover {
+      color: $link-primary-hover;
+    }
+  }
+
+  .#{$prefix}--changed-field__undo:disabled {
+    color: $text-disabled;
+    cursor: not-allowed;
+  }
+
+  // In a `FormRow`, the field is on the lines of the row, and the saved value
+  // on the line of the message or in the space under it.
+  @supports (grid-template-rows: subgrid) {
+    .#{$prefix}--form-row__fields--lines > .#{$prefix}--changed-field {
+      display: grid;
+      align-self: stretch;
+      block-size: auto;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: subgrid;
+
+      > :first-child {
+        grid-area: 1 / 1 / -1;
+      }
+
+      > .#{$prefix}--changed-field__saved {
+        position: static;
+        margin-block-start: $carbon--spacing-02;
+        grid-area: 3 / 1 / -1;
+      }
+
+      &::before {
+        grid-row: 1 / 3;
+      }
+
+      // A warning keeps to its line, over the saved value.
+      &:has(> .#{$prefix}--changed-field__saved) {
+        --ccs-form-row-message-end: auto;
+      }
+
+      &:has(.#{$prefix}--form__helper-text, .#{$prefix}--form-requirement)
+        > .#{$prefix}--changed-field__saved {
+        grid-area: 4 / 1;
+      }
+    }
+
+    // A group can be so high that it takes the space of the row, so it has its
+    // own at all times.
+    .#{$prefix}--form-row__fields--lines
+      > .#{$prefix}--changed-field:has(> .#{$prefix}--form-item > fieldset) {
+      display: block;
+      align-self: start;
+      padding-block-end: $carbon--spacing-07;
+
+      > .#{$prefix}--changed-field__saved {
+        position: absolute;
+        margin: 0;
+        inset-block: auto $carbon--spacing-04;
+      }
+
+      &::before {
+        inset-block-end: $carbon--spacing-07;
+      }
+    }
+
+    .#{$prefix}--form-row__fields--lines
+      > .#{$prefix}--changed-field--changed {
+      .#{$prefix}--form__helper-text,
+      .#{$prefix}--form-requirement {
+        position: relative;
+
+        &::before {
+          @include changed-field-line;
+
+          inset-block: -$carbon--spacing-02 0;
+        }
+      }
+    }
+  }
+}
+
+@include exports("changed-field") {
+  @include changed-field;
+}

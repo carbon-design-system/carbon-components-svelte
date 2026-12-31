@@ -29,6 +29,15 @@ export function focusFirstQuietly(
 export function isQuietFocus(node: Element | null | undefined): boolean;
 
 /**
+ * Move focus to a field after its value was put back. A field that opens on
+ * focus, such as a date picker, stays closed.
+ */
+export function focusClosed(target: HTMLElement, options?: FocusOptions): void;
+
+/** Whether focus in `node` opens the keyboard of a phone. */
+export function opensKeyboard(node: Element): boolean;
+
+/**
  * Whether focus on `node` came from a pointer press on it, with no key
  * pressed since. A tooltip ignores that focus, so it closes when the
  * pointer leaves.

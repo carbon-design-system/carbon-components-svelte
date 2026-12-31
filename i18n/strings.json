@@ -373,6 +373,55 @@
       "defaultKind": "function"
     },
     {
+      "component": "ChangedField",
+      "prop": "changedText",
+      "type": "string",
+      "default": "Changed",
+      "defaultKind": "text"
+    },
+    {
+      "component": "ChangedField",
+      "prop": "emptyText",
+      "type": "string",
+      "default": "empty",
+      "defaultKind": "text"
+    },
+    {
+      "component": "ChangedField",
+      "prop": "labelText",
+      "type": "string",
+      "default": "",
+      "defaultKind": "text"
+    },
+    {
+      "component": "ChangedField",
+      "prop": "savedText",
+      "type": "string | undefined",
+      "default": null,
+      "defaultKind": "none"
+    },
+    {
+      "component": "ChangedField",
+      "prop": "undoDescription",
+      "type": "(label: string) => string",
+      "default": "(label) => `${undoText} ${label}`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "ChangedField",
+      "prop": "undoText",
+      "type": "string",
+      "default": "Undo",
+      "defaultKind": "text"
+    },
+    {
+      "component": "ChangedField",
+      "prop": "wasText",
+      "type": "(saved: string) => string",
+      "default": "(saved) => `Was ${saved}`",
+      "defaultKind": "function"
+    },
+    {
       "component": "Chart",
       "prop": "emptyText",
       "type": "string",
