@@ -121,6 +121,25 @@ for (const state of ["invalid", "warn"])
     ).toHaveCount(0);
   });
 
+test("the mark in a warning icon is black in every field", async ({ page }) => {
+  await page.goto("/fluid-form-fields.html?state=warn");
+  const marks = await page
+    .locator("[data-field]")
+    .evaluateAll((fields: HTMLElement[]) =>
+      fields.flatMap((field) =>
+        [
+          ...field.querySelectorAll(
+            'svg[class*="warn"] path[fill], .bx--code-editor__status-icon path[fill]',
+          ),
+        ].map(
+          (mark) => `${field.dataset.field} ${getComputedStyle(mark).fill}`,
+        ),
+      ),
+    );
+  expect(marks.length).toBeGreaterThan(20);
+  expect(marks.filter((mark) => !mark.endsWith("rgb(0, 0, 0)"))).toEqual([]);
+});
+
 for (const state of ["invalid", "warn"])
   test(`a fluid range shows its ${state} text and one icon in the field`, async ({
     page,

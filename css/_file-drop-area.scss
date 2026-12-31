@@ -89,6 +89,10 @@
     span svg {
       fill: $support-warning;
     }
+
+    path[fill] {
+      fill: $carbon__black-100;
+    }
   }
 
   .#{$prefix}--file-rejections-message.#{$prefix}--inline-notification {
