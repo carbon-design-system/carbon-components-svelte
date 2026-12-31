@@ -59,6 +59,7 @@
     <div class:bx--item-label__text={true}>
       <div
         class:bx--item-label__title={true}
+        dir="auto"
         use:overflowTitle={{ lazy: true, measure: linkRef ?? undefined }}
       >
         {#if href}
@@ -72,6 +73,7 @@
       {#if hasSubtitle}
         <div
           class:bx--item-label__subtitle={true}
+          dir="auto"
           use:overflowTitle={{ lazy: true }}
         >
           <slot name="subtitleChildren">{subtitleText}</slot>

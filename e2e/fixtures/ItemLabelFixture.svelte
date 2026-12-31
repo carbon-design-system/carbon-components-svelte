@@ -42,7 +42,11 @@
   </DataTable>
   <ContainedList labelText="Tasks">
     <ContainedListItem>
-      <ItemLabel href="#task" titleText={long} subtitleText="Finance">
+      <ItemLabel
+        href="#task"
+        titleText={long}
+        subtitleText="Harrow & Finch Ltd."
+      >
         <WarningAltFilled slot="start" />
         <Tag slot="end" type="red">Overdue</Tag>
       </ItemLabel>
