@@ -31,6 +31,8 @@
   }
 
   .#{$prefix}--chat-task__steps {
+    // Else the hidden states of steps out of view make the page higher.
+    position: relative;
     overflow: auto;
     max-height: 40vh;
     padding: to-rem(12px) $carbon--spacing-05;

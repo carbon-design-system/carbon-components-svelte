@@ -63,4 +63,20 @@ test.describe("ChatTask", () => {
       .poll(() => plan.evaluate((element) => element.scrollTop))
       .toBeGreaterThan(0);
   });
+
+  test("steps out of view don't make the page higher", async ({ page }) => {
+    await page.setViewportSize({ width: 640, height: 120 });
+    await page.goto("/chat-task.html");
+    // The last thing on the page, with most of its steps out of view.
+    const plan = page.getByRole("list", { name: "Task with its plan" });
+    await expect(plan).toHaveAttribute("tabindex", "0");
+    const over = await page.evaluate(() => {
+      const app = document.querySelector("#app") as HTMLElement;
+      return (
+        document.documentElement.scrollHeight -
+        Math.ceil(app.getBoundingClientRect().bottom + window.scrollY)
+      );
+    });
+    expect(over).toBe(0);
+  });
 });

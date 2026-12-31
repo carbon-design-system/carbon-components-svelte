@@ -11,6 +11,8 @@
 @mixin chat {
   // In a flex column, the log takes the space left and scrolls inside it.
   .#{$prefix}--chat-log {
+    // Else the hidden authors of messages out of view make the page higher.
+    position: relative;
     display: flex;
     min-height: 0;
     flex: 1 1 auto;

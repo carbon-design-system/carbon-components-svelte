@@ -161,6 +161,20 @@ test.describe("ChatLog", () => {
     });
   }
 
+  test("a menu in a log that has scrolled opens at its button", async ({
+    page,
+  }) => {
+    await page.goto("/chat.html?menu");
+    const button = page.getByTestId("log").locator(".bx--overflow-menu");
+    await button.click();
+    const item = page.getByRole("menuitem", { name: "Copy" });
+    await expect(item).toBeVisible();
+    const from = await button.boundingBox();
+    const to = await item.boundingBox();
+    if (!from || !to) throw new Error("not drawn");
+    expect(Math.abs(to.y - (from.y + from.height))).toBeLessThanOrEqual(1);
+  });
+
   test("takes no space for a meta slot that renders nothing", async ({
     page,
   }) => {
