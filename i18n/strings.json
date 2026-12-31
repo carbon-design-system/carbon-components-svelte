@@ -3453,6 +3453,20 @@
       "defaultKind": "text"
     },
     {
+      "component": "ListDetail",
+      "prop": "detailText",
+      "type": "string | undefined",
+      "default": null,
+      "defaultKind": "none"
+    },
+    {
+      "component": "ListDetail",
+      "prop": "listText",
+      "type": "string",
+      "default": "List",
+      "defaultKind": "text"
+    },
+    {
       "component": "LogViewer",
       "prop": "emptyText",
       "type": "string",
@@ -7577,6 +7591,20 @@
       }
     },
     {
+      "component": "ListDetail",
+      "prop": "translateWithId",
+      "type": "(id: ListDetailTranslationId, params?: { list?: string; index?: number; total?: number }) => string",
+      "ids": {
+        "backToList": "Back to {list}",
+        "previousItem": "Previous",
+        "nextItem": "Next",
+        "closeDetails": "Close",
+        "itemPosition": "{index} of {total}",
+        "itemNotInList": "Not in this list",
+        "itemDetails": "Details"
+      }
+    },
+    {
       "component": "MultiSelect",
       "prop": "translateWithId",
       "type": "((id: import(\"../ListBox/ListBoxMenuIcon.svelte\").ListBoxMenuIconTranslationId) => string) | undefined",
@@ -8005,6 +8033,7 @@
     "atLeast": "at least",
     "atMost": "at most",
     "backspace": "Backspace",
+    "backToList": "Back to {list}",
     "barCount": "{value}: {count}",
     "barGroup": "{name}, values",
     "barName": "{value}, {count} of {total} rows",
@@ -8036,6 +8065,7 @@
     "clearSelection": "Clear selected item",
     "clearSort": "Clear",
     "close": "Close menu",
+    "closeDetails": "Close",
     "closeViewDialog": "Close",
     "collapseAll": "Collapse all rows",
     "collapseAllGroups": "Collapse all groups",
@@ -8145,6 +8175,9 @@
     "isNotValue": "isn't",
     "isValue": "is",
     "item": "{item}, {row}, {from} to {to}",
+    "itemDetails": "Details",
+    "itemNotInList": "Not in this list",
+    "itemPosition": "{index} of {total}",
     "itemsLeft": "{count} left",
     "keepRowEdit": "Keep changes to {name}",
     "last30Days": "Last 30 days",
@@ -8191,6 +8224,7 @@
     "neitherAgreeNorDisagree": "Neither agree nor disagree",
     "neutral": "Neutral",
     "next": "Forward",
+    "nextItem": "Next",
     "noColumns": "No columns match “{search}”.",
     "noConditionValue": "(no value)",
     "noDataSubtitle": "Add data to see it here.",
@@ -8233,6 +8267,7 @@
     "pinStart": "Pin to start",
     "place": "{row}, {from} to {to}",
     "previous": "Back",
+    "previousItem": "Previous",
     "quarter": "Q{quarter}",
     "quickRanges": "Up to now",
     "range": "{from} to {to}",

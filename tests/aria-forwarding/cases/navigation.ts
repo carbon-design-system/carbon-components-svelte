@@ -5,6 +5,7 @@ import DataGridSummary from "carbon-components-svelte/DataGrid/DataGridSummary.s
 import DataTable from "carbon-components-svelte/DataTable/DataTable.svelte";
 import TableColumnMenu from "carbon-components-svelte/DataTable/TableColumnMenu.svelte";
 import ToolbarViews from "carbon-components-svelte/DataTable/ToolbarViews.svelte";
+import ListDetail from "carbon-components-svelte/ListDetail/ListDetail.svelte";
 import Pagination from "carbon-components-svelte/Pagination/Pagination.svelte";
 import PaginationNav from "carbon-components-svelte/PaginationNav/PaginationNav.svelte";
 import RecursiveList from "carbon-components-svelte/RecursiveList/RecursiveList.svelte";
@@ -345,6 +346,11 @@ export const navigation: AriaEntry[] = [
     render: (attrs) =>
       render(SubHeader, { props: { title: "INTAC010", ...attrs } }),
     target: () => document.querySelector(".bx--sub-header") as HTMLElement,
+  },
+  {
+    name: "ListDetail",
+    render: (attrs) => render(ListDetail, { props: attrs }),
+    target: () => document.querySelector(".bx--list-detail") as HTMLElement,
   },
   {
     name: "Splitter",

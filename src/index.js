@@ -234,6 +234,8 @@ export { default as ListBoxMenu } from "./ListBox/ListBoxMenu.svelte";
 export { default as ListBoxMenuIcon } from "./ListBox/ListBoxMenuIcon.svelte";
 export { default as ListBoxMenuItem } from "./ListBox/ListBoxMenuItem.svelte";
 export { default as ListBoxSelection } from "./ListBox/ListBoxSelection.svelte";
+export { default as ListDetail } from "./ListDetail/ListDetail.svelte";
+export { default as ListDetailItem } from "./ListDetail/ListDetailItem.svelte";
 export { default as ListItem } from "./ListItem/ListItem.svelte";
 export { default as Loading } from "./Loading/Loading.svelte";
 export { default as LogViewer } from "./LogViewer/LogViewer.svelte";

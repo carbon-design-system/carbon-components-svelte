@@ -453,6 +453,20 @@ export const SETUPS: Record<string, Setup> = {
     props: { errors: [{ fieldId: "a", message: "Enter a name" }] },
     to: { errors: [{ fieldId: "b", message: "Enter a size" }] },
   },
+  ListDetail: {
+    props: { ids: ["a", "b", "c"], selectedId: "a", detailText: "First" },
+    to: {
+      ids: ["c", "b"],
+      selectedId: "b",
+      detailText: "Second",
+      listText: "Requests",
+      fill: true,
+    },
+  },
+  ListDetailItem: {
+    props: { id: "a" },
+    to: { id: "b", href: "?request=b" },
+  },
   FieldRepeater: {
     props: { items: [{ name: "Lena" }], legendText: "People" },
     to: {

@@ -1,0 +1,187 @@
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/helper-mixins";
+@import "carbon-components/scss/globals/scss/typography";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+
+/// ListDetail: a list, and the details of one item beside it or in its place
+/// @access private
+/// @group components
+@mixin list-detail {
+  .#{$prefix}--list-detail {
+    color: $text-primary;
+    container: #{$prefix}--list-detail / inline-size;
+    contain-intrinsic-inline-size: to-rem(832px);
+    min-inline-size: 0;
+    scroll-margin-block-start: var(--#{$prefix}-list-detail-top, 0);
+  }
+
+  .#{$prefix}--list-detail__panes {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .#{$prefix}--list-detail__list {
+    min-inline-size: 0;
+    outline: none;
+
+    [data-list-detail-id] {
+      scroll-margin-block-start: var(--#{$prefix}-list-detail-top, 0);
+    }
+  }
+
+  .#{$prefix}--list-detail__panes--open > .#{$prefix}--list-detail__list {
+    display: none;
+  }
+
+  .#{$prefix}--list-detail__detail {
+    min-inline-size: 0;
+    outline: none;
+
+    // Inside, since the details can end at the edge of the window.
+    &:focus-visible {
+      outline: 2px solid $focus;
+      outline-offset: -2px;
+    }
+
+    // The bar covers the ring.
+    &:focus-visible > .#{$prefix}--list-detail__bar::after {
+      position: absolute;
+      border: 2px solid $focus;
+      border-block-end: 0;
+      content: "";
+      inset: 0;
+      pointer-events: none;
+    }
+  }
+
+  .#{$prefix}--list-detail__bar {
+    position: sticky;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    background-color: $background;
+    border-block-end: 1px solid $border-subtle;
+    inset-block-start: var(--#{$prefix}-list-detail-top, 0);
+
+    .#{$prefix}--btn[aria-disabled="true"] {
+      background-color: transparent;
+      color: $text-disabled;
+      cursor: not-allowed;
+
+      .#{$prefix}--btn__icon,
+      .#{$prefix}--btn__icon path {
+        fill: $icon-disabled;
+      }
+    }
+  }
+
+  .#{$prefix}--list-detail__bar > .#{$prefix}--list-detail__back {
+    flex-shrink: 1;
+    min-inline-size: 0;
+
+    .#{$prefix}--btn__icon {
+      transform: scaleX(var(--ccs-inline-sign, 1));
+    }
+  }
+
+  .#{$prefix}--list-detail__bar > .#{$prefix}--list-detail__close {
+    display: none;
+  }
+
+  .#{$prefix}--list-detail__position {
+    @include type-style("label-01");
+
+    color: $text-secondary;
+    font-variant-numeric: tabular-nums;
+    margin-inline: auto $carbon--spacing-03;
+    padding-inline-start: $carbon--spacing-05;
+    white-space: nowrap;
+  }
+
+  .#{$prefix}--list-detail__content {
+    padding: $carbon--spacing-05;
+
+    [tabindex="-1"]:focus {
+      outline: none;
+    }
+
+    [tabindex="-1"]:focus-visible {
+      outline: 2px solid $focus;
+      outline-offset: 2px;
+    }
+  }
+
+  // As high as the parent. The side that shows scrolls.
+  .#{$prefix}--list-detail--fill {
+    block-size: 100%;
+
+    > .#{$prefix}--list-detail__panes {
+      block-size: 100%;
+      grid-template-rows: minmax(0, 1fr);
+
+      > * {
+        overflow: auto;
+      }
+    }
+  }
+
+  @container #{$prefix}--list-detail (width >= #{to-rem(832px)}) {
+    .#{$prefix}--list-detail__panes--open {
+      grid-template-columns: minmax(#{to-rem(320px)}, 2fr) minmax(0, 3fr);
+
+      > .#{$prefix}--list-detail__list {
+        display: block;
+        border-inline-end: 1px solid $border-subtle;
+      }
+
+      // The details stay in view while the list scrolls with the page.
+      > .#{$prefix}--list-detail__detail {
+        position: sticky;
+        overflow: auto;
+        align-self: start;
+        inset-block-start: var(--#{$prefix}-list-detail-top, 0);
+        max-block-size: calc(100dvh - var(--#{$prefix}-list-detail-top, 0px));
+      }
+    }
+
+    .#{$prefix}--list-detail__bar {
+      justify-content: end;
+      inset-block-start: 0;
+    }
+
+    .#{$prefix}--list-detail--fill
+      > .#{$prefix}--list-detail__panes--open
+      > .#{$prefix}--list-detail__detail {
+      align-self: stretch;
+      max-block-size: none;
+    }
+
+    .#{$prefix}--list-detail__bar > .#{$prefix}--list-detail__back {
+      display: none;
+    }
+
+    .#{$prefix}--list-detail__bar > .#{$prefix}--list-detail__close {
+      display: inline-flex;
+    }
+
+    .#{$prefix}--list-detail__content {
+      padding: $carbon--spacing-06;
+    }
+  }
+
+  // Paper has nothing to scroll.
+  @media print {
+    .#{$prefix}--list-detail__bar {
+      display: none;
+    }
+
+    .#{$prefix}--list-detail--fill,
+    .#{$prefix}--list-detail--fill > .#{$prefix}--list-detail__panes {
+      block-size: auto;
+    }
+  }
+}
+
+@include exports("list-detail") {
+  @include list-detail;
+}
