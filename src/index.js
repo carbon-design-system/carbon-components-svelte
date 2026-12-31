@@ -512,6 +512,7 @@ export { historyKeys } from "./utils/history-keys.js";
 export { setIconContext } from "./utils/icon-context.js";
 export { createIdScope, useId } from "./utils/id-scope.js";
 export { getInitials } from "./utils/initials.js";
+export { jsonToNodes, nodeToJson } from "./utils/json-to-nodes.js";
 export {
   formatShortcut,
   matchesShortcut,
