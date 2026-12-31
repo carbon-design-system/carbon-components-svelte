@@ -1,3 +1,4 @@
+import { contrastRatio } from "plautus";
 import { expect, test } from "./helpers/host";
 
 test("the dot stands out from the page in forced colors", async ({
@@ -19,6 +20,20 @@ test("the dot stands out from the page in forced colors", async ({
     };
   });
   expect(colors.dot).toBe(colors.text);
+});
+
+test("a count is readable in every theme", async ({ page }) => {
+  await page.goto("/badge-indicator.html");
+  const count = page.getByTestId("count");
+  await expect(count).toBeVisible();
+  for (const theme of ["white", "g10", "g80", "g90", "g100"]) {
+    const [text, red] = await count.evaluate((el, theme) => {
+      document.documentElement.setAttribute("theme", theme);
+      const { color, backgroundColor } = getComputedStyle(el);
+      return [color, backgroundColor];
+    }, theme);
+    expect(contrastRatio(text, red), theme).toBeGreaterThanOrEqual(4.5);
+  }
 });
 
 test("a count has an edge in forced colors", async ({ page, browserName }) => {

@@ -14,7 +14,7 @@
     display: flex;
     padding: 0 $carbon--spacing-02 $carbon--spacing-01;
     border-radius: 100px;
-    background: var(--ccs-badge-indicator-error, #{$support-error});
+    background: $support-error;
     color: $text-on-color;
 
     inset-block-start: 0;
@@ -29,6 +29,8 @@
   }
 
   .#{$prefix}--badge-indicator--count {
+    // `support-error` of a dark theme is too light behind a text.
+    background: $button-danger-primary;
     margin-block-start: $carbon--spacing-02;
     margin-inline-end: $carbon--spacing-02;
   }
@@ -55,9 +57,6 @@
   }
 
   .#{$prefix}--badge-indicator--sm.#{$prefix}--badge-indicator--count {
-    // The red of a dark theme is too light behind a text this small.
-    --ccs-badge-indicator-error: #{$button-danger-primary};
-
     block-size: to-rem(12px);
     min-inline-size: to-rem(12px);
     padding-inline: to-rem(3px);
