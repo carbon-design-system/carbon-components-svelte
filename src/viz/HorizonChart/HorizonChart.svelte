@@ -167,12 +167,13 @@
   import ChartFrame from "../Chart/ChartFrame.svelte";
   import ChartTooltipRow from "../Chart/ChartTooltipRow.svelte";
   import { fitLabel, labelWidth as textWidth } from "../Chart/label-layout.js";
+  import { thinLabels } from "../Chart/model.js";
   import { joinSync } from "../Chart/sync.js";
   import { estimateTooltipSize } from "../Chart/tooltip-placement.js";
   import { toAccessor } from "../utils/accessor.js";
   import { sequentialColor } from "../utils/color-scale.js";
   import { describeChart, SUMMARY_WORDS } from "../utils/describe.js";
-  import { resolveFormat } from "../utils/format-compact.js";
+  import { numberWriter, resolveFormat } from "../utils/format-compact.js";
   import { bisectNearest, halfSampleInterval } from "../utils/nearest-point.js";
   import { CONTEXT_COLOR, contextColors } from "../utils/page-colors.js";
   import { ticks } from "../utils/ticks.js";
@@ -216,6 +217,26 @@
   /** @type {ReturnType<typeof joinSync> | null} */
   let channel = null;
   let mounted = false;
+
+  /**
+   * @param {[number, number]} domain
+   * @param {number} space
+   * @param {(value: number) => number} toX
+   * @param {(value: number) => string} say
+   */
+  function numberAxis(domain, space, toX, say) {
+    const marks = ticks(...domain, Math.max(2, Math.round(space / 90))).map(
+      (value) => ({ value, x: toX(value), label: say(value) }),
+    );
+    // A digit is about 1px wider than the average glyph `thinLabels` counts on.
+    const digits = Math.max(0, ...marks.map((mark) => mark.label.length));
+    const kept = thinLabels(
+      marks.map((mark) => mark.x),
+      marks.map((mark) => mark.label),
+      LABEL_GAP + digits,
+    );
+    return marks.filter((_, index) => kept[index]);
+  }
 
   onMount(() => {
     mounted = true;
@@ -266,15 +287,11 @@
       map,
     }),
   );
-  $: number = new Intl.NumberFormat(locale);
+  $: writeNumber = numberWriter(locale);
   $: axisTicks = horizon.timed
     ? timeAxis(horizon.domain, plotWidth, { measure: textWidth, locale, utc })
-    : ticks(...horizon.domain, Math.max(2, Math.round(plotWidth / 90))).map(
-        (value) => ({ value, x: map(value), label: number.format(value) }),
-      );
-  $: writeX = horizon.timed
-    ? momentFormat(span, locale, { utc })
-    : (/** @type {number} */ value) => number.format(value);
+    : numberAxis(horizon.domain, plotWidth, map, writeNumber);
+  $: writeX = horizon.timed ? momentFormat(span, locale, { utc }) : writeNumber;
   $: grays = contextColors(
     horizon.series.map(({ key }) => key),
     highlight,
