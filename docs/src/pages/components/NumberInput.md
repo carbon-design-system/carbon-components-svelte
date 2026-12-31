@@ -95,13 +95,38 @@ ensures the user interacts with the input before submitting a value.
 
 ## Prefix and suffix
 
-Set `suffix` for a unit and `prefix` for a sign. Neither is part of `value`. A number with a suffix ends at the unit, so the decimal points of fields in a column line up. People can paste them along with the number, as in `16 GiB`. When people choose the unit, use an [InputGroup](/components/InputGroup#field-set) with a Select.
+Set `suffix` for a unit and `prefix` for text before the number. Neither is part of `value`. A number with a suffix ends at the unit, so the decimal points of fields in a column line up. People can paste them along with the number, as in `16 GiB`. When people choose the unit, use an [InputGroup](/components/InputGroup#field-set) with a Select.
 
 <NumberInput labelText="Timeout" suffix="seconds" hideSteppers value={30} />
 
 <NumberInput labelText="Memory" suffix="GiB" value={16} min={0} />
 
-<NumberInput labelText="Budget" prefix="$" value={48200} min={0} />
+<NumberInput labelText="Issue" prefix="#" value={5396} min={1} />
+
+## Money
+
+Set `currency` to an ISO 4217 code for an amount of money. `locale`, `"en-US"` by default, puts the sign on its side of the number, and the currency sets the digits after the decimal mark: two for the euro, none for the yen. The number stands at the end of the field, so a column of amounts lines up. `value` stays a number, and a form submits it as one. Set `hideSteppers`, since amounts are typed or pasted.
+
+<NumberInput currency="EUR" hideSteppers labelText="One payment" value={250000} />
+
+<NumberInput currency="EUR" locale="de-DE" hideSteppers labelText="One payment (German)" value={250000} />
+
+<NumberInput currency="JPY" hideSteppers labelText="Reserve" value={5000000} />
+
+### Pasted amounts
+
+People can paste an amount as it's written elsewhere: `€1,234.56`, `1.234,56 €`, `EUR 1 234,56` or `(12.50)` for a negative one. The field formats it when they leave.
+
+- `48.200` is 48,200 euros in German. In English it's an error, since the euro has two decimals and people most likely mean 48,200.
+- Text that isn't an amount in this currency, such as `$12,500.00` in a euro field, stays in the field. `value` is `null`, and a form doesn't submit. Set `invalidText` to say what to enter; it's also the message for `min` and `max`.
+
+<NumberInput currency="EUR" hideSteppers labelText="Fee" max={450} value={4.5} invalidText="Enter an amount up to €450.00." />
+
+### Choose the currency
+
+When people choose the currency, put a Select beside the field in an [InputGroup](/components/InputGroup#field-set). A new currency changes the sign and the digits, not the value.
+
+<FileSource src="/framed/NumberInput/NumberInputCurrency" />
 
 ## Formatting
 
@@ -122,13 +147,15 @@ Format numbers according to a locale with `locale` and a BCP 47 language tag. Th
 display value is formatted on blur using Intl.NumberFormat. When locale is set,
 the input uses text mode with decimal input.
 
-A group separator has to stand where the locale puts one. With `en-US`, `0,75`
-and `1.234,56` are invalid on blur and on paste, `value` is `null`, and a form
-doesn't submit. The field shows `invalidText`, or `requiredInvalidText` if that
-is empty.
+A group separator has to stand where the locale puts one. With `en-US`, a typed
+`0,75` or `1.234,56` is invalid on blur, `value` is `null`, and a form doesn't
+submit. The field shows `invalidText`, or `requiredInvalidText` if that is
+empty.
 
-Pasted text that isn't a number, such as `1.5k`, stays in the field with the
-same error, also without `locale`.
+A pasted number can come from another locale: `1.234,56`, `48'200.00` and `0,75`
+are read in each. When the text can be two numbers, as `48.200` can, the
+locale decides. Pasted text that isn't a number, such as `1.5k`, stays in the
+field with the same error, also without `locale`.
 
 <NumberInput locale="de-DE" value={1234.5} labelText="Amount (German)" />
 
