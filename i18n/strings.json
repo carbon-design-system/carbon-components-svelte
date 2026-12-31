@@ -2271,6 +2271,13 @@
     },
     {
       "component": "FieldRepeater",
+      "prop": "errorCountText",
+      "type": "(count: number) => string",
+      "default": "(count) => `${count} ${count === 1 ? \"error\" : \"errors\"}`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "FieldRepeater",
       "prop": "helperText",
       "type": "string",
       "default": "",

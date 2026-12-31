@@ -3,8 +3,18 @@
 @import "carbon-components/scss/globals/scss/typography";
 @import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
 @import "./form-row";
+@import "./mirror-rtl";
 
 $field-repeater-control-size: to-rem(40px);
+$field-repeater-indent: to-rem(28px);
+
+// All or nothing, without a container around the fields: an open menu couldn't
+// leave the container in some browsers.
+$field-repeater-wide-indent: clamp(
+  0px,
+  (100% - #{$form-row-stack-width} + 0.01px) * 9999,
+  #{$field-repeater-indent}
+);
 
 /// FieldRepeater: entries of the same fields, which the user adds and removes
 /// @access private
@@ -69,6 +79,128 @@ $field-repeater-control-size: to-rem(40px);
     padding-block: to-rem(11px);
   }
 
+  .#{$prefix}--field-repeater__list--collapsible {
+    > .#{$prefix}--field-repeater__entry {
+      > .#{$prefix}--field-repeater__fields {
+        padding-inline-start: $field-repeater-wide-indent;
+
+        &[hidden] {
+          display: none;
+        }
+
+        // The search of the browser finds nothing in `display: none`.
+        @supports (content-visibility: hidden) {
+          &[hidden="until-found"] {
+            display: block;
+            padding: 0;
+            content-visibility: hidden;
+          }
+        }
+      }
+
+      > .#{$prefix}--field-repeater__header {
+        container: #{$prefix}--field-repeater / inline-size;
+        contain-intrinsic-inline-size: to-rem(672px);
+        gap: 0;
+        min-inline-size: 0;
+      }
+    }
+  }
+
+  .#{$prefix}--field-repeater__toggle {
+    display: flex;
+    flex: 1;
+    align-items: flex-start;
+    color: $text-primary;
+    column-gap: $carbon--spacing-04;
+    cursor: pointer;
+    min-inline-size: 0;
+
+    &:focus {
+      @include focus-outline("outline");
+    }
+
+    &[aria-expanded="true"] > .#{$prefix}--field-repeater__chevron {
+      transform: rotate(90deg);
+    }
+
+    &[aria-expanded="false"] > .#{$prefix}--field-repeater__chevron {
+      @include ccs-mirror-rtl;
+    }
+
+    &[aria-expanded="false"] > .#{$prefix}--field-repeater__title:not(:last-child) {
+      max-inline-size: 60%;
+    }
+  }
+
+  @media (any-hover: hover) {
+    .#{$prefix}--field-repeater__toggle:hover {
+      background: $background-hover;
+    }
+  }
+
+  @media (pointer: coarse) {
+    .#{$prefix}--field-repeater__toggle {
+      min-block-size: to-rem(44px);
+      padding-block: $carbon--spacing-01;
+
+      + .#{$prefix}--btn {
+        margin-block-start: $carbon--spacing-01;
+      }
+    }
+  }
+
+  .#{$prefix}--field-repeater__chevron {
+    flex: none;
+    fill: currentColor;
+    margin-block-start: $carbon--spacing-04;
+  }
+
+  .#{$prefix}--field-repeater__detail {
+    @include type-style("body-compact-01");
+    @include text-overflow;
+
+    color: $text-secondary;
+    margin-block-start: to-rem(11px);
+    min-inline-size: 0;
+  }
+
+  .#{$prefix}--field-repeater__errors {
+    @include type-style("label-01");
+
+    display: flex;
+    flex: none;
+    align-items: center;
+    color: $text-error;
+    gap: $carbon--spacing-02;
+    margin-block-start: $carbon--spacing-04;
+
+    svg {
+      fill: $support-error;
+    }
+  }
+
+  @container #{$prefix}--field-repeater (width < #{$form-row-stack-width}) {
+    .#{$prefix}--field-repeater__toggle {
+      display: grid;
+      align-content: start;
+      grid-template-columns: auto minmax(0, 1fr);
+
+      > .#{$prefix}--field-repeater__title:not(:last-child) {
+        max-inline-size: none;
+        padding-block-end: $carbon--spacing-01;
+      }
+    }
+
+    .#{$prefix}--field-repeater__detail,
+    .#{$prefix}--field-repeater__errors {
+      grid-column: 2;
+      justify-self: start;
+      margin-block: 0 to-rem(11px);
+      max-inline-size: 100%;
+    }
+  }
+
   .#{$prefix}--field-repeater__undo {
     @include type-style("body-compact-01");
 
@@ -110,7 +242,8 @@ $field-repeater-control-size: to-rem(40px);
   }
 
   .#{$prefix}--field-repeater:disabled {
-    .#{$prefix}--field-repeater__title,
+    // An entry still opens, so that people can read it.
+    :not(.#{$prefix}--field-repeater__toggle) > .#{$prefix}--field-repeater__title,
     .#{$prefix}--field-repeater__undo,
     .#{$prefix}--field-repeater__empty,
     .#{$prefix}--field-repeater__limit {

@@ -155,6 +155,114 @@ describe("FieldRepeater", () => {
     ).toHaveAccessibleDescription("That is the maximum of 4.");
   });
 
+  describe("collapsible", () => {
+    const header = (name: string) =>
+      screen.getByRole("button", { name: new RegExp(`^${name}`) });
+    const isOpen = (name: string) =>
+      header(name).getAttribute("aria-expanded") === "true";
+    const open = (props: Record<string, unknown> = {}, config = {}) =>
+      setup({ ...props, config: { collapsible: true, ...config } });
+
+    it("opens and closes an entry with a click, Enter and Space", async () => {
+      open({}, { detailOf: ({ name }: { name: string }) => `${name}@x` });
+      expect(header("Tomasz")).toHaveAccessibleName("Tomasz Tomasz@x");
+      await user.click(header("Tomasz"));
+      expect(header("Tomasz")).toHaveAccessibleName("Tomasz");
+      expect(isOpen("Tomasz")).toBe(true);
+      expect(isOpen("Lena")).toBe(false);
+      expect(field("Tomasz").closest("[hidden]")).toBeNull();
+
+      await user.keyboard("{Enter}");
+      expect(isOpen("Tomasz")).toBe(false);
+      await user.keyboard(" ");
+      expect(isOpen("Tomasz")).toBe(true);
+    });
+
+    it("starts closed, except an only entry", async () => {
+      const { rerender } = open({ people: [{ name: "Lena" }] });
+      expect(isOpen("Lena")).toBe(true);
+      await rerender({ people: [{ name: "Lena" }, { name: "Tomasz" }] });
+      expect(isOpen("Tomasz")).toBe(false);
+    });
+
+    it("opens a new entry and leaves the others", async () => {
+      open();
+      await user.click(button("Add another person"));
+      expect(field("Person 4")).toHaveFocus();
+      expect(isOpen("Person 4")).toBe(true);
+      expect(isOpen("Lena")).toBe(false);
+    });
+
+    it.each([
+      ["Tomasz", false],
+      ["Ines", true],
+    ])(
+      "puts %s back as it was, with focus on its header",
+      async (name, wasOpen) => {
+        open();
+        await user.click(header("Ines"));
+        await user.click(button(`Remove ${name}`));
+        await user.click(button("Undo"));
+        expect(isOpen(name)).toBe(wasOpen);
+        expect(header(name)).toHaveFocus();
+      },
+    );
+
+    it("still opens in a disabled repeater", async () => {
+      open({}, { disabled: true });
+      // jsdom's `click()` takes all in a disabled fieldset as disabled.
+      header("Tomasz").dispatchEvent(new MouseEvent("click"));
+      await tick();
+      expect(isOpen("Tomasz")).toBe(true);
+      expect(field("Tomasz")).toBeDisabled();
+      expect(button("Remove Tomasz")).toBeDisabled();
+    });
+
+    it("has no effect on a row", () => {
+      open({}, { layout: "row" });
+      expect(screen.queryByRole("button", { name: /^Lena/ })).toBeNull();
+      expect(field("Lena").closest("[hidden]")).toBeNull();
+    });
+
+    it("stays plain when a closed entry in it opens", async () => {
+      const { container } = setup({
+        people: [{ name: "Lena" }],
+        nested: "collapsible",
+      });
+      expect(isOpen("Phone 1")).toBe(false);
+      container
+        .querySelector("[hidden]")
+        ?.dispatchEvent(new Event("beforematch", { bubbles: true }));
+      await tick();
+      expect(isOpen("Phone 1")).toBe(true);
+      expect(screen.queryByRole("button", { name: /^Lena/ })).toBeNull();
+    });
+
+    it("opens for errors, and again for the focus after the next submit", async () => {
+      const { container } = render(FieldRepeaterForm, {
+        props: { collapsible: true },
+      });
+      const submit = () => container.querySelector("form")?.requestSubmit();
+      expect(isOpen("Person 2")).toBe(false);
+      submit();
+      await vi.waitFor(() => expect(field("Person 2")).toHaveFocus());
+      expect(isOpen("Person 1")).toBe(false);
+      expect(header("Person 2")).toHaveAccessibleName("Person 2 1 error");
+      expect(isOpen("Person 3")).toBe(true);
+
+      await user.click(header("Person 2"));
+      expect(isOpen("Person 2")).toBe(false);
+      expect(header("Person 2")).toHaveAccessibleName("Person 2 1 error");
+      submit();
+      await vi.waitFor(() => expect(field("Person 2")).toHaveFocus());
+      expect(isOpen("Person 2")).toBe(true);
+
+      await user.type(field("Person 2"), "b@x");
+      expect(header("Person 2")).toHaveAccessibleName("Person 2");
+      expect(isOpen("Person 2")).toBe(true);
+    });
+  });
+
   it("keeps the values and errors of `createForm` with their entry", async () => {
     const { container } = render(FieldRepeaterForm);
     const fields = () =>

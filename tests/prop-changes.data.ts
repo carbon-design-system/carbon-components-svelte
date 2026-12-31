@@ -460,6 +460,10 @@ export const SETUPS: Record<string, Setup> = {
       min: 2,
       layout: "row",
       nameOf: (item: { name: string }) => item.name,
+      collapsible: true,
+      detailOf: (item: { name: string }) => item.name,
+      errorCountOf: (item: { name: string }) => item.name.length,
+      errorCountText: String,
     },
   },
   FileField: {

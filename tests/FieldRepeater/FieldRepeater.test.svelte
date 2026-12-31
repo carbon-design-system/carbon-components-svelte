@@ -12,7 +12,7 @@
   ];
   export let config: Partial<ComponentProps<FieldRepeater<Person>>> = {};
   export let named = true;
-  export let nested = false;
+  export let nested: boolean | "collapsible" = false;
   export let onAdd: (event: CustomEvent) => void = () => {};
   export let onRemove: (event: CustomEvent) => void = () => {};
 </script>
@@ -31,7 +31,11 @@
   >
     <TextInput labelText="Name" name="name" bind:value={people[index].name} />
     {#if nested}
-      <FieldRepeater items={[{}, {}]} itemName="phone">
+      <FieldRepeater
+        items={[{}, {}]}
+        itemName="phone"
+        collapsible={nested === "collapsible"}
+      >
         <TextInput labelText="Phone" />
       </FieldRepeater>
     {/if}

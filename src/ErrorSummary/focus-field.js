@@ -132,6 +132,20 @@ export function labelFor(control) {
 }
 
 /**
+ * Ask what hides a field to show it, as the browser does when its search finds
+ * a text in a `hidden="until-found"` element.
+ * @param {HTMLElement} target
+ */
+function reveal(target) {
+  let hidden = target.closest("[hidden]");
+  while (hidden) {
+    hidden.dispatchEvent(new Event("beforematch", { bubbles: true }));
+    if (hidden.hasAttribute("hidden")) return;
+    hidden = target.closest("[hidden]");
+  }
+}
+
+/**
  * Move focus to a field and scroll it into view with its label, so the
  * user sees what the field is for. Returns `false` when nothing in the
  * page matches, so a caller can let the link navigate instead.
@@ -145,6 +159,7 @@ export function focusField(fieldId, options = {}) {
     options.root ?? (typeof document === "undefined" ? undefined : document);
   const target = root?.getElementById(fieldId);
   if (!target) return false;
+  reveal(target);
   const control = resolveControl(target);
   if (!control) return false;
 
