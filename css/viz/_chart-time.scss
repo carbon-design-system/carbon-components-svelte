@@ -282,7 +282,7 @@
     z-index: 1;
     background: $border-inverse;
     inline-size: to-rem(1px);
-    inset-block: to-rem(-2px);
+    inset-block: var(--bx-viz-beyond);
     pointer-events: none;
   }
 

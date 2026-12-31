@@ -259,6 +259,13 @@
     toolbar
     data-testid="night"
   />
+  <StateTimeline
+    {...nightly}
+    size="sm"
+    syncId="night"
+    title="Small rows"
+    data-testid="small"
+  />
   <div class="half">
     <StateTimeline
       {...nightly}
