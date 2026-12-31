@@ -164,6 +164,7 @@
 
   .#{$prefix}--pin-code-input--fluid .#{$prefix}--pin-code-input__message {
     position: relative;
+    min-block-size: to-rem(32px);
   }
 
   // The error/warn message is rendered inside the fields wrapper in the

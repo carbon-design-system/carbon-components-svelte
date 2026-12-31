@@ -2372,13 +2372,17 @@
   {#if isFluid}
     <hr class:bx--list-box__divider={true} />
   {/if}
-  {#if showInvalid && shownInvalidText}
-    <div id={errorId} class:bx--form-requirement={true} role="alert">
-      {shownInvalidText}
+  {#if showInvalid && (isFluid || shownInvalidText)}
+    <div
+      id={errorId}
+      class:bx--form-requirement={true}
+      role={shownInvalidText ? "alert" : undefined}
+    >
+      {shownInvalidText || ""}
     </div>
   {/if}
-  {#if showWarn && warnText}
-    <div id={warnId} class:bx--form-requirement={true}>{warnText}</div>
+  {#if showWarn && (isFluid || warnText)}
+    <div id={warnId} class:bx--form-requirement={true}>{warnText || ""}</div>
   {/if}
   {#if !isFluid && !showInvalid && !showWarn && helperText}
     <div

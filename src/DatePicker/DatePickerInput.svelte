@@ -624,13 +624,17 @@
       />
     {/if}
   </div>
-  {#if showInvalid && shownInvalidText}
-    <div class:bx--form-requirement={true} id={errorId} role="alert">
-      {shownInvalidText}
+  {#if showInvalid && ($isFluid || shownInvalidText)}
+    <div
+      class:bx--form-requirement={true}
+      id={errorId}
+      role={shownInvalidText ? "alert" : undefined}
+    >
+      {shownInvalidText || ""}
     </div>
   {/if}
-  {#if showWarn && warnText}
-    <div class:bx--form-requirement={true} id={warnId}>{warnText}</div>
+  {#if showWarn && ($isFluid || warnText)}
+    <div class:bx--form-requirement={true} id={warnId}>{warnText || ""}</div>
   {/if}
   {#if !$isFluid && !showInvalid && !showWarn && helperShown}
     <div

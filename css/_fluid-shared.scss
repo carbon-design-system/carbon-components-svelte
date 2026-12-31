@@ -56,13 +56,15 @@
   max-block-size: 100%;
 }
 
-/// Padding for a revealed fluid `.bx--form-requirement` message.
+/// Padding for a revealed fluid `.bx--form-requirement` message. Without a
+/// text the row is as tall as with one line, for the status icon in it.
 /// @access private
 /// @group components
 @mixin fluid-requirement-padding {
   padding-block: $carbon--spacing-03;
   padding-inline: $carbon--spacing-05 to-rem(40px);
   margin: 0;
+  min-block-size: to-rem(32px);
 }
 
 /// Status icon pinned to the first line of a fluid field's validation

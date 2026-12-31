@@ -787,13 +787,17 @@
            the status icon beside it, as on the other fluid fields. -->
         <hr class:bx--search__divider={true} />
         {#if showInvalid}
-          {#if invalidText}
-            <div id={errorId} class:bx--form-requirement={true} role="alert">
-              {invalidText}
-            </div>
-          {/if}
-        {:else if warnText}
-          <div id={warnId} class:bx--form-requirement={true}>{warnText}</div>
+          <div
+            id={errorId}
+            class:bx--form-requirement={true}
+            role={invalidText ? "alert" : undefined}
+          >
+            {invalidText || ""}
+          </div>
+        {:else}
+          <div id={warnId} class:bx--form-requirement={true}>
+            {warnText || ""}
+          </div>
         {/if}
       {/if}
     </div>

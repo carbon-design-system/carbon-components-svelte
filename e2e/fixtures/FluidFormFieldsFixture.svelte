@@ -54,12 +54,14 @@
   const labelText = "Label";
   const legendText = "Label";
   const helperText = "Help";
-  const state = new URLSearchParams(window.location.search).get("state");
+  const search = new URLSearchParams(window.location.search);
+  const state = search.get("state");
+  const hasText = search.get("text") !== "none";
   const status = {
     invalid: state === "invalid",
-    invalidText: "Wrong",
+    invalidText: hasText ? "Wrong" : "",
     warn: state === "warn",
-    warnText: "Careful",
+    warnText: hasText ? "Careful" : "",
   };
   const items = [
     { id: "slack", text: "Slack" },
@@ -68,7 +70,8 @@
 </script>
 
 <!-- Every component that renders a `bx--label`, in a fluid form.
-     `?state=invalid` and `?state=warn` give each field that state. -->
+     `?state=invalid` and `?state=warn` give each field that state, and
+     `&text=none` leaves out its text. -->
 <FluidForm>
   <div class="fields">
     <div data-field="TextInput">

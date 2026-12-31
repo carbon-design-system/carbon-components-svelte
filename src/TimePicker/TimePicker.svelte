@@ -481,7 +481,7 @@
         <hr class:bx--time-picker__divider={true} />
         <div
           id={showInvalid ? errorId : warnId}
-          role={showInvalid ? "alert" : undefined}
+          role={showInvalid && shownInvalidText ? "alert" : undefined}
           class:bx--form-requirement={true}
         >
           {fluidErrorText}

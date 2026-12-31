@@ -121,6 +121,40 @@ for (const state of ["invalid", "warn"])
     ).toHaveCount(0);
   });
 
+for (const state of ["invalid", "warn"])
+  test(`a fluid field keeps its place for the ${state} icon without a text`, async ({
+    page,
+  }) => {
+    const read = () =>
+      page
+        // The icon of a date range stands beside its dates.
+        .locator("[data-field]:not([data-plain], [data-field=DateRangePicker])")
+        .evaluateAll((fields: HTMLElement[]) =>
+          fields.map((field) => {
+            const { top, right } = field.getBoundingClientRect();
+            const boxes = [
+              field.firstElementChild,
+              ...field.querySelectorAll("svg"),
+            ]
+              .filter((el) => el?.checkVisibility())
+              .map((el) => {
+                const box = el?.getBoundingClientRect() ?? new DOMRect();
+                return [
+                  el?.classList[0],
+                  Math.round(right - box.right),
+                  Math.round(box.top - top),
+                  Math.round(box.height),
+                ].join(" ");
+              });
+            return [field.dataset.field, ...boxes];
+          }),
+        );
+    await page.goto(`/fluid-form-fields.html?state=${state}`);
+    const withText = await read();
+    await page.goto(`/fluid-form-fields.html?state=${state}&text=none`);
+    expect(await read()).toEqual(withText);
+  });
+
 test("the mark in a warning icon is black in every field", async ({ page }) => {
   await page.goto("/fluid-form-fields.html?state=warn");
   const marks = await page

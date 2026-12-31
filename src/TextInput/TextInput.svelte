@@ -479,13 +479,19 @@
       {#if isFluid}
         <hr class:bx--text-input__divider={true} />
       {/if}
-      {#if isFluid && showInvalid && shownInvalidText}
-        <div class:bx--form-requirement={true} id={errorId} role="alert">
-          {shownInvalidText}
+      {#if isFluid && showInvalid}
+        <div
+          class:bx--form-requirement={true}
+          id={errorId}
+          role={shownInvalidText ? "alert" : undefined}
+        >
+          {shownInvalidText || ""}
         </div>
       {/if}
-      {#if isFluid && showWarn && warnText}
-        <div class:bx--form-requirement={true} id={warnId}>{warnText}</div>
+      {#if isFluid && showWarn}
+        <div class:bx--form-requirement={true} id={warnId}>
+          {warnText || ""}
+        </div>
       {/if}
     </div>
     {#if !showInvalid && !showWarn && !isFluid && !inline && helperText}
