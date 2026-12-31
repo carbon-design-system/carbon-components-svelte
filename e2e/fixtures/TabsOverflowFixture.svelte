@@ -9,8 +9,9 @@
   const params = new URLSearchParams(location.search);
   const dir = params.get("dir") as "ltr" | "rtl" | null;
   // `?vertical` renders the row layout of `TabsVertical`, which shares the
-  // overflow buttons.
-  const component = params.has("vertical") ? TabsVertical : Tabs;
+  // overflow buttons, and `?responsive` the one below the breakpoint.
+  const responsive = params.has("responsive");
+  const component = responsive || params.has("vertical") ? TabsVertical : Tabs;
   const props = params.has("vertical")
     ? ({ orientation: "horizontal" } as const)
     : {};
@@ -32,7 +33,12 @@
   {:else}
     <svelte:component this={component} {...props}>
       {#each items as item}
-        <Tab label={item} />
+        <Tab>
+          {item}
+          {#if params.has("hidden")}
+            <span class="bx--visually-hidden">, 2 problems</span>
+          {/if}
+        </Tab>
       {/each}
       <svelte:fragment slot="content">
         {#each items as item}

@@ -1,5 +1,6 @@
 import type { Locator } from "statius/test";
 import { expect, test } from "./helpers/host";
+import { setDirection } from "./helpers/page";
 
 const NEXT = ".bx--tab--overflow-nav-button--next";
 const PREV = ".bx--tab--overflow-nav-button--previous";
@@ -113,6 +114,25 @@ for (const variant of ["", "&vertical"]) {
         .toBeGreaterThan(end);
       await expect(next).not.toHaveClass(hidden);
     });
+  });
+}
+
+for (const [query, dir] of [
+  ["vertical", "ltr"],
+  ["responsive", "ltr"],
+  ["responsive", "rtl"],
+] as const) {
+  test(`hidden text in a tab out of view doesn't widen the page (${query}, ${dir})`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 400, height: 600 });
+    await page.goto(`/tabs-overflow.html?hidden&${query}`);
+    await setDirection(page, dir);
+    await expect(page.locator(NEXT)).toBeVisible();
+    const over = await page.evaluate(
+      () => document.documentElement.scrollWidth - window.innerWidth,
+    );
+    expect(over).toBe(0);
   });
 }
 
