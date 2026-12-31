@@ -86,6 +86,14 @@ Long lines scroll sideways. Set `wrapText` to `true` to wrap them. In a diff nar
 
 <DiffViewer fileName="NOTICE" wrapText oldText="The connection pool is sized for the number of writers that a region runs at most, plus one for the migration job, plus one spare for an operator who has to look at the database while it is busy." newText="The connection pool is sized for the number of writers that a region runs at most, plus two for the migration jobs, plus one spare for an operator who has to look at the database while it is busy." />
 
+## Side by side
+
+Set `sideBySide` to `true` to show the text before the change on the left and the text after it on the right. A changed line stands beside the one it became, and long lines wrap. Selecting text on one side copies that side only.
+
+A diff narrower than 1056px is one column, so hide a control for `sideBySide` there. The diff is a container for container queries. A new or a deleted file is always one column, and so is a file with a single change of more than 9,000 lines.
+
+<FileSource src="/framed/DiffViewer/DiffViewerSideBySide" />
+
 ## Actions
 
 Use the `actions` slot for controls at the end of the header.
