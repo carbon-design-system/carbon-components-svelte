@@ -119,6 +119,15 @@ function shallowEqual(a, b) {
 }
 
 /**
+ * @param {Record<string, string>} a
+ * @param {Record<string, string>} b
+ * @returns {boolean}
+ */
+function sameMessages(a, b) {
+  return Object.keys(a).length === Object.keys(b).length && shallowEqual(a, b);
+}
+
+/**
  * @param {ReadonlyArray<Record<string, any>>} a
  * @param {ReadonlyArray<Record<string, any>>} b
  * @returns {boolean}
@@ -452,8 +461,10 @@ export function createForm(options) {
    * An error that shows is checked on each change, and goes when the value
    * is right. No other field gets an error while the user types.
    * @param {string} [changed] The path that changed. All of them if left out.
+   * @param {any} [previous] The values before, when `changed` can be a group
+   *  with only one new value in it.
    */
-  function refreshErrors(changed) {
+  function refreshErrors(changed, previous) {
     for (const [path, { from }] of [...errors]) {
       const own =
         changed === undefined ||
@@ -461,11 +472,22 @@ export function createForm(options) {
         isWithin(changed, path);
       if (own && from === "field") {
         recheckField(path);
-      } else if (own || from === "rule" || !isVisible(path)) {
+      } else if (
+        (own && !(previous && isUnchanged(path, previous))) ||
+        from === "rule" ||
+        !isVisible(path)
+      ) {
         setError(path, ruleMessage(path), "rule");
       }
     }
   }
+
+  /**
+   * @param {string} path
+   * @param {any} previous The values before.
+   */
+  const isUnchanged = (path, previous) =>
+    isSame(getIn(values, path), getIn(previous, path));
 
   /** @param {string} path */
   function cancelCheck(path) {
@@ -542,10 +564,19 @@ export function createForm(options) {
       scheduleCheck(path);
       return;
     }
+    const previous = values;
     values = setIn(values, path, value);
     if (status === "sent") status = "idle";
-    refreshErrors(path);
+    refreshErrors(path, previous);
     scheduleCheck(path);
+    for (const inner of Object.keys(checks).flatMap(expand)) {
+      if (
+        inner !== path &&
+        isWithin(inner, path) &&
+        !isUnchanged(inner, previous)
+      )
+        scheduleCheck(inner);
+    }
     flush();
   }
 
@@ -854,6 +885,21 @@ export function createForm(options) {
       .map(({ error }) => error);
   }
 
+  /**
+   * The messages in a group, by the path inside it.
+   * @param {string} path
+   * @returns {Record<string, string>}
+   */
+  function errorsIn(path) {
+    const prefix = `${path}.`;
+    /** @type {Record<string, string>} */
+    const messages = {};
+    for (const [key, { message }] of errors) {
+      if (key.startsWith(prefix)) messages[key.slice(prefix.length)] = message;
+    }
+    return messages;
+  }
+
   /** @param {string} path */
   function fieldState(path) {
     const value = getIn(values, path);
@@ -865,6 +911,7 @@ export function createForm(options) {
       saved: was,
       changed: !isSame(value, was),
       error,
+      errors: errorsIn(path),
       checking: jobs.get(path)?.running ?? false,
       visible: isVisible(path),
       required: isRequired,
@@ -882,7 +929,11 @@ export function createForm(options) {
    * @param {ReturnType<typeof fieldState>} b
    */
   const sameField = (a, b) =>
-    shallowEqual({ ...a, props: undefined }, { ...b, props: undefined });
+    sameMessages(a.errors, b.errors) &&
+    shallowEqual(
+      { ...a, errors: undefined, props: undefined },
+      { ...b, errors: undefined, props: undefined },
+    );
 
   /** @type {Map<string, any>} */
   const fields = new Map();
@@ -916,6 +967,16 @@ export function createForm(options) {
     );
 
   /**
+   * A field with a rule can have no store of its own, as in a component that
+   * takes the value of its group.
+   * @param {string} id
+   */
+  const rulePathOf = (id) =>
+    id.startsWith(`${formId}-`)
+      ? templates.flatMap(expand).find((path) => pathToId(formId, path) === id)
+      : undefined;
+
+  /**
    * The field a control belongs to: its id, or the id of an element around it.
    * @param {EventTarget | null} target
    * @returns {string | undefined}
@@ -923,7 +984,7 @@ export function createForm(options) {
   function pathOf(target) {
     let node = target instanceof Element ? target : null;
     while (node && node !== formNode) {
-      const path = pathsById.get(node.id);
+      const path = pathsById.get(node.id) ?? rulePathOf(node.id);
       if (path !== undefined) return path;
       node = node.parentElement;
     }
@@ -1020,8 +1081,7 @@ export function createForm(options) {
     errors: channel(
       () =>
         Object.fromEntries([...errors].map(([path, e]) => [path, e.message])),
-      (a, b) =>
-        Object.keys(a).length === Object.keys(b).length && shallowEqual(a, b),
+      sameMessages,
     ),
     errorList: channel(listErrors, listEqual),
     changes: channel(changes, listEqual),

@@ -199,6 +199,58 @@ describe("createForm errors", () => {
   });
 });
 
+describe("createForm groups", () => {
+  const create = () => {
+    const check = vi.fn((zip: string) =>
+      Promise.resolve(zip === "00000" ? "No such ZIP code." : ""),
+    );
+    const form = createForm({
+      initialValues: settings(),
+      required: { name: "Enter a name.", "address.city": "Enter a city." },
+      checks: { "address.zip": check },
+    });
+    return { form, check, address: form.field("address") };
+  };
+
+  it("gives a group the messages in it, and tells it only when they change", async () => {
+    const { form, address } = create();
+    const seen = vi.fn();
+    address.subscribe(({ error, errors }) => seen(error, { ...errors }));
+    form.setValue("address.city", "");
+    form.setValue("name", "");
+    seen.mockClear();
+
+    await form.validate();
+    expect(seen.mock.calls).toEqual([["", { city: "Enter a city." }]]);
+    await form.validate();
+    expect(seen).toHaveBeenCalledTimes(1);
+
+    form.setValue("address", { city: "Bonn", zip: "10115" });
+    expect(seen).toHaveBeenLastCalledWith("", {});
+  });
+
+  it("checks a field when its group is set, if its own value changed", async () => {
+    const { form, check, address } = create();
+    form.setValue("address", { city: "Bonn", zip: "10115" });
+    await vi.advanceTimersByTimeAsync(400);
+    expect(check).not.toHaveBeenCalled();
+
+    form.setValue("address", { city: "Bonn", zip: "00000" });
+    await vi.advanceTimersByTimeAsync(400);
+    expect(check).toHaveBeenCalledTimes(1);
+    expect(get(address).errors).toEqual({ zip: "No such ZIP code." });
+  });
+
+  it("keeps the server's answer about a field until its own value changes", () => {
+    const { form, address } = create();
+    form.setErrors({ "address.zip": "Not in Berlin." });
+    form.setValue("address", { city: "Bonn", zip: "10115" });
+    expect(get(address).errors).toEqual({ zip: "Not in Berlin." });
+    form.setValue("address", { city: "Bonn", zip: "53111" });
+    expect(get(address).errors).toEqual({});
+  });
+});
+
 describe("createForm checks on a server", () => {
   const create = () => {
     const calls: Array<{
