@@ -25,6 +25,8 @@
   }
 
   .#{$prefix}--splitter__pane {
+    // Else hidden text out of view, such as a label, makes the page higher.
+    position: relative;
     overflow: auto;
     min-width: 0;
     min-height: 0;
