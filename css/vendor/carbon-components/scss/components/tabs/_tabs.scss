@@ -1042,10 +1042,11 @@
   $divider-x: calc(1px * var(--ccs-inline-sign, 1));
 
   // ccs: upstream's nav is a dropdown overlay with a solid fill. Here it is
-  // static and transparent, as in contained `Tabs`, so no block paints past
-  // the last tab.
+  // in the flow and transparent, as in contained `Tabs`, so no block paints
+  // past the last tab. It has a position, or the hidden text of a tab out of
+  // view widens the page.
   #{$root} .#{$prefix}--tabs__nav {
-    position: static;
+    position: relative;
     z-index: auto;
     max-height: none;
     box-shadow: none;
