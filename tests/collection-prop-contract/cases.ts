@@ -1,5 +1,6 @@
 import { screen } from "@testing-library/svelte";
 import ActivityFeed from "carbon-components-svelte/ActivityFeed/ActivityFeed.svelte";
+import Board from "carbon-components-svelte/Board/Board.svelte";
 import Citation from "carbon-components-svelte/Citation/Citation.svelte";
 import CodeEditor from "carbon-components-svelte/CodeEditor/CodeEditor.svelte";
 import CommentThread from "carbon-components-svelte/CommentThread/CommentThread.svelte";
@@ -34,6 +35,8 @@ import CheckboxGroupField from "../form-field-contract/fixtures/CheckboxGroupFie
 import { user } from "../utils/user";
 import type { CollectionCase, Exemptions } from "./contract";
 import ContextMenuGroupHost from "./fixtures/ContextMenuGroupHost.test.svelte";
+
+const MOVE_BUTTON = /^Move /;
 
 const NAME_HEADER = /Name/;
 const PORT_HEADER = /Port/;
@@ -128,6 +131,42 @@ export const cases: CollectionCase[] = [
       expect(screen.queryByText("Alpha")).toBeNull();
       expect(screen.getByText("Bravo")).toBeInTheDocument();
       expect(screen.getAllByRole("listitem")).toHaveLength(2);
+    },
+  },
+  {
+    name: "Board",
+    component: Board,
+    prop: "items",
+    props: { columns: [{ id: "tests", title: "Tests" }] },
+    initial: () => [{ id: "a", column: "tests" }],
+    replacement: () => [
+      { id: "b", column: "tests" },
+      { id: "c", column: "tests" },
+    ],
+    check: () => {
+      expect(
+        screen
+          .getAllByRole("button", { name: MOVE_BUTTON })
+          .map((button) => button.getAttribute("aria-label")),
+      ).toEqual(["Move b", "Move c"]);
+    },
+  },
+  {
+    name: "Board",
+    component: Board,
+    prop: "columns",
+    props: {},
+    initial: () => [{ id: "tests", title: "Tests" }],
+    replacement: () => [
+      { id: "tests", title: "Checks" },
+      { id: "live", title: "Open" },
+    ],
+    check: () => {
+      expect(
+        screen
+          .getAllByRole("heading")
+          .map((title) => title.textContent?.trim()),
+      ).toEqual(["Checks", "Open"]);
     },
   },
   {

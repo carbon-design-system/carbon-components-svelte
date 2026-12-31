@@ -321,6 +321,7 @@ $ccs-theme-switching: false !default;
 @import "./touch-areas";
 @import "./time-range-picker";
 @import "./time-slot-picker";
+@import "./board";
 // Last: ties with the disabled rules of the fields above.
 @import "./field-disabled-forced-colors";
 @import "./heading-font";

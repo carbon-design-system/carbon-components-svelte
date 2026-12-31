@@ -324,6 +324,76 @@
       "defaultKind": "none"
     },
     {
+      "component": "Board",
+      "prop": "countText",
+      "type": "(count: number, limit: number | undefined) => string",
+      "default": "(count, limit) => limit === undefined ? `${count}` : `${count} of ${limit}`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "Board",
+      "prop": "failedText",
+      "type": "(name: string) => string",
+      "default": "(name) => `${name} couldn't be moved`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "Board",
+      "prop": "fullText",
+      "type": "string",
+      "default": "Full",
+      "defaultKind": "text"
+    },
+    {
+      "component": "Board",
+      "prop": "labelText",
+      "type": "string",
+      "default": "",
+      "defaultKind": "text"
+    },
+    {
+      "component": "Board",
+      "prop": "moveDownText",
+      "type": "string",
+      "default": "Move down",
+      "defaultKind": "text"
+    },
+    {
+      "component": "Board",
+      "prop": "movedText",
+      "type": "(name: string, column: string, position: number, total: number) => string",
+      "default": "(name, column, position, total) => `${name} moved to ${column}, ${position} of ${total}`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "Board",
+      "prop": "moveText",
+      "type": "(name: string) => string",
+      "default": "(name) => `Move ${name}`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "Board",
+      "prop": "moveToText",
+      "type": "(column: string) => string",
+      "default": "(column) => `Move to ${column}`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "Board",
+      "prop": "moveUpText",
+      "type": "string",
+      "default": "Move up",
+      "defaultKind": "text"
+    },
+    {
+      "component": "Board",
+      "prop": "refusedText",
+      "type": "string",
+      "default": "Not possible",
+      "defaultKind": "text"
+    },
+    {
       "component": "BottomNav",
       "prop": "moreText",
       "type": "string",

@@ -102,6 +102,7 @@ export function pressDrag(node, options) {
 
   /** @param {number} ms */
   function scroll(ms) {
+    if (current.sideways) scrollSideways(ms);
     for (const el of scrollers) {
       const isPage = el === document.scrollingElement;
       const box = el.getBoundingClientRect();
@@ -116,6 +117,20 @@ export function pressDrag(node, options) {
       const by = (speed * ms) / 1000;
       el.scrollTop += by < 0 ? Math.floor(by) : Math.ceil(by);
       if (el.scrollTop !== before) return;
+    }
+  }
+
+  /** @param {number} ms */
+  function scrollSideways(ms) {
+    for (const el of scrollers) {
+      if (el === document.scrollingElement) continue;
+      const box = el.getBoundingClientRect();
+      if (y < box.top || y > box.bottom) continue;
+      const by = (edgeSpeed(x, box.left, box.right) * ms) / 1000;
+      if (by === 0) continue;
+      const before = el.scrollLeft;
+      el.scrollLeft += by < 0 ? Math.floor(by) : Math.ceil(by);
+      if (el.scrollLeft !== before) return;
     }
   }
 

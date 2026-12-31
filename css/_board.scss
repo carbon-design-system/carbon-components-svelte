@@ -1,0 +1,297 @@
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/helper-mixins";
+@import "carbon-components/scss/globals/scss/typography";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+
+/// Board: cards in columns, which move by dragging
+/// @access private
+/// @group components
+@mixin board {
+  // The card that is dragged is in a portal.
+  .#{$prefix}--board,
+  .#{$prefix}--board__lifted {
+    @include type-style("body-compact-01");
+
+    color: $text-primary;
+  }
+
+  .#{$prefix}--board {
+    background-color: $layer;
+    container: #{$prefix}--board / inline-size;
+    contain-intrinsic-inline-size: to-rem(960px);
+  }
+
+  .#{$prefix}--board--dragging {
+    cursor: grabbing;
+    user-select: none;
+  }
+
+  .#{$prefix}--board__scroller {
+    overflow-x: auto;
+  }
+
+  .#{$prefix}--board__columns {
+    display: grid;
+    grid-template-columns: repeat(
+      var(--ccs-board-columns),
+      minmax(to-rem(240px), 1fr)
+    );
+  }
+
+  .#{$prefix}--board__column {
+    min-inline-size: 0;
+    padding: 0 $carbon--spacing-03 $carbon--spacing-03;
+
+    + .#{$prefix}--board__column {
+      border-inline-start: 1px solid $border-subtle;
+    }
+  }
+
+  .#{$prefix}--board__header {
+    display: flex;
+    align-items: center;
+    background-color: $layer;
+    gap: $carbon--spacing-03;
+    min-block-size: to-rem(40px);
+    padding-inline: $carbon--spacing-03;
+  }
+
+  .#{$prefix}--board__title {
+    @include type-style("heading-compact-01");
+
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .#{$prefix}--board__count {
+    flex: none;
+    color: $text-secondary;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .#{$prefix}--board__list {
+    display: grid;
+    gap: $carbon--spacing-03;
+    grid-template-columns: minmax(0, 1fr);
+
+    &:not(:last-child) {
+      margin-block-end: $carbon--spacing-03;
+    }
+  }
+
+  .#{$prefix}--board__item {
+    position: relative;
+  }
+
+  .#{$prefix}--board__card {
+    display: flex;
+    border: 1px solid $border-subtle;
+    background-color: $background;
+    min-block-size: var(--ccs-board-card, auto);
+  }
+
+  .#{$prefix}--board__content {
+    flex: 1;
+    min-inline-size: 0;
+    padding-block: to-rem(11px);
+    padding-inline-start: to-rem(11px);
+  }
+
+  .#{$prefix}--board__handle {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    margin: to-rem(3px);
+    appearance: none;
+    background-color: transparent;
+    block-size: $size-small;
+    color: $icon-secondary;
+    cursor: grab;
+    inline-size: $size-small;
+    // The browser would scroll with the finger that drags.
+    touch-action: none;
+    transition: background-color $duration--fast-01 motion(entrance, productive);
+
+    &[aria-expanded="true"] {
+      background-color: $layer-accent-hover;
+      color: $icon-primary;
+    }
+
+    &:focus-visible {
+      outline: $ccs-focus-width solid $focus;
+      outline-offset: -2px;
+    }
+
+    &[aria-disabled] {
+      cursor: default;
+    }
+  }
+
+  @media (any-hover: hover) {
+    .#{$prefix}--board__handle:hover {
+      background-color: $layer-accent-hover;
+      color: $icon-primary;
+    }
+
+    .#{$prefix}--board:not(.#{$prefix}--board--dragging)
+      .#{$prefix}--board__card:hover {
+      border-color: $border-strong;
+      cursor: grab;
+    }
+  }
+
+  .#{$prefix}--board--dragging .#{$prefix}--board__handle {
+    cursor: inherit;
+  }
+
+  .#{$prefix}--board__item[aria-busy="true"] .#{$prefix}--board__card {
+    opacity: 0.5;
+  }
+
+  .#{$prefix}--board__place,
+  .#{$prefix}--board__item--held {
+    border: 1px dashed $border-strong;
+  }
+
+  .#{$prefix}--board__place {
+    min-block-size: var(--ccs-board-card);
+  }
+
+  .#{$prefix}--board__place--target {
+    border: 2px solid $border-interactive;
+    background-color: $highlight;
+  }
+
+  // The card stays in the list, so the pointer that holds it keeps it.
+  .#{$prefix}--board__item--held .#{$prefix}--board__card {
+    margin: -1px;
+    visibility: hidden;
+  }
+
+  .#{$prefix}--board__item--before::before,
+  .#{$prefix}--board__line {
+    background-color: $border-interactive;
+    block-size: 2px;
+  }
+
+  .#{$prefix}--board__item--before::before {
+    position: absolute;
+    content: "";
+    inset-block-start: to-rem(-5px);
+    inset-inline: 0;
+  }
+
+  // In the gap below the last card, so that nothing moves.
+  .#{$prefix}--board__line {
+    margin-block: to-rem(-5px) to-rem(-5px);
+  }
+
+  .#{$prefix}--board__column--refused .#{$prefix}--board__card {
+    background-color: transparent;
+    color: $text-secondary;
+  }
+
+  .#{$prefix}--board__lifted {
+    position: fixed;
+    pointer-events: none;
+
+    .#{$prefix}--board__card {
+      @include overlay-shadow(0 2px 6px rgba($carbon--black-100, 0.3));
+
+      border-color: $border-inverse;
+    }
+  }
+
+  .#{$prefix}--board__lifted--refused .#{$prefix}--board__card {
+    border-color: $support-error;
+  }
+
+  .#{$prefix}--board__reason {
+    @include type-style("label-01");
+
+    display: inline-block;
+    background-color: $background-inverse;
+    color: $text-inverse;
+    margin-block-start: $carbon--spacing-02;
+    padding: $carbon--spacing-02 $carbon--spacing-03;
+  }
+
+  // The reasons stand beside the columns, so the menu grows further than
+  // others.
+  .#{$prefix}--menu.#{$prefix}--board__menu {
+    position: relative;
+    inset: auto;
+    max-inline-size: min(#{to-rem(384px)}, calc(100vw - #{$carbon--spacing-05}));
+
+    .#{$prefix}--menu-option__info {
+      flex: none;
+      white-space: nowrap;
+    }
+  }
+
+  @container #{$prefix}--board (max-width: #{to-rem(671.98px)}) {
+    // A scroll area of its own would hold the sticky headings.
+    .#{$prefix}--board__scroller {
+      overflow-x: visible;
+    }
+
+    .#{$prefix}--board__columns {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .#{$prefix}--board__column + .#{$prefix}--board__column {
+      border-block-start: 1px solid $border-subtle;
+      border-inline-start: 0;
+    }
+
+    .#{$prefix}--board__header {
+      position: sticky;
+      z-index: 1;
+      inset-block-start: var(--ccs-board-sticky-offset, 0);
+    }
+
+    // What gets the focus stops below the sticky heading, not under it.
+    .#{$prefix}--board__column
+      :is(a, button, input, select, textarea, [tabindex]) {
+      scroll-margin-block-start: calc(
+        var(--ccs-board-sticky-offset, 0px) + #{to-rem(48px)}
+      );
+    }
+
+    .#{$prefix}--board__place:not(.#{$prefix}--board__place--target) {
+      display: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .#{$prefix}--board__place--target {
+      border: 4px solid Highlight;
+    }
+
+    .#{$prefix}--board__item--before::before,
+    .#{$prefix}--board__line {
+      background-color: Highlight;
+      forced-color-adjust: none;
+    }
+
+    .#{$prefix}--board__column--refused .#{$prefix}--board__card {
+      border-color: GrayText;
+    }
+
+    .#{$prefix}--board__lifted .#{$prefix}--board__card {
+      border: 2px solid Highlight;
+    }
+
+    .#{$prefix}--board__reason {
+      border: 1px solid CanvasText;
+    }
+  }
+}
+
+@include exports("board") {
+  @include board;
+}
