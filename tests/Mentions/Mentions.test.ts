@@ -191,7 +191,11 @@ describe("Mentions", () => {
     await user.keyboard("{Enter}");
     await tick();
     expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
-    await user.keyboard("{Backspace}");
+    // The text after a name isn't a query, though a name can have spaces.
+    await user.keyboard("can");
+    await tick();
+    expect(document.querySelector(".bx--mentions__menu")).toBeNull();
+    await user.keyboard("{Backspace}{Backspace}{Backspace}{Backspace}");
     await tick();
     expect(field.value).toBe("@Alice Smith");
     expect(screen.getByRole("listbox")).toBeInTheDocument();
