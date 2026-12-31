@@ -243,7 +243,7 @@
   import { iconTooltipPortalGaps } from "../Portal/icon-tooltip-portal-gaps.js";
   import { observeModalClose } from "../Portal/portal-utils.js";
   import {
-    FORM_SIZE_CONTEXT_KEY,
+    FORM_BUTTON_SIZE_CONTEXT_KEY,
     MODAL_CONTEXT_KEY,
   } from "../constants/context-keys.js";
   import { createLoadingIndicator } from "../utils/delayed-loading.js";
@@ -269,7 +269,7 @@
   const insideModal = getContext(MODAL_CONTEXT_KEY);
   const actionSetSize = getContext("carbon:ActionSet")?.size;
   /** @type {undefined | import("svelte/store").Readable<undefined | "xs" | "sm" | "md" | "xl">} */
-  const formSize = getContext(FORM_SIZE_CONTEXT_KEY);
+  const formSize = getContext(FORM_BUTTON_SIZE_CONTEXT_KEY);
   // Inside an `InputGroup`, match the height of the group's fields.
   const inputGroupSize = getContext("carbon:InputGroup")?.buttonSize;
 

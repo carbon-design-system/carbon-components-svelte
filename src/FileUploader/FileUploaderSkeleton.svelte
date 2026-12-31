@@ -16,11 +16,11 @@
 
   import { getContext } from "svelte";
   import ButtonSkeleton from "../Button/ButtonSkeleton.svelte";
-  import { FORM_SIZE_CONTEXT_KEY } from "../constants/context-keys.js";
+  import { FORM_BUTTON_SIZE_CONTEXT_KEY } from "../constants/context-keys.js";
   import { formButtonSize } from "../utils/form-button-size.js";
   import { normalizeButtonSize } from "../utils/size-aliases.js";
 
-  const formSize = getContext(FORM_SIZE_CONTEXT_KEY);
+  const formSize = getContext(FORM_BUTTON_SIZE_CONTEXT_KEY);
   $: effectiveSize =
     normalizeButtonSize(size) ?? formButtonSize($formSize) ?? "small";
 </script>

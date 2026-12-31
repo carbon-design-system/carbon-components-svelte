@@ -42,6 +42,39 @@
     padding-inline: $carbon--spacing-05;
   }
 
+  // ccs: a field with a smaller size of its own sits in the middle of the
+  // toolbar's height. The message of one field doesn't move the others.
+  .#{$prefix}--toolbar-content,
+  .#{$prefix}--toolbar-content__items {
+    > .#{$prefix}--list-box__wrapper,
+    > .#{$prefix}--form-item,
+    > .#{$prefix}--input-group > .#{$prefix}--input-group__fields {
+      min-block-size: var(--ccs-toolbar-block-size, #{$size-large});
+      align-content: center;
+      align-self: start;
+      justify-content: center;
+    }
+
+    > .#{$prefix}--input-group {
+      align-self: start;
+    }
+
+    > .#{$prefix}--input-group > .#{$prefix}--input-group__fields {
+      align-items: center;
+      justify-content: start;
+    }
+
+    > .#{$prefix}--form-item > * {
+      flex-grow: 0;
+    }
+  }
+
+  // ccs: the empty line of the message would keep its gap and make the field
+  // higher than the toolbar.
+  .#{$prefix}--toolbar-content .#{$prefix}--list-box__wrapper--inline {
+    grid-template-rows: none;
+  }
+
   // ccs: a theme can give the buttons room. It is at most what the toolbar's
   // height leaves around a label.
   .#{$prefix}--toolbar-content,
@@ -419,6 +452,7 @@
 
   // V11: remove --small
   .#{$prefix}--table-toolbar--small {
+    --ccs-toolbar-block-size: #{$size-small};
     --ccs-toolbar-room-limit: 0.375rem;
 
     min-height: $size-small; // ccs: grow for a taller (lg/xl) button instead of clipping it
@@ -572,6 +606,7 @@
 // carbon-components-svelte patch (data-table-toolbar)
 @mixin data-table-toolbar-xs {
   .#{$prefix}--table-toolbar--xs {
+    --ccs-toolbar-block-size: #{$size-xsmall};
     --ccs-toolbar-room-limit: 0.125rem;
 
     min-height: $size-xsmall; // ccs: grow for a taller (lg/xl) button instead of clipping it

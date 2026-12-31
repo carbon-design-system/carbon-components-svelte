@@ -70,7 +70,7 @@
     setContext,
   } from "svelte";
   import { get, readable, readonly, writable } from "svelte/store";
-  import { FORM_SIZE_CONTEXT_KEY } from "../constants/context-keys.js";
+  import { FORM_BUTTON_SIZE_CONTEXT_KEY } from "../constants/context-keys.js";
   import { hasModifierKey } from "../utils/has-modifier-key.js";
   import {
     getLayoutDirection,
@@ -253,7 +253,8 @@
   // Unsized buttons take the height of the fields beside them.
   /** @type {Record<string, "xs" | "sm" | "lg">} */
   const SIZE_BY_FORM_SIZE = { xs: "xs", sm: "sm", xl: "lg" };
-  const formSize = getContext(FORM_SIZE_CONTEXT_KEY) ?? readable(undefined);
+  const formSize =
+    getContext(FORM_BUTTON_SIZE_CONTEXT_KEY) ?? readable(undefined);
   $: effectiveSize = size ?? SIZE_BY_FORM_SIZE[$formSize] ?? "md";
 </script>
 

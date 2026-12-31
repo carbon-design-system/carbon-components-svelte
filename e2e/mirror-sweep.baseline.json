@@ -280,6 +280,7 @@
   "theme-words.html": ["bx--table-header-label", "bx--table-sort__icon"],
   "tile-decorator.html": ["div"],
   "time-range-picker-open.html": ["bx--time-range-picker__popover"],
+  "toolbar-fields.html": ["bx--search-magnifier-icon"],
   "toolbar-sizes.html": ["bx--search-magnifier-icon"],
   "toolbar-sort-by.html": [
     "bx--table-header-label",

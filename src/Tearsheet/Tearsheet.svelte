@@ -132,6 +132,7 @@
   import { createIdScope, useId } from "../utils/id-scope.js";
   import { isImeComposition } from "../utils/ime-composition.js";
   import { noop } from "../utils/noop.js";
+  import { resetFieldSize } from "../utils/reset-field-size.js";
   import { observeResize } from "../utils/shared-observer.js";
   import { trapFocus } from "../utils/trap-focus.js";
 
@@ -172,6 +173,7 @@
   // Menus and tooltips inside portal out of the scrolling body, as in a
   // modal.
   setContext(MODAL_CONTEXT_KEY, {});
+  resetFieldSize();
 
   // The wide body is the page surface, so its fields sit at level 0 and a
   // `Layer` inside steps up to 1. The narrow body is one level up, on the

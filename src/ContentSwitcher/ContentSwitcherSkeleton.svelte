@@ -14,11 +14,11 @@
   export let iconOnly = false;
 
   import { getContext } from "svelte";
-  import { FORM_SIZE_CONTEXT_KEY } from "../constants/context-keys.js";
+  import { FORM_BUTTON_SIZE_CONTEXT_KEY } from "../constants/context-keys.js";
   import { normalizeFieldSize } from "../utils/size-aliases.js";
 
   /** @type {undefined | import("svelte/store").Readable<undefined | "xs" | "sm" | "md" | "xl">} */
-  const formSize = getContext(FORM_SIZE_CONTEXT_KEY);
+  const formSize = getContext(FORM_BUTTON_SIZE_CONTEXT_KEY);
   $: effectiveSize = normalizeFieldSize(size ?? $formSize);
 </script>
 

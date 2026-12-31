@@ -72,7 +72,10 @@
 
   import { onMount, setContext } from "svelte";
   import { writable } from "svelte/store";
-  import { FORM_SIZE_CONTEXT_KEY } from "../constants/context-keys.js";
+  import {
+    FORM_BUTTON_SIZE_CONTEXT_KEY,
+    FORM_SIZE_CONTEXT_KEY,
+  } from "../constants/context-keys.js";
   import { normalizeFieldSize } from "../utils/size-aliases.js";
 
   // Children get this library's names, so a field, button or search that
@@ -82,6 +85,7 @@
   $: sharedSize.set(normalizeFieldSize(size));
 
   setContext(FORM_SIZE_CONTEXT_KEY, sharedSize);
+  setContext(FORM_BUTTON_SIZE_CONTEXT_KEY, sharedSize);
 
   onMount(() => {
     if (!ref || actions.length === 0) return;
