@@ -5,6 +5,7 @@ import Citation from "carbon-components-svelte/Citation/Citation.svelte";
 import CodeEditor from "carbon-components-svelte/CodeEditor/CodeEditor.svelte";
 import CommentThread from "carbon-components-svelte/CommentThread/CommentThread.svelte";
 import ConditionBuilder from "carbon-components-svelte/ConditionBuilder/ConditionBuilder.svelte";
+import DashboardGrid from "carbon-components-svelte/DashboardGrid/DashboardGrid.svelte";
 import DataTable from "carbon-components-svelte/DataTable/DataTable.svelte";
 import DecisionQueue from "carbon-components-svelte/DecisionQueue/DecisionQueue.svelte";
 import ErrorSummary from "carbon-components-svelte/ErrorSummary/ErrorSummary.svelte";
@@ -37,6 +38,7 @@ import type { CollectionCase, Exemptions } from "./contract";
 import ContextMenuGroupHost from "./fixtures/ContextMenuGroupHost.test.svelte";
 
 const MOVE_BUTTON = /^Move /;
+const CHANGE_BUTTON = /^Change /;
 
 const NAME_HEADER = /Name/;
 const PORT_HEADER = /Port/;
@@ -167,6 +169,24 @@ export const cases: CollectionCase[] = [
           .getAllByRole("heading")
           .map((title) => title.textContent?.trim()),
       ).toEqual(["Checks", "Open"]);
+    },
+  },
+  {
+    name: "DashboardGrid",
+    component: DashboardGrid,
+    prop: "tiles",
+    props: { editing: true },
+    initial: () => [{ id: "a", width: 1 }],
+    replacement: () => [
+      { id: "b", width: 2 },
+      { id: "c", width: 1 },
+    ],
+    check: () => {
+      expect(
+        screen
+          .getAllByRole("button", { name: CHANGE_BUTTON })
+          .map((button) => button.getAttribute("aria-label")),
+      ).toEqual(["Change b", "Change c"]);
     },
   },
   {

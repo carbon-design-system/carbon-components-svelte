@@ -1,0 +1,204 @@
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/helper-mixins";
+@import "carbon-components/scss/globals/scss/typography";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+
+/// Dashboard grid: tiles in rows, which the reader can arrange
+/// @access private
+/// @group components
+@mixin dashboard-grid {
+  .#{$prefix}--dashboard-grid {
+    position: relative;
+    container: #{$prefix}--dashboard-grid / inline-size;
+    contain-intrinsic-inline-size: to-rem(960px);
+  }
+
+  .#{$prefix}--dashboard-grid__list {
+    display: grid;
+    gap: $carbon--spacing-05;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .#{$prefix}--dashboard-grid__item {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  // A grid, so that a tile fills the height of its row.
+  .#{$prefix}--dashboard-grid__content {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  @container #{$prefix}--dashboard-grid (min-width: #{to-rem(672px)}) {
+    .#{$prefix}--dashboard-grid__list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .#{$prefix}--dashboard-grid__item--2,
+    .#{$prefix}--dashboard-grid__item--3,
+    .#{$prefix}--dashboard-grid__item--4 {
+      grid-column-end: span 2;
+    }
+  }
+
+  @container #{$prefix}--dashboard-grid (min-width: #{to-rem(1056px)}) {
+    .#{$prefix}--dashboard-grid__list {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .#{$prefix}--dashboard-grid__item--3 {
+      grid-column-end: span 3;
+    }
+
+    .#{$prefix}--dashboard-grid__item--4 {
+      grid-column-end: span 4;
+    }
+  }
+
+  // Nothing in a tile covers its handle.
+  .#{$prefix}--dashboard-grid--editing .#{$prefix}--dashboard-grid__content {
+    isolation: isolate;
+  }
+
+  .#{$prefix}--dashboard-grid--dragging {
+    cursor: grabbing;
+    user-select: none;
+  }
+
+  .#{$prefix}--dashboard-grid__handle {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    margin: 0;
+    appearance: none;
+    background-color: $layer;
+    block-size: $size-small;
+    color: $icon-secondary;
+    cursor: grab;
+    inline-size: $size-small;
+    inset-block-start: $carbon--spacing-03;
+    inset-inline-end: $carbon--spacing-03;
+    scroll-margin-block-start: calc(
+      var(--ccs-dashboard-grid-sticky-offset, 0px) + #{$carbon--spacing-03}
+    );
+    // The browser would scroll with the finger that drags.
+    touch-action: none;
+    transition: background-color $duration--fast-01 motion(entrance, productive);
+
+    &[aria-expanded="true"] {
+      background-color: $layer-accent-hover;
+      color: $icon-primary;
+    }
+
+    &:focus-visible {
+      outline: $ccs-focus-width solid $focus;
+      outline-offset: -2px;
+    }
+  }
+
+  @media (any-hover: hover) {
+    .#{$prefix}--dashboard-grid__handle:hover {
+      background-color: $layer-accent-hover;
+      color: $icon-primary;
+    }
+
+    .#{$prefix}--dashboard-grid--editing:not(
+        .#{$prefix}--dashboard-grid--dragging
+      )
+      .#{$prefix}--dashboard-grid__item:hover {
+      cursor: grab;
+      outline: 1px solid $border-strong;
+    }
+  }
+
+  .#{$prefix}--dashboard-grid--dragging .#{$prefix}--dashboard-grid__handle {
+    cursor: inherit;
+  }
+
+  .#{$prefix}--dashboard-grid__item--held {
+    outline: 1px dashed $border-strong;
+    outline-offset: -1px;
+
+    > * {
+      visibility: hidden;
+    }
+  }
+
+  .#{$prefix}--dashboard-grid__line {
+    position: absolute;
+    background-color: $border-interactive;
+    pointer-events: none;
+  }
+
+  // Its handle is under the pointer, and it stays in the window.
+  .#{$prefix}--dashboard-grid__lifted {
+    @include type-style("heading-compact-01");
+    @include overlay-shadow(0 2px 6px rgba($carbon--black-100, 0.3));
+
+    position: fixed;
+    top: clamp(
+      #{$carbon--spacing-03},
+      calc(var(--ccs-dashboard-grid-y) - #{to-rem(24px)}),
+      calc(100vh - #{to-rem(56px)})
+    );
+    left: clamp(
+      #{$carbon--spacing-03},
+      calc(var(--ccs-dashboard-grid-x) - #{to-rem(232px)}),
+      calc(100vw - #{to-rem(264px)})
+    );
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border: 1px solid $border-inverse;
+    background-color: $layer;
+    block-size: to-rem(48px);
+    color: $text-primary;
+    fill: currentColor;
+    gap: $carbon--spacing-05;
+    inline-size: to-rem(256px);
+    padding-inline: to-rem(15px);
+    pointer-events: none;
+
+    svg {
+      flex: none;
+    }
+  }
+
+  .#{$prefix}--dashboard-grid__lifted--rtl {
+    left: clamp(
+      #{$carbon--spacing-03},
+      calc(var(--ccs-dashboard-grid-x) - #{to-rem(24px)}),
+      calc(100vw - #{to-rem(264px)})
+    );
+  }
+
+  .#{$prefix}--dashboard-grid__name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  @media (forced-colors: active) {
+    .#{$prefix}--dashboard-grid__line {
+      background-color: Highlight;
+      forced-color-adjust: none;
+    }
+
+    .#{$prefix}--dashboard-grid__lifted {
+      border: 2px solid Highlight;
+    }
+
+    .#{$prefix}--dashboard-grid__item--held {
+      outline-color: GrayText;
+    }
+  }
+}
+
+@include exports("dashboard-grid") {
+  @include dashboard-grid;
+}

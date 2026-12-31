@@ -2004,6 +2004,97 @@
       "defaultKind": "text"
     },
     {
+      "component": "DashboardGrid",
+      "prop": "changeText",
+      "type": "(name: string) => string",
+      "default": "(name) => `Change ${name}`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "DashboardGrid",
+      "prop": "fullWidthText",
+      "type": "string",
+      "default": "Full width",
+      "defaultKind": "text"
+    },
+    {
+      "component": "DashboardGrid",
+      "prop": "halfText",
+      "type": "string",
+      "default": "Half",
+      "defaultKind": "text"
+    },
+    {
+      "component": "DashboardGrid",
+      "prop": "labelText",
+      "type": "string",
+      "default": "",
+      "defaultKind": "text"
+    },
+    {
+      "component": "DashboardGrid",
+      "prop": "movedText",
+      "type": "(name: string, position: number, total: number) => string",
+      "default": "(name, position, total) => `${name} moved, ${position} of ${total}`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "DashboardGrid",
+      "prop": "moveEarlierText",
+      "type": "string",
+      "default": "Move earlier",
+      "defaultKind": "text"
+    },
+    {
+      "component": "DashboardGrid",
+      "prop": "moveLaterText",
+      "type": "string",
+      "default": "Move later",
+      "defaultKind": "text"
+    },
+    {
+      "component": "DashboardGrid",
+      "prop": "quarterText",
+      "type": "string",
+      "default": "Quarter",
+      "defaultKind": "text"
+    },
+    {
+      "component": "DashboardGrid",
+      "prop": "removedText",
+      "type": "(name: string) => string",
+      "default": "(name) => `${name} removed`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "DashboardGrid",
+      "prop": "removeText",
+      "type": "string",
+      "default": "Remove",
+      "defaultKind": "text"
+    },
+    {
+      "component": "DashboardGrid",
+      "prop": "resizedText",
+      "type": "(name: string, width: string) => string",
+      "default": "(name, width) => `${name}, ${width.toLowerCase()}`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "DashboardGrid",
+      "prop": "threeQuartersText",
+      "type": "string",
+      "default": "Three quarters",
+      "defaultKind": "text"
+    },
+    {
+      "component": "DashboardGrid",
+      "prop": "widthText",
+      "type": "string",
+      "default": "Width",
+      "defaultKind": "text"
+    },
+    {
       "component": "DataGrid",
       "prop": "copyDescription",
       "type": "(rows: number, columns: number) => string",

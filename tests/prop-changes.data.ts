@@ -465,6 +465,15 @@ export const SETUPS: Record<string, Setup> = {
     },
     to: { value: { match: "any", items: [] } },
   },
+  DashboardGrid: {
+    props: { editing: true, tiles: [{ id: "a", width: 1 }] },
+    to: {
+      tiles: [
+        { id: "b", width: 2 },
+        { id: "a", width: 4 },
+      ],
+    },
+  },
   DataGrid: {
     props: { columns: [{ key: "name" }, { key: "size" }], rows: ROWS },
     to: { rows: MORE_ROWS },
