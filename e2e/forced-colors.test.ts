@@ -1897,6 +1897,43 @@ test("forced colors: disabled icons read GrayText", async ({
   expect(wrong).toEqual([]);
 });
 
+// The same for an enabled one.
+const iconPages: [string, (page: Page) => Promise<unknown>][] = [
+  ["fields", (page) => page.goto("/disabled-fields.html")],
+  ["FileField", (page) => page.goto("/file-field.html")],
+  ["TimePicker", (page) => page.goto("/time-picker-parse.html")],
+  ["DatePicker", (page) => page.goto("/date-picker-day-line.html")],
+];
+for (const [name, open] of iconPages) {
+  test(`forced colors: no icon keeps the theme's color, ${name}`, async ({
+    page,
+    browserName,
+  }) => {
+    test.skip(browserName === "webkit", "WebKit does not force colors");
+    await page.emulateMedia({ forcedColors: "active" });
+    await open(page);
+    await expect(page.locator("svg").first()).toBeAttached();
+    const { drawn, themed } = await page.evaluate(() => {
+      const token = getComputedStyle(document.documentElement)
+        .getPropertyValue("--cds-icon-primary")
+        .trim();
+      const probe = document.body.appendChild(document.createElement("i"));
+      probe.style.cssText = `forced-color-adjust: none; color: ${token}`;
+      const { color } = getComputedStyle(probe);
+      probe.remove();
+      const icons = [...document.querySelectorAll("svg")];
+      return {
+        drawn: icons.length,
+        themed: icons
+          .filter((icon) => getComputedStyle(icon).fill === color)
+          .map((icon) => icon.parentElement?.outerHTML),
+      };
+    });
+    expect(drawn).toBeGreaterThan(0);
+    expect(themed).toEqual([]);
+  });
+}
+
 test("prefers-contrast: more dots the focus outline", async ({ page }) => {
   await page.emulateMedia({ contrast: "more" });
   // A fresh document: the shared host page remounts fixtures in place, and

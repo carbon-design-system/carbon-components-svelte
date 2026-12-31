@@ -45,6 +45,8 @@
 
   .#{$prefix}--people-picker__chevron svg {
     fill: $icon-primary;
+
+    @include high-contrast-mode("icon-fill");
   }
 
   .#{$prefix}--people-picker__chevron--open {

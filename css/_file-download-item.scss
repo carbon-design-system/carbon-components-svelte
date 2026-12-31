@@ -54,6 +54,8 @@
 
   .#{$prefix}--file-download-item__download {
     fill: $icon-primary;
+
+    @include high-contrast-mode("icon-fill");
   }
 
   .#{$prefix}--file-download-item--disabled {
