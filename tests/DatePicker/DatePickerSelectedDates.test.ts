@@ -183,6 +183,17 @@ describe("DatePicker bind:selectedDates", () => {
     },
   );
 
+  it("is empty after leaving a range with one end picked", async () => {
+    render(DatePickerSelectedDates, { props: { datePickerType: "range" } });
+    await user.click(screen.getByLabelText("Start date"));
+    const picked = await clickDay(12);
+    expect(getDates()).toBe(picked.toDateString());
+
+    await user.click(document.body);
+    await waitFor(() => expect(getDates()).toBe(""));
+    expect(screen.getByLabelText("Start date")).toHaveValue("");
+  });
+
   it("follows a form reset", async () => {
     render(DatePickerSelectedDates, { props: { value: "01/15/2024" } });
     await waitFor(() =>
