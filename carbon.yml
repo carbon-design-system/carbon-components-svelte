@@ -3360,6 +3360,18 @@ assets:
         name: Documentation
         action: link
         url: https://svelte.carbondesignsystem.com/components/TimeRangePicker
+  time-slot-picker:
+    name: Time slot picker
+    status: stable
+    type: component
+    platform: web
+    framework: svelte
+    thumbnailPath: './thumbnails/time-slot-picker.svg'
+    demoLinks:
+      - type: other
+        name: Documentation
+        action: link
+        url: https://svelte.carbondesignsystem.com/components/TimeSlotPicker
   timeline:
     name: Timeline
     status: stable

@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="320px" height="180px" viewBox="0 0 320 180" version="1.1" xmlns="http://www.w3.org/2000/svg">
+    <title>time-slot-picker</title>
+    <g id="time-slot-picker" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <rect id="calendar" fill="var(--cds-layer, #f4f4f4)" x="44" y="30" width="99" height="120"></rect>
+        <rect id="month" fill="var(--cds-text-primary, #161616)" x="74" y="41" width="40" height="6"></rect>
+        <rect id="day-1" fill="var(--cds-text-disabled, #c6c6c6)" x="52" y="64" width="5" height="5"></rect>
+        <rect id="day-2" fill="var(--cds-text-disabled, #c6c6c6)" x="65" y="64" width="5" height="5"></rect>
+        <rect id="day-3" fill="var(--cds-text-disabled, #c6c6c6)" x="78" y="64" width="5" height="5"></rect>
+        <rect id="day-4" fill="var(--cds-text-disabled, #c6c6c6)" x="91" y="64" width="5" height="5"></rect>
+        <rect id="day-5" fill="var(--cds-text-disabled, #c6c6c6)" x="104" y="64" width="5" height="5"></rect>
+        <rect id="day-6" fill="var(--cds-text-disabled, #c6c6c6)" x="117" y="64" width="5" height="5"></rect>
+        <rect id="day-7" fill="var(--cds-text-disabled, #c6c6c6)" x="130" y="64" width="5" height="5"></rect>
+        <rect id="day-8" fill="var(--cds-text-disabled, #c6c6c6)" x="52" y="79" width="5" height="5"></rect>
+        <rect id="day-9" fill="var(--cds-text-primary, #161616)" x="65" y="79" width="5" height="5"></rect>
+        <rect id="day-10" fill="var(--cds-text-primary, #161616)" x="78" y="79" width="5" height="5"></rect>
+        <rect id="day-11" fill="var(--cds-text-primary, #161616)" x="91" y="79" width="5" height="5"></rect>
+        <rect id="day-12" fill="var(--cds-text-primary, #161616)" x="104" y="79" width="5" height="5"></rect>
+        <rect id="day-13" fill="var(--cds-text-primary, #161616)" x="117" y="79" width="5" height="5"></rect>
+        <rect id="day-14" fill="var(--cds-text-disabled, #c6c6c6)" x="130" y="79" width="5" height="5"></rect>
+        <rect id="day-15" fill="var(--cds-text-disabled, #c6c6c6)" x="52" y="94" width="5" height="5"></rect>
+        <rect id="day-16" fill="var(--cds-text-primary, #161616)" x="65" y="94" width="5" height="5"></rect>
+        <rect id="day-17" fill="var(--cds-text-primary, #161616)" x="78" y="94" width="5" height="5"></rect>
+        <rect id="picked" fill="var(--cds-background-brand, #0f62fe)" x="87" y="89" width="13" height="15"></rect>
+        <rect id="picked-day" fill="var(--cds-text-on-color, #ffffff)" x="91" y="94" width="5" height="5"></rect>
+        <rect id="day-19" fill="var(--cds-text-primary, #161616)" x="104" y="94" width="5" height="5"></rect>
+        <rect id="day-20" fill="var(--cds-text-primary, #161616)" x="117" y="94" width="5" height="5"></rect>
+        <rect id="day-21" fill="var(--cds-text-disabled, #c6c6c6)" x="130" y="94" width="5" height="5"></rect>
+        <rect id="day-22" fill="var(--cds-text-disabled, #c6c6c6)" x="52" y="109" width="5" height="5"></rect>
+        <rect id="day-23" fill="var(--cds-text-primary, #161616)" x="65" y="109" width="5" height="5"></rect>
+        <rect id="day-24" fill="var(--cds-text-primary, #161616)" x="78" y="109" width="5" height="5"></rect>
+        <rect id="day-25" fill="var(--cds-text-primary, #161616)" x="91" y="109" width="5" height="5"></rect>
+        <rect id="day-26" fill="var(--cds-text-primary, #161616)" x="104" y="109" width="5" height="5"></rect>
+        <rect id="day-27" fill="var(--cds-text-disabled, #c6c6c6)" x="117" y="109" width="5" height="5"></rect>
+        <rect id="day-28" fill="var(--cds-text-disabled, #c6c6c6)" x="130" y="109" width="5" height="5"></rect>
+        <rect id="day-29" fill="var(--cds-text-disabled, #c6c6c6)" x="52" y="124" width="5" height="5"></rect>
+        <rect id="day-30" fill="var(--cds-text-disabled, #c6c6c6)" x="65" y="124" width="5" height="5"></rect>
+        <rect id="day-31" fill="var(--cds-text-disabled, #c6c6c6)" x="78" y="124" width="5" height="5"></rect>
+        <rect id="day-32" fill="var(--cds-text-disabled, #c6c6c6)" x="91" y="124" width="5" height="5"></rect>
+        <rect id="day-33" fill="var(--cds-text-disabled, #c6c6c6)" x="104" y="124" width="5" height="5"></rect>
+        <rect id="day-34" fill="var(--cds-text-disabled, #c6c6c6)" x="117" y="124" width="5" height="5"></rect>
+        <rect id="day-35" fill="var(--cds-text-disabled, #c6c6c6)" x="130" y="124" width="5" height="5"></rect>
+        <rect id="heading" fill="var(--cds-text-primary, #161616)" x="164" y="34" width="68" height="7"></rect>
+        <rect id="zone" fill="var(--cds-text-disabled, #c6c6c6)" x="164" y="49" width="38" height="5"></rect>
+        <rect id="change" fill="var(--cds-link-primary, #0f62fe)" x="206" y="49" width="18" height="5"></rect>
+        <rect id="time-1" stroke="var(--cds-border-strong, #8d8d8d)" x="164.5" y="72.5" width="27" height="15"></rect>
+        <rect id="time-text-1" fill="var(--cds-text-secondary, #525252)" x="170" y="78" width="16" height="4"></rect>
+        <rect id="chosen" fill="var(--cds-background-brand, #0f62fe)" x="196" y="72" width="28" height="16"></rect>
+        <rect id="chosen-time" fill="var(--cds-text-on-color, #ffffff)" x="202" y="78" width="16" height="4"></rect>
+        <rect id="time-3" stroke="var(--cds-border-strong, #8d8d8d)" x="228.5" y="72.5" width="27" height="15"></rect>
+        <rect id="time-text-3" fill="var(--cds-text-secondary, #525252)" x="234" y="78" width="16" height="4"></rect>
+        <rect id="time-4" stroke="var(--cds-border-strong, #8d8d8d)" x="164.5" y="92.5" width="27" height="15"></rect>
+        <rect id="time-text-4" fill="var(--cds-text-secondary, #525252)" x="170" y="98" width="16" height="4"></rect>
+        <rect id="time-5" stroke="var(--cds-border-strong, #8d8d8d)" x="196.5" y="92.5" width="27" height="15"></rect>
+        <rect id="time-text-5" fill="var(--cds-text-secondary, #525252)" x="202" y="98" width="16" height="4"></rect>
+        <rect id="time-6" stroke="var(--cds-border-strong, #8d8d8d)" x="228.5" y="92.5" width="27" height="15"></rect>
+        <rect id="time-text-6" fill="var(--cds-text-secondary, #525252)" x="234" y="98" width="16" height="4"></rect>
+        <rect id="button" fill="var(--cds-button-primary, #0f62fe)" x="164" y="130" width="60" height="20"></rect>
+        <rect id="button-text" fill="var(--cds-text-on-color, #ffffff)" x="171" y="138" width="32" height="4"></rect>
+    </g>
+</svg>
