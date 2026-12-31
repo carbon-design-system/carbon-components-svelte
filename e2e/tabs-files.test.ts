@@ -47,6 +47,20 @@ test.describe("Tabs for open files", () => {
     await expect(list).toContainText("20");
   });
 
+  for (const query of ["list", "scroll", "list&rtl", "scroll&rtl"]) {
+    test(`an unsaved tab out of view doesn't widen the page (${query})`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 760, height: 600 });
+      await page.goto(`/tabs-files.html?variant=many&unsaved=bollard&${query}`);
+      await expect(page.locator("#bollard")).toContainText("not saved");
+      const over = await page.evaluate(
+        () => document.documentElement.scrollWidth - window.innerWidth,
+      );
+      expect(over).toBe(0);
+    });
+  }
+
   test("keeps the selected tab in view when the row gets narrower", async ({
     page,
   }) => {
