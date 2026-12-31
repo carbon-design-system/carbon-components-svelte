@@ -239,9 +239,9 @@ function describeOther(date, { locale, dateFormat, text, otherText }) {
  * Builds the read-back of one picker. It takes the text the user last
  * `typed` in an input and the text it `committed`.
  *
- * With `always`, each date gets a text. When the `typed` date reads
- * differently with its day and month swapped, and the swapped date could
- * also be picked, `other` offers that one. Without `always`, only such a
+ * With `always`, each date gets a text. When the `typed` text gives another
+ * date with its day and month swapped, and that date could also be picked,
+ * `other` offers it. Without `always`, only such a
  * date gets a text, and no offer. A text that isn't a date is silent: a
  * draft is not an error.
  *
@@ -252,6 +252,7 @@ export function createReadBack({
   dateFormat,
   locale,
   parseDate: parse,
+  readTyped,
   always,
   swappable,
   text: format,
@@ -266,21 +267,30 @@ export function createReadBack({
       dateFormat,
     );
 
-  /** @param {string} typed @param {Date} date */
-  function otherReading(typed, date) {
-    if (!swappable || typed === "") return undefined;
-    const typedDate = read(typed);
+  /** @param {string} typed @returns {import("./typed-date.js").TypedDate} */
+  function readInFormat(typed) {
+    const date = read(typed);
+    return {
+      date,
+      other: date && swappable ? swapDayAndMonth(date) : undefined,
+    };
+  }
+
+  /** @param {string} typed @param {Date} date @param {HTMLInputElement} input */
+  function otherReading(typed, date, input) {
+    if (typed === "") return undefined;
+    const { date: typedDate, other } =
+      readTyped?.(typed, input) ?? readInFormat(typed);
     if (!typedDate || compareDays(typedDate, date) !== 0) return undefined;
-    const swapped = swapDayAndMonth(date);
-    return swapped && (!isEnabled || isEnabled(swapped)) ? swapped : undefined;
+    return other && (!isEnabled || isEnabled(other)) ? other : undefined;
   }
 
   return {
     replacesHelper: always,
-    read(typed, committed) {
+    read(typed, committed, input) {
       const date = committed === "" ? undefined : read(committed);
       if (!date) return null;
-      const swapped = otherReading(typed, date);
+      const swapped = otherReading(typed, date, input);
       if (!always && !swapped) return null;
       const text = format(date, locale);
       if (!always || !swapped || !text) return { text };

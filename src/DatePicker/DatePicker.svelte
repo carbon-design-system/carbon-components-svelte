@@ -319,7 +319,8 @@
 
   /**
    * Parse typed text into a date. Receives the text and `dateFormat`;
-   * return `undefined` for text that isn't a date.
+   * return `undefined` for text that isn't a date. Without it, a field with a
+   * calendar also reads dates in other ways than `dateFormat`.
    * @type {undefined | ((text: string, format: string) => Date | undefined)}
    */
   export let parseDate = undefined;
@@ -696,6 +697,11 @@
    * @type {import("svelte/store").Writable<[string | undefined, string | undefined]>}
    */
   const closedTexts = writable([undefined, undefined]);
+  /**
+   * Whether the calendar has no such day, in the first and the second input.
+   * @type {import("svelte/store").Writable<[boolean | undefined, boolean | undefined]>}
+   */
+  const missingDays = writable([undefined, undefined]);
   const sharedClearable = writable(clearable);
   const sharedClearButtonLabelText = writable(clearButtonLabelText);
   /**
@@ -1388,6 +1394,7 @@
     conjunction: sharedConjunction,
     unreadTexts,
     closedTexts,
+    missingDays,
     formatExample,
     setFieldError,
     clearable: sharedClearable,
@@ -1535,7 +1542,7 @@
           mode: /** @type {import("./calendar.js").CalendarMode} */ ($mode),
           rtl: isRtl,
           /** @type {import("./calendar.js").CalendarOptions["onUnread"]} */
-          onUnread: (field, text, closed) => {
+          onUnread: (field, text, closed, missing) => {
             const closedText =
               closed &&
               disabledDateText(
@@ -1547,6 +1554,9 @@
             );
             closedTexts.update(([from, to]) =>
               field === inputRefTo ? [from, closedText] : [closedText, to],
+            );
+            missingDays.update(([from, to]) =>
+              field === inputRefTo ? [from, missing] : [missing, to],
             );
           },
           /** @type {import("./calendar.js").CalendarOptions["onNavigate"]} */
@@ -1693,6 +1703,7 @@
     prevAppliedOptions = {};
     unreadTexts.set([undefined, undefined]);
     closedTexts.set([undefined, undefined]);
+    missingDays.set([undefined, undefined]);
     calendarEpoch += 1;
   }
 
@@ -1787,6 +1798,7 @@
           dateFormat,
           locale,
           parseDate,
+          readTyped: engine?.readTyped,
           always: readBack === "always",
           swappable: hasTwoReadings,
           text: readBackText,

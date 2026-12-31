@@ -7,6 +7,8 @@
     "single";
   export let displayFormat: ComponentProps<DatePicker>["displayFormat"] =
     undefined;
+  export let config: Partial<ComponentProps<DatePicker>> = {};
+  export let field: Partial<ComponentProps<DatePickerInput>> = {};
   export let value = "";
   export let valueFrom = "";
   export let valueTo = "";
@@ -21,8 +23,9 @@
     bind:valueFrom
     bind:valueTo
     on:change={(e) => onchange?.(e)}
+    {...config}
   >
-    <DatePickerInput labelText="Start" />
+    <DatePickerInput labelText="Start" {...field} />
     {#if datePickerType === "range"}
       <DatePickerInput labelText="End" />
     {/if}

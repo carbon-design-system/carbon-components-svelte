@@ -1,4 +1,5 @@
 import type { CalendarLocale } from "./calendar-dates.js";
+import type { TypedDate } from "./typed-date.js";
 
 export type CalendarMode =
   "single" | "multiple" | "range" | "week" | "month" | "quarter" | "year";
@@ -99,11 +100,13 @@ export interface CalendarOptions extends Partial<
    * Reports a field's typed text that isn't a date, and `undefined` once
    * that no longer applies. `closed` is set for a date that a rule disables
    * with a reason: that reason, and the next day that can be picked.
+   * `missing` is `true` for a date the calendar doesn't have.
    */
   onUnread?: (
     input: HTMLInputElement,
     text: string | undefined,
     closed?: { reason: string; next: Date | undefined },
+    missing?: boolean,
   ) => void;
   parseDate?: (value: string, format: string) => Date | undefined;
   /**
@@ -165,6 +168,8 @@ export interface CalendarInstance {
    * field that shows its date.
    */
   unreadText(input: HTMLInputElement): string | undefined;
+  /** What a text typed in `input` would be read as. */
+  readTyped(text: string, input: HTMLInputElement): TypedDate;
   /**
    * Applies what was typed in a field, if it differs from what the field
    * held. Text that isn't a date stays, and `onUnread` reports it.

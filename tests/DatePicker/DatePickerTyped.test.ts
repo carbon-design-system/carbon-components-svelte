@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/svelte";
+import { fireEvent, render, screen } from "@testing-library/svelte";
 import { attemptSubmit } from "../utils/attempt-submit";
 import { user } from "../utils/user";
 import DatePicker from "./DatePickerTyped.test.svelte";
@@ -23,7 +23,7 @@ async function retype(label: string, text: string) {
 
 describe("DatePicker typed text", () => {
   describe.each(Object.entries(LEAVE))("after %s", (_, leave) => {
-    it.each(["31/12/2026", "02/30/2026", "tomorrow", "12/24/2026 or later"])(
+    it.each(["45/13/2026", "tomorrow", "12/24/2026 or later"])(
       "keeps %s and says it isn't a date",
       async (text) => {
         const onchange = vi.fn();
@@ -133,7 +133,7 @@ describe("DatePicker typed text", () => {
 
   it("blocks submission until the text is a date", async () => {
     render(DatePicker);
-    const input = await retype("Start", "31/12/2026");
+    const input = await retype("Start", "45/13/2026");
     await user.tab();
     expect(await attemptSubmit()).toBe(false);
 
@@ -145,9 +145,9 @@ describe("DatePicker typed text", () => {
 
   it("reads every date of a multiple picker, or none", async () => {
     render(DatePicker, { datePickerType: "multiple" });
-    const input = await retype("Start", "12/24/2026, 31/12/2026");
+    const input = await retype("Start", "12/24/2026, 45/13/2026");
     await user.tab();
-    expect(input).toHaveValue("12/24/2026, 31/12/2026");
+    expect(input).toHaveValue("12/24/2026, 45/13/2026");
     expect(input).toBeInvalid();
 
     await retype("Start", "12/24/2026, 2026-12-31");
@@ -170,5 +170,132 @@ describe("DatePicker typed text", () => {
     await user.tab();
     expect(input).toHaveValue("December 24, 2026");
     expect(screen.getByRole("status")).toHaveTextContent("12/24/2026");
+  });
+});
+
+describe("DatePicker dates in other ways than the format", () => {
+  const status = () => screen.getByRole("status").textContent;
+  const readBack = (input: HTMLElement) =>
+    input
+      .closest(".bx--date-picker-container")
+      ?.querySelector("[id^='readback-']")?.textContent;
+
+  // Only the date, so that the timers of the calendar and `user` run.
+  beforeEach(() => {
+    vi.useFakeTimers({ now: new Date(2026, 11, 2, 15), toFake: ["Date"] });
+  });
+  afterEach(() => vi.useRealTimers());
+
+  it.each([
+    ["12/14/2026", "12/14/2026", "Monday, in 12 days"],
+    ["24 dec", "12/24/2026", "Thursday, in 22 days"],
+    ["2026-12-16T09:00:00Z", "12/16/2026", "Wednesday, in 14 days"],
+    [
+      "04/11",
+      "04/11/2027",
+      "Sunday, in 4 months. Or did you mean Nov 4, 2027?",
+    ],
+    ["nov 4", "11/04/2027", "Thursday, in 11 months"],
+  ])("shows %s as %s, with %s", async (text, shown, line) => {
+    render(DatePicker, { config: { readBack: "always" } });
+    const input = await retype("Start", text);
+    await user.tab();
+    expect(input).toHaveValue(shown);
+    expect(status()).toBe(shown);
+    await vi.waitFor(() => expect(readBack(input)).toBe(line));
+  });
+
+  it("offers the other reading in its own year", async () => {
+    vi.setSystemTime(new Date(2027, 5, 1));
+    render(DatePicker, { config: { readBack: "always" } });
+    const input = await retype("Start", "04/11");
+    await user.tab();
+    expect(input).toHaveValue("04/11/2028");
+    await user.click(
+      await screen.findByRole("button", { name: /Nov 4, 2027/ }),
+    );
+    expect(input).toHaveValue("11/04/2027");
+  });
+
+  it("keeps a day that can't be picked, and doesn't take its other reading", async () => {
+    render(DatePicker, {
+      config: {
+        readBack: "always",
+        disabledDates: [
+          { from: "04/01/2027", to: "04/30/2027", reason: "Closed in April" },
+        ],
+      },
+    });
+    const input = await retype("Start", "4.11.");
+    await user.tab();
+    expect(input).toHaveValue("4.11.");
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Closed in April. The next free day is May 1",
+    );
+  });
+
+  it.each([
+    [{}, "This day doesn't exist"],
+    [{ patternInvalidText: "Kein Datum" }, "Kein Datum"],
+    [
+      { patternInvalidText: "Kein Datum", noSuchDayText: "Gibt es nicht" },
+      "Gibt es nicht",
+    ],
+  ])("says that a day doesn't exist with %j", async (field, message) => {
+    render(DatePicker, { field });
+    const input = await retype("Start", "02/30/2027");
+    await user.tab();
+    expect(input).toHaveValue("02/30/2027");
+    expect(screen.getByRole("alert")).toHaveTextContent(message);
+
+    await retype("Start", "02/28/2027");
+    await user.tab();
+    expect(input).toBeValid();
+  });
+
+  it("counts the end of a range from its start", async () => {
+    render(DatePicker, { datePickerType: "range" });
+    await retype("Start", "dec 20, 2027");
+    await user.tab();
+    await retype("End", "jan 5");
+    await user.tab();
+    expect(status()).toBe("12/20/2027|01/05/2028");
+  });
+
+  it.each([
+    ["Dec 24, 2026, Dec 28, 2026", "12/24/2026, 12/28/2026"],
+    ["Thu, Dec 24, 2026, 28 dec", "12/24/2026, 12/28/2026"],
+    ["12/24, 12/28", "12/24/2026, 12/28/2026"],
+  ])("reads a list with commas in its dates: %s", async (text, shown) => {
+    render(DatePicker, { datePickerType: "multiple" });
+    const input = await retype("Start", text);
+    await user.tab();
+    expect(input).toHaveValue(shown);
+  });
+
+  it("follows the order of displayFormat", async () => {
+    render(DatePicker, { displayFormat: "j F Y" });
+    const input = await retype("Start", "4.11.2027");
+    await user.tab();
+    expect(input).toHaveValue("4 November 2027");
+    expect(status()).toBe("11/04/2027");
+  });
+
+  it("leaves every text to a custom `parseDate`", async () => {
+    render(DatePicker, { config: { parseDate: () => undefined } });
+    const input = await retype("Start", "24 dec");
+    await user.tab();
+    expect(input).toHaveValue("24 dec");
+    expect(input).toBeInvalid();
+  });
+
+  it("sets a pasted date on Enter, before the next one submits", async () => {
+    render(DatePicker);
+    const input = await retype("Start", " ");
+    await user.clear(input);
+    await fireEvent.input(input, { target: { value: "24 dec 2026" } });
+    await user.keyboard("{Enter}");
+    expect(status()).toBe("12/24/2026");
+    expect(await attemptSubmit()).toBe(true);
   });
 });

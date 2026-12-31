@@ -25,12 +25,16 @@ import {
   markCalendarEvent,
 } from "./calendar-registry.js";
 import { DAY_STATE_CLASSES, dayState } from "./day-state.js";
+import { readTypedDate } from "./typed-date.js";
 
 /**
  * A day or a month, quarter or year cell, stamped with its date and its
  * index in its grid.
  * @typedef {import("./calendar.js").DayElement & { $i: number }} Cell
  */
+
+/** @typedef {{ dates?: Date[]; missing?: boolean }} Typed */
+
 const PREV_ARROW =
   '<svg width="16px" height="16px" viewBox="0 0 16 16"><polygon points="5,8 10,3 10.7,3.7 6.4,8 10.7,12.3 10,13 "/><rect width="16" height="16" style="fill: none" /></svg>';
 const NEXT_ARROW =
@@ -260,15 +264,18 @@ export function createCalendarEngine(element, userConfig = {}) {
   self.unreadText = (/** @type {HTMLInputElement} */ input) =>
     unread.get(input);
 
-  /** @param {HTMLInputElement} input @param {string} [text] */
-  function setUnread(input, text) {
+  /**
+   * @param {HTMLInputElement} input
+   * @param {string} [text]
+   * @param {Typed} [typed] What `text` was read as.
+   */
+  function setUnread(input, text, typed = {}) {
     if (text === undefined) {
       if (!unread.delete(input)) return;
     } else {
       unread.set(input, text);
     }
-    const closed =
-      text === undefined ? undefined : closedDate(parseTyped(text));
+    const closed = closedDate(typed.dates);
     config.onUnread?.(
       input,
       text,
@@ -276,6 +283,7 @@ export function createCalendarEngine(element, userConfig = {}) {
         reason: /** @type {string} */ (closedBy(closed)?.reason),
         next: findDay(closed, 1, isOpenDay),
       },
+      typed.missing,
     );
   }
 
@@ -2700,24 +2708,83 @@ export function createCalendarEngine(element, userConfig = {}) {
   }
 
   /**
-   * The dates typed in an input. `undefined` if any of it isn't a date.
+   * One typed date. A custom `parseDate` is the only one that reads it.
    *
    * @param {string} text
-   * @returns {Date[] | undefined}
+   * @param {{ after?: Date; needsFullYear?: boolean }} [options]
+   * @returns {import("./typed-date.js").TypedDate}
    */
-  function parseTyped(text) {
+  function readDate(text, options) {
     const format = config.altInput ? config.altFormat : config.dateFormat;
+    const exact = parseTypedDate(text, parseContext, format);
+    if (
+      config.parseDate ||
+      !(isRange || isMultiple || pickerMode === "single")
+    ) {
+      return { date: exact };
+    }
+    const read = readTypedDate(text, {
+      format,
+      locale: config.locale,
+      l10n: self.l10n,
+      today: new Date(),
+      min: config._minDate,
+      max: config._maxDate,
+      ...options,
+    });
+    if (!exact) return read ?? {};
+    const same = read?.date && compareDays(read.date, exact) === 0;
+    return { date: exact, other: same ? read.other : undefined };
+  }
+
+  /** @param {HTMLInputElement} input */
+  const startOf = (input) =>
+    input === secondInput ? rangeEnds()[0] : undefined;
+
+  /**
+   * @param {string} text
+   * @param {HTMLInputElement} input
+   */
+  self.readTyped = (text, input) => readDate(text, { after: startOf(input) });
+
+  /**
+   * The dates typed in an input. No `dates` if any of it isn't one.
+   *
+   * @param {string} text
+   * @param {HTMLInputElement} input
+   * @returns {Typed}
+   */
+  function parseTyped(text, input) {
     const separator = isMultiple
       ? config.conjunction
       : isRange && !secondInput && self.l10n.rangeSeparator;
+    const parts = separator ? text.split(separator) : [text];
+    /** @type {Date[]} */
     const dates = [];
-    for (const part of separator ? text.split(separator) : [text]) {
-      if (part.trim() === "") continue;
-      const date = parseTypedDate(part, parseContext, format);
-      if (!date) return undefined;
-      dates.push(date);
+    for (let i = 0; i < parts.length;) {
+      if (parts[i].trim() === "") {
+        i++;
+        continue;
+      }
+      const after = isRange && !secondInput ? dates[0] : startOf(input);
+      let read = readDate(parts[i], { after });
+      let count = 1;
+      // "Thu, Dec 24, 2026" has the separator of a list in it, twice.
+      for (let more = isMultiple ? 3 : 1; more > 1; more--) {
+        if (i + more > parts.length) continue;
+        const joined = parts.slice(i, i + more).join(separator || "");
+        const whole = readDate(joined, { needsFullYear: true });
+        if (whole.date) {
+          read = whole;
+          count = more;
+          break;
+        }
+      }
+      if (!read.date) return { missing: read.missing };
+      dates.push(read.date);
+      i += count;
     }
-    return dates;
+    return { dates };
   }
 
   /**
@@ -2729,15 +2796,15 @@ export function createCalendarEngine(element, userConfig = {}) {
    */
   function commitTypedValue(input, always = true) {
     const text = input.value;
-    const typed = parseTyped(text);
-    const closed = closedDate(typed);
-    const dates = closed ? undefined : typed;
+    const typed = parseTyped(text, input);
+    const closed = closedDate(typed.dates);
+    const dates = closed ? undefined : typed.dates;
     const wasUnread = unread.has(input);
     const before = rangeEnds().map(Number);
     if (dates) {
       setUnread(input);
     } else {
-      setUnread(input, text);
+      setUnread(input, text, typed);
       report(`${closed ? "Disabled" : "Invalid"} date provided: ${text}`);
     }
     if (!secondInput) {
@@ -2770,7 +2837,7 @@ export function createCalendarEngine(element, userConfig = {}) {
     const kept = unread.get(input);
     // Typing hid the error, and the text is the same again.
     if (kept !== undefined && kept.trimEnd() === text) {
-      return setUnread(input, kept);
+      return setUnread(input, kept, parseTyped(kept, input));
     }
     if (kept === undefined && text === fieldText(input)) return;
     commitTypedValue(input, false);
