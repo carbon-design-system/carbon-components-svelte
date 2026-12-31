@@ -3,9 +3,15 @@
     Breakpoint,
     Content,
     Header,
+    HeaderAction,
     HeaderGlobalAction,
+    HeaderPanelLink,
+    HeaderPanelLinks,
     HeaderSwitcher,
     HeaderUtilities,
+    ProfileMenu,
+    ProfileMenuItem,
+    ProfileMenuList,
     SideNav,
     SideNavItems,
     SideNavLink,
@@ -14,10 +20,13 @@
   } from "carbon-components-svelte";
   import Maximize from "carbon-icons-svelte/lib/Maximize.svelte";
 
-  const switcher = new URLSearchParams(location.search).get("switcher");
-  const accounts = Array.from({ length: 4 }, (_, id) => ({
+  const params = new URLSearchParams(location.search);
+  const switcher = params.get("switcher");
+  const long = params.get("long");
+  const accounts = Array.from({ length: 14 }, (_, id) => ({
     id,
     text: `Account ${id + 1}`,
+    description: `${2041177 + 7919 * id}`,
   }));
 
   let expanded = false;
@@ -83,6 +92,25 @@
         {#if switcher === "narrow"}
           <HeaderSwitcher items={accounts} selectedId={0} />
         {/if}
+        <HeaderUtilities>
+          {#if long === "ProfileMenu"}
+            <ProfileMenu>
+              <ProfileMenuList>
+                {#each accounts as { id, text } (id)}
+                  <ProfileMenuItem>{text}</ProfileMenuItem>
+                {/each}
+              </ProfileMenuList>
+            </ProfileMenu>
+          {:else if long === "HeaderAction"}
+            <HeaderAction anchored transition={false}>
+              <HeaderPanelLinks>
+                {#each accounts as { id, text } (id)}
+                  <HeaderPanelLink href="#{id}">{text}</HeaderPanelLink>
+                {/each}
+              </HeaderPanelLinks>
+            </HeaderAction>
+          {/if}
+        </HeaderUtilities>
       </Header>
       <SideNav bind:isOpen={narrowOpen} ariaLabel="Narrow nav">
         <SideNavItems>

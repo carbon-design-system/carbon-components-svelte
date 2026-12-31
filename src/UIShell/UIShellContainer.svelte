@@ -42,6 +42,12 @@
   /** @type {import("svelte/store").Writable<number | undefined>} */
   const containerWidth = writable(undefined);
 
+  /**
+   * The menus of the header end inside the container.
+   * @type {number | undefined}
+   */
+  let innerHeight;
+
   // Its own nav state, so two shells on a page don't open, collapse or
   // switch to mobile together, and neither touches the page-wide stores.
   /** @type {import("./nav-store.js").NavStores} */
@@ -59,6 +65,7 @@
       // rather than collapsing its nav for a frame nobody sees.
       if (!entry.contentRect.width) return;
       containerWidth.set(Math.round(entry.contentRect.width));
+      innerHeight = ref?.clientHeight;
     });
     return () => {
       unobserve();
@@ -80,6 +87,7 @@
   class:bx--ui-shell-container={true}
   class:bx--ui-shell-container--expanded={expanded}
   style:height={expanded ? undefined : toCssLength(height)}
+  style:--ccs-shell-height={innerHeight ? `${innerHeight}px` : undefined}
   {...$$restProps}
 >
   <slot />

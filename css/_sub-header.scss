@@ -209,7 +209,7 @@
     // The list is part of the panel, which grows with it.
     .#{$prefix}--search-menu__menu--inline {
       position: static;
-      max-height: calc(100vh - #{to-rem(192px)});
+      max-height: calc(var(--ccs-shell-height, 100vh) - #{to-rem(192px)});
       box-shadow: none;
     }
   }
