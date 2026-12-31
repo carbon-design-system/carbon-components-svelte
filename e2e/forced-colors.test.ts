@@ -658,6 +658,25 @@ test.describe("forced colors", () => {
     }
   });
 
+  test("only the focus ring draws a second line around a selectable tag", async ({
+    page,
+  }) => {
+    const rest =
+      ".bx--tag--selectable:not(.bx--tag--selectable-selected):not(.bx--tag--disabled)";
+    expect((await style(page, rest)).outline).toMatch(/^none /);
+    await page.focus(rest);
+    const focused = await style(page, rest);
+    expect(focused.outline).toBe("solid 2px");
+    expect(focused.outlineColor).toBe(system.CanvasText);
+
+    const disabled = await style(
+      page,
+      ".bx--tag--selectable-selected.bx--tag--disabled",
+    );
+    expect(disabled.outline).toBe("solid 1px");
+    expect(disabled.outlineColor).toBe(system.GrayText);
+  });
+
   // Forced colors leave an SVG fill alone, so the icon's token blue would
   // stay on a dark Canvas.
   test("clickable tile icons follow the tile's text, or GrayText when disabled", async ({

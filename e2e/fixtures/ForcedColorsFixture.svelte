@@ -168,6 +168,7 @@
 
   <SelectableTag selected>Selected tag</SelectableTag>
   <SelectableTag>Tag</SelectableTag>
+  <SelectableTag selected disabled>Disabled selected tag</SelectableTag>
 
   <ContentSwitcher selectedIndex={0}>
     <Switch text="Selected switch" />
