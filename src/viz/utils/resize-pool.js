@@ -19,9 +19,23 @@ function flush() {
   pending.clear();
 }
 
+/**
+ * With `display: none`, such as in a tab that isn't open. An empty element
+ * that shows is 0 by 0 too, but has a box.
+ * @param {ResizeObserverEntry} entry
+ */
+function isHidden({ contentRect, target }) {
+  return (
+    contentRect.width === 0 &&
+    contentRect.height === 0 &&
+    target.getClientRects().length === 0
+  );
+}
+
 /** @param {ResizeObserverEntry[]} entries */
 function onResize(entries) {
   for (const entry of entries) {
+    if (isHidden(entry)) continue;
     pending.set(entry.target, {
       width: entry.contentRect.width,
       height: entry.contentRect.height,
@@ -33,9 +47,10 @@ function onResize(entries) {
 
 /**
  * Call `callback` with the content size of `node` whenever it changes, at
- * most once per frame. Returns a function that stops observing. The shared
- * observer is created by the first caller and disconnected by the last. Does
- * nothing where `ResizeObserver` is unavailable.
+ * most once per frame. A hidden `node` keeps its last size. Returns a
+ * function that stops observing. The shared observer is created by the first
+ * caller and disconnected by the last. Does nothing where `ResizeObserver` is
+ * unavailable.
  *
  * @param {Element} node
  * @param {(width: number, height: number) => void} callback
