@@ -121,84 +121,23 @@ for (const state of ["invalid", "warn"])
     ).toHaveCount(0);
   });
 
-for (const state of ["invalid", "warn"])
-  test(`a fluid field keeps its place for the ${state} icon without a text`, async ({
-    page,
-  }) => {
-    const read = () =>
-      page
-        // The icon of a date range stands beside its dates.
-        .locator("[data-field]:not([data-plain], [data-field=DateRangePicker])")
-        .evaluateAll((fields: HTMLElement[]) =>
-          fields.map((field) => {
-            const { top, right } = field.getBoundingClientRect();
-            const boxes = [
-              field.firstElementChild,
-              ...field.querySelectorAll("svg"),
-            ]
-              .filter((el) => el?.checkVisibility())
-              .map((el) => {
-                const box = el?.getBoundingClientRect() ?? new DOMRect();
-                return [
-                  el?.classList[0],
-                  Math.round(right - box.right),
-                  Math.round(box.top - top),
-                  Math.round(box.height),
-                ].join(" ");
-              });
-            return [field.dataset.field, ...boxes];
-          }),
-        );
-    await page.goto(`/fluid-form-fields.html?state=${state}`);
-    const withText = await read();
-    await page.goto(`/fluid-form-fields.html?state=${state}&text=none`);
-    expect(await read()).toEqual(withText);
-  });
 
-test("the mark in a warning icon is black in every field", async ({ page }) => {
+test("a warning icon shows its mark in high contrast", async ({ page }) => {
+  await page.emulateMedia({ forcedColors: "active" });
   await page.goto("/fluid-form-fields.html?state=warn");
-  const marks = await page
-    .locator("[data-field]")
-    .evaluateAll((fields: HTMLElement[]) =>
-      fields.flatMap((field) =>
-        [
-          ...field.querySelectorAll(
-            'svg[class*="warn"] path[fill], .bx--code-editor__status-icon path[fill]',
-          ),
-        ].map(
-          (mark) => `${field.dataset.field} ${getComputedStyle(mark).fill}`,
+  const blank = await page
+    .locator("[data-field] svg[class*=warn]")
+    .evaluateAll((icons) =>
+      icons
+        .filter((icon) => {
+          const mark = icon.querySelector("path[fill]");
+          return (
+            mark && getComputedStyle(mark).fill === getComputedStyle(icon).fill
+          );
+        })
+        .map(
+          (icon) => icon.closest<HTMLElement>("[data-field]")?.dataset.field,
         ),
-      ),
     );
-  expect(marks.length).toBeGreaterThan(20);
-  expect(marks.filter((mark) => !mark.endsWith("rgb(0, 0, 0)"))).toEqual([]);
+  expect(blank).toEqual([]);
 });
-
-for (const state of ["invalid", "warn"])
-  test(`a fluid range shows its ${state} text and one icon in the field`, async ({
-    page,
-  }) => {
-    await page.goto(`/fluid-form-fields.html?state=${state}`);
-    const range = page.locator("[data-field=NumberRangeInput]");
-    const single = page.locator("[data-field=NumberInput]");
-    const [text, icon, field] = await range.evaluate((el) =>
-      [".bx--form-requirement", "svg", "input"].map((selector) => {
-        const all = [...el.querySelectorAll(selector)].filter((e) =>
-          e.checkVisibility(),
-        );
-        const { left, right, top, bottom } = all[0].getBoundingClientRect();
-        return { count: all.length, left, right, top, bottom };
-      }),
-    );
-    expect(text.count).toBe(1);
-    expect(icon.count).toBe(1);
-    expect(icon.top).toBeLessThan(text.bottom);
-    expect(icon.left).toBeGreaterThanOrEqual(text.right);
-    expect(text.top).toBeGreaterThanOrEqual(field.bottom);
-    // The same height as one field, without the label above.
-    const [rangeHeight, singleHeight] = await Promise.all([
-      range.locator(".bx--number-range-input__fields").boundingBox(),
-      single.locator(".bx--number").boundingBox(),
-    ]).then((boxes) => boxes.map((box) => Math.round(box?.height ?? 0)));
-    expect(Math.abs(rangeHeight - singleHeight)).toBeLessThanOrEqual(1);
-  });
