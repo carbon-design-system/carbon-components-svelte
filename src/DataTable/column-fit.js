@@ -109,6 +109,8 @@ export function measureColumns(table) {
     }
   }
 
+  // With a sticky header, the table is at least as wide as its box.
+  override(table, "min-width", "0");
   override(table, "width", "max-content");
   const oneLine = cells.map((cell) => cell.getBoundingClientRect().width);
   override(table, "width", "min-content");

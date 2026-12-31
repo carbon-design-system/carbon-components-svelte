@@ -73,7 +73,7 @@
     {#if has("toolbar")}
       <Toolbar>
         <ToolbarContent>
-          <ToolbarSearch />
+          <ToolbarSearch shouldFilterRows />
           <ToolbarColumnSettings bind:headers />
         </ToolbarContent>
       </Toolbar>

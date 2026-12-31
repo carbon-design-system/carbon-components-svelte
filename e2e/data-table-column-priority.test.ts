@@ -75,6 +75,19 @@ test("columns follow the table's width, and the event names them", async ({
   ).toBeVisible();
 });
 
+test("a search under a sticky header keeps the columns that have room", async ({
+  page,
+}) => {
+  await page.goto("/data-table-column-priority.html?width=960&toolbar&sticky");
+  const before = await page.evaluate(read);
+  await page.getByRole("searchbox").fill("ledger");
+  await expect(page.locator("tr[data-row]")).toHaveCount(1);
+  await page.getByRole("searchbox").fill("");
+  await expect(page.locator("tr[data-row]")).toHaveCount(3);
+  const { names } = await page.evaluate(read);
+  expect(names).toEqual(before.names);
+});
+
 test("columns leave when the content gets wider", async ({ page }) => {
   await page.goto("/data-table-column-priority.html?width=680");
   const before = await page.evaluate(read);
