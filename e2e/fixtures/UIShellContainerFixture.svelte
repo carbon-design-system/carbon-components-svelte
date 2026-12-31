@@ -4,6 +4,7 @@
     Content,
     Header,
     HeaderGlobalAction,
+    HeaderSwitcher,
     HeaderUtilities,
     SideNav,
     SideNavItems,
@@ -12,6 +13,12 @@
     UIShellContainer,
   } from "carbon-components-svelte";
   import Maximize from "carbon-icons-svelte/lib/Maximize.svelte";
+
+  const switcher = new URLSearchParams(location.search).get("switcher");
+  const accounts = Array.from({ length: 4 }, (_, id) => ({
+    id,
+    text: `Account ${id + 1}`,
+  }));
 
   let expanded = false;
   let wideOpen = false;
@@ -35,6 +42,9 @@
       bind:isSideNavOpen={wideOpen}
     >
       <HeaderUtilities>
+        {#if switcher === "wide"}
+          <HeaderSwitcher items={accounts} selectedId={0} />
+        {/if}
         <HeaderGlobalAction
           iconDescription={expanded ? "Return to page" : "Expand"}
           tooltipAlignment="end"
@@ -69,7 +79,11 @@
         companyName="Acme"
         platformName="Narrow"
         bind:isSideNavOpen={narrowOpen}
-      />
+      >
+        {#if switcher === "narrow"}
+          <HeaderSwitcher items={accounts} selectedId={0} />
+        {/if}
+      </Header>
       <SideNav bind:isOpen={narrowOpen} ariaLabel="Narrow nav">
         <SideNavItems>
           <SideNavLink href="#narrow" text="Narrow link" />

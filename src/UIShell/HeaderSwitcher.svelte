@@ -225,16 +225,19 @@
 
   $: if (isOpen && items) tick().then(alignMenu);
 
-  // A menu that runs past the window lines up with the trigger's end instead.
+  // A menu that runs past the header lines up with the trigger's end instead.
   function alignMenu() {
     if (!(ref && refMenu)) return;
     const rtl = getComputedStyle(ref).direction === "rtl";
     const { left, right } = ref.getBoundingClientRect();
+    const header = (
+      ref.closest(".bx--header") ?? document.documentElement
+    ).getBoundingClientRect();
     const { align } = fitEdgeMenu({
-      before: left,
-      after: right,
+      before: left - header.left,
+      after: right - header.left,
       size: refMenu.offsetWidth,
-      max: document.documentElement.clientWidth,
+      max: header.width,
       align: rtl ? "end" : "start",
     });
     alignEnd = align === (rtl ? "start" : "end");
