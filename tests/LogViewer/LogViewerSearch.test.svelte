@@ -10,6 +10,7 @@
   export let searchText = "";
   export let matchesOnly = false;
   export let minLevel: Props["minLevel"] = undefined;
+  export let filter: Props["filter"] = undefined;
   export let matches: Props["matches"] = [];
   export let currentMatch: Props["currentMatch"] = null;
   export let levelCounts: Props["levelCounts"] = undefined;
@@ -27,6 +28,7 @@
   {searchText}
   {matchesOnly}
   {minLevel}
+  {filter}
   bind:matches
   bind:currentMatch
   bind:levelCounts

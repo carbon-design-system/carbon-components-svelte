@@ -15,7 +15,8 @@ export type LogRow<Item extends ItemLike> = {
   last: boolean;
 };
 
-export type LogViewOptions = {
+export type LogViewOptions<Item extends ItemLike> = {
+  filter?: (item: Item) => boolean;
   minLevel?: string;
   searchText?: string;
   matchesOnly?: boolean;
@@ -24,11 +25,14 @@ export type LogViewOptions = {
 export type LogViewState<Item extends ItemLike> = {
   /** The lines that show. */
   rows: LogRow<Item>[];
-  /** The items with the search text that the level lets through. */
+  /** The items with the search text that the filter and level let through. */
   matches: Item[];
+  /** Of the items that the filter lets through. */
   levelCounts: { error: number; warn: number; info: number; debug: number };
   /** Whether the last update brought another log, not more of the same. */
   replaced: boolean;
+  /** Whether another filter changed what shows of the items that stayed. */
+  refiltered: boolean;
 };
 
 export type LogView<Item extends ItemLike> = {
@@ -38,7 +42,7 @@ export type LogView<Item extends ItemLike> = {
    */
   update(
     items: ReadonlyArray<Item>,
-    options?: LogViewOptions,
+    options?: LogViewOptions<Item>,
   ): LogViewState<Item>;
   /** The match at `item`, or else the first one below, or else above it. */
   closestMatch(item: Item): Item | null;

@@ -53,6 +53,30 @@ describe("createLogView", () => {
     expect(toRows(items)).toEqual([]);
   });
 
+  it("counts the levels that the filter lets through, as items come and go", () => {
+    const view = createLogView<{ text: string; level: string }>();
+    const error = (text: string) => ({ text, level: "error" });
+    const [a, b, c, d, e] = ["x", "a", "x", "b", "x"].map(error);
+    const filter = ({ text }: { text: string }) => text === "x";
+    const errors = (items: (typeof a)[]) =>
+      view.update(items, { filter }).levelCounts.error;
+    expect(errors([a, b, c])).toBe(2);
+    expect(errors([b, c, d, e])).toBe(2);
+    expect(errors([c, d, e])).toBe(2);
+    expect(errors([d, e])).toBe(1);
+  });
+
+  it("keeps what shows when another function lets the same through", () => {
+    const view = createLogView();
+    const items = lines("a", "b", "c");
+    const without = (text: string) =>
+      view.update(items, { filter: (item) => item.text !== text });
+    const { rows } = without("b");
+    expect(without("b").rows).toBe(rows);
+    expect(without("b").refiltered).toBe(false);
+    expect(without("c").rows.map((row) => row.text)).toEqual(["a", "b"]);
+  });
+
   it("reads other items anew", () => {
     const toRows = createLogRows();
     const [a, b, c] = lines("a", "b", "c");
