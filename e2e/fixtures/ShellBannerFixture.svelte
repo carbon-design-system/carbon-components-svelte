@@ -7,6 +7,7 @@
     HeaderNavItem,
     HeaderPanelLink,
     HeaderPanelLinks,
+    HeaderSwitcher,
     HeaderUtilities,
     NotificationActionButton,
     NotificationQueue,
@@ -75,6 +76,9 @@
     <HeaderNavItem href="#" text="Overview" isSelected />
     <HeaderNavItem href="#" text="Billing" />
   </HeaderNav>
+  {#if params.has("switcher")}
+    <HeaderSwitcher items={[{ id: 0, text: "Account 1" }]} selectedId={0} />
+  {/if}
   <HeaderUtilities>
     <HeaderAction
       isOpen={panelOpen}

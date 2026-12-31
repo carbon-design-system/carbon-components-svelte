@@ -73,3 +73,62 @@ test("the menu stays on a 320px screen", async ({ page }) => {
   expect(menu.left).toBeGreaterThanOrEqual(0);
   expect(menu.right).toBeLessThanOrEqual(width);
 });
+
+function headerAndMenu(page: import("statius/test").Page) {
+  return page.evaluate(() => {
+    const menu = document.querySelector(".bx--header-switcher__menu");
+    const header = menu?.closest(".bx--header")?.getBoundingClientRect();
+    if (!menu || !header) throw new Error("no open HeaderSwitcher");
+    const { left, right, top } = menu.getBoundingClientRect();
+    return {
+      header: { left: header.left, right: header.right, top: header.bottom },
+      menu: { left, right, top },
+    };
+  });
+}
+
+test("the menu hangs from a header below a banner on a phone", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 700 });
+  await page.goto("/shell-banner.html?switcher");
+  await page.click(".bx--header-switcher__trigger");
+  const { header, menu } = await headerAndMenu(page);
+  expect(header.top).toBeGreaterThan(48);
+  expect(menu).toEqual(header);
+});
+
+test("the menu shows above a rail on a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 700 });
+  await page.goto("/shell-banner.html?switcher");
+  await page.click(".bx--header-switcher__trigger");
+  const { menu } = await headerAndMenu(page);
+  const onTop = await page.evaluate(
+    ({ left, top }) =>
+      document
+        .elementFromPoint(left + 10, top + 10)
+        ?.closest(".bx--header-switcher__menu, .bx--side-nav")?.className,
+    menu,
+  );
+  expect(onTop).toContain("header-switcher__menu");
+});
+
+test.describe("in a boxed shell", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.setViewportSize({ width: 1500, height: 900 });
+  });
+
+  test("the menu fills a narrow header", async ({ page }) => {
+    await page.goto("/uishell-container.html?switcher=narrow");
+    await page.click(".bx--header-switcher__trigger");
+    const { header, menu } = await headerAndMenu(page);
+    expect(menu).toEqual(header);
+  });
+
+  test("the menu stays inside a wide header", async ({ page }) => {
+    await page.goto("/uishell-container.html?switcher=wide");
+    await page.click(".bx--header-switcher__trigger");
+    const { header, menu } = await headerAndMenu(page);
+    expect(menu.right).toBeLessThanOrEqual(header.right);
+  });
+});

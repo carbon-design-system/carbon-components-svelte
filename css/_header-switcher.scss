@@ -9,6 +9,33 @@
 @import "carbon-components/scss/globals/scss/typography";
 @import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
 
+/// The menu in a header without room for it. The trigger can sit anywhere along
+/// the header, so the menu spans the header, as Carbon's header panels do.
+/// @access private
+/// @group ui-shell
+@mixin header-switcher-menu-across {
+  // The menu goes by the header instead.
+  .#{$prefix}--header-switcher {
+    position: static;
+  }
+
+  .#{$prefix}--header-switcher__menu {
+    top: $ccs-header-height;
+    @include ccs-inset-inline($start: 0, $end: 0);
+    width: auto;
+    max-width: none;
+  }
+
+  .#{$prefix}--header-switcher__items .#{$prefix}--list-box__search {
+    block-size: $size-large;
+  }
+
+  // Text below 16px makes iOS zoom into the page.
+  .#{$prefix}--header-switcher__items .#{$prefix}--list-box__search-input {
+    @include type-style("body-compact-02");
+  }
+}
+
 /// HeaderSwitcher component styles (trigger layout, chevron, anchored menu).
 /// @access private
 /// @group ui-shell
@@ -295,26 +322,12 @@
     }
   }
 
-  // Below the medium breakpoint the trigger can sit anywhere along the
-  // header, and a menu hanging from it ran off the far edge. It spans the
-  // header instead, as Carbon's header panels do.
   @include carbon--breakpoint-down(md) {
-    .#{$prefix}--header-switcher__menu {
-      position: fixed;
-      top: $ccs-header-height;
-      @include ccs-inset-inline($start: 0, $end: 0);
-      width: auto;
-      max-width: none;
-    }
+    @include header-switcher-menu-across;
+  }
 
-    .#{$prefix}--header-switcher__items .#{$prefix}--list-box__search {
-      block-size: $size-large;
-    }
-
-    // Text below 16px makes iOS zoom into the page.
-    .#{$prefix}--header-switcher__items .#{$prefix}--list-box__search-input {
-      @include type-style("body-compact-02");
-    }
+  @container #{$prefix}--ui-shell (width < #{map-get(map-get($carbon--grid-breakpoints, md), width)}) {
+    @include header-switcher-menu-across;
   }
 }
 
