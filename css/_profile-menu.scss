@@ -65,6 +65,12 @@
     max-height: to-rem(40px);
   }
 
+  // On a phone a menu reaches over a rail, which comes after the header and
+  // has the same `z-index`.
+  .#{$prefix}--header:has(.#{$prefix}--profile-menu) {
+    z-index: z("header") + 1;
+  }
+
   .#{$prefix}--profile-menu {
     position: absolute;
     top: $ccs-header-height;
