@@ -328,9 +328,11 @@
   /** @type {{ min: import("../utils/number-range.js").RangeIssue | null; max: import("../utils/number-range.js").RangeIssue | null }} */
   let shown = { min: null, max: null };
 
-  // The ends whose text NumberInput rejected for a misplaced group separator,
-  // such as "0,75" in en-US. It reports them as `null`, like an open end.
+  // The ends whose text NumberInput rejected: a misplaced group separator,
+  // such as "0,75" in en-US, or pasted text that isn't a number. It reports
+  // them as `null`, like an open end.
   let misplaced = { min: false, max: false };
+  let pasted = false;
 
   $: rules = { min, max, step, allowOpen };
   $: result = validateRange({ value: [lo, hi], blame, misplaced, ...rules });
@@ -383,8 +385,13 @@
       side === "min" ? [end, known[1]] : [known[0], end]
     );
     blame = side;
-    const text = (side === "min" ? minRef : maxRef)?.value ?? "";
-    const rejected = end === null && isMisplaced(text);
+    const input = side === "min" ? minRef : maxRef;
+    const text = input?.value ?? "";
+    const rejected =
+      end === null &&
+      (pasted ||
+        (misplaced[side] && (text !== "" || !!input?.validity.badInput)) ||
+        isMisplaced(text));
     misplaced = { ...misplaced, [side]: rejected };
     const changed = !rangesEqual(next, known);
     known = next;
@@ -528,6 +535,12 @@
       !isGroupedForLocale(text, marks, affixes) &&
       parseLocaleValue(text, groupMark, decimalMark, style, affixes) !== null
     );
+  }
+
+  /** @param {Event} event */
+  function noteInput(event) {
+    const { inputType } = /** @type {InputEvent} */ (event);
+    pasted = inputType === "insertFromPaste";
   }
 
   /** @param {ClipboardEvent} event */
@@ -685,6 +698,7 @@
         showGroupWarn}
       data-invalid={showGroupInvalid || undefined}
       on:paste={handlePaste}
+      on:input|capture={noteInput}
     >
       <div class:bx--number-range-input__row={true}>
         <div class:bx--number-range-input__field={true} data-side="min">

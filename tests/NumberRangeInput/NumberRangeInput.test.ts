@@ -372,6 +372,30 @@ describe("NumberRangeInput", () => {
       expect(component.value).toEqual([null, null]);
     });
 
+    it("rejects a paste that isn't a number, until it is one", async () => {
+      const { component } = render(NumberRangeInput, {
+        props: { value: [10, 20], locale: "en-US" },
+      });
+      const input = screen.getByRole("textbox", { name: /^Minimum/ });
+
+      await fireEvent.input(input, {
+        target: { value: "1.5k" },
+        inputType: "insertFromPaste",
+      });
+      expect(input).toHaveAccessibleErrorMessage(
+        "Enter a number like 12,345.6.",
+      );
+      await fireEvent.change(input);
+      expect(input).toHaveValue("1.5k");
+      expect(component.value).toEqual([null, 20]);
+      expect(component.valid).toBe(false);
+
+      await user.clear(input);
+      await user.type(input, "5");
+      expect(component.value).toEqual([5, 20]);
+      expect(component.valid).toBe(true);
+    });
+
     it("does not split into a read-only range", async () => {
       const { component } = render(NumberRangeInput, {
         props: { readonly: true },
