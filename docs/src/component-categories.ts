@@ -124,6 +124,7 @@ export const COMPONENT_CATEGORIES: ComponentCategory[] = [
       "ChatLog",
       "ChatVersions",
       "ChatApproval",
+      "DecisionQueue",
       "ChatSession",
       "ChatSteps",
       "ChatTask",

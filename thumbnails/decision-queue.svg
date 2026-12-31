@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="320px" height="180px" viewBox="0 0 320 180" version="1.1" xmlns="http://www.w3.org/2000/svg">
+    <title>decision-queue</title>
+    <g id="decision-queue" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <rect id="panel" fill="var(--cds-layer, #f4f4f4)" x="88" y="16" width="144" height="148"></rect>
+        <rect id="heading" fill="var(--cds-text-primary, #161616)" x="98" y="26" width="48" height="6"></rect>
+        <rect id="avatar" fill="var(--cds-support-info, #0043ce)" x="98" y="42" width="14" height="14"></rect>
+        <rect id="question" fill="var(--cds-text-primary, #161616)" x="118" y="46" width="76" height="6"></rect>
+        <rect id="answer-1" fill="var(--cds-background, #ffffff)" stroke="var(--cds-border-inverse, #161616)" x="98.5" y="64.5" width="61" height="31"></rect>
+        <rect id="answer-2" fill="var(--cds-background, #ffffff)" x="162" y="64" width="60" height="32"></rect>
+        <rect id="answer-1-text" fill="var(--cds-text-disabled, #c6c6c6)" x="106" y="77" width="32" height="6"></rect>
+        <rect id="answer-2-text" fill="var(--cds-text-disabled, #c6c6c6)" x="170" y="77" width="24" height="6"></rect>
+        <rect id="use" fill="var(--cds-button-primary, #0f62fe)" x="98" y="102" width="44" height="18"></rect>
+        <rect id="use-text" fill="var(--cds-text-on-color, #ffffff)" x="104" y="108" width="18" height="6"></rect>
+        <rect id="later" fill="var(--cds-link-primary, #0f62fe)" x="152" y="108" width="24" height="6"></rect>
+        <rect id="next-1" fill="var(--cds-text-disabled, #c6c6c6)" x="98" y="131" width="72" height="6"></rect>
+        <rect id="line" fill="var(--cds-border-subtle, #e0e0e0)" x="88" y="143" width="144" height="1"></rect>
+        <rect id="next-2" fill="var(--cds-text-disabled, #c6c6c6)" x="98" y="150" width="56" height="6"></rect>
+    </g>
+</svg>
