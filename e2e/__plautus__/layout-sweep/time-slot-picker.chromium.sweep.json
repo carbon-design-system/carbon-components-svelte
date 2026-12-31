@@ -1,0 +1,9 @@
+[
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--date-picker__days:nth-of-type(2) > div.bx--date-picker__month-days > div.bx--date-picker__week:nth-of-type(1) > span.bx--date-picker__day.bx--date-picker__day--selected:nth-of-type(5)",
+    "message": "div.bx--date-picker__days:nth-of-type(2) > div.bx--date-picker__month-days > div.bx--date-picker__week:nth-of-type(1) > span.bx--date-picker__day.bx--date-picker__day--selected:nth-of-type(5): 1px outline inside 1px outline main.page > div.bx--time-slot-picker > div.bx--time-slot-picker__layout > div.bx--date-picker__calendar.bx--date-picker__calendar--inline:nth-of-type(1), both on rgb(255, 255, 255)"
+  }
+]

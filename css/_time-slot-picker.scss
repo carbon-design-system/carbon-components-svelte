@@ -1,0 +1,217 @@
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/helper-mixins";
+@import "carbon-components/scss/globals/scss/typography";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+
+$time-slot-picker-calendar-width: to-rem(288px);
+
+/// TimeSlotPicker: a calendar beside the free times of a day
+/// @access private
+/// @group components
+@mixin time-slot-picker {
+  .#{$prefix}--time-slot-picker {
+    @include type-style("body-compact-01");
+
+    color: $text-primary;
+    container: #{$prefix}--time-slot-picker / inline-size;
+    contain-intrinsic-inline-size: to-rem(704px);
+  }
+
+  // The day is at least as high as the calendar, so what stands at its end
+  // stays in place from day to day.
+  .#{$prefix}--time-slot-picker__layout {
+    display: grid;
+    gap: $carbon--spacing-06 $carbon--spacing-07;
+    grid-template-columns: $time-slot-picker-calendar-width minmax(0, to-rem(384px));
+
+    > .#{$prefix}--date-picker__calendar {
+      align-self: start;
+    }
+  }
+
+  .#{$prefix}--time-slot-picker__day {
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+  }
+
+  .#{$prefix}--time-slot-picker__heading {
+    @include type-style("heading-compact-02");
+
+    outline: none;
+  }
+
+  .#{$prefix}--time-slot-picker__heading-skeleton {
+    display: inline-block;
+    margin: 0;
+    block-size: $carbon--spacing-05;
+    inline-size: 60%;
+    vertical-align: middle;
+  }
+
+  .#{$prefix}--time-slot-picker__zone {
+    @include type-style("helper-text-01");
+
+    color: $text-secondary;
+    margin-block-start: $carbon--spacing-02;
+    min-block-size: $carbon--spacing-05;
+  }
+
+  .#{$prefix}--time-slot-picker__zone-field {
+    margin-block-start: $carbon--spacing-03;
+
+    // A field for the zone is never empty.
+    .#{$prefix}--list-box__selection {
+      display: none;
+    }
+  }
+
+  .#{$prefix}--time-slot-picker__change {
+    @include button-reset($width: false);
+    @include type-style("helper-text-01");
+
+    color: $link-primary;
+    margin-inline-start: $carbon--spacing-03;
+    text-decoration: underline;
+
+    &:focus-visible {
+      @include focus-outline("outline", $omit: (outline-offset));
+
+      outline-offset: 1px;
+    }
+
+    &:disabled {
+      color: $text-disabled;
+      cursor: not-allowed;
+
+      @include high-contrast-mode {
+        color: GrayText;
+      }
+    }
+  }
+
+  .#{$prefix}--time-slot-picker__taken.#{$prefix}--inline-notification {
+    margin-block: $carbon--spacing-05 0;
+  }
+
+  .#{$prefix}--time-slot-picker__part {
+    @include type-style("label-01");
+
+    color: $text-secondary;
+    margin-block: $carbon--spacing-06 $carbon--spacing-03;
+  }
+
+  .#{$prefix}--time-slot-picker__times {
+    display: grid;
+    gap: $carbon--spacing-03;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .#{$prefix}--time-slot-picker__times--alone {
+    margin-block-start: $carbon--spacing-06;
+  }
+
+  // The zone's name stands after the times of the hour that comes twice.
+  .#{$prefix}--time-slot-picker__times--long {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .#{$prefix}--time-slot-picker__time {
+    @include button-reset($width: false, $omit: (border));
+    @include type-style("body-compact-01");
+
+    border: 1px solid $border-strong;
+    block-size: $carbon--spacing-08;
+    color: $text-primary;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+    white-space: nowrap;
+
+    &:focus-visible {
+      @include focus-outline("outline", $omit: (outline-offset));
+
+      outline-offset: 1px;
+    }
+
+    &:disabled {
+      border-color: $border-disabled;
+      color: $text-disabled;
+      cursor: not-allowed;
+
+      @include high-contrast-mode {
+        border-color: GrayText;
+        color: GrayText;
+      }
+    }
+  }
+
+  @media (any-hover: hover) {
+    .#{$prefix}--time-slot-picker__time:hover:not(:disabled) {
+      background-color: $layer-hover;
+    }
+  }
+
+  .#{$prefix}--time-slot-picker__time[aria-checked="true"]:not(:disabled) {
+    border-color: $background-brand;
+    background-color: $background-brand;
+    color: ccs-on-brand();
+
+    @include high-contrast-mode {
+      border-color: Highlight;
+      background-color: Highlight;
+      color: HighlightText;
+      forced-color-adjust: none;
+    }
+  }
+
+  .#{$prefix}--time-slot-picker__time[aria-checked="true"]:disabled {
+    border-color: $layer-selected-disabled;
+    background-color: $layer-selected-disabled;
+    color: $text-inverse;
+
+    @include high-contrast-mode {
+      border-style: dotted;
+      border-color: GrayText;
+      color: GrayText;
+    }
+  }
+
+  .#{$prefix}--time-slot-picker__time-skeleton {
+    block-size: $carbon--spacing-08;
+    inline-size: auto;
+  }
+
+  .#{$prefix}--time-slot-picker__none {
+    color: $text-secondary;
+    margin-block-start: $carbon--spacing-06;
+  }
+
+  .#{$prefix}--time-slot-picker__next {
+    margin-block-start: $carbon--spacing-05;
+  }
+
+  .#{$prefix}--time-slot-picker__actions {
+    margin-block-start: auto;
+    padding-block-start: $carbon--spacing-07;
+  }
+
+  @container #{$prefix}--time-slot-picker (width < #{to-rem(672px)}) {
+    .#{$prefix}--time-slot-picker__layout {
+      grid-template-columns: minmax(0, 1fr);
+
+      > .#{$prefix}--date-picker__calendar {
+        inline-size: 100%;
+      }
+
+      .#{$prefix}--date-picker__month-nav,
+      .#{$prefix}--date-picker__body {
+        inline-size: $time-slot-picker-calendar-width - $carbon--spacing-02 * 2;
+        margin-inline: auto;
+      }
+    }
+  }
+}
+
+@include exports("time-slot-picker") {
+  @include time-slot-picker;
+}

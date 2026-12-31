@@ -2043,6 +2043,23 @@ test("forced colors: a calendar tells its states apart", async ({
   expect(await mark(picked)).toBe(system.Highlight);
 });
 
+// Forced colors drop the fill of the chosen time.
+test("forced colors: a time slot picker shows the chosen time", async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName === "webkit", "WebKit does not force colors");
+  await page.emulateMedia({ forcedColors: "active" });
+  await page.goto("/time-slot-picker.html?picked");
+  const chosen = '[role="radio"][aria-checked="true"]';
+  await expect(page.locator(chosen)).toBeVisible();
+  const system = await systemColors(page);
+  expect(await style(page, chosen)).toMatchObject({
+    background: system.Highlight,
+    color: system.HighlightText,
+  });
+});
+
 // A CountryPicker code box fills with the menu's surface on a selected or
 // hovered row. Forced colors repaint it like any text, also on the
 // `Highlight` row, which opts out of forcing.

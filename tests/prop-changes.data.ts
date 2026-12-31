@@ -769,6 +769,26 @@ export const SETUPS: Record<string, Setup> = {
       max: "2026-12-31",
     },
   },
+  TimeSlotPicker: {
+    props: {
+      today: new Date(2026, 11, 2),
+      timeZone: "UTC",
+      slots: [3, 10, 17].map((day) => new Date(Date.UTC(2026, 11, day, 9))),
+    },
+    to: {
+      today: new Date(2026, 11, 4),
+      timeZone: "Asia/Tokyo",
+      timeZones: ["Asia/Tokyo"],
+      slots: [new Date(Date.UTC(2026, 11, 11, 16))],
+      value: new Date(Date.UTC(2026, 11, 11, 16)),
+      duration: 30,
+      minDate: new Date(2026, 11, 5),
+      maxDate: new Date(2026, 11, 24),
+      firstDayOfWeek: 1,
+      hourCycle: "h23",
+      headingLevel: 3,
+    },
+  },
   Timeline: {
     props: {
       now: DAY,
@@ -980,6 +1000,7 @@ export const KEPT: Record<string, Record<string, string>> = {
     ]),
   ),
   TimeRangePicker: { value: KEEPS_DRAFT, timeZone: KEEPS_DRAFT },
+  TimeSlotPicker: { loading: "the day that was on show keeps its heading" },
   TimezonePicker: { detect: DETECTED_ON_MOUNT },
   FileTree: { expandedIds: "a folder that was open stays in the page, hidden" },
   TreeView: { expandedIds: "a branch that was open stays in the page, hidden" },

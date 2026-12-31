@@ -75,6 +75,7 @@ import ExpandableTile from "carbon-components-svelte/Tile/ExpandableTile.svelte"
 import SelectableTileGroup from "carbon-components-svelte/Tile/SelectableTileGroup.svelte";
 import TileGrid from "carbon-components-svelte/TileGrid/TileGrid.svelte";
 import TimeRangePicker from "carbon-components-svelte/TimeRangePicker/TimeRangePicker.svelte";
+import TimeSlotPicker from "carbon-components-svelte/TimeSlotPicker/TimeSlotPicker.svelte";
 import Timeline from "carbon-components-svelte/Timeline/Timeline.svelte";
 import TimelineItem from "carbon-components-svelte/Timeline/TimelineItem.svelte";
 import Toggletip from "carbon-components-svelte/Toggletip/Toggletip.svelte";
@@ -905,6 +906,12 @@ export const interactive: AriaEntry[] = [
     name: "TimeRangePicker",
     render: (attrs) => render(TimeRangePicker, { props: attrs }),
     target: () => screen.getByRole("button", { expanded: false }),
+  },
+  {
+    name: "TimeSlotPicker",
+    render: (attrs) =>
+      render(TimeSlotPicker, { props: { id: "slots", ...attrs } }),
+    target: () => document.querySelector("#slots") as HTMLElement,
   },
   {
     name: "AgentAvatar",

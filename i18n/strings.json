@@ -7184,6 +7184,125 @@
       "defaultKind": "function"
     },
     {
+      "component": "TimeSlotPicker",
+      "prop": "afternoonText",
+      "type": "string",
+      "default": "Afternoon",
+      "defaultKind": "text"
+    },
+    {
+      "component": "TimeSlotPicker",
+      "prop": "calendarLabelText",
+      "type": "string",
+      "default": "Choose a date",
+      "defaultKind": "text"
+    },
+    {
+      "component": "TimeSlotPicker",
+      "prop": "changeTimeZoneText",
+      "type": "string",
+      "default": "Change",
+      "defaultKind": "text"
+    },
+    {
+      "component": "TimeSlotPicker",
+      "prop": "emptyMonthText",
+      "type": "(month: string) => string",
+      "default": "(month) => `No free times in ${month}`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "TimeSlotPicker",
+      "prop": "eveningText",
+      "type": "string",
+      "default": "Evening",
+      "defaultKind": "text"
+    },
+    {
+      "component": "TimeSlotPicker",
+      "prop": "fewSlotsText",
+      "type": "string",
+      "default": "Few times left",
+      "defaultKind": "text"
+    },
+    {
+      "component": "TimeSlotPicker",
+      "prop": "morningText",
+      "type": "string",
+      "default": "Morning",
+      "defaultKind": "text"
+    },
+    {
+      "component": "TimeSlotPicker",
+      "prop": "nextMonthText",
+      "type": "string",
+      "default": "Next month",
+      "defaultKind": "text"
+    },
+    {
+      "component": "TimeSlotPicker",
+      "prop": "noSlotsText",
+      "type": "string",
+      "default": "No free times",
+      "defaultKind": "text"
+    },
+    {
+      "component": "TimeSlotPicker",
+      "prop": "previousMonthText",
+      "type": "string",
+      "default": "Previous month",
+      "defaultKind": "text"
+    },
+    {
+      "component": "TimeSlotPicker",
+      "prop": "showMonthText",
+      "type": "(month: string) => string",
+      "default": "(month) => `Show ${month}`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "TimeSlotPicker",
+      "prop": "slotCountText",
+      "type": "(count: number) => string",
+      "default": "(count) => `${count} free ${count === 1 ? \"time\" : \"times\"}`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "TimeSlotPicker",
+      "prop": "slotLabelText",
+      "type": "(start: string, end: string) => string",
+      "default": "(start, end) => `${start} to ${end}`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "TimeSlotPicker",
+      "prop": "slotsLabelText",
+      "type": "(day: string) => string",
+      "default": "(day) => `Free times on ${day}`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "TimeSlotPicker",
+      "prop": "takenText",
+      "type": "(time: string) => string",
+      "default": "(time) => `${time} was just taken`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "TimeSlotPicker",
+      "prop": "timeZoneLabelText",
+      "type": "string",
+      "default": "Time zone",
+      "defaultKind": "text"
+    },
+    {
+      "component": "TimeSlotPicker",
+      "prop": "timeZoneText",
+      "type": "(city: string, offset: string) => string",
+      "default": "(city, offset) => city === offset ? `Times in ${city}` : `Times in ${city}, ${offset}`",
+      "defaultKind": "function"
+    },
+    {
       "component": "TimezonePicker",
       "prop": "emptyText",
       "type": "string",
