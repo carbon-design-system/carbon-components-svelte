@@ -7,6 +7,8 @@
 
   export let allowOpen = true;
 
+  export let locale: string | undefined = undefined;
+
   const price = form.field("price");
   const { errorList } = form;
 </script>
@@ -18,6 +20,7 @@
     min={0}
     max={500}
     {allowOpen}
+    {locale}
     bind:value={$price.value}
     {...$price.props}
   />

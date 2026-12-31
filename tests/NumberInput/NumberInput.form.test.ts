@@ -1,4 +1,5 @@
 import { render, screen } from "@testing-library/svelte";
+import { attemptSubmit } from "../utils/attempt-submit";
 import { getBoundText } from "../utils/get-bound-text";
 import { getForm } from "../utils/get-form";
 import { resetForm } from "../utils/reset-form";
@@ -19,6 +20,32 @@ describe("NumberInput form participation", () => {
       expect(getForm().checkValidity()).toBe(true);
     });
   });
+
+  it.each([
+    [undefined, "Enter a number"],
+    ["Zahl wie 1.234,5 eingeben", "Zahl wie 1.234,5 eingeben"],
+  ])(
+    "blocks the form for a misplaced group separator until it is fixed, with invalidText %s",
+    async (invalidText, message) => {
+      render(NumberInputForm, {
+        props: { locale: "en-US", value: 8, invalidText },
+      });
+
+      const input = screen.getByRole<HTMLInputElement>("textbox", {
+        name: "Amount",
+      });
+      await user.clear(input);
+      await user.type(input, "0,75");
+      expect(await attemptSubmit()).toBe(false);
+      expect(input).toHaveFocus();
+      expect(input).toHaveAccessibleErrorMessage(message);
+      expect(input.validationMessage).toBe(message);
+
+      await user.clear(input);
+      await user.type(input, "5");
+      expect(await attemptSubmit()).toBe(true);
+    },
+  );
 
   describe("submitted value", () => {
     const submitted = () => new FormData(getForm()).getAll("n");

@@ -9,6 +9,8 @@
     undefined;
   export let disabled: ComponentProps<NumberInput>["disabled"] = false;
   export let allowEmpty: ComponentProps<NumberInput>["allowEmpty"] = false;
+  export let invalidText: ComponentProps<NumberInput>["invalidText"] =
+    undefined;
   export let readonly: ComponentProps<NumberInput>["readonly"] = false;
 </script>
 
@@ -21,6 +23,7 @@
     {disabled}
     {allowEmpty}
     {readonly}
+    {invalidText}
     name="n"
     labelText="Amount"
   />
