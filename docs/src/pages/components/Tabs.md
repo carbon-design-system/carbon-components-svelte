@@ -191,6 +191,14 @@ view. Set the list's texts with `listProps`, the props of a `Dropdown`.
 
 <FileSource src="/framed/Tabs/TabsOverflowList" />
 
+Use the `listFooter` slot for an action on many tabs at once, such as closing
+the others. It stands below the list, like the
+[footer of a Dropdown](/components/Dropdown#footer). An action doesn't close the
+list. Call `close` from the slot to close it and move focus back to its button,
+or to the selected tab when the tabs fit and the button is gone.
+
+<FileSource src="/framed/Tabs/TabsOverflowListFooter" />
+
 ### Vertical
 
 Below the medium breakpoint, vertical tabs collapse into the same horizontal, scrollable row with overflow buttons. Resize the viewport to see them.
