@@ -733,6 +733,18 @@ export const SETUPS: Record<string, Setup> = {
     to: { steps: ["Read", "Check", "Write"] },
   },
   SurveyScale: { to: { labels: ["No", "Maybe", "Yes"] } },
+  TextAnnotations: {
+    props: {
+      annotations: [
+        {
+          id: "days",
+          range: { start: 0, end: 18 },
+          quote: "within thirty days",
+        },
+      ],
+    },
+    to: { activeId: "days", open: true, headingLevel: 4 },
+  },
   TagInput: { props: { value: ["a", "b"] }, to: { value: ["c"] } },
   ThresholdSlider: {
     props: {

@@ -276,6 +276,7 @@
     "bx--tabs__nav-item--icon-left",
     "bx--tabs__nav-item-label"
   ],
+  "text-annotations.html": ["span"],
   "theme-words.html": ["bx--table-header-label", "bx--table-sort__icon"],
   "tile-decorator.html": ["div"],
   "time-range-picker-open.html": ["bx--time-range-picker__popover"],

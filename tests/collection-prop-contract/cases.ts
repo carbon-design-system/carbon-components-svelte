@@ -13,6 +13,7 @@ import FilterPanel from "carbon-components-svelte/FilterPanel/FilterPanel.svelte
 import LogViewer from "carbon-components-svelte/LogViewer/LogViewer.svelte";
 import MultiSelect from "carbon-components-svelte/MultiSelect/MultiSelect.svelte";
 import PromptInput from "carbon-components-svelte/PromptInput/PromptInput.svelte";
+import TextAnnotations from "carbon-components-svelte/TextAnnotations/TextAnnotations.svelte";
 import TileGrid from "carbon-components-svelte/TileGrid/TileGrid.svelte";
 import Timeline from "carbon-components-svelte/Timeline/Timeline.svelte";
 import TokenSearch from "carbon-components-svelte/TokenSearch/TokenSearch.svelte";
@@ -98,6 +99,21 @@ const comment = (id: string, text: string) => ({
 });
 
 export const cases: CollectionCase[] = [
+  {
+    name: "TextAnnotations",
+    component: TextAnnotations,
+    prop: "annotations",
+    initial: () => [{ id: "a", range: { start: 0, end: 5 }, quote: "Alpha" }],
+    replacement: () => [
+      { id: "b", range: { start: 0, end: 5 }, quote: "Bravo" },
+      { id: "c", range: { start: 9, end: 16 }, quote: "Charlie" },
+    ],
+    check: () => {
+      expect(screen.queryByText("Alpha")).toBeNull();
+      expect(screen.getByText("Bravo")).toBeInTheDocument();
+      expect(screen.getAllByRole("listitem")).toHaveLength(2);
+    },
+  },
   {
     name: "ActivityFeed",
     component: ActivityFeed,

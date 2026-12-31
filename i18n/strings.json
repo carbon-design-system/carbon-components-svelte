@@ -6715,6 +6715,41 @@
       "defaultKind": "none"
     },
     {
+      "component": "TextAnnotations",
+      "prop": "changedText",
+      "type": "(quote: string) => string",
+      "default": "(quote) => `Changed since, it was “${quote}”`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "TextAnnotations",
+      "prop": "emptyText",
+      "type": "string",
+      "default": "No comments",
+      "defaultKind": "text"
+    },
+    {
+      "component": "TextAnnotations",
+      "prop": "goneText",
+      "type": "string",
+      "default": "This text is no longer in the document",
+      "defaultKind": "text"
+    },
+    {
+      "component": "TextAnnotations",
+      "prop": "labelText",
+      "type": "string",
+      "default": "Text",
+      "defaultKind": "text"
+    },
+    {
+      "component": "TextAnnotations",
+      "prop": "panelText",
+      "type": "string",
+      "default": "Comments",
+      "defaultKind": "text"
+    },
+    {
       "component": "TextArea",
       "prop": "counterText",
       "type": "((count: number, max: number) => string) | undefined",
