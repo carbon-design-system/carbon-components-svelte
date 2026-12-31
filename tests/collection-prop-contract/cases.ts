@@ -1097,6 +1097,8 @@ export const exempt: Exemptions = {
   "PeoplePicker.unresolved": NO_REFERENCE_CHECK,
   "PeoplePicker.value": NO_REFERENCE_CHECK,
   "TagInput.value": NO_REFERENCE_CHECK,
+  "TextAnnotations.mentions": OUTPUT,
+  "TextAnnotations.triggers": NO_REFERENCE_CHECK,
   "TableColumnMenu.headers": NO_REFERENCE_CHECK,
   "TagSetAllTags.tags": INTERNAL,
   "TagSetOverflow.tags": INTERNAL,

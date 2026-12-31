@@ -10,7 +10,10 @@
   export let activeId: TextAnnotation["id"] | null = null;
   export let open = false;
   export let stores = true;
+  export let refuse = false;
+  export let value = "";
   export let onReanchor: (changes: TextAnnotationChange[]) => void = () => {};
+  export let onComment: (detail: unknown) => void = () => {};
 
   const comment = (id: TextAnnotation["id"]) => ({
     id,
@@ -25,6 +28,13 @@
   {annotations}
   bind:activeId
   bind:open
+  bind:value
+  on:comment={(event) => {
+    const { text: said, mentions, ...anchor } = event.detail;
+    onComment(event.detail);
+    if (refuse) event.preventDefault();
+    else annotations = [...annotations, { id: said, ...anchor }];
+  }}
   on:reanchor={({ detail }) => {
     onReanchor(detail.changes);
     if (!stores) return;
@@ -45,4 +55,4 @@
     />
   </svelte:fragment>
 </TextAnnotations>
-<output data-testid="state">{JSON.stringify({ activeId, open })}</output>
+<output data-testid="state">{JSON.stringify({ activeId, open, value })}</output>

@@ -11,10 +11,10 @@ export type AnnotationChange = {
 
 export function createAnnotationPlaces(): {
   /** Finds what isn't known yet for this text. */
-  locate<Annotation extends TextAnchor & { id: Id }>(
+  locate(
     text: string,
-    annotations: ReadonlyArray<Annotation>,
-  ): Map<Annotation["id"], TextAnchorPlace>;
+    annotations: ReadonlyArray<TextAnchor & { id: Id }>,
+  ): Map<Id, TextAnchorPlace>;
   /** What to store, without what was already said. */
   getChanges(
     text: string,
