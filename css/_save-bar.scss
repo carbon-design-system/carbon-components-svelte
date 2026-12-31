@@ -135,8 +135,14 @@
     }
 
     .#{$prefix}--save-bar__actions > .#{$prefix}--btn {
-      flex: 1;
+      flex: 1 1 50%;
       min-inline-size: 0;
+      padding-inline-end: $carbon--spacing-05;
+    }
+
+    // Room for the spinner while it saves.
+    .#{$prefix}--save-bar__actions > .#{$prefix}--btn + .#{$prefix}--btn {
+      padding-inline-end: $carbon--spacing-08;
     }
 
     .#{$prefix}--save-bar__change {

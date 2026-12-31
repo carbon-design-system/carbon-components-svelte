@@ -191,6 +191,18 @@ test.describe("save bar", () => {
     expect(hit).toBe(true);
   });
 
+  test("the words of the buttons stay whole in a narrow bar", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 256, height: 640 });
+    await page.goto("/save-bar.html?changed");
+    const discard = page.getByRole("button", { name: "Discard" });
+    await expect(discard).toBeVisible();
+    expect(
+      await discard.evaluate((node) => node.getBoundingClientRect().height),
+    ).toBe(48);
+  });
+
   test("a long list of changes scrolls in at most 16rem", async ({ page }) => {
     await page.goto("/save-bar.html?changed&long");
     const names = Array.from({ length: 8 }, (_, i) => `Field ${i + 1}`);
