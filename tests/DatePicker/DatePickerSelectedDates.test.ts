@@ -164,6 +164,25 @@ describe("DatePicker bind:selectedDates", () => {
     expect(input).toHaveValue("01/15/2024");
   });
 
+  it.each([{ value: "01/03/2027" }, { selectedDates: [new Date(2027, 0, 3)] }])(
+    "selects a week by a closed day of it with %j",
+    async (saved) => {
+      const props = { datePickerType: "week", minDate: "01/04/2027" } as const;
+      const { rerender } = render(DatePickerSelectedDates, {
+        props: { ...props, ...saved },
+      });
+      const sunday = new Date(2027, 0, 3).toDateString();
+      await waitFor(() => expect(getDates()).toBe(sunday));
+      expect(getBoundText()).toBe("01/03/2027||");
+      expect(screen.getByLabelText("Date")).toHaveValue("01/03/2027");
+
+      await rerender({ minDate: "01/09/2027" });
+      expect(getDates()).toBe(sunday);
+      await rerender({ minDate: "01/10/2027" });
+      await waitFor(() => expect(getDates()).toBe(""));
+    },
+  );
+
   it("follows a form reset", async () => {
     render(DatePickerSelectedDates, { props: { value: "01/15/2024" } });
     await waitFor(() =>
