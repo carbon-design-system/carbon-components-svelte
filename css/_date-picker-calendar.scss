@@ -635,6 +635,8 @@
 
   .#{$prefix}--date-picker__nav-button--disabled svg {
     fill: $icon-disabled;
+
+    @include high-contrast-mode("disabled");
   }
 
   // The month, quarter, and year grids (`datePickerType="month"`, `"quarter"`,

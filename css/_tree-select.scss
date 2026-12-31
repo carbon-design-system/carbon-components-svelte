@@ -119,6 +119,8 @@
 
   .#{$prefix}--tree-select .#{$prefix}--list-box__menu-item[disabled] svg {
     fill: $icon-disabled;
+
+    @include high-contrast-mode("disabled");
   }
 
   // A highlighted row opts out of forced colors and fills with `Highlight`

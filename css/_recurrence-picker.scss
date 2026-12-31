@@ -159,6 +159,8 @@
   .#{$prefix}--recurrence-picker__dates--disabled
     .#{$prefix}--recurrence-picker__note-icon {
     fill: $icon-disabled;
+
+    @include high-contrast-mode("disabled");
   }
 
   // The card has no fill there.

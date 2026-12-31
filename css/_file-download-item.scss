@@ -63,6 +63,8 @@
   .#{$prefix}--file-download-item--disabled .#{$prefix}--file-download-item__icon,
   .#{$prefix}--file-download-item--disabled .#{$prefix}--file-download-item__download {
     fill: $icon-disabled;
+
+    @include high-contrast-mode("disabled");
   }
 }
 

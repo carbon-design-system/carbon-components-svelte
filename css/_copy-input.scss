@@ -243,6 +243,8 @@
 
     &:disabled svg {
       fill: $icon-disabled;
+
+      @include high-contrast-mode("disabled");
     }
   }
 

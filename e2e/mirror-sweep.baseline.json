@@ -135,6 +135,7 @@
   ],
   "date-picker.html": ["draws other boxes in RTL"],
   "disabled-fields.html": ["bx--text-input"],
+  "disabled-icons.html": ["bx--overflow-menu-options"],
   "due-line.html": [
     "bx--due-line__left",
     "bx--due-line__now",

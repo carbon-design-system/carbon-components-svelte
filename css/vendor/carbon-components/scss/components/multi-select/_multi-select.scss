@@ -263,6 +263,8 @@
     .#{$prefix}--tag--filter
     svg {
     fill: $icon-disabled;
+
+    @include high-contrast-mode('disabled');
   }
 
   .#{$prefix}--multi-select--readonly

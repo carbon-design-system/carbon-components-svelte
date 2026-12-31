@@ -1873,6 +1873,30 @@ test("forced colors: read-only fields keep a non-color cue", async ({
   });
 });
 
+// A theme color for a disabled icon is dark and translucent, so an icon that
+// kept it was lost on a dark `Canvas`.
+test("forced colors: disabled icons read GrayText", async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName === "webkit", "WebKit does not force colors");
+  await page.emulateMedia({ forcedColors: "active" });
+  await page.goto("/disabled-icons.html");
+  await expect(page.getByRole("menuitem", { name: "Approve" })).toBeVisible();
+  const system = await systemColors(page);
+  const wrong = await page.evaluate((gray) => {
+    const icons = document.querySelectorAll(
+      ":is(:disabled, [aria-disabled=true], .bx--multi-select--readonly, .bx--people-picker, .bx--file-download-item, .bx--overflow-menu-options) svg",
+    );
+    return [...icons]
+      .filter((icon) => icon.checkVisibility())
+      .map((icon) => icon.querySelector("path") ?? icon)
+      .filter((shape) => getComputedStyle(shape).fill !== gray)
+      .map((shape) => shape.closest("svg")?.parentElement?.outerHTML);
+  }, system.GrayText);
+  expect(wrong).toEqual([]);
+});
+
 test("prefers-contrast: more dots the focus outline", async ({ page }) => {
   await page.emulateMedia({ contrast: "more" });
   // A fresh document: the shared host page remounts fixtures in place, and

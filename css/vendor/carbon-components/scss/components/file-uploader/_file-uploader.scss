@@ -454,6 +454,8 @@
 
   .#{$prefix}--file__state-container .#{$prefix}--file-close:disabled svg path {
     fill: $icon-disabled;
+
+    @include high-contrast-mode('disabled');
   }
 }
 
