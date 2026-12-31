@@ -47,6 +47,8 @@
     bind:value
     bind:caret
     data-testid="editor"
+    flush
+    hideLabel
     labelText="pool.ts"
     language="ts"
     highlight={tokenize}
@@ -58,6 +60,8 @@
     <CodeEditor
       name="query"
       data-testid="form"
+      flush
+      hideLabel
       labelText="Query"
       height="auto"
       value={'{\n\t"region": "eu-de"\n}'}
@@ -71,6 +75,8 @@
   <CodeEditor
     readonly
     data-testid="readonly"
+    flush
+    hideLabel
     labelText="Generated"
     height="6rem"
     value={'// Generated, don\'t edit.\nexport const REGIONS = ["eu-de", "us-south"];\n'}

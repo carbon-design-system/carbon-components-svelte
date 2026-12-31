@@ -25,8 +25,55 @@
    */
   export let value = "";
 
-  /** Specify the accessible name of the field, such as the name of the file */
-  export let labelText = "Code";
+  /**
+   * Specify the label text, such as the name of the file. Without a label,
+   * name the field with `aria-label`.
+   */
+  export let labelText = "";
+
+  /** Set to `true` to visually hide the label text */
+  export let hideLabel = false;
+
+  /** Specify the helper text */
+  export let helperText = "";
+
+  /**
+   * Set to `true` to indicate an invalid state, such as code that can't be
+   * saved. What is wrong in a line goes in `problems`.
+   */
+  export let invalid = false;
+
+  /** Specify the text for the invalid state */
+  export let invalidText = "";
+
+  /**
+   * Set to `true` to mark the field as required. A wrapping `<form>` blocks
+   * submission while it is empty, and the field shows its invalid state with
+   * `requiredInvalidText` instead of the browser's error bubble.
+   */
+  export let required = false;
+
+  /**
+   * Specify the invalid state text shown when a required field blocks
+   * submission. Cleared once the field has a value. `invalid` and
+   * `invalidText` take precedence.
+   */
+  export let requiredInvalidText = "Enter a value";
+
+  /** Set to `true` to indicate a warning state */
+  export let warn = false;
+
+  /** Specify the warning state text */
+  export let warnText = "";
+
+  /** Set to `true` to disable the field. The code can still be scrolled. */
+  export let disabled = false;
+
+  /**
+   * Set to `true` to leave out the fill, the line and the focus ring of a
+   * form field, for a page or a pane that is an editor.
+   */
+  export let flush = false;
 
   /**
    * Specify a function that returns the tokens of the code, such as `tokenize`
@@ -46,8 +93,9 @@
   export let problems = [];
 
   /**
-   * Specify the height as a CSS length. Use `"100%"` to fill a parent that has
-   * a height, and `"auto"` to be as high as the code.
+   * Specify the height as a CSS length, without the label and the text below.
+   * Use `"100%"` to fill a parent that has a height, with them, and `"auto"` to
+   * be as high as the code.
    */
   export let height = "24rem";
 
@@ -127,12 +175,22 @@
 
   import { createEventDispatcher, onMount } from "svelte";
   import Tag from "../Tag/Tag.svelte";
+  import BuiltinWarningAltFilled from "../icons/WarningAltFilled.svelte";
+  import BuiltinWarningFilled from "../icons/WarningFilled.svelte";
   import { createAnnouncerChannel } from "../utils/announcer.js";
   import { createTextMeasure } from "../utils/clamp-middle.js";
-  import { joinDescribedBy } from "../utils/field-status.js";
+  import {
+    buildFieldIds,
+    joinDescribedBy,
+    resolveStatusDescribedBy,
+    resolveValidationVisibility,
+  } from "../utils/field-status.js";
+  import { fieldsetDisabled } from "../utils/fieldset-disabled.js";
   import { formReset } from "../utils/form-reset.js";
+  import { getIconContext } from "../utils/icon-context.js";
   import { useId } from "../utils/id-scope.js";
   import { isImeComposition } from "../utils/ime-composition.js";
+  import { requiredInvalid } from "../utils/required-invalid.js";
   import { observeResize } from "../utils/shared-observer.js";
   import { createColors, linesInView, toSegments } from "./code-rows.js";
   import {
@@ -151,6 +209,11 @@
   const FIRST_LETTER = /\S|$/;
   const MODIFIERS = new Set(["Shift", "Control", "Alt", "Meta"]);
 
+  const {
+    WarningAltFilled = BuiltinWarningAltFilled,
+    WarningFilled = BuiltinWarningFilled,
+  } = getIconContext();
+
   const dispatch = createEventDispatcher();
   const colorLines = createColors();
   const announcer = createAnnouncerChannel(() => ref);
@@ -158,6 +221,10 @@
   /** @type {null | HTMLDivElement} */
   let scroller = null;
   let focused = false;
+  /** The box of a disabled field, reached with the keyboard. */
+  let boxFocused = false;
+  let inDisabledFieldset = false;
+  let requiredError = false;
   let tabLeaves = false;
   /** Not while the pointer selects. */
   let followsCaret = false;
@@ -173,19 +240,53 @@
   let viewHeight = 480;
   let scrollTop = 0;
 
+  $: isDisabled = disabled || inDisabledFieldset;
+  $: if (!required || (value ?? "") !== "") requiredError = false;
+  $: shownInvalidText =
+    requiredError && !invalid ? requiredInvalidText : invalidText;
+  $: ({ showInvalid, showWarn } = resolveValidationVisibility({
+    invalid: invalid || requiredError,
+    warn,
+    disabled: isDisabled,
+    readonly,
+  }));
+  $: ({ helperId, errorId, warnId } = buildFieldIds(id));
+  $: statusId = resolveStatusDescribedBy({
+    showInvalid,
+    showWarn,
+    invalidText: shownInvalidText,
+    warnText,
+    helperText,
+    errorId,
+    warnId,
+    helperId,
+    includeErrorId: false,
+  });
+  $: hasLabel = labelText !== "" || !!$$slots.labelChildren;
+  // Of a parent with a height, the label and the texts take a part.
+  $: fills = height.includes("%");
+
   $: lines = toLines(value ?? "");
   $: [from, to] = linesInView(lines.length, scrollTop, viewHeight, lineHeight);
-  $: colors = colorLines(lines, highlight, language, from, to);
-  $: ranges = problems.flatMap((problem) => toRange(problem, lines));
+  $: colors = colorLines(
+    lines,
+    isDisabled ? undefined : highlight,
+    language,
+    from,
+    to,
+  );
+  $: ranges = (isDisabled ? [] : problems).flatMap((problem) =>
+    toRange(problem, lines),
+  );
   $: problemOf = new Map([...ranges].reverse().map((r) => [r.line, r]));
   $: columns = widest(lines, tabSize, ranges);
   $: digits = Math.max(2, String(lines.length).length);
 
-  $: indents = indentWithTab && !readonly;
+  $: indents = indentWithTab && !readonly && !isDisabled;
   $: leaveId = `leave-${id}`;
   $: showsLeave = indents && leaveText !== "";
 
-  $: activeLine = focused ? caret?.line : undefined;
+  $: activeLine = focused && !isDisabled ? caret?.line : undefined;
   $: activeRange = caret && problemOf.get(caret.line);
   $: spokenProblem = focused ? activeRange?.problem.text : undefined;
   $: spokenLine = spokenProblem === undefined ? undefined : caret?.line;
@@ -434,6 +535,7 @@
   }
 
   onMount(() => {
+    if (document.activeElement === ref) handleFocus();
     const disconnect = announcer.connect();
     const stopObserving = scroller && observeResize(scroller, measure);
     document.addEventListener("selectionchange", handleSelectionChange);
@@ -446,137 +548,200 @@
 </script>
 
 <div
-  class:bx--code-editor={true}
-  class:bx--code-editor--readonly={readonly}
+  use:fieldsetDisabled={(value) => (inDisabledFieldset = value)}
+  class:bx--form-item={true}
   class={rootClass ?? ""}
   style={rootStyle}
-  style:height
+  style:height={fills ? height : undefined}
 >
-  <div
-    bind:this={scroller}
-    class:bx--code-editor__scroller={true}
-    dir="ltr"
-    style:--ccs-code-editor-digits={digits}
-    style:tab-size={tabSize}
-    on:scroll={(event) => (scrollTop = event.currentTarget.scrollTop)}
-  >
-    <div
-      class:bx--code-editor__sheet={true}
-      style:--ccs-code-editor-lines={lines.length}
-      style:--ccs-code-editor-columns={columns}
+  {#if hasLabel}
+    <label
+      id="label-{id}"
+      for={id}
+      class:bx--label={true}
+      class:bx--visually-hidden={hideLabel}
+      class:bx--label--disabled={isDisabled}
     >
-      {#if activeLine}
-        <div
-          class:bx--code-editor__active={true}
-          style:--ccs-code-editor-line={activeLine - 1}
-        ></div>
-      {/if}
-      <textarea
-        bind:this={ref}
-        bind:value
-        use:formReset={() => {
-          if (ref) value = ref.value;
-        }}
-        class:bx--code-editor__field={true}
-        aria-label={labelText}
-        aria-invalid={ranges.length > 0 ? "true" : undefined}
-        autocapitalize="off"
-        autocomplete="off"
-        autocorrect="off"
-        spellcheck="false"
-        wrap="off"
-        {id}
-        {name}
-        {readonly}
-        {...controlProps}
-        aria-describedby={joinDescribedBy(
-          showsLeave && leaveId,
-          controlProps["aria-describedby"],
-        )}
-        on:change
-        on:input
-        on:input={handleInput}
-        on:beforeinput
-        on:beforeinput={handleBeforeInput}
-        on:keydown
-        on:keydown={handleKeydown}
-        on:keyup
-        on:focus
-        on:focus={handleFocus}
-        on:blur
-        on:blur={handleBlur}
-        on:paste
-        on:pointerdown={handlePointerDown}></textarea>
+      <slot name="labelChildren">{labelText}</slot>
+    </label>
+  {/if}
+  <div
+    class:bx--code-editor={true}
+    class:bx--code-editor--flush={flush}
+    class:bx--code-editor--fills={fills}
+    class:bx--code-editor--focused={isDisabled ? boxFocused : focused}
+    class:bx--code-editor--readonly={readonly}
+    class:bx--code-editor--disabled={isDisabled}
+    data-invalid={showInvalid || undefined}
+    data-warn={showWarn || undefined}
+    style:height={fills ? undefined : height}
+  >
+    <!-- A disabled field can't take the focus, so its box does, to scroll. -->
+    <!-- svelte-ignore a11y-no-noninteractive-tabindex -->
+    <div
+      bind:this={scroller}
+      class:bx--code-editor__scroller={true}
+      dir="ltr"
+      role={isDisabled ? "group" : undefined}
+      aria-disabled={isDisabled ? "true" : undefined}
+      aria-label={isDisabled && !hasLabel
+        ? controlProps["aria-label"]
+        : undefined}
+      aria-labelledby={isDisabled && hasLabel ? `label-${id}` : undefined}
+      tabindex={isDisabled ? 0 : undefined}
+      style:--ccs-code-editor-digits={digits}
+      style:tab-size={tabSize}
+      on:scroll={(event) => (scrollTop = event.currentTarget.scrollTop)}
+      on:focus={(event) =>
+        (boxFocused = event.currentTarget.matches(":focus-visible"))}
+      on:blur={() => (boxFocused = false)}
+    >
       <div
-        class:bx--code-editor__lines={true}
-        style:--ccs-code-editor-line={from}
+        class:bx--code-editor__sheet={true}
+        style:--ccs-code-editor-lines={lines.length}
+        style:--ccs-code-editor-columns={columns}
       >
-        {#each lines.slice(from, to) as text, i (from + i)}
-          {@const line = from + i + 1}
-          {@const range = problemOf.get(line)}
+        {#if activeLine}
           <div
-            class:bx--code-editor__line={true}
-            class:bx--code-editor__line--active={line === activeLine}
-            class:bx--code-editor__line--problem={range}
-          >
-            <span class:bx--code-editor__number={true} aria-hidden="true"
-              >{line}</span
+            class:bx--code-editor__active={true}
+            style:--ccs-code-editor-line={activeLine - 1}
+          ></div>
+        {/if}
+        <textarea
+          bind:this={ref}
+          bind:value
+          use:formReset={() => {
+            if (ref) value = ref.value;
+          }}
+          class:bx--code-editor__field={true}
+          use:requiredInvalid={{
+            enabled: required,
+            onChange: (missing) => (requiredError = missing),
+          }}
+          aria-invalid={showInvalid || ranges.length > 0 ? "true" : undefined}
+          aria-errormessage={showInvalid && shownInvalidText
+            ? errorId
+            : undefined}
+          autocapitalize="off"
+          autocomplete="off"
+          autocorrect="off"
+          spellcheck="false"
+          wrap="off"
+          {id}
+          {name}
+          {readonly}
+          {required}
+          disabled={isDisabled}
+          {...controlProps}
+          aria-describedby={joinDescribedBy(
+            statusId,
+            showsLeave && leaveId,
+            controlProps["aria-describedby"],
+          )}
+          on:change
+          on:input
+          on:input={handleInput}
+          on:beforeinput
+          on:beforeinput={handleBeforeInput}
+          on:keydown
+          on:keydown={handleKeydown}
+          on:keyup
+          on:focus
+          on:focus={handleFocus}
+          on:blur
+          on:blur={handleBlur}
+          on:paste
+          on:pointerdown={handlePointerDown}></textarea>
+        <div
+          class:bx--code-editor__lines={true}
+          style:--ccs-code-editor-line={from}
+        >
+          {#each lines.slice(from, to) as text, i (from + i)}
+            {@const line = from + i + 1}
+            {@const range = problemOf.get(line)}
+            <div
+              class:bx--code-editor__line={true}
+              class:bx--code-editor__line--active={line === activeLine}
+              class:bx--code-editor__line--problem={range}
             >
-            <span class:bx--code-editor__text={true} aria-hidden="true"
-              >{#each toSegments( text, colors[i], ranges.flatMap( (r) => (r.line === line ? [[r.start, r.end]] : []) ) ) as segment (segment.start)}{#if segment.type || segment.marked}<span
-                    class={segment.type ? `tok-${segment.type}` : undefined}
-                    class:bx--code-editor__mark={segment.marked}
-                    >{segment.text}</span
-                  >{:else}{segment.text}{/if}{/each}</span
-            >
-            {#if range}
-              <span
-                class:bx--code-editor__message={true}
-                use:covers={line === activeLine
-                  ? range.problem.text
-                  : undefined}
+              <span class:bx--code-editor__number={true} aria-hidden="true"
+                >{line}</span
               >
-                <span class:bx--visually-hidden={true}
-                  >{lineDescription(line)}</span
+              <span class:bx--code-editor__text={true} aria-hidden="true"
+                >{#each toSegments( text, colors[i], ranges.flatMap( (r) => (r.line === line ? [[r.start, r.end]] : []) ) ) as segment (segment.start)}{#if segment.type || segment.marked}<span
+                      class={segment.type ? `tok-${segment.type}` : undefined}
+                      class:bx--code-editor__mark={segment.marked}
+                      >{segment.text}</span
+                    >{:else}{segment.text}{/if}{/each}</span
+              >
+              {#if range}
+                <span
+                  class:bx--code-editor__message={true}
+                  use:covers={line === activeLine
+                    ? range.problem.text
+                    : undefined}
                 >
-                <Tag size="sm" type="red" maxWidth="100%"
-                  >{range.problem.text}</Tag
-                >
-                {#if range.problem.fix && !readonly}
-                  <button
-                    type="button"
-                    class:bx--code-editor__fix={true}
-                    on:click={() => applyFix(range)}
-                    >{range.problem.fix.text}</button
+                  <span class:bx--visually-hidden={true}
+                    >{lineDescription(line)}</span
                   >
-                {/if}
-              </span>
-            {/if}
-          </div>
-        {/each}
+                  <Tag size="sm" type="red" maxWidth="100%"
+                    >{range.problem.text}</Tag
+                  >
+                  {#if range.problem.fix && !readonly}
+                    <button
+                      type="button"
+                      class:bx--code-editor__fix={true}
+                      on:click={() => applyFix(range)}
+                      >{range.problem.fix.text}</button
+                    >
+                  {/if}
+                </span>
+              {/if}
+            </div>
+          {/each}
+        </div>
       </div>
     </div>
-  </div>
-  {#if footRange}
-    <div class:bx--code-editor__foot={true}>
-      <button
-        type="button"
-        class:bx--code-editor__fix={true}
-        on:click={() => goTo(footRange.line, footRange.start + 1)}
-        >{lineDescription(footRange.line)}</button
-      >
-      <span>{footRange.problem.text}</span>
-      {#if footRange.problem.fix && !readonly}
+    {#if footRange}
+      <div class:bx--code-editor__foot={true}>
         <button
           type="button"
           class:bx--code-editor__fix={true}
-          on:click={() => applyFix(footRange)}
-          >{footRange.problem.fix.text}</button
+          on:click={() => goTo(footRange.line, footRange.start + 1)}
+          >{lineDescription(footRange.line)}</button
         >
-      {/if}
+        <span>{footRange.problem.text}</span>
+        {#if footRange.problem.fix && !readonly}
+          <button
+            type="button"
+            class:bx--code-editor__fix={true}
+            on:click={() => applyFix(footRange)}
+            >{footRange.problem.fix.text}</button
+          >
+        {/if}
+      </div>
+    {/if}
+    {#if showsLeave}
+      <div id={leaveId} class:bx--code-editor__leave={true}>{leaveText}</div>
+    {/if}
+  </div>
+  {#if showInvalid && shownInvalidText}
+    <div id={errorId} class:bx--form-requirement={true} role="alert">
+      <WarningFilled class="bx--code-editor__status-icon" />
+      {shownInvalidText}
     </div>
-  {/if}
-  {#if showsLeave}
-    <div id={leaveId} class:bx--code-editor__leave={true}>{leaveText}</div>
+  {:else if showWarn && warnText}
+    <div id={warnId} class:bx--form-requirement={true}>
+      <WarningAltFilled class="bx--code-editor__status-icon" />
+      {warnText}
+    </div>
+  {:else if !showInvalid && !showWarn && helperText}
+    <div
+      id={helperId}
+      class:bx--form__helper-text={true}
+      class:bx--form__helper-text--disabled={isDisabled}
+    >
+      {helperText}
+    </div>
   {/if}
 </div>

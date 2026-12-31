@@ -920,9 +920,23 @@
     },
     {
       "component": "CodeEditor",
+      "prop": "helperText",
+      "type": "string",
+      "default": "",
+      "defaultKind": "text"
+    },
+    {
+      "component": "CodeEditor",
+      "prop": "invalidText",
+      "type": "string",
+      "default": "",
+      "defaultKind": "text"
+    },
+    {
+      "component": "CodeEditor",
       "prop": "labelText",
       "type": "string",
-      "default": "Code",
+      "default": "",
       "defaultKind": "text"
     },
     {
@@ -945,6 +959,20 @@
       "type": "(line: number) => string",
       "default": "(line) => `Line ${line}`",
       "defaultKind": "function"
+    },
+    {
+      "component": "CodeEditor",
+      "prop": "requiredInvalidText",
+      "type": "string",
+      "default": "Enter a value",
+      "defaultKind": "text"
+    },
+    {
+      "component": "CodeEditor",
+      "prop": "warnText",
+      "type": "string",
+      "default": "",
+      "defaultKind": "text"
     },
     {
       "component": "CodeHint",

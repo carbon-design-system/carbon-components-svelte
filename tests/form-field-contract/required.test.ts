@@ -16,6 +16,7 @@ const ALL = [
   ["port", "Enter a number"],
   ["key", "Enter a value"],
   ["why", "Enter a value"],
+  ["rule", "Enter a value"],
   ["time", "Enter a time"],
   ["hosts", "Add at least one tag"],
 ];
@@ -44,13 +45,15 @@ describe("required fields", () => {
     expect(errors()).toEqual(ALL.slice(2));
     await user.type(screen.getByLabelText("Purpose"), "a");
     expect(errors()).toEqual(ALL.slice(3));
-    await user.type(screen.getByLabelText("Start time"), "9:30");
+    await user.type(screen.getByLabelText("Rule"), "a");
     expect(errors()).toEqual(ALL.slice(4));
+    await user.type(screen.getByLabelText("Start time"), "9:30");
+    expect(errors()).toEqual(ALL.slice(5));
 
     // Text that isn't a tag yet isn't submitted, so it still blocks.
     await user.type(screen.getByLabelText("Hosts"), "a");
     expect(await attemptSubmit()).toBe(false);
-    expect(errors()).toEqual(ALL.slice(4));
+    expect(errors()).toEqual(ALL.slice(5));
     await user.type(screen.getByLabelText("Hosts"), "{Enter}");
     expect(errors()).toEqual([]);
     expect(await attemptSubmit()).toBe(true);

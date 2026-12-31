@@ -66,6 +66,7 @@
   .#{$prefix}--search-input,
   .#{$prefix}--date-picker__input,
   .#{$prefix}--tag-input,
+  .#{$prefix}--code-editor:not(.#{$prefix}--code-editor--flush),
   .#{$prefix}--file-field,
   .#{$prefix}--prompt-input {
     border-radius: $ccs-field-radius;

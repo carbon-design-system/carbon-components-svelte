@@ -29,6 +29,7 @@
     .#{$prefix}--list-box__field:focus,
     .#{$prefix}--multi-select .#{$prefix}--list-box__field--wrapper--input-focused,
     .#{$prefix}--tag-input--focused,
+    .#{$prefix}--code-editor--focused:not(.#{$prefix}--code-editor--flush)::after,
     .#{$prefix}--search--tags-focused,
     .#{$prefix}--file-field__button:focus,
     .#{$prefix}--toolbar-search-container-persistent

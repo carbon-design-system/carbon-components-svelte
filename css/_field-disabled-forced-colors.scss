@@ -44,6 +44,14 @@
       -webkit-text-fill-color: GrayText;
     }
 
+    .#{$prefix}--code-editor--disabled {
+      border-color: GrayText;
+
+      &::after {
+        outline-color: GrayText;
+      }
+    }
+
     .#{$prefix}--list-box--disabled .#{$prefix}--list-box__selection::after {
       background-color: GrayText;
     }

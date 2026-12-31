@@ -11,12 +11,111 @@
 /// @group components
 @mixin code-editor {
   .#{$prefix}--code-editor {
+    --ccs-code-editor-ground: #{$field};
+    // The fields and the layers of a theme have one color.
+    --ccs-code-editor-active-fill: #{$background};
+
     position: relative;
     display: flex;
+    box-sizing: border-box;
     flex-direction: column;
-    background-color: $background;
+    background-color: var(--ccs-code-editor-ground);
     color: $text-primary;
     container: #{$prefix}--code-editor / inline-size;
+    inline-size: 100%;
+
+    @include field-edge;
+
+    // Over the numbers and the messages, which stay in view.
+    &::after {
+      position: absolute;
+      z-index: 2;
+      border-radius: inherit;
+      content: "";
+      inset-block-start: 0;
+      inset-inline-start: 0;
+      pointer-events: none;
+
+      @include over-field-edge;
+      @include focus-outline("reset");
+    }
+  }
+
+  .#{$prefix}--code-editor--fills {
+    flex: 1;
+    min-block-size: 0;
+  }
+
+  .#{$prefix}--code-editor--readonly,
+  .#{$prefix}--code-editor--flush {
+    // Not transparent, since code scrolls under the numbers.
+    --ccs-code-editor-ground: #{$background};
+    --ccs-code-editor-active-fill: #{$layer};
+  }
+
+  .#{$prefix}--code-editor--readonly {
+    border-color: $border-subtle;
+  }
+
+  .#{$prefix}--code-editor--disabled {
+    border-color: $ccs-field-edge-disabled;
+    color: $text-disabled;
+  }
+
+  .#{$prefix}--code-editor--flush {
+    border: 0;
+    box-shadow: none;
+
+    &::after {
+      margin: 0;
+      block-size: 100%;
+      inline-size: 100%;
+      outline: none;
+    }
+  }
+
+  .#{$prefix}--code-editor[data-invalid]::after {
+    @include focus-outline("invalid");
+  }
+
+  // With no frame, only a field that can't be typed in has no caret to show
+  // the focus.
+  .#{$prefix}--code-editor--focused:not(.#{$prefix}--code-editor--flush)::after {
+    @include focus-outline("outline", $offset: $ccs-focus-offset);
+  }
+
+  .#{$prefix}--code-editor--flush:is(
+      .#{$prefix}--code-editor--readonly,
+      .#{$prefix}--code-editor--disabled
+    ).#{$prefix}--code-editor--focused::after {
+    @include focus-outline("outline");
+  }
+
+  // `.bx--form-requirement` stays hidden until a field's status reveals it.
+  .#{$prefix}--code-editor[data-invalid] ~ .#{$prefix}--form-requirement,
+  .#{$prefix}--code-editor[data-warn] ~ .#{$prefix}--form-requirement {
+    display: flex;
+    overflow: visible;
+    max-height: none;
+    gap: $carbon--spacing-03;
+    overflow-wrap: anywhere;
+  }
+
+  .#{$prefix}--code-editor[data-invalid] ~ .#{$prefix}--form-requirement {
+    color: $text-error;
+  }
+
+  .#{$prefix}--code-editor__status-icon {
+    flex: none;
+    fill: $support-error;
+
+    .#{$prefix}--code-editor[data-warn] ~ * & {
+      fill: $support-warning;
+
+      path[fill] {
+        fill: $carbon__black-100;
+      }
+    }
   }
 
   .#{$prefix}--code-editor__scroller {
@@ -32,11 +131,17 @@
 
     overflow: auto;
     flex: 1;
+    border-radius: inherit;
     font-size: to-rem(14px);
     font-variant-ligatures: none;
     letter-spacing: 0;
     line-height: var(--ccs-code-editor-row);
     min-block-size: 0;
+
+    // The frame has the ring, over the numbers.
+    &:focus {
+      outline: none;
+    }
   }
 
   .#{$prefix}--code-editor__sheet {
@@ -65,7 +170,7 @@
   }
 
   .#{$prefix}--code-editor__active {
-    background-color: $layer;
+    background-color: var(--ccs-code-editor-active-fill);
     block-size: var(--ccs-code-editor-row);
   }
 
@@ -97,6 +202,10 @@
       background-color: $highlight;
       color: transparent;
     }
+
+    &:disabled {
+      cursor: not-allowed;
+    }
   }
 
   // The text on top leaves every press to the field.
@@ -115,7 +224,7 @@
     z-index: 1;
     box-sizing: border-box;
     flex: none;
-    background-color: $background;
+    background-color: var(--ccs-code-editor-ground);
     color: $text-secondary;
     font-size: to-rem(12px);
     font-variant-numeric: tabular-nums;
@@ -129,8 +238,12 @@
     white-space: pre;
   }
 
+  .#{$prefix}--code-editor--disabled .#{$prefix}--code-editor__number {
+    color: inherit;
+  }
+
   .#{$prefix}--code-editor__line--active .#{$prefix}--code-editor__number {
-    background-color: $layer;
+    background-color: var(--ccs-code-editor-active-fill);
   }
 
   .#{$prefix}--code-editor__line--active .#{$prefix}--code-editor__number,
@@ -141,6 +254,18 @@
 
   .#{$prefix}--code-editor__line--problem .#{$prefix}--code-editor__number {
     box-shadow: inset 3px 0 0 $support-error;
+  }
+
+  // Beside the ring, not under it.
+  .#{$prefix}--code-editor:is(
+      [data-invalid],
+      .#{$prefix}--code-editor--focused:not(.#{$prefix}--code-editor--flush)
+    )
+    .#{$prefix}--code-editor__line--problem
+    .#{$prefix}--code-editor__number {
+    box-shadow:
+      inset 2px 0 0 var(--ccs-code-editor-ground),
+      inset 5px 0 0 $support-error;
   }
 
   .#{$prefix}--code-editor__mark {
@@ -159,7 +284,7 @@
     display: flex;
     flex: none;
     align-items: center;
-    background-color: $background;
+    background-color: var(--ccs-code-editor-ground);
     gap: $carbon--spacing-04;
     inset-inline-end: 0;
     margin-inline-start: auto;
@@ -173,7 +298,7 @@
     }
 
     .#{$prefix}--code-editor__line--active & {
-      background-color: $layer;
+      background-color: var(--ccs-code-editor-active-fill);
     }
   }
 
@@ -208,16 +333,6 @@
     flex-wrap: wrap;
     align-items: center;
     gap: $carbon--spacing-02 $carbon--spacing-04;
-  }
-
-  // Only a field that can't be typed in has no caret to show the focus.
-  .#{$prefix}--code-editor--readonly:focus-within::after {
-    position: absolute;
-    content: "";
-    inset: 0;
-    pointer-events: none;
-
-    @include focus-outline("outline");
   }
 
   @media (any-hover: hover) {
@@ -258,6 +373,12 @@
   // The field draws its own text here, so that a selection has its system
   // colors. Of the painted text only the waves are left.
   @media (forced-colors: active) {
+    // The ring is there at rest too.
+    .#{$prefix}--code-editor:not(.#{$prefix}--code-editor--flush)
+      .#{$prefix}--code-editor__scroller {
+      margin-inline: 2px;
+    }
+
     .#{$prefix}--code-editor__field {
       color: CanvasText;
       forced-color-adjust: none;
@@ -266,6 +387,11 @@
         background-color: Highlight;
         color: HighlightText;
       }
+    }
+
+    .#{$prefix}--code-editor__field:disabled,
+    .#{$prefix}--code-editor--disabled .#{$prefix}--code-editor__number {
+      color: GrayText;
     }
 
     .#{$prefix}--code-editor__text {

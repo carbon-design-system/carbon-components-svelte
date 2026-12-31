@@ -207,6 +207,7 @@ export const cases: FieldCase[] = [
     component: CodeEditor,
     control: () => screen.getByRole("textbox"),
     reset: { initial: "notes", typed: "x", events: ["input", "change"] },
+    state: {},
   },
   {
     name: "InlineEdit",

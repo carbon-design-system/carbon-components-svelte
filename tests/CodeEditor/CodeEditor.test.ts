@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/svelte";
+import { render, screen, waitFor } from "@testing-library/svelte";
 import CodeEditor from "carbon-components-svelte/CodeEditor/CodeEditor.svelte";
 import { user } from "../utils/user";
 import CodeEditorTest from "./CodeEditor.test.svelte";
@@ -18,6 +18,10 @@ const problem = {
   fix: { text: "Use foo", value: "foo" },
 };
 const value = "let a;\nlet fou;\n";
+const highlight = (code: string) => [
+  { type: "keyword", text: code.slice(0, 3) },
+  { type: null, text: code.slice(3) },
+];
 
 describe("CodeEditor", () => {
   it("is a named field with a number and the colors for each line", () => {
@@ -26,10 +30,7 @@ describe("CodeEditor", () => {
         value,
         labelText: "main.ts",
         name: "code",
-        highlight: (code: string) => [
-          { type: "keyword", text: code.slice(0, 3) },
-          { type: null, text: code.slice(3) },
-        ],
+        highlight,
       },
     });
     expect(field()).toHaveAccessibleName("main.ts");
@@ -115,6 +116,30 @@ describe("CodeEditor", () => {
       screen.queryByRole("button", { name: "Use foo" }),
     ).not.toBeInTheDocument();
     expect(screen.queryByText("Gone")).not.toBeInTheDocument();
+  });
+
+  it("has no colors and no problems in a disabled fieldset", async () => {
+    const { rerender } = render(CodeEditorTest, {
+      props: { value, highlight, problems: [problem] },
+    });
+    const colors = () => document.querySelectorAll(".tok-keyword");
+    expect(colors()).not.toHaveLength(0);
+
+    await rerender({ closed: true });
+    await waitFor(() => expect(field()).toBeValid());
+    expect(field()).toBeDisabled();
+    expect(colors()).toHaveLength(0);
+    expect(screen.queryByText("No such name")).not.toBeInTheDocument();
+  });
+
+  it("says what the code is for before how to leave it", async () => {
+    const { rerender } = render(CodeEditor, {
+      props: { helperText: "Runs once a minute.", indentWithTab: true },
+    });
+    const leave = "Press Escape, then Tab, to leave";
+    expect(field()).toHaveAccessibleDescription(`Runs once a minute. ${leave}`);
+    await rerender({ warn: true, warnText: "Fires often." });
+    expect(field()).toHaveAccessibleDescription(`Fires often. ${leave}`);
   });
 
   describe("announcements", () => {
