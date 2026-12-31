@@ -154,6 +154,12 @@ test.describe("DataTable fill", () => {
       const natural = (await measure(page)).table;
 
       await page.goto(`/data-table-fill.html?parent=auto${query}`);
+      // The browser reports a resize that sets off another in one frame.
+      await page.evaluate(() => {
+        window.addEventListener("error", ({ message }) => {
+          document.body.dataset.error = message;
+        });
+      });
       const setHeight = (height: string) =>
         page.getByTestId("pane").evaluate((pane, height) => {
           pane.style.blockSize = height;
@@ -174,6 +180,9 @@ test.describe("DataTable fill", () => {
       // And stays there.
       await nextFrames(page);
       expect(await height()).toBe(300);
+      expect(await page.evaluate(() => document.body.dataset.error)).toBe(
+        undefined,
+      );
     });
   }
 
