@@ -29,6 +29,15 @@ what powers the two-way binding.
 
 <FileSource src="/framed/Select/SelectReactive" />
 
+## Mixed value
+
+Set `mixed` to `true` when the field stands for several objects whose values differ. Choosing any option dispatches `update`. See [Several objects at once](/components/Form#several-objects-at-once).
+
+<Select labelText="Theme" mixed>
+  <SelectItem value="white" text="White" />
+  <SelectItem value="g100" text="Gray 100" />
+</Select>
+
 ## Content
 
 Customize the option text, the initial selection, the label, and how options are grouped.

@@ -34,6 +34,12 @@ Use the `labelChildren` slot to provide custom label content.
   <strong slot="labelChildren">Workspace name</strong>
 </TextInput>
 
+## Mixed value
+
+Set `mixed` to `true` when the field stands for several objects whose values differ. See [Several objects at once](/components/Form#several-objects-at-once).
+
+<TextInput labelText="Title" mixed />
+
 ## Prefix and suffix
 
 Set `prefix` or `suffix` for text that is always there, such as the domain of an address. It sits inside the field but isn't part of `value`, and screen readers hear it after the label. Keep it short: a long text ends in an ellipsis at half the field.

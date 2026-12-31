@@ -36,6 +36,14 @@ Omit `selectedId` to render the dropdown with no item selected. The label appear
   {id: "1", text: "Email"},
   {id: "2", text: "Fax"}]}" />
 
+### Mixed value
+
+Set `mixed` to `true` when the field stands for several objects whose values differ. No item is marked in the list, and choosing any of them dispatches `select`. See [Several objects at once](/components/Form#several-objects-at-once).
+
+<Dropdown labelText="Contact" mixed items="{[{id: "0", text: "Slack"},
+  {id: "1", text: "Email"},
+  {id: "2", text: "Fax"}]}" />
+
 ### Clearable
 
 Set `clearable` to `true` to show a clear button when an item is selected. Clearing resets `selectedId` and dispatches a `clear` event. The clear button is hidden when there is no selection. With the field focused, <DocKbd label="Delete" /> or <DocKbd label="Backspace" /> also clears the selection.

@@ -210,6 +210,16 @@ readers read them when focus enters the group. Render `FormRequirement` with
 
 <FileSource src="/framed/Form/FormGroupParts" />
 
+## Several objects at once
+
+In a panel for the settings of several objects, set `mixed` on a field whose values differ. `NumberInput`, `TextInput`, `Select`, `Dropdown` and `ComboBox` then show `mixedText` instead of a value. A field that nobody touches changes nothing and submits nothing. Once someone types or chooses a value, the field dispatches its usual event: set the value on all objects.
+
+`NumberInput` can also move each object from its own value. The arrow keys, the steppers and a drag on the label dispatch `adjust` with the step in `by`. Keep the results in range yourself, because `min` and `max` don't limit `by`. `done` is `false` while a drag goes on, so one drag can be one step of undo.
+
+<FileSource src="/framed/Form/FormMixed" />
+
+For a yes or no, use a `Checkbox` with `indeterminate`. A `Toggle` has no state between on and off.
+
 ## Custom controls
 
 `FormLabel`, `FormHelperText`, and `FormRequirement` are the label, helper
