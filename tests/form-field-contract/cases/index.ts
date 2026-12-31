@@ -528,6 +528,7 @@ export const exempt: Exemptions = {
     RadioButton: NOT_A_TEXT_FIELD,
     RadioButtonGroup: NOT_A_TEXT_FIELD,
     RadioTile: NOT_A_TEXT_FIELD,
+    SelectableTagGroup: "restores its selection, which its own tests cover",
     SelectableTile: NOT_A_TEXT_FIELD,
     StarRating: NOT_A_TEXT_FIELD,
     StructuredList: NOT_A_TEXT_FIELD,

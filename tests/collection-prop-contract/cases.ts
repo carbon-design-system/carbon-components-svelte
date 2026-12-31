@@ -967,6 +967,7 @@ export const exempt: Exemptions = {
   "StageCompare.data": NO_REFERENCE_CHECK,
   "Scheduler.items": NO_REFERENCE_CHECK,
   "Scheduler.rows": NO_REFERENCE_CHECK,
+  "SelectableTagGroup.selected": NO_REFERENCE_CHECK,
   "StepGrid.groups": NO_REFERENCE_CHECK,
   "StepGrid.items": NO_REFERENCE_CHECK,
   "StepGrid.steps": NO_REFERENCE_CHECK,

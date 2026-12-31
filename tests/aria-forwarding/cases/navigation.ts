@@ -11,6 +11,7 @@ import RecursiveList from "carbon-components-svelte/RecursiveList/RecursiveList.
 import Splitter from "carbon-components-svelte/Splitter/Splitter.svelte";
 import OperationalTag from "carbon-components-svelte/Tag/OperationalTag.svelte";
 import SelectableTag from "carbon-components-svelte/Tag/SelectableTag.svelte";
+import SelectableTagGroup from "carbon-components-svelte/Tag/SelectableTagGroup.svelte";
 import Tag from "carbon-components-svelte/Tag/Tag.svelte";
 import BottomNav from "carbon-components-svelte/UIShell/BottomNav.svelte";
 import BottomNavLink from "carbon-components-svelte/UIShell/BottomNavLink.svelte";
@@ -420,6 +421,11 @@ export const navigation: AriaEntry[] = [
     render: (attrs) =>
       render(ActionBarFixture, { props: { under: "divider", ...attrs } }),
     target: () => screen.getByRole("separator"),
+  },
+  {
+    name: "SelectableTagGroup",
+    render: (attrs) => render(SelectableTagGroup, { props: attrs }),
+    target: () => screen.getByRole("toolbar"),
   },
   {
     name: "ToggleButtonGroup",

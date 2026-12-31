@@ -6,7 +6,8 @@
    */
 
   /**
-   * Set to `true` to select the tag.
+   * Set to `true` to select the tag. In a `SelectableTagGroup`, the group's
+   * `selected` decides.
    * @bindable writable
    */
   export let selected = false;
@@ -18,8 +19,8 @@
   export let type = undefined;
 
   /**
-   * Specify the size of the tag.
-   * Defaults to `"default"`, or to the `size` of a parent `TagSet`.
+   * Specify the size of the tag. Defaults to `"default"`, or to the `size`
+   * of a parent `SelectableTagGroup` or `TagSet`.
    * Also accepts Carbon v11's `"md"` (`"default"`).
    * @type {"xs" | "sm" | "default" | "lg" | "md" | undefined}
    */
@@ -35,8 +36,9 @@
   export let icon = /** @type {Icon | undefined} */ (undefined);
 
   /**
-   * Specify a value that identifies the tag inside a `TagSet`.
-   * Returned as `tag.value` in the set's `close:tag` event.
+   * Specify a value that identifies the tag inside a `SelectableTagGroup` or
+   * a `TagSet`. The group has it in `selected`, and the set returns it as
+   * `tag.value` in its `close:tag` event. Defaults to the `id` in a group.
    * @type {string | number | undefined}
    */
   export let value = undefined;
@@ -44,7 +46,8 @@
   /** Set an id for the tag */
   export let id = useId("selectable-tag");
 
-  import { createEventDispatcher, onMount } from "svelte";
+  import { createEventDispatcher, getContext, onMount } from "svelte";
+  import { get, readable } from "svelte/store";
   import AnchoredTooltip from "../Portal/AnchoredTooltip.svelte";
   import { joinTagSet } from "../TagSet/join-tag-set.js";
   import { fieldsetDisabled } from "../utils/fieldset-disabled.js";
@@ -55,9 +58,26 @@
 
   // A disabled `<fieldset>` around the component disables it too.
   let inDisabledFieldset = false;
-  $: effectiveDisabled = disabled || inDisabledFieldset;
+  $: effectiveDisabled = disabled || inDisabledFieldset || $choiceDisabled;
 
   const dispatch = createEventDispatcher();
+
+  // The parent `SelectableTagGroup`, which owns the selection.
+  const choice = getContext("carbon:SelectableTagGroup");
+  const choiceValues = choice?.selectedValues ?? readable(new Set());
+  const choiceDisabled = choice?.disabled ?? readable(false);
+  const choiceSize = choice?.size ?? readable(undefined);
+  const choiceTabStop = choice?.tabStop ?? readable(null);
+  const isInitialTabStop = choice?.claimInitialTabStop(
+    value ?? id,
+    disabled || get(choiceDisabled),
+  );
+  $: if (choice) {
+    const isChosen = $choiceValues.has(value ?? id);
+    if (selected !== isChosen) selected = isChosen;
+  }
+  $: isTabStop =
+    $choiceTabStop === null ? isInitialTabStop : $choiceTabStop === buttonRef;
 
   /** @type {null | HTMLButtonElement} */
   let buttonRef = null;
@@ -83,7 +103,8 @@
     tabindex: rovingTabindex,
   } = group;
 
-  $: resolvedSize = normalizeTagSize(size) ?? $groupSize ?? "default";
+  $: resolvedSize =
+    normalizeTagSize(size) ?? $choiceSize ?? $groupSize ?? "default";
   $: group.update({
     value,
     type,
@@ -108,12 +129,24 @@
     group.syncLabel();
   }
 
+  let isMounted = false;
+  $: if (isMounted) choice?.updateTabStop(effectiveDisabled);
+
   onMount(() => {
-    return () => stopObservingLabel();
+    isMounted = true;
+    return () => {
+      stopObservingLabel();
+      choice?.updateTabStop();
+    };
   });
 
   function toggle() {
     if (effectiveDisabled) return;
+    if (choice) {
+      const isChosen = choice.toggle(value ?? id);
+      if (isChosen !== null) dispatch("change", { selected: isChosen });
+      return;
+    }
     selected = !selected;
     dispatch("change", { selected });
   }
@@ -128,7 +161,11 @@
   {id}
   disabled={effectiveDisabled}
   aria-disabled={effectiveDisabled ? "true" : "false"}
-  tabindex={effectiveDisabled ? -1 : $rovingTabindex}
+  tabindex={effectiveDisabled || (choice && !isTabStop)
+    ? -1
+    : choice
+      ? 0
+      : $rovingTabindex}
   title={effectiveDisabled && truncated ? truncationLabel : undefined}
   class:bx--tag={true}
   class:bx--tag--selectable={true}

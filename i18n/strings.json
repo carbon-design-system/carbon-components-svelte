@@ -4972,6 +4972,13 @@
       "defaultKind": "text"
     },
     {
+      "component": "SelectableTagGroup",
+      "prop": "legendText",
+      "type": "string",
+      "default": "",
+      "defaultKind": "text"
+    },
+    {
       "component": "SelectableTile",
       "prop": "iconDescription",
       "type": "string",
