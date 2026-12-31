@@ -1282,7 +1282,7 @@ Filter rows with `shouldFilterRows`.
 
 ### Client-side
 
-Set `shouldFilterRows` to `true` to enable client-side filtering. The default filter compares cell values as strings. When a search matches nothing, show a message with the [empty state](#empty-state).
+Set `shouldFilterRows` to `true` to enable client-side filtering. The default filter compares cell values as strings. In a table with [row groups](#row-groups), a match on the name of a group keeps all its rows. When a search matches nothing, show a message with the [empty state](#empty-state).
 
 For pagination with filtering, bind to `filteredRowIds` and pass its length to the pagination totalItems.
 
