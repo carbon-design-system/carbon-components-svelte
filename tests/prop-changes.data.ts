@@ -736,7 +736,12 @@ export const SETUPS: Record<string, Setup> = {
   },
   LogViewer: {
     props: { items: [{ text: "Alpha", level: "info", time: 0 }] },
-    to: { height: "10rem", items: [{ text: "Beta", level: "warn" }] },
+    to: {
+      height: "10rem",
+      items: [{ text: "Beta", level: "warn" }],
+      searchText: "bet",
+      minLevel: "warn",
+    },
   },
   VirtualList: {
     props: { items: ITEMS, itemHeight: 40, height: 200 },

@@ -130,6 +130,22 @@
     white-space: pre-wrap;
   }
 
+  // The match can be in the part of a long line that is cut off.
+  .#{$prefix}--log-viewer__row--match .#{$prefix}--log-viewer__text {
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+
+  .#{$prefix}--log-viewer__mark {
+    background-color: $highlight;
+    color: $text-primary;
+  }
+
+  .#{$prefix}--log-viewer__mark--current {
+    background-color: $background-inverse;
+    color: $text-inverse;
+  }
+
   .#{$prefix}--log-viewer__empty {
     @include type-style("body-compact-01");
 
@@ -201,6 +217,17 @@
 
     .#{$prefix}--log-viewer__row--warn {
       border-inline-start: 3px double CanvasText;
+    }
+
+    .#{$prefix}--log-viewer__mark {
+      background-color: Mark;
+      color: MarkText;
+    }
+
+    .#{$prefix}--log-viewer__mark--current {
+      background-color: Highlight;
+      color: HighlightText;
+      forced-color-adjust: none;
     }
   }
 }

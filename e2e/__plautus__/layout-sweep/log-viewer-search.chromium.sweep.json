@@ -1,0 +1,23 @@
+[
+  {
+    "variant": "672",
+    "rule": "fits",
+    "kind": "cuts a number",
+    "path": "div > div:nth-of-type(20) > div.bx--log-viewer__row.bx--log-viewer__row--error > span.bx--log-viewer__text",
+    "message": "div > div:nth-of-type(20) > div.bx--log-viewer__row.bx--log-viewer__row--error > span.bx--log-viewer__text: cuts a number: shows \"    at TCPConnectWrap.afterConnect (node:net:1\", hides \"606:16)\""
+  },
+  {
+    "variant": "672",
+    "rule": "fits",
+    "kind": "cuts a number",
+    "path": "div > div:nth-of-type(8) > div.bx--log-viewer__row.bx--log-viewer__row--error > span.bx--log-viewer__text",
+    "message": "div > div:nth-of-type(8) > div.bx--log-viewer__row.bx--log-viewer__row--error > span.bx--log-viewer__text: cuts a number: shows \"    at TCPConnectWrap.afterConnect (node:net:1\", hides \"606:16)\""
+  },
+  {
+    "variant": "672",
+    "rule": "fits",
+    "kind": "no full text",
+    "path": "div > div:nth-of-type(24) > div.bx--log-viewer__row.bx--log-viewer__row--warn > span.bx--log-viewer__text:nth-of-type(4)",
+    "message": "div > div:nth-of-type(24) > div.bx--log-viewer__row.bx--log-viewer__row--warn > span.bx--log-viewer__text:nth-of-type(4): truncated \"queue settlement.outgoing is 1,204 messages behind; the consumer group rebalanced twice in the last minute and partition 7 has no owner\" (972px in 345px) with no title, aria-label or tooltip holding it, at rest or on hover"
+  }
+]

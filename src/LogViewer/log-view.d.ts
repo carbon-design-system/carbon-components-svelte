@@ -1,0 +1,61 @@
+/** The levels a log can show, most severe first. */
+export const LOG_LEVELS: readonly ["error", "warn", "info", "debug"];
+
+type ItemLike = { text: string; level?: string };
+
+/** One line of an item. An item with a stack trace has several. */
+export type LogRow<Item extends ItemLike> = {
+  /** Stays the same while the item is in the log. */
+  key: number;
+  item: Item;
+  text: string;
+  /** Whether it is the item's first line. */
+  first: boolean;
+  /** Whether it is the item's last line. */
+  last: boolean;
+};
+
+export type LogViewOptions = {
+  minLevel?: string;
+  searchText?: string;
+  matchesOnly?: boolean;
+};
+
+export type LogViewState<Item extends ItemLike> = {
+  /** The lines that show. */
+  rows: LogRow<Item>[];
+  /** The items with the search text that the level lets through. */
+  matches: Item[];
+  levelCounts: { error: number; warn: number; info: number; debug: number };
+  /** Whether the last update brought another log, not more of the same. */
+  replaced: boolean;
+};
+
+export type LogView<Item extends ItemLike> = {
+  /**
+   * Take the items and what to show of them. A log grows at its end and may
+   * lose its oldest items, so only the new ones are split and searched.
+   */
+  update(
+    items: ReadonlyArray<Item>,
+    options?: LogViewOptions,
+  ): LogViewState<Item>;
+  /** The match at `item`, or else the first one below, or else above it. */
+  closestMatch(item: Item): Item | null;
+  /** The same for an item that shows. */
+  closestShown(item: Item): Item | null;
+  has(item: Item): boolean;
+  /** The first line of `item` with the search text. */
+  matchRow(item: Item): LogRow<Item> | null;
+  /** How many items that show are newer than `item`. */
+  countAfter(item: Item | undefined): number;
+};
+
+/** What a log shows, kept from one update to the next. */
+export function createLogView<Item extends ItemLike>(): LogView<Item>;
+
+/** `text` in parts, with the places marked that have `searchText`. */
+export function splitMarks(
+  text: string,
+  searchText: string,
+): Array<{ start: number; text: string; mark: boolean }>;
