@@ -317,3 +317,20 @@ test("the room for the icon grows with the text", async ({ page }) => {
   });
   await expect(button).toHaveCSS("padding-inline-end", "126px");
 });
+
+test("a disabled icon-only button is gray in forced colors", async ({
+  page,
+}) => {
+  await page.emulateMedia({ forcedColors: "active" });
+  await page.goto("/button-icon-kinds.html");
+  const wrong = await page.evaluate(() =>
+    [...document.querySelectorAll(".bx--btn--icon-only:disabled")]
+      .filter((button) => {
+        const icon = button.querySelector("svg");
+        const gray = getComputedStyle(button).color;
+        return !icon || getComputedStyle(icon).fill !== gray;
+      })
+      .map((button) => button.className),
+  );
+  expect(wrong).toEqual([]);
+});
