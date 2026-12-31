@@ -1,0 +1,214 @@
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/helper-mixins";
+@import "carbon-components/scss/globals/scss/typography";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+@import "./form-row";
+
+$field-repeater-control-size: to-rem(40px);
+
+/// FieldRepeater: entries of the same fields, which the user adds and removes
+/// @access private
+/// @group components
+@mixin field-repeater {
+  .#{$prefix}--field-repeater {
+    min-inline-size: 0;
+
+    > .#{$prefix}--label {
+      @include type-style("heading-compact-02");
+
+      // In a fluid form a label is in its field.
+      position: static;
+      margin: 0 0 $carbon--spacing-06;
+    }
+
+    > .#{$prefix}--label:not(:disabled > *) {
+      color: $text-primary;
+    }
+
+    > .#{$prefix}--label + .#{$prefix}--form__helper-text {
+      margin-block-start: -$carbon--spacing-05 - $carbon--spacing-02;
+    }
+
+    > .#{$prefix}--form__helper-text {
+      @include type-style("body-compact-01");
+
+      display: block;
+      max-inline-size: none;
+      margin-block-end: $carbon--spacing-06;
+    }
+  }
+
+  .#{$prefix}--field-repeater__list--stack {
+    border-block-end: 1px solid $border-subtle;
+
+    > * {
+      border-block-start: 1px solid $border-subtle;
+    }
+
+    > .#{$prefix}--field-repeater__entry
+      > .#{$prefix}--field-repeater__fields {
+      display: grid;
+      gap: $carbon--spacing-07;
+      grid-template-columns: minmax(0, 1fr);
+      padding-block: $carbon--spacing-03 $carbon--spacing-06;
+    }
+  }
+
+  .#{$prefix}--field-repeater__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: $carbon--spacing-05;
+  }
+
+  .#{$prefix}--field-repeater__title {
+    @include type-style("heading-compact-01");
+
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+    padding-block: to-rem(11px);
+  }
+
+  .#{$prefix}--field-repeater__undo {
+    @include type-style("body-compact-01");
+
+    display: flex;
+    align-items: center;
+    gap: $carbon--spacing-03;
+    color: $text-secondary;
+    min-block-size: $field-repeater-control-size;
+
+    > span {
+      min-inline-size: 0;
+      overflow-wrap: anywhere;
+    }
+
+    > .#{$prefix}--btn {
+      flex: none;
+    }
+  }
+
+  .#{$prefix}--field-repeater__empty,
+  .#{$prefix}--field-repeater__limit {
+    @include type-style("body-compact-01");
+
+    color: $text-secondary;
+  }
+
+  .#{$prefix}--field-repeater__list:not(:empty) {
+    ~ .#{$prefix}--field-repeater__limit {
+      margin-block-start: $carbon--spacing-05;
+    }
+
+    ~ .#{$prefix}--field-repeater__footer {
+      margin-block-start: $carbon--spacing-06;
+    }
+  }
+
+  .#{$prefix}--field-repeater__empty {
+    margin-block-end: $carbon--spacing-06;
+  }
+
+  .#{$prefix}--field-repeater:disabled {
+    .#{$prefix}--field-repeater__title,
+    .#{$prefix}--field-repeater__undo,
+    .#{$prefix}--field-repeater__empty,
+    .#{$prefix}--field-repeater__limit {
+      color: $text-disabled;
+    }
+  }
+
+  // A row: the fields and the button on the lines of a `FormRow`.
+  .#{$prefix}--field-repeater__list:not(.#{$prefix}--field-repeater__list--stack) > * + * {
+    margin-block-start: $carbon--spacing-03;
+  }
+
+  .#{$prefix}--field-repeater__remove {
+    grid-row: 2;
+  }
+
+  .#{$prefix}--field-repeater__fields > .#{$prefix}--form-row__fields {
+    column-gap: $carbon--spacing-03;
+  }
+
+  .#{$prefix}--field-repeater__fields > .#{$prefix}--form-row__fields--fluid > .#{$prefix}--field-repeater__remove {
+    grid-row: 1;
+    margin-block-start: $carbon--spacing-04;
+  }
+
+  @container #{$prefix}--form-row (width >= #{$form-row-stack-width}) {
+    @for $count from 1 through 6 {
+      .#{$prefix}--field-repeater__fields
+        > .#{$prefix}--form-row__fields:not(
+          .#{$prefix}--form-row__fields--with-columns
+        ):has(> :nth-child(#{$count + 1}):last-child) {
+        grid-template-columns:
+          repeat($count, minmax(0, 1fr))
+          $field-repeater-control-size;
+
+        > .#{$prefix}--field-repeater__remove {
+          grid-column: -2;
+        }
+      }
+    }
+
+    .#{$prefix}--form-row__fields--with-columns > .#{$prefix}--field-repeater__remove {
+      grid-column: -2;
+    }
+
+    // An error makes the row higher, as the next one is close.
+    .#{$prefix}--field-repeater__fields > .#{$prefix}--form-row__fields--lines {
+      grid-auto-rows: auto auto auto 0;
+      margin-block-end: 0;
+    }
+
+    .#{$prefix}--field-repeater__entry:not(.#{$prefix}--field-repeater__entry--first)
+      > .#{$prefix}--field-repeater__fields
+      > .#{$prefix}--form-row__fields--lines {
+      .#{$prefix}--label,
+      .#{$prefix}--text-input__label-wrapper,
+      .#{$prefix}--text-area__label-wrapper {
+        @include hidden;
+      }
+    }
+  }
+
+  @container #{$prefix}--form-row (width < #{$form-row-stack-width}) {
+    .#{$prefix}--field-repeater__fields > .#{$prefix}--form-row__fields {
+      border-block-end: 1px solid $border-subtle;
+      margin-block-end: 0;
+      grid-template-columns: minmax(0, 1fr) $field-repeater-control-size;
+
+      > * {
+        grid-column: 1;
+      }
+
+      > .#{$prefix}--field-repeater__remove {
+        grid-column: 2;
+      }
+    }
+
+    .#{$prefix}--field-repeater__fields > .#{$prefix}--form-row__fields--lines {
+      grid-auto-rows: auto;
+      padding-block-end: $carbon--spacing-03;
+
+      > :not(.#{$prefix}--field-repeater__remove) {
+        margin-block-end: $carbon--spacing-05;
+      }
+    }
+
+    .#{$prefix}--field-repeater__fields > .#{$prefix}--form-row__fields--fluid {
+      padding-block-end: $carbon--spacing-06;
+    }
+
+    .#{$prefix}--field-repeater__entry:not(.#{$prefix}--field-repeater__entry--first)
+      > .#{$prefix}--field-repeater__fields
+      > .#{$prefix}--form-row__fields {
+      margin-block-start: $carbon--spacing-05;
+    }
+  }
+}
+
+@include exports("field-repeater") {
+  @include field-repeater;
+}

@@ -1172,6 +1172,20 @@ assets:
     tags:
       - data-display
       - content-element
+  field-repeater:
+    name: Field repeater
+    status: stable
+    type: component
+    platform: web
+    framework: svelte
+    thumbnailPath: './thumbnails/field-repeater.svg'
+    demoLinks:
+      - type: other
+        name: Documentation
+        action: link
+        url: https://svelte.carbondesignsystem.com/components/FieldRepeater
+    tags:
+      - form
   figure:
     name: Figure
     description: A title and actions above a table, a chart, code or an image, with a larger version in a modal.
