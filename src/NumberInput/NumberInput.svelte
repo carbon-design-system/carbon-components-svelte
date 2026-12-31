@@ -593,6 +593,21 @@
     );
   }
 
+  /**
+   * A native number field reads the "e" of "30 seconds" as an exponent, so
+   * leave the field's own text out before the browser sees it.
+   * @param {ClipboardEvent} event
+   */
+  function handlePaste(event) {
+    if (useTextMode || readonly || effectiveDisabled) return;
+    const text = event.clipboardData?.getData("text") ?? "";
+    const number = removeOwnText(text, [prefix, suffix]);
+    if (number === text || parse(number) === null) return;
+    // The only edit that the browser can undo.
+    if (document.execCommand?.("insertText", false, number))
+      event.preventDefault();
+  }
+
   /** @param {Event} event */
   function handleInput(event) {
     const input = /** @type {HTMLInputElement} */ (event.target);
@@ -991,6 +1006,7 @@
         on:focus={handleInputFocus}
         on:focus
         on:blur={handleBlur}
+        on:paste={handlePaste}
         on:paste
         on:wheel|nonpassive={(event) => {
           if (disableWheel) event.preventDefault();
