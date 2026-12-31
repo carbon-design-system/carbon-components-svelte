@@ -11,6 +11,8 @@ export interface DiffRow {
   indent: number;
   /** Offsets `[start, end, ...]` of the words that differ. */
   words: number[];
+  /** Place in its change with both sides beside each other, from 1. */
+  place: number;
 }
 
 export interface DiffFold {
@@ -20,6 +22,23 @@ export interface DiffFold {
   /** What the line after it belongs to, such as a class and a method. */
   scope: string;
 }
+
+export interface DiffLine {
+  row: DiffRow;
+  /** The old side of an unchanged line. */
+  isTwin: boolean;
+  key: string;
+}
+
+export interface DiffGroup {
+  /** The index of its first row. */
+  index: number;
+  changed: boolean;
+  lines: DiffLine[];
+}
+
+/** Firefox puts all rows of a grid after the 10,000th in one place. */
+export const MAX_GRID_ROWS: number;
 
 export type LineEnding = "LF" | "CRLF";
 
@@ -51,6 +70,8 @@ export function buildDiff(
   rows: DiffRow[];
   added: number;
   removed: number;
+  /** The most rows a change takes with both sides beside each other. */
+  longest: number;
   /** The widest number's length. */
   digits: number;
   notes: DiffNote[];
@@ -68,6 +89,15 @@ export function foldRows(
   context: number,
   opened: ReadonlySet<number>,
 ): Array<DiffRow | DiffFold>;
+
+/**
+ * Group the rows between two folds. With both sides beside each other, each
+ * change and each run of unchanged lines is a group.
+ */
+export function groupRows(
+  rows: Array<DiffRow | DiffFold>,
+  split: boolean,
+): Array<DiffFold | DiffGroup>;
 
 /** The tokens of each line of `text`. */
 export function tokenizeLines(

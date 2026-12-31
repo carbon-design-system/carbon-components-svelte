@@ -5,6 +5,9 @@ import { pairLines } from "./pair-lines.js";
 /** A fold takes a row itself, so a shorter one saves little. */
 const MIN_FOLD = 4;
 
+/** Firefox puts all rows of a grid after the 10,000th in one place. */
+export const MAX_GRID_ROWS = 9_000;
+
 const LINE_BREAK = /\r\n|\n/;
 const LINE_BREAKS = /\r\n|\n/g;
 const FINAL_BREAK = /\n$/;
@@ -22,6 +25,7 @@ const OPENS = /\s*[{:([]\s*$/;
  * @property {string} text
  * @property {number} indent - Leading spaces.
  * @property {number[]} words - Offsets `[start, end, ...]` of the words that differ.
+ * @property {number} place - Place in its change with both sides beside each other, from 1.
  */
 
 /**
@@ -29,6 +33,20 @@ const OPENS = /\s*[{:([]\s*$/;
  * @property {number} index - The index of its first row.
  * @property {DiffRow[]} rows
  * @property {string} scope - What the line after it belongs to, such as a class and a method.
+ */
+
+/**
+ * @typedef {object} DiffLine
+ * @property {DiffRow} row
+ * @property {boolean} isTwin - The old side of an unchanged line.
+ * @property {string} key
+ */
+
+/**
+ * @typedef {object} DiffGroup
+ * @property {number} index - The index of its first row.
+ * @property {boolean} changed
+ * @property {DiffLine[]} lines
  */
 
 /** @typedef {"LF" | "CRLF"} LineEnding */
@@ -96,7 +114,7 @@ export function buildDiff(before, after) {
   if (isBinary(old) || isBinary(next)) {
     /** @type {DiffNote[]} */
     const notes = [{ kind: "binary" }];
-    return { rows, added: 0, removed: 0, digits: 1, notes };
+    return { rows, added: 0, removed: 0, longest: 0, digits: 1, notes };
   }
 
   const a = splitLines(old);
@@ -117,11 +135,13 @@ export function buildDiff(before, after) {
       text,
       indent: LEADING_SPACES.exec(text)?.[0].length ?? 0,
       words: [],
+      place: 1,
     });
   };
 
   let added = 0;
   let removed = 0;
+  let longest = 0;
   for (const { aStart, aEnd, bStart, bEnd } of diffSequence(a, b)) {
     while (i < aStart) push(undefined, a[i]);
     const first = rows.length;
@@ -133,15 +153,18 @@ export function buildDiff(before, after) {
     removed += from;
     added += to;
     const pairs = pairLines(a.slice(aStart, aEnd), b.slice(bStart, bEnd));
-    for (const pair of pairs) {
-      if (!pair.alike) continue;
-      const was = rows[first + (pair.removed ?? 0)];
-      const is = rows[first + from + (pair.added ?? 0)];
+    longest = Math.max(longest, pairs.length);
+    pairs.forEach((pair, k) => {
+      const was = rows[first + (pair.removed ?? Number.NaN)];
+      const is = rows[first + from + (pair.added ?? Number.NaN)];
+      if (was) was.place = k + 1;
+      if (is) is.place = k + 1;
+      if (!pair.alike) return;
       const words = diffInline(was.text, is.text);
-      if (!words) continue;
+      if (!words) return;
       was.words = words.old;
       is.words = words.new;
-    }
+    });
   }
   while (i < a.length) push(undefined, a[i]);
 
@@ -149,6 +172,8 @@ export function buildDiff(before, after) {
     rows,
     added,
     removed,
+    /** The most rows a change takes with both sides beside each other. */
+    longest,
     /** The widest number's length. */
     digits: String(Math.max(a.length, b.length)).length,
     notes: findNotes(old, next),
@@ -222,6 +247,39 @@ export function foldRows(rows, context, opened) {
     while (shown < to) out.push(rows[shown++]);
   });
   fold(shown, rows.length);
+  return out;
+}
+
+/**
+ * Group the rows between two folds. With both sides beside each other, each
+ * change and each run of unchanged lines is a group.
+ * @param {Array<DiffRow | DiffFold>} rows
+ * @param {boolean} split
+ * @returns {Array<DiffFold | DiffGroup>}
+ */
+export function groupRows(rows, split) {
+  /** @type {Array<DiffFold | DiffGroup>} */
+  const out = [];
+  /** @type {DiffGroup | undefined} */
+  let group;
+  for (const row of rows) {
+    if ("rows" in row) {
+      group = undefined;
+      out.push(row);
+      continue;
+    }
+    const changed = !!row.change;
+    // The lines of a change have their places in one grid.
+    const isFull = !changed && !!group && group.lines.length >= MAX_GRID_ROWS;
+    if (!group || (split && (group.changed !== changed || isFull))) {
+      group = { index: row.index, changed, lines: [] };
+      out.push(group);
+    }
+    if (split && !changed) {
+      group.lines.push({ row, isTwin: true, key: `${row.index} twin` });
+    }
+    group.lines.push({ row, isTwin: false, key: `${row.index}` });
+  }
   return out;
 }
 

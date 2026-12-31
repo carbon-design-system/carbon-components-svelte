@@ -35,6 +35,18 @@ describe("buildDiff", () => {
     expect([added, removed]).toEqual([2, 1]);
   });
 
+  it("puts each changed line beside the one it became", () => {
+    const { rows, longest } = buildDiff("a: 1\nb", "new\n\na: 2\nb");
+    expect(rows.map((row) => [row.text, row.place])).toEqual([
+      ["a: 1", 3],
+      ["new", 1],
+      ["", 2],
+      ["a: 2", 3],
+      ["b", 1],
+    ]);
+    expect(longest).toBe(3);
+  });
+
   it("marks them below a line that was added above", () => {
     const { rows } = buildDiff(
       "minSize: 5\nmaxSize: 20",

@@ -22,6 +22,21 @@ describe("DiffViewer", () => {
     );
   });
 
+  it("reads the same with both sides beside each other", () => {
+    const props = { oldText: text(20), newText: text(21, 19) };
+    const read = (sideBySide: boolean) => {
+      const { unmount } = render(DiffViewer, {
+        props: { ...props, sideBySide },
+      });
+      const code = screen.getByRole("region");
+      for (const el of code.querySelectorAll("[aria-hidden]")) el.remove();
+      const { textContent } = code;
+      unmount();
+      return textContent;
+    };
+    expect(read(true)).toBe(read(false));
+  });
+
   it("says the counts in words", () => {
     render(DiffViewer, {
       props: {
