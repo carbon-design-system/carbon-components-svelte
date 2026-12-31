@@ -43,6 +43,12 @@ keywords: ["status", "history", "swimlane", "gantt", "spans", "shift"]
     (count, i) => ({ time: at(6 + i), parts: count }),
   );
 
+  const operators = {
+    "Press 3": { person: "Olga", parts: 6120 },
+    "Press 4": { person: "Tom", parts: 4380 },
+    Welder: { person: "Noor", parts: 5740 },
+  };
+
   /** @type {string | null} */
   let selected = "Press 4/5";
 </script>
@@ -91,6 +97,22 @@ Give the charts of one period the same room for their names with `labelWidth`, a
 
 <StateTimeline data={spans} row="machine" state="state" start="from" end="to" {states} domain={[at(12), at(18)]} title="Machines, from 12 to 6 PM" />
 
+## Columns
+
+Set `columns` to write fields of each row beside the time, such as who works there. The entries in `data` are spans, so the fields of a row come from `rowData`: an object with the names of the rows as keys, or a function that gets the name. A name that `rowData` leaves out has empty cells, and one that isn't in `data` adds no row.
+
+A column has a `key`, a `header`, an `align`, and a `format` for numbers. It is after the time, or between the names and the time with `place: "start"`. `rowHeader` is the header of the names. Fill the `cell` slot for anything but text. It gets the `row`, the `column`, the `value`, and the `formattedValue`.
+
+<StateTimeline data={spans} row="machine" state="state" start="from" end="to" {states} rowHeader="Machine" columns={[{ key: "person", header: "Operator", place: "start" }, { key: "parts", header: "Parts", align: "end" }]} rowData={operators} title="Machines" />
+
+The time keeps at least 240 pixels. When the columns need more than the rest, the chart scrolls sideways and the names stay. In a chart below 480 pixels, the values are in the tooltip of a span.
+
+## Closed time
+
+Set `closed` to the time in which nothing happens, such as a break. Each range has a `from` and a `to`, and a day without a time counts to its end. A `label` is in the legend.
+
+<StateTimeline data={spans} row="machine" state="state" start="from" end="to" {states} closed={[{ from: at(12), to: at(12.75), label: "Lunch" }]} title="Machines" />
+
 ## Selectable
 
 Set `selectable` to make each span a button. `selected` is the row and the index of the span in `data`. The `select` event has the span and its entry.
@@ -111,4 +133,4 @@ Set `toolbar` for a CSV download and fullscreen.
 
 ## Accessibility
 
-The chart is a table with a row per name. A screen reader hears the state, the times and the duration of each span. With `selectable`, the spans are one tab stop: Left and Right move along a row, and Up and Down to the nearest span of another row. Time runs left to right in every language.
+The chart is a table with a row per name. A screen reader hears the state, the times and the duration of each span, and hears the labeled closed time once. With `selectable`, the spans are one tab stop: Left and Right move along a row, and Up and Down to the nearest span of another row. While the columns don't fit, the chart is a tab stop too, and the arrow keys scroll it. Time runs left to right in every language.
