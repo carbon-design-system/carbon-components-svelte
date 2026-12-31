@@ -49,13 +49,15 @@ describe("parseLocaleValue", () => {
   });
 
   // Each locale's Intl.NumberFormat renders digits in its own glyphs, with its
-  // own separators: ar-EG (Arabic-Indic), fa-IR (Extended Arabic-Indic),
-  // bn-BD (Bengali), and fullwidth forms.
+  // own separators.
   it.each([
     ["Arabic-Indic", "١٬٢٣٤٫٥", "٬", "٫"],
     ["Extended Arabic-Indic (Persian)", "۱٬۲۳۴٫۵", "٬", "٫"],
     ["Bengali", "১,২৩৪.৫", ",", "."],
     ["fullwidth", "１，２３４．５", "，", "．"],
+    ["Burmese", "၁,၂၃၄.၅", ",", "."],
+    ["Dzongkha", "༡,༢༣༤.༥", ",", "."],
+    ["Adlam", "𞥑⹁𞥒𞥓𞥔.𞥕", "⹁", "."],
   ])(
     "normalizes %s digits to ASCII before parsing",
     (_, raw, group, decimal) => {

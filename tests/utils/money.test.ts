@@ -58,6 +58,10 @@ describe("toMoney", () => {
       "he-IL",
       "fa-IR",
       "bn-BD",
+      "my-MM",
+      "dz-BT",
+      "sat-IN",
+      "ff-Adlm-GN",
       "tr-TR",
       "ru-RU",
     ]) {

@@ -8,7 +8,7 @@ const RE_SPACE = /\s/g;
 const RE_FULLWIDTH = /[\uff00-\uffef]/g;
 const RE_MINUS = /[−–]/g;
 /** What only ever separates groups. */
-const RE_GROUP_ONLY = /(\d)[\s'’٬]+(?=\d)/g;
+const RE_GROUP_ONLY = /(\d)[\s'’٬⹁]+(?=\d)/g;
 /** More than digits, signs and separators, which would take from a number. */
 const RE_WORD = /[^\d\s.,'’+\-−()]/;
 /** A word that stands inside the number. */
