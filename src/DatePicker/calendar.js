@@ -26,7 +26,7 @@ import {
   isCalendarEvent,
   markCalendarEvent,
 } from "./calendar-registry.js";
-import { DAY_STATE_CLASSES, dayState } from "./day-state.js";
+import { DAY_STATE_CLASSES, dayState, toNote } from "./day-state.js";
 import { readTypedDate } from "./typed-date.js";
 
 /**
@@ -717,12 +717,7 @@ export function createCalendarEngine(element, userConfig = {}) {
    * @returns {undefined | { text: string; kind?: "warning" }}
    */
   function noteOf(date) {
-    const note = isGridMode ? undefined : config.dayNote?.(date);
-    return typeof note === "string"
-      ? note
-        ? { text: note }
-        : undefined
-      : note;
+    return isGridMode ? undefined : toNote(config.dayNote?.(date));
   }
   self.noteOf = noteOf;
 

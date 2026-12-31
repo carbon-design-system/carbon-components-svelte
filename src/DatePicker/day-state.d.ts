@@ -31,5 +31,10 @@ export function dayState(
   outside?: "previous" | "next",
 ): DayState;
 
+/** What `dayNote` gave for a day. */
+export function toNote(
+  note: undefined | string | { text: string; kind?: "warning" },
+): undefined | { text: string; kind?: "warning" };
+
 /** A day cell's full class list. */
 export function dayClassName(state: DayState, outside: boolean): string;

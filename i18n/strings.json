@@ -2166,6 +2166,13 @@
     },
     {
       "component": "DateCalendar",
+      "prop": "noteLegendText",
+      "type": "string | undefined",
+      "default": null,
+      "defaultKind": "none"
+    },
+    {
+      "component": "DateCalendar",
       "prop": "previousLabelText",
       "type": "string",
       "default": "Previous month",

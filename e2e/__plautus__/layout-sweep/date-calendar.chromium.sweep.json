@@ -1,0 +1,23 @@
+[
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--date-picker__days:nth-of-type(2) > div.bx--date-picker__month-days > div.bx--date-picker__week:nth-of-type(2) > span.bx--date-picker__day.bx--date-picker__day--selected:nth-of-type(5)",
+    "message": "div.bx--date-picker__days:nth-of-type(2) > div.bx--date-picker__month-days > div.bx--date-picker__week:nth-of-type(2) > span.bx--date-picker__day.bx--date-picker__day--selected:nth-of-type(5): 1px outline inside 1px outline div[data-testid=\"notes\"], both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "320",
+    "rule": "overflow",
+    "kind": "scrolls sideways",
+    "path": "page",
+    "message": "page scrolls sideways: scrollWidth 344px, clientWidth 320px"
+  },
+  {
+    "variant": "320",
+    "rule": "overflow",
+    "kind": "widens page",
+    "path": "div[data-testid=\"reasons\"]",
+    "message": "div[data-testid=\"reasons\"]: spans 16px to 344px"
+  }
+]

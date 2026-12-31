@@ -81,6 +81,17 @@ export function dayState(date, context, outside) {
 }
 
 /**
+ * What `dayNote` gave for a day, or `undefined` for a day without a note.
+ *
+ * @param {undefined | string | { text: string; kind?: "warning" }} note
+ * @returns {undefined | { text: string; kind?: "warning" }}
+ */
+export function toNote(note) {
+  if (!note) return undefined;
+  return typeof note === "string" ? { text: note } : note;
+}
+
+/**
  * A day cell's full class list, for renderers that write it in one go.
  *
  * @param {DayState} state
