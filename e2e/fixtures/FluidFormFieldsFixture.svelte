@@ -61,6 +61,7 @@
     invalid: state === "invalid",
     invalidText: hasText ? "Wrong" : "",
     warn: state === "warn",
+    disabled: state === "disabled",
     warnText: hasText ? "Careful" : "",
   };
   const items = [
@@ -70,7 +71,7 @@
 </script>
 
 <!-- Every component that renders a `bx--label`, in a fluid form.
-     `?state=invalid` and `?state=warn` give each field that state, and
+     `?state=invalid`, `warn` or `disabled` gives each field that state, and
      `&text=none` leaves out its text. -->
 <FluidForm>
   <div class="fields">
@@ -118,8 +119,29 @@
         label="Choose"
       />
     </div>
+    <div data-field="FilterableMultiSelect">
+      <MultiSelect
+        {...status}
+        {labelText}
+        {helperText}
+        {items}
+        filterable
+        selectedIds={["slack"]}
+      />
+    </div>
     <div data-field="TreeSelect">
       <TreeSelect {...status} {labelText} {helperText} nodes={items} />
+    </div>
+    <div data-field="FilterableTreeSelect">
+      <TreeSelect
+        {...status}
+        {labelText}
+        {helperText}
+        nodes={items}
+        filterable
+        selectionMode="checkbox"
+        checkedIds={["slack"]}
+      />
     </div>
     <div data-field="Search">
       <Search {...status} {labelText} />
@@ -129,6 +151,9 @@
     </div>
     <div data-field="TimePicker">
       <TimePicker {...status} {labelText} {helperText} />
+    </div>
+    <div data-field="ParsedTimePicker">
+      <TimePicker {...status} {labelText} {helperText} parse />
     </div>
     <div data-field="DatePickerInput">
       <DatePicker datePickerType="single">

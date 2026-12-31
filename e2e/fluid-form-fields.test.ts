@@ -1,6 +1,7 @@
 // @depends-on src/**/*.svelte
 import { readdirSync, readFileSync } from "node:fs";
 import { basename, join } from "node:path";
+import { pixels } from "plautus";
 import { expect, test } from "./helpers/host";
 
 const SRC = join(import.meta.dir, "../src");
@@ -121,6 +122,91 @@ for (const state of ["invalid", "warn"])
     ).toHaveCount(0);
   });
 
+// Forced colors drop the fill, which alone shows where a fluid field is.
+for (const state of ["rest", "invalid", "warn", "disabled"])
+  test(`a fluid field has one edge and one line above its message in high contrast (${state})`, async ({
+    page,
+    browserName,
+  }) => {
+    test.skip(browserName === "webkit", "WebKit does not force colors");
+    await page.emulateMedia({ forcedColors: "active" });
+    await page.goto(`/fluid-form-fields.html?state=${state}`);
+    const edge = state === "invalid" ? 2 : 1;
+    const line = state === "invalid" || state === "warn" ? [1] : [];
+    const seen: Record<string, number[][]> = {};
+    const fields = [
+      ["TextInput", ".bx--text-input-wrapper"],
+      ["PasswordInput", ".bx--text-input-wrapper"],
+      ["TextArea", ".bx--text-area__wrapper"],
+      ["NumberInput", ".bx--number"],
+      ["NumberRangeInput", ".bx--number-range-input__fields"],
+      ["Select", ".bx--select-input__wrapper"],
+      ["Dropdown", ".bx--list-box__wrapper--fluid"],
+      ["ComboBox", ".bx--list-box__wrapper--fluid"],
+      ["MultiSelect", ".bx--list-box__wrapper--fluid"],
+      ["FilterableMultiSelect", ".bx--list-box__wrapper--fluid"],
+      ["TreeSelect", ".bx--list-box__wrapper--fluid"],
+      ["FilterableTreeSelect", ".bx--list-box__wrapper--fluid"],
+      ["Search", ".bx--search"],
+      ["PinCodeInput", ".bx--pin-code-input__fields"],
+      ["TimePicker", ".bx--time-picker--fluid"],
+      ["ParsedTimePicker", ".bx--time-picker--fluid"],
+      ["DatePickerInput", ".bx--date-picker-container"],
+    ];
+    for (const [name, selector] of fields) {
+      const field = page.locator(`[data-field=${name}] ${selector}`).first();
+      const image = await pixels(await field.screenshot());
+      // The widths of the lines that a row or a column of pixels crosses,
+      // without the icon of a stepper.
+      const cross = (length: number, at: (i: number) => string) =>
+        Array.from({ length }, (_, i) =>
+          at(i) === "rgb(255, 255, 255)" ? " " : "x",
+        )
+          .join("")
+          .split(" ")
+          .map((run) => run.length)
+          .filter((width) => width === 1 || width === 2);
+      seen[name] = [
+        // Before the text.
+        cross(image.height, (y) => image.at(8, y)),
+        // Above the label.
+        cross(image.width, (x) => image.at(x, 6)),
+      ];
+    }
+    expect(seen).toEqual(
+      Object.fromEntries(
+        fields.map(([name]) => [
+          name,
+          [
+            [edge, ...line, edge],
+            // Each of the two inputs has an edge of its own.
+            name === "NumberRangeInput" ? [edge, 1, 1, edge] : [edge, edge],
+          ],
+        ]),
+      ),
+    );
+  });
+
+for (const [name, state] of [
+  ["TimePicker", "invalid"],
+  ["TimePicker", "warn"],
+  ["ParsedTimePicker", "invalid"],
+  ["ParsedTimePicker", "warn"],
+])
+  test(`the focused part of a fluid ${name} has a thicker ring in high contrast (${state})`, async ({
+    page,
+    browserName,
+  }) => {
+    test.skip(browserName === "webkit", "WebKit does not force colors");
+    await page.emulateMedia({ forcedColors: "active" });
+    await page.goto(`/fluid-form-fields.html?state=${state}`);
+    const field = page.locator(`[data-field=${name}]`);
+    await field.locator("input").focus();
+    await expect(field.locator(".bx--text-input__field-wrapper")).toHaveCSS(
+      "outline-width",
+      "4px",
+    );
+  });
 
 test("a warning icon shows its mark in high contrast", async ({ page }) => {
   await page.emulateMedia({ forcedColors: "active" });

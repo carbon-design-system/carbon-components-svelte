@@ -25,6 +25,7 @@
     .#{$prefix}--search-input:focus,
     .#{$prefix}--select-input:focus,
     .#{$prefix}--date-picker__input:focus,
+    .#{$prefix}--date-range-picker__field > .#{$prefix}--date-range-picker__button:focus,
     .#{$prefix}--number input:is([type="number"], [type="text"]):focus,
     .#{$prefix}--list-box__field:focus,
     .#{$prefix}--multi-select .#{$prefix}--list-box__field--wrapper--input-focused,
@@ -51,7 +52,7 @@
     .#{$prefix}--number-input--fluid.#{$prefix}--number-input--fluid--focus
       .#{$prefix}--number,
     .#{$prefix}--select--fluid .#{$prefix}--select-input__wrapper:focus-within,
-    .#{$prefix}--time-picker--fluid:not(.#{$prefix}--time-picker--fluid--invalid):not(.#{$prefix}--time-picker--fluid--warning)
+    .#{$prefix}--time-picker--fluid
       .#{$prefix}--time-picker__input
       .#{$prefix}--text-input__field-wrapper:focus-within,
     .#{$prefix}--search--fluid[data-invalid]:focus-within,
