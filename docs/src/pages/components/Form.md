@@ -326,6 +326,8 @@ A field that refuses its text, such as a `DatePicker` with "soon" in it, a `Cidr
 
 Name a field in a group by its path, such as `address.city`. A name can't have a dot of its own.
 
+A component that takes a whole group, such as an address, binds to `$address.value` and sets a new object on each change. `$address.errors` holds the messages in the group: `{ city: "Enter a city." }`. Give each control the id of its path, `{$address.props.id}-city`, so that its error shows when the user leaves it.
+
 ### When an error shows
 
 | Moment | Error |
