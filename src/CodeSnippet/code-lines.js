@@ -11,6 +11,9 @@ import { diffInline } from "../utils/diff-lines.js";
 const LINE_RANGE = /^\s*(\d+)\s*(?:-\s*(\d+)\s*)?$/;
 const TRAILING_BREAK = /\n$/;
 const LEADING_SPACES = /^ */;
+// Up to the first place in the word where a browser breaks by itself: after a
+// hyphen or question mark before a letter.
+const INDENT_AND_WORD = /^\s+(?:\S*?\w[-?]+(?=[A-Za-z])|\S+)/;
 
 /** The gutter's marker for a diff line. */
 const MARKERS = { added: "+", removed: "-" };
@@ -20,13 +23,14 @@ const MARKERS = { added: "+", removed: "-" };
  * @property {number} start - Offset in the line.
  * @property {string} text
  * @property {boolean} changed - Whether the text differs from the line it replaces, or that replaces it.
+ * @property {boolean} [head] - Whether it is in the indent or the start of the word after it.
  */
 
 /**
  * @typedef {object} CodeRow
  * @property {number} position - Place in the snippet, from 0.
  * @property {string} text - The line's code, without its line break.
- * @property {CodeSegment[] | undefined} segments - The text in pieces, when a diff line's words differ from its pair's.
+ * @property {CodeSegment[] | undefined} segments - The text in pieces, when a diff line's words differ from its pair's, or the lines wrap.
  * @property {boolean} eol - Whether a line break ends the line.
  * @property {number} indent - Leading spaces.
  * @property {string} gutter - The line number and diff marker, drawn by CSS.
@@ -147,6 +151,45 @@ function toSegments(text, ranges) {
 }
 
 /**
+ * Cut a line after its indent and the start of its first word. A row that
+ * wraps would break between the two, and leave its number alone.
+ * @param {string} text
+ * @param {CodeSegment[]} [segments]
+ * @returns {CodeSegment[]}
+ */
+function cutHead(text, segments = [{ start: 0, text, changed: false }]) {
+  const end = INDENT_AND_WORD.exec(text)?.[0].length ?? 0;
+  return segments.flatMap((segment) => {
+    const inside = end - segment.start;
+    if (inside <= 0) return segment;
+    const head = {
+      ...segment,
+      text: segment.text.slice(0, inside),
+      head: true,
+    };
+    if (inside >= segment.text.length) return head;
+    return [head, { ...segment, start: end, text: segment.text.slice(inside) }];
+  });
+}
+
+/**
+ * `cutHead` for each line of code that isn't drawn as rows.
+ * @param {string} code
+ * @returns {CodeSegment[]}
+ */
+export function cutHeads(code) {
+  let start = 0;
+  return splitLines(code).flatMap((line) => {
+    const at = start;
+    start += line.length;
+    return cutHead(line).map((segment) => ({
+      ...segment,
+      start: at + segment.start,
+    }));
+  });
+}
+
+/**
  * Pair each removed line with the added line in the same place after it, and
  * mark the words that differ.
  * @param {CodeRow[]} rows
@@ -181,6 +224,7 @@ function markChangedWords(rows) {
  * @property {number} start - The first line's number.
  * @property {number} [previousStart] - The first line's number before a diff's change. Defaults to `start`.
  * @property {string | undefined} highlight - Numbers of the lines to highlight.
+ * @property {boolean} [wrap] - Whether long lines wrap.
  */
 
 /**
@@ -192,7 +236,7 @@ function markChangedWords(rows) {
  */
 export function buildRows(
   code,
-  { diff, numbers, start, previousStart = start, highlight },
+  { diff, numbers, start, previousStart = start, highlight, wrap = false },
 ) {
   const lines = splitLines(code);
   const highlighted = parseLineRanges(
@@ -235,6 +279,9 @@ export function buildRows(
     };
   });
   if (diff) markChangedWords(rows);
+  if (wrap) {
+    for (const row of rows) row.segments = cutHead(row.text, row.segments);
+  }
 
   return {
     rows,

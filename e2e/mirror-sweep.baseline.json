@@ -319,5 +319,6 @@
     "bx--viz-winloss__result"
   ],
   "viz-spans.html": ["bx--viz-spans__axis", "bx--viz-spans__track"],
-  "warning-icon-glyph.html": ["bx--slider__invalid-icon"]
+  "warning-icon-glyph.html": ["bx--slider__invalid-icon"],
+  "wrapped-code.html": ["bx--btn"]
 }

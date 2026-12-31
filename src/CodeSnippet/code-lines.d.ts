@@ -6,6 +6,8 @@ export interface CodeSegment {
   text: string;
   /** Whether the text differs from the line it replaces, or that replaces it. */
   changed: boolean;
+  /** Whether it is in the indent or the start of the word after it. */
+  head?: boolean;
 }
 
 export interface CodeRow {
@@ -13,7 +15,7 @@ export interface CodeRow {
   position: number;
   /** The line's code, without its line break. */
   text: string;
-  /** The text in pieces, when a diff line's words differ from its pair's. */
+  /** The text in pieces, when a diff line's words differ from its pair's, or the lines wrap. */
   segments: CodeSegment[] | undefined;
   /** Whether a line break ends the line. */
   eol: boolean;
@@ -39,6 +41,8 @@ export interface BuildRowsOptions {
   previousStart?: number;
   /** Numbers of the lines to highlight. */
   highlight: string | undefined;
+  /** Whether long lines wrap. */
+  wrap?: boolean;
 }
 
 /**
@@ -70,6 +74,12 @@ export function defaultLinesDescription(
  * starting an empty one, as in the unsplit snippet.
  */
 export function splitLines(code: string): string[];
+
+/**
+ * Cut each line after its indent and the start of its first word. A row that
+ * wraps would break between the two.
+ */
+export function cutHeads(code: string): CodeSegment[];
 
 /**
  * Build the rows of a line-structured snippet. A diff's removed lines take

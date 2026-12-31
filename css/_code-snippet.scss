@@ -301,6 +301,10 @@
     }
   }
 
+  .#{$prefix}--snippet--wraptext .#{$prefix}--code-line {
+    @include code-line-wrapped;
+  }
+
   // The numbers stay in place while the code scrolls, so they cover the
   // code's own ring. This one is drawn over them, in the same place.
   .#{$prefix}--snippet-container:focus-visible + .#{$prefix}--snippet__focus {
