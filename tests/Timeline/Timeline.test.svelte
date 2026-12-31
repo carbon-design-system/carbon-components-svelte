@@ -6,6 +6,7 @@
   export let items: ComponentProps<Timeline>["items"] = [];
   export let order: ComponentProps<Timeline>["order"] = "asc";
   export let groupBy: ComponentProps<Timeline>["groupBy"] = "none";
+  export let size: ComponentProps<Timeline>["size"] = "md";
   export let limit = Number.POSITIVE_INFINITY;
   export let live = false;
   export let withContent = false;
@@ -20,6 +21,7 @@
   {items}
   {order}
   {groupBy}
+  {size}
   {limit}
   {live}
   {...liveDescription ? { liveDescription } : {}}
@@ -33,6 +35,6 @@
     {/if}
   </svelte:fragment>
   {#if withChildren}
-    <TimelineItem titleText="Composed" status="pending" />
+    <TimelineItem titleText="Composed" status="pending" time={now} {now} />
   {/if}
 </Timeline>

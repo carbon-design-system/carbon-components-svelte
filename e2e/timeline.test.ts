@@ -265,7 +265,74 @@ test.describe("Timeline", () => {
     expect(sm).toBeLessThan(md);
   });
 
+  test.describe("size xs", () => {
+    const rows = (page: Page) =>
+      page.getByTestId("xs").evaluate((root) =>
+        Array.from(root.querySelectorAll(".bx--timeline__item"), (item) => {
+          const rect = (selector: string) =>
+            item.querySelector(selector)?.getBoundingClientRect();
+          return {
+            height: item.getBoundingClientRect().height,
+            time: rect(".bx--timeline__time"),
+            title: rect(".bx--timeline__title"),
+            text: rect(".bx--timeline__description"),
+          };
+        }),
+      );
+    const rounded = (values: (number | undefined)[]) =>
+      new Set(values.flatMap((value) => value?.toFixed(1) ?? []));
+
+    test("lines the times of all days up before the titles, in rows of 32px", async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 800, height: 900 });
+      await open(page, "only=xs-days");
+
+      const wide = await rows(page);
+      expect(rounded(wide.map((row) => row.time?.right)).size).toBe(1);
+      expect(rounded(wide.map((row) => row.title?.left)).size).toBe(1);
+      expect(wide[0].height).toBe(32);
+      expect(wide[0].time?.top).toBe(wide[0].title?.top);
+      expect(wide[0].text?.top).toBe(wide[0].title?.top);
+      expect(wide[4].text?.top).toBe(wide[4].title?.bottom);
+
+      await page.setViewportSize({ width: 390, height: 900 });
+      const [narrow] = await rows(page);
+      expect(narrow.time?.top).toBe(narrow.title?.top);
+    });
+
+    test("puts a date and time above the title when narrow", async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 800, height: 900 });
+      await open(page, "only=xs");
+      const [wide] = await rows(page);
+      expect(wide.time?.top).toBe(wide.title?.top);
+
+      await page.setViewportSize({ width: 390, height: 900 });
+      const [narrow] = await rows(page);
+      expect(narrow.time?.bottom).toBe(narrow.title?.top);
+      expect(narrow.time?.left).toBe(narrow.title?.left);
+    });
+
+    test("keeps the day heading at the top", async ({ page }) => {
+      await page.setViewportSize({ width: 800, height: 260 });
+      await open(page, "only=xs-days");
+      const heading = page.getByRole("heading", { name: "Today" });
+      const top = (await heading.boundingBox())?.y ?? 0;
+
+      await page.evaluate((y) => {
+        document.body.style.paddingBottom = "1200px";
+        window.scrollTo(0, y + 100);
+      }, top);
+      await expect
+        .poll(async () => Math.round((await heading.boundingBox())?.y ?? -1))
+        .toBe(0);
+    });
+  });
+
   for (const [only, testId, width] of [
+    ["xs", "xs", 672],
     ["alternate", "alternate", 640],
   ] as const) {
     test(`has a width in a flex row: ${only}`, async ({ page }) => {
