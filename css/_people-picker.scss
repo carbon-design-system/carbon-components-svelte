@@ -168,6 +168,13 @@
       .#{$prefix}--user-avatar {
       outline: none;
     }
+
+    .#{$prefix}--people-picker
+      .#{$prefix}--tag--disabled
+      .#{$prefix}--user-avatar {
+      color: GrayText;
+      opacity: 1;
+    }
   }
 }
 

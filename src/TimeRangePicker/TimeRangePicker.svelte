@@ -1117,6 +1117,7 @@
   class:bx--time-range-picker--sm={size === "sm"}
   class:bx--time-range-picker--lg={size === "lg"}
   class:bx--time-range-picker--fluid={isFluid}
+  class:bx--time-range-picker--disabled={disabled}
   role={grouped ? "group" : undefined}
   aria-label={grouped ? labelText : undefined}
   use:dismiss={{

@@ -63,7 +63,11 @@
       />
     </ActionBarItem>
     <ActionBarItem>
-      <TimeRangePicker labelText="Time" />
+      <TimeRangePicker
+        labelText="Time"
+        now="2026-11-06T09:30:00Z"
+        timeZone="UTC"
+      />
     </ActionBarItem>
     <ActionBarButton
       labelText="Live"

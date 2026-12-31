@@ -2260,7 +2260,11 @@ test("every part of a disabled field reads GrayText", async ({ page }) => {
                 node.nodeType === Node.TEXT_NODE && node.textContent?.trim(),
             );
           if (hasText && s.color !== gray) parts.push("text");
-          if (el.localName === "svg" && s.fill !== gray) parts.push("icon");
+          if (el.localName === "svg") {
+            const drawn = el.querySelector("path") ?? el;
+            const { fill, stroke } = getComputedStyle(drawn);
+            if ((fill === "none" ? stroke : fill) !== gray) parts.push("icon");
+          }
           for (const pseudo of ["::before", "::after"]) {
             const ps = getComputedStyle(el, pseudo);
             if (ps.content !== "none" && ps.content !== "normal")
@@ -2274,7 +2278,7 @@ test("every part of a disabled field reads GrayText", async ({ page }) => {
       }
       return { fields: fields.length, enabledLooking: found };
     }, GrayText);
-  expect(fields).toBe(22);
+  expect(fields).toBe(32);
   expect(enabledLooking).toEqual([]);
 });
 

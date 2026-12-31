@@ -1,30 +1,43 @@
 <script lang="ts">
   import {
+    Button,
     Checkbox,
+    CodeSnippet,
     ComboBox,
     CopyInput,
     DatePicker,
     DatePickerInput,
+    DateRangePicker,
     Dropdown,
+    DurationInput,
+    FileDownloadItem,
+    FileUploaderDropContainer,
+    FileUploaderItem,
     MultiSelect,
     NumberInput,
     NumberRangeInput,
     PasswordInput,
+    PeoplePicker,
     PinCodeInput,
+    PromptInput,
     RadioButton,
     RadioButtonGroup,
     Search,
     Select,
     SelectItem,
     Slider,
+    SurveyScale,
     TagInput,
     TextArea,
     TextInput,
     TimePicker,
+    TimeRangePicker,
     Toggle,
+    TreeSelect,
   } from "carbon-components-svelte";
 
   const items = [{ id: "0", text: "Email" }];
+  const script = "npm test\n".repeat(20);
 </script>
 
 <!-- Every form field, enabled and disabled, for the forced-colors sweep. -->
@@ -107,6 +120,76 @@
       <div data-field="TagInput">
         <TagInput {disabled} labelText="Teams" value={["Design"]} />
       </div>
+      <div data-field="PeoplePicker">
+        <PeoplePicker
+          {disabled}
+          labelText="Reviewers"
+          value={[{ id: "ada", name: "Ada Lovelace" }]}
+        />
+      </div>
+      <div data-field="DateRangePicker">
+        <DateRangePicker {disabled} labelText="Dates" />
+      </div>
+      <div data-field="TimeRangePicker">
+        <TimeRangePicker
+          {disabled}
+          labelText="Hours"
+          now="2026-11-06T09:30:00Z"
+          timeZone="UTC"
+          hourCycle="h23"
+          value={{ from: "now/d", to: "now" }}
+        />
+      </div>
+      <div data-field="Files">
+        <FileUploaderItem
+          {disabled}
+          status="edit"
+          name="report.pdf"
+          fileSize={2048}
+        />
+        <FileDownloadItem {disabled} name="invoice.pdf" />
+      </div>
+      <div data-field="FileUploaderDropContainer">
+        <FileUploaderDropContainer {disabled} labelText="Drop a file here" />
+      </div>
+      <div data-field="DurationInput">
+        <DurationInput {disabled} labelText="Timeout" />
+      </div>
+      <div data-field="TreeSelect">
+        <TreeSelect
+          {disabled}
+          labelText="Team"
+          nodes={[{ id: "design", text: "Design" }]}
+        />
+      </div>
+      <div data-field="PromptInput">
+        <PromptInput {disabled} labelText="Ask" value="Why" />
+      </div>
+      <div data-field="SurveyScale">
+        <SurveyScale {disabled} legendText="Easy to use" />
+        <SurveyScale {disabled} preset="nps" legendText="Recommend it" />
+        <SurveyScale {disabled} preset="csat" legendText="Satisfied" />
+      </div>
+      <div data-field="CodeSnippet">
+        <CodeSnippet {disabled} code="npm install" />
+        <CodeSnippet {disabled} type="inline" code="npm test" />
+        <CodeSnippet {disabled} type="multi" code={script} />
+        <CodeSnippet
+          {disabled}
+          type="multi"
+          lineNumbers
+          highlightLines="1"
+          code={"npm install\nnpm test"}
+        />
+        <CodeSnippet
+          {disabled}
+          type="multi"
+          title="deploy.sh"
+          code="npm run deploy"
+        >
+          <Button slot="preview" {disabled}>Deploy</Button>
+        </CodeSnippet>
+      </div>
       <div data-field="Slider">
         <Slider {disabled} labelText="Volume" value={40} />
       </div>
@@ -144,5 +227,6 @@
     display: grid;
     gap: 1rem;
     align-content: start;
+    grid-template-columns: minmax(0, 1fr);
   }
 </style>
