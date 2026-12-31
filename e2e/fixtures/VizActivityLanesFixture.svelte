@@ -139,6 +139,33 @@
           { x: on("15:34"), label: "Print shop" },
         ];
 
+  const tile = (ink: string, shape: string, width = 20) =>
+    `data:image/svg+xml,${encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} 20" width="${width}" height="20"><path fill="${ink}" d="M0 0h${width}v20H0z"/>${shape}</svg>`,
+    )}`;
+  const eye =
+    '<path fill="#fff" d="M2 10c4-7 12-7 16 0-4 7-12 7-16 0z"/><circle cx="10" cy="10" r="3"/>';
+  const bee =
+    '<path fill="#fff" d="M3 4h14v2H3zm0 5h14v2H3zm0 5h14v2H3z"/><path d="M8 2h4v16H8z"/>';
+  const letter =
+    '<path fill="#fff" d="M3 16V4h3l4 6 4-6h3v12h-3V9l-4 6-4-6v7z"/>';
+  // ?slow: the pictures arrive later, ?icons: narrow pictures without a tile.
+  const PICTURES: Record<string, string> = {
+    eye: tile("#0f62fe", eye),
+    bee: tile("#0f62fe", bee),
+    thin: tile("#198038", eye),
+    letter: tile("#0f62fe", letter),
+    gold: tile("#b28600", `<g transform="translate(6)">${bee}</g>`, 32),
+  };
+  let pictures = params.has("slow") ? {} : PICTURES;
+  if (params.has("slow")) setTimeout(() => (pictures = PICTURES), 300);
+  $: drawn = poster.map((event) => ({
+    ...event,
+    image: pictures[event.id],
+    state: event.id === "bee" ? ("removed" as const) : event.state,
+    marked: event.id === "letter",
+  }));
+
   let playing = false;
   let selected: string | undefined;
 </script>
@@ -178,6 +205,27 @@
     bind:playing
     bind:selected
   />
+{:else if view === "slot"}
+  <ActivityLanes
+    lanes={team}
+    events={drawn}
+    {markers}
+    domain={[on("14:00"), on("15:45")]}
+    utc
+    locale="en-GB"
+    label="Work on the poster"
+    bind:selected
+  >
+    <svelte:fragment slot="event" let:event>
+      {#if params.has("icons")}
+        <AiAgent />
+      {:else if event.id in PICTURES}
+        <img src={event.image} alt="" />
+      {:else}
+        {event.text}
+      {/if}
+    </svelte:fragment>
+  </ActivityLanes>
 {:else}
   <ActivityLanes
     {lanes}

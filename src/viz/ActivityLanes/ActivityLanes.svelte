@@ -1,6 +1,14 @@
 <script>
   /**
-   * @event {{ event: import("../utils/lanes.js").ActivityEvent | null; originalEvent: Event }} select Fires when the user picks an event, and with `null` when they press it again.
+   * @template {import("../utils/lanes.js").ActivityEvent} [T=import("../utils/lanes.js").ActivityEvent]
+   */
+
+  /**
+   * @slot {{ event: T; lane: import("../utils/lanes.js").ActivityLane }} event - A picture or a text in place of the `text` of an event, up to 20px high.
+   */
+
+  /**
+   * @event {{ event: T | null; originalEvent: Event }} select Fires when the user picks an event, and with `null` when they press it again.
    */
 
   /** @restProps {div} */
@@ -13,7 +21,7 @@
 
   /**
    * Specify what they did. Bars that would touch go below each other.
-   * @type {ReadonlyArray<import("../utils/lanes.js").ActivityEvent>}
+   * @type {ReadonlyArray<T>}
    */
   export let events = [];
 
@@ -90,7 +98,7 @@
    */
   export let ref = null;
 
-  import { afterUpdate, createEventDispatcher, onMount } from "svelte";
+  import { afterUpdate, createEventDispatcher, onMount, tick } from "svelte";
   import Button from "../../Button/Button.svelte";
   import UserAvatar from "../../UserAvatar/UserAvatar.svelte";
   import BuiltinPause from "../../icons/Pause.svelte";
@@ -147,6 +155,14 @@
   /** @type {Record<string, number>} */
   let textWidths = {};
 
+  /**
+   * The events with a picture and no text in the slot.
+   * @type {ReadonlyArray<string>}
+   */
+  let pictureIds = [];
+
+  let measureScheduled = false;
+
   /** @type {Record<string, number>} */
   let markerWidths = {};
 
@@ -171,8 +187,40 @@
   function measure() {
     if (!ref) return;
     textWidths = readWidths(ref, "data-activity-text", textWidths);
+    if ($$slots.event) readPictures(ref);
     markerWidths = readWidths(ref, "data-activity-marker", markerWidths);
     momentWidths = readWidths(ref, "data-activity-moment", momentWidths);
+  }
+
+  /** @param {HTMLElement} root */
+  function readPictures(root) {
+    const next = Array.from(
+      /** @type {NodeListOf<HTMLElement>} */ (
+        root.querySelectorAll("[data-activity-text]")
+      ),
+    )
+      // `innerText` leaves out the `title` of an icon.
+      .filter((text) => !(text.innerText ?? text.textContent)?.trim())
+      .map((text) => text.getAttribute("data-activity-text") ?? "");
+    if (next.join() !== pictureIds.join()) pictureIds = next;
+  }
+
+  /**
+   * Measure again when the content of a slot changes its size, such as a
+   * picture that loads.
+   * @param {HTMLElement} node
+   */
+  function measureSlot(node) {
+    if (!$$slots.event) return;
+    const stop = observeResize(node, () => {
+      if (measureScheduled) return;
+      measureScheduled = true;
+      tick().then(() => {
+        measureScheduled = false;
+        measure();
+      });
+    });
+    return { destroy: stop };
   }
 
   /**
@@ -294,6 +342,7 @@
     selectedId: selected,
     width,
     textWidths,
+    pictureIds,
   });
   $: nowAt = now === undefined ? undefined : layout.map(now);
   $: placed = placeMarkers(markers, layout, width, markerWidths);
@@ -436,7 +485,7 @@
   }
 
   /**
-   * @param {import("../utils/lanes.js").ActivityEvent} event
+   * @param {T} event
    * @param {Event} originalEvent
    */
   function select(event, originalEvent) {
@@ -591,6 +640,9 @@
                   class:bx--viz-lanes__bar--open={bar.event.state === "open"}
                   class:bx--viz-lanes__bar--marked={bar.event.marked}
                   class:bx--viz-lanes__bar--later={bar.later}
+                  class:bx--viz-lanes__bar--picture={pictureIds.includes(
+                    bar.event.id,
+                  )}
                   aria-label={nameOf(row.lane, bar.event)}
                   aria-pressed={bar.event.id === selected}
                   tabindex={bars[tabStop] === bar ? 0 : -1}
@@ -607,7 +659,12 @@
                 >
                   <span
                     class:bx--viz-lanes__text={true}
-                    data-activity-text={bar.event.id}>{bar.event.text}</span
+                    class:bx--viz-lanes__text--slot={$$slots.event}
+                    data-activity-text={bar.event.id}
+                    use:measureSlot
+                    ><slot name="event" event={bar.event} lane={row.lane}
+                      >{bar.event.text}</slot
+                    ></span
                   >
                 </button>
               </li>

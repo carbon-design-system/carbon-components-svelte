@@ -51,8 +51,8 @@ export type ActivityMarker = {
   kind?: "error" | "warning" | "success" | "info";
 };
 
-export type LaneBar = {
-  event: ActivityEvent;
+export type LaneBar<T extends ActivityEvent = ActivityEvent> = {
+  event: T;
   /** From the start of the axis, in pixels. */
   x: number;
   width: number;
@@ -69,18 +69,23 @@ export type LaneLink = {
   d: string;
 };
 
-export type LaneLayout = {
+export type LaneLayout<T extends ActivityEvent = ActivityEvent> = {
   domain: [number, number];
   height: number;
-  lanes: { lane: ActivityLane; height: number; bars: LaneBar[]; y: number }[];
+  lanes: {
+    lane: ActivityLane;
+    height: number;
+    bars: LaneBar<T>[];
+    y: number;
+  }[];
   links: LaneLink[];
   /** The position of a moment, in pixels. */
   map: (time: Date | number) => number;
 };
 
-export type LaneInput = {
+export type LaneInput<T extends ActivityEvent = ActivityEvent> = {
   lanes: ReadonlyArray<ActivityLane>;
-  events: ReadonlyArray<ActivityEvent>;
+  events: ReadonlyArray<T>;
   now?: Date | number;
   domain?: readonly [Date | number, Date | number];
   selectedId?: string;
@@ -88,6 +93,8 @@ export type LaneInput = {
   width: number;
   /** The measured width of each text, by event. Estimated when left out. */
   textWidths?: Readonly<Record<string, number>>;
+  /** The ids of the events with a picture in place of the text. */
+  pictureIds?: ReadonlyArray<string>;
 };
 
 /**
@@ -95,4 +102,6 @@ export type LaneInput = {
  * the lane, and the lane grows. Without a `domain`, the axis ends late enough
  * for the last bars to fit.
  */
-export function getLaneLayout(input: LaneInput): LaneLayout;
+export function getLaneLayout<T extends ActivityEvent>(
+  input: LaneInput<T>,
+): LaneLayout<T>;

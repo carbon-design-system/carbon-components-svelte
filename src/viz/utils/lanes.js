@@ -10,6 +10,9 @@ const LANE_PADDING = 8;
 const BORDER = 1;
 // The padding and border at both sides of the text, as in the styles.
 const BAR_PADDING = 16;
+// 2px at each side of a picture, as above and below, less the pixel that its
+// measured width has for rounding.
+const PICTURE_PADDING = 3;
 const CHARACTER = 7.5;
 const BAR_GAP = 4;
 // Between the edge of the axis and the first bar, and before an effect.
@@ -46,15 +49,20 @@ export function getLaneLayout({
   selectedId,
   width,
   textWidths = {},
+  pictureIds = [],
 }) {
   const now = givenNow === undefined ? undefined : Number(givenNow);
   const dated = allEvents.filter(({ start }) => !Number.isNaN(toTime(start)));
   /** @param {ActivityEvent} event */
-  const textWidth = (event) =>
-    Math.min(
+  const textWidth = (event) => {
+    const size = textWidths[event.id] ?? event.text.length * CHARACTER;
+    return Math.min(
       width,
-      (textWidths[event.id] ?? event.text.length * CHARACTER) + BAR_PADDING,
+      pictureIds.includes(event.id)
+        ? Math.max(LINE, size + PICTURE_PADDING)
+        : size + BAR_PADDING,
     );
+  };
 
   const [from, to] = domain
     ? [Number(domain[0]), Number(domain[1])]
