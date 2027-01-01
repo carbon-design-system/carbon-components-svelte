@@ -536,6 +536,6 @@ A mark is a component that reads the chart context and draws SVG. `groups` holds
 
 ## Accessibility
 
-Always set `title`: it names the chart. A screen reader also hears what the chart shows in a few sentences: how many points, where it starts and ends, the highest and lowest value, and each labeled threshold. Set `summary` to translate those sentences, or to `false` to leave them out. The tooltip and the axes are hidden from assistive technology, so nothing is read twice, and the data table gives every value as text.
+Always set `title`: it names the chart, and in the tooltip and the data table a lone series too. Where the page already has a heading, set `aria-label` instead. A screen reader also hears what the chart shows in a few sentences: how many points, where it starts and ends, the highest and lowest value, and each labeled threshold. Set `summary` to translate those sentences, or to `false` to leave them out. The tooltip and the axes are hidden from assistive technology, so nothing is read twice, and the data table gives every value as text.
 
 A chart writes ids into its SVG under its `id`. On a server-rendered page, set one per chart.
