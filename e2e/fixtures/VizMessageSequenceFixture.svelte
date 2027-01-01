@@ -66,6 +66,13 @@
     { participant: "db", start: at(0, 1), end: at(0, 3) },
   ];
 
+  const paid = calls.slice(0, 5).map((call, i) => ({
+    ...call,
+    at: at(0, i < 3 ? 1 : 12),
+    status: i === 2 ? "Received, not read" : "Sent",
+    ms: 40 * (i + 1),
+  }));
+
   const agents = [
     "Lead",
     "Copy",
@@ -139,6 +146,31 @@
         data-testid="short"
       />
     </Tile>
+    <div data-testid="columns">
+      <MessageSequence
+        participants={services}
+        messages={paid}
+        work={[{ participant: "auth", start: at(0, 1), end: at(0, 12) }]}
+        columns={[
+          { key: "label", header: "Message", place: "start" },
+          { key: "status", header: "Status" },
+          { key: "ms", header: "Took", align: "end" },
+        ]}
+        labels={false}
+        gapAfter={5000}
+        selectable
+        selected={3}
+        label="Calls with their status"
+        locale="en-GB"
+        timeFormat={{ timeStyle: "medium" }}
+        utc
+      >
+        <svelte:fragment slot="cell" let:column let:formattedValue>
+          {#if column.key === "status"}<Checkmark />{/if}
+          {formattedValue}
+        </svelte:fragment>
+      </MessageSequence>
+    </div>
     <div style="max-width: 30rem;">
       <MessageSequence
         participants={services.slice(0, 2)}
