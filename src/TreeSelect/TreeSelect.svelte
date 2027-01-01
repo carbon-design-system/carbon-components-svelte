@@ -552,6 +552,7 @@
   import { getLayoutDirection, inlineKey } from "../utils/layout-direction.js";
   import { matchWords } from "../utils/match-words.js";
   import { fitMenuToWindow, menuSide } from "../utils/menu-placement.js";
+  import { hasRtlLetters } from "../utils/rtl-letters.js";
   import { scrollIntoViewWithin } from "../utils/scroll-into-view-within.js";
   import { observeResize } from "../utils/shared-observer.js";
   import {
@@ -2147,6 +2148,9 @@
           {:else}
             <span
               class:bx--list-box__label={true}
+              class:bx--list-box__label--rtl={hasRtlLetters(
+                selectedText || label || "",
+              )}
               title={selectedText || undefined}
               >{selectedText || label || ""}</span
             >

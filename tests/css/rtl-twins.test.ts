@@ -22,6 +22,9 @@ const SAME_BOTH_WAYS = new Set([
   "[dir=rtl] .bx--pagination .bx--pagination__page-number-input .bx--number input[type=number] padding-inline",
   "[dir=rtl] .bx--pagination .bx--pagination__page-number-input .bx--number input[type=number] text-align",
   "[dir=rtl] .bx--number input[type=text] direction",
+  // The text's own letters set its direction, not the page.
+  "[dir=rtl] .bx--list-box__label:not(.bx--list-box__label--rtl) text-align",
+  "[dir=rtl] .bx--list-box__label:not(.bx--list-box__label--rtl) unicode-bidi",
 ]);
 
 describe("[dir=rtl] twins", () => {
