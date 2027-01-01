@@ -56,7 +56,7 @@
 
   .#{$prefix}--list-detail__bar {
     position: sticky;
-    z-index: 1;
+    z-index: z("sticky-bar");
     display: flex;
     align-items: center;
     background-color: $background;
