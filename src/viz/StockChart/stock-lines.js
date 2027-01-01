@@ -58,7 +58,7 @@ export function indicatorPanes(periods, indicators, words) {
     );
   return indicators.map((indicator, index) => {
     if (indicator.type === "rsi") {
-      const { period = 14 } = indicator;
+      const { period = 14, color = "interactive" } = indicator;
       const title = indicator.label ?? `RSI ${period}`;
       return {
         index,
@@ -66,12 +66,18 @@ export function indicatorPanes(periods, indicators, words) {
         title,
         lines: [title],
         bars: [],
-        colors: { [title]: "interactive" },
+        colors: { [title]: color },
         yDomain: [0, 100],
         rows: rowsOf({ [title]: rsi(closes, period) }),
       };
     }
-    const { fast = 12, slow = 26, signal = 9 } = indicator;
+    const {
+      fast = 12,
+      slow = 26,
+      signal = 9,
+      color = "interactive",
+      signalColor = 1,
+    } = indicator;
     const title = indicator.label ?? `MACD ${fast}, ${slow}, ${signal}`;
     // The title has the periods, so the legend and the tooltip needn't.
     const line = indicator.label ?? "MACD";
@@ -83,8 +89,8 @@ export function indicatorPanes(periods, indicators, words) {
       lines: [line, words.signal],
       bars: [words.histogram],
       colors: {
-        [line]: "interactive",
-        [words.signal]: 1,
+        [line]: color,
+        [words.signal]: signalColor,
         [words.histogram]: "neutral",
       },
       yDomain: "nice",

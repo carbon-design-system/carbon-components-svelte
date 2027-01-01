@@ -55,6 +55,23 @@ describe("StockChart", () => {
     ]);
   });
 
+  it("gives the lines of an indicator the colors it names", () => {
+    render(StockChart, {
+      options: {
+        indicators: [
+          { type: "rsi", color: "rebeccapurple" },
+          { type: "macd", color: "teal", signalColor: "gray" },
+        ],
+      },
+    });
+
+    expect(
+      Array.from(document.querySelectorAll<SVGElement>(".bx--viz-line__path"))
+        .slice(-3)
+        .map((line) => line.style.getPropertyValue("--bx-viz-color")),
+    ).toEqual([expect.stringContaining("rebeccapurple"), "teal", "gray"]);
+  });
+
   it("zooms all panes together", async () => {
     render(StockChart, {
       zoom: [10, 20],
