@@ -13,6 +13,7 @@
     ChartHexbin,
     ChartQuadrants,
     ChartTrend,
+    Histogram,
     ScatterChart,
     ViolinPlot,
   } from "carbon-components-svelte/viz";
@@ -74,6 +75,13 @@
     })),
   );
   const orders = oil.slice(0, 40);
+  const waits = ["Queue", "Setup", "Repair"].flatMap((reason, r) =>
+    repeat(50, (i) => ({
+      reason,
+      seconds:
+        i === 0 ? 0 : Math.round(10 ** normal(0.8 + r * 0.9, 0.5) * 10) / 10,
+    })),
+  );
 </script>
 
 <main>
@@ -201,6 +209,24 @@
         names={["Cool, slow", "Warm, slow", "Cool, fast", "Warm, fast"]}
       />
     </ScatterChart>
+    <Histogram
+      data={waits}
+      x="seconds"
+      xScale="log"
+      bins={12}
+      title="Waits, seconds"
+      height={250}
+      data-testid="log-bins"
+    />
+    <BeeswarmChart
+      data={waits}
+      x="reason"
+      y="seconds"
+      yScale="log"
+      title="Waits by reason, seconds"
+      height={250}
+      data-testid="log-swarm"
+    />
   </div>
 </main>
 

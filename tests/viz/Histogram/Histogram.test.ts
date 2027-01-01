@@ -146,6 +146,43 @@ describe("Histogram", () => {
     ]);
   });
 
+  it("counts zero and less in the table alone on a log axis", async () => {
+    const data = [-2, 0, 1, 5, 20, 300, 400].map((ms) => ({ ms }));
+    const options = { xScale: "log", bins: 3, domain: undefined } as const;
+    const { rerender } = render(Histogram, { data, options });
+
+    expect(bars()).toHaveLength(3);
+    for (const bar of bars()) {
+      expect(size(bar, "width")).toBeCloseTo(size(bars()[0], "width"));
+    }
+    slider().focus();
+    await user.keyboard("{ArrowRight}");
+    expect(slider()).toHaveAttribute("aria-valuetext", "1–10: Count 2");
+
+    await rerender({ options: { ...options, view: "table" } });
+    expect(rowTexts(screen.getByRole("table")).slice(1)).toEqual([
+      ["−2–0", "2"],
+      ["1–10", "2"],
+      ["10–100", "1"],
+      ["100–1K", "2"],
+    ]);
+  });
+
+  it("lists a given bin from zero on a log axis, and doesn't draw it", async () => {
+    const bins = [
+      { x0: 0, x1: 1, count: 9 },
+      { x0: 1, x1: 10, count: 4 },
+      { x0: 10, x1: 100, count: 2 },
+    ];
+    const { rerender } = render(Histogram, {
+      options: { bins, xScale: "log" },
+    });
+    expect(bars()).toHaveLength(2);
+
+    await rerender({ options: { bins, xScale: "log", view: "table" } });
+    expect(rowTexts(screen.getByRole("table"))[1]).toEqual(["0–1", "9"]);
+  });
+
   it("marks values inside the bins only", () => {
     render(Histogram, {
       options: {
