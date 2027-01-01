@@ -43,6 +43,19 @@ Put the cursors beside the layer that zooms, not in it, or their labels grow wit
 </div>
 ```
 
+On a canvas that scrolls, put the cursors in the content that scrolls, and give that `position: relative`. It has the full size. The element around it is only as large as the part you see, so labels beyond that would turn to the other side.
+
+```svelte
+<div style="overflow: auto">
+  <div style="position: relative; inline-size: 120rem; block-size: 80rem">
+    …
+    {#each others as { id, ...cursor } (id)}
+      <PresenceCursor {...cursor} />
+    {/each}
+  </div>
+</div>
+```
+
 ## Which component to use
 
 | To show | Use |
