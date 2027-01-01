@@ -7,6 +7,8 @@ export const PLACE_WORDS = {
   /** @param {number} count @param {number} known */
   size: (count, known) =>
     `${count} ${count === 1 ? "region" : "regions"}, ${known} with a value.`,
+  /** @param {number} count */
+  points: (count) => `${count} ${count === 1 ? "point" : "points"}.`,
   /** @param {string} name @param {string} value */
   highest: (name, value) => `Highest: ${name}, ${value}.`,
   /** @param {string} name @param {string} value */

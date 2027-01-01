@@ -112,6 +112,16 @@
     { region: "IS", change: 1 },
   ];
 
+  // On the edge, one beside another, outside the map.
+  const depots = [
+    { label: "Harbor", at: [2.5, 49], value: 1900 },
+    { label: "Old town", at: [14, 40], value: 2600 },
+    { label: "Station", at: [15.4, 40.4], value: 140 },
+    { label: "Lakeside", at: [30, 37], value: 620 },
+    { label: "Ferry", at: [37.5, 34.5] },
+    { label: "Overseas", at: [-70, 10], value: 300 },
+  ];
+
   const states = [
     ["CA", 9200],
     ["TX", 6400],
@@ -229,6 +239,25 @@
     title="The same everywhere"
     height={240}
     data-testid="map-flat"
+  />
+  <ChoroplethChart
+    {...country}
+    title="Late by region, and the depots"
+    points={depots}
+    pointsLabel="Parcels"
+    selectable
+    toolbar
+    data-testid="map-points"
+  />
+  <ChoroplethChart
+    {features}
+    title="Depots"
+    points={depots}
+    pointsLabel="Parcels"
+    selectable
+    selectedPoint="Lakeside"
+    height={240}
+    data-testid="map-only-points"
   />
   <ChoroplethChart {...country} title="Loading" height={200} loading />
   <TileGridMap {...country} data={[]} title="Empty" />

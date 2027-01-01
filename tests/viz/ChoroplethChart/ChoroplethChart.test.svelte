@@ -6,6 +6,7 @@
 
   export let options: Partial<ComponentProps<ChoroplethChart<Row>>> = {};
   export let selected: string | null = null;
+  export let selectedPoint: string | null = null;
   export let onselect: (detail: unknown) => void = () => {};
   export let onhover: (detail: unknown) => void = () => {};
 
@@ -39,8 +40,10 @@
   value="sales"
   title="Sales"
   bind:selected
+  bind:selectedPoint
   on:hover={(e) => onhover(e.detail)}
   on:select={(e) => onselect(e.detail)}
   {...options}
 />
 <output data-testid="selected">{selected ?? ""}</output>
+<output data-testid="selected-point">{selectedPoint ?? ""}</output>

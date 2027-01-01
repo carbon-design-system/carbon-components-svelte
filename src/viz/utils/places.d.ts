@@ -21,6 +21,8 @@ export type Place<T = any> = PlaceItem<T> & {
 /** What a screen reader hears about a map. */
 export type PlaceWords = {
   size: (count: number, known: number) => string;
+  /** After `size`, on a map with points. */
+  points: (count: number) => string;
   highest: (name: string, value: string) => string;
   lowest: (name: string, value: string) => string;
   selected: string;

@@ -55,6 +55,57 @@ test.describe("viz maps", () => {
     await expect(mark).toHaveCount(0);
   });
 
+  test("a small point is found around its circle, and on a larger one", async ({
+    page,
+  }) => {
+    const chart = page.getByTestId("map-points");
+    await chart.scrollIntoViewIfNeeded();
+    const tip = chart.locator(".bx--viz-chart-tooltip");
+    /** @param r The radius it is drawn with. */
+    const centerOf = async (r: string) => {
+      const box = await chart
+        .locator(`.bx--viz-chart__svg .bx--viz-map__point[r="${r}"]`)
+        .first()
+        .boundingBox();
+      return [box.x + box.width / 2, box.y + box.height / 2] as const;
+    };
+    // The ferry has no value, so it is drawn first of those of its size.
+    const [x, y] = await centerOf("4");
+    await page.mouse.move(x - 10, y);
+    await page.mouse.move(x - 9, y);
+    await expect(tip).toContainText("Ferry");
+
+    const [townX, townY] = await centerOf("24");
+    await page.mouse.move(townX, townY);
+    await expect(tip).toContainText("Old town");
+    await page.mouse.move(townX + 14, townY - 5);
+    await expect(tip).toContainText("Station");
+
+    await page.mouse.down();
+    await page.mouse.up();
+    await expect(chart.locator(".bx--viz-map__mark--selected")).toHaveAttribute(
+      "r",
+      "7",
+    );
+  });
+
+  test("a circle at the edge stays in the plot", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 900 });
+    const faults = () =>
+      page.getByTestId("map-points").evaluate((figure) => {
+        const plot = figure
+          .querySelector(".bx--viz-chart__svg")
+          .getBoundingClientRect();
+        return [
+          ...figure.querySelectorAll(".bx--viz-chart__svg .bx--viz-map__point"),
+        ].filter((circle) => {
+          const box = circle.getBoundingClientRect();
+          return box.left < plot.left || box.right > plot.right;
+        }).length;
+      });
+    await expect.poll(faults).toBe(0);
+  });
+
   for (const dir of ["ltr", "rtl"] as const) {
     test(`tiles line up with the title in ${dir}`, async ({ page }) => {
       await setDirection(page, dir);

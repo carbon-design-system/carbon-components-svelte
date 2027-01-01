@@ -346,7 +346,12 @@ export const SETUPS: Record<string, Setup> = {
   },
   ChoroplethChart: {
     props: { data: POINTS, features: FEATURES, region: "zone", value: "load" },
-    to: { data: MORE_POINTS, projection: "equirectangular", selected: "east" },
+    to: {
+      data: MORE_POINTS,
+      points: [{ label: "Port", at: [5, 5], value: 4 }],
+      projection: "equirectangular",
+      selected: "east",
+    },
   },
   TileGridMap: {
     props: { data: POINTS, layout: TILES, region: "zone", value: "load" },

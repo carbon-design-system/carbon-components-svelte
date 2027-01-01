@@ -48,6 +48,57 @@
     fill-rule: evenodd;
   }
 
+  // Only what the points stand on.
+  .#{$prefix}--viz-map__region--plain {
+    fill: $border-subtle;
+  }
+
+  // Dark on a light theme and light on a dark one, as no color of the ramps
+  // stands out from all of their steps.
+  .#{$prefix}--viz-map__point {
+    fill: var(--bx-viz-color, #{$text-primary});
+    pointer-events: none;
+    stroke: var(--bx-viz-surface, #{$background});
+    stroke-width: 1.5;
+  }
+
+  // A small circle is hard to hit, so what takes the pointer is larger.
+  .#{$prefix}--viz-map__reach {
+    fill: none;
+    pointer-events: all;
+  }
+
+  .#{$prefix}--viz-map__reach--selectable {
+    cursor: pointer;
+  }
+
+  .#{$prefix}--viz-heatmap__legend--sizes {
+    flex-wrap: wrap;
+    row-gap: $carbon--spacing-03;
+
+    // After the last name of the ramp, so the circles start at the edge when
+    // they go below it.
+    > :nth-last-child(2) {
+      margin-inline-end: $carbon--spacing-05;
+    }
+  }
+
+  .#{$prefix}--viz-chart__sizes {
+    display: flex;
+    align-items: center;
+    column-gap: $carbon--spacing-03;
+
+    svg {
+      overflow: visible;
+      flex: none;
+    }
+
+    // A value is closer to its own circle than to the next one.
+    bdi + svg {
+      margin-inline-start: $carbon--spacing-03;
+    }
+  }
+
   // The page shows between two regions of the same color.
   .#{$prefix}--viz-map__region,
   .#{$prefix}--viz-map__halo,
@@ -141,8 +192,18 @@
 
     .#{$prefix}--viz-map__region,
     .#{$prefix}--viz-map__halo,
+    .#{$prefix}--viz-map__point,
     .#{$prefix}--viz-tile__halo {
       stroke: Canvas;
+    }
+
+    .#{$prefix}--viz-map__region--plain {
+      fill: Canvas;
+      stroke: CanvasText;
+    }
+
+    .#{$prefix}--viz-map__point {
+      fill: CanvasText;
     }
 
     .#{$prefix}--viz-map__line,
