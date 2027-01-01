@@ -36,6 +36,8 @@
     .#{$prefix}--time-picker--fluid--warning,
     .#{$prefix}--date-picker--fluid .#{$prefix}--date-picker__input,
     .#{$prefix}--date-picker-container.#{$prefix}--date-picker--fluid--warn,
+    .#{$prefix}--date-picker--fluid--warn
+      .#{$prefix}--date-picker-container.#{$prefix}--date-picker--fluid--neutral,
     .#{$prefix}--date-range-picker--fluid
       .#{$prefix}--date-range-picker__field:not([data-invalid])
       > .#{$prefix}--date-range-picker__button:not(:focus),
@@ -129,7 +131,9 @@
     .#{$prefix}--list-box__divider,
     .#{$prefix}--time-picker__divider,
     .#{$prefix}--pin-code-input__divider,
-    .#{$prefix}--date-picker--fluid .#{$prefix}--date-picker-input__wrapper::after {
+    .#{$prefix}--date-picker--fluid
+      > :not(.#{$prefix}--date-picker--range)
+      .#{$prefix}--date-picker-input__wrapper::after {
       visibility: hidden;
     }
 

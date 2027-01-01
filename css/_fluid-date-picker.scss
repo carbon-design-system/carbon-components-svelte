@@ -139,17 +139,12 @@
 
   // Server markup only: the picker is written `--neutral` before its cells
   // register, so it can hold an invalid or warn cell. This takes the divider
-  // off the next cell, as hydration does. Naming the cells' own class here
-  // would outweigh the divider color, which this only has to tie.
+  // off the cell after an invalid one, as hydration does. Naming the cells'
+  // own class here would outweigh the divider color, which this only has to
+  // tie.
   .#{$prefix}--date-picker--fluid.#{$prefix}--date-picker--fluid--neutral
     .#{$prefix}--date-picker--range
     .#{$prefix}--date-picker--fluid--invalid
-    + .#{$prefix}--date-picker--fluid--neutral:not(
-      .#{$prefix}--date-picker--fluid--readonly
-    ),
-  .#{$prefix}--date-picker--fluid.#{$prefix}--date-picker--fluid--neutral
-    .#{$prefix}--date-picker--range
-    .#{$prefix}--date-picker--fluid--warn
     + .#{$prefix}--date-picker--fluid--neutral:not(
       .#{$prefix}--date-picker--fluid--readonly
     ) {
@@ -243,9 +238,39 @@
     border-block-end: 1px solid transparent;
   }
 
-  // Invalid/warn single/simple: a light divider below the field, inside the
-  // outline, where the other fluid fields have theirs. The input's own
-  // border would cross the outline.
+  // A warning has no outline, so the cells keep their line.
+  .#{$prefix}--date-picker--fluid--warn:not(
+      .#{$prefix}--date-picker--fluid--invalid
+    )
+    .#{$prefix}--date-picker--range
+    .#{$prefix}--date-picker-container,
+  .#{$prefix}--date-picker--fluid--neutral
+    .#{$prefix}--date-picker--range
+    .#{$prefix}--date-picker-container.#{$prefix}--date-picker--fluid--warn {
+    border-block-end: 1px solid $border-strong;
+  }
+
+  // Invalid/warn: a light divider below the field, inside the outline, where
+  // the other fluid fields have theirs. The input's own border would cross
+  // the outline.
+  .#{$prefix}--date-picker--fluid
+    .#{$prefix}--date-picker-input__wrapper--invalid::after,
+  .#{$prefix}--date-picker--fluid
+    .#{$prefix}--date-picker-input__wrapper--warn::after {
+    position: absolute;
+    border-block-end: 1px solid $border-subtle;
+    content: "";
+    inset-block-start: 100%;
+    inset-inline: $carbon--spacing-05;
+  }
+
+  // A range's input is 1px shorter, and its focus ring reaches below it.
+  .#{$prefix}--date-picker--fluid
+    .#{$prefix}--date-picker--range
+    .#{$prefix}--date-picker-input__wrapper::after {
+    inset-block-start: calc(100% + 1px);
+  }
+
   .#{$prefix}--date-picker--fluid
     > :not(.#{$prefix}--date-picker--range)
     .#{$prefix}--date-picker-input__wrapper--invalid,
@@ -253,14 +278,6 @@
     > :not(.#{$prefix}--date-picker--range)
     .#{$prefix}--date-picker-input__wrapper--warn {
     margin-block-end: 1px;
-
-    &::after {
-      position: absolute;
-      border-block-end: 1px solid $border-subtle;
-      content: "";
-      inset-block-start: 100%;
-      inset-inline: $carbon--spacing-05;
-    }
 
     .#{$prefix}--date-picker__input {
       border-block-end: 1px solid transparent;
