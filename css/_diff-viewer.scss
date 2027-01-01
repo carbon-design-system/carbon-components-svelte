@@ -118,6 +118,12 @@ $diff-viewer-split-width: to-rem(1056px);
     }
   }
 
+  // A container of its own, so that details leave out the scrollbar.
+  .#{$prefix}--diff-viewer__scroller--both {
+    container-type: inline-size;
+    overflow-y: auto;
+  }
+
   .#{$prefix}--diff-viewer__focus {
     position: absolute;
     z-index: 1;
@@ -137,6 +143,20 @@ $diff-viewer-split-width: to-rem(1056px);
 
     inline-size: max-content;
     min-inline-size: 100%;
+  }
+
+  // As wide as the longest line, also while that isn't in the page.
+  .#{$prefix}--diff-viewer__lines[data-longest]::after {
+    @include type-style("code-01");
+
+    display: block;
+    overflow: hidden;
+    block-size: 0;
+    content: attr(data-longest);
+    padding-inline: var(--ccs-diff-viewer-gutter) $carbon--spacing-05;
+    tab-size: 4;
+    visibility: hidden;
+    white-space: pre;
   }
 
   .#{$prefix}--code-lines.#{$prefix}--diff-viewer__code {
@@ -210,6 +230,12 @@ $diff-viewer-split-width: to-rem(1056px);
 
   .#{$prefix}--diff-viewer__change {
     user-select: none;
+  }
+
+  .#{$prefix}--diff-viewer__code .#{$prefix}--diff-viewer__space {
+    display: inline-block;
+    inline-size: 100%;
+    vertical-align: top;
   }
 
   // As wide as what is in view, and it stays there while the lines scroll.
@@ -347,7 +373,8 @@ $diff-viewer-split-width: to-rem(1056px);
         display: contents;
       }
 
-      .#{$prefix}--diff-viewer__fold {
+      .#{$prefix}--diff-viewer__fold,
+      .#{$prefix}--diff-viewer__space {
         grid-column: 1 / -1;
       }
 
