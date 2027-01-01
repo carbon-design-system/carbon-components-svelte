@@ -78,7 +78,7 @@
   .#{$prefix}--log-viewer__time,
   .#{$prefix}--log-viewer__level,
   .#{$prefix}--log-viewer__source {
-    color: $text-secondary;
+    color: var(--ccs-log-viewer-color, #{$text-secondary});
   }
 
   .#{$prefix}--log-viewer__entry {
@@ -152,7 +152,7 @@
 
   // The row is indented, since its text can run the other way.
   .#{$prefix}--log-viewer__row--more {
-    color: $text-secondary;
+    color: var(--ccs-log-viewer-color, #{$text-secondary});
     padding-inline-start: calc(
       #{to-rem(13px)} + var(--ccs-log-viewer-indent) * 1ch
     );
