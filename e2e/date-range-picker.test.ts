@@ -96,6 +96,40 @@ test.describe("DateRangePicker", () => {
     }
   });
 
+  for (const query of ["plain", "names"]) {
+    test(`shows two months only where the dialog has room for them (${query})`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 631, height: 900 });
+      await page.goto(`/date-range-picker.html?${query}`);
+      await field(page).click();
+      await expect(dialog(page).getByLabel("From")).toBeVisible();
+
+      const layout = () =>
+        dialog(page).evaluate((node) => {
+          const panel = node
+            .querySelector(".bx--date-range-picker__panel")
+            ?.getBoundingClientRect();
+          const months = [
+            ...node.querySelectorAll(".bx--date-picker__month-days"),
+          ].map((month) => month.getBoundingClientRect());
+          return {
+            months: months.length,
+            inside: months.every(
+              ({ left, right }) =>
+                !!panel && left >= panel.left && right <= panel.right,
+            ),
+          };
+        });
+      for (const width of [631, 632, 1055, 1056, 632, 631, 600, 390]) {
+        await page.setViewportSize({ width, height: 900 });
+        await expect
+          .poll(layout, `${width}px`)
+          .toEqual({ months: width < 632 ? 1 : 2, inside: true });
+      }
+    });
+  }
+
   test("keeps Tab in the dialog, and Escape in the months goes back to the days first", async ({
     page,
   }) => {
