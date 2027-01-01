@@ -1657,6 +1657,8 @@ The example splits regions into services and services into charges, and a year i
 
 <FileSource src="/framed/DataTable/DataTableOpenTotal" />
 
+For a page with facts and a chart around such a table, see [Report](/report).
+
 ## Sizes
 
 Set `size` to control row height. The default is 48px.
