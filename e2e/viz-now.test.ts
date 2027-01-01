@@ -25,6 +25,16 @@ test.describe("viz charts of what needs help now", () => {
         node.scrollHeight > node.clientHeight,
       ]),
     ).toEqual([240, true]);
+    // The last header has a rule of its own in Carbon.
+    expect(
+      await box.evaluate((node) => {
+        node.scrollTop = 100;
+        const { top } = node.getBoundingClientRect();
+        return [...node.querySelectorAll("thead th")].map((head) =>
+          Math.round(head.getBoundingClientRect().top - top),
+        );
+      }),
+    ).toEqual([0, 0, 0]);
     await chart.getByRole("button", { name: "Show fullscreen" }).click();
     await expect
       .poll(() => box.evaluate((node) => node.scrollHeight - node.clientHeight))
