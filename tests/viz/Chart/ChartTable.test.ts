@@ -41,6 +41,23 @@ test("opens with a series that has the name of the x field", () => {
   expect(screen.getByRole("cell")).toHaveTextContent("120");
 });
 
+test.each([
+  ["the label of the figure", { "aria-label": "Visits today" }, "Visits today"],
+  ["the field of its values", {}, "Visits"],
+  ["the x field, when the label says so", { "aria-label": "Hour" }, "Hour"],
+])("without a title, a lone series has the name of %s", (_, props, name) => {
+  render(Chart<{ hour: string; visits: number }>, {
+    props: {
+      data: [{ hour: "9:00", visits: 120 }],
+      x: "hour",
+      y: "visits",
+      view: "table",
+      ...props,
+    },
+  });
+  expect(screen.getAllByRole("columnheader")[1]).toHaveTextContent(name);
+});
+
 describe("buildTableRows", () => {
   const group = (key: string, xs: number[], ys: number[], hidden = false) => ({
     key,

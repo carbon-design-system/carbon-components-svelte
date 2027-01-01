@@ -153,7 +153,7 @@
     runningTotals,
     waterfallExtent,
   } from "../Chart/waterfall-geometry.js";
-  import { toAccessor } from "../utils/accessor.js";
+  import { headingOf, toAccessor } from "../utils/accessor.js";
   import { changeWords } from "../utils/change-words.js";
   import { resolveFormat } from "../utils/format-compact.js";
 
@@ -165,6 +165,7 @@
   const seed = () => ({
     include:
       waterfallExtent(data, { x: xOf, y: yOf, totals, labels, zero }) ?? [],
+    yHeading: () => headingOf(y),
   });
   setContext(CHART_SEED_CONTEXT, seed);
 

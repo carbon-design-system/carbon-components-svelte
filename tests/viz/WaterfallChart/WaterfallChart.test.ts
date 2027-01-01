@@ -138,4 +138,12 @@ describe("WaterfallChart", () => {
       within(screen.getByRole("row", { name: /End/ })).getByRole("cell"),
     ).toHaveTextContent("130");
   });
+
+  it("names the values after their field when it has no title", () => {
+    render(WaterfallChart, { options: { title: "", view: "table" } });
+
+    expect(
+      screen.getByRole("columnheader", { name: "Change" }),
+    ).toBeInTheDocument();
+  });
 });
