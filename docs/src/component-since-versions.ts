@@ -211,6 +211,7 @@ export const COMPONENT_SINCE_VERSIONS: Record<string, string> = {
   RetentionChart: "0.115.0",
   RidgelineChart: "0.115.0",
   RunPlan: "0.115.0",
+  RunStrip: "0.115.0",
   SaveBar: "0.115.0",
   SavingStatus: "0.115.0",
   ScatterChart: "0.115.0",
