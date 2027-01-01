@@ -27,3 +27,36 @@ test("the search of a toolbar mirrors its icon and text", async ({ page }) => {
   });
   await expect.poll(() => searchStarts(page)).toEqual(ltr);
 });
+
+test("a menu in the batch actions has the colors of the buttons", async ({
+  page,
+}) => {
+  await page.goto("/toolbar-sizes.html");
+  const bar = page.getByTestId("toolbar-sm").locator(".bx--action-list");
+  const menu = bar.locator(".bx--overflow-menu");
+  const button = bar.getByRole("button", { name: "Delete" });
+  const color = await button.evaluate((node) => getComputedStyle(node).color);
+  const fill = () =>
+    menu.locator("svg").evaluate((node) => getComputedStyle(node).fill);
+  expect(await fill()).toBe(color);
+
+  const surface = async (node: Element) => {
+    await Promise.all(node.getAnimations().map((fade) => fade.finished));
+    return getComputedStyle(node).backgroundColor;
+  };
+  await button.hover();
+  const hovered = await button.evaluate(surface);
+  await menu.hover();
+  expect(await menu.evaluate(surface)).toBe(hovered);
+
+  const outline = (node: Element) => getComputedStyle(node).outlineColor;
+  await button.focus();
+  const ring = await button.evaluate(outline);
+  await menu.focus();
+  expect(await menu.evaluate(outline)).toBe(ring);
+
+  // The options open on a light surface, and so is the trigger.
+  await menu.click();
+  await page.mouse.move(0, 0);
+  expect(await fill()).not.toBe(color);
+});

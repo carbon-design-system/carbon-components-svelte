@@ -261,6 +261,11 @@
     .#{$prefix}--toolbar-action:hover[aria-expanded='true'] {
       background-color: $layer;
     }
+
+    .#{$prefix}--action-list
+      .#{$prefix}--overflow-menu:not(.#{$prefix}--overflow-menu--open):hover:not(:disabled) {
+      background-color: $button-primary-hover;
+    }
   }
 
   .#{$prefix}--toolbar-action[disabled] {
@@ -390,6 +395,25 @@
 
   .#{$prefix}--action-list .#{$prefix}--btn .#{$prefix}--btn__icon .st0 {
     fill: none;
+  }
+
+  // ccs: a menu between the buttons takes their colors. An open one has the
+  // light surface of its options.
+  .#{$prefix}--action-list
+    .#{$prefix}--overflow-menu:not(.#{$prefix}--overflow-menu--open) {
+    color: ccs-on-brand();
+
+    &:focus {
+      outline: 2px solid $layer;
+    }
+
+    &:disabled {
+      opacity: 0.5;
+    }
+
+    .#{$prefix}--overflow-menu__icon {
+      fill: currentColor;
+    }
   }
 
   .#{$prefix}--action-list .#{$prefix}--btn--primary:focus::before,

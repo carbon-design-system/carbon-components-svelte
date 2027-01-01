@@ -1,6 +1,8 @@
 <script lang="ts">
   import {
     Button,
+    OverflowMenu,
+    OverflowMenuItem,
     Toolbar,
     ToolbarBatchActions,
     ToolbarContent,
@@ -25,6 +27,9 @@
     <Toolbar {size}>
       <ToolbarBatchActions selectedIds={[1, 2]} active>
         <Button>Delete</Button>
+        <OverflowMenu>
+          <OverflowMenuItem text="Export" />
+        </OverflowMenu>
       </ToolbarBatchActions>
     </Toolbar>
   </div>
