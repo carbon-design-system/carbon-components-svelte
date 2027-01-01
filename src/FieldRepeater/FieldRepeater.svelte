@@ -89,6 +89,12 @@
   export let disabled = false;
 
   /**
+   * Set to `true` if the user can't add or remove entries. Make the fields
+   * `readonly` too.
+   */
+  export let readonly = false;
+
+  /**
    * Return what to call an entry that has no name.
    * @type {(itemName: string, number: number) => string}
    */
@@ -187,6 +193,7 @@
   let inDisabledFieldset = disabled;
 
   $: count = items.length;
+  $: if (readonly) removed = null;
   $: keys = entryKeys.sync(count);
   $: closes = collapsible && layout === "stack";
   $: errorSource = {
@@ -197,8 +204,8 @@
   $: errorCounts = errorSource.counts;
   $: states = closes ? entryStates.sync(keys, errorCounts) : undefined;
   $: undoIndex = removed ? Math.min(removed.index, count) : -1;
-  $: atMin = min > 0 && count <= min;
-  $: atMax = count >= max;
+  $: atMin = !readonly && min > 0 && count <= min;
+  $: atMax = !readonly && count >= max;
   $: rowColumns =
     columns === undefined
       ? undefined
@@ -397,15 +404,17 @@
           <FormRow columns={rowColumns} class="bx--field-repeater__fields">
             <slot item={items[index]} {index} />
             <div class:bx--field-repeater__remove={true}>
-              <Button
-                kind="ghost"
-                size="field"
-                icon={TrashCan}
-                iconDescription={removeLabel}
-                tooltipPosition="left"
-                disabled={inDisabledFieldset || atMin}
-                on:click={() => remove(index)}
-              />
+              {#if !readonly}
+                <Button
+                  kind="ghost"
+                  size="field"
+                  icon={TrashCan}
+                  iconDescription={removeLabel}
+                  tooltipPosition="left"
+                  disabled={inDisabledFieldset || atMin}
+                  on:click={() => remove(index)}
+                />
+              {/if}
             </div>
           </FormRow>
         {:else}
@@ -443,15 +452,17 @@
                 >{title}</span
               >
             {/if}
-            <Button
-              kind="ghost"
-              size="field"
-              icon={TrashCan}
-              iconDescription={removeLabel}
-              tooltipPosition="left"
-              disabled={inDisabledFieldset || atMin}
-              on:click={() => remove(index)}
-            />
+            {#if !readonly}
+              <Button
+                kind="ghost"
+                size="field"
+                icon={TrashCan}
+                iconDescription={removeLabel}
+                tooltipPosition="left"
+                disabled={inDisabledFieldset || atMin}
+                on:click={() => remove(index)}
+              />
+            {/if}
           </div>
           <div
             id={state ? `${id}-${key}-fields` : undefined}
@@ -480,16 +491,18 @@
       {minText(min)}
     </p>
   {/if}
-  <div class:bx--field-repeater__footer={true}>
-    {#if atMax}
-      <p id="{id}-limit" class:bx--field-repeater__limit={true}>
-        {maxText(max)}
-      </p>
-    {:else}
-      <Button kind="tertiary" size="field" icon={Add} on:click={add}>
-        {addText(itemName, count)}
-      </Button>
-    {/if}
-  </div>
+  {#if !readonly}
+    <div class:bx--field-repeater__footer={true}>
+      {#if atMax}
+        <p id="{id}-limit" class:bx--field-repeater__limit={true}>
+          {maxText(max)}
+        </p>
+      {:else}
+        <Button kind="tertiary" size="field" icon={Add} on:click={add}>
+          {addText(itemName, count)}
+        </Button>
+      {/if}
+    </div>
+  {/if}
   <div role="status" class:bx--visually-hidden={true}>{statusText}</div>
 </FormGroup>
