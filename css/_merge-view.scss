@@ -82,8 +82,7 @@ $merge-view-edge: 3px;
   .#{$prefix}--merge-view__conflict {
     border-block: 1px solid $border-subtle;
     border-inline-start: $merge-view-edge solid $border-strong;
-    scroll-margin-block: calc(var(--ccs-sticky-offset, #{$carbon--spacing-12}) + #{$carbon--spacing-05})
-      $carbon--spacing-05;
+    scroll-margin-block-end: $carbon--spacing-05;
 
     &:focus {
       @include focus-outline("outline");

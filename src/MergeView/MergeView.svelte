@@ -171,6 +171,7 @@
   import BuiltinRowExpand from "../icons/RowExpand.svelte";
   import { getIconContext } from "../utils/icon-context.js";
   import { useId } from "../utils/id-scope.js";
+  import { scrollBelow } from "../utils/scroll-below.js";
   import { sticky } from "../utils/sticky.js";
   import { titleWhenTruncated } from "../utils/title-when-truncated.js";
   import MergeConflict from "./MergeConflict.svelte";
@@ -199,6 +200,8 @@
   let ref = null;
   /** The conflict that had the focus last. */
   let lastId = 0;
+  /** @type {null | HTMLElement} */
+  let headerRef = null;
 
   $: headingTag = `h${
     headingLevel ?? (sectionLevel ? Math.min($sectionLevel + 1, 6) : 3)
@@ -337,7 +340,7 @@
       ref.querySelectorAll("[data-merge-open]")[states.indexOf(next)];
     if (!(target instanceof HTMLElement)) return;
     target.focus({ preventScroll: true });
-    target.scrollIntoView?.({ block: "nearest" });
+    if (headerRef) scrollBelow(headerRef, target, "nearest");
   }
 
   /** @param {KeyboardEvent} event */
@@ -363,7 +366,8 @@
   on:keydown={handleKeydown}
 >
   <div
-    use:sticky={{ offset: "stack" }}
+    bind:this={headerRef}
+    use:sticky={{ offset: "stack", covers: false }}
     class:bx--diff-viewer__header={true}
     class:bx--merge-view__header={true}
   >

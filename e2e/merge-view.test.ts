@@ -65,3 +65,21 @@ test("the next conflict shows below the sticky header", async ({ page }) => {
   await previous.click();
   await isBelowHeader("Conflict 1 of 3");
 });
+
+test("the header of each file sticks in the place of the one before", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 900, height: 360 });
+  await page.goto("/merge-view.html?files");
+  const last = page.getByRole("group", { name: "payment-search.yaml" });
+  await last.getByRole("button", { name: "Next conflict" }).click();
+
+  const header = last.locator(".bx--merge-view__header");
+  await expect.poll(async () => (await header.boundingBox())?.y).toBe(0);
+  const conflict = last.getByRole("group", { name: "Conflict 1 of 3" });
+  await expect(conflict).toBeFocused();
+  const bar = await header.boundingBox();
+  const box = await conflict.boundingBox();
+  expect(box?.y).toBeGreaterThanOrEqual(bar?.height ?? 0);
+  expect(box?.y).toBeLessThan(360);
+});
