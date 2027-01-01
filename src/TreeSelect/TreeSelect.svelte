@@ -1274,6 +1274,7 @@
   $: shownInvalidText =
     requiredError && !invalid ? requiredInvalidText : invalidText;
   $: canClear = !readonly && hasSelection && (checkbox || clearable);
+  $: hasClearDescription = canClear && !effectiveDisabled;
   $: statusDescribedById = resolveStatusDescribedBy({
     showInvalid,
     showWarn,
@@ -1288,7 +1289,7 @@
   $: fieldDescribedById = joinDescribedBy(
     readonly ? readonlyId : null,
     entryNames.length > 0 || showsPathOverSearch ? entriesId : null,
-    canClear ? selectionId : null,
+    hasClearDescription ? selectionId : null,
     statusDescribedById,
     $$restProps["aria-describedby"],
   );
@@ -2452,7 +2453,7 @@
   {#if showsPathOverSearch}
     <span id={entriesId} class:bx--visually-hidden={true}>{pathText}</span>
   {/if}
-  {#if canClear}
+  {#if hasClearDescription}
     <span id={selectionId} class:bx--visually-hidden={true}
       >{clearSelectionText}</span
     >

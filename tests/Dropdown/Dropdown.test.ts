@@ -482,6 +482,20 @@ describe("Dropdown", () => {
       ).not.toBeInTheDocument();
     });
 
+    it("leaves the clear shortcut out while disabled", () => {
+      render(Dropdown, {
+        props: {
+          items,
+          selectedId: "0",
+          labelText: "Contact",
+          clearable: true,
+          disabled: true,
+        },
+      });
+
+      expect(screen.getByRole("combobox")).not.toHaveAccessibleDescription();
+    });
+
     it("supports overriding the shortcut hint and cleared announcement", async () => {
       render(Dropdown, {
         props: {

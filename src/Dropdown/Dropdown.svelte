@@ -734,7 +734,8 @@
     disabled: effectiveDisabled,
     readonly,
   }));
-  $: hasSelectionDescription = clearable && !readonly && shownId !== undefined;
+  $: hasSelectionDescription =
+    clearable && !readonly && !effectiveDisabled && shownId !== undefined;
   $: statusDescribedById = resolveStatusDescribedBy({
     showInvalid,
     showWarn,

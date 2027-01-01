@@ -128,6 +128,16 @@ describe("TreeSelect single", () => {
   });
 });
 
+it("leaves the clear shortcut out while disabled", async () => {
+  const props = { nodes: tree, selectedId: "berlin", clearable: true };
+  const { rerender } = render(TreeSelect, { props });
+  const field = screen.getByRole("combobox");
+  expect(field).toHaveAccessibleDescription(/press Delete/);
+
+  await rerender({ ...props, disabled: true });
+  expect(field).not.toHaveAccessibleDescription(/press Delete/);
+});
+
 describe("TreeSelect checkbox", () => {
   it("checks every descendant and shows a partly checked parent as mixed", async () => {
     const onEvent = vi.fn();
