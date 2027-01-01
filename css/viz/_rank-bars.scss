@@ -75,12 +75,38 @@
     inline-size: 100%;
   }
 
+  .#{$prefix}--viz-rank-bars__track {
+    display: grid;
+    align-items: center;
+  }
+
   .#{$prefix}--viz-rank-bars__bar {
+    grid-area: 1 / 1;
     min-inline-size: to-rem(2px);
     background: var(--bx-viz-color, #{$border-interactive});
     block-size: var(--bx-viz-row-size);
     inline-size: calc(var(--bx-viz-pct) * 1%);
     transition: inline-size $duration--moderate-01
+      carbon--motion(standard, productive);
+  }
+
+  // Longer than the bar is thick, so it shows on one that passes it. The
+  // margins keep the height of the row.
+  .#{$prefix}--viz-rank-bars__marker,
+  .#{$prefix}--viz-rank-bars__key {
+    background: $border-inverse;
+    block-size: calc(var(--bx-viz-row-size, 8px) + #{$carbon--spacing-03});
+    inline-size: to-rem(2px);
+  }
+
+  .#{$prefix}--viz-rank-bars__marker {
+    grid-area: 1 / 1;
+    margin-block: to-rem(-4px);
+    // Slides from 0 to 100% minus its own width, so it never leaves the track.
+    margin-inline-start: calc(
+      var(--bx-viz-pct) * 1% - #{to-rem(2px)} * var(--bx-viz-pct) / 100
+    );
+    transition: margin-inline-start $duration--moderate-01
       carbon--motion(standard, productive);
   }
 
@@ -182,22 +208,35 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .#{$prefix}--viz-rank-bars__bar {
+    .#{$prefix}--viz-rank-bars__bar,
+    .#{$prefix}--viz-rank-bars__marker {
       transition: none;
     }
   }
 
   @media (forced-colors: active) {
-    .#{$prefix}--viz-rank-bars__bar {
+    .#{$prefix}--viz-rank-bars__bar,
+    .#{$prefix}--viz-rank-bars__marker,
+    .#{$prefix}--viz-rank-bars__key {
       background: CanvasText;
       forced-color-adjust: none;
+    }
+
+    // Else it is lost on a bar of the same color.
+    .#{$prefix}--viz-rank-bars__marker {
+      outline: 2px solid Canvas;
     }
 
     .#{$prefix}--viz-rank-bars--selectable .#{$prefix}--viz-rank-bars__row--selected {
       @include viz-selected-row;
 
-      .#{$prefix}--viz-rank-bars__bar {
+      .#{$prefix}--viz-rank-bars__bar,
+      .#{$prefix}--viz-rank-bars__marker {
         background: HighlightText;
+      }
+
+      .#{$prefix}--viz-rank-bars__marker {
+        outline-color: Highlight;
       }
     }
   }

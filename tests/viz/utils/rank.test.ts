@@ -30,6 +30,35 @@ describe("getRanks", () => {
     expect(result.rows[0].share).toBe(0.64);
   });
 
+  test("places each marker on the scale of the bars, which it can set", () => {
+    const { rows } = getRanks([
+      { ...item("press", 10), marker: 20 },
+      { ...item("oven", 5), marker: 0 },
+      { ...item("welder", 4), marker: -1 },
+      { ...item("packer", 1), marker: null },
+    ]);
+
+    expect(rows.map((row) => row.pct)).toEqual([50, 25, 20, 5]);
+    expect(rows.map((row) => row.marker)).toEqual([20, 0, null, null]);
+    expect(rows.map((row) => row.markerPct)).toEqual([100, 0, 0, 0]);
+    expect(rows[0].markerShare).toBe(1);
+  });
+
+  test("marks the folded row only when all of its items have a marker", () => {
+    const items = [
+      { ...item("press", 10), marker: 2 },
+      { ...item("oven", 5), marker: 20 },
+      { ...item("welder", 4), marker: 10 },
+    ];
+    const folded = (data: typeof items) =>
+      getRanks(data, { top: 1, other: true }).rows[1];
+
+    expect(folded(items)).toMatchObject({ marker: 30, markerPct: 100 });
+    expect(
+      folded([...items, { ...item("packer", 1), marker: -1 }]),
+    ).toMatchObject({ marker: null });
+  });
+
   test("keeps the top rows and drops the rest without other", () => {
     const result = getRanks(browsers, { top: 2 });
 
