@@ -9,7 +9,9 @@ import { largestRemainder } from "./shares.js";
  * `other` as well, the remainder folds into one unranked trailing row. Bar
  * length (`pct`) is relative to the largest row, the folded one included.
  * Share is relative to the total of every item. Negative and non-finite
- * values count as zero.
+ * values count as zero, and such a marker as none. The largest marker counts
+ * for the bar length too, so each has a place. The folded row has one when
+ * all of its items do.
  *
  * @template {string | number} Id
  * @param {ReadonlyArray<import("./rank.d.ts").RankItem<Id>>} items
@@ -34,13 +36,26 @@ export function getRanks(
 
   const limit = top !== undefined && top >= 0 && top < n ? Math.floor(top) : n;
   let folded = 0;
-  for (let i = limit; i < n; i++) folded += entries[i].value;
+  /** @type {number | null} */
+  let foldedMarker = 0;
+  for (let i = limit; i < n; i++) {
+    const marker = readMarker(entries[i].item);
+    folded += entries[i].value;
+    foldedMarker =
+      marker === null || foldedMarker === null ? null : foldedMarker + marker;
+  }
   const hasOther = other && limit < n;
 
-  let max = hasOther ? folded : 0;
+  let max = hasOther ? Math.max(folded, foldedMarker ?? 0) : 0;
   for (let i = 0; i < limit; i++) {
-    if (entries[i].value > max) max = entries[i].value;
+    max = Math.max(max, entries[i].value, readMarker(entries[i].item) ?? 0);
   }
+  /** @param {number | null} marker */
+  const place = (marker) => ({
+    marker,
+    markerPct: marker !== null && max > 0 ? (marker / max) * 100 : 0,
+    markerShare: marker !== null && total > 0 ? marker / total : 0,
+  });
 
   /** @type {import("./rank.d.ts").RankRow<Id>[]} */
   const rows = new Array(limit);
@@ -54,6 +69,7 @@ export function getRanks(
       share: total > 0 ? value / total : 0,
       rounded: 0,
       pct: max > 0 ? (value / max) * 100 : 0,
+      ...place(readMarker(item)),
       index: i,
     };
   }
@@ -70,6 +86,7 @@ export function getRanks(
       share: total > 0 ? folded / total : 0,
       rounded: 0,
       pct: max > 0 ? (folded / max) * 100 : 0,
+      ...place(foldedMarker),
       index: limit,
     });
   }
@@ -83,4 +100,11 @@ export function getRanks(
   });
 
   return { rows };
+}
+
+/** @param {{ marker?: number | null }} item */
+function readMarker({ marker }) {
+  return typeof marker === "number" && Number.isFinite(marker) && marker >= 0
+    ? marker
+    : null;
 }

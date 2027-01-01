@@ -7,6 +7,13 @@
     WaffleChart,
   } from "carbon-components-svelte/viz";
 
+  const SIZES = ["sm", "md", "lg"] as const;
+  const stops = [
+    { id: "press", label: "Press 4", value: 14, marker: 6, color: "error" },
+    { id: "welder", label: "Welder 2", value: 9, marker: 15 },
+    { id: "oven", label: "Oven", value: 5, marker: 4 },
+    { id: "packer", label: "Packer", value: 2, marker: 0 },
+  ];
   const devices = [
     { id: "desktop", label: "Desktop", value: 5200 },
     { id: "mobile", label: "Mobile", value: 3100 },
@@ -77,6 +84,17 @@
     highlight={["b"]}
     label="Queries, search against the rest"
   />
+  {#each SIZES as size (size)}
+    <RankBars
+      data={stops}
+      {size}
+      selectable
+      selected="oven"
+      markerText="Usual day"
+      label="Stops, {size}"
+      data-testid="marked-{size}"
+    />
+  {/each}
   <RankBars loading top={3} label="Loading ranks" />
   <RankBars error label="Ranks that failed" />
 

@@ -26,6 +26,23 @@ describe("RankBars", () => {
     ).toEqual(["Rank", "Item", "Value"]);
   });
 
+  it("reads a marked value in a column of its own, written as the values are", () => {
+    render(RankBars, {
+      data: [
+        { id: "press", label: "Press", value: 30, marker: 45 },
+        { id: "oven", label: "Oven", value: 10 },
+      ],
+    });
+
+    expect(rowTexts(screen.getByTestId("basic"))).toEqual([
+      ["Rank", "Item", "Usual", "Value"],
+      ["1", "Press", "45", "30"],
+      ["2", "Oven", "10"],
+    ]);
+    expect(cells("unsorted")[0]).toEqual(["Press", "45 pts", "30 pts"]);
+    expect(cells("top")[0]).toEqual(["1", "Press", "113%", "75%"]);
+  });
+
   it("keeps its caption and has no rows to read while it loads", () => {
     render(RankBars, { loading: true });
 

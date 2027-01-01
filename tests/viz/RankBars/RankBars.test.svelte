@@ -1,7 +1,8 @@
 <script lang="ts">
   import RankBars from "carbon-components-svelte/viz/RankBars/RankBars.svelte";
+  import type { RankItem } from "carbon-components-svelte/viz/utils/rank.js";
 
-  export let data = [
+  export let data: ReadonlyArray<RankItem> = [
     { id: "edge", label: "Edge", value: 5 },
     { id: "chrome", label: "Chrome", value: 64, href: "/chrome" },
     { id: "firefox", label: "Firefox", value: 4 },

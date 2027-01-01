@@ -77,6 +77,12 @@
   export let highlight = undefined;
 
   /**
+   * Specify what the `marker` of an item is. It is written below the rows, and
+   * a screen reader hears it with each marked value.
+   */
+  export let markerText = "Usual";
+
+  /**
    * Specify the size.
    * @type {"sm" | "md" | "lg"}
    */
@@ -125,7 +131,11 @@
   import { createEventDispatcher } from "svelte";
   import SkeletonText from "../../SkeletonText/SkeletonText.svelte";
   import { overflowTitle } from "../../utils/overflow-title.js";
-  import { formatShare, resolveFormat } from "../utils/format-compact.js";
+  import {
+    formatPercent,
+    formatShare,
+    resolveFormat,
+  } from "../utils/format-compact.js";
   import { CONTEXT_COLOR } from "../utils/page-colors.js";
   import { getRanks } from "../utils/rank.js";
   import { rovingButtons } from "../utils/roving-buttons.js";
@@ -152,6 +162,17 @@
     valueType === "percent"
       ? formatShare(row.share, row.rounded, locale)
       : formatValue(row.value);
+  $: writeMarker = (
+    /** @type {import("../utils/rank.js").RankRow<Id>} */ {
+      marker,
+      markerShare,
+    },
+  ) =>
+    valueType === "percent"
+      ? formatPercent(markerShare, { locale, digits: 0 })
+      : formatValue(marker ?? 0);
+  $: hasMarkers =
+    !loading && !error && ranks.rows.some((row) => row.marker !== null);
   $: headers = { rank: "Rank", item: "Item", value: "Value", ...translations };
   $: columnCount = hideRank ? 3 : 4;
   $: empty = !loading && !error && data.length === 0;
@@ -207,7 +228,11 @@
           <th scope="col">{headers.rank}</th>
         {/if}
         <th scope="col">{headers.item}</th>
-        <td></td>
+        {#if hasMarkers}
+          <th scope="col">{markerText}</th>
+        {:else}
+          <td></td>
+        {/if}
         <th scope="col">{headers.value}</th>
       </tr>
     </thead>
@@ -314,8 +339,22 @@
                 </slot>
               {/if}
             </th>
-            <td class:bx--viz-rank-bars__track-cell={true} aria-hidden="true">
-              <div class:bx--viz-rank-bars__bar={true}></div>
+            <td
+              class:bx--viz-rank-bars__track-cell={true}
+              aria-hidden={hasMarkers ? undefined : "true"}
+            >
+              <div class:bx--viz-rank-bars__track={true}>
+                <div class:bx--viz-rank-bars__bar={true}></div>
+                {#if row.marker !== null}
+                  <div
+                    class:bx--viz-rank-bars__marker={true}
+                    style:--bx-viz-pct={row.markerPct}
+                  ></div>
+                {/if}
+              </div>
+              {#if row.marker !== null}
+                <span class:bx--visually-hidden={true}>{writeMarker(row)}</span>
+              {/if}
             </td>
             <td class:bx--viz-rank-bars__value={true}>
               <slot name="value" {row} formattedValue={write(row)}>
@@ -327,4 +366,12 @@
       {/if}
     </tbody>
   </table>
+  {#if hasMarkers}
+    <div class:bx--viz-legend={true} aria-hidden="true">
+      <span class:bx--viz-legend__name={true}>
+        <span class:bx--viz-rank-bars__key={true}></span>
+        <bdi>{markerText}</bdi>
+      </span>
+    </div>
+  {/if}
 </div>
