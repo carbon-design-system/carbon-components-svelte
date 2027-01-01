@@ -32,6 +32,7 @@
   .#{$prefix}--form-item {
     @include type-style('body-compact-01');
 
+    position: relative; // ccs: keeps its hidden texts in a scroll box
     display: flex;
     // We specify `auto` as the default value so that the form item does
     // not collapse in IE11 due to a `flex-basis` of 0 only working with

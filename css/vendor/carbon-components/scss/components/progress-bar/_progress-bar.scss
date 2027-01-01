@@ -13,6 +13,10 @@
 /// @access private
 /// @group progress-bar
 @mixin progress-bar {
+  .#{$prefix}--progress-bar {
+    position: relative; // ccs: keeps its hidden texts in a scroll box
+  }
+
   .#{$prefix}--progress-bar__label {
     @include type-style('body-compact-01');
 

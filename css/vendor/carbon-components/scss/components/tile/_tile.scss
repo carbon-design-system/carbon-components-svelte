@@ -17,6 +17,8 @@
 @mixin tile {
   .#{$prefix}--tile-group {
     @include reset;
+
+    position: relative; // ccs: keeps its hidden texts in a scroll box
   }
 
   // ccs: tiles stacked in a group touch until a theme sets a gap
