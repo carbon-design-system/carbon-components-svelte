@@ -40,6 +40,19 @@ test.describe("FormSection", () => {
     expect(await steps(page)).toEqual(before);
   });
 
+  test("an error stands over the tags of its field", async ({ page }) => {
+    await page.goto("/form-section.html");
+    await check(page);
+    const field = page.locator(
+      "[data-testid=all] .bx--list-box__wrapper:has(.bx--multi-select__tags)",
+    );
+    const message = await field.locator(".bx--form-requirement").boundingBox();
+    const tags = await field.locator(".bx--multi-select__tags").boundingBox();
+    expect((tags?.y ?? 0) - (message?.y ?? 0)).toBeGreaterThanOrEqual(
+      message?.height ?? 0,
+    );
+  });
+
   test("a removed entry changes nothing for the others", async ({ page }) => {
     await page.goto("/form-section.html");
     await page.getByRole("button", { name: "Remove person 3" }).click();

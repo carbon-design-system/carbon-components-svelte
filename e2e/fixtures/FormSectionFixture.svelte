@@ -84,6 +84,14 @@
     <Dropdown labelText="Dropdown" {items} selectedId="a" {...field} />
     <ComboBox labelText="ComboBox" {items} {...field} />
     <MultiSelect labelText="MultiSelect" label="Choose" {items} {...field} />
+    <MultiSelect
+      labelText="Tags"
+      label="Choose"
+      {items}
+      selectedIds={["a"]}
+      selectionDisplay="tags"
+      {...field}
+    />
     <TreeSelect labelText="TreeSelect" nodes={items} {...field} />
     <PeoplePicker labelText="PeoplePicker" items={people} {...field} />
     <TagInput labelText="TagInput" {...field} />

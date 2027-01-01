@@ -86,6 +86,18 @@ $message-space: var(--ccs-message-space, #{$carbon--spacing-06});
     margin-block-end: calc(-1 * var(--ccs-radio-row-gap));
   }
 
+  // Under the message of a field with tags are the tags, so they move instead.
+  #{$fields} > .#{$prefix}--list-box__wrapper {
+    > .#{$prefix}--form-requirement:has(~ .#{$prefix}--multi-select__tags) {
+      --ccs-message-space: 0px;
+    }
+
+    > .#{$prefix}--form-requirement
+      ~ .#{$prefix}--multi-select__tags:not(#{$keeps-message-space}) {
+      margin-block-end: calc(-1 * min(#{to-rem(20px)}, #{$message-space}));
+    }
+  }
+
   // The space over the message, where it isn't 4px.
   #{$fields} {
     .#{$prefix}--number-range-input,
