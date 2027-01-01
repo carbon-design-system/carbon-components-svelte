@@ -1,8 +1,17 @@
 <script lang="ts">
   import { datePresets, DateRangePicker } from "carbon-components-svelte";
+  import type { DateRangePresetValue } from "carbon-components-svelte/DateRangePicker/date-presets.js";
 
   const params = new URLSearchParams(location.search);
   if (params.has("rtl")) document.documentElement.dir = "rtl";
+
+  // A fixed day, so that the page looks the same tomorrow. "Last 30 days" is in
+  // two years, the longest text.
+  const today = new Date(2027, 0, 1);
+  const onThatDay =
+    (preset: DateRangePresetValue): DateRangePresetValue =>
+    (context) =>
+      preset({ ...context, today });
 
   const presets = [
     { id: "today", label: "Today", value: datePresets.today },
@@ -16,8 +25,7 @@
       label: "Last quarter",
       value: datePresets.lastQuarter,
     },
-  ];
-  const maxDate = new Date();
+  ].map((preset) => ({ ...preset, value: onThatDay(preset.value) }));
 
   let value: { preset: string } | { from: string; to: string } | null = {
     preset: "last-30",
@@ -28,7 +36,7 @@
 <div style:padding="1rem" style:max-width="22rem">
   {#if params.has("closed")}
     <div style:display="grid" style:gap="1.5rem">
-      <DateRangePicker labelText="Named" {presets} {maxDate} {value} />
+      <DateRangePicker labelText="Named" {presets} maxDate={today} {value} />
       <DateRangePicker
         labelText="Picked"
         helperText="Two days that stay"
@@ -38,7 +46,7 @@
       <DateRangePicker
         labelText="Invalid"
         {presets}
-        {maxDate}
+        maxDate={today}
         {value}
         invalid
         invalidText="Costs start on October 1"
@@ -46,7 +54,7 @@
       <DateRangePicker
         labelText="Disabled"
         {presets}
-        {maxDate}
+        maxDate={today}
         {value}
         disabled
       />
@@ -54,10 +62,16 @@
         labelText="Small"
         size="sm"
         {presets}
-        {maxDate}
+        maxDate={today}
         {value}
       />
-      <DateRangePicker labelText="Fluid" fluid {presets} {maxDate} {value} />
+      <DateRangePicker
+        labelText="Fluid"
+        fluid
+        {presets}
+        maxDate={today}
+        {value}
+      />
     </div>
   {:else if params.has("limit")}
     <DateRangePicker
@@ -72,7 +86,7 @@
       comparable
       labelText="Period"
       {presets}
-      {maxDate}
+      maxDate={today}
       locale={params.get("locale") ?? "en"}
     />
     <pre data-testid="value" style:white-space="pre-wrap">{JSON.stringify({

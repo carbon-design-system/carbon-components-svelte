@@ -90,13 +90,16 @@
     display: flex;
     overflow: hidden;
     flex: 1;
+    flex-wrap: wrap;
     align-items: baseline;
     column-gap: $carbon--spacing-04;
+    max-block-size: to-rem(18px);
     min-inline-size: 0;
     white-space: nowrap;
   }
 
-  // The days give way first: the name says what the range is.
+  // Days that don't fit wrap to a line out of sight, as a cut date reads as
+  // another one. The name says what the range is.
   .#{$prefix}--date-range-picker__name {
     overflow: hidden;
     flex: 0 1 auto;
@@ -112,7 +115,6 @@
   .#{$prefix}--date-range-picker__days--secondary {
     @include type-style("label-01");
 
-    flex-shrink: 1000;
     color: $text-secondary;
   }
 

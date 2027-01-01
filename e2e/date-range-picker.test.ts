@@ -19,17 +19,7 @@ test.describe("DateRangePicker", () => {
     await openDialog(page);
     const months = dialog(page).locator(".bx--date-picker__month-days");
     await expect(months).toHaveCount(2);
-    const { month, year } = await page.evaluate(() => {
-      const now = new Date();
-      return {
-        month: now.toLocaleString("en", { month: "long" }),
-        year: now.getFullYear(),
-      };
-    });
-    await expect(months.nth(1)).toHaveAttribute(
-      "aria-label",
-      `${month} ${year}`,
-    );
+    await expect(months.nth(1)).toHaveAttribute("aria-label", "January 2027");
 
     const from = await dialog(page).getByLabel("From").boundingBox();
     const to = await dialog(page).getByLabel("To").boundingBox();
@@ -99,6 +89,31 @@ test.describe("DateRangePicker", () => {
     await expect(page.getByTestId("value")).toHaveText(
       '{"value":{"preset":"last-30"},"compare":true}',
     );
+  });
+
+  test("shows the days beside a name in full or not at all", async ({
+    page,
+  }) => {
+    await page.goto("/date-range-picker.html?closed");
+    const field = page.getByRole("button", {
+      name: "Named Last 30 days Dec 3, 2026 – Jan 1, 2027",
+    });
+    // The name has the days for a screen reader, also while they are hidden.
+    await expect(field).toBeVisible();
+    const shown = await field.evaluate((button) => {
+      const root = button.closest<HTMLElement>(".bx--date-range-picker");
+      const line = button.querySelector(".bx--date-range-picker__value");
+      const days = button.querySelector(".bx--date-range-picker__days");
+      if (!(root && line && days)) return [];
+      return [180, 240, 320, 360].map((width) => {
+        root.style.inlineSize = `${width}px`;
+        const { top } = days.getBoundingClientRect();
+        if (top >= line.getBoundingClientRect().bottom) return "hidden";
+        return days.scrollWidth > days.clientWidth ? "cut" : "full";
+      });
+    });
+    expect(shown).toEqual(["hidden", "hidden", "hidden", "full"]);
+    await expect(field).toBeVisible();
   });
 
   test("has no axe findings, open and closed", async ({ page }) => {
