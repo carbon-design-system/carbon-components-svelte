@@ -170,6 +170,7 @@ export const COMPONENT_SINCE_VERSIONS: Record<string, string> = {
   MicroFunnel: "0.115.0",
   MicroHistogram: "0.115.0",
   Modal: "0.2.0",
+  MonthCalendar: "0.115.0",
   MultiSelect: "0.2.0",
   NodeEditor: "0.115.0",
   NotificationQueue: "0.94.0",
