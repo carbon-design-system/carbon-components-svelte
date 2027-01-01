@@ -18,7 +18,7 @@
   export let cut = false;
 
   import { onMount } from "svelte";
-  import { createTextMeasure } from "../utils/clamp-middle.js";
+  import { createTextMeasure, onFontsLoaded } from "../utils/clamp-middle.js";
   import { hasRtlLetters } from "../utils/rtl-letters.js";
   import { observeResize } from "../utils/shared-observer.js";
   import { countFittingNames } from "./fit-names.js";
@@ -26,18 +26,28 @@
   /** @type {null | HTMLSpanElement} */
   let ref = null;
   let room = 0;
+  /** @type {null | ((text: string) => number)} */
+  let measure = null;
+
+  function readFont() {
+    if (ref) measure = createTextMeasure(ref);
+  }
 
   onMount(() => {
     if (!ref) return;
-    return observeResize(ref, ({ contentRect }) => {
+    const stopResize = observeResize(ref, ({ contentRect }) => {
       room = contentRect.width;
+      readFont();
     });
+    const stopFonts = onFontsLoaded(readFont);
+    return () => {
+      stopResize();
+      stopFonts();
+    };
   });
 
   $: fitting =
-    ref && room > 0
-      ? countFittingNames(names, room, createTextMeasure(ref))
-      : undefined;
+    measure && room > 0 ? countFittingNames(names, room, measure) : undefined;
   $: cut = fitting !== undefined && fitting < names.length;
   // The first name stays when it doesn't fit, cut by an ellipsis.
   $: shown = names
