@@ -51,7 +51,15 @@ Set `comparable` to offer as many days right before the range. They get a dotted
 
 <DocKbd label="Enter" /> on the field opens the dialog, with the focus on the name that is on. <DocKbd label="Escape" /> closes it without a change, and the focus goes back to the field.
 
+## Inline
+
+Set `type` to `"inline"` for a field without a fill or a line that is as wide as its text, such as in a toolbar. In a narrow place, and in a toolbar on a phone, it shows the name of the range without its days.
+
+<FileSource src="/framed/DateRangePicker/DateRangePickerInline" />
+
 ## Fluid
+
+The fluid variant cannot be combined with the inline variant.
 
 <Box width="20rem">
   <DateRangePicker fluid labelText="Period" value={{ from: "2026-10-12", to: "2026-11-06" }} />
