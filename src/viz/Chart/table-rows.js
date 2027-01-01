@@ -13,15 +13,18 @@ export function buildTableRows(groups) {
   /** @type {Map<number, Array<number | undefined>>} */
   const byX = new Map();
   visible.forEach((group, column) => {
-    for (let i = 0; i < group.xs.length; i++) {
-      const x = group.xs[i];
+    // What a log axis has no place for is listed too.
+    const xs = group.below ? [...group.below.xs, ...group.xs] : group.xs;
+    const ys = group.below ? [...group.below.ys, ...group.ys] : group.ys;
+    for (let i = 0; i < xs.length; i++) {
+      const x = xs[i];
       if (!Number.isFinite(x)) continue;
       let values = byX.get(x);
       if (!values) {
         values = new Array(visible.length).fill(undefined);
         byX.set(x, values);
       }
-      values[column] = group.ys[i];
+      values[column] = ys[i];
     }
   });
   return {

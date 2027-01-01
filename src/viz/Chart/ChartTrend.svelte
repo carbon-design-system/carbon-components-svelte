@@ -28,7 +28,8 @@
   import { pickGroups, yScaleOf } from "./model.js";
 
   /** @type {import("./context.js").ChartContext<any>} */
-  const { groups, scales, clip, keepClear } = getContext(CHART_CONTEXT);
+  const { groups, scales, clip, plotClip, keepClear } =
+    getContext(CHART_CONTEXT);
 
   /** On a log axis the line is a curve. */
   const STEPS = 32;
@@ -56,8 +57,11 @@
    */
   function pathOf({ slope, intercept, from, to }, current, group) {
     const y = yScaleOf(current, group);
+    const isLog = current.xScale === "log";
     return Array.from({ length: STEPS + 1 }, (_, i) => {
-      const at = from + ((to - from) * i) / STEPS;
+      const at = isLog
+        ? from * (to / from) ** (i / STEPS)
+        : from + ((to - from) * i) / STEPS;
       return [current.x.map(at), y.map(intercept + slope * at)];
     })
       .filter((point) => point.every(Number.isFinite))
@@ -83,7 +87,12 @@
   }
 </script>
 
-<g clip-path={$clip} aria-hidden="true" {...$$restProps}>
+<!-- The curve of a line on a log axis bends out of the plot. -->
+<g
+  clip-path={$scales.xScale === "log" ? plotClip : $clip}
+  aria-hidden="true"
+  {...$$restProps}
+>
   {#if d}
     <path class:bx--viz-trend__line={true} {d} />
     {#if text}
