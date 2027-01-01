@@ -2640,13 +2640,16 @@
 
   /**
    * The columns before a message, which starts below the first cell that it
-   * is about. A pinned cell isn't above its place in the table.
+   * is about. A pinned cell isn't above its place in the table, and another
+   * one can be out of view, so next to a pinned name it starts below the name.
    * @param {import("./row-edit.js").RowMessages} messages
    * @param {ReadonlyArray<DataTableHeader<Row>>} headers
    * @param {number} leading
    * @param {import("./pinned-columns.js").Pins | null} pins
+   * @param {boolean} besideName
    */
-  function messageOffset(messages, headers, leading, pins) {
+  function messageOffset(messages, headers, leading, pins, besideName) {
+    if (besideName) return leading;
     const about = { ...messages.errors, ...messages.warnings };
     const at = headers.findIndex(({ key }) => key in about);
     return at < 0 || pins?.columns[headers[at].key] ? 0 : leading + at;
@@ -2956,10 +2959,7 @@
 
   $: pins = pinColumns(visibleHeaders, leadingNames);
   $: startPinned = pins !== null && Object.keys(pins.leading).length > 0;
-  /**
-   * The widths that the pinned columns have, and the room of the table.
-   * @type {{ widths: Record<string, number>; room: number } | null}
-   */
+  /** @type {import("./pinned-columns.js").PinSizes | null} */
   let pinSizes = null;
   let stopObservingPins = noop;
 
@@ -3019,6 +3019,20 @@
           totalWidth(pins.end, pinSizes),
         )
       : { start: true, end: true };
+
+  /** Where a message starts that stays below the name, and its room. */
+  $: messageStyle =
+    pins && pinSizes?.scrolls && held.start && pins.start.length > 0
+      ? `${pins.columns[visibleHeaders[0].key].style}; --ccs-message-room: ${
+          pinSizes.room -
+          totalWidth(Object.keys(pins.leading), pinSizes) -
+          (held.end ? totalWidth(pins.end, pinSizes) : 0)
+        }px`
+      : undefined;
+  // The name has less padding there.
+  $: besideCheckbox =
+    leadingNames[leadingColumns - 2] === EXPAND &&
+    leadingNames[leadingColumns - 1] === SELECTION;
   // Declared after `leadingColumns`: above it, Svelte would run that and what
   // it reads early, before the statements that compare `rows` with the last.
   $: headerRows = buildHeaderRows(
@@ -4674,6 +4688,7 @@
                 visibleHeaders,
                 leadingColumns,
                 pins,
+                messageStyle !== undefined,
               )}
               <tr
                 hidden={hideMode && !matchedRowIdsSet.has(row.id)
@@ -4683,12 +4698,18 @@
                   ? ""
                   : undefined}
                 class:bx--table-row-message={true}
+                class:bx--table-row-message--pinned={messageStyle !== undefined}
+                class:bx--table-row-message--beside-checkbox={besideCheckbox}
                 class:bx--data-table--selected={isSelected}
               >
                 {#if before > 0}
                   <td colspan={before} class:bx--table-cell={true}></td>
                 {/if}
-                <td colspan={totalColumns - before} class:bx--table-cell={true}>
+                <td
+                  colspan={totalColumns - before}
+                  class:bx--table-cell={true}
+                  style={messageStyle}
+                >
                   <DataTableRowMessage
                     id={messageIdOf(id, row.id)}
                     messages={rowMessages}

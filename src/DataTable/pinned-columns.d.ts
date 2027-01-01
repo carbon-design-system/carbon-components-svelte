@@ -9,6 +9,15 @@ export type Pins = {
   end: string[];
 };
 
+export type PinSizes = {
+  /** The widths of the pinned columns, by name. */
+  widths: Record<string, number>;
+  /** The width of the element around the table. */
+  room: number;
+  /** Whether the table is wider than its room. */
+  scrolls: boolean;
+};
+
 /** The columns in the order that they show. */
 export function orderByPin<Header extends { columnPinned?: "start" | "end" }>(
   headers: Header[],
@@ -44,5 +53,5 @@ export function observePins(
   root: HTMLElement,
   pins: Pins,
   id: string,
-  onChange: (sizes: { widths: Record<string, number>; room: number }) => void,
+  onChange: (sizes: PinSizes) => void,
 ): () => void;
