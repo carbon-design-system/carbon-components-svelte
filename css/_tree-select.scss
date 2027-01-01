@@ -16,11 +16,6 @@
 /// @access private
 /// @group components
 @mixin tree-select {
-  // Keeps the texts for a screen reader inside a box that scrolls.
-  .#{$prefix}--tree-select__wrapper {
-    position: relative;
-  }
-
   .#{$prefix}--tree-select .#{$prefix}--list-box__menu-item__option {
     margin-inline-start: calc(
       #{$carbon--spacing-05} + var(--ccs-tree-select-depth, 0) *

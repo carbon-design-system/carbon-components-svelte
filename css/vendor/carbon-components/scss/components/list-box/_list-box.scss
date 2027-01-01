@@ -23,6 +23,12 @@ $list-box-width: 100%;
 /// @access private
 /// @group list-box
 @mixin listbox {
+  // ccs: keeps the texts for a screen reader inside a box that scrolls. They
+  // made the page as wide as the field is far into the box.
+  .#{$prefix}--list-box__wrapper {
+    position: relative;
+  }
+
   // ccs: a line box is as high as the page's line height, which would move
   // the field below other fields.
   :where(.#{$prefix}--list-box__wrapper)
