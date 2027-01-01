@@ -73,6 +73,11 @@
         {value}
       />
     </div>
+  {:else if params.has("plain")}
+    <DateRangePicker
+      labelText="Period"
+      value={{ from: "2026-11-24", to: "2026-12-02" }}
+    />
   {:else if params.has("limit")}
     <DateRangePicker
       labelText="Period"

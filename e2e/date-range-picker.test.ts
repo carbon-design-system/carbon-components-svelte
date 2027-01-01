@@ -53,6 +53,49 @@ test.describe("DateRangePicker", () => {
     expect(today?.y).toBe(custom?.y);
   });
 
+  // Without names, so that nothing else keeps the dialog wide.
+  test("shows whole dates and the whole calendar on a small phone", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 760 });
+    await page.goto("/date-range-picker.html?plain");
+    await field(page).click();
+    await expect(dialog(page).getByLabel("From")).toBeVisible();
+
+    const layout = () =>
+      dialog(page).evaluate((node) => {
+        const box = (selector: string) =>
+          node.querySelector(selector)?.getBoundingClientRect() ??
+          new DOMRect();
+        const panel = box(".bx--date-range-picker__panel");
+        const calendar = box(".bx--date-picker__calendar");
+        const inputs = [
+          ...node.querySelectorAll<HTMLInputElement>(".bx--date-picker__input"),
+        ];
+        const [from, to] = inputs.map(
+          (input) => input.getBoundingClientRect().top,
+        );
+        return {
+          panel: panel.width,
+          calendarFits:
+            calendar.left >= panel.left && calendar.right <= panel.right,
+          cutDates: inputs.filter(
+            (input) => input.scrollWidth > input.clientWidth,
+          ).length,
+          stacked: to > from,
+        };
+      });
+    for (const width of [320, 352, 360, 320]) {
+      await page.setViewportSize({ width, height: 760 });
+      await expect.poll(layout, `${width}px`).toEqual({
+        panel: width - 32,
+        calendarFits: true,
+        cutDates: 0,
+        stacked: width < 360,
+      });
+    }
+  });
+
   test("keeps Tab in the dialog, and Escape in the months goes back to the days first", async ({
     page,
   }) => {
