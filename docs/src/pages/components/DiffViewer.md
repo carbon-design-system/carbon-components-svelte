@@ -30,6 +30,15 @@ logging:
     .replace("size: 20", "size: 40")
     .replace("    backoff: 200ms\n", "    backoff: 200ms\n    jitter: true\n")
     .replace("level: info", "level: warn");
+
+  const longBefore = Array.from(
+    { length: 4_000 },
+    (_, i) => `export const region${i + 1} = { zone: ${i % 3}, writers: 20 };`,
+  ).join("\n");
+  const longAfter = longBefore.replace(
+    /(region\d*50 = .*)writers: 20/g,
+    "$1writers: 40",
+  );
 </script>
 
 ## Basic
@@ -78,7 +87,7 @@ Two equal texts show `emptyText`.
 
 ## Whole file
 
-Set `contextLines` to change how many lines stay around a change, or to `Infinity` to show the whole file. Every shown line is in the page, so keep the folds for a file with many thousands of lines.
+Set `contextLines` to change how many lines stay around a change, or to `Infinity` to show the whole file. For a file with thousands of lines, set [`maxHeight`](#long-diffs) too.
 
 <DiffViewer fileName="config/pool.yaml" oldText={before} newText={after} contextLines={Infinity} />
 
@@ -113,6 +122,20 @@ Screen readers get each one as a group with the name of its line, such as "Added
 A diff with more than one change has two buttons in its header, to the previous and the next one. F7 and Shift+F7 do the same while focus is in the diff. After the last change comes the first. Focus goes to the first line of the change, so a screen reader reads it.
 
 The header stays in view while its lines scroll, below the UI Shell `Header` and the [sticky](/sticky) bars of the page. With several files on a page, each header takes the place of the one before.
+
+## Long diffs
+
+Set `maxHeight` to limit the height of the lines, which then scroll below the header. A shorter diff stays as high as its lines.
+
+Set it for every diff that can get long. Above 1,000 lines, counted with the folds that are open, only the lines near the ones in view are in the page, so a diff of 10,000 lines shows as fast as a short one. Without `maxHeight`, all of them are.
+
+<DiffViewer fileName="src/regions.ts" oldText={longBefore} newText={longAfter} contextLines={Infinity} maxHeight="20rem" />
+
+The buttons and F7 go to any change, and copying a selection gives all of its lines. What is in `details` stays in the page, with what was typed in it. But above 1,000 lines:
+
+- The search of the browser finds only the lines near the ones in view.
+- "Select all" and printing leave out the other lines.
+- A screen reader reads on as the lines scroll, and not past the ones in the page.
 
 ## Actions
 
