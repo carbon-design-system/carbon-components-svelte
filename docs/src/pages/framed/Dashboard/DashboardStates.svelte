@@ -1,6 +1,7 @@
 <script>
   import {
     Button,
+    captureFocusTarget,
     Card,
     CardBody,
     CardHeader,
@@ -50,8 +51,17 @@
   };
   let requested = false;
 
-  function load(id) {
+  /**
+   * @param {string} id
+   * @param {EventTarget | null} [button] - Goes away while the tile loads
+   */
+  function load(id, button) {
+    const focused = button instanceof HTMLElement ? button : null;
+    /** @type {HTMLElement | null | undefined} */
+    const tile = focused?.closest(".bx--tile, .body");
+    const restoreFocus = captureFocusTarget(focused, { fallback: tile });
     states = { ...states, [id]: "loading" };
+    restoreFocus();
     setTimeout(() => {
       states = { ...states, [id]: "ready" };
     }, 1000);
@@ -74,7 +84,10 @@
     >
       <div slot="error" class="failed">
         Couldn't load.
-        <Button kind="ghost" size="small" on:click={() => load(tile.id)}
+        <Button
+          kind="ghost"
+          size="small"
+          on:click={({ currentTarget }) => load(tile.id, currentTarget)}
           >Retry</Button
         >
       </div>
@@ -105,7 +118,10 @@
             {#if state === "old"}
               <div class="old">
                 From 10:40
-                <Button kind="ghost" size="small" on:click={() => load(tile.id)}
+                <Button
+                  kind="ghost"
+                  size="small"
+                  on:click={({ currentTarget }) => load(tile.id, currentTarget)}
                   >Load again</Button
                 >
               </div>
