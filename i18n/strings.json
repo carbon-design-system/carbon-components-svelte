@@ -500,6 +500,13 @@
     },
     {
       "component": "CalendarHeatmap",
+      "prop": "dayHeaderText",
+      "type": "string",
+      "default": "Day",
+      "defaultKind": "text"
+    },
+    {
+      "component": "CalendarHeatmap",
       "prop": "emptyText",
       "type": "string",
       "default": "No data",

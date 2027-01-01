@@ -1,5 +1,6 @@
 import { render, screen, within } from "@testing-library/svelte";
 import { user } from "../../utils/user";
+import { showTable } from "../table-view";
 import GanttChart from "./GanttChart.test.svelte";
 
 /** ICU writes a range with thin spaces. */
@@ -263,5 +264,63 @@ describe("GanttChart", () => {
     expect(
       screen.getByRole("button", { name: /^Build the press/ }),
     ).toHaveAttribute("tabindex", "0");
+  });
+
+  it("shows dates with their year, the state and its columns as a table", async () => {
+    const writeText = vi
+      .spyOn(navigator.clipboard, "writeText")
+      .mockResolvedValue();
+    render(GanttChart, {
+      data: [
+        {
+          id: "bay",
+          name: "Clear the bay",
+          stream: "Hall",
+          start: "2026-11-02",
+          end: "2026-11-13",
+          done: 0.7,
+        },
+        {
+          id: "lift",
+          name: "Rent a lift",
+          stream: "Hall",
+          done: 0,
+          after: ["bay"],
+        },
+      ],
+      options: {
+        toolbar: { copy: true },
+        columns: [{ key: "done", header: "Share", align: "end" }],
+      },
+    });
+
+    expect(await showTable()).toEqual([
+      [
+        "Task",
+        "Group",
+        "Start",
+        "End",
+        "State",
+        "Progress",
+        "Waits for",
+        "Share",
+      ],
+      [
+        "Clear the bay",
+        "Hall",
+        "Nov 2, 2026",
+        "Nov 13, 2026",
+        "31 days late",
+        "70%",
+        "–",
+        "0.7",
+      ],
+      ["Rent a lift", "Hall", "–", "–", "Planned", "0%", "Clear the bay", "0"],
+    ]);
+
+    await user.click(screen.getByRole("button", { name: "Copy data" }));
+    expect(writeText.mock.calls[0][0].split("\r\n")[2]).toBe(
+      "Rent a lift\tHall\t\t\tPlanned\t0\tClear the bay\t0",
+    );
   });
 });

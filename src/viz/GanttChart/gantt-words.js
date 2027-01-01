@@ -8,6 +8,7 @@ export const GANTT_WORDS = {
   noDates: "No dates",
   start: "Start",
   end: "End",
+  state: "State",
   progress: "Progress",
   waitsFor: "Waits for",
   /** @param {string} task */

@@ -77,7 +77,7 @@
   export let labelWidth = undefined;
 
   /**
-   * Override the headers of the CSV file.
+   * Override the headers of the table and of the CSV file.
    * @type {{ id?: string; label?: string; group?: string; state?: string }}
    */
   export let headerLabels = {};
@@ -95,11 +95,17 @@
   export let selected = null;
 
   /**
-   * Set to `true` to show a toolbar with a download, or pass the toolbar's
-   * own props, such as `filename` or `copy`.
+   * Set to `true` to show a toolbar with a data table view and a download,
+   * or pass the toolbar's own props, such as `filename` or `copy`.
    * @type {boolean | Partial<import("../Chart/ChartToolbar.svelte").ChartToolbarProps>}
    */
   export let toolbar = false;
+
+  /**
+   * Specify whether to show the chart or its data as a table.
+   * @type {"chart" | "table"}
+   */
+  export let view = "chart";
 
   /** Set to `true` to show a skeleton while the data is on its way */
   export let loading = false;
@@ -215,13 +221,27 @@
     state: "State",
     ...headerLabels,
   };
+  $: columns = [
+    headers.id,
+    ...(label === undefined ? [] : [headers.label]),
+    ...(group === undefined ? [] : [headers.group]),
+    headers.state,
+  ];
+  $: writeTable = () => ({
+    columns,
+    textColumns: columns.length,
+    rows: cells.map((cell) => ({
+      key: cell.id,
+      name: cell.id,
+      cells: [
+        ...(label === undefined ? [] : [cell.label]),
+        ...(group === undefined ? [] : [cell.group]),
+        cell.state || noValueText,
+      ],
+    })),
+  });
   $: readRows = () => ({
-    columns: [
-      headers.id,
-      ...(label === undefined ? [] : [headers.label]),
-      ...(group === undefined ? [] : [headers.group]),
-      headers.state,
-    ],
+    columns,
     rows: cells.map((cell) => [
       cell.id,
       ...(label === undefined ? [] : [cell.label]),
@@ -301,6 +321,7 @@
 
 <ChartFrame
   bind:ref
+  bind:view
   drawn={false}
   {title}
   {subtitle}
@@ -309,6 +330,7 @@
   {error}
   empty={cells.length === 0}
   {tip}
+  table={writeTable}
   read={readRows}
   legend={legend && ready
     ? kinds.map((key) => ({

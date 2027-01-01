@@ -78,10 +78,11 @@
   export let size = "";
 
   /**
-   * The table view, written as the chart writes its values.
-   * @type {() => { columns: ReadonlyArray<string>; rows: ReadonlyArray<{ key: string; name: string; cells: ReadonlyArray<string> }>; textColumns?: number }}
+   * The table view, written as the chart writes its values. The toolbar has
+   * no button for it without one.
+   * @type {(() => { columns: ReadonlyArray<string>; rows: ReadonlyArray<{ key: string; name: string; cells: ReadonlyArray<string> }>; textColumns?: number | ReadonlyArray<boolean> }) | null}
    */
-  export let table = () => ({ columns: [], rows: [] });
+  export let table = null;
 
   /**
    * The same rows for the downloads, unformatted.
@@ -176,6 +177,8 @@
   /** @type {SVGSVGElement | null} */
   let svg = null;
   let measured = 0;
+  /** What a plot without a height had before the table took its place. */
+  let contentHeight = 0;
   /** Whether the keys are in the slider, and not in what is over the plot. */
   let isFocused = false;
 
@@ -195,12 +198,15 @@
   $: name = title || $$restProps["aria-label"] || undefined;
   $: timing.settle(tip);
   // A new `table` isn't always seen as one, but what it reads is in `stops`.
-  $: tableRows = stops && view === "table" ? table() : null;
+  $: tableRows = stops && view === "table" && table ? table() : null;
+  // A hidden plot has no height, so this keeps the last one.
+  $: if (view === "table" && height === 0 && plot?.clientHeight)
+    contentHeight = plot.clientHeight;
   // Cutting only a few pixels off the last row would look like a fault.
-  $: tableHeight = Math.max(height, LEAST_TABLE);
+  $: tableHeight = Math.max(height || contentHeight, LEAST_TABLE);
   $: isTableScrolled =
     tableRows !== null &&
-    height > 0 &&
+    (height > 0 || (!drawn && !$isFullscreen)) &&
     (tableRows.rows.length + 1) * TABLE_ROW > tableHeight + TABLE_SLACK;
 
   /** @type {import("./context.js").ChartToolbarContext & import("./context.js").ChartLegendContext} */
@@ -341,7 +347,7 @@
         {#if toolbar}
           <ChartToolbar
             image={drawn ? "png" : false}
-            table={drawn}
+            table={table !== null}
             {...toolbar === true ? {} : toolbar}
           />
         {/if}
@@ -437,7 +443,7 @@
         label={title ? `${title}, data table` : "data table"}
         columns={tableRows.columns}
         rows={tableRows.rows}
-        textColumns={tableRows.textColumns}
+        textColumns={tableRows.textColumns ?? 1}
       />
     </div>
   {/if}

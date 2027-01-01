@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/svelte";
 import { user } from "../../utils/user";
+import { showTable } from "../table-view";
 import CalendarHeatmap from "./CalendarHeatmap.test.svelte";
 
 describe("CalendarHeatmap", () => {
@@ -60,5 +61,20 @@ describe("CalendarHeatmap", () => {
     });
     expect(document.activeElement).toHaveAttribute("aria-pressed", "true");
     expect(screen.getByRole("status")).toHaveTextContent("2026-03-04");
+  });
+
+  it("lists the days with a value as a table, by date", async () => {
+    const { rerender } = render(CalendarHeatmap, {
+      options: { toolbar: true, format: {} },
+    });
+
+    expect(await showTable()).toEqual([
+      ["Day", "Parts"],
+      ["Monday, March 2, 2026", "1,500"],
+      ["Wednesday, March 4, 2026", "900"],
+    ]);
+
+    await rerender({ data: [{ day: "2026-03-05", parts: 70 }] });
+    expect(screen.getAllByRole("cell").at(-1)).toHaveTextContent(/^70$/);
   });
 });

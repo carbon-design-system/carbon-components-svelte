@@ -136,7 +136,7 @@
   export let rowHeader = "Row";
 
   /**
-   * Override the words of the tooltip and of the CSV file.
+   * Override the words of the tooltip, of the table and of the CSV file.
    * @type {{ state?: string; start?: string; end?: string; duration?: string }}
    */
   export let headerLabels = {};
@@ -161,11 +161,17 @@
   export let syncId = undefined;
 
   /**
-   * Set to `true` to show a toolbar with a download, or pass the toolbar's
-   * own props, such as `filename` or `copy`. The chart is a table already.
+   * Set to `true` to show a toolbar with a data table view and a download,
+   * or pass the toolbar's own props, such as `filename` or `copy`.
    * @type {boolean | Partial<import("../Chart/ChartToolbar.svelte").ChartToolbarProps>}
    */
   export let toolbar = false;
+
+  /**
+   * Specify whether to show the chart or its data as a table.
+   * @type {"chart" | "table"}
+   */
+  export let view = "chart";
 
   /**
    * Specify how many rows the chart leaves room for while it has no data, so
@@ -354,14 +360,42 @@
       locale,
     },
   );
-  $: readRows = () => ({
-    columns: [
-      rowHeader,
-      headers.state,
-      headers.start,
-      headers.end,
-      ...columns.map(({ header }) => header),
+  $: heads = [
+    rowHeader,
+    headers.state,
+    headers.start,
+    headers.end,
+    ...columns.map(({ header }) => header),
+  ];
+  $: writeTable = () => ({
+    columns: heads,
+    textColumns: [
+      true,
+      true,
+      true,
+      true,
+      ...columns.map(({ align }) => align !== "end"),
     ],
+    rows: all.map((span) => ({
+      key: span.id,
+      name: span.row,
+      cells: [
+        span.state,
+        writeTimes.format(span.from),
+        writeTimes.format(span.to),
+        ...columns.map(
+          (column) =>
+            writeCell(
+              column,
+              readCell(column, fields[names.indexOf(span.row)]),
+              locale,
+            ) || "–",
+        ),
+      ],
+    })),
+  });
+  $: readRows = () => ({
+    columns: heads,
     rows: all.map((span) => [
       span.row,
       span.state,
@@ -442,6 +476,7 @@
 
 <ChartFrame
   bind:ref
+  bind:view
   drawn={false}
   {title}
   {subtitle}
@@ -451,6 +486,7 @@
   empty={timeline.rows.length === 0}
   height={ready ? 0 : head + count * rowPitch + AXIS}
   {tip}
+  table={writeTable}
   read={readRows}
   legend={legend
     ? [

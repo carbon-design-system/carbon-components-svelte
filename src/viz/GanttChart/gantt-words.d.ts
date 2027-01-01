@@ -7,6 +7,7 @@ export type GanttWords = {
   noDates: string;
   start: string;
   end: string;
+  state: string;
   progress: string;
   waitsFor: string;
   /** A task that isn't over when the one that waits for it starts. */

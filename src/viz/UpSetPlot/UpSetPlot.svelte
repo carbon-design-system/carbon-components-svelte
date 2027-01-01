@@ -98,11 +98,17 @@
   export let selected = null;
 
   /**
-   * Set to `true` to show a toolbar with a download, or pass the toolbar's
-   * own props, such as `filename` or `copy`. The chart is a table already.
+   * Set to `true` to show a toolbar with a data table view and a download,
+   * or pass the toolbar's own props, such as `filename` or `copy`.
    * @type {boolean | Partial<import("../Chart/ChartToolbar.svelte").ChartToolbarProps>}
    */
   export let toolbar = false;
+
+  /**
+   * Specify whether to show the chart or its data as a table.
+   * @type {"chart" | "table"}
+   */
+  export let view = "chart";
 
   /**
    * Override the headers of the table and of the CSV file.
@@ -111,8 +117,8 @@
   export let headerLabels = {};
 
   /**
-   * Override the words for assistive technology: whether a combination has a
-   * set, and the name of one with a single set.
+   * Override the words for the table and for assistive technology: whether a
+   * combination has a set, and the name of one with a single set.
    * @type {{ yes?: string; no?: string; only?: (set: string) => string }}
    */
   export let translations = {};
@@ -216,9 +222,25 @@
     dispatch("select", { ...detail(entry), originalEvent });
   }
 
+  $: columns = [headers.combination, ...names, headers.size];
+  $: writeTable = () => ({
+    columns,
+    textColumns: 1 + names.length,
+    rows: plot.entries.map((entry) => ({
+      key: entry.key,
+      name: nameOf(entry),
+      cells: [
+        ...names.map((_, place) =>
+          entry.members.includes(place) ? words.yes : words.no,
+        ),
+        write(entry),
+      ],
+    })),
+  });
+
   function readRows() {
     return {
-      columns: [headers.combination, ...names, headers.size],
+      columns,
       rows: plot.entries.map((entry) => [
         nameOf(entry),
         ...names.map((_, place) => (entry.members.includes(place) ? 1 : 0)),
@@ -230,6 +252,7 @@
 
 <ChartFrame
   bind:ref
+  bind:view
   drawn={false}
   {title}
   {subtitle}
@@ -237,6 +260,7 @@
   {loading}
   {error}
   empty={plot.entries.length === 0}
+  table={writeTable}
   read={readRows}
   {...$$restProps}
 >
