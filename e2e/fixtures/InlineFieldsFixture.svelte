@@ -1,6 +1,7 @@
 <script lang="ts">
   import {
     Button,
+    DateRangePicker,
     Dropdown,
     MultiSelect,
     Toolbar,
@@ -8,6 +9,7 @@
     ToolbarSearch,
     TreeSelect,
   } from "carbon-components-svelte";
+  import type { DateRangePreset } from "carbon-components-svelte/DateRangePicker/date-presets.js";
 
   const items = [
     { id: "any", text: "Any state" },
@@ -34,6 +36,15 @@
     warning: { warn: true, warnText: "Check this" },
     help: { helperText: "Where it was sent" },
   } as const;
+  const range = { from: "2026-12-01", to: "2026-12-12" };
+  const presets: DateRangePreset[] = [
+    {
+      id: "week",
+      label: "First week",
+      value: () => [new Date(2026, 11, 1), new Date(2026, 11, 7)],
+    },
+  ];
+  const dates = { type: "inline", labelText: "Period", presets } as const;
   const tree = { type: "inline", labelText: "Region", nodes } as const;
 </script>
 
@@ -74,6 +85,13 @@
           {...state}
         />
       </div>
+      {#if name !== "readonly" && name !== "warning"}
+        <div class="row" data-testid="{name}-dates">
+          <DateRangePicker {...dates} value={range} {...state} />
+          <DateRangePicker {...dates} value={{ preset: "week" }} {...state} />
+          <DateRangePicker {...dates} {...state} />
+        </div>
+      {/if}
     {/each}
     <div class="row" data-testid="columns">
       <TreeSelect {...tree} layout="columns" selectedId="hamburg" />
@@ -90,6 +108,7 @@
             {items}
           />
           <TreeSelect {...tree} hideLabel selectedId="hamburg" />
+          <DateRangePicker {...dates} hideLabel value={{ preset: "week" }} />
           <Button>Export</Button>
         </ToolbarContent>
       </Toolbar>

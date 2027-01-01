@@ -139,6 +139,52 @@
     }
   }
 
+  // As wide as its text, with the look of an inline Dropdown. A search beside
+  // it, as in a toolbar, doesn't squeeze it.
+  .#{$prefix}--date-range-picker--inline {
+    display: inline-grid;
+    flex: none;
+    align-items: center;
+    column-gap: $carbon--spacing-06;
+    grid-template-columns: auto minmax(0, auto);
+    inline-size: auto;
+    justify-content: start;
+    max-inline-size: 100%;
+
+    > .#{$prefix}--label {
+      @include type-style("body-compact-01");
+
+      margin: 0;
+    }
+
+    > .#{$prefix}--form-requirement,
+    > .#{$prefix}--form__helper-text {
+      grid-column: 2;
+      margin-block-start: 0;
+    }
+
+    // Without a label that shows, there is no second column.
+    &:not(:has(> .#{$prefix}--label:not(.#{$prefix}--visually-hidden))) {
+      grid-template-columns: minmax(0, auto);
+
+      > .#{$prefix}--form-requirement,
+      > .#{$prefix}--form__helper-text {
+        grid-column: 1;
+      }
+    }
+
+    .#{$prefix}--date-range-picker__button {
+      background-color: transparent;
+      border-block-end: 0;
+      column-gap: $carbon--spacing-03;
+      padding-inline: $carbon--spacing-03;
+    }
+
+    .#{$prefix}--date-range-picker__button[aria-expanded="true"] {
+      background-color: $field-02;
+    }
+  }
+
   .#{$prefix}--date-range-picker--fluid > .#{$prefix}--label {
     position: absolute;
     z-index: 1;
@@ -222,6 +268,16 @@
 
     .#{$prefix}--date-range-picker__button:disabled:hover {
       background-color: $field;
+    }
+
+    .#{$prefix}--date-range-picker--inline
+      .#{$prefix}--date-range-picker__button:not(:disabled, [aria-expanded="true"]):hover {
+      background-color: $layer-hover;
+    }
+
+    .#{$prefix}--date-range-picker--inline
+      .#{$prefix}--date-range-picker__button:disabled:hover {
+      background-color: transparent;
     }
 
     .#{$prefix}--date-range-picker__name-button:hover {
@@ -393,6 +449,15 @@
   }
 
   // No room for the names beside two months: one row above, which scrolls.
+  // On a phone the days would leave a toolbar's search no room.
+  @include carbon--breakpoint-down("md") {
+    .#{$prefix}--toolbar-content
+      > .#{$prefix}--date-range-picker--inline
+      .#{$prefix}--date-range-picker__days--secondary {
+      @include hidden;
+    }
+  }
+
   @include carbon--breakpoint-down("lg") {
     .#{$prefix}--date-range-picker__panel--named {
       grid-template-columns: minmax(0, 1fr);
