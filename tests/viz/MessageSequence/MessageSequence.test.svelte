@@ -9,7 +9,9 @@
     { id: "db", label: "Database" },
   ];
 
-  export let messages = [
+  export let messages: ReadonlyArray<
+    import("carbon-components-svelte/viz").SequenceMessage & { ms?: number }
+  > = [
     { id: 1, from: "web", to: "auth", at: at(16), label: "Sign in" },
     { id: 2, from: "auth", to: "db", at: at(16), label: "Find user" },
     { id: 3, from: "db", to: "auth", at: at(19), label: "Timeout", open: true },

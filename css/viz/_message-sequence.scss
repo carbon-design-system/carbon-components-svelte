@@ -29,6 +29,7 @@
 
   // The names stay in place above the messages, and the times beside them.
   .#{$prefix}--viz-sequence__corner,
+  .#{$prefix}--viz-sequence__header,
   .#{$prefix}--viz-sequence__cast,
   .#{$prefix}--viz-sequence__times {
     position: sticky;
@@ -38,8 +39,27 @@
   }
 
   .#{$prefix}--viz-sequence__corner,
+  .#{$prefix}--viz-sequence__header,
   .#{$prefix}--viz-sequence__cast {
     border-block-end: 1px solid $border-subtle;
+  }
+
+  .#{$prefix}--viz-sequence__canvas--wide .#{$prefix}--viz-sequence__corner,
+  .#{$prefix}--viz-sequence__header {
+    display: flex;
+    align-items: flex-end;
+    padding-block: $carbon--spacing-03;
+    padding-inline-end: $carbon--spacing-05;
+    color: $text-secondary;
+    white-space: nowrap;
+  }
+
+  .#{$prefix}--viz-sequence__header--after {
+    padding-inline: $carbon--spacing-05 0;
+  }
+
+  .#{$prefix}--viz-sequence__header--end {
+    justify-content: flex-end;
   }
 
   .#{$prefix}--viz-sequence__corner {
@@ -77,7 +97,6 @@
     inset-block-start: auto;
     inset-inline-start: 0;
     padding-block-start: $carbon--spacing-02;
-    padding-inline-end: $carbon--spacing-05;
   }
 
   .#{$prefix}--viz-sequence__time {
@@ -85,11 +104,62 @@
     block-size: var(--bx-viz-row-size);
     color: $text-secondary;
     line-height: var(--bx-viz-row-size);
+    padding-inline-end: $carbon--spacing-05;
     white-space: nowrap;
   }
 
   .#{$prefix}--viz-sequence__time--now {
     color: $text-primary;
+  }
+
+  .#{$prefix}--viz-sequence__column {
+    padding-block-start: $carbon--spacing-02;
+  }
+
+  // What a row has outside the columns of the participants.
+  .#{$prefix}--viz-sequence__part {
+    position: relative;
+    display: flex;
+    align-items: center;
+    background: var(--bx-viz-fill, transparent);
+    block-size: var(--bx-viz-row-size);
+    gap: $carbon--spacing-02;
+    padding-inline-end: $carbon--spacing-05;
+    white-space: nowrap;
+  }
+
+  .#{$prefix}--viz-sequence__column--after .#{$prefix}--viz-sequence__part {
+    padding-inline: $carbon--spacing-05 0;
+  }
+
+  .#{$prefix}--viz-sequence__column--end .#{$prefix}--viz-sequence__part {
+    justify-content: flex-end;
+  }
+
+  .#{$prefix}--viz-sequence__part--late,
+  .#{$prefix}--viz-sequence__row--late {
+    margin-block-start: calc(var(--bx-viz-gap) * var(--bx-viz-row-size));
+  }
+
+  .#{$prefix}--viz-sequence__part--back {
+    color: $text-secondary;
+  }
+
+  // Room for the fill of a row at both ends.
+  .#{$prefix}--viz-sequence__canvas--selectable {
+    .#{$prefix}--viz-sequence__part {
+      cursor: pointer;
+    }
+
+    .#{$prefix}--viz-sequence__corner,
+    .#{$prefix}--viz-sequence__time {
+      padding-inline-start: $carbon--spacing-05;
+    }
+
+    .#{$prefix}--viz-sequence__header--last,
+    .#{$prefix}--viz-sequence__column--last .#{$prefix}--viz-sequence__part {
+      padding-inline-end: $carbon--spacing-05;
+    }
   }
 
   .#{$prefix}--viz-sequence__field {
@@ -119,6 +189,27 @@
     inset-inline-start: calc(
       var(--bx-viz-start) * 1% - var(--bx-viz-size) / 2
     );
+  }
+
+  .#{$prefix}--viz-sequence__life--silent {
+    background: repeating-linear-gradient(
+      to bottom,
+      $border-subtle 0 #{to-rem(3px)},
+      transparent 0 #{to-rem(6px)}
+    );
+  }
+
+  .#{$prefix}--viz-sequence__gap {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    block-size: calc(var(--bx-viz-gap) * var(--bx-viz-row-size));
+    color: $text-secondary;
+    inline-size: calc(var(--bx-viz-pct) * 1%);
+    inset-block-start: calc(var(--bx-viz-top) * var(--bx-viz-row-size));
+    inset-inline-start: calc(var(--bx-viz-start) * 1%);
+    white-space: nowrap;
   }
 
   .#{$prefix}--viz-sequence__work {
@@ -183,11 +274,14 @@
   }
 
   @media (any-hover: hover) {
-    .#{$prefix}--viz-sequence__row--selectable:hover {
+    .#{$prefix}--viz-sequence__row--selectable:hover,
+    .#{$prefix}--viz-sequence__row.#{$prefix}--viz-sequence__row--hovered,
+    .#{$prefix}--viz-sequence__part.#{$prefix}--viz-sequence__part--hovered {
       --bx-viz-fill: #{$layer-hover};
     }
   }
 
+  .#{$prefix}--viz-sequence__part--selected,
   .#{$prefix}--viz-sequence__row--selected {
     --bx-viz-fill: #{$layer-selected};
   }
@@ -315,6 +409,10 @@
       background: none;
     }
 
+    .#{$prefix}--viz-sequence__life--silent {
+      border-inline-start-style: dashed;
+    }
+
     .#{$prefix}--viz-sequence__line,
     .#{$prefix}--viz-sequence__sender,
     .#{$prefix}--viz-sequence__work {
@@ -333,6 +431,20 @@
     .#{$prefix}--viz-sequence__row--selected {
       outline: 2px solid Highlight;
       outline-offset: -2px;
+    }
+
+    // One pair of lines along all parts of the row.
+    .#{$prefix}--viz-sequence__canvas--wide .#{$prefix}--viz-sequence__row--selected {
+      outline: none;
+    }
+
+    .#{$prefix}--viz-sequence__part--selected::after,
+    .#{$prefix}--viz-sequence__canvas--wide .#{$prefix}--viz-sequence__row--selected::after {
+      position: absolute;
+      border-block: 2px solid Highlight;
+      content: "";
+      inset: 0;
+      pointer-events: none;
     }
   }
 }

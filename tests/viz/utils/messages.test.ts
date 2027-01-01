@@ -87,6 +87,43 @@ describe("layoutMessages", () => {
     ]);
   });
 
+  it("leaves a gap where nobody said a thing for longer than gapAfter", () => {
+    const { rows, gaps, end, lives, works, waits } = layoutMessages({
+      participants: people("a", "b", "c"),
+      messages: [
+        say("a", "b", 0, true),
+        say("b", "a", 10),
+        say("b", "a", 30),
+        say("b", "c", 31),
+      ],
+      work: [
+        { participant: "b", start: 10, end: 30 },
+        { participant: "c", start: 20 },
+      ],
+      gapAfter: 10,
+    });
+    expect(rows.map(({ top }) => top)).toEqual([0, 1, 3.75, 4.75]);
+    expect(gaps).toMatchObject([{ top: 2, silence: 20 }]);
+    expect(end).toBe(5.75);
+    expect(works.map(({ top, length }) => [top, length])).toEqual([
+      [1.5, 2.75],
+      [2.875, 2.875],
+    ]);
+    expect(waits).toMatchObject([{ top: 0.5, length: 5.25 }]);
+    expect(
+      lives.map(({ key, top, length, silent }) => [key, top, length, silent]),
+    ).toEqual([
+      ["0 a", 0, 2, undefined],
+      ["1 a", 2, 1.75, true],
+      ["2 a", 3.75, 2, undefined],
+      ["0 b", 0, 2, undefined],
+      ["1 b", 2, 1.75, true],
+      ["2 b", 3.75, 2, undefined],
+      ["0 c", 2.875, 0.875, true],
+      ["1 c", 3.75, 2, undefined],
+    ]);
+  });
+
   it("starts a column with the first thing its participant does", () => {
     const { lives } = layoutMessages({
       participants: people("a", "b", "c", "silent"),
@@ -94,9 +131,9 @@ describe("layoutMessages", () => {
       work: [{ participant: "c", start: 0 }],
     });
     expect(lives.map(({ key, top }) => [key, top])).toEqual([
-      ["a", 0],
-      ["b", 0],
-      ["c", 1],
+      ["0 a", 0],
+      ["0 b", 0],
+      ["0 c", 1],
     ]);
   });
 });

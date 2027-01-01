@@ -100,6 +100,66 @@ test.describe("viz message sequence", () => {
     expect(await seen()).toEqual({ names: 0, now: false });
   });
 
+  test("the columns line up with their messages, and fill as one row", async ({
+    page,
+  }) => {
+    const chart = page.getByTestId("columns");
+    await chart.scrollIntoViewIfNeeded();
+    const rows = () =>
+      chart.evaluate((node) => {
+        const columns = [
+          ".bx--viz-sequence__times",
+          ".bx--viz-sequence__column",
+          ".bx--viz-sequence__messages",
+        ].flatMap((name) => [...node.querySelectorAll(name)]);
+        return columns.map((column) =>
+          [...column.children].map((part) => ({
+            top: Math.round(part.getBoundingClientRect().top),
+            fill: getComputedStyle(
+              part,
+              part.matches("li") ? "::before" : undefined,
+            ).backgroundColor,
+          })),
+        );
+      });
+    const [first, ...others] = await rows();
+    expect(others).toHaveLength(4);
+    for (const other of others) {
+      expect(other.map(({ top }) => top)).toEqual(first.map(({ top }) => top));
+      expect(other[2].fill).toBe(first[2].fill);
+    }
+
+    await chart
+      .locator(".bx--viz-sequence__column--end .bx--viz-sequence__part")
+      .nth(3)
+      .hover();
+    await expect
+      .poll(async () => new Set((await rows()).map((row) => row[3].fill)).size)
+      .toBe(1);
+    expect((await rows())[0][3].fill).not.toBe(first[3].fill);
+  });
+
+  test("the times stay while the columns scroll sideways", async ({ page }) => {
+    await page.setViewportSize({ width: 480, height: 800 });
+    const chart = page.getByTestId("columns");
+    const lefts = () =>
+      chart.evaluate((node) =>
+        ["times", "column", "corner"].map((part) =>
+          Math.round(
+            node
+              .querySelector(`.bx--viz-sequence__${part}`)
+              ?.getBoundingClientRect().left ?? Number.NaN,
+          ),
+        ),
+      );
+    const before = await lefts();
+    await chart
+      .locator(".bx--viz-sequence__scroll")
+      .evaluate((node) => node.scrollTo(100, 0));
+    const after = await lefts();
+    expect(after).toEqual([before[0], before[1] - 100, before[2]]);
+  });
+
   test("the arrow keys keep the message in view below the names", async ({
     page,
   }) => {

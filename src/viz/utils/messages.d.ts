@@ -38,6 +38,10 @@ export type SequenceWork = {
 
 export type SequenceRow<Message extends SequenceMessage = SequenceMessage> = {
   message: Message;
+  /** Where it starts, in rows. */
+  top: number;
+  /** How long nobody said a thing before it, in ms, when that is a gap. */
+  silence?: number;
   from: SequenceParticipant;
   to: SequenceParticipant;
   /** The columns of both, in percent of the width. */
@@ -58,6 +62,8 @@ export type SequenceBar = {
   top: number;
   length: number;
   color?: SequenceParticipant["color"];
+  /** `true` where it runs through a silence. */
+  silent?: boolean;
 };
 
 export type SequenceLayout<Message extends SequenceMessage = SequenceMessage> =
@@ -65,12 +71,17 @@ export type SequenceLayout<Message extends SequenceMessage = SequenceMessage> =
     rows: SequenceRow<Message>[];
     /** Where now is, or the end of the last row. */
     end: number;
+    /** Where nobody said a thing for longer than `gapAfter`. */
+    gaps: { key: string; top: number; silence: number }[];
     /** Each participant, from when it first takes part. */
     lives: SequenceBar[];
     works: SequenceBar[];
     /** What waits for an answer, from the message on. */
     waits: SequenceBar[];
   };
+
+/** The height of a silence, in rows. */
+export const GAP_ROWS: number;
 
 /**
  * Give each message a row, in order. A message from or to somebody who isn't
@@ -83,4 +94,6 @@ export function layoutMessages<Message extends SequenceMessage>(input: {
   now?: Date | number;
   /** In pixels. Decides whether a text has room beside its line. */
   minColumnWidth?: number;
+  /** In ms. */
+  gapAfter?: number;
 }): SequenceLayout<Message>;

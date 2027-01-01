@@ -55,6 +55,47 @@ describe("MessageSequence", () => {
     expect(screen.getByRole("link", { name: "Timeout" })).toBeVisible();
   });
 
+  it("reads the columns and a silence in the sentence, and a text once", () => {
+    render(MessageSequence, {
+      messages: [
+        { id: 1, from: "web", to: "auth", at: 0, label: "Sign in", ms: 1200 },
+        { id: 2, from: "auth", to: "web", at: 9000, label: "Token" },
+      ],
+      options: {
+        labels: false,
+        gapAfter: 5000,
+        columns: [
+          { key: "label", header: "Message", place: "start" },
+          { key: "ms", header: "Took", format: { style: "decimal" } },
+        ],
+      },
+    });
+    expect(screen.getAllByRole("listitem").slice(-2).map(text)).toEqual([
+      "00:00, Web to Auth: Sign in, Took: 1,200",
+      "9s later, 00:00, Auth to Web: Token",
+    ]);
+    expect(screen.getByText("Time")).toBeVisible();
+    expect(screen.getByText("1,200")).toBeVisible();
+  });
+
+  it("selects a message by a press on one of its columns", async () => {
+    const onselect = vi.fn();
+    const columns = [{ key: "id", header: "No." }];
+    const { rerender } = render(MessageSequence, {
+      onselect,
+      options: { columns, selectable: true },
+    });
+    await user.click(screen.getByText("2"));
+    expect(screen.getByRole("button", { pressed: true })).toHaveAccessibleName(
+      /Find user/,
+    );
+    expect(onselect).toHaveBeenCalledTimes(1);
+
+    await rerender({ options: { columns, selectable: false } });
+    await user.click(screen.getByText("1"));
+    expect(onselect).toHaveBeenCalledTimes(1);
+  });
+
   it("says when there are no messages", () => {
     render(MessageSequence, { messages: [] });
     expect(screen.getByRole("group", { name: "Sign in" })).toHaveTextContent(

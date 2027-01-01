@@ -1149,6 +1149,7 @@ export const exempt: Exemptions = {
   "ScatterChart.hidden": NO_REFERENCE_CHECK,
   "ScatterChart.selection": NO_REFERENCE_CHECK,
   "RecursiveList.nodes": NO_REFERENCE_CHECK,
+  "MessageSequence.columns": NO_REFERENCE_CHECK,
   "MessageSequence.messages": NO_REFERENCE_CHECK,
   "MessageSequence.participants": NO_REFERENCE_CHECK,
   "MessageSequence.work": NO_REFERENCE_CHECK,
