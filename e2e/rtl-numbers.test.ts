@@ -57,6 +57,42 @@ test("a long tag shows its start in a right-to-left page @webkit", async ({
   expect(letters.filter(({ first, last }) => first > last)).toEqual([]);
 });
 
+test("a cut value of a list box shows its start in a right-to-left page @webkit", async ({
+  page,
+}) => {
+  await page.goto("/rtl-numbers.html");
+  await expect(page.getByTestId("fields")).toBeVisible();
+
+  // Each value's first letter, inside the field it is cut in.
+  const shownStarts = (text: string) =>
+    page.getByTestId("fields").evaluate((fields, text) => {
+      const starts = [];
+      for (const field of fields.querySelectorAll(".bx--list-box__field")) {
+        const walker = document.createTreeWalker(field, NodeFilter.SHOW_TEXT);
+        while (walker.nextNode()) {
+          const node = walker.currentNode;
+          const parent = node.parentElement;
+          if (!node.textContent?.trim().startsWith(text)) continue;
+          if (!parent || parent.closest(".bx--visually-hidden")) continue;
+          if (!parent.checkVisibility({ visibilityProperty: true })) continue;
+          const range = document.createRange();
+          range.setStart(node, node.textContent.indexOf(text));
+          range.setEnd(node, node.textContent.indexOf(text) + 1);
+          const letter = range.getBoundingClientRect();
+          const box = parent.getBoundingClientRect();
+          starts.push(
+            letter.left >= box.left - 1 && letter.right <= box.right + 1,
+          );
+        }
+      }
+      return starts;
+    }, text);
+
+  for (const text of ["Payments settled", "API"]) {
+    await expect.poll(() => shownStarts(text)).toEqual(Array(6).fill(true));
+  }
+});
+
 for (const dir of ["rtl", "ltr"]) {
   test(`an icon in the slot of a breadcrumb stands beside its text in ${dir} @webkit`, async ({
     page,

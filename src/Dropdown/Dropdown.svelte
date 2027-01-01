@@ -507,6 +507,7 @@
   import { createScrollEndTracker } from "../utils/is-scroll-near-end.js";
   import { fitMenuToWindow, menuSide } from "../utils/menu-placement.js";
   import { moveIndex } from "../utils/move-index.js";
+  import { hasRtlLetters } from "../utils/rtl-letters.js";
   import { titleWhenTruncated } from "../utils/title-when-truncated.js";
   import { selectorTabbable } from "../utils/trap-focus.js";
   import {
@@ -771,6 +772,11 @@
       : undefined;
   $: shownId = mixed ? undefined : selectedId;
   $: selectedItem = itemsById.get(shownId);
+  $: shownText = mixed
+    ? mixedText
+    : selectedItem
+      ? itemToString(selectedItem)
+      : (label ?? "");
   // Mirrors native `<select><option value>`: a disabled selection is not a
   // successful control, so it serializes as empty like nothing being selected.
   // A disabled Dropdown disables the input itself, so the field is omitted
@@ -1556,15 +1562,10 @@
         <span
           class:bx--list-box__label={true}
           class:bx--list-box__label--mixed={mixed && !effectiveDisabled}
+          class:bx--list-box__label--rtl={hasRtlLetters(shownText)}
           use:titleWhenTruncated
         >
-          {#if mixed}
-            {mixedText}
-          {:else if selectedItem}
-            {itemToString(selectedItem)}
-          {:else}
-            {label ?? ""}
-          {/if}
+          {shownText}
         </span>
         {#if clearable && shownId !== undefined}
           <ListBoxSelection

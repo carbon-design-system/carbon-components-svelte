@@ -717,6 +717,7 @@
   import { overflowTitle } from "../utils/overflow-title.js";
   import { preserveFocusSelection } from "../utils/preserve-focus-selection.js";
   import { rangeSlice } from "../utils/range-slice.js";
+  import { hasRtlLetters } from "../utils/rtl-letters.js";
   import { titleWhenTruncated } from "../utils/title-when-truncated.js";
   import {
     createTypeaheadBuffer,
@@ -2541,8 +2542,10 @@
             />
           {/if}
           {#if !showsNames}
-            <span class:bx--list-box__label={true} use:titleWhenTruncated
-              >{label}</span
+            <span
+              class:bx--list-box__label={true}
+              class:bx--list-box__label--rtl={hasRtlLetters(label)}
+              use:titleWhenTruncated>{label}</span
             >
           {/if}
           <ListBoxMenuIcon {open} {translateWithId} />

@@ -1089,9 +1089,19 @@ $list-box-width: 100%;
 // RTL "3 / 4" keeps its order instead of showing as "4 / 3", as in
 // `.bx--text-input-wrapper .bx--text-input`. `unicode-bidi: plaintext` also
 // aligns the value to its own start, so keep it at the page's start.
+// A chosen value of other fields is cut at its end in a right-to-left page
+// too. One with Arabic letters keeps the page's direction, since it can start
+// with a Latin word.
 /// @access private
 /// @group components
 @mixin list-box-plaintext {
+  [dir="rtl"]
+    .#{$prefix}--list-box__label:not(.#{$prefix}--list-box__label--rtl) {
+    text-align: match-parent;
+    text-align: -webkit-match-parent;
+    unicode-bidi: plaintext;
+  }
+
   .#{$prefix}--list-box__field .#{$prefix}--text-input {
     direction: inherit; // a `dir` must not turn the padding
     unicode-bidi: plaintext;
