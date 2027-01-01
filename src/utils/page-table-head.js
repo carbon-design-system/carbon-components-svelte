@@ -80,9 +80,9 @@ export function pageTableHead(content, options) {
     const stack = joinStack(
       next,
       true,
-      (top) => {
+      (top, inset) => {
         next.style.top = `${top}px`;
-        mark.style.top = `${-top}px`;
+        mark.style.top = `${-inset}px`;
       },
       { within: content, covers: false },
     );

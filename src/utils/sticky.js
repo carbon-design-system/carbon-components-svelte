@@ -63,6 +63,8 @@ export function sticky(node, options = {}) {
    * @type {string | undefined}
    */
   let stackTop;
+  /** How far below the edge the element sticks, while the stack sets that. */
+  let stackInset = 0;
 
   function report() {
     const next = nodeVisible && !sentinelVisible;
@@ -71,15 +73,16 @@ export function sticky(node, options = {}) {
     onChange?.(stuck);
   }
 
+  function offsetLength() {
+    if (stackTop !== undefined) return `${stackInset}px`;
+    if (offset !== undefined && offset !== "stack") return toCssLength(offset);
+    const computed = getComputedStyle(node)[edge];
+    return computed === "auto" ? "0px" : computed;
+  }
+
   function place() {
     if (!sentinel) return;
-    const computed = getComputedStyle(node)[edge];
-    const length =
-      offset === undefined || offset === "stack"
-        ? computed === "auto"
-          ? "0px"
-          : computed
-        : toCssLength(offset);
+    const length = offsetLength();
     // A sibling marks the element's place in the flow: past the edge by
     // the offset once the element has moved to stick. A child moves with
     // the element, so it sits 1px past the edge while the element sticks.
@@ -93,9 +96,13 @@ export function sticky(node, options = {}) {
     }
   }
 
-  /** @param {number} top */
-  function handleStackTop(top) {
+  /**
+   * @param {number} top
+   * @param {number} inset
+   */
+  function handleStackTop(top, inset) {
     stackTop = `${top}px`;
+    stackInset = inset;
     node.style.top = stackTop;
     place();
   }

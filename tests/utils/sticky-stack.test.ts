@@ -61,7 +61,7 @@ describe("joinStack", () => {
     ];
     await settle();
 
-    expect(onTop).toHaveBeenLastCalledWith(116);
+    expect(onTop).toHaveBeenLastCalledWith(116, 116);
     expect(published(root())).toBe("164px");
     for (const handle of handles) handle.leave();
   });
@@ -85,6 +85,7 @@ describe("joinStack", () => {
     isHeaderRendered.set(true);
     const container = document.createElement("div");
     container.style.overflowY = "auto";
+    container.style.paddingTop = "8px";
     document.body.append(container);
     const toolbar = bar(container, 48);
     const onTop = vi.fn();
@@ -93,7 +94,8 @@ describe("joinStack", () => {
     const handle = joinStack(toolbar, true, onTop);
     await settle();
 
-    expect(onTop).toHaveBeenLastCalledWith(0);
+    // At the edge, where its `top` counts from the padding.
+    expect(onTop).toHaveBeenLastCalledWith(-8, 0);
     expect(published(container)).toBe("48px");
     expect(published(root())).toBe("");
     handle.leave();
@@ -120,8 +122,8 @@ describe("joinStack", () => {
     ];
     await settle();
 
-    expect(onFirst).toHaveBeenLastCalledWith(0);
-    expect(onSecond).toHaveBeenLastCalledWith(0);
+    expect(onFirst).toHaveBeenLastCalledWith(0, 0);
+    expect(onSecond).toHaveBeenLastCalledWith(0, 0);
     expect(published(root())).toBe("");
     for (const handle of handles) handle.leave();
   });
@@ -131,11 +133,11 @@ describe("joinStack", () => {
     const onTop = vi.fn();
     const handle = joinStack(toolbar, true, onTop);
     await settle();
-    expect(onTop).toHaveBeenLastCalledWith(0);
+    expect(onTop).toHaveBeenLastCalledWith(0, 0);
 
     isHeaderRendered.set(true);
     await settle();
-    expect(onTop).toHaveBeenLastCalledWith(48);
+    expect(onTop).toHaveBeenLastCalledWith(48, 48);
     handle.leave();
   });
 });

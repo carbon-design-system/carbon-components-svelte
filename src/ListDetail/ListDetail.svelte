@@ -135,6 +135,8 @@
   /** @type {null | ReturnType<typeof joinStack>} */
   let stack = null;
   let top = 0;
+  /** How far below the edge of the page that is. */
+  let inset = 0;
 
   /** @param {typeof selectedId} value */
   const textOf = (value) => String(value ?? "");
@@ -220,7 +222,7 @@
   }
 
   function showStart() {
-    if (ref && ref.getBoundingClientRect().top < top) ref.scrollIntoView();
+    if (ref && ref.getBoundingClientRect().top < inset) ref.scrollIntoView();
   }
 
   function focusDetail() {
@@ -309,9 +311,14 @@
     const disconnect = channel.connect();
     showInList(selectedText);
     if (ref) {
-      stack = joinStack(ref, !fill, (offset) => (top = offset), {
-        covers: false,
-      });
+      stack = joinStack(
+        ref,
+        !fill,
+        (...offsets) => {
+          [top, inset] = offsets;
+        },
+        { covers: false },
+      );
     }
     return () => {
       disconnect();
@@ -328,6 +335,7 @@
     .filter(Boolean)
     .join(" ")}
   style:--bx-list-detail-top={fill || top === 0 ? undefined : `${top}px`}
+  style:--bx-list-detail-inset={fill || inset === 0 ? undefined : `${inset}px`}
 >
   <!-- svelte-ignore a11y-no-static-element-interactions -->
   <div
