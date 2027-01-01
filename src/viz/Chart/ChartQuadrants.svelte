@@ -45,9 +45,17 @@
   $: at = $scales.horizontal
     ? { x: across, y: along }
     : { x: along, y: across };
+  // On a log axis, zero and less have no place: no line, and the names stand as
+  // if it were at the low end.
+  $: path =
+    (Number.isFinite(at.x) ? `M${at.x},${plot.y0}V${plot.y1}` : "") +
+    (Number.isFinite(at.y) ? `M${plot.x0},${at.y}H${plot.x1}` : "");
   $: placed = placeQuadrantNames(names, {
     plot,
-    at,
+    at: {
+      x: Number.isFinite(at.x) ? at.x : plot.x0,
+      y: Number.isFinite(at.y) ? at.y : $scales.horizontal ? plot.y0 : plot.y1,
+    },
     points: plotPoints($groups, $scales),
     widthOf: (name) => labelWidth(name, 7),
   });
@@ -58,10 +66,7 @@
 </script>
 
 <g clip-path={$clip} aria-hidden="true" {...$$restProps}>
-  <path
-    class:bx--viz-quadrants__line={true}
-    d="M{at.x},{plot.y0}V{plot.y1}M{plot.x0},{at.y}H{plot.x1}"
-  />
+  <path class:bx--viz-quadrants__line={true} d={path} />
   {#each placed as name (name.corner)}
     <text
       class:bx--viz-labels__label={true}

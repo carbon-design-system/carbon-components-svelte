@@ -156,4 +156,27 @@ describe("the marks of a spread", () => {
     expect(at("A long name for few")).toHaveLength(1);
     expect(at("Point")).not.toEqual(before);
   });
+
+  it.each([
+    { axis: "x", options: { x: 0 }, line: /^M[\d.]+,[\d.]+H[\d.]+$/ },
+    { axis: "y", options: { y: 0 }, line: /^M[\d.]+,[\d.]+V[\d.]+$/ },
+  ])(
+    "draws one line and all names when $axis is zero on a log axis",
+    ({ axis, options, line }) => {
+      const names = ["Few", "Many", "Low", "High"];
+      render(ChartSpread, {
+        kind: "quadrants",
+        [`${axis}Scale`]: "log",
+        options: { ...options, names },
+      });
+
+      expect(all("quadrants__line")[0].getAttribute("d")).toMatch(line);
+      const placed = all("labels__label--strong");
+      expect(placed.map((name) => name.textContent?.trim())).toEqual(names);
+      for (const name of placed) {
+        expect(Number(name.getAttribute("x"))).toBeGreaterThan(0);
+        expect(Number(name.getAttribute("y"))).toBeGreaterThan(0);
+      }
+    },
+  );
 });
