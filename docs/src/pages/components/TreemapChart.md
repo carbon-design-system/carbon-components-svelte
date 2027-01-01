@@ -41,6 +41,12 @@ All blocks have one color, as their size says all there is. Set `colors` to poin
 
 <TreemapChart data={spend} value="cost" label="item" format={euros} colors={{ Steel: "error" }} title="What we buy" />
 
+## Highlight
+
+Set `highlight` to the groups or the blocks to talk about. They keep their color and the rest turn gray. A block goes by its label, or by `"group/label"` when two groups have the same one.
+
+<TreemapChart data={spend} value="cost" label="item" group="group" format={euros} highlight={["Energy", "Steel"]} title="Steel costs more than all energy" />
+
 ## Inside a group
 
 Set `root` to a group to show it alone, in its own color. Set it from `select` to go in with a press, and name the way back in `upLabel`.

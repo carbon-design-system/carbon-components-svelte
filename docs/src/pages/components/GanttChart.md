@@ -79,6 +79,12 @@ Set `group` to put the tasks of a workstream together, below its name.
 
 In a chart below 480 pixels, the names are above the bars.
 
+## Highlight
+
+Set `highlight` to the tasks or the workstreams to talk about. Their names are bold and their bars keep their colors. The bars of the rest turn gray.
+
+<GanttChart data={tasks} id="id" label="name" start="start" end="end" progress="done" dependsOn="after" today="2026-12-14" highlight={["power", "test", "connect"]} title="The power line is late, and the press needs it" />
+
 ## Columns
 
 Set `columns` to write fields of the data beside the bars, such as who does a task. A column has a `key`, a `header`, an `align`, and a `format` for numbers. It is after the bars, or between the names and the bars with `place: "start"`. Fill the `cell` slot for anything but text. It gets the `task`, the `column`, the `value`, and the `formattedValue`.
