@@ -71,6 +71,16 @@ export function bollinger(values, period = 20, k = 2) {
 }
 
 /**
+ * The share of the gains, from 0 to 100. A price that never moved has no
+ * side to lean to, so it stays in the middle.
+ * @param {number} gain
+ * @param {number} loss
+ */
+function strength(gain, loss) {
+  return gain + loss === 0 ? 50 : 100 * (gain / (gain + loss));
+}
+
+/**
  * Relative strength index, with Wilder's smoothing, from 0 to 100.
  * @param {ReadonlyArray<number>} values
  * @param {number} [period]
@@ -89,12 +99,12 @@ export function rsi(values, period = 14) {
   }
   gain /= period;
   loss /= period;
-  out[period] = loss === 0 ? 100 : 100 - 100 / (1 + gain / loss);
+  out[period] = strength(gain, loss);
   for (let i = period + 1; i < values.length; i++) {
     const change = values[i] - values[i - 1];
     gain = (gain * (period - 1) + Math.max(change, 0)) / period;
     loss = (loss * (period - 1) + Math.max(-change, 0)) / period;
-    out[i] = loss === 0 ? 100 : 100 - 100 / (1 + gain / loss);
+    out[i] = strength(gain, loss);
   }
   return out;
 }
