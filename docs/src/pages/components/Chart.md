@@ -156,6 +156,8 @@ Time ticks land on calendar boundaries. When hourly ticks span several days, the
 
 Set `yScale` to `"log"` when the values span orders of magnitude. The axis runs between powers of ten around the values above zero. Zero and less have no place on it: nothing is drawn for them, and the tooltip and the data table still write them.
 
+Set `xScale` to `"log"` for the same along an x axis of numbers, such as file sizes. What is zero or less stays out of the plot, and only the data table lists it. Times and categories ignore it.
+
 ### Secondary axis
 
 Set `secondary` to the series that belong on a second y axis, with its own domain. A `ChartAxis` on the right reads it. Use it when two series have different units, and never for two series that share one, since the eye compares their heights.

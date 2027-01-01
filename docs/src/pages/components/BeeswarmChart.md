@@ -14,6 +14,13 @@ keywords: ["distribution", "dot plot", "spread", "strip plot"]
         return { team, score: Math.round(middle + 5 * Math.log(at / (1 - at))) };
       }),
   );
+
+  const runs = Object.entries({ Lint: 9, Build: 55, Deploy: 340 }).flatMap(([step, middle], s) =>
+    Array.from({ length: 40 }, (_, i) => {
+      const at = ((i * 17 + s * 7) % 40) / 40 + 0.0125;
+      return { step, seconds: Math.round(middle * Math.sqrt(at / (1 - at)) * 10) / 10 };
+    }),
+  );
 </script>
 
 ## Basic
@@ -37,6 +44,12 @@ Set `radius` for larger or smaller dots. When a group is too full for its slot, 
 Set `orientation` to `"horizontal"` for long names, or for a narrow place.
 
 <BeeswarmChart data={scores} x="team" y="score" orientation="horizontal" title="Survey score by team" />
+
+## Log scale
+
+Set `yScale` to `"log"` when the values span orders of magnitude, so that the small ones don't end up on one line. The axis has a tick at each power of ten. Zero and less have no place on it: they get no dot, and the statistics in the tooltip and the data table still count them.
+
+<BeeswarmChart data={runs} x="step" y="seconds" yScale="log" title="Run time by step" yTitle="Seconds" />
 
 ## Thresholds
 
