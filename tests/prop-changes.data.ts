@@ -222,7 +222,12 @@ export const SETUPS: Record<string, Setup> = {
   },
   AlluvialChart: {
     props: { data: POINTS, source: "zone", target: "day", value: "load" },
-    to: { data: MORE_POINTS, selected: "east", height: 300 },
+    to: {
+      data: MORE_POINTS,
+      selected: "east",
+      height: 300,
+      highlight: ["west"],
+    },
   },
   ChordDiagram: {
     props: { data: POINTS, source: "zone", target: "day", value: "load" },
