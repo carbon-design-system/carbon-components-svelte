@@ -122,7 +122,7 @@ test("server markup of a fluid invalid date picker is outlined once", async ({
   await context.close();
 });
 
-test("server markup of a fluid range with one status cell keeps the divider off the next cell", async ({
+test("server markup of a fluid range has the bottom lines of the hydrated one", async ({
   page,
   browser,
   baseURL,
@@ -135,10 +135,11 @@ test("server markup of a fluid range with one status cell keeps the divider off 
       .last()
       .evaluate((el) => getComputedStyle(el).borderBlockEndColor);
 
-  // Transparent, as after hydration, not the neutral `$border-strong` line.
+  // Transparent beside an error, whose outline goes around both cells.
   expect(await divider("range-invalid")).toBe(TRANSPARENT);
-  expect(await divider("range-warn")).toBe(TRANSPARENT);
-  expect(await divider("range-neutral")).not.toBe(TRANSPARENT);
+  const neutral = await divider("range-neutral");
+  expect(neutral).not.toBe(TRANSPARENT);
+  expect(await divider("range-warn")).toBe(neutral);
 
   // The range keeps its per-cell outline on the invalid cell.
   const drawn = await outlined(
@@ -146,5 +147,63 @@ test("server markup of a fluid range with one status cell keeps the divider off 
   );
   expect(drawn).toHaveLength(1);
   expect(drawn[0].outlineColor).toBe(RED);
+  await context.close();
+});
+
+test("a fluid range with a warning keeps its bottom line and gets a divider", async ({
+  page,
+}) => {
+  await page.goto("/fluid-date-picker.html");
+  const lines = (id: string) =>
+    page
+      .getByTestId(`fluid-date-picker-${id}`)
+      .locator(".bx--date-picker-container")
+      .evaluateAll((cells) =>
+        cells.map((cell) => {
+          const { borderBlockEndWidth, borderBlockEndColor } =
+            getComputedStyle(cell);
+          const wrapper = cell.querySelector(".bx--date-picker-input__wrapper");
+          if (!wrapper) throw new Error("no field");
+          const divider = getComputedStyle(wrapper, "::after");
+          return {
+            line: `${borderBlockEndWidth} ${borderBlockEndColor}`,
+            divider:
+              divider.content === "none"
+                ? null
+                : [divider.borderBlockEndColor, divider.left, divider.right],
+          };
+        }),
+      );
+
+  const [{ line }] = await lines("range-neutral");
+  const [{ divider }] = await lines("single-invalid");
+  expect(line).not.toContain(TRANSPARENT);
+  expect(divider).not.toBeNull();
+  expect(await lines("range-warn")).toEqual([
+    { line, divider },
+    { line, divider: null },
+  ]);
+  const [invalid, other] = await lines("range-invalid");
+  expect(invalid.divider).toEqual(divider);
+  expect(other.divider).toBeNull();
+});
+
+test("forced colors: each cell of a fluid range with a warning has an edge", async ({
+  browser,
+  baseURL,
+}) => {
+  const context = await browser.newContext({ baseURL, forcedColors: "active" });
+  const page = await context.newPage();
+  await page.goto("/fluid-date-picker.html");
+  const edges = await page
+    .getByTestId("fluid-date-picker-range-warn")
+    .locator(".bx--date-picker-container")
+    .evaluateAll((cells) =>
+      cells.map((cell) => {
+        const { outlineStyle, outlineWidth } = getComputedStyle(cell);
+        return `${outlineWidth} ${outlineStyle}`;
+      }),
+    );
+  expect(edges).toEqual(["1px solid", "1px solid"]);
   await context.close();
 });
