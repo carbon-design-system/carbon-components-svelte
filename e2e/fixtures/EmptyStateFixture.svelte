@@ -14,6 +14,7 @@
   ] as const;
 
   let query = "";
+  let hasFailed = true;
 
   $: results = reports.filter((report) =>
     report.toLowerCase().includes(query.trim().toLowerCase()),
@@ -57,6 +58,17 @@
       <li>{report}</li>
     {/each}
   </ul>
+  <section aria-label="Usage">
+    {#if hasFailed}
+      <EmptyState
+        kind="error"
+        retryText="Load usage again"
+        on:retry={() => (hasFailed = false)}
+      />
+    {:else}
+      <a href="#usage">Usage by service</a>
+    {/if}
+  </section>
   <div role="status" data-testid="status">
     {#if results.length === 0}
       <EmptyState

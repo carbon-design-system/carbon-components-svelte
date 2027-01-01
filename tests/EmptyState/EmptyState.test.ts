@@ -1,6 +1,8 @@
-import { render, screen } from "@testing-library/svelte";
+import { render, screen, waitFor } from "@testing-library/svelte";
+import { tick } from "svelte";
 import EmptyStateComponent from "../../src/EmptyState/EmptyState.svelte";
 import { user } from "../utils/user";
+import EmptyStateFocus from "./EmptyState.focus.test.svelte";
 import EmptyStateKind from "./EmptyState.kind.test.svelte";
 import EmptyStateKindTranslate from "./EmptyState.kind.translate.test.svelte";
 import EmptyState from "./EmptyState.test.svelte";
@@ -211,6 +213,54 @@ describe("EmptyState", () => {
       expect(screen.getByText(/Connect to the internet/)).toHaveClass(
         "bx--empty-state__subtitle",
       );
+    });
+  });
+
+  describe("focus after its button is gone", () => {
+    const gone = () =>
+      waitFor(() => expect(screen.queryByRole("heading")).toBeNull());
+
+    it.each(["Retry", "Last month"])(
+      "moves to the closest element that is left after %s",
+      async (name) => {
+        render(EmptyStateFocus, {
+          load: () => new Promise<void>((resolve) => setTimeout(resolve, 20)),
+        });
+
+        await user.click(screen.getByRole("button", { name }));
+        await gone();
+
+        const region = screen.getByRole("region", { name: "Reports" });
+        await waitFor(() => expect(region).toHaveFocus());
+
+        await user.tab();
+        expect(screen.getByRole("link")).toHaveFocus();
+        expect(region).not.toHaveAttribute("tabindex");
+      },
+    );
+
+    it("stays where the page or the user put it", async () => {
+      const { unmount } = render(EmptyStateFocus, {
+        loaded: () => screen.getByLabelText("Search").focus(),
+      });
+      await user.click(screen.getByRole("button", { name: "Retry" }));
+      await gone();
+      expect(screen.getByLabelText("Search")).toHaveFocus();
+      unmount();
+
+      let finish = () => {};
+      render(EmptyStateFocus, {
+        load: () =>
+          new Promise<void>((resolve) => {
+            finish = resolve;
+          }),
+      });
+      await user.click(screen.getByRole("button", { name: "Retry" }));
+      await user.click(document.body);
+      finish();
+      await gone();
+      await tick();
+      expect(document.body).toHaveFocus();
     });
   });
 });

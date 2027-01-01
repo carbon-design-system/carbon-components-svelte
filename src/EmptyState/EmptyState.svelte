@@ -124,8 +124,9 @@
    */
   export let headingLevel = undefined;
 
-  import { createEventDispatcher, getContext } from "svelte";
+  import { createEventDispatcher, getContext, tick } from "svelte";
   import Button from "../Button/Button.svelte";
+  import { focusIsFree, focusQuietly } from "../utils/focus.js";
   import { getTranslateContext } from "../utils/translate-context.js";
 
   const dispatch = createEventDispatcher();
@@ -203,6 +204,65 @@
   }));
 
   /**
+   * A press on Retry or on a suggestion often removes its button, at once or
+   * after a request. Focus then goes to the closest element that is left.
+   * @param {HTMLElement} node - The element around the button
+   * @param {boolean} isOwn - Whether the button isn't one of the page
+   */
+  function keepFocus(node, isOwn) {
+    let enabled = isOwn;
+    /** @type {HTMLElement[]} */
+    let around = [];
+
+    function onClick() {
+      around = [];
+      let parent = enabled ? node.parentElement : null;
+      while (parent && parent !== document.body) {
+        around.push(parent);
+        parent = parent.parentElement;
+      }
+    }
+
+    function onFocusOut() {
+      // Chrome also fires it for a button that leaves the page.
+      queueMicrotask(() => {
+        if (node.isConnected && !node.contains(document.activeElement))
+          around = [];
+      });
+    }
+
+    // Capture: the button can be gone by the time its own click gets here.
+    node.addEventListener("click", onClick, true);
+    node.addEventListener("focusout", onFocusOut);
+    return {
+      /** @param {boolean} next */
+      update(next) {
+        enabled = next;
+      },
+      destroy() {
+        node.removeEventListener("click", onClick, true);
+        node.removeEventListener("focusout", onFocusOut);
+        if (around.length > 0) tick().then(() => focusClosest(around));
+      },
+    };
+  }
+
+  /** @param {HTMLElement[]} elements */
+  function focusClosest(elements) {
+    const target = elements.find((element) => element.isConnected);
+    if (!target || !focusIsFree(null)) return;
+    if (!target.hasAttribute("tabindex")) {
+      target.tabIndex = -1;
+      target.addEventListener(
+        "blur",
+        () => target.removeAttribute("tabindex"),
+        { once: true },
+      );
+    }
+    focusQuietly(target, { preventScroll: true });
+  }
+
+  /**
    * @param {number | undefined} count
    * @param {typeof resultsText} textOf
    * @param {typeof translateWithId} translate
@@ -243,7 +303,7 @@
   {#if rows.length > 0}
     <ul class:bx--empty-state__suggestions={true}>
       {#each rows as { suggestion, number, results } (suggestion.id)}
-        <li>
+        <li use:keepFocus={true}>
           <button
             type="button"
             class:bx--empty-state__suggestion={true}
@@ -268,7 +328,7 @@
     </ul>
   {/if}
   {#if $$slots.default || retry}
-    <div class:bx--empty-state__actions={true}>
+    <div class:bx--empty-state__actions={true} use:keepFocus={!$$slots.default}>
       <slot>
         {#if retry}
           <Button

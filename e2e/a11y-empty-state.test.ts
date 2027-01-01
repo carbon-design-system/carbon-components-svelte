@@ -36,4 +36,19 @@ test.describe("EmptyState a11y", () => {
     await expect(status).toBeEmpty();
     await expect(page.getByRole("listitem")).toHaveCount(2);
   });
+
+  // A real click lets Svelte update between two listeners, which one from
+  // a unit test doesn't.
+  test("moves focus to the region when Retry removes its button", async ({
+    page,
+  }) => {
+    await page.goto("/empty-state.html");
+    await page.getByRole("button", { name: "Load usage again" }).click();
+
+    await expect(page.getByRole("region", { name: "Usage" })).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(
+      page.getByRole("link", { name: "Usage by service" }),
+    ).toBeFocused();
+  });
 });
