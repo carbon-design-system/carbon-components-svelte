@@ -55,6 +55,19 @@ describe("DataTable groupBy", () => {
     expect(body()).toEqual([`Americas 3 | ${americas}`, `EMEA 2 | ${emea}`]);
   });
 
+  it("counts values that aren't saved in the totals, not in their order", async () => {
+    const { rerender } = render(DataTableRowGroups, {
+      sortKey: "plan",
+      sortDirection: "ascending",
+      collapsedGroups: ["Americas", "EMEA"],
+      changes: { br: { plan: 5 } },
+    });
+    expect(body()).toEqual(["EMEA 2 | $60", "Americas 3 | $45"]);
+
+    await rerender({ changes: {} });
+    expect(body()).toEqual(["EMEA 2 | $60", "Americas 3 | $90"]);
+  });
+
   it("collapses one group, and all of them", async () => {
     const onGroup = vi.fn();
     const { component } = render(DataTableRowGroups, { onGroup });

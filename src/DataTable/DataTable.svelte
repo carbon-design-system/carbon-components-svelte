@@ -2453,17 +2453,30 @@
 
   /** Counts `refreshRow` and `refreshCells`, which can change a total. */
   let refreshCount = 0;
-  $: groupTotals = totalsByGroup(groups, visibleHeaders, refreshCount);
+  $: groupTotals = totalsByGroup(groups, visibleHeaders, changes, refreshCount);
+
+  /**
+   * @param {ReadonlyArray<Row>} rows
+   * @param {Record<string, Record<string, DataTableValue>>} changes
+   * @returns {ReadonlyArray<Row>}
+   */
+  function withRowChanges(rows, changes) {
+    return rows.some((row) => changes?.[row.id])
+      ? rows.map((row) => withChanges(row, changes[row.id]))
+      : rows;
+  }
 
   /**
    * @param {ReadonlyArray<RowGroup<Row>>} groups
    * @param {ReadonlyArray<DataTableHeader<Row>>} headers
+   * @param {Record<string, Record<string, DataTableValue>>} changes
    * @param {number} _refreshCount
    * @returns {Map<string, Record<string, DataTableValue>>}
    */
-  function totalsByGroup(groups, headers, _refreshCount) {
+  function totalsByGroup(groups, headers, changes, _refreshCount) {
     return new Map(
       groups.map((group) => {
+        const shown = withRowChanges(group.rows, changes);
         /** @type {Record<string, DataTableValue>} */
         const totals = {};
         for (const header of headers) {
@@ -2471,7 +2484,7 @@
           totals[header.key] = summarizeColumn(
             header.key,
             header.summary,
-            group.rows,
+            shown,
           );
         }
         return [group.id, totals];
@@ -4039,7 +4052,10 @@
               on:select={({ detail }) => selectGroup(row, detail.selected)}
             >
               <svelte:fragment slot="heading">
-                <slot name="groupHeading" group={row.name} rows={row.rows}
+                <slot
+                  name="groupHeading"
+                  group={row.name}
+                  rows={withRowChanges(row.rows, changes)}
                   ><bdi>{row.name || translateWithId("noGroup")}</bdi>
                   <span class:bx--table-row-group__count={true}
                     >{row.rows.length}</span
@@ -4054,7 +4070,7 @@
                   {value}
                   {text}
                   group={row.name}
-                  rows={row.rows}
+                  rows={withRowChanges(row.rows, changes)}
                   >{#if text}
                     {#if header.kind === "number"}
                       <bdi
