@@ -327,6 +327,11 @@
     "bx--viz-winloss__result"
   ],
   "viz-prices.html": ["bx--viz-zoom__track"],
+  "viz-run-strip.html": [
+    "bx--viz-run-strip__now",
+    "bx--viz-run-strip__run",
+    "bx--viz-run-strip__wait"
+  ],
   "viz-small-graphics.html": [
     "bx--viz-heat-strip__cell",
     "bx--viz-uptime__period",
