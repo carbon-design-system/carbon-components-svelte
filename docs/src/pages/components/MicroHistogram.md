@@ -1,6 +1,6 @@
 ---
 components: ["MicroHistogram"]
-description: Micro histogram shows the shape of a distribution in the space of a table cell, with an optional marker for one reading.
+description: Micro histogram shows the shape of a distribution in the space of a table cell, with an optional marker for one reading or a range.
 ---
 
 <script>
@@ -63,6 +63,15 @@ Set `marker` to a value, such as the current reading. It is drawn as a tick, and
   <MicroHistogram values={latencies} marker={240} color="error" label="Latency, this request" />
 </Stack>
 
+### Range
+
+Set `marker` to two values to mark what lies between them, such as the range of a filter. `null` is an open end, so `[200, null]` is from 200 on. The bins it overlaps keep full strength, with a tick at each end that isn't open.
+
+<Stack gap={5}>
+  <MicroHistogram values={latencies} marker={[40, 120]} label="Latency, the requests shown" />
+  <MicroHistogram values={latencies} marker={[200, null]} label="Latency, the requests shown" />
+</Stack>
+
 ## Color
 
 Set `color` to a semantic name, a categorical index from 1 to 14, a viz token name, or any CSS color.
@@ -116,4 +125,4 @@ Share one `domain` across the rows so the shapes compare.
 
 ## Accessibility
 
-With a `label`, the graphic is announced as an image named with the label, the range, and the marker, such as "Latency, this request: range 0–400, marker 60". Set `translations` to translate the words "range" and "marker", and `format` to control how the numbers are written. Without a label it is hidden from assistive technology.
+With a `label`, the graphic is announced as an image named with the label, the range, and the marker, such as "Latency, this request: range 0–400, marker 60". A marked range is read as "marker 40–120", and one with an open end as "marker ≥ 200". Set `translations` to translate the words "range" and "marker", and `format` to control how the numbers are written. Without a label it is hidden from assistive technology.
