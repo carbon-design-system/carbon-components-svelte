@@ -32,3 +32,52 @@ test("nothing covers the AI label of a fluid field", async ({ page }) => {
   await expect(buttons).toHaveCount(FIELDS);
   expect(await coveredCorners(buttons)).toEqual(Array(FIELDS).fill(0));
 });
+
+test("the revert button is centered on the AI label and covers no icon", async ({
+  page,
+}) => {
+  const buttons = page
+    .getByTestId("revert")
+    .locator(".bx--field-decorator button");
+  await expect(buttons).toHaveCount(FIELDS);
+  expect(await coveredCorners(buttons)).toEqual(Array(FIELDS).fill(0));
+
+  const [labels, reverts] = await Promise.all(
+    ["label", "revert"].map((column) =>
+      page
+        .getByTestId(column)
+        .locator(".bx--field-decorator button")
+        .evaluateAll((nodes) =>
+          nodes.map((node) => {
+            const field = node.closest("[data-testid] > *");
+            if (!field) throw new Error("no field");
+            const { x, y } = field.getBoundingClientRect();
+            const box = node.getBoundingClientRect();
+            const overlaps = [...field.querySelectorAll("svg")].filter(
+              (icon) => {
+                const at = icon.getBoundingClientRect();
+                return (
+                  !node.contains(icon) &&
+                  at.left < box.right &&
+                  at.right > box.left &&
+                  at.top < box.bottom &&
+                  at.bottom > box.top
+                );
+              },
+            );
+            return {
+              center: [
+                Math.round(box.x + box.width / 2 - x),
+                Math.round(box.y + box.height / 2 - y),
+              ],
+              overlaps: overlaps.length,
+            };
+          }),
+        ),
+    ),
+  );
+  expect(reverts).toEqual(labels);
+  expect(reverts.map(({ overlaps }) => overlaps)).toEqual(
+    Array(FIELDS).fill(0),
+  );
+});
