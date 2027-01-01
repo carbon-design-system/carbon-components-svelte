@@ -18,6 +18,9 @@
 
   /** Specify how many columns from the start hold text. The others hold numbers. */
   export let textColumns = 1;
+
+  // Two columns can have the same name.
+  $: heads = columns.map((name, index) => ({ name, index }));
 </script>
 
 <!-- Focusable so a keyboard can scroll a table taller than the chart. -->
@@ -32,9 +35,12 @@
   <table class:bx--data-table={true} class:bx--data-table--short={true}>
     <thead>
       <tr>
-        {#each columns as column, i (column)}
-          <th scope="col" class:bx--viz-data-table__number={i >= textColumns}>
-            <div class:bx--table-header-label={true}>{column}</div>
+        {#each heads as { name, index } (index)}
+          <th
+            scope="col"
+            class:bx--viz-data-table__number={index >= textColumns}
+          >
+            <div class:bx--table-header-label={true}>{name}</div>
           </th>
         {/each}
       </tr>
@@ -43,9 +49,9 @@
       {#each rows as row (row.key)}
         <tr>
           <th scope="row">{row.name}</th>
-          {#each row.cells as cell, i (columns[i + 1])}
-            <td class:bx--viz-data-table__number={i + 1 >= textColumns}
-              >{cell}</td
+          {#each heads.slice(1) as { index } (index)}
+            <td class:bx--viz-data-table__number={index >= textColumns}
+              >{row.cells[index - 1]}</td
             >
           {/each}
         </tr>
