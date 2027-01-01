@@ -157,3 +157,41 @@ test("the message of an inline field moves neither its label nor the field", asy
     }
   }
 });
+
+for (const dir of ["ltr", "rtl"])
+  test(`an inline Select stands where an inline Dropdown does in ${dir}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1100, height: 900 });
+    await page.goto("/inline-long-values.html");
+    await page.evaluate((direction) => {
+      document.documentElement.dir = direction;
+    }, dir);
+    const places = (selector: string) =>
+      page
+        .getByTestId("pairs")
+        .locator(selector)
+        .evaluateAll((nodes) =>
+          nodes.map((node) => {
+            const { left, width } = node.getBoundingClientRect();
+            return [left, width];
+          }),
+        );
+    for (const [dropdown, select] of [
+      [
+        ".bx--list-box__wrapper--inline > .bx--label",
+        ".bx--select--inline > .bx--label",
+      ],
+      [".bx--list-box", ".bx--select-input"],
+    ]) {
+      const expected = await places(dropdown);
+      const actual = await places(select);
+      expect(actual).toHaveLength(56);
+      expect(expected).toHaveLength(56);
+      // A native select rounds the width of its text.
+      const apart = actual.map((box, index) =>
+        Math.max(...box.map((side, i) => Math.abs(side - expected[index][i]))),
+      );
+      expect.soft(Math.max(...apart), select).toBeLessThan(1.01);
+    }
+  });
