@@ -50,7 +50,7 @@
   import { toAccessor } from "../utils/accessor.js";
   import { buildBars } from "./bar-geometry.js";
   import { CHART_CONTEXT } from "./context.js";
-  import { extentOf, holdExtent } from "./extent.js";
+  import { holdExtent, reachOf } from "./extent.js";
   import { datumAt, lowEndOf, pickGroups, yScaleOf } from "./model.js";
 
   /** @type {import("./context.js").ChartContext<any>} */
@@ -77,7 +77,7 @@
   });
   $: for (const axis of /** @type {const} */ (["y", "y2"])) {
     extents[axis].set(
-      extentOf(
+      reachOf(
         ranges
           .filter(({ group }) => (group.axis === "y2" ? "y2" : "y") === axis)
           .flatMap(({ low, high }) => [low, high]),

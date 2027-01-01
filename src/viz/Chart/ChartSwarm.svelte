@@ -20,7 +20,7 @@
   import { getContext, onMount } from "svelte";
   import ChartSlotGroups from "./ChartSlotGroups.svelte";
   import { CHART_CONTEXT } from "./context.js";
-  import { extentOf, holdExtent } from "./extent.js";
+  import { holdExtent, reachOf } from "./extent.js";
   import { buildSwarms } from "./swarm-geometry.js";
 
   /** @type {import("./context.js").ChartContext<any>} */
@@ -29,7 +29,7 @@
   const extent = holdExtent(includeY);
   onMount(() => () => extent.set(null));
 
-  $: extent.set(extentOf(swarms.flatMap((swarm) => swarm.values)));
+  $: extent.set(reachOf(swarms.flatMap((swarm) => swarm.values)));
   // Depends on the swarms and the scales only, so hover never places a dot.
   $: shapes = buildSwarms(swarms, $scales, { radius, padding });
   $: flipped = $scales.horizontal;

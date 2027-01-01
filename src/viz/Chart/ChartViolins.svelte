@@ -31,7 +31,7 @@
   import { hasShape } from "../utils/spread.js";
   import ChartSlotGroups from "./ChartSlotGroups.svelte";
   import { CHART_CONTEXT } from "./context.js";
-  import { extentOf, holdExtent } from "./extent.js";
+  import { holdExtent, reachOf } from "./extent.js";
   import { buildSwarms } from "./swarm-geometry.js";
   import { buildViolins } from "./violin-geometry.js";
 
@@ -41,7 +41,7 @@
   const extent = holdExtent(includeY);
   onMount(() => () => extent.set(null));
 
-  $: extent.set(extentOf(violins.flatMap((violin) => violin.values)));
+  $: extent.set(reachOf(violins.flatMap((violin) => violin.values)));
   // Depends on the violins and the scales only, so hover never rebuilds one.
   $: shapes = [
     ...buildViolins(
