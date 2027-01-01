@@ -43,10 +43,12 @@ function handleFontsLoaded() {
 }
 
 /**
+ * Calls `update` each time fonts arrive: text measured before has another
+ * width then, in a box that may keep its own.
  * @param {() => void} update
  * @returns {() => void}
  */
-function onFontsLoaded(update) {
+export function onFontsLoaded(update) {
   if (mounted.size === 0) {
     document.fonts?.addEventListener("loadingdone", handleFontsLoaded);
   }
@@ -92,12 +94,13 @@ function readRoom(style) {
  */
 function createMeasure({ font, spacing }) {
   const context = /** @type {CanvasRenderingContext2D} */ (pen);
-  context.font = font;
   /** @type {Map<string, number>} */
   const widths = new Map();
   return (text) => {
     let width = widths.get(text);
     if (width === undefined) {
+      // All texts share the canvas, and a caller can keep this function.
+      context.font = font;
       width = context.measureText(text).width + spacing * text.length;
       widths.set(text, width);
     }

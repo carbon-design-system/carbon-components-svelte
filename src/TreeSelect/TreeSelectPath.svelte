@@ -15,7 +15,7 @@
   export let fitsText = false;
 
   import { onMount } from "svelte";
-  import { createTextMeasure } from "../utils/clamp-middle.js";
+  import { createTextMeasure, onFontsLoaded } from "../utils/clamp-middle.js";
   import { hasRtlLetters } from "../utils/rtl-letters.js";
   import { observeResize } from "../utils/shared-observer.js";
   import { CUT, firstFittingName, SEPARATOR } from "./fit-path.js";
@@ -23,16 +23,27 @@
   /** @type {null | HTMLSpanElement} */
   let ref = null;
   let room = 0;
+  /** @type {null | ((text: string) => number)} */
+  let measure = null;
+
+  function readFont() {
+    if (ref) measure = createTextMeasure(ref);
+  }
 
   onMount(() => {
     if (!ref) return;
-    return observeResize(ref, ({ contentRect }) => {
+    const stopResize = observeResize(ref, ({ contentRect }) => {
       room = contentRect.width;
+      readFont();
     });
+    const stopFonts = onFontsLoaded(readFont);
+    return () => {
+      stopResize();
+      stopFonts();
+    };
   });
 
-  $: first =
-    ref && room > 0 ? firstFittingName(names, room, createTextMeasure(ref)) : 0;
+  $: first = measure && room > 0 ? firstFittingName(names, room, measure) : 0;
   $: last = names[names.length - 1] ?? "";
   $: above = names
     .slice(first, -1)

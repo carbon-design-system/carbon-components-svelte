@@ -5,6 +5,9 @@ interface ClampMiddleOptions {
   from?: string | number;
 }
 
+/** Calls `update` each time fonts arrive. Returns a function that stops it. */
+export function onFontsLoaded(update: () => void): () => void;
+
 /** Measures text as `node` would show it, on one line. */
 export function createTextMeasure(node: HTMLElement): (text: string) => number;
 
