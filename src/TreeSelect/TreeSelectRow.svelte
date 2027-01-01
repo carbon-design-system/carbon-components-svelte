@@ -97,6 +97,7 @@
   import BuiltinWarningFilled from "../icons/WarningFilled.svelte";
   import { getIconContext } from "../utils/icon-context.js";
   import { overflowTitle } from "../utils/overflow-title.js";
+  import { hasRtlLetters } from "../utils/rtl-letters.js";
   import { toAriaChecked } from "../utils/tree-aria-checked.js";
 
   const {
@@ -125,6 +126,7 @@
   }
 
   $: disabled = Boolean(row.node.disabled);
+  $: ltrText = hasRtlLetters(text) ? undefined : "";
   $: checkboxId = `checkbox-${treeId}-${ordinal}`;
   // Literal strings, not booleans: Svelte 3 and 4 write a spread `true` as a
   // bare attribute on the server.
@@ -234,6 +236,7 @@
             ? "true"
             : undefined}
           class:bx--checkbox-label={true}
+          data-ltr-text={ltrText}
         >
           <span id="{optionId}-text" class:bx--checkbox-label-text={true}
             ><ListBoxOptionText {text} {indices} description={place} /></span
@@ -245,7 +248,8 @@
         id="{optionId}-text"
         use:labelTitle={text}
         class:bx--tree-select__label={true}
-        ><span><ListBoxOptionText {text} {indices} description={place} /></span
+        ><span data-ltr-text={ltrText}
+          ><ListBoxOptionText {text} {indices} description={place} /></span
         ></span
       >
       {#if column && row.expandable}

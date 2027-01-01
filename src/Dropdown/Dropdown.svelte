@@ -1695,6 +1695,10 @@
                     <ListBoxMenuItem
                       id={optionId}
                       active={shownId === item.id}
+                      data-ltr-text={$$slots.default ||
+                      hasRtlLetters(itemToString(item))
+                        ? undefined
+                        : ""}
                       disabled={item.disabled}
                       aria-setsize={menuItems.length}
                       aria-posinset={actualIndex + 1}
@@ -1839,6 +1843,10 @@
                   <ListBoxMenuItem
                     id={optionId}
                     active={shownId === item.id}
+                    data-ltr-text={$$slots.default ||
+                    hasRtlLetters(itemToString(item))
+                      ? undefined
+                      : ""}
                     disabled={item.disabled}
                     data-virtual-index={isMeasured ? rowIndex : undefined}
                     on:click={(event) => {

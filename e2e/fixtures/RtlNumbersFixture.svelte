@@ -2,6 +2,7 @@
   import {
     Breadcrumb,
     BreadcrumbItem,
+    ComboBox,
     CopyText,
     Dropdown,
     MultiSelect,
@@ -22,6 +23,22 @@
   const types = ["default", "inline"] as const;
 </script>
 
+{#if new URLSearchParams(location.search).has("open")}
+  {@const items = [...values, "3 / 4"].map((text) => ({ id: text, text }))}
+  <div class="open">
+    <Dropdown open labelText="Name" {items} />
+    <ComboBox open labelText="Name" {items} />
+    <MultiSelect open labelText="Name" {items} />
+    <MultiSelect open wrapOptions labelText="Name" {items} />
+    <TreeSelect open labelText="Name" nodes={items} />
+    <TreeSelect open labelText="Name" nodes={items} selectionMode="checkbox" />
+    <Dropdown
+      open
+      labelText="Name"
+      items={items.map((item) => ({ ...item, description: item.text }))}
+    />
+  </div>
+{/if}
 <div class="page">
   {#each texts as text (text)}
     <div class="row">
@@ -90,6 +107,13 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 8px;
+  }
+
+  .open {
+    display: grid;
+    grid-template-columns: repeat(3, 180px);
+    gap: 220px 16px;
+    margin-block-end: 220px;
   }
 
   .fields {

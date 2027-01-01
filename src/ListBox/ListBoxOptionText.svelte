@@ -23,16 +23,20 @@
   export let reason = false;
 
   import { overflowTitle } from "../utils/overflow-title.js";
+  import { hasRtlLetters } from "../utils/rtl-letters.js";
   import ListBoxMatch from "./ListBoxMatch.svelte";
 </script>
 
 {#if description}
-  <span class:bx--list-box__option-text={true} use:overflowTitle
-    ><ListBoxMatch {text} {indices} /></span
+  <span
+    class:bx--list-box__option-text={true}
+    data-ltr-text={hasRtlLetters(text) ? undefined : ""}
+    use:overflowTitle><ListBoxMatch {text} {indices} /></span
   >
   <span
     class:bx--list-box__option-description={true}
     class:bx--list-box__option-description--reason={reason}
+    data-ltr-text={hasRtlLetters(description) ? undefined : ""}
     use:overflowTitle>{description}</span
   >
 {:else}

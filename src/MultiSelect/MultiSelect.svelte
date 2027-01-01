@@ -2727,6 +2727,10 @@
                               ? "true"
                               : undefined}
                             class:bx--checkbox-label={true}
+                            data-ltr-text={$$slots.default ||
+                            hasRtlLetters(String(optionLabel))
+                              ? undefined
+                              : ""}
                           >
                             <span class:bx--checkbox-label-text={true}>
                               <slot
@@ -2873,6 +2877,10 @@
                             ? "true"
                             : undefined}
                           class:bx--checkbox-label={true}
+                          data-ltr-text={$$slots.default ||
+                          hasRtlLetters(String(optionLabel))
+                            ? undefined
+                            : ""}
                         >
                           <span class:bx--checkbox-label-text={true}>
                             <slot
