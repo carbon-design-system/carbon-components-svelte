@@ -723,7 +723,7 @@ $ai-label-sizes: (
     .#{$prefix}--date-picker-input__wrapper--ai-label
     .#{$prefix}--date-picker__input,
   .#{$prefix}--date-picker--fluid
-    .#{$prefix}--date-picker
+    .#{$prefix}--date-picker:not(.#{$prefix}--date-picker--range)
     .#{$prefix}--date-picker-container.#{$prefix}--date-picker--fluid--readonly
     .#{$prefix}--date-picker-input__wrapper--ai-label
     .#{$prefix}--date-picker__input {
