@@ -48,6 +48,12 @@ Only where a flow starts has a color. Set `colors` to give any name a color, wit
 
 <AlluvialChart data={flows} source="from" target="to" value="count" colors={{ Customer: "gray", Installer: "gray", "Own service": "gray", Seal: "red" }} title="What happens to seals" subtitle="Claims in 2026" />
 
+## Highlight
+
+Set `highlight` to the names to talk about. They have a color, with the flows that reach and leave them, and the rest turn gray.
+
+<AlluvialChart data={flows} source="from" target="to" value="count" highlight={["Seal"]} title="Most seals are replaced" subtitle="Claims in 2026" />
+
 ## Select
 
 Set `selectable` to select a name. The `select` event has its `links`, each with its `rows`.
