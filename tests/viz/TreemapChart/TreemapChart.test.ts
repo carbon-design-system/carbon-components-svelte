@@ -39,6 +39,40 @@ describe("TreemapChart", () => {
     expect(screen.queryByRole("button", { name: "Platform" })).toBeNull();
   });
 
+  it("turns all but a group or a block gray, also in the legend", async () => {
+    const GRAY = "var(--cds-border-strong-01)";
+    const { rerender } = render(TreemapChart, {
+      options: { highlight: ["Data"] },
+    });
+    const grays = () => blocks().map((block) => colorOf(block) === GRAY);
+    const key = (name: string) =>
+      screen.getByRole("button", { name }).outerHTML.includes(GRAY);
+
+    expect(grays()).toEqual([true, true, false, true]);
+    expect([key("Platform"), key("Data")]).toEqual([true, false]);
+
+    await rerender({ options: { highlight: ["Platform/Storage"] } });
+    expect(grays()).toEqual([true, false, true, true]);
+    expect([key("Platform"), key("Data")]).toEqual([false, true]);
+
+    await rerender({
+      options: { highlight: ["Storage"], group: undefined },
+    });
+    expect(grays()).toEqual([true, true, false, true]);
+  });
+
+  it("leaves the colors for a typo, and gray when the group is hidden", async () => {
+    const GRAY = "var(--cds-border-strong-01)";
+    const grays = () => blocks().map((block) => colorOf(block) === GRAY);
+    const { rerender } = render(TreemapChart, {
+      options: { highlight: ["Dat"] },
+    });
+    expect(grays()).toEqual([false, false, false, false]);
+
+    await rerender({ options: { highlight: ["Data"] }, hidden: ["Data"] });
+    expect(grays()).toEqual([true, true, true]);
+  });
+
   it("goes from block to block with the keys, and selects one", async () => {
     const onselect = vi.fn();
     render(TreemapChart, { options: { selectable: true }, onselect });

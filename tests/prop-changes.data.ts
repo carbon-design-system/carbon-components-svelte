@@ -357,7 +357,12 @@ export const SETUPS: Record<string, Setup> = {
   },
   TreemapChart: {
     props: { data: POINTS, value: "load", label: "day", group: "zone" },
-    to: { data: MORE_POINTS, root: "west", hidden: ["east"] },
+    to: {
+      data: MORE_POINTS,
+      root: "west",
+      hidden: ["east"],
+      highlight: ["west"],
+    },
   },
   BumpChart: {
     props: { data: POINTS, x: "day", y: "load", series: "zone" },

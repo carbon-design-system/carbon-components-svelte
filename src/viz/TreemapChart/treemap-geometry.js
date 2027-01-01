@@ -90,3 +90,24 @@ function inset(from, size, groupFrom, groupSize, whole, gap) {
     to - room(to, whole, groupFrom + groupSize),
   ];
 }
+
+/**
+ * @template T
+ * @param {ReadonlyArray<T>} rows
+ * @param {ReadonlySet<string>} names
+ * @param {Pick<import("../utils/sum-parts.js").PartOptions<T>, "label" | "group">} options
+ * @returns {Set<string>}
+ */
+export function markedGroups(rows, names, { label, group }) {
+  /** @type {Set<string>} */
+  const marked = new Set();
+  if (names.size === 0) return marked;
+  for (const [i, row] of rows.entries()) {
+    const key = group ? String(group(row, i) ?? "") : "";
+    const name = String(label(row, i));
+    if (names.has(key) || names.has(name) || names.has(`${key}/${name}`)) {
+      marked.add(key);
+    }
+  }
+  return marked;
+}

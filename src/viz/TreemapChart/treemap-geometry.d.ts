@@ -25,3 +25,10 @@ export function buildTreemap<T>(
   rows: ReadonlyArray<T>,
   options: TreemapOptions<T>,
 ): Treemap<T>;
+
+/** The groups with a name in `names`: their own, or that of a block. Without groups, the one of all blocks is `""`. */
+export function markedGroups<T>(
+  rows: ReadonlyArray<T>,
+  names: ReadonlySet<string>,
+  options: Pick<PartOptions<T>, "label" | "group">,
+): Set<string>;
