@@ -45,6 +45,28 @@ test.describe("viz donut, heatmap and histogram", () => {
     expect(new Set(tops).size).toBe(1);
   });
 
+  test("bins stay apart in forced colors", async ({ page }) => {
+    await page.emulateMedia({ forcedColors: "active" });
+    const gaps = await page.getByTestId("histogram").evaluate((node) =>
+      [...node.querySelectorAll(".bx--viz-bars rect")].flatMap(
+        (bar, i, bars) => {
+          const next = bars[i + 1];
+          if (!next) return [];
+          const { stroke, strokeWidth } = getComputedStyle(bar);
+          const outline =
+            stroke === "none" ? 0 : Number.parseFloat(strokeWidth);
+          return [
+            next.getBoundingClientRect().left -
+              bar.getBoundingClientRect().right -
+              outline,
+          ];
+        },
+      ),
+    );
+    expect(gaps.length).toBeGreaterThan(5);
+    expect(Math.min(...gaps)).toBeGreaterThan(0.9);
+  });
+
   test("a ring that loads in a narrow box has the size of the loaded one", async ({
     page,
   }) => {
