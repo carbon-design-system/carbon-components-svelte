@@ -125,7 +125,7 @@ Set `selectable` to make each task a button, such as to show its details in a pa
 
 ## Toolbar
 
-Set `toolbar` for a CSV download and fullscreen.
+Set `toolbar` for a table view, a CSV download and fullscreen. Bind `view` to switch to the table yourself.
 
 <GanttChart data={tasks} id="id" label="name" group="stream" start="start" end="end" progress="done" dependsOn="after" today="2026-12-14" toolbar title="Plan" />
 

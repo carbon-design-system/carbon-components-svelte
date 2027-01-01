@@ -85,7 +85,7 @@ Set `loading` while the data is on its way, and `error` when it could not load. 
 
 ## Toolbar
 
-Set `toolbar` for a CSV download and fullscreen.
+Set `toolbar` for a table view, a CSV download and fullscreen. Bind `view` to switch to the table yourself.
 
 <StatusGrid data={porto} id="id" label="name" state="state" {states} toolbar title="Presses in Porto" />
 
