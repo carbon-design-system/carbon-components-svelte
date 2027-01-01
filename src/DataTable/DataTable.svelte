@@ -2887,7 +2887,10 @@
    * @type {(header: DataTableHeader<Row>) => string | undefined}
    */
   $: columnStyle = sized
-    ? (header) => `width: ${columnWidth(header, widths)}`
+    ? (header) =>
+        header.key === EDIT
+          ? undefined
+          : `width: ${columnWidth(header, widths)}`
     : formatHeaderWidth;
   $: headerStyle = sized ? () => undefined : formatHeaderWidth;
   /** @type {(header: DataTableHeader<Row>) => { width?: number; min: number; max: number } | undefined} */
