@@ -2980,7 +2980,11 @@
     <div id={warnId} class:bx--form-requirement={true}>{warnText || ""}</div>
   {/if}
   {#if selectionDisplay === "tags" && selectedTagItems.length > 0}
-    <div bind:this={selectedTagsRef} class:bx--multi-select__tags={true}>
+    <div
+      bind:this={selectedTagsRef}
+      class:bx--multi-select__tags={true}
+      class:bx--multi-select__tags--collapse={tagOverflow === "collapse"}
+    >
       <TagSet
         id="{id}-tags"
         navigation="roving"

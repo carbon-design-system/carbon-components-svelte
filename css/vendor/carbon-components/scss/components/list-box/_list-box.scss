@@ -51,9 +51,10 @@ $list-box-width: 100%;
       max-width: none;
     }
 
-    // ccs: helper text sits under the field too, like the message.
+    // ccs: helper text and tags sit under the field too, like the message.
     .#{$prefix}--form-requirement,
-    .#{$prefix}--form__helper-text {
+    .#{$prefix}--form__helper-text,
+    > .#{$prefix}--multi-select__tags {
       grid-column: 2;
     }
   }
@@ -65,7 +66,8 @@ $list-box-width: 100%;
     column-gap: 0;
 
     > .#{$prefix}--form-requirement,
-    > .#{$prefix}--form__helper-text {
+    > .#{$prefix}--form__helper-text,
+    > .#{$prefix}--multi-select__tags {
       grid-column: 1;
     }
   }

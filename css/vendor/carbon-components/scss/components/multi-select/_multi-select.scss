@@ -368,6 +368,31 @@
   .#{$prefix}--multi-select__tags {
     margin-top: $carbon--spacing-03;
   }
+
+  // An inline field stays as wide as its text, however many tags it has.
+  .#{$prefix}--list-box__wrapper--inline
+    > .#{$prefix}--list-box:has(~ .#{$prefix}--multi-select__tags) {
+    width: fit-content;
+    max-width: 100%;
+  }
+
+  // The label keeps its width, so the field doesn't move with each tag.
+  .#{$prefix}--list-box__wrapper.#{$prefix}--list-box__wrapper--inline:has(
+      > .#{$prefix}--multi-select__tags
+    ) {
+    grid-template-columns: auto minmax(0, 1fr);
+
+    &:not(:has(> .#{$prefix}--label:not(.#{$prefix}--visually-hidden))) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  // One row of tags measures the room it has, so that can't be its own width.
+  .#{$prefix}--list-box__wrapper--inline:has(
+      > .#{$prefix}--multi-select__tags--collapse
+    ) {
+    width: 100%;
+  }
 }
 
 @include exports("multiselect-tags") {
