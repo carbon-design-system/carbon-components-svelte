@@ -807,6 +807,7 @@
   // .bx--batch-actions bar keeps the toolbar as its containing block.
   .#{$prefix}--table-toolbar--sticky {
     position: sticky;
+    z-index: z("sticky-bar");
     top: 0;
     // Match the row divider color so the stuck toolbar reads as separate
     // from the table body instead of blending into the first row.

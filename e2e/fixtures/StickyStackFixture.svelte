@@ -1,12 +1,18 @@
 <script lang="ts">
   import {
+    ActionSet,
+    Button,
+    CodeSnippet,
     Content,
+    DataTable,
     DiffViewer,
     Header,
+    MergeView,
     Modal,
     PageHeader,
     ShellBanner,
     SidePanel,
+    Slider,
     Toolbar,
     ToolbarContent,
     ToolbarSearch,
@@ -17,6 +23,7 @@
     id: `region-${index + 1}`,
     title: `Region ${index + 1}`,
   }));
+  const text = sections.map(({ title }) => title).join("\n");
 </script>
 
 {#if params.has("modal")}
@@ -68,9 +75,34 @@
     </ToolbarContent>
   </Toolbar>
   <a href="#region-6" data-testid="link">Region 6</a>
-  {#each sections as section (section.id)}
-    <section id={section.id} style:height="320px">
-      <h2>{section.title}</h2>
-    </section>
-  {/each}
+  {#if params.has("sections")}
+    <div style:display="grid" style:gap="48px">
+      <MergeView
+        fileName="merged.txt"
+        base={text}
+        current={{ name: "Current", text: text.replace("2", "two") }}
+        incoming={{ name: "Incoming", text: text.replace("2", "II") }}
+      />
+      <DiffViewer fileName="regions.txt" oldText="" newText={text} />
+      <DataTable
+        stickyHeader="page"
+        headers={[{ key: "title", value: "Region" }]}
+        rows={sections}
+      />
+      <ToolbarSearch persistent labelText="Filter" />
+      <Slider labelText="Nodes" value={100} fullWidth />
+      <CodeSnippet type="multi" code={text} />
+      <div style:height="1200px"></div>
+    </div>
+    <ActionSet sticky data-testid="actions">
+      <Button kind="secondary">Cancel</Button>
+      <Button>Save</Button>
+    </ActionSet>
+  {:else}
+    {#each sections as section (section.id)}
+      <section id={section.id} style:height="320px">
+        <h2>{section.title}</h2>
+      </section>
+    {/each}
+  {/if}
 </Content>

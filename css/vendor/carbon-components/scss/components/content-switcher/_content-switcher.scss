@@ -38,7 +38,7 @@ $ccs-switch-radius: calc(#{$ccs-switcher-radius} - #{$ccs-switcher-pad});
     box-shadow: var(--ccs-switcher-tray-shadow, none);
     outline: 1px solid var(--ccs-switcher-line, $border-inverse);
     outline-offset: -1px;
-    // ccs: keeps the switches' layers, up to 3, below a sticky bar's 1.
+    // ccs: keeps the switches' layers, up to 3, below a sticky bar's.
     isolation: isolate;
   }
 
