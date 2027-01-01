@@ -63,4 +63,26 @@ test.describe("clearable status icon", () => {
       expect(gap).toBeLessThanOrEqual(8);
     });
   }
+
+  for (const testId of [
+    "dropdown-clearable-fluid-invalid",
+    "tree-select-clearable-fluid",
+  ]) {
+    test(`${testId}: the clear button is level with the arrow`, async ({
+      page,
+    }) => {
+      const wrapper = page.getByTestId(testId);
+      const clear = await wrapper
+        .locator(".bx--list-box__selection")
+        .boundingBox();
+      const arrow = await wrapper
+        .locator(".bx--list-box__menu-icon")
+        .boundingBox();
+      if (!clear || !arrow) throw new Error("missing box");
+      expect(clear.y + clear.height / 2).toBeCloseTo(
+        arrow.y + arrow.height / 2,
+        0,
+      );
+    });
+  }
 });
