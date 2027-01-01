@@ -149,9 +149,24 @@
     overflow: auto;
   }
 
+  .#{$prefix}--viz-chart__table > .#{$prefix}--viz-data-table thead th {
+    position: sticky;
+    z-index: 1;
+    inset-block-start: 0;
+  }
+
   .#{$prefix}--viz-data-table:focus {
     outline: $ccs-focus-width solid $focus;
     outline-offset: -2px;
+  }
+
+  // Around the box that scrolls, as the header would cover it inside.
+  .#{$prefix}--viz-chart__table:focus-within {
+    outline: $ccs-focus-width solid $focus;
+  }
+
+  .#{$prefix}--viz-chart__table > .#{$prefix}--viz-data-table:focus {
+    outline: none;
   }
 
   // A wide table scrolls, so a name needs no second line.

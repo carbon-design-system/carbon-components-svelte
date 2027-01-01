@@ -179,6 +179,8 @@
   let measured = 0;
   /** What a plot without a height had before the table took its place. */
   let contentHeight = 0;
+  /** What the rest of a fullscreen chart leaves, or 0. */
+  let screenHeight = 0;
   /** Whether the keys are in the slider, and not in what is over the plot. */
   let isFocused = false;
 
@@ -205,10 +207,11 @@
   $: if (isTable && height === 0 && plot?.clientHeight)
     contentHeight = plot.clientHeight;
   // Cutting only a few pixels off the last row would look like a fault.
-  $: tableHeight = Math.max(height || contentHeight, LEAST_TABLE);
+  $: tableHeight =
+    screenHeight || Math.max(height || contentHeight, LEAST_TABLE);
   $: isTableScrolled =
     tableRows !== null &&
-    (height > 0 || (!drawn && !$isFullscreen)) &&
+    (height > 0 || !drawn) &&
     (tableRows.rows.length + 1) * TABLE_ROW > tableHeight + TABLE_SLACK;
 
   /** @type {import("./context.js").ChartToolbarContext & import("./context.js").ChartLegendContext} */
@@ -243,10 +246,8 @@
   setContext(CHART_CONTEXT, context);
 
   function announceSize() {
-    dispatch("resize", {
-      width: measured,
-      height: $isFullscreen && ref && plot ? heightLeft(ref, plot) : 0,
-    });
+    screenHeight = $isFullscreen && ref && plot ? heightLeft(ref, plot) : 0;
+    dispatch("resize", { width: measured, height: screenHeight });
   }
 
   async function onFullscreenChange() {
