@@ -40,7 +40,7 @@ $form-row-message-space: var(--ccs-message-space, #{$carbon--spacing-06});
         .#{$prefix}--tooltip--shown
       ) {
       position: relative;
-      z-index: 2;
+      z-index: z("sticky-bar") + 1;
     }
   }
 

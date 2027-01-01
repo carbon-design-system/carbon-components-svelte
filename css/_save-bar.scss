@@ -11,7 +11,7 @@
     @include type-style("body-compact-01");
 
     position: sticky;
-    z-index: 1;
+    z-index: z("sticky-bar");
     background: $layer;
     border-block-start: 1px solid $border-subtle;
     color: $text-primary;
