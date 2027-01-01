@@ -84,8 +84,16 @@
   export let size = undefined;
 
   /**
+   * Specify the type of date range picker. The inline one is as wide as its
+   * text, without a fill or a line.
+   * @type {"default" | "inline"}
+   */
+  export let type = "default";
+
+  /**
    * Set to `true` to use the fluid variant.
    * Inherited from the parent `FluidForm` context.
+   * Cannot be combined with the inline variant.
    */
   export let fluid = false;
 
@@ -277,7 +285,8 @@
 
   $: effectiveDisabled = disabled || inDisabledFieldset;
   $: effectiveSize = normalizeFieldSize(size ?? $formSize);
-  $: isFluid = fluid || !!formContext?.isFluid;
+  $: inline = type === "inline";
+  $: isFluid = !inline && (fluid || !!formContext?.isFluid);
   $: showInvalid = invalid && !effectiveDisabled;
 
   $: limits = readLimits(minDate, maxDate, maxRangeDays);
@@ -487,6 +496,7 @@
   class:bx--form-item={true}
   class:bx--date-range-picker={true}
   class:bx--date-range-picker--fluid={isFluid}
+  class:bx--date-range-picker--inline={inline}
   class:bx--date-range-picker--xs={effectiveSize === "xs"}
   class:bx--date-range-picker--sm={effectiveSize === "sm"}
   class:bx--date-range-picker--xl={effectiveSize === "xl"}

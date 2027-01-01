@@ -105,3 +105,111 @@ test("a search in a toolbar leaves an inline TreeSelect its width", async ({
   const field = page.getByTestId("toolbar-default").locator(".bx--tree-select");
   expect(await width(field)).toBe(alone);
 });
+
+const dates = (page: Page, name: string) =>
+  page.getByTestId(name).locator(".bx--date-range-picker__button");
+
+test("an inline DateRangePicker looks like an inline Dropdown", async ({
+  page,
+}) => {
+  await page.goto("/inline-fields.html");
+  for (const state of ["plain", "small", "compact", "disabled", "invalid"]) {
+    const [dropdown] = await looks(row(page, `${state}-single`));
+    const fields = await dates(page, `${state}-dates`).evaluateAll((buttons) =>
+      buttons.map((button) => {
+        const { x, right, height } = button.getBoundingClientRect();
+        const root = button.closest(".bx--date-range-picker");
+        const label = root?.querySelector(".bx--label");
+        const [icon, arrow] = [
+          button.querySelector(".bx--date-range-picker__icon"),
+          button.querySelector(".bx--date-range-picker__chevron"),
+        ].map((svg) => svg?.getBoundingClientRect());
+        const style = getComputedStyle(button);
+        return {
+          height,
+          gap: x - (label?.getBoundingClientRect().right ?? 0),
+          background: style.backgroundColor,
+          line: style.borderBottomWidth,
+          iconStart: (icon?.x ?? 0) - x,
+          arrowEnd: right - (arrow?.right ?? 0),
+        };
+      }),
+    );
+    expect(fields).toHaveLength(3);
+    for (const field of fields) {
+      expect.soft(field, state).toEqual({
+        height: dropdown.height,
+        gap: dropdown.gap,
+        background: dropdown.background,
+        line: dropdown.line,
+        iconStart: 8,
+        arrowEnd: 8,
+      });
+    }
+  }
+});
+
+test("an inline DateRangePicker is as wide as its days, also in a toolbar", async ({
+  page,
+}) => {
+  await page.goto("/inline-fields.html");
+  for (const button of [
+    dates(page, "plain-dates").nth(1),
+    dates(page, "toolbar-default"),
+  ]) {
+    const gaps = await button.evaluate((node) => {
+      const [name, days, arrow] = [
+        node.querySelector(".bx--date-range-picker__name"),
+        node.querySelector(".bx--date-range-picker__days"),
+        node.querySelector(".bx--date-range-picker__chevron"),
+      ].map((part) => part?.getBoundingClientRect());
+      if (!(name && days && arrow)) return null;
+      return { wraps: days.top >= name.bottom, arrow: arrow.x - days.right };
+    });
+    expect(gaps).toEqual({ wraps: false, arrow: 8 });
+  }
+});
+
+test("a narrow inline DateRangePicker shows its days in full or not at all", async ({
+  page,
+}) => {
+  await page.goto("/inline-fields.html");
+  const shown = await dates(page, "plain-dates")
+    .nth(1)
+    .evaluate((button) => {
+      const root = button.closest<HTMLElement>(".bx--date-range-picker");
+      const line = button.querySelector(".bx--date-range-picker__value");
+      const days = button.querySelector(".bx--date-range-picker__days");
+      if (!(root && line && days)) return [];
+      return [200, 260, 400].map((width) => {
+        root.style.maxInlineSize = `${width}px`;
+        const fits = button.getBoundingClientRect().right;
+        const edge = root.getBoundingClientRect().left + width;
+        if (fits > edge) return "runs out";
+        const { top } = days.getBoundingClientRect();
+        if (top >= line.getBoundingClientRect().bottom) return "hidden";
+        return days.scrollWidth > days.clientWidth ? "cut" : "full";
+      });
+    });
+  expect(shown).toEqual(["hidden", "hidden", "full"]);
+});
+
+test("on a phone an inline DateRangePicker in a toolbar shows its name only", async ({
+  page,
+}) => {
+  await page.goto("/inline-fields.html");
+  const button = dates(page, "toolbar-default");
+  const room = () =>
+    button.evaluate((node) => {
+      const [name, arrow] = [
+        node.querySelector(".bx--date-range-picker__name"),
+        node.querySelector(".bx--date-range-picker__chevron"),
+      ].map((part) => part?.getBoundingClientRect());
+      return name && arrow ? arrow.x - name.right : null;
+    });
+  expect(await room()).toBeGreaterThan(8);
+  await page.setViewportSize({ width: 390, height: 800 });
+  expect(await room()).toBe(8);
+  // A screen reader still gets the days.
+  await expect(button).toHaveAccessibleName(/First week Dec 1/);
+});

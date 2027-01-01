@@ -38,6 +38,7 @@ describe("Layer tokens", () => {
     [/^\.bx--data-table \S/, "field-02", "fields in a table"],
     [/^\.bx--data-grid__cell--editing$/, "field-02", "fields in a grid"],
     [/--inline\.bx--list-box--expanded:hover$/, "field-02", "v11: transparent"],
+    [/^\.bx--date-range-picker--inline \S/, "field-02", "as the one above"],
     [/^\.bx--date-picker__day\S*--selected:focus/, "layer-02", "focus inset"],
     [
       /^\.bx--date-picker__month-option\S*:focus-visible$/,
