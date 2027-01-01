@@ -14,6 +14,12 @@ description: Histogram counts values into bins over a numeric axis, to show the 
   const sorted = requests.map((row) => row.latencyMs).sort((a, b) => a - b);
   const p50 = sorted[Math.floor(sorted.length * 0.5)];
   const p95 = sorted[Math.floor(sorted.length * 0.95)];
+
+  // From a few bytes to some megabytes, with empty files among them.
+  const files = Array.from({ length: 900 }, (_, i) => {
+    const u = ((i * 7919) % 900) / 900 + 0.0005;
+    return { bytes: i % 60 === 0 ? 0 : Math.round(4000 * (u / (1 - u)) ** 1.1) };
+  });
 </script>
 
 ## Basic
@@ -46,6 +52,14 @@ Set `bins` to a list of `{ x0, x1, count }` when a server does the counting. `da
   xTitle="USD"
   height={220}
 />
+
+## Log scale
+
+Set `xScale` to `"log"` when the values span orders of magnitude, such as file sizes. The bins are as wide as each other on the axis, so each covers as many times more than the last, and the powers of ten are edges between them.
+
+Zero and less have no place on a log axis. They stay out of the plot, and the data table counts them in a row of their own. So does a bin of your own that starts at zero.
+
+<Histogram data={files} x="bytes" xScale="log" bins={24} title="File size" xTitle="Bytes" yTitle="Files" toolbar height={240} />
 
 ## Markers
 
