@@ -70,3 +70,25 @@ test("Dropdown menu stays inside the window", async ({ page }) => {
     expect.soft(width).toBeLessThanOrEqual(320);
   });
 });
+
+for (const portal of [false, true]) {
+  test(`an inline MultiSelect has the same menu, portal ${portal}`, async ({
+    page,
+  }) => {
+    await page.goto("/dropdown-align.html");
+
+    await page.setViewportSize({ width: 900, height: 1400 });
+    const start = await openMenu(page, `multi-labelled-${portal}`);
+    expect.soft(start.menu.width).toBeCloseTo(288, 0);
+    expect.soft(start.menu.x).toBeCloseTo(start.field.x, 0);
+
+    const { field, menu } = await openMenu(page, `multi-right-${portal}`);
+    expect.soft(menu.width).toBeCloseTo(288, 0);
+    expect.soft(menu.x + menu.width).toBeCloseTo(field.x + field.width, 0);
+
+    await page.setViewportSize({ width: 320, height: 1400 });
+    const narrow = await openMenu(page, `multi-labelled-${portal}`);
+    expect.soft(narrow.menu.x).toBeGreaterThanOrEqual(0);
+    expect.soft(narrow.menu.x + narrow.menu.width).toBeLessThanOrEqual(320);
+  });
+}

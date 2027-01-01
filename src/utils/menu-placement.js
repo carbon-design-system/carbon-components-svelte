@@ -135,3 +135,26 @@ export function fitEdgeMenu({ before, after, size, max, align, margin = 8 }) {
   const edge = room(other) > room(align) ? other : align;
   return { align: edge, width: Math.max(room(edge), after - before) };
 }
+
+/**
+ * `fitEdgeMenu` for a rendered list box menu, with `align` along the text.
+ *
+ * @param {Element} menu
+ * @param {Element} anchor - The field or the box that the menu lines up with.
+ * @param {"start" | "end"} align
+ * @returns {{ align: "start" | "end", width: number | null }}
+ */
+export function fitMenuToWindow(menu, anchor, align) {
+  const rtl = getComputedStyle(menu).direction === "rtl";
+  /** @param {"start" | "end"} edge */
+  const mirror = (edge) => (rtl ? (edge === "start" ? "end" : "start") : edge);
+  const box = anchor.getBoundingClientRect();
+  const fit = fitEdgeMenu({
+    before: box.left,
+    after: box.right,
+    size: menu.getBoundingClientRect().width,
+    max: document.documentElement.clientWidth,
+    align: mirror(align),
+  });
+  return { align: mirror(fit.align), width: fit.width };
+}

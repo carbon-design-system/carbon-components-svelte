@@ -234,6 +234,12 @@
     }
   }
 
+  // ccs: as wide as an inline dropdown's menu at least; a menu as narrow as
+  // a short label had no room for the options.
+  .#{$prefix}--multi-select--inline .#{$prefix}--list-box__menu {
+    min-width: to-rem(288px);
+  }
+
   .#{$prefix}--multi-select:not(.#{$prefix}--list-box--expanded)
     .#{$prefix}--list-box__menu {
     visibility: hidden;
@@ -260,6 +266,13 @@
     padding-inline-start: $carbon--spacing-05;
     margin-inline-end: 0;
     padding-inline-end: $carbon--spacing-05;
+  }
+
+  // In line with the options of an inline field.
+  .#{$prefix}--multi-select.#{$prefix}--multi-select--selectall.#{$prefix}--list-box--inline
+    .#{$prefix}--list-box__menu-item:first-child
+    .#{$prefix}--list-box__menu-item__option {
+    padding-inline: $carbon--spacing-03;
   }
 
   // Second item: no top border (adjacent to select-all separator).
