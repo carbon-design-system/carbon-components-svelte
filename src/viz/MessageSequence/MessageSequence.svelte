@@ -303,6 +303,7 @@
               {@const { message, side } = row}
               <li
                 class:bx--viz-sequence__row={true}
+                class:bx--viz-sequence__row--selectable={selectable}
                 class:bx--viz-sequence__row--open={message.open}
                 class:bx--viz-sequence__row--back={kept &&
                   !kept.has(message.id)}

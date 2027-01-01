@@ -183,7 +183,7 @@
   }
 
   @media (any-hover: hover) {
-    .#{$prefix}--viz-sequence__row:has(button:hover) {
+    .#{$prefix}--viz-sequence__row--selectable:hover {
       --bx-viz-fill: #{$layer-hover};
     }
   }
