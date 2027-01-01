@@ -195,9 +195,15 @@ Set `disabled` to `true` to prevent user interaction. Set `disabled: true` on a 
 
 <TreeSelect labelText="Office" label="Choose an office" {nodes} selectedId="paris" disabled />
 
+## Inline
+
+Set `type` to `"inline"` for a field without a fill or a line that is as wide as its text, such as beside an inline [Dropdown](/components/Dropdown#inline) in a toolbar. Its menu is at least 288px wide.
+
+<FileSource src="/framed/TreeSelect/TreeSelectInline" />
+
 ## Fluid
 
-Inside a `FluidForm`, or with `fluid`, the field takes the fluid variant.
+Inside a `FluidForm`, or with `fluid`, the field takes the fluid variant. It cannot be combined with the inline variant.
 
 <FluidForm>
   <TreeSelect labelText="Office" label="Choose an office" {nodes} selectedId="berlin" />
