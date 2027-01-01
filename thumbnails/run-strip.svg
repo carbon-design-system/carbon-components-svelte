@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="320px" height="180px" viewBox="0 0 320 180" version="1.1" xmlns="http://www.w3.org/2000/svg">
+    <title>run-strip</title>
+    <g id="run-strip" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <rect id="run-1" fill="var(--cds-icon-primary, #161616)" x="84" y="50" width="52" height="12"></rect>
+        <rect id="run-2" fill="var(--cds-icon-primary, #161616)" x="160" y="50" width="72" height="12"></rect>
+        <rect id="run-3" fill="var(--cds-icon-primary, #161616)" x="132" y="82" width="76" height="12"></rect>
+        <rect id="wait" fill="var(--cds-background-brand, #0f62fe)" x="200" y="98" width="32" height="6"></rect>
+        <rect id="pause-1" fill="var(--cds-border-strong, #8d8d8d)" x="76" y="114" width="60" height="12"></rect>
+        <rect id="pause-2" fill="var(--cds-border-strong, #8d8d8d)" x="152" y="114" width="48" height="12"></rect>
+        <rect id="now" fill="var(--cds-border-strong, #8d8d8d)" x="232" y="42" width="2" height="96"></rect>
+    </g>
+</svg>

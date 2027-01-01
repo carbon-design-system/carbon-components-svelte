@@ -303,6 +303,7 @@ export const COMPONENT_CATEGORIES: ComponentCategory[] = [
       "RetentionChart",
       "RidgelineChart",
       "RunPlan",
+      "RunStrip",
       "ScatterChart",
       "SegmentedProgress",
       "SequenceSunburst",
