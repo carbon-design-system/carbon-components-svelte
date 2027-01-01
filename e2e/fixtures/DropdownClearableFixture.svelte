@@ -82,6 +82,16 @@
   />
 </div>
 
+<div data-testid="tree-select-clearable-fluid">
+  <TreeSelect
+    labelText="Contact"
+    nodes={items}
+    selectedId="0"
+    clearable
+    fluid
+  />
+</div>
+
 {#each ["default", "inline"] as const as type (type)}
   <div
     data-testid="tree-select-clearable{type === 'inline'

@@ -261,6 +261,14 @@
     @include ccs-inset-inline($end: to-rem(41px));
   }
 
+  // On the line of the chevron and the value, which sit below the label.
+  .#{$prefix}--list-box__wrapper--fluid
+    .#{$prefix}--dropdown--clearable
+    .#{$prefix}--list-box__selection {
+    inset-block: auto to-rem(10px);
+    transform: none;
+  }
+
   // The fluid status icon sits apart from the clear button, so v11 drops
   // the divider between them.
   .#{$prefix}--list-box__wrapper--fluid
