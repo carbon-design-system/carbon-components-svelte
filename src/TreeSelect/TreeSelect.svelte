@@ -2102,6 +2102,9 @@
           aria-required={required || undefined}
           title={namesTitle}
           {...controlProps}
+          class={single && canClear
+            ? "bx--list-box__field bx--list-box__field--clearable"
+            : "bx--list-box__field"}
           role="combobox"
           tabindex="0"
           aria-haspopup="tree"

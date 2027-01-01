@@ -12,7 +12,7 @@ async function boxes(page: Page, testId: string) {
   return { icon, clear, field };
 }
 
-test.describe("Dropdown clearable status icon", () => {
+test.describe("clearable status icon", () => {
   test.beforeEach(async ({ page }) => {
     await page.goto("/dropdown-clearable.html");
   });
@@ -22,6 +22,8 @@ test.describe("Dropdown clearable status icon", () => {
     "dropdown-clearable-warning",
     "dropdown-clearable-inline-invalid",
     "dropdown-clearable-xs-invalid",
+    "tree-select-clearable-invalid",
+    "tree-select-clearable-inline-invalid",
   ]) {
     test(`${testId}: the icon sits left of the clear button`, async ({
       page,
