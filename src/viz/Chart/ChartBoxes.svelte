@@ -19,7 +19,7 @@
   import ChartSlotGroups from "./ChartSlotGroups.svelte";
   import { buildBoxes } from "./box-geometry.js";
   import { CHART_CONTEXT } from "./context.js";
-  import { extentOf, holdExtent } from "./extent.js";
+  import { holdExtent, reachOf } from "./extent.js";
 
   /** @type {import("./context.js").ChartContext<any>} */
   const { scales, includeY } = getContext(CHART_CONTEXT);
@@ -29,7 +29,7 @@
   onMount(() => () => extent.set(null));
 
   $: extent.set(
-    extentOf(
+    reachOf(
       boxes.flatMap((box) => [
         box.whiskerLow,
         box.whiskerHigh,

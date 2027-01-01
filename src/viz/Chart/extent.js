@@ -10,12 +10,12 @@
 export function holdExtent(include) {
   /** @type {Array<() => void>} */
   let releases = [];
-  /** @type {[number, number] | null} */
+  /** @type {ReadonlyArray<number> | null} */
   let held = null;
   return {
-    /** @param {[number, number] | null} next */
+    /** @param {ReadonlyArray<number> | null} next */
     set(next) {
-      if (next?.[0] === held?.[0] && next?.[1] === held?.[1]) return;
+      if (next?.join() === held?.join()) return;
       for (const release of releases) release();
       releases = next ? next.map((value) => include(value)) : [];
       held = next;
@@ -38,4 +38,18 @@ export function extentOf(values) {
     if (value > high) high = value;
   }
   return low <= high ? [low, high] : null;
+}
+
+/**
+ * The extent of the values, with the lowest above zero when there are others:
+ * a log axis starts from that one.
+ *
+ * @param {ReadonlyArray<number | null | undefined>} values
+ * @returns {number[] | null}
+ */
+export function reachOf(values) {
+  const extent = extentOf(values);
+  if (!extent || extent[0] > 0) return extent;
+  const above = extentOf(values.filter((value) => Number(value) > 0));
+  return above ? [...extent, above[0]] : extent;
 }

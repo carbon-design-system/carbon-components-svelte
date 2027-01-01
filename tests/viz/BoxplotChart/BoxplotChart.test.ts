@@ -130,6 +130,23 @@ describe("BoxplotChart", () => {
   });
 
   it.each(["swarm", "violin"] as const)(
+    "starts the log axis of a %s below the lowest value above zero",
+    (chart) => {
+      const data = [0, 0.4, 30, 40, 50, 60, 200].map((ms) => ({
+        service: "api",
+        ms,
+      }));
+      render(BoxplotChart, { chart, data, options: { yScale: "log" } });
+
+      expect(
+        document
+          .querySelector(".bx--viz-axis--left .bx--viz-axis__label")
+          ?.textContent?.trim(),
+      ).toBe("0.1");
+    },
+  );
+
+  it.each(["swarm", "violin"] as const)(
     "names the categories of a %s after their field",
     (chart) => {
       render(BoxplotChart, { chart, options: { view: "table" } });
