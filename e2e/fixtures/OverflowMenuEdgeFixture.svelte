@@ -53,7 +53,31 @@
   </div>
 </div>
 
+<!-- Beside text, a button starts at a fraction of a pixel. -->
+<div class="beside" data-testid="beside">
+  <span data-testid="neighbor">Banks</span>
+  <OverflowMenu iconDescription="Beside actions">
+    <OverflowMenuItem text="Restart" />
+    <OverflowMenuItem text="Stop" />
+  </OverflowMenu>
+  <OverflowMenu flipped iconDescription="Beside flipped actions">
+    <OverflowMenuItem text="Restart" />
+    <OverflowMenuItem text="Stop" />
+  </OverflowMenu>
+</div>
+
 <style>
+  .beside {
+    display: flex;
+    align-items: center;
+    margin-inline-start: 2rem;
+  }
+
+  .beside span {
+    flex: none;
+    inline-size: 120.4px;
+  }
+
   .row {
     display: flex;
     align-items: center;
