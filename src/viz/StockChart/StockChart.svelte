@@ -378,6 +378,13 @@
   function onSelect({ detail: { datum, originalEvent } }) {
     dispatch("select", { ...pickPeriod(datum), originalEvent });
   }
+
+  $: priceAria = title
+    ? {}
+    : {
+        "aria-label": $$restProps["aria-label"],
+        "aria-labelledby": $$restProps["aria-labelledby"],
+      };
 </script>
 
 <div
@@ -406,6 +413,7 @@
     zero={false}
     summary={summary && prices.summary}
     {title}
+    {...priceAria}
     {description}
     {height}
     {width}

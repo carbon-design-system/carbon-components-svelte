@@ -131,6 +131,35 @@ describe("StockChart", () => {
     expect(top).toBeGreaterThan(bottom);
   });
 
+  it("names the price chart from aria-label when there is no title", () => {
+    render(StockChart, {
+      options: { title: "", "aria-label": "Aluminum, USD a tonne" },
+    });
+
+    expect(
+      screen.getByRole("group", { name: "Aluminum, USD a tonne" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("slider", { name: "Aluminum, USD a tonne" }),
+    ).toBeInTheDocument();
+  });
+
+  it("names the price chart from aria-labelledby when there is no title", () => {
+    const heading = document.createElement("h2");
+    heading.id = "price-heading";
+    heading.textContent = "Aluminum, USD a tonne";
+    document.body.append(heading);
+
+    render(StockChart, {
+      options: { title: "", "aria-labelledby": "price-heading" },
+    });
+
+    expect(
+      screen.getByRole("slider", { name: "Aluminum, USD a tonne" }),
+    ).toBeInTheDocument();
+    heading.remove();
+  });
+
   it("shows no pane without data, nor in the error state", async () => {
     const indicators = [{ type: "rsi" as const }];
     const { rerender } = render(StockChart, {
