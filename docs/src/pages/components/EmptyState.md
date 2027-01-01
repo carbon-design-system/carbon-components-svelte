@@ -48,7 +48,9 @@ To translate the text across an app, return it from [`setTranslateContext`](/int
 
 `kind="error"` adds a Retry button that dispatches `retry`. Load again in the handler. Actions in the default slot replace the button, for example a link to a status page; `retryText` changes its text.
 
-Retry removes the button it was on, so move focus to the region that reloads. The empty state doesn't announce itself, because it can't tell a load that failed just now from a page that arrived with the error. Call `announce` from the code that knows the request failed, once.
+When the button goes away with the empty state, focus moves to the closest element around it that is left. Make that a region with a name, as below, so that a screen reader says where focus is. Focus stays where it is if your handler moved it. The same goes for [suggestions](#ways-out-of-too-many-filters).
+
+The empty state doesn't announce itself, because it can't tell a load that failed just now from a page that arrived with the error. Call `announce` from the code that knows the request failed, once.
 
 <FileSource src="/framed/EmptyState/EmptyStateRetry" />
 

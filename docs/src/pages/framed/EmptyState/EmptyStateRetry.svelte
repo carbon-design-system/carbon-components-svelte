@@ -11,14 +11,10 @@
   /** @type {"loading" | "error" | "loaded"} */
   let status = "error";
   let attempts = 0;
-  /** @type {HTMLElement} */
-  let region;
 
   async function load() {
     status = "loading";
     attempts += 1;
-    // Retry removes its button. Keep focus in the region, not on <body>.
-    region.focus();
     await new Promise((resolve) => setTimeout(resolve, 1000));
     // The first retry fails too; the second loads.
     if (attempts < 2) {
@@ -31,12 +27,7 @@
   }
 </script>
 
-<section
-  bind:this={region}
-  tabindex="-1"
-  aria-label="Reports"
-  aria-busy={status === "loading"}
->
+<section aria-label="Reports" aria-busy={status === "loading"}>
   {#if status === "error"}
     <EmptyState kind="error" on:retry={load}>
       <Warning slot="illustration" />
