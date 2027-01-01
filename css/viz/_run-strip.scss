@@ -1,0 +1,121 @@
+/// RunStrip: when something ran, as bars along one range of time, with a thin
+/// line below them for what it waits for.
+/// @access private
+/// @group viz
+@mixin viz-run-strip {
+  .#{$prefix}--viz-run-strip {
+    --bx-viz-size: #{to-rem(24px)};
+    --bx-viz-run: #{to-rem(8px)};
+    --bx-viz-gap: #{to-rem(3px)};
+    --bx-viz-wait: #{to-rem(4px)};
+    // The usual one is too near to the dark runs.
+    --cds-viz-neutral: #{$border-strong};
+
+    position: relative;
+    display: block;
+    block-size: var(--bx-viz-size);
+    // Time runs from left to right in every language, as in Sparkline.
+    direction: ltr;
+    inline-size: 100%;
+    min-inline-size: to-rem(64px);
+  }
+
+  .#{$prefix}--viz-run-strip--sm {
+    --bx-viz-size: #{to-rem(16px)};
+    --bx-viz-run: #{to-rem(6px)};
+    --bx-viz-gap: #{to-rem(2px)};
+    --bx-viz-wait: #{to-rem(3px)};
+  }
+
+  .#{$prefix}--viz-run-strip--lg {
+    --bx-viz-size: #{to-rem(32px)};
+    --bx-viz-run: #{to-rem(12px)};
+    --bx-viz-gap: #{to-rem(4px)};
+    --bx-viz-wait: #{to-rem(5px)};
+  }
+
+  // Both stand in the middle together, and leave room for the other. The
+  // shortest one ends where it should, such as at the line of now.
+  .#{$prefix}--viz-run-strip__run,
+  .#{$prefix}--viz-run-strip__wait {
+    position: absolute;
+    box-sizing: border-box;
+    inline-size: calc(var(--bx-viz-length) * 1%);
+    inset-inline-start: max(
+      0px,
+      min(
+        var(--bx-viz-pct) * 1%,
+        (var(--bx-viz-pct) + var(--bx-viz-length)) * 1% - #{to-rem(2px)}
+      )
+    );
+    min-inline-size: to-rem(2px);
+  }
+
+  .#{$prefix}--viz-run-strip__run {
+    background: var(--bx-viz-color, #{$icon-primary});
+    block-size: var(--bx-viz-run);
+    inset-block-start: calc(
+      (100% - var(--bx-viz-run) - var(--bx-viz-gap) - var(--bx-viz-wait)) / 2
+    );
+  }
+
+  .#{$prefix}--viz-run-strip__wait {
+    background: var(--cds-viz-interactive);
+    block-size: var(--bx-viz-wait);
+    inset-block-end: calc(
+      (100% - var(--bx-viz-run) - var(--bx-viz-gap) - var(--bx-viz-wait)) / 2
+    );
+  }
+
+  .#{$prefix}--viz-run-strip__wait--error {
+    background: var(--cds-viz-error);
+  }
+
+  .#{$prefix}--viz-run-strip__now {
+    position: absolute;
+    background: $border-strong;
+    inline-size: 1px;
+    inset-block: 0;
+    inset-inline-start: min(var(--bx-viz-pct) * 1%, 100% - 1px);
+  }
+
+  // The line goes on from row to row. How high a row is depends on its other
+  // cells, so the cell cuts it.
+  .#{$prefix}--table-cell:has(> .#{$prefix}--viz-run-strip) {
+    overflow: hidden;
+  }
+
+  .#{$prefix}--table-cell > .#{$prefix}--viz-run-strip > .#{$prefix}--viz-run-strip__now {
+    inset-block: to-rem(-1000px);
+  }
+
+  @media (forced-colors: active) {
+    .#{$prefix}--viz-run-strip__run,
+    .#{$prefix}--viz-run-strip__wait,
+    .#{$prefix}--viz-run-strip__now {
+      background: CanvasText;
+      forced-color-adjust: none;
+    }
+
+    .#{$prefix}--viz-run-strip__run--colored {
+      border: 1px solid CanvasText;
+      background: Canvas;
+    }
+
+    .#{$prefix}--viz-run-strip__wait {
+      background: repeating-linear-gradient(
+        to right,
+        CanvasText 0 #{to-rem(4px)},
+        transparent 0 #{to-rem(7px)}
+      );
+    }
+
+    .#{$prefix}--viz-run-strip__wait--error {
+      background: CanvasText;
+    }
+  }
+}
+
+@include exports("viz-run-strip") {
+  @include viz-run-strip;
+}

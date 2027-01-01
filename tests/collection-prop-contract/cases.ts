@@ -1145,6 +1145,8 @@ export const exempt: Exemptions = {
   "ActivityLanes.markers": NO_REFERENCE_CHECK,
   "ImageViewer.marks": NO_REFERENCE_CHECK,
   "RankBars.data": NO_REFERENCE_CHECK,
+  "RunStrip.runs": NO_REFERENCE_CHECK,
+  "RunStrip.waits": NO_REFERENCE_CHECK,
   "ScatterChart.data": NO_REFERENCE_CHECK,
   "ScatterChart.hidden": NO_REFERENCE_CHECK,
   "ScatterChart.selection": NO_REFERENCE_CHECK,

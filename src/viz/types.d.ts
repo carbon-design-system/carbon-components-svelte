@@ -28,6 +28,11 @@ export type {
   RunPlanStatus,
   RunPlanStep,
 } from "./utils/plan.js";
+export type {
+  RunStripRun,
+  RunStripTime,
+  RunStripWait,
+} from "./utils/run-strip.js";
 export type { SpreadRow } from "./utils/spread.js";
 export type { Stage, StageRun } from "./utils/stages.js";
 export type { Threshold, ThresholdInput } from "./utils/thresholds.js";

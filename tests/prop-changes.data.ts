@@ -722,6 +722,17 @@ export const SETUPS: Record<string, Setup> = {
     props: { date: DAY, now: DAY + HOUR },
     to: { now: DAY + 5 * HOUR },
   },
+  RunStrip: {
+    props: {
+      domain: [DAY, DAY + 24 * HOUR],
+      runs: [{ start: DAY, end: DAY + HOUR }],
+    },
+    to: {
+      runs: [{ start: DAY + HOUR }],
+      waits: [{ start: DAY + 2 * HOUR }],
+      now: DAY + 3 * HOUR,
+    },
+  },
   ScatterChart: {
     props: { data: POINTS, x: "day", y: "load", series: "zone" },
     to: CHART_TO,
