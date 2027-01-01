@@ -717,8 +717,25 @@ $ai-label-sizes: (
   }
 
   .#{$prefix}--date-picker-input__wrapper--ai-label
+    .#{$prefix}--date-picker__input,
+  .#{$prefix}--date-picker--fluid
+    .#{$prefix}--date-picker
+    .#{$prefix}--date-picker-input__wrapper--ai-label
+    .#{$prefix}--date-picker__input,
+  .#{$prefix}--date-picker--fluid
+    .#{$prefix}--date-picker
+    .#{$prefix}--date-picker-container.#{$prefix}--date-picker--fluid--readonly
+    .#{$prefix}--date-picker-input__wrapper--ai-label
     .#{$prefix}--date-picker__input {
     @include ai-field-gradient;
+  }
+
+  // In a fluid range the cell draws the line, right below the input.
+  .#{$prefix}--date-picker--fluid
+    .#{$prefix}--date-picker--range
+    .#{$prefix}--date-picker-input__wrapper--ai-label
+    .#{$prefix}--date-picker__input {
+    box-shadow: 0 1px ai-token("ai-border-strong");
   }
 
   // NumberInput: left of the steppers, whose width follows the size

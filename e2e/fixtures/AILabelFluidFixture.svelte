@@ -76,4 +76,17 @@
       </MultiSelect>
     </div>
   {/each}
+  <div data-testid="range" style="grid-column: 1 / -1">
+    <DatePicker
+      fluid
+      datePickerType="range"
+      valueFrom="03/15/2024"
+      valueTo="03/18/2024"
+    >
+      <DatePickerInput labelText="Sails" placeholder="mm/dd/yyyy">
+        <AILabel slot="decorator" />
+      </DatePickerInput>
+      <DatePickerInput labelText="Returns" placeholder="mm/dd/yyyy" />
+    </DatePicker>
+  </div>
 </div>
