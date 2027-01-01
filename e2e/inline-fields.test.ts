@@ -236,3 +236,52 @@ test("on a phone an inline DateRangePicker in a toolbar shows its name only", as
   // A screen reader still gets the days.
   await expect(button).toHaveAccessibleName(/First week Dec 1/);
 });
+
+for (const dir of ["ltr", "rtl"])
+  test(`a label in a toolbar stands apart from the field before it in ${dir}`, async ({
+    page,
+  }) => {
+    await page.goto("/inline-fields.html");
+    await page.evaluate((direction) => {
+      document.documentElement.dir = direction;
+    }, dir);
+    const spaces = await page.getByTestId("labels").evaluate((toolbar) => {
+      const fields = [
+        ...toolbar.querySelectorAll(
+          ".bx--list-box, .bx--select-input, .bx--date-range-picker__button",
+        ),
+      ].map((field) => {
+        const label = field
+          .closest(
+            ".bx--list-box__wrapper, .bx--select, .bx--date-range-picker",
+          )
+          ?.querySelector(".bx--label:not(.bx--visually-hidden)");
+        return [label ?? field, field].map((node) =>
+          node.getBoundingClientRect(),
+        );
+      });
+      return fields.slice(1).map(([start], index) => {
+        const before = fields[index][1];
+        return Math.round(
+          Math.max(start.left - before.right, before.left - start.right),
+        );
+      });
+    });
+    expect(spaces).toEqual([24, 24, 24, 24, 0]);
+  });
+
+test("the space between inline fields closes before a toolbar spills", async ({
+  page,
+}) => {
+  await page.goto("/inline-fields.html");
+  const spill = await page.getByTestId("labels-full").evaluate((toolbar) => {
+    const { left, right } = toolbar.getBoundingClientRect();
+    return [...toolbar.querySelectorAll(".bx--toolbar-content > *")].map(
+      (node) => {
+        const box = node.getBoundingClientRect();
+        return Math.round(Math.max(0, left - box.left, box.right - right));
+      },
+    );
+  });
+  expect(spill).toEqual([0, 0, 0, 0, 0]);
+});

@@ -1,0 +1,65 @@
+// The space between inline fields that stand beside each other in a toolbar.
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/layout";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+
+/// An inline field with a label stands apart from the inline field before it.
+/// Else its label is nearer to that field's value than to its own.
+/// @access private
+/// @group components
+@mixin toolbar-inline-fields {
+  $fields: ".#{$prefix}--list-box__wrapper--inline", ".#{$prefix}--date-range-picker--inline", ".#{$prefix}--select__form-item--inline";
+  $label: ".#{$prefix}--label:not(.#{$prefix}--visually-hidden)";
+  $label-column: minmax(calc(1% + #{$carbon--spacing-06}), auto);
+  $value-column: minmax(var(--ccs-inline-value-min, 1%), auto);
+
+  // The space is a column before the label, not a margin: it takes what is
+  // left over, so a full toolbar closes it before it pushes a button out.
+  :is(.#{$prefix}--toolbar-content, .#{$prefix}--toolbar-content__items) > :is(#{$fields}) {
+    + .#{$prefix}--list-box__wrapper--inline:has(> #{$label}),
+    + .#{$prefix}--date-range-picker--inline:has(> #{$label}),
+    + .#{$prefix}--select__form-item--inline > .#{$prefix}--select--inline:has(> #{$label}) {
+      column-gap: 0;
+      grid-auto-columns: minmax(0, 1fr);
+      grid-template-columns: $label-column $value-column;
+
+      &::before {
+        inline-size: $carbon--spacing-06;
+        grid-column: span 1 / 1;
+        grid-row: 1;
+        content: "";
+      }
+
+      > .#{$prefix}--label {
+        max-inline-size: calc(100% - #{$carbon--spacing-06});
+        margin-inline-end: $carbon--spacing-06;
+      }
+
+      // What stands below takes what is left over here.
+      &:has(.#{$prefix}--form-requirement, .#{$prefix}--form__helper-text, .#{$prefix}--multi-select__tags) {
+        grid-auto-columns: $carbon--spacing-06;
+        grid-template-columns: $label-column $value-column minmax(0, 1fr);
+      }
+    }
+  }
+
+  // The search and the fields that take all the room give way first. A closed
+  // search is only its icon.
+  @each $field in $fields {
+    :is(.#{$prefix}--toolbar-content, .#{$prefix}--toolbar-content__items) {
+      &:has(> #{$field} + * > #{$label}),
+      &:has(> #{$field} + * > .#{$prefix}--select--inline > #{$label}) {
+        > :is(
+            .#{$prefix}--toolbar-search-container-active,
+            :is(.#{$prefix}--search, .#{$prefix}--list-box__wrapper, .#{$prefix}--form-item):not(#{$fields}, .#{$prefix}--toolbar-search-container-expandable)
+          ) {
+          flex-shrink: 99999;
+        }
+      }
+    }
+  }
+}
+
+@include exports("toolbar-inline-fields") {
+  @include toolbar-inline-fields;
+}

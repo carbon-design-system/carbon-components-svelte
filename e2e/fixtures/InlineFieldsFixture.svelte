@@ -4,6 +4,8 @@
     DateRangePicker,
     Dropdown,
     MultiSelect,
+    Select,
+    SelectItem,
     Toolbar,
     ToolbarContent,
     ToolbarSearch,
@@ -113,6 +115,44 @@
         </ToolbarContent>
       </Toolbar>
     {/each}
+    <div style="inline-size: 80rem">
+      <Toolbar data-testid="labels">
+        <ToolbarContent>
+          <Dropdown type="inline" labelText="State" selectedId="any" {items} />
+          <Select inline labelText="Carrier">
+            <SelectItem value="rail" text="Rail" />
+          </Select>
+          <TreeSelect {...tree} selectedId="hamburg" />
+          <DateRangePicker {...dates} value={range} />
+          <MultiSelect
+            type="inline"
+            labelText="Port"
+            label="Any port"
+            {items}
+            invalid
+            invalidText="Choose a port"
+          />
+          <Dropdown
+            type="inline"
+            hideLabel
+            labelText="Stage"
+            selectedId="open"
+            {items}
+          />
+        </ToolbarContent>
+      </Toolbar>
+    </div>
+    <div style="inline-size: 43.5rem">
+      <Toolbar data-testid="labels-full">
+        <ToolbarContent>
+          <ToolbarSearch persistent />
+          <Dropdown type="inline" labelText="State" selectedId="any" {items} />
+          <Dropdown type="inline" labelText="Stage" selectedId="any" {items} />
+          <Dropdown type="inline" labelText="Phase" selectedId="open" {items} />
+          <Button>Export</Button>
+        </ToolbarContent>
+      </Toolbar>
+    </div>
   </div>
 </div>
 
