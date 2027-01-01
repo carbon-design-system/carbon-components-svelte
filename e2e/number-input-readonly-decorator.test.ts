@@ -1,12 +1,21 @@
 import { expect, test } from "./helpers/host";
 
-test("a read-only NumberInput without steppers keeps its icon clear of the decorator", async ({
+test("a read-only field keeps its icon clear of the value and the decorator", async ({
   page,
 }) => {
   await page.goto("/number-input-readonly-decorator.html");
   await page.evaluate(() => document.fonts.ready);
 
-  for (const size of ["xs", "sm", "md", "xl"]) {
+  for (const size of [
+    "xs",
+    "sm",
+    "md",
+    "xl",
+    "text-xs",
+    "text-sm",
+    "text-md",
+    "text-xl",
+  ]) {
     const boxes = await page.getByTestId(size).evaluate((cell) => {
       const edge = (selector: string) => {
         const r = cell.querySelector(selector)?.getBoundingClientRect();

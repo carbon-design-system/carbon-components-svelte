@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { AILabel, NumberInput } from "carbon-components-svelte";
+  import { AILabel, NumberInput, TextInput } from "carbon-components-svelte";
 
   const sizes = ["xs", "sm", undefined, "xl"] as const;
 </script>
@@ -16,6 +16,16 @@
       >
         <AILabel slot="decorator" />
       </NumberInput>
+    </div>
+    <div data-testid="text-{size ?? 'md'}">
+      <TextInput
+        {size}
+        readonly
+        labelText="Consignee"
+        value="Northern Harbour Logistics, Hamburg"
+      >
+        <AILabel slot="decorator" />
+      </TextInput>
     </div>
   {/each}
 </div>
