@@ -1,7 +1,9 @@
 <script lang="ts">
   import MicroHistogram from "carbon-components-svelte/viz/MicroHistogram/MicroHistogram.svelte";
+  import type { ComponentProps } from "svelte";
 
   export let values = [1, 2, 2, 3, 3, 3, 4, 4, 5, 9];
+  export let marker: ComponentProps<MicroHistogram>["marker"] = [5, 18];
   const counted = [
     { x0: 0, x1: 10, count: 2 },
     { x0: 10, x1: 20, count: 8 },
@@ -28,3 +30,4 @@
   data-testid="counted"
 />
 <MicroHistogram values={[]} label="Empty" data-testid="empty" />
+<MicroHistogram bins={counted} {marker} label="Amount" data-testid="range" />

@@ -64,6 +64,24 @@ describe("MicroHistogram", () => {
     );
   });
 
+  it("marks a range with a tick at each end, and names it", async () => {
+    const { rerender } = render(MicroHistogram);
+    const root = screen.getByTestId("range");
+    const ticks = () =>
+      root.querySelectorAll(".bx--viz-micro-histogram__marker").length;
+    expect(ticks()).toBe(2);
+    expect(root).toHaveAccessibleName("Amount: range 0–30, marker 5–18");
+
+    await rerender({ marker: [5, null] });
+    expect(ticks()).toBe(1);
+    expect(root).toHaveAccessibleName("Amount: range 0–30, marker ≥ 5");
+
+    await rerender({ marker: [null, null] });
+    expect(ticks()).toBe(0);
+    expect(root).toHaveAccessibleName("Amount: range 0–30");
+    expect(root).not.toHaveClass("bx--viz-micro-histogram--marked");
+  });
+
   it("renders nothing to draw for no values", () => {
     render(MicroHistogram);
 
