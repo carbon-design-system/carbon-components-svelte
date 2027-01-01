@@ -74,3 +74,35 @@ for (const [size, width] of [
     expect((await cell.boundingBox())?.width).toBe(width);
   });
 }
+
+for (const action of ["keep", "cancel"]) {
+  test(`the tooltip of ${action} shows above the row, over a pinned heading`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1180, height: 500 });
+    await page.goto("/data-table-combined.html?ungrouped&editing=payments");
+    await page.locator(`[data-edit-action='${action}']`).hover();
+    const place = () =>
+      page.evaluate((name) => {
+        const tooltip = [
+          ...document.querySelectorAll(".bx--assistive-text, [role='tooltip']"),
+        ].find(
+          (el) =>
+            el.textContent?.trim().toLowerCase().startsWith(name) &&
+            el.checkVisibility({ visibilityProperty: true }) &&
+            el.getBoundingClientRect().width > 1,
+        );
+        if (!tooltip) return null;
+        const { left, right, top, bottom } = tooltip.getBoundingClientRect();
+        const y = (top + bottom) / 2;
+        const row = document.querySelector("tr[data-row='payments']");
+        return {
+          above: bottom <= (row?.getBoundingClientRect().top ?? 0),
+          inFront: [left + 4, (left + right) / 2, right - 4].every((x) =>
+            tooltip.contains(document.elementFromPoint(x, y)),
+          ),
+        };
+      }, action);
+    await expect.poll(place).toEqual({ above: true, inFront: true });
+  });
+}

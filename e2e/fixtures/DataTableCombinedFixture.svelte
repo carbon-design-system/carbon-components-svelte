@@ -63,11 +63,11 @@
 
 <main dir={params.has("rtl") ? "rtl" : undefined}>
   <DataTable
-    title="Migration plan"
+    title={params.has("ungrouped") ? "" : "Migration plan"}
     size={(params.get("size") ?? undefined) as "compact" | undefined}
     {headers}
     {rows}
-    groupBy="wave"
+    groupBy={params.has("ungrouped") ? undefined : "wave"}
     sortable
     resizable
     reorderable
