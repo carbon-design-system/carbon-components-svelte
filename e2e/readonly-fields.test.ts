@@ -105,16 +105,28 @@ test("a fluid read-only PasswordInput lines up its two icons", async ({
   page,
 }) => {
   await page.goto("/readonly-fields.html");
-  const centers = await page
-    .getByTestId("fluid-password-input")
-    .evaluate((node) =>
-      [...node.querySelectorAll("svg")].map((svg) => {
-        const { top, height } = svg.getBoundingClientRect();
-        return top + height / 2;
-      }),
-    );
+  const field = page.getByTestId("fluid-password-input");
+  const centers = await field.evaluate((node) =>
+    [...node.querySelectorAll("svg")].map((svg) => {
+      const { top, height } = svg.getBoundingClientRect();
+      return top + height / 2;
+    }),
+  );
   expect(centers).toHaveLength(2);
   expect(centers[0]).toBe(centers[1]);
+
+  // A long value ends before the first of them.
+  const [icon, valueEnd] = await Promise.all([
+    field.locator(".bx--text-input__readonly-icon").boundingBox(),
+    field
+      .locator("input")
+      .evaluate(
+        (el) =>
+          el.getBoundingClientRect().right -
+          Number.parseFloat(getComputedStyle(el).paddingRight),
+      ),
+  ]);
+  expect(valueEnd).toBeLessThanOrEqual(icon?.x ?? 0);
 });
 
 test("a fluid read-only TextInput has its icon beside the value", async ({

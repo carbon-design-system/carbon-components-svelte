@@ -127,6 +127,10 @@
     padding-inline-end: $carbon--spacing-08;
   }
 
+  .#{$prefix}--text-input--fluid.#{$prefix}--text-input-wrapper--readonly .#{$prefix}--password-input {
+    padding-inline-end: to-rem(64px);
+  }
+
   .#{$prefix}--text-input--fluid.#{$prefix}--password-input-wrapper .#{$prefix}--text-input__invalid-icon {
     @include ccs-inset-inline($end: $carbon--spacing-05);
   }
