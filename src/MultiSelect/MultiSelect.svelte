@@ -2153,6 +2153,7 @@
   {/if}
   <ListBox
     id={comboId}
+    type={inline ? "inline" : "default"}
     disabled={effectiveDisabled}
     invalid={showInvalid}
     invalidText={isFluid ? "" : shownInvalidText}

@@ -40,10 +40,41 @@ test("inline list box status icons clear the value", async ({ page }) => {
     }),
   );
 
-  expect(gaps).toHaveLength(7);
+  expect(gaps).toHaveLength(9);
   for (const { id, gaps: boxGaps } of gaps) {
     for (const gap of boxGaps) {
       expect.soft(gap, id).toBeGreaterThanOrEqual(0);
     }
   }
+});
+
+test("an inline MultiSelect looks like an inline Dropdown", async ({
+  page,
+}) => {
+  await page.goto("/list-box-inline-status.html");
+
+  const [dropdown, multiSelect] = await page
+    .getByTestId("same")
+    .locator(".bx--list-box")
+    .evaluateAll((boxes) =>
+      boxes.map((box) => {
+        const { x, y, right, width, height } = box.getBoundingClientRect();
+        const text = box
+          .querySelector(".bx--list-box__label")
+          ?.getBoundingClientRect();
+        const arrow = box
+          .querySelector(".bx--list-box__menu-icon")
+          ?.getBoundingClientRect();
+        return {
+          width,
+          height,
+          background: getComputedStyle(box).backgroundColor,
+          textStart: (text?.x ?? 0) - x,
+          textTop: (text?.y ?? 0) - y,
+          arrowEnd: right - (arrow?.right ?? 0),
+        };
+      }),
+    );
+
+  expect(multiSelect).toEqual(dropdown);
 });

@@ -37,3 +37,8 @@
 <div data-status="none">
   <Dropdown type="inline" clearable labelText="Region" {items} selectedId="a" />
 </div>
+
+<div data-testid="same">
+  <Dropdown type="inline" labelText="Region" {items} selectedId="a" />
+  <MultiSelect type="inline" labelText="Regions" label="EU Germany" {items} />
+</div>
