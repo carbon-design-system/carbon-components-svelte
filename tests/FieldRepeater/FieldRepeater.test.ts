@@ -131,6 +131,16 @@ describe("FieldRepeater", () => {
     expect(screen.queryByRole("button", { name: "Undo" })).toBeNull();
   });
 
+  it.each(["stack", "row"] as const)(
+    "has no buttons and no limits when read-only, in a %s",
+    (layout) => {
+      setup({ config: { readonly: true, layout, min: 3, max: 3 } });
+      expect(field("Lena")).toBeEnabled();
+      expect(screen.queryByRole("button")).toBeNull();
+      expect(screen.queryByText(/required|maximum/)).toBeNull();
+    },
+  );
+
   it("disables the remove buttons at `min` and says why", async () => {
     setup({ config: { min: 2 } });
     const group = screen.getByRole("group", { name: "People" });
