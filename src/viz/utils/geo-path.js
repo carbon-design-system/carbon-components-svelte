@@ -4,6 +4,25 @@
 const RADIANS = Math.PI / 180;
 /** Mercator stretches without bound toward the poles, so it stops short. */
 const MAX_LATITUDE = 85.05113;
+const SIN_60 = Math.sqrt(3) / 2;
+
+/**
+ * Keeps areas true. The numbers are those of Šavrič, Patterson and Jenny,
+ * "The Equal Earth map projection" (2018).
+ *
+ * @param {number} longitude
+ * @param {number} latitude
+ * @returns {[number, number]}
+ */
+function equalEarth(longitude, latitude) {
+  const t = Math.asin(SIN_60 * Math.sin(latitude * RADIANS));
+  const t2 = t * t;
+  const t6 = t2 ** 3;
+  const y = t * (1.340264 - 0.081106 * t2 + t6 * (0.000893 + 0.003796 * t2));
+  const slope =
+    1.340264 - 3 * 0.081106 * t2 + t6 * (7 * 0.000893 + 9 * 0.003796 * t2);
+  return [(longitude * Math.cos(t)) / (SIN_60 * slope), -y / RADIANS];
+}
 
 /**
  * @param {ReadonlyArray<number>} position Longitude and latitude, in degrees.
@@ -12,6 +31,7 @@ const MAX_LATITUDE = 85.05113;
  */
 function project([longitude, latitude], projection) {
   if (projection === "equirectangular") return [longitude, -latitude];
+  if (projection === "equal-earth") return equalEarth(longitude, latitude);
   const clamped = Math.min(Math.max(latitude, -MAX_LATITUDE), MAX_LATITUDE);
   return [
     longitude,

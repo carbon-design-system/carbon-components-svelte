@@ -30,6 +30,38 @@ describe("projectFeatures", () => {
     expect(n.height).toBeGreaterThan(s.height * 2);
   });
 
+  test("keeps areas true in equal-earth", () => {
+    const areaPerSize = (latitude: number) => {
+      const { shapes, y0, y1 } = projectFeatures(
+        [polygon("a", square(0, latitude, 1))],
+        { idOf, projection: "equal-earth" },
+      );
+      const [[x0], [x1], [x2], [x3]] = shapes[0].rings[0];
+      const sine = (degrees: number) => Math.sin((degrees * Math.PI) / 180);
+      return (
+        ((x1 - x0 + x2 - x3) * (y1 - y0)) /
+        (sine(latitude + 1) - sine(latitude))
+      );
+    };
+    for (const latitude of [30, 60, 80, -60]) {
+      expect(areaPerSize(latitude) / areaPerSize(0)).toBeCloseTo(1, 3);
+    }
+  });
+
+  test("is as wide as Equal Earth is", () => {
+    const globe = polygon("globe", [
+      [-180, 0],
+      [0, 90],
+      [180, 0],
+      [0, -90],
+    ]);
+    const { x0, x1, y0, y1 } = projectFeatures([globe], {
+      idOf,
+      projection: "equal-earth",
+    });
+    expect((x1 - x0) / (y1 - y0)).toBeCloseTo(2.05458, 4);
+  });
+
   test("makes one shape of the features with the same id", () => {
     const { shapes } = projectFeatures(
       {
