@@ -94,6 +94,25 @@
     cursor: not-allowed;
   }
 
+  // A warning stays over the saved value, which is in the space under it.
+  .#{$prefix}--changed-field:has(> .#{$prefix}--changed-field__saved) {
+    --ccs-message-space: 0px;
+  }
+
+  // An error in the space under the field is outside of the box.
+  .#{$prefix}--form-section__fields,
+  .#{$prefix}--field-repeater__fields {
+    > .#{$prefix}--changed-field--changed :is([class*="__validation-msg"], .#{$prefix}--form-requirement):not([class*="__validation-msg"] > *) {
+      position: relative;
+
+      &::before {
+        @include changed-field-line;
+
+        inset-block: -$carbon--spacing-02 0;
+      }
+    }
+  }
+
   // In a `FormRow`, the field is on the lines of the row, and the saved value
   // on the line of the message or in the space under it.
   @supports (grid-template-rows: subgrid) {

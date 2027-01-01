@@ -176,6 +176,7 @@
     "bx--tooltip"
   ],
   "form-reset.html": ["bx--text-input"],
+  "form-section.html": ["bx--text-input"],
   "full-page-error.html": [
     "bx--full-page-error__body",
     "bx--full-page-error__title"

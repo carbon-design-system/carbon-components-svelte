@@ -7,6 +7,14 @@ $form-section-max-width: to-rem(672px);
 $form-section-side-width: to-rem(832px);
 $form-section-header-width: to-rem(288px);
 
+// Entries of a `FieldRepeater` have the same space between their fields.
+$lists: ".#{$prefix}--form-section__fields, .#{$prefix}--field-repeater__list--stack > * > .#{$prefix}--field-repeater__fields";
+$fields: ":is(#{$lists}, :is(#{$lists}) > .#{$prefix}--changed-field)";
+$field: ":is(.#{$prefix}--form-item, .#{$prefix}--list-box__wrapper, .#{$prefix}--search-wrapper, .#{$prefix}--tile-group, .#{$prefix}--input-group)";
+// The last field has nothing under it to keep in place.
+$keeps-message-space: "[data-keeps-message-space] *, .#{$prefix}--form-section:last-child > * > * > :last-child *, .#{$prefix}--field-repeater__fields > :last-child *";
+$message-space: var(--ccs-message-space, #{$carbon--spacing-06});
+
 /// FormSection: the title of a group of fields, and the space between them
 /// @access private
 /// @group components
@@ -50,6 +58,42 @@ $form-section-header-width: to-rem(288px);
     display: grid;
     gap: $carbon--spacing-07;
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  // An error uses the space under its field, so what follows stays put. A long
+  // one keeps 8px to the next field. `messageSpace` marks a field whose message
+  // takes the place of a helper text.
+  #{$fields} > #{$field} :is([class*="__validation-msg"], .#{$prefix}--form-requirement):not(
+      #{$keeps-message-space},
+      [class*="__validation-msg"] > *,
+      [class*="--fluid"] *,
+      .#{$prefix}--form-item .#{$prefix}--checkbox-wrapper *,
+      .#{$prefix}--input-group__fields *,
+      .#{$prefix}--file-uploader *
+    ) {
+    min-block-size: calc(#{$message-space} - var(--ccs-message-start, #{$carbon--spacing-02}));
+    margin-block-end: calc(var(--ccs-radio-row-gap, 0px) - #{$message-space});
+  }
+
+  // The message of a row of buttons is a line of its own, which can't be lower
+  // than 0, so the group gives up the gap over it.
+  #{$fields}
+    > .#{$prefix}--form-item
+    > :is(.#{$prefix}--radio-button-group--invalid, .#{$prefix}--radio-button-group--warning):not(#{$keeps-message-space}) {
+    margin-block-end: calc(-1 * var(--ccs-radio-row-gap));
+  }
+
+  // The space over the message, where it isn't 4px.
+  #{$fields} {
+    .#{$prefix}--number-range-input,
+    .#{$prefix}--tile-group,
+    .#{$prefix}--toggle__validation-msg {
+      --ccs-message-start: #{$carbon--spacing-03};
+    }
+
+    .#{$prefix}--checkbox-group {
+      --ccs-message-start: 0px;
+    }
   }
 
   @container #{$prefix}--form-section (width >= #{$form-section-side-width}) {

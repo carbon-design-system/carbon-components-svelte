@@ -33,6 +33,7 @@
 
   import { getContext } from "svelte";
   import { useId } from "../utils/id-scope.js";
+  import { messageSpace } from "../utils/message-space.js";
 
   // Undefined outside a `Section`; `$sectionLevel` is read only when it is set.
   /** @type {import("svelte/store").Readable<1 | 2 | 3 | 4 | 5 | 6>} */
@@ -74,7 +75,7 @@
         {/if}
       </div>
     {/if}
-    <div class:bx--form-section__fields={true}>
+    <div use:messageSpace class:bx--form-section__fields={true}>
       <slot />
     </div>
   </div>
