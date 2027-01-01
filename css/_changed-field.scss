@@ -121,6 +121,7 @@
       // A warning keeps to its line, over the saved value.
       &:has(> .#{$prefix}--changed-field__saved) {
         --ccs-form-row-message-end: auto;
+        --ccs-form-row-message-space: 0;
       }
 
       &:has(.#{$prefix}--form__helper-text, .#{$prefix}--form-requirement)
