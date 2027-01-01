@@ -2,7 +2,7 @@
   /**
    * @typedef {"error" | "warn" | "info" | "debug"} LogViewerLevel
    * @typedef {object} LogViewerItem
-   * @property {string} text - What was logged. It can have several lines, such as an error with its stack trace
+   * @property {string} text - What was logged. It can have several lines, such as an error with its stack trace. The color codes that a program writes for a terminal are shown as colors
    * @property {Date | number | string} [time] - When it was logged. A string is read as `new Date()` reads it, so give it a time zone, such as `"2026-12-03T10:47:11.204Z"`
    * @property {LogViewerLevel | (string & {})} [level] - A level other than the four is shown without a word
    * @property {string} [source] - What logged it, such as a service
@@ -235,9 +235,9 @@
               formatIso(item.time, zone),
               isLevel(item.level) ? levelText(item.level) : "",
               item.source,
-              item.text,
+              textOf(item),
             ]
-          : [item.text]
+          : [textOf(item)]
         )
           .filter(Boolean)
           .join(" "),
@@ -264,6 +264,7 @@
   import { isTimeZone } from "../utils/zoned-time.js";
   import LogViewerDetails from "./LogViewerDetails.svelte";
   import LogViewerEntry from "./LogViewerEntry.svelte";
+  import { readAnsi, styleParts } from "./ansi.js";
   import { createLogRange, sameSelection } from "./log-range.js";
   import { formatClock, formatIso } from "./log-time.js";
   import { createLogView, LOG_LEVELS, splitMarks } from "./log-view.js";
@@ -941,6 +942,9 @@
     announceMatch(match);
   }
 
+  /** @param {Item} item */
+  const textOf = (item) => readAnsi(String(item.text ?? "")).text;
+
   /** @param {Item} match */
   function announceMatch(match) {
     const text = view.matchRow(match)?.text ?? "";
@@ -967,11 +971,12 @@
    */
   function partsOf(row, searchText, currentRow) {
     let first = row === currentRow;
-    return splitMarks(row.text, searchText).map((part) => {
+    const parts = splitMarks(row.text, searchText).map((part) => {
       const current = part.mark && first;
       if (current) first = false;
       return { ...part, current };
     });
+    return styleParts(parts, row.runs);
   }
 
   $: currentRow = rowOfMatch(currentMatch, searchText);
@@ -1107,6 +1112,16 @@
               class:bx--log-viewer__mark={true}
               class:bx--log-viewer__mark--current={part.current}
               >{part.text}</mark
+            >{:else if part.color || part.bold || part.dim}<span
+              class:bx--log-viewer__bold={part.bold}
+              class:bx--log-viewer__dim={part.dim || part.color === "gray"}
+              class:bx--log-viewer__red={part.color === "red"}
+              class:bx--log-viewer__green={part.color === "green"}
+              class:bx--log-viewer__yellow={part.color === "yellow"}
+              class:bx--log-viewer__blue={part.color === "blue"}
+              class:bx--log-viewer__purple={part.color === "purple"}
+              class:bx--log-viewer__cyan={part.color === "cyan"}
+              >{part.text}</span
             >{:else}{part.text}{/if}{/each}</span
       >
     </div>

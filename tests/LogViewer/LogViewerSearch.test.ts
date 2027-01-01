@@ -8,6 +8,7 @@ const item = (text: string, level?: string, source?: string) => ({
   source,
 });
 
+const RED = "\u001b[31m";
 const ITEMS = [
   item("start", "debug"),
   item("Verbindung verweigert für Zürich", "info", "refused-api"),
@@ -29,6 +30,14 @@ const setup = (props = {}) =>
   render(LogViewerSearch, { items: ITEMS, ...props }).component;
 
 describe("LogViewer search", () => {
+  it("finds a text that changes its color, and marks it as one", () => {
+    const items = [item(`is re${RED}fused\u001b[0m here`), item("no 31m")];
+    const component = setup({ items, searchText: "refused here" });
+    expect(component.matches).toEqual([items[0]]);
+    expect(marks()).toEqual(["refused here"]);
+    expect(shown()).toEqual(["is refused here", "no 31m"]);
+  });
+
   it("marks each place in the text, and only there", async () => {
     const component = setup({ searchText: "REFUSED" });
     await tick();

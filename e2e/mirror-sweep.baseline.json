@@ -207,6 +207,12 @@
   ],
   "link.html": ["bx--toggletip-popover"],
   "linkified-text.html": ["span"],
+  "log-viewer-colors.html": [
+    "bx--log-viewer__bold",
+    "bx--log-viewer__dim",
+    "bx--log-viewer__green",
+    "bx--log-viewer__red"
+  ],
   "log-viewer-search.html": ["bx--log-viewer__source"],
   "log-viewer-selection.html": ["bx--log-viewer__source"],
   "log-viewer.html": ["bx--log-viewer__source"],

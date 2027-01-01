@@ -1,5 +1,6 @@
 // @ts-check
 import { findAllText, toPlain } from "../utils/find-text.js";
+import { readAnsi } from "./ansi.js";
 
 /** The levels a log can show, most severe first. */
 export const LOG_LEVELS = /** @type {const} */ ([
@@ -30,13 +31,33 @@ const DEBUG = LOG_LEVELS.indexOf("debug");
 
 /**
  * @param {string} text
- * @returns {string[]}
+ * @returns {Array<ReturnType<typeof readAnsi>>}
  */
 function splitLines(text) {
-  const lines = text.split(LINE_BREAK);
+  const { text: plain, runs } = readAnsi(text);
+  const lines = plain.split(LINE_BREAK);
   // A line break at the end closes the last line.
   if (lines.length > 1 && lines[lines.length - 1] === "") lines.pop();
-  return lines;
+  if (runs.length === 0) return lines.map((line) => ({ text: line, runs }));
+
+  let from = 0;
+  let next = 0;
+  return lines.map((line) => {
+    const to = from + line.length;
+    while (next < runs.length && runs[next].end <= from) next++;
+    const own = [];
+    // A color can go on over several lines, also over empty ones.
+    const end = line === "" ? 0 : runs.length;
+    for (let i = next; i < end && runs[i].start < to; i++) {
+      own.push({
+        ...runs[i],
+        start: Math.max(runs[i].start, from) - from,
+        end: Math.min(runs[i].end, to) - from,
+      });
+    }
+    from = to + (plain.startsWith("\r\n", to) ? 2 : 1);
+    return { text: line, runs: own };
+  });
 }
 
 /** @param {string | undefined} level */
@@ -81,10 +102,11 @@ export function createLogView() {
    */
   function toEntry(item) {
     const rows = splitLines(String(item.text ?? "")).map(
-      (text, index, lines) => ({
+      ({ text, runs }, index, lines) => ({
         key: nextKey++,
         item,
         text,
+        runs,
         first: index === 0,
         last: index === lines.length - 1,
       }),
