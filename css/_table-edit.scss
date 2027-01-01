@@ -108,6 +108,12 @@
     pointer-events: none;
   }
 
+  // Clear of the field's ring.
+  .#{$prefix}--table-cell--editing.#{$prefix}--table-cell--changed::before {
+    inset-block-start: $ccs-focus-width;
+    inset-inline-start: $ccs-focus-width;
+  }
+
   .#{$prefix}--data-table .#{$prefix}--table-row--with-message > .#{$prefix}--table-cell {
     border-block-end-width: 0;
   }
