@@ -101,6 +101,16 @@ Set `followEnd` to `false` for a log that is complete, so it starts at the oldes
 
 <LogViewer labelText="Build output" height="6rem" followEnd={false} items={build} />
 
+## Colors of a terminal
+
+Many programs write codes into their output that color it in a terminal. Pass the text as it is: the log shows its red, green, yellow, blue, purple and cyan, bold and dim. It leaves out backgrounds, other colors and the codes that move the cursor. Of a link, the text stays.
+
+<FileSource src="/framed/LogViewer/LogViewerColors" />
+
+A color goes on over the lines of an item, but not into the next item. Lines that belong together are one item.
+
+`searchText`, `getText` and copied text go by what the reader sees, without the codes. `filter` gets the item with its codes.
+
 ## Wrap long lines
 
 Long lines are cut at the end. Set `wrapText` to `true` to wrap them. In a log narrower than 672px they always wrap, below the time, the level and the source.
