@@ -38,12 +38,12 @@ const REQUIRED: [string, RegExp][] = [
 ];
 
 /**
- * A checkout, whose sources keep their doc comments, packs to ~11 MB without
+ * A checkout, whose sources keep their doc comments, packs to ~12 MB without
  * the built CSS as of 0.115.0. A release (all themes, comments stripped) is
- * ~10.1 MB, up from ~8.4 MB at 0.114.0. The budget leaves room for real source
+ * ~10.8 MB, up from ~8.4 MB at 0.114.0. The budget leaves room for real source
  * growth while still tripping on an artifact the size of the parse cache.
  */
-const UNPACKED_SIZE_BUDGET = 12_000_000;
+const UNPACKED_SIZE_BUDGET = 13_000_000;
 
 export function packageContentProblems(
   files: PackedFile[],
