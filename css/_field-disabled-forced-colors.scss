@@ -37,6 +37,9 @@
     .#{$prefix}--list-box--disabled .#{$prefix}--list-box__label,
     .#{$prefix}--list-box--disabled.#{$prefix}--list-box--inline
       .#{$prefix}--list-box__label,
+    .#{$prefix}--list-box--disabled .#{$prefix}--multi-select__names,
+    .#{$prefix}--list-box--disabled .#{$prefix}--multi-select__names-more,
+    .#{$prefix}--list-box--disabled .#{$prefix}--tree-select__path-above,
     .#{$prefix}--number-range-input__fieldset:disabled
       .#{$prefix}--number-range-input__separator,
     .#{$prefix}--radio-button:is(:disabled, [aria-disabled="true"]) + .#{$prefix}--radio-button__label,

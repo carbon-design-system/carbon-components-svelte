@@ -37,6 +37,12 @@
   } from "carbon-components-svelte";
 
   const items = [{ id: "0", text: "Email" }];
+  const teams = [
+    { id: "motion", text: "Motion design" },
+    { id: "research", text: "User research" },
+    { id: "brand", text: "Brand" },
+  ];
+  const nodes = [{ id: "design", text: "Design", nodes: teams }];
   const script = "npm test\n".repeat(20);
 </script>
 
@@ -165,6 +171,53 @@
           labelText="Team"
           nodes={[{ id: "design", text: "Design" }]}
         />
+      </div>
+      <!-- Too narrow for all names, so MultiSelect shows how many are left. -->
+      <div data-field="MultiSelect names" style:max-width="18rem">
+        <MultiSelect
+          {disabled}
+          selectionDisplay="names"
+          labelText="Contact"
+          label="Choose"
+          items={teams}
+          selectedIds={teams.map(({ id }) => id)}
+        />
+        <MultiSelect
+          filterable
+          {disabled}
+          selectionDisplay="names"
+          labelText="Contact"
+          placeholder="Choose"
+          items={teams}
+          selectedIds={teams.map(({ id }) => id)}
+        />
+      </div>
+      <div data-field="TreeSelect names" style:max-width="18rem">
+        {#each [false, true] as filterable (filterable)}
+          <TreeSelect
+            {filterable}
+            {disabled}
+            labelText="Team"
+            {nodes}
+            selectedId="motion"
+          />
+          <TreeSelect
+            {filterable}
+            {disabled}
+            layout="columns"
+            labelText="Path"
+            {nodes}
+            selectedId="motion"
+          />
+          <TreeSelect
+            {filterable}
+            {disabled}
+            selectionMode="checkbox"
+            labelText="Teams"
+            {nodes}
+            checkedIds={["motion", "research"]}
+          />
+        {/each}
       </div>
       <div data-field="PromptInput">
         <PromptInput {disabled} labelText="Ask" value="Why" />
