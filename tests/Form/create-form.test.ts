@@ -100,6 +100,51 @@ describe("createForm values and changes", () => {
       { name: "address.city", saved: "Berlin", value: "Bonn" },
     ]);
   });
+
+  describe("merge with what a form keeps under a symbol", () => {
+    const EXTRA = Symbol("extra");
+    const stored = (rev: number) => ({
+      host: "a",
+      [EXTRA]: rev,
+      auth: { user: "u", [EXTRA]: rev },
+      tables: [{ name: "t1", [EXTRA]: rev }],
+    });
+
+    it("takes the newer one, at the root, in a group and in an untouched list", () => {
+      const form = createForm({ initialValues: stored(1) });
+      form.setValue("auth.user", "mine");
+      expect(form.merge(stored(2))).toEqual([]);
+      const values = stored(2);
+      values.auth.user = "mine";
+      expect(get(form.values)).toEqual(values);
+      expect(get(form.changes).map(({ name }) => name)).toEqual(["auth.user"]);
+    });
+
+    it("drops one that is gone", () => {
+      const form = createForm<Record<string, unknown>>({
+        initialValues: stored(1),
+      });
+      form.merge({ host: "b" });
+      expect(EXTRA in get(form.values)).toBe(false);
+    });
+
+    it("names a list that both sides changed", () => {
+      const form = createForm({ initialValues: stored(1) });
+      form.setValue("tables.0.name", "mine");
+      expect(form.merge(stored(2))).toEqual(["tables"]);
+      expect(get(form.values).tables).toEqual([{ name: "mine", [EXTRA]: 1 }]);
+    });
+
+    it("takes theirs when both sides made the same change", () => {
+      const form = createForm({ initialValues: stored(1) });
+      form.setValue("tables.0.name", "same");
+      const theirs = stored(2);
+      theirs.tables[0].name = "same";
+      expect(form.merge(theirs)).toEqual([]);
+      expect(get(form.values).tables).toEqual(theirs.tables);
+      expect(get(form.dirty)).toBe(false);
+    });
+  });
 });
 
 describe("createForm errors", () => {

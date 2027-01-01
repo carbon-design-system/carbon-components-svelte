@@ -92,6 +92,35 @@ function isGroup(value) {
 }
 
 /**
+ * What a form keeps under a symbol has no field, so the user can't see it.
+ * @param {any} value
+ * @returns {any}
+ */
+function withoutSymbols(value) {
+  if (Array.isArray(value)) return value.map(withoutSymbols);
+  if (!isGroup(value)) return value;
+  return Object.fromEntries(
+    Object.entries(value).map(([key, item]) => [key, withoutSymbols(item)]),
+  );
+}
+
+/**
+ * @param {any} target
+ * @param {any} source
+ * @returns {any} `target` with the symbols of `source` in place of its own.
+ */
+function withSymbolsOf(target, source) {
+  const keys = Object.getOwnPropertySymbols(source);
+  if (keys.length + Object.getOwnPropertySymbols(target).length === 0) {
+    return target;
+  }
+  /** @type {Record<string | symbol, any>} */
+  const copy = Object.fromEntries(Object.entries(target));
+  for (const key of keys) copy[key] = source[key];
+  return copy;
+}
+
+/**
  * @param {string} name
  * @param {any} saved
  * @param {any} value
@@ -762,6 +791,27 @@ export function createForm(options) {
     let nextSaved = saved;
     let nextValues = values;
     /**
+     * @param {any} next
+     * @param {string} path
+     * @param {any} their
+     */
+    const takeSymbols = (next, path, their) => {
+      const group = getIn(next, path);
+      const copy = withSymbolsOf(group, their);
+      return copy === group ? next : setIn(next, path, copy);
+    };
+    /**
+     * @param {string} path
+     * @param {any} their
+     */
+    const visitGroup = (path, their) => {
+      for (const key of Object.keys(their)) {
+        visit(joinPath(path, key), their[key]);
+      }
+      nextSaved = takeSymbols(nextSaved, path, their);
+      nextValues = takeSymbols(nextValues, path, their);
+    };
+    /**
      * @param {string} path
      * @param {any} their
      */
@@ -770,16 +820,19 @@ export function createForm(options) {
       const mine = getIn(values, path);
       if (isSame(their, was)) return;
       if (isGroup(their) && isGroup(was) && isGroup(mine)) {
-        for (const key of Object.keys(their)) {
-          visit(joinPath(path, key), their[key]);
-        }
+        visitGroup(path, their);
         return;
       }
       nextSaved = setIn(nextSaved, path, their);
-      if (isSame(mine, was)) nextValues = setIn(nextValues, path, their);
-      else if (!isSame(mine, their)) clashes.push(path);
+      if (isSame(mine, their)) return;
+      const looksSame = isSame(withoutSymbols(mine), withoutSymbols(their));
+      if (looksSame || isSame(mine, was)) {
+        nextValues = setIn(nextValues, path, their);
+      } else {
+        clashes.push(path);
+      }
     };
-    for (const key of Object.keys(theirs)) visit(key, theirs[key]);
+    visitGroup("", theirs);
     saved = nextSaved;
     values = nextValues;
     refreshErrors();
