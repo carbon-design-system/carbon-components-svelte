@@ -171,7 +171,7 @@
   import BuiltinRowExpand from "../icons/RowExpand.svelte";
   import { getIconContext } from "../utils/icon-context.js";
   import { useId } from "../utils/id-scope.js";
-  import { scrollBelow } from "../utils/scroll-below.js";
+  import { scrollBelow, uncoverFocus } from "../utils/scroll-below.js";
   import { sticky } from "../utils/sticky.js";
   import { titleWhenTruncated } from "../utils/title-when-truncated.js";
   import MergeConflict from "./MergeConflict.svelte";
@@ -343,6 +343,11 @@
     if (headerRef) scrollBelow(headerRef, target, "nearest");
   }
 
+  /** @param {FocusEvent} event */
+  function handleFocusin({ target }) {
+    if (headerRef && target instanceof Element) uncoverFocus(headerRef, target);
+  }
+
   /** @param {KeyboardEvent} event */
   function handleKeydown(event) {
     if (event.key !== "F7") return;
@@ -414,6 +419,7 @@
   </div>
   <div
     dir="ltr"
+    on:focusin={handleFocusin}
     class:bx--diff-viewer__lines={true}
     class:bx--merge-view__lines={true}
     style:--ccs-diff-viewer-digits={digits}
