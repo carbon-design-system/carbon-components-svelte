@@ -4,6 +4,8 @@ export interface GetVisibleTagCountOptions {
   availableWidth: number;
   /** measured width of the "+N" trigger */
   overflowWidth: number;
+  /** space between two tags, and before the trigger */
+  gap?: number;
   /** upper bound independent of space */
   maxVisible?: number;
 }
