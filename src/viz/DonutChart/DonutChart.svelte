@@ -246,6 +246,7 @@
       <div
         class:bx--viz-donut__box={true}
         class:bx--skeleton__placeholder={true}
+        style:--bx-viz-hole="{hole * 100}%"
       ></div>
       <div class:bx--viz-donut__legend={true} aria-hidden="true">
         <SkeletonText paragraph lines={4} width="75%" />
