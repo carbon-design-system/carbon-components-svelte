@@ -3,7 +3,7 @@ import type { AnsiRun } from "./ansi.js";
 /** The levels a log can show, most severe first. */
 export const LOG_LEVELS: readonly ["error", "warn", "info", "debug"];
 
-type ItemLike = { text: string; level?: string };
+type ItemLike = { text: string; level?: string; source?: string };
 
 /** One line of an item. An item with a stack trace has several. */
 export type LogRow<Item extends ItemLike> = {
@@ -25,6 +25,16 @@ export type LogViewOptions<Item extends ItemLike> = {
   minLevel?: string;
   searchText?: string;
   matchesOnly?: boolean;
+  /** Whether equal items after each other are one row. */
+  collapse?: boolean;
+};
+
+/** Two or more equal items after each other, of those that show. */
+export type LogRepeat<Item extends ItemLike> = {
+  count: number;
+  last: Item;
+  /** Whether each has a row. */
+  open: boolean;
 };
 
 export type LogViewState<Item extends ItemLike> = {
@@ -32,6 +42,8 @@ export type LogViewState<Item extends ItemLike> = {
   rows: LogRow<Item>[];
   /** The items with the search text that the filter and level let through. */
   matches: Item[];
+  /** By the first item of each, with `collapse`. */
+  repeats: Map<Item, LogRepeat<Item>>;
   /** Of the items that the filter lets through. */
   levelCounts: { error: number; warn: number; info: number; debug: number };
   /** Whether the last update brought another log, not more of the same. */
@@ -54,6 +66,16 @@ export type LogView<Item extends ItemLike> = {
   /** The same for an item that shows. */
   closestShown(item: Item): Item | null;
   has(item: Item): boolean;
+  /** The item whose row stands for `item`: itself, or the first equal one. */
+  lead(item: Item): Item | null;
+  /** Open or close the equal items `item` is one of, for the next update. */
+  toggle(item: Item): void;
+  /**
+   * Open the equal items that only some are of, from one place in `items` to
+   * another, for the next update. The first one shows in the closed row, and
+   * so do all of them. Returns whether there is something to update.
+   */
+  reveal(start: number, end?: number): boolean;
   /** The first line of `item` with the search text. */
   matchRow(item: Item): LogRow<Item> | null;
   /** The items that show, from one place in `items` to another. */

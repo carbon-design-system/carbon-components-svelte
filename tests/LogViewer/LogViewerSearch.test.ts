@@ -30,6 +30,19 @@ const setup = (props = {}) =>
   render(LogViewerSearch, { items: ITEMS, ...props }).component;
 
 describe("LogViewer search", () => {
+  it("opens a row of equal items for a match in it, set with the search", () => {
+    const items = [item("a"), item("refused"), item("refused"), item("b")];
+    const component = setup({
+      items,
+      collapseRepeats: true,
+      searchText: "refused",
+      currentMatch: items[2],
+    });
+    expect(component.currentMatch).toBe(items[2]);
+    expect(component.matches).toEqual([items[1], items[2]]);
+    expect(shown()).toEqual(["a", "refused", "refused", "b"]);
+  });
+
   it("finds a text that changes its color, and marks it as one", () => {
     const items = [item(`is re${RED}fused\u001b[0m here`), item("no 31m")];
     const component = setup({ items, searchText: "refused here" });

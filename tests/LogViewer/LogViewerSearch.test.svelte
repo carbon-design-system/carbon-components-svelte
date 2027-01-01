@@ -9,6 +9,7 @@
   export let items: NonNullable<Props["items"]> = [];
   export let searchText = "";
   export let matchesOnly = false;
+  export let collapseRepeats = false;
   export let minLevel: Props["minLevel"] = undefined;
   export let filter: Props["filter"] = undefined;
   export let matches: Props["matches"] = [];
@@ -27,6 +28,7 @@
   {items}
   {searchText}
   {matchesOnly}
+  {collapseRepeats}
   {minLevel}
   {filter}
   bind:matches
