@@ -9,7 +9,8 @@
 /// @group components
 @mixin table-edit {
   // Room for two buttons, so nothing moves when a row opens.
-  .#{$prefix}--data-table .#{$prefix}--table-column-edit {
+  // Over the `width: auto` of the last column in the head.
+  .#{$prefix}--data-table .#{$prefix}--table-column-edit:last-child {
     --ccs-table-edit-size: #{$size-large};
 
     width: calc(2 * var(--ccs-table-edit-size));
@@ -17,15 +18,15 @@
     padding: 0;
   }
 
-  .#{$prefix}--data-table--compact .#{$prefix}--table-column-edit {
+  .#{$prefix}--data-table--compact .#{$prefix}--table-column-edit:last-child {
     --ccs-table-edit-size: #{$size-xsmall};
   }
 
-  .#{$prefix}--data-table--short .#{$prefix}--table-column-edit {
+  .#{$prefix}--data-table--short .#{$prefix}--table-column-edit:last-child {
     --ccs-table-edit-size: #{$size-small};
   }
 
-  .#{$prefix}--data-table--md .#{$prefix}--table-column-edit {
+  .#{$prefix}--data-table--md .#{$prefix}--table-column-edit:last-child {
     --ccs-table-edit-size: #{$size-medium};
   }
 
