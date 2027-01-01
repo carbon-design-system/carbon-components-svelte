@@ -1,4 +1,5 @@
 import { render, screen, within } from "@testing-library/svelte";
+import Chart from "carbon-components-svelte/viz/Chart/Chart.svelte";
 import { buildTableRows } from "../../../src/viz/Chart/table-rows.js";
 import { user } from "../../utils/user";
 import ChartTable from "./ChartTable.test.svelte";
@@ -22,6 +23,22 @@ vi.mock("../../../src/utils/copy-text.js", () => ({
 
 beforeEach(() => {
   download.calls = [];
+});
+
+test("opens with a series that has the name of the x field", () => {
+  render(Chart<{ hour: string; kind: string; visits: number }>, {
+    props: {
+      data: [{ hour: "9:00", kind: "Hour", visits: 120 }],
+      x: "hour",
+      y: "visits",
+      series: "kind",
+      view: "table",
+    },
+  });
+  expect(
+    screen.getAllByRole("columnheader").map((head) => head.textContent?.trim()),
+  ).toEqual(["Hour", "Hour"]);
+  expect(screen.getByRole("cell")).toHaveTextContent("120");
 });
 
 describe("buildTableRows", () => {
