@@ -37,13 +37,18 @@
     touch-action: auto;
   }
 
+  .#{$prefix}--table-reorder__button[aria-disabled="true"] {
+    color: $icon-disabled;
+    cursor: not-allowed;
+  }
+
   .#{$prefix}--table-reorder__button[aria-expanded="true"] {
     background-color: $layer-accent-hover;
     color: $icon-primary;
   }
 
   @media (any-hover: hover) {
-    .#{$prefix}--table-reorder__button:hover {
+    .#{$prefix}--table-reorder__button:not([aria-disabled="true"]):hover {
       background-color: $layer-accent-hover;
       color: $icon-primary;
     }

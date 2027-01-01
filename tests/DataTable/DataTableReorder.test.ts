@@ -22,6 +22,8 @@ async function choose(name: string, item: string) {
 
 // The first import compiles it, which can take longer than `waitFor` waits.
 beforeAll(async () => {
+  await import("carbon-components-svelte/DataTable/DataTableEdit.svelte");
+  await import("carbon-components-svelte/DataTable/DataTableEditField.svelte");
   await import("carbon-components-svelte/DataTable/DataTableReorder.svelte");
   await import("carbon-components-svelte/DataTable/DataTableReorderDialog.svelte");
 });
@@ -29,7 +31,7 @@ beforeAll(async () => {
 describe("DataTable reorderable", () => {
   async function mount(props: object = {}) {
     const onEvent = vi.fn();
-    const { component } = render(DataTableReorder, {
+    const { component, rerender } = render(DataTableReorder, {
       props: { onEvent, ...props },
     });
     // The menu's part loads after the table shows.
@@ -39,7 +41,7 @@ describe("DataTable reorderable", () => {
       expect(screen.getByRole("menu")).toBeInTheDocument();
     });
     await user.keyboard("{Escape}");
-    return { component, onEvent };
+    return { component, onEvent, rerender };
   }
 
   it("moves a row from its menu, and keeps the focus on the handle", async () => {
@@ -79,6 +81,29 @@ describe("DataTable reorderable", () => {
     component.save();
     await said("Check the lag moved to position 1 of 5");
     expect(order()).toBe("cabde");
+  });
+
+  it("can't move the row that is open for editing", async () => {
+    render(DataTableReorder, {
+      props: {
+        headers: [{ key: "step", value: "Step", editable: "text" }],
+        editingRowId: "a",
+      },
+    });
+    const off = handle("Open a bridge");
+    await waitFor(() => expect(off).toHaveAttribute("aria-disabled", "true"));
+    await user.click(off);
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+    expect(handle("Stop the jobs")).not.toHaveAttribute("aria-disabled");
+  });
+
+  it("moves no row while the rows load", async () => {
+    const { rerender } = await mount();
+    await rerender({ loading: true });
+    const off = handle("Stop the jobs");
+    await waitFor(() => expect(off).toHaveAttribute("aria-disabled", "true"));
+    await user.click(off);
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
   });
 
   it("moves the selection together", async () => {

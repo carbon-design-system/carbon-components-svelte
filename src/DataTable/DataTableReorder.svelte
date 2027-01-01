@@ -65,6 +65,7 @@
   import { reorderRows } from "./reorder-rows.js";
 
   const HANDLE = ".bx--table-reorder__button";
+  const ACTIVE_HANDLE = `${HANDLE}:not([aria-disabled="true"])`;
   const DRAGGED = "data-row-dragged";
 
   const dispatch = createEventDispatcher();
@@ -256,7 +257,8 @@
 
   /** @param {MouseEvent} event */
   function handleClick({ target }) {
-    const handle = target instanceof Element ? target.closest(HANDLE) : null;
+    const handle =
+      target instanceof Element ? target.closest(ACTIVE_HANDLE) : null;
     if (!(handle instanceof HTMLElement)) return;
     if (handle.closest("tbody") !== tbody) return;
     if (open && anchor === handle) {
@@ -327,7 +329,8 @@
   const dragOptions = {
     touch: true,
     onPress({ target }) {
-      const handle = target instanceof Element ? target.closest(HANDLE) : null;
+      const handle =
+        target instanceof Element ? target.closest(ACTIVE_HANDLE) : null;
       if (sorted || !handle || handle.closest("tbody") !== tbody) return null;
       const id = rowIdAt(handle);
       if (id === undefined) return null;
