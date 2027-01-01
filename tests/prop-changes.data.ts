@@ -489,7 +489,7 @@ export const SETUPS: Record<string, Setup> = {
   },
   DataGrid: {
     props: { columns: [{ key: "name" }, { key: "size" }], rows: ROWS },
-    to: { rows: MORE_ROWS },
+    to: { rows: MORE_ROWS, changes: { a: { name: "Renamed" } } },
   },
   DataTable: {
     props: { headers: HEADERS, rows: ROWS },

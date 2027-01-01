@@ -14,6 +14,13 @@
   export let rows = [];
 
   /**
+   * Specify the grid's changes that aren't saved, to count them in the
+   * figures.
+   * @type {Record<string, Record<string, any>> | undefined}
+   */
+  export let changes = undefined;
+
+  /**
    * Specify the number of rows in the whole set, when `rows` holds only some
    * of them.
    * @type {number | undefined}
@@ -124,7 +131,7 @@
   });
 
   $: names = { average: averageText, count: countText, sum: sumText };
-  $: summary = summarizeDataGrid(rows, columns, selection);
+  $: summary = summarizeDataGrid(rows, columns, selection, changes);
   // One number is already in its cell.
   $: shown =
     summary && summary.count > 1 && summary.missing === 0

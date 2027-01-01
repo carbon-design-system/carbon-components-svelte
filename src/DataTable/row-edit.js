@@ -67,8 +67,19 @@ export function setRowChanges(changes, id, values) {
 }
 
 /**
- * Set the value of a cell. A value that is the same as the saved one isn't a
- * change, and neither is an empty field where there was no value.
+ * An empty field is the same as no value.
+ * @param {unknown} value
+ * @param {unknown} saved
+ */
+export function isSameValue(value, saved) {
+  return (
+    Object.is(value, saved) ||
+    ((value === "" || value == null) && (saved === "" || saved == null))
+  );
+}
+
+/**
+ * Set the value of a cell. The saved value isn't a change.
  * @template {Record<string, any>} Changes
  * @param {Changes} changes
  * @param {any} id
@@ -79,13 +90,10 @@ export function setRowChanges(changes, id, values) {
  */
 export function setCellChange(changes, id, key, value, saved) {
   const { [key]: _, ...others } = changes[id] ?? {};
-  const same =
-    Object.is(value, saved) ||
-    ((value === "" || value == null) && (saved === "" || saved == null));
   return setRowChanges(
     changes,
     id,
-    same ? others : { ...others, [key]: value },
+    isSameValue(value, saved) ? others : { ...others, [key]: value },
   );
 }
 

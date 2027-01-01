@@ -20,9 +20,9 @@
 
   /**
    * Fires when people type in cells, paste, cut or clear them, with every
-   * cell that would change. The grid doesn't write the values: pass the
-   * detail to `applyDataGridChange` and reassign `rows`. Call
-   * `preventDefault()` to refuse the change. `refused` counts the cells that
+   * cell that would change. The grid writes the values to `changes` when it
+   * is set. Without it, pass the detail to `applyDataGridChange` and reassign
+   * `rows`. Call `preventDefault()` to refuse the change. `refused` counts the cells that
    * aren't editable or can't take their text.
    * @event change
    * @type {{ type: "type" | "paste" | "cut" | "clear"; changes: ReadonlyArray<import("./data-grid-utils.js").DataGridChange>; refused: number }}
@@ -99,6 +99,16 @@
    * @type {ReadonlyArray<DataGridRow | undefined>}
    */
   export let rows = [];
+
+  /**
+   * The values that people changed and the page hasn't saved, by row id and
+   * column key. Set it to `{}` and bind it: the grid then writes each edit
+   * there, shows it in its cell with a mark, and leaves `rows` alone. Each row
+   * needs an `id`. Save the values, then set this to `{}`.
+   * @type {Record<string, Record<string, any>> | undefined}
+   * @bindable writable
+   */
+  export let changes = undefined;
 
   /**
    * Specify the number of rows in the whole set, when `rows` holds only some
@@ -273,6 +283,13 @@
    */
   export let invalidText = "This value can't be used here";
 
+  /**
+   * Override the text read after a value in `changes`. It gets the text of
+   * the saved value, which is empty for an empty one.
+   * @type {(text: string) => string}
+   */
+  export let changedDescription = defaultChangedDescription;
+
   /** Specify the text read for a cell whose row is still loading */
   export let loadingText = "Loading";
 
@@ -352,6 +369,7 @@
     getRevealScroll,
     getRowWindow,
     isCellEditable,
+    isChanged,
     isNumberCut,
     missingRange,
     moveCell,
@@ -363,7 +381,9 @@
     scaleScroll,
     toHtmlTable,
     toTsv,
+    withUnsaved,
     withWidths,
+    writeChanges,
   } from "./data-grid-utils.js";
 
   const dispatch = createEventDispatcher();
@@ -434,6 +454,8 @@
   /** @type {HTMLInputElement | null} */
   let editorRef = null;
 
+  // The rows with the values that aren't saved. `rows` has the saved ones.
+  $: shownRows = changes ? withUnsaved(rows, changes) : rows;
   $: rowCount = totalRows ?? rows.length + (hasMore ? PLACEHOLDER_ROWS : 0);
   $: columnCount = columns.length;
   $: resolvedSize = normalizeDataGridSize(size);
@@ -566,7 +588,7 @@
   $: {
     const missing = activeRow >= 0 && activeRow < rowCount && !rows[activeRow];
     if (awaitingRow && !missing && rows[activeRow] && columns[activeColumn]) {
-      announceStatus(cellText(rows[activeRow], columns[activeColumn]));
+      announceStatus(cellText(shownRows[activeRow], columns[activeColumn]));
     }
     awaitingRow = missing;
   }
@@ -673,6 +695,11 @@
     return `Pasted ${rows} ${rows === 1 ? "row" : "rows"} by ${columns} ${columns === 1 ? "column" : "columns"}`;
   }
 
+  /** @param {string} text */
+  function defaultChangedDescription(text) {
+    return `Changed, was ${text || "empty"}`;
+  }
+
   /** @param {number} cells */
   function defaultRefusedDescription(cells) {
     return `${cells} ${cells === 1 ? "cell" : "cells"} not changed`;
@@ -741,7 +768,7 @@
       /** @type {string[]} */
       const line = [];
       for (let c = range.startColumn; c <= range.endColumn; c++) {
-        line.push(cellText(rows[r], columns[c]));
+        line.push(cellText(shownRows[r], columns[c]));
       }
       matrix.push(line);
     }
@@ -975,7 +1002,7 @@
       header?.querySelector(".bx--data-grid__text")?.scrollWidth ?? 0;
     let content = name + (definition.sortable ? SORT_BUTTON_WIDTH : 0);
     const first = Math.max(0, Math.min(rowStart, rows.length - FIT_ROWS));
-    for (const row of rows.slice(first, first + FIT_ROWS)) {
+    for (const row of shownRows.slice(first, first + FIT_ROWS)) {
       if (row) content = Math.max(content, measure(cellText(row, definition)));
     }
     if (footerRow?.[definition.key] !== undefined) {
@@ -1125,11 +1152,17 @@
   /**
    * Whether the page took the change.
    * @param {"type" | "paste" | "cut" | "clear"} type
-   * @param {{ changes: ReadonlyArray<import("./data-grid-utils.js").DataGridChange>; refused: number }} detail
+   * @param {{ changes: ReadonlyArray<import("./data-grid-utils.js").DataGridChange>; refused: number }} result
    */
-  function change(type, { changes, refused }) {
-    if (changes.length === 0) return true;
-    return dispatch("change", { type, changes, refused }, { cancelable: true });
+  function change(type, result) {
+    if (result.changes.length === 0) return true;
+    // A handler can reassign `rows`.
+    const saved = rows;
+    if (!dispatch("change", { type, ...result }, { cancelable: true })) {
+      return false;
+    }
+    if (changes) changes = writeChanges(changes, saved, result.changes);
+    return true;
   }
 
   /** The selection, or the active cell. */
@@ -1150,7 +1183,7 @@
       announceStatus(missingDescription);
       return;
     }
-    change(type, getChanges([[""]], currentRange(), rows, columns));
+    change(type, getChanges([[""]], currentRange(), shownRows, columns));
   }
 
   /**
@@ -1162,7 +1195,7 @@
     const { row, column } = activeCell;
     const record = rows[row];
     const { key } = columns[column];
-    const start = String(record?.[key] ?? "");
+    const start = String(shownRows[row]?.[key] ?? "");
     const text = typed ?? start;
     editing = { row, column, record, key, start, text, invalid: false };
     select(null);
@@ -1180,7 +1213,7 @@
     const column = columns.findIndex((definition) => definition.key === key);
     let at = record ? rows.indexOf(record) : -1;
     // A page that copies its rows leaves the same value in the same place.
-    if (at < 0 && String(rows[row]?.[key] ?? "") === start) at = row;
+    if (at < 0 && String(shownRows[row]?.[key] ?? "") === start) at = row;
     return at < 0 || column < 0 ? null : { row: at, column };
   }
 
@@ -1188,7 +1221,7 @@
   function commit() {
     if (!editing) return true;
     const { row, column, start, text } = editing;
-    const current = rows[row];
+    const current = shownRows[row];
     if (current && text !== start) {
       const definition = columns[column];
       const { key } = definition;
@@ -1504,7 +1537,7 @@
     );
     if (!accepted) return;
     const result = editable
-      ? getChanges(matrix, target.range, rows, columns)
+      ? getChanges(matrix, target.range, shownRows, columns)
       : { changes: [], refused: 0 };
     if (!change("paste", result)) return;
     // As in a spreadsheet, the pasted cells end up selected.
@@ -1937,7 +1970,8 @@
     {/if}
     {#each rowIndices as rowIndex (rowIndex)}
       {@const header = rowIndex < 0}
-      {@const row = rows[rowIndex]}
+      {@const row = shownRows[rowIndex]}
+      {@const saved = rows[rowIndex]}
       {@const rowSelected =
         rowIndex >= selectionStartRow && rowIndex <= selectionEndRow}
       <div
@@ -2056,6 +2090,8 @@
               rowIndex === activeRow && columnIndex === activeColumn}
             {@const value = row?.[column.key]}
             {@const text = cellText(row, column)}
+            {@const changed =
+              row !== saved && isChanged(changes, saved, column)}
             {@const typing =
               active && editing?.row === rowIndex && editing !== null}
             {@const cut =
@@ -2071,6 +2107,7 @@
               class:bx--data-grid__frozen={frozen}
               class:bx--data-grid__frozen--edge={columnIndex ===
                 frozenColumnCount - 1}
+              class:bx--data-grid__cell--changed={changed}
               class:bx--data-grid__cell--selected={selected}
               class:bx--data-grid__cell--active={active}
               class:bx--data-grid__cell--range-top={selected &&
@@ -2138,6 +2175,11 @@
                     <span class="bx--data-grid__text">{text}</span>
                   {/if}
                 </slot>
+                {#if changed}
+                  <span class="bx--visually-hidden"
+                    >{changedDescription(cellText(saved, column))}</span
+                  >
+                {/if}
               {/if}
             </div>
           {/if}
