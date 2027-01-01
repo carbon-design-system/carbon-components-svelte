@@ -2,6 +2,8 @@
   import {
     Dropdown,
     MultiSelect,
+    Select,
+    SelectItem,
     Stack,
     Toolbar,
     ToolbarContent,
@@ -22,6 +24,11 @@
     "The container left the port on Monday and is on its way to the north, with one stop.";
   const word = "Zahlungsverkehrsabwicklungsgesellschaft";
   const labels = ["Region", "Responsible partner bank"];
+  const states = [
+    {},
+    { helperText: words },
+    { invalid: true, invalidText: words },
+  ];
 </script>
 
 <Stack gap={5} data-testid="stack">
@@ -128,6 +135,46 @@
     <TreeSelect {...tree} filterable hideLabel selectedId="kiel" {helperText} />
   {/each}
 </Stack>
+<div data-testid="pairs">
+  {#each [160, 320, 600] as width (width)}
+    <Stack gap={5} style="inline-size: min({width}px, 100%)">
+      {#each [...labels, word] as labelText (labelText)}
+        {#each states as state (state)}
+          {#each items as item (item.id)}
+            <Dropdown {...one} {...state} {labelText} selectedId={item.id} />
+            <Select {...state} inline {labelText}>
+              <SelectItem value={item.id} text={item.text} />
+            </Select>
+          {/each}
+        {/each}
+      {/each}
+    </Stack>
+  {/each}
+  {#each labels as labelText (labelText)}
+    <div style="overflow-x: auto">
+      <table>
+        <tbody>
+          <tr>
+            <td>{words}</td>
+            <td><Dropdown {...one} {labelText} selectedId="north" /></td>
+          </tr>
+        </tbody>
+      </table>
+      <table>
+        <tbody>
+          <tr>
+            <td>{words}</td>
+            <td>
+              <Select inline {labelText}>
+                <SelectItem value="north" text={items[0].text} />
+              </Select>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  {/each}
+</div>
 <div class="scroll">
   {#each ["dropdown", "multi-select", "tree-select"] as kind (kind)}
     <table>

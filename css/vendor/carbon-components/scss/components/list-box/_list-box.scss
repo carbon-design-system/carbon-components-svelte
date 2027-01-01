@@ -35,12 +35,6 @@ $list-box-width: 100%;
     max-width: calc(100% - #{$carbon--spacing-06});
     margin-inline-end: $carbon--spacing-06;
   }
-
-  > .#{$prefix}--form-requirement,
-  > .#{$prefix}--form__helper-text,
-  > .#{$prefix}--multi-select__tags {
-    grid-column: 2 / -1;
-  }
 }
 
 /// List box styles
@@ -100,6 +94,12 @@ $list-box-width: 100%;
         > .#{$prefix}--multi-select__tags
       ) {
       @include ccs-inline-column-below;
+
+      > .#{$prefix}--form-requirement,
+      > .#{$prefix}--form__helper-text,
+      > .#{$prefix}--multi-select__tags {
+        grid-column: 2 / -1;
+      }
     }
   }
 
