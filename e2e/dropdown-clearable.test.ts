@@ -42,4 +42,25 @@ test.describe("clearable status icon", () => {
       expect(field.x + field.width - paddingRight).toBeLessThanOrEqual(icon.x);
     });
   }
+
+  // The fluid status icon sits beside the message, so only the button counts.
+  for (const status of ["invalid", "warning"]) {
+    test(`a fluid ${status} field ends its value at the clear button`, async ({
+      page,
+    }) => {
+      const { clear, field } = await boxes(
+        page,
+        `dropdown-clearable-fluid-${status}`,
+      );
+      const paddingRight = await page
+        .getByTestId(`dropdown-clearable-fluid-${status}`)
+        .locator(".bx--list-box__field")
+        .evaluate((node) =>
+          Number.parseFloat(getComputedStyle(node).paddingRight),
+        );
+      const gap = clear.x - (field.x + field.width - paddingRight);
+      expect(gap).toBeGreaterThanOrEqual(0);
+      expect(gap).toBeLessThanOrEqual(8);
+    });
+  }
 });

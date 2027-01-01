@@ -58,6 +58,18 @@
   />
 </div>
 
+<div data-testid="dropdown-clearable-fluid-warning">
+  <Dropdown
+    labelText="Contact"
+    {items}
+    selectedId="0"
+    clearable
+    fluid
+    warn
+    warnText="This selection may be incorrect"
+  />
+</div>
+
 <div data-testid="dropdown-clearable-xs-invalid">
   <Dropdown
     labelText="Contact"
