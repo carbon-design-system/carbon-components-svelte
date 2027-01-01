@@ -45,6 +45,23 @@ test.describe("viz donut, heatmap and histogram", () => {
     expect(new Set(tops).size).toBe(1);
   });
 
+  test("a ring that loads in a narrow box has the size of the loaded one", async ({
+    page,
+  }) => {
+    const [loading, loaded] = await Promise.all(
+      [
+        "[data-testid=narrow-loading] .bx--skeleton__placeholder",
+        "[data-testid=narrow] .bx--viz-donut__svg",
+      ].map((ring) =>
+        page.locator(ring).evaluate((node) => {
+          const { width, height } = node.getBoundingClientRect();
+          return [Math.round(width), Math.round(height)];
+        }),
+      ),
+    );
+    expect(loading).toEqual(loaded);
+  });
+
   test("the drawn size of a grid follows what it holds", async ({ page }) => {
     const cut = await page
       .getByTestId("heatmap")

@@ -138,4 +138,20 @@
       height={260}
     />
   </div>
+
+  {#each [true, false] as loading (loading)}
+    <div
+      data-testid={loading ? "narrow-loading" : "narrow"}
+      style="width: 12rem"
+    >
+      <DonutChart
+        data={sessions}
+        value="sessions"
+        category="device"
+        title={loading ? "Devices, loading" : "Devices"}
+        diameter={320}
+        {loading}
+      />
+    </div>
+  {/each}
 </main>

@@ -43,7 +43,16 @@
   }
 
   .#{$prefix}--viz-donut__box.#{$prefix}--skeleton__placeholder {
+    // The shimmer is a square of its own.
+    overflow: hidden;
+    aspect-ratio: 1;
+    block-size: auto;
     border-radius: 50%;
+    mask-image: radial-gradient(
+      closest-side,
+      transparent var(--bx-viz-hole),
+      $carbon__black-100 calc(var(--bx-viz-hole) + 0.5px)
+    );
   }
 
   .#{$prefix}--viz-donut__svg,
