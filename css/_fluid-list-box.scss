@@ -185,6 +185,9 @@
 
   .#{$prefix}--list-box__wrapper--fluid.#{$prefix}--list-box__wrapper--fluid--invalid
     .#{$prefix}--list-box[data-invalid]:not(.#{$prefix}--combo-box)
+    .#{$prefix}--list-box__field,
+  .#{$prefix}--list-box__wrapper--fluid
+    .#{$prefix}--list-box--warning:not(.#{$prefix}--combo-box)
     .#{$prefix}--list-box__field {
     padding-inline-end: $carbon--spacing-09;
   }
