@@ -618,6 +618,36 @@ $ai-label-sizes: (
     padding-inline-end: to-rem(130px);
   }
 
+  // An inline field sets its padding and icon offset at higher specificity,
+  // so restate the label's room for it.
+  .#{$prefix}--list-box.#{$prefix}--list-box--inline:where(:has(> .#{$prefix}--list-box__inner-wrapper--decorator)) {
+    .#{$prefix}--list-box__field {
+      padding-inline-end: to-rem(72px);
+    }
+
+    .#{$prefix}--list-box__field.#{$prefix}--list-box__field--clearable {
+      padding-inline-end: to-rem(112px);
+    }
+
+    &:not(.#{$prefix}--multi-select--filterable)[data-invalid] .#{$prefix}--list-box__field,
+    &:not(.#{$prefix}--multi-select--filterable).#{$prefix}--list-box--warning .#{$prefix}--list-box__field {
+      padding-inline-end: $carbon--spacing-12;
+    }
+
+    .#{$prefix}--list-box__invalid-icon {
+      @include ccs-inset-inline($end: to-rem(72px));
+    }
+
+    &.#{$prefix}--dropdown--clearable .#{$prefix}--list-box__invalid-icon {
+      @include ccs-inset-inline($end: to-rem(106px));
+    }
+
+    &.#{$prefix}--dropdown--clearable[data-invalid] .#{$prefix}--list-box__field--clearable,
+    &.#{$prefix}--dropdown--clearable.#{$prefix}--list-box--warning .#{$prefix}--list-box__field--clearable {
+      padding-inline-end: to-rem(130px);
+    }
+  }
+
   // The list box carries the gradient. The ComboBox input is transparent
   // over it; a second gradient on the input doubled it to the input's edge.
   // The input draws the field's bottom border, so it keeps the AI color.

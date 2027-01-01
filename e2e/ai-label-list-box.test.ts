@@ -16,6 +16,9 @@ test.describe("AILabel in list boxes", () => {
     "dropdown",
     "dropdown-invalid",
     "dropdown-warning",
+    "dropdown-inline",
+    "dropdown-inline-clearable-invalid",
+    "multi-select-inline-warning",
     "combobox-invalid",
   ]) {
     test(`${testId}: the text and icons do not overlap`, async ({ page }) => {
@@ -25,13 +28,18 @@ test.describe("AILabel in list boxes", () => {
       const text = (await input.count())
         ? input
         : wrapper.locator(".bx--list-box__field");
-      const clear = await left(wrapper.locator(".bx--list-box__selection"));
+      const clear = wrapper.locator(".bx--list-box__selection");
+      const next = await left(
+        (await clear.count())
+          ? clear
+          : wrapper.locator(".bx--list-box__menu-icon"),
+      );
       const decorator = await left(wrapper.locator(".bx--field-decorator"));
 
       // As in v11: status icon, label | clear | chevron.
-      expect(decorator.x + decorator.width).toBeLessThanOrEqual(clear.x);
+      expect(decorator.x + decorator.width).toBeLessThanOrEqual(next.x);
 
-      const icons = [decorator, clear];
+      const icons = [decorator, next];
       const status = wrapper.locator(".bx--list-box__invalid-icon");
       if (await status.count()) {
         const icon = await left(status);
