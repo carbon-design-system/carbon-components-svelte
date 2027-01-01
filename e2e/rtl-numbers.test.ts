@@ -89,8 +89,11 @@ test("a cut value of a list box shows its start in a right-to-left page @webkit"
     }, text);
 
   for (const text of ["Payments settled", "API"]) {
-    await expect.poll(() => shownStarts(text)).toEqual(Array(6).fill(true));
+    await expect.poll(() => shownStarts(text)).toEqual(Array(9).fill(true));
   }
+  const more = await lettersOf(page, "+1");
+  expect(more).toHaveLength(2);
+  expect(more.filter(({ first, last }) => first > last)).toEqual([]);
 });
 
 for (const dir of ["rtl", "ltr"]) {

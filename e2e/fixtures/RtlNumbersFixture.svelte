@@ -60,7 +60,20 @@
         <Dropdown {type} labelText="Name" {items} selectedId="a" />
         <MultiSelect {type} labelText="Name" label={text} {items} />
         <TreeSelect {type} labelText="Name" {nodes} selectedId="a" />
+        <TreeSelect
+          {type}
+          labelText="Name"
+          layout="columns"
+          {nodes}
+          selectedId="a"
+        />
       {/each}
+      <MultiSelect
+        labelText="Name"
+        {items}
+        selectedIds={["a", "b"]}
+        selectionDisplay="names"
+      />
     {/each}
   </div>
 </div>
