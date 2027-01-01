@@ -272,12 +272,23 @@
   let draftCompare = false;
   let today = new Date();
 
+  // Two months and the padding of the dialog, which ends 1rem from each side
+  // of the window.
+  const TWO_MONTHS_WINDOW = 632;
+  /** @type {1 | 2} */
+  let months = 2;
+
+  function fitMonths() {
+    months = window.innerWidth < TWO_MONTHS_WINDOW ? 1 : 2;
+  }
+
   // Ahead of the statements that read the draft: Svelte 3 and 4 run each of
   // them once per update.
   let prevOpen = false;
   $: if (open !== prevOpen) {
     prevOpen = open;
     if (open) {
+      if (typeof window !== "undefined") fitMonths();
       startDraft();
       handleOpened();
     }
@@ -491,6 +502,7 @@
     listeners: [
       { type: "click", handler: handleOutsideClick },
       { type: "keydown", handler: handleEscape, options: { capture: true } },
+      { type: "resize", handler: fitMonths },
     ],
   }}
   class:bx--form-item={true}
@@ -630,7 +642,7 @@
               fullWidth
               monthSelect
               datePickerType="range"
-              months={2}
+              {months}
               {locale}
               {firstDayOfWeek}
               {dateFormat}
