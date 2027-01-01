@@ -135,7 +135,6 @@ test("the message of an inline field has the width of the row", async ({
 test("the message of an inline field moves neither its label nor the field", async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 320, height: 900 });
   await page.goto("/inline-long-values.html");
   const places = (selector: string) =>
     page
@@ -147,8 +146,14 @@ test("the message of an inline field moves neither its label nor the field", asy
           return [left, width, height].map(Math.round);
         }),
       );
-  for (const selector of [".bx--label", ".bx--list-box"]) {
-    const [plain, withMessage] = await places(selector);
-    expect.soft(withMessage, selector).toEqual(plain);
+  for (const width of [320, 1100]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const selector of [".bx--label", ".bx--list-box"]) {
+      const fields = await places(selector);
+      expect(fields).toHaveLength(10);
+      expect
+        .soft(fields.slice(5), `${selector} at ${width}px`)
+        .toEqual(fields.slice(0, 5));
+    }
   }
 });

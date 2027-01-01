@@ -92,6 +92,15 @@ $list-box-width: 100%;
     > .#{$prefix}--multi-select__tags {
       grid-column: 2;
     }
+
+    // ccs: what stands below has the width of the row.
+    &:has(
+        > .#{$prefix}--form-requirement,
+        > .#{$prefix}--form__helper-text,
+        > .#{$prefix}--multi-select__tags
+      ) {
+      @include ccs-inline-column-below;
+    }
   }
 
   // ccs: a count, a button or an icon takes its room before the label
@@ -107,17 +116,19 @@ $list-box-width: 100%;
     --ccs-inline-value-min: min(#{to-rem(40px)}, 100%);
   }
 
-  // ccs: without a label that shows, there is no second column.
+  // ccs: without a label that shows, there is no column for it.
   .#{$prefix}--list-box__wrapper--inline:not(
       :has(> .#{$prefix}--label:not(.#{$prefix}--visually-hidden))
     ) {
     column-gap: 0;
-    grid-template-columns: minmax(1%, auto);
+    grid-template-columns:
+      minmax(var(--ccs-inline-value-min, 1%), auto)
+      minmax(0, 1fr);
 
     > .#{$prefix}--form-requirement,
     > .#{$prefix}--form__helper-text,
     > .#{$prefix}--multi-select__tags {
-      grid-column: 1;
+      grid-column: 1 / -1;
     }
   }
 

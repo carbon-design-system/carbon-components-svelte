@@ -39,14 +39,6 @@
     .#{$prefix}--form__helper-text {
       grid-column: 2;
     }
-
-    // ccs: the message has the width of the row.
-    &:has(
-        > .#{$prefix}--form-requirement,
-        > .#{$prefix}--form__helper-text
-      ) {
-      @include ccs-inline-column-below;
-    }
   }
 
   .#{$prefix}--dropdown {

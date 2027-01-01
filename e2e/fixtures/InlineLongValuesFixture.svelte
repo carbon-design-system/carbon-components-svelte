@@ -104,6 +104,28 @@
 <Stack gap={5} data-testid="same-place">
   {#each [undefined, words] as helperText (helperText)}
     <Dropdown {...one} labelText={labels[1]} selectedId="kiel" {helperText} />
+    <MultiSelect
+      {...several}
+      labelText={labels[1]}
+      selectionDisplay="names"
+      selectedIds={["kiel"]}
+      {helperText}
+    />
+    <MultiSelect
+      {...several}
+      hideLabel
+      selectionDisplay="names"
+      selectedIds={["kiel"]}
+      {helperText}
+    />
+    <MultiSelect
+      {...several}
+      filterable
+      placeholder="Ports"
+      hideLabel
+      {helperText}
+    />
+    <TreeSelect {...tree} filterable hideLabel selectedId="kiel" {helperText} />
   {/each}
 </Stack>
 <div class="scroll">
