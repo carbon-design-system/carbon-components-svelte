@@ -50,6 +50,7 @@ import MenuButton from "carbon-components-svelte/MenuButton/MenuButton.svelte";
 import MergeView from "carbon-components-svelte/MergeView/MergeView.svelte";
 import Meter from "carbon-components-svelte/Meter/Meter.svelte";
 import Modal from "carbon-components-svelte/Modal/Modal.svelte";
+import MonthCalendar from "carbon-components-svelte/MonthCalendar/MonthCalendar.svelte";
 import InlineNotification from "carbon-components-svelte/Notification/InlineNotification.svelte";
 import NotificationButton from "carbon-components-svelte/Notification/NotificationButton.svelte";
 import ToastNotification from "carbon-components-svelte/Notification/ToastNotification.svelte";
@@ -926,6 +927,12 @@ export const interactive: AriaEntry[] = [
     render: (attrs) =>
       render(DashboardGrid, { props: { id: "dashboard", ...attrs } }),
     target: () => document.querySelector("#dashboard") as HTMLElement,
+  },
+  {
+    name: "MonthCalendar",
+    render: (attrs) =>
+      render(MonthCalendar, { props: { id: "month", ...attrs } }),
+    target: () => document.querySelector("#month") as HTMLElement,
   },
   {
     name: "TimeSlotPicker",

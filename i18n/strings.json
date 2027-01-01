@@ -4650,6 +4650,48 @@
       "defaultKind": "text"
     },
     {
+      "component": "MonthCalendar",
+      "prop": "countText",
+      "type": "(count: number) => string",
+      "default": "(count) => count === 1 ? \"1 entry\" : `${count} entries`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "MonthCalendar",
+      "prop": "emptyDayText",
+      "type": "string",
+      "default": "Nothing on this day",
+      "defaultKind": "text"
+    },
+    {
+      "component": "MonthCalendar",
+      "prop": "moreText",
+      "type": "(count: number) => string",
+      "default": "(count) => `${count} more`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "MonthCalendar",
+      "prop": "nextLabelText",
+      "type": "string",
+      "default": "Next month",
+      "defaultKind": "text"
+    },
+    {
+      "component": "MonthCalendar",
+      "prop": "previousLabelText",
+      "type": "string",
+      "default": "Previous month",
+      "defaultKind": "text"
+    },
+    {
+      "component": "MonthCalendar",
+      "prop": "todayText",
+      "type": "string",
+      "default": "Today",
+      "defaultKind": "text"
+    },
+    {
       "component": "MultiSelect",
       "prop": "allText",
       "type": "string",

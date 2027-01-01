@@ -1,0 +1,512 @@
+// New component: no equivalent exists in carbon-components v10, so this
+// partial is hand-written.
+
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/helper-mixins";
+@import "carbon-components/scss/globals/scss/typography";
+@import "carbon-components/scss/globals/scss/component-tokens";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+@import "carbon-components/scss/components/tag/tokens";
+@import "./status-tokens";
+@import "./user-avatar-tokens";
+
+/// MonthCalendar: a month with entries as bars and lines. It follows its own
+/// width: below 672px each entry is a stripe, and the entries of the chosen
+/// day stand below.
+/// @access private
+/// @group components
+@mixin month-calendar {
+  .#{$prefix}--month-calendar {
+    @include type-style("body-compact-01");
+
+    color: $text-primary;
+    container: #{$prefix}--month-calendar / inline-size;
+    contain-intrinsic-inline-size: to-rem(960px);
+  }
+
+  @each $color in ("red", "magenta", "purple", "blue", "cyan", "teal", "green", "cool-gray", "warm-gray") {
+    $background: get-token-value($tag-colors, "tag-background-#{$color}");
+    $text: get-token-value($tag-colors, "tag-color-#{$color}");
+    $hover: get-token-value($tag-colors, "tag-hover-#{$color}");
+    $mark: ccs-theme-color($ccs-user-avatar-colors, "user-avatar-#{$color}");
+
+    .#{$prefix}--month-calendar--#{$color} {
+      --ccs-month-calendar-background: #{$background};
+      --ccs-month-calendar-color: #{$text};
+      --ccs-month-calendar-hover: #{$hover};
+      --ccs-month-calendar-mark: #{$mark};
+    }
+  }
+
+  .#{$prefix}--month-calendar--gray {
+    --ccs-month-calendar-background: #{get-token-value($tag-colors, "tag-background-gray")};
+    --ccs-month-calendar-color: #{get-token-value($tag-colors, "tag-color-gray")};
+    --ccs-month-calendar-hover: #{get-token-value($tag-colors, "tag-hover-gray")};
+    --ccs-month-calendar-mark: #{$border-strong};
+  }
+
+  .#{$prefix}--month-calendar__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    min-block-size: $carbon--spacing-09;
+  }
+
+  .#{$prefix}--month-calendar__title {
+    @include type-style("heading-03");
+  }
+
+  .#{$prefix}--month-calendar__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-inline-start: auto;
+
+    .#{$prefix}--btn__icon {
+      @include ccs-mirror-rtl;
+    }
+  }
+
+  .#{$prefix}--month-calendar__grid {
+    border: 1px solid $border-subtle;
+  }
+
+  .#{$prefix}--month-calendar__weekdays,
+  .#{$prefix}--month-calendar__week {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+
+  .#{$prefix}--month-calendar__weekdays {
+    background-color: $layer;
+  }
+
+  .#{$prefix}--month-calendar__weekday {
+    @include type-style("heading-compact-01");
+
+    padding: to-rem(7px) $carbon--spacing-03;
+  }
+
+  .#{$prefix}--month-calendar__narrow {
+    display: none;
+  }
+
+  .#{$prefix}--month-calendar__week {
+    border-block-start: 1px solid $border-subtle;
+    grid-template-rows:
+      $carbon--spacing-07 repeat(var(--ccs-month-calendar-lanes), $carbon--spacing-06)
+      $carbon--spacing-02;
+    row-gap: to-rem(2px);
+  }
+
+  .#{$prefix}--month-calendar__day {
+    position: relative;
+    display: grid;
+    grid-row: 1 / -1;
+
+    + .#{$prefix}--month-calendar__day {
+      border-inline-start: 1px solid $border-subtle;
+    }
+  }
+
+  .#{$prefix}--month-calendar__day--outside {
+    background-color: $layer;
+    color: $text-secondary;
+  }
+
+  .#{$prefix}--month-calendar__date,
+  .#{$prefix}--month-calendar__item,
+  .#{$prefix}--month-calendar__more,
+  .#{$prefix}--month-calendar__entry {
+    min-inline-size: 0;
+    border: 0;
+    margin: 0;
+    appearance: none;
+    background-color: transparent;
+    color: inherit;
+    cursor: pointer;
+    font: inherit;
+    letter-spacing: inherit;
+    text-align: start;
+  }
+
+  .#{$prefix}--month-calendar__date:focus-visible {
+    outline: none;
+  }
+
+  .#{$prefix}--month-calendar__date:focus-visible::after,
+  .#{$prefix}--month-calendar__item:focus-visible,
+  .#{$prefix}--month-calendar__more:focus-visible,
+  .#{$prefix}--month-calendar__entry:focus-visible {
+    outline: $ccs-focus-width solid $focus;
+    outline-offset: -2px;
+  }
+
+  // The bars lie above the button and would cover its own ring.
+  .#{$prefix}--month-calendar__date:focus-visible::after {
+    position: absolute;
+    z-index: 2;
+    content: "";
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .#{$prefix}--month-calendar__date {
+    display: flex;
+    overflow: hidden;
+    align-items: flex-start;
+    padding: to-rem(7px) $carbon--spacing-03;
+    gap: $carbon--spacing-03;
+    white-space: nowrap;
+  }
+
+  .#{$prefix}--month-calendar__number {
+    position: relative;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .#{$prefix}--month-calendar__day--today .#{$prefix}--month-calendar__number {
+    color: $link-primary;
+    font-weight: 600;
+
+    &::after {
+      position: absolute;
+      background-color: currentColor;
+      block-size: $carbon--spacing-02;
+      content: "";
+      inline-size: $carbon--spacing-02;
+      inset-block-start: to-rem(17px);
+      inset-inline-start: calc(50% - #{to-rem(2px)});
+    }
+  }
+
+  .#{$prefix}--month-calendar__note,
+  .#{$prefix}--month-calendar__time {
+    color: $text-secondary;
+    font-size: to-rem(12px);
+    letter-spacing: to-rem(0.32px);
+    line-height: to-rem(18px);
+  }
+
+  .#{$prefix}--month-calendar__note {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  // The mark of a warning in DateCalendar.
+  .#{$prefix}--month-calendar__warning {
+    flex: none;
+    align-self: center;
+    background-color: get-token-value($status-colors, "status-orange");
+    block-size: to-rem(5px);
+    inline-size: to-rem(5px);
+    transform: rotate(45deg);
+  }
+
+  .#{$prefix}--month-calendar__date .#{$prefix}--month-calendar__warning {
+    align-self: auto;
+    margin-block-start: to-rem(7px);
+  }
+
+  .#{$prefix}--month-calendar__time {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .#{$prefix}--month-calendar__item,
+  .#{$prefix}--month-calendar__more {
+    @include type-style("label-01");
+
+    z-index: 1;
+    overflow: hidden;
+    margin-inline: $carbon--spacing-02;
+    padding: 0 $carbon--spacing-02;
+    white-space: nowrap;
+  }
+
+  .#{$prefix}--month-calendar__item {
+    display: flex;
+    align-items: center;
+    gap: to-rem(6px);
+  }
+
+  .#{$prefix}--month-calendar__text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .#{$prefix}--month-calendar__item--bar {
+    background-color: var(--ccs-month-calendar-background);
+    color: var(--ccs-month-calendar-color);
+  }
+
+  .#{$prefix}--month-calendar__item--before {
+    margin-inline-start: 0;
+    padding-inline-start: $carbon--spacing-03;
+  }
+
+  .#{$prefix}--month-calendar__item--after {
+    margin-inline-end: 0;
+  }
+
+  .#{$prefix}--month-calendar__item--selected {
+    box-shadow: inset 0 0 0 2px $border-interactive;
+  }
+
+  .#{$prefix}--month-calendar__mark {
+    flex: none;
+    background-color: var(--ccs-month-calendar-mark);
+    block-size: $carbon--spacing-03;
+    inline-size: $carbon--spacing-03;
+  }
+
+  .#{$prefix}--month-calendar__more {
+    color: $text-secondary;
+  }
+
+  .#{$prefix}--month-calendar__anchor {
+    position: absolute;
+    block-size: $carbon--spacing-07;
+    inset-block-start: 0;
+    inset-inline: 0;
+    pointer-events: none;
+  }
+
+  .#{$prefix}--month-calendar__panel {
+    @include type-style("body-compact-01");
+
+    overflow: auto;
+    color: $text-primary;
+    inline-size: to-rem(304px);
+    max-block-size: to-rem(400px);
+    max-inline-size: 100vw;
+    outline: none;
+    text-align: start;
+  }
+
+  .#{$prefix}--month-calendar__panel-title,
+  .#{$prefix}--month-calendar__below-title {
+    font-weight: 600;
+  }
+
+  .#{$prefix}--month-calendar__panel-title {
+    padding: to-rem(14px) $carbon--spacing-05 to-rem(10px);
+  }
+
+  // A time that has no room beside the text stands below it.
+  .#{$prefix}--month-calendar__entry {
+    display: flex;
+    box-sizing: border-box;
+    flex-wrap: wrap;
+    align-items: baseline;
+    padding: to-rem(11px) $carbon--spacing-05;
+    column-gap: $carbon--spacing-03;
+    inline-size: 100%;
+    min-block-size: $carbon--spacing-08;
+
+    &[aria-current] {
+      background-color: $layer-selected;
+    }
+
+    .#{$prefix}--month-calendar__time {
+      margin-inline-start: $carbon--spacing-05;
+    }
+  }
+
+  .#{$prefix}--month-calendar__entry-text {
+    flex: 1 1 to-rem(112px);
+    overflow-wrap: anywhere;
+  }
+
+  .#{$prefix}--month-calendar__below {
+    display: none;
+  }
+
+  .#{$prefix}--month-calendar__below-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    padding: $carbon--spacing-05 $carbon--spacing-05 $carbon--spacing-03;
+    column-gap: $carbon--spacing-03;
+
+    .#{$prefix}--month-calendar__time {
+      font-weight: 400;
+    }
+  }
+
+  .#{$prefix}--month-calendar__empty {
+    padding: to-rem(11px) $carbon--spacing-05;
+    color: $text-secondary;
+  }
+
+  @media (any-hover: hover) {
+    .#{$prefix}--month-calendar__date:hover,
+    .#{$prefix}--month-calendar__item:hover,
+    .#{$prefix}--month-calendar__more:hover,
+    .#{$prefix}--month-calendar__below .#{$prefix}--month-calendar__entry:not([aria-current]):hover {
+      background-color: $background-hover;
+    }
+
+    .#{$prefix}--month-calendar__item--bar:hover {
+      background-color: var(--ccs-month-calendar-hover);
+    }
+
+    .#{$prefix}--month-calendar__more:hover {
+      color: $text-primary;
+    }
+
+    .#{$prefix}--month-calendar__panel .#{$prefix}--month-calendar__entry:not([aria-current]):hover {
+      background-color: $layer-hover;
+    }
+  }
+
+  @container #{$prefix}--month-calendar (width < #{to-rem(960px)}) {
+    .#{$prefix}--month-calendar__item .#{$prefix}--month-calendar__time {
+      display: none;
+    }
+  }
+
+  @container #{$prefix}--month-calendar (width < #{to-rem(672px)}) {
+    .#{$prefix}--month-calendar__header {
+      padding-inline-start: $carbon--spacing-05;
+    }
+
+    .#{$prefix}--month-calendar__grid {
+      border-inline: 0;
+    }
+
+    .#{$prefix}--month-calendar__wide,
+    .#{$prefix}--month-calendar__note,
+    .#{$prefix}--month-calendar__text,
+    .#{$prefix}--month-calendar__item .#{$prefix}--month-calendar__mark {
+      display: none;
+    }
+
+    .#{$prefix}--month-calendar__narrow {
+      display: inline;
+    }
+
+    .#{$prefix}--month-calendar__weekday {
+      padding-inline: 0;
+      text-align: center;
+    }
+
+    // The same height for a week with and one without "+3".
+    .#{$prefix}--month-calendar__week {
+      grid-template-rows:
+        $carbon--spacing-07 repeat(
+          var(--ccs-month-calendar-lanes),
+          minmax($carbon--spacing-02, auto)
+        )
+        minmax(to-rem(2px), 1fr);
+      min-block-size: calc(
+        #{to-rem(44px)} + var(--ccs-month-calendar-lanes) * #{to-rem(6px)} + 1px
+      );
+    }
+
+    .#{$prefix}--month-calendar__day--chosen {
+      background-color: $layer-selected;
+    }
+
+    .#{$prefix}--month-calendar__date {
+      justify-content: center;
+      padding-inline: 0;
+    }
+
+    .#{$prefix}--month-calendar__date .#{$prefix}--month-calendar__warning {
+      position: absolute;
+      margin: 0;
+      inset-block-start: to-rem(5px);
+      inset-inline-end: to-rem(6px);
+    }
+
+    // The day below takes the taps.
+    .#{$prefix}--month-calendar__item,
+    .#{$prefix}--month-calendar__more {
+      pointer-events: none;
+    }
+
+    .#{$prefix}--month-calendar__item {
+      align-self: start;
+      padding: 0;
+      background-color: var(--ccs-month-calendar-mark);
+      block-size: $carbon--spacing-02;
+      box-shadow: none;
+    }
+
+    .#{$prefix}--month-calendar__item:not(.#{$prefix}--month-calendar__item--bar) {
+      inline-size: $carbon--spacing-03;
+      justify-self: center;
+      margin-inline: 0;
+    }
+
+    .#{$prefix}--month-calendar__more {
+      padding: 0;
+      margin-inline: 0;
+      font-size: to-rem(11px);
+      line-height: to-rem(12px);
+      text-align: center;
+    }
+
+    .#{$prefix}--month-calendar__below {
+      display: block;
+    }
+
+    .#{$prefix}--month-calendar__below .#{$prefix}--month-calendar__entry {
+      min-block-size: $carbon--spacing-09;
+      padding-block: to-rem(15px);
+    }
+  }
+
+  @media (forced-colors: active) {
+    .#{$prefix}--month-calendar__item--bar {
+      border: 1px solid CanvasText;
+    }
+
+    .#{$prefix}--month-calendar__item--before {
+      border-inline-start: 0;
+    }
+
+    .#{$prefix}--month-calendar__item--after {
+      border-inline-end: 0;
+    }
+
+    .#{$prefix}--month-calendar__item--selected {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
+
+    .#{$prefix}--month-calendar__entry[aria-current] {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
+
+    .#{$prefix}--month-calendar__mark,
+    .#{$prefix}--month-calendar__warning {
+      background-color: CanvasText;
+      forced-color-adjust: none;
+    }
+
+    .#{$prefix}--month-calendar__day--today .#{$prefix}--month-calendar__number {
+      color: Highlight;
+      forced-color-adjust: none;
+    }
+
+    @container #{$prefix}--month-calendar (width < #{to-rem(672px)}) {
+      .#{$prefix}--month-calendar__item {
+        border: 0;
+        background-color: CanvasText;
+        forced-color-adjust: none;
+        outline: none;
+      }
+
+      .#{$prefix}--month-calendar__day--chosen .#{$prefix}--month-calendar__date:not(:focus-visible) {
+        outline: 1px solid CanvasText;
+        outline-offset: -1px;
+      }
+    }
+  }
+}
+
+@include exports("month-calendar") {
+  @include month-calendar;
+}

@@ -40,6 +40,7 @@ const KNOWN: Record<string, string> = {
   RetentionChart: MEASURED,
   Masonry: MEASURED,
   MergeView: STICKS,
+  MonthCalendar: "lists the entries of a day below it only in a narrow place",
   Pagination: LISTED,
   RecurrencePicker: LISTED,
   ScatterChart: "learns its groups from the points that mount",

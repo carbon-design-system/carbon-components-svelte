@@ -2835,3 +2835,24 @@ test("forced colors: a dashboard draws the line where a tile goes", async ({
   });
   await page.mouse.up();
 });
+
+test("forced colors: a month calendar outlines its bars", async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName === "webkit", "WebKit does not force colors");
+  await page.emulateMedia({ forcedColors: "active" });
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/month-calendar.html");
+  const bar = ".bx--month-calendar--red.bx--month-calendar__item--bar";
+  await expect(page.locator(bar)).toBeVisible();
+  const system = await systemColors(page);
+  expect(await style(page, bar)).toMatchObject({
+    borderColor: system.CanvasText,
+  });
+  await page.setViewportSize({ width: 390, height: 900 });
+  await expect(page.locator(".bx--month-calendar__below")).toBeVisible();
+  expect(await style(page, bar)).toMatchObject({
+    background: system.CanvasText,
+  });
+});

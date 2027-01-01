@@ -272,6 +272,7 @@ export { default as Meter } from "./Meter/Meter.svelte";
 export { mergeTexts } from "./MergeView/merge-texts.js";
 export { default as MergeView } from "./MergeView/MergeView.svelte";
 export { default as Modal } from "./Modal/Modal.svelte";
+export { default as MonthCalendar } from "./MonthCalendar/MonthCalendar.svelte";
 export { default as Motion } from "./motion/Motion.svelte";
 export { default as FluidMultiSelectSkeleton } from "./MultiSelect/FluidMultiSelectSkeleton.svelte";
 export { default as MultiSelect } from "./MultiSelect/MultiSelect.svelte";

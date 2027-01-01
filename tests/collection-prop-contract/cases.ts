@@ -13,6 +13,7 @@ import FileUploader from "carbon-components-svelte/FileUploader/FileUploader.sve
 import AppliedFilters from "carbon-components-svelte/FilterPanel/AppliedFilters.svelte";
 import FilterPanel from "carbon-components-svelte/FilterPanel/FilterPanel.svelte";
 import LogViewer from "carbon-components-svelte/LogViewer/LogViewer.svelte";
+import MonthCalendar from "carbon-components-svelte/MonthCalendar/MonthCalendar.svelte";
 import MultiSelect from "carbon-components-svelte/MultiSelect/MultiSelect.svelte";
 import PromptInput from "carbon-components-svelte/PromptInput/PromptInput.svelte";
 import TextAnnotations from "carbon-components-svelte/TextAnnotations/TextAnnotations.svelte";
@@ -169,6 +170,25 @@ export const cases: CollectionCase[] = [
           .getAllByRole("heading")
           .map((title) => title.textContent?.trim()),
       ).toEqual(["Checks", "Open"]);
+    },
+  },
+  {
+    name: "MonthCalendar",
+    component: MonthCalendar,
+    prop: "items",
+    props: { month: "2027-03", today: "2027-03-10" },
+    initial: () => [{ id: "a", start: "2027-03-08", text: "Load test" }],
+    replacement: () => [
+      { id: "b", start: "2027-03-09", text: "Fire drill" },
+      { id: "c", start: "2027-03-09T09:00", text: "Audit" },
+    ],
+    check: () => {
+      expect(
+        screen.getByRole("button", { name: "Tuesday, March 9, 2 entries" }),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByRole("button", { name: "Monday, March 8" }),
+      ).toBeInTheDocument();
     },
   },
   {
@@ -907,6 +927,7 @@ const STARTING_VALUE = "read once, for the first render";
 
 export const exempt: Exemptions = {
   "ConditionBuilderGroup.path": INTERNAL,
+  "MonthCalendarEntries.entries": INTERNAL,
   "AreaChart.hidden": NO_REFERENCE_CHECK,
   "AreaChart.selection": NO_REFERENCE_CHECK,
   "BarChart.hidden": NO_REFERENCE_CHECK,
