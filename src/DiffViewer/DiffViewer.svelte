@@ -154,15 +154,27 @@
    */
   export let detailsLabel = undefined;
 
+  /** Specify the description of the button to the previous change */
+  export let previousText = "Previous change";
+
+  /** Specify the description of the button to the next change */
+  export let nextText = "Next change";
+
   /** Specify the text for two texts that are equal */
   export let emptyText = "No changes";
 
   import { getContext, tick } from "svelte";
+  import Button from "../Button/Button.svelte";
   import ChangeCount from "../ChangeCount/ChangeCount.svelte";
   import Tag from "../Tag/Tag.svelte";
+  import BuiltinArrowDown from "../icons/ArrowDown.svelte";
+  import BuiltinArrowUp from "../icons/ArrowUp.svelte";
   import BuiltinRowExpand from "../icons/RowExpand.svelte";
   import { getIconContext } from "../utils/icon-context.js";
   import { useId } from "../utils/id-scope.js";
+  import { scrollBelow, uncoverFocus } from "../utils/scroll-below.js";
+  import { stickyContainer } from "../utils/sticky-stack.js";
+  import { sticky } from "../utils/sticky.js";
   import { titleWhenTruncated } from "../utils/title-when-truncated.js";
   import {
     buildDiff,
@@ -175,7 +187,11 @@
   } from "./diff-rows.js";
   import { selectSide } from "./select-side.js";
 
-  const { RowExpand = BuiltinRowExpand } = getIconContext();
+  const {
+    ArrowDown = BuiltinArrowDown,
+    ArrowUp = BuiltinArrowUp,
+    RowExpand = BuiltinRowExpand,
+  } = getIconContext();
 
   /** @type {Record<DiffViewerStatus, "green" | "red" | "gray">} */
   const STATUS_TAGS = { new: "green", deleted: "red", renamed: "gray" };
@@ -189,6 +205,12 @@
 
   /** @type {null | HTMLElement} */
   let linesRef = null;
+
+  /** @type {null | HTMLElement} */
+  let headerRef = null;
+
+  /** The row of the change that was gone to last. */
+  let lastStart = -1;
 
   $: headingTag = `h${
     headingLevel ?? (sectionLevel ? Math.min($sectionLevel + 1, 6) : 3)
@@ -205,6 +227,9 @@
   $: hasChanges = diff.added + diff.removed > 0;
   $: isEmpty = !hasChanges && !status && notes.length === 0;
 
+  $: starts = diff.rows
+    .filter(({ change }, i) => change && !diff.rows[i - 1]?.change)
+    .map(({ index }) => index);
   $: opened = closeFolds(oldText, newText);
   $: placed = placeDetails(diff.rows, $$slots.details ? details : []);
   $: rows = hasChanges
@@ -234,6 +259,7 @@
    * @returns {[from: number, to: number][]}
    */
   function closeFolds(..._texts) {
+    lastStart = -1;
     return [];
   }
 
@@ -246,6 +272,62 @@
     if (!(line instanceof HTMLElement)) return;
     line.tabIndex = -1;
     line.focus(options);
+  }
+
+  /**
+   * The row with the focus, or the one above it.
+   * @returns {number}
+   */
+  function focusedRow() {
+    const held = document.activeElement?.closest("[data-line], [data-below]");
+    if (!(held instanceof HTMLElement) || !linesRef?.contains(held)) {
+      return lastStart;
+    }
+    return Number(held.dataset.line ?? held.dataset.below);
+  }
+
+  /**
+   * To the previous or the next change, and around at the ends.
+   * @param {1 | -1} step
+   */
+  function go(step) {
+    const from = focusedRow();
+    const ordered = step > 0 ? starts : [...starts].reverse();
+    const next =
+      ordered.find((start) => (start - from) * step > 0) ?? ordered[0];
+    if (next === undefined) return;
+    lastStart = next;
+    focusLine(`${next}`, { preventScroll: true });
+    const line = document.activeElement;
+    if (line instanceof HTMLElement && headerRef && !isInView(line)) {
+      scrollBelow(headerRef, line, "center");
+    }
+  }
+
+  /** @param {HTMLElement} line */
+  function isInView(line) {
+    if (!headerRef) return true;
+    const { top, bottom } = line.getBoundingClientRect();
+    const scroller = stickyContainer(headerRef);
+    const end =
+      scroller === document.documentElement
+        ? window.innerHeight
+        : Math.min(scroller.getBoundingClientRect().bottom, window.innerHeight);
+    return top >= headerRef.getBoundingClientRect().bottom && bottom <= end;
+  }
+
+  /** @param {FocusEvent} event */
+  function handleFocusin({ target }) {
+    if (!headerRef || !(target instanceof Element)) return;
+    // `go` and `openFold` place a line themselves.
+    if (!target.hasAttribute("data-line")) uncoverFocus(headerRef, target);
+  }
+
+  /** @param {KeyboardEvent} event */
+  function handleKeydown(event) {
+    if (event.key !== "F7" || starts.length === 0) return;
+    event.preventDefault();
+    go(event.shiftKey ? -1 : 1);
   }
 
   /** @param {import("./diff-rows.js").DiffFold} fold */
@@ -305,9 +387,15 @@
   class:bx--diff-viewer={true}
   class:bx--diff-viewer--wrap={wrapText}
   {...$$restProps}
+  on:keydown={handleKeydown}
 >
   {#if fileName || status || notes.length > 0 || hasChanges || $$slots.actions}
-    <div class:bx--diff-viewer__header={true}>
+    <div
+      bind:this={headerRef}
+      use:sticky={{ offset: "stack", covers: false }}
+      class:bx--diff-viewer__header={true}
+      class:bx--diff-viewer__header--sticky={true}
+    >
       {#if fileName}
         <svelte:element
           this={headingTag}
@@ -332,8 +420,30 @@
       {#each notes as text (text)}
         <span class:bx--diff-viewer__note={true}>{text}</span>
       {/each}
-      {#if $$slots.actions}
-        <div class:bx--diff-viewer__actions={true}><slot name="actions" /></div>
+      {#if $$slots.actions || starts.length > 1}
+        <div class:bx--diff-viewer__actions={true}>
+          {#if starts.length > 1}
+            <div class:bx--diff-viewer__steps={true}>
+              <Button
+                kind="ghost"
+                size="small"
+                icon={ArrowUp}
+                iconDescription={previousText}
+                tooltipAlignment="end"
+                on:click={() => go(-1)}
+              />
+              <Button
+                kind="ghost"
+                size="small"
+                icon={ArrowDown}
+                iconDescription={nextText}
+                tooltipAlignment="end"
+                on:click={() => go(1)}
+              />
+            </div>
+          {/if}
+          <slot name="actions" />
+        </div>
       {/if}
     </div>
   {/if}
@@ -353,6 +463,7 @@
         <div
           bind:this={linesRef}
           use:selectSide
+          on:focusin={handleFocusin}
           class:bx--diff-viewer__lines={true}
           class:bx--diff-viewer__lines--whole={isWhole}
           class:bx--diff-viewer__lines--split={isSplit}

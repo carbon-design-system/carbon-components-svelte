@@ -77,6 +77,22 @@ $diff-viewer-split-width: to-rem(1056px);
     }
   }
 
+  .#{$prefix}--diff-viewer__header--sticky {
+    position: sticky;
+    z-index: 2;
+    background-color: $background;
+  }
+
+  .#{$prefix}--diff-viewer__steps {
+    display: flex;
+    flex: none;
+    margin-block: -$carbon--spacing-02;
+
+    &:last-child {
+      margin-inline-end: -$carbon--spacing-03;
+    }
+  }
+
   .#{$prefix}--diff-viewer__empty {
     @include type-style("body-compact-01");
 
@@ -176,8 +192,19 @@ $diff-viewer-split-width: to-rem(1056px);
       outline: none;
     }
 
+    // The gutter covers a ring on the line itself.
     &:focus-visible {
-      @include focus-outline("outline");
+      position: relative;
+      outline: none;
+
+      &::after {
+        @include focus-outline("outline");
+
+        position: absolute;
+        content: "";
+        inset: 0;
+        pointer-events: none;
+      }
     }
   }
 

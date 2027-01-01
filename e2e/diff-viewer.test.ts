@@ -140,7 +140,12 @@ test("a fold opens with the keyboard, and the ring shows on its first line", asy
   await page.keyboard.press("Enter");
   const line = code.locator(".bx--code-line:focus");
   await expect(line).toContainText("final class RetryPolicy");
-  await expect(line).toHaveCSS("outline-style", "solid");
+  // The gutter covers a ring on the line itself.
+  expect(
+    await line.evaluate(
+      (node) => getComputedStyle(node, "::after").outlineStyle,
+    ),
+  ).toBe("solid");
   await expect(code.getByRole("button")).toHaveCount(1);
 });
 
@@ -157,4 +162,48 @@ test("added and removed lines keep apart in forced colors", async ({
     }),
   );
   expect(edges).toEqual(["solid", "double"]);
+});
+
+test("a step goes to the next change, below the sticky header", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 900, height: 240 });
+  await page.goto("/diff-viewer.html");
+  const header = diffOf(page).locator(".bx--diff-viewer__header");
+  const line = codeOf(page).locator(".bx--code-line:focus");
+  const next = diffOf(page).getByRole("button", { name: "Next change" });
+
+  await next.click();
+  await expect(line).toContainText("import java.util.Map");
+  await next.click();
+  await expect(line).toContainText("Waits longer");
+  const bar = await header.boundingBox();
+  const box = await line.boundingBox();
+  expect(bar?.y).toBe(0);
+  expect(box?.y).toBeGreaterThanOrEqual(bar?.height ?? 0);
+  expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThanOrEqual(240);
+
+  await page.keyboard.press("F7");
+  await expect(line).toContainText("import java.util.Map");
+  await page.keyboard.press("Shift+F7");
+  await expect(line).toContainText("Waits longer");
+});
+
+test("Shift+Tab goes to a button below the sticky header", async ({ page }) => {
+  await page.setViewportSize({ width: 900, height: 240 });
+  await page.goto("/diff-viewer.html");
+  const folds = diffOf(page).locator(".bx--diff-viewer__fold");
+  const header = diffOf(page).locator(".bx--diff-viewer__header");
+  await folds.nth(1).focus();
+  // At the edge of the window, so the browser takes it for in view.
+  await folds.nth(0).evaluate((fold) => {
+    scrollBy(0, fold.getBoundingClientRect().top);
+  });
+  await page.keyboard.press("Shift+Tab");
+  await expect(folds.nth(0)).toBeFocused();
+  const bar = await header.boundingBox();
+  expect(bar?.y).toBe(0);
+  expect((await folds.nth(0).boundingBox())?.y).toBeGreaterThanOrEqual(
+    bar?.height ?? 0,
+  );
 });
