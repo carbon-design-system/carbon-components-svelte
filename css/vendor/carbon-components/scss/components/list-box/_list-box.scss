@@ -43,8 +43,11 @@ $list-box-width: 100%;
     align-items: center;
     grid-gap: to-rem(4px);
     // ccs: a narrow place cuts the value. With 0 in place of the percentage,
-    // text beside the field in a table would take its room.
-    grid-template: auto auto / auto minmax(1%, auto);
+    // text beside the field in a table would take its room. The label has one
+    // too: a word wider than its half breaks there, and stays whole in a row.
+    grid-template:
+      auto auto / minmax(1%, auto)
+      minmax(var(--ccs-inline-value-min, 1%), auto);
     justify-content: start; // ccs: a wide parent doesn't pull the field away
 
     .#{$prefix}--label {
@@ -67,6 +70,19 @@ $list-box-width: 100%;
     > .#{$prefix}--multi-select__tags {
       grid-column: 2;
     }
+  }
+
+  // ccs: a count, a button or an icon takes its room before the label
+  // and the value share the rest.
+  .#{$prefix}--list-box__wrapper--inline:has(
+      > .#{$prefix}--list-box[data-invalid],
+      > .#{$prefix}--list-box--warning,
+      > .#{$prefix}--list-box .#{$prefix}--list-box__selection,
+      > .#{$prefix}--list-box .#{$prefix}--tag--filter,
+      > .#{$prefix}--list-box .#{$prefix}--multi-select__names,
+      > .#{$prefix}--list-box .#{$prefix}--list-box__inner-wrapper--decorator
+    ) {
+    --ccs-inline-value-min: min(#{to-rem(40px)}, 100%);
   }
 
   // ccs: without a label that shows, there is no second column.

@@ -22,7 +22,9 @@
     display: inline-grid;
     align-items: center;
     grid-gap: 0 to-rem(24px);
-    grid-template: auto auto / auto minmax(1%, min-content);
+    grid-template:
+      auto auto / minmax(1%, auto)
+      minmax(var(--ccs-inline-value-min, 1%), min-content);
 
     .#{$prefix}--label {
       @include type-style('body-compact-01');

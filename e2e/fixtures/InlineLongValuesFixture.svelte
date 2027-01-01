@@ -3,6 +3,8 @@
     Dropdown,
     MultiSelect,
     Stack,
+    Toolbar,
+    ToolbarContent,
     TreeSelect,
   } from "carbon-components-svelte";
 
@@ -18,6 +20,8 @@
   const tree = { type: "inline", labelText: "Region", nodes: items } as const;
   const words =
     "The container left the port on Monday and is on its way to the north, with one stop.";
+  const word = "Zahlungsverkehrsabwicklungsgesellschaft";
+  const labels = ["Region", "Responsible partner bank"];
 </script>
 
 <Stack gap={5} data-testid="stack">
@@ -34,6 +38,64 @@
   <MultiSelect {...several} label="Choose the ports where the ship stops" />
   <TreeSelect {...tree} selectedId="north" />
 </Stack>
+<div data-testid="labels">
+  {#each [160, 240, 400] as width (width)}
+    <Stack gap={5} style="inline-size: min({width}px, 100%)">
+      <Dropdown {...one} labelText={word} selectedId="north" />
+      <Dropdown {...one} labelText={word} selectedId="north" clearable />
+      <Dropdown
+        {...one}
+        labelText={word}
+        selectedId="north"
+        invalid
+        invalidText="Choose a region with an open port"
+      />
+      <MultiSelect {...several} labelText={word} label="Ports" />
+      <MultiSelect {...several} labelText={word} selectionDisplay="names" />
+      <MultiSelect
+        {...several}
+        labelText={word}
+        label="Ports"
+        selectedIds={["kiel"]}
+        selectionDisplay="tags"
+      />
+      <TreeSelect {...tree} labelText={word} selectedId="north" />
+      <TreeSelect
+        {...tree}
+        labelText={word}
+        selectedId="north"
+        layout="columns"
+      />
+    </Stack>
+  {/each}
+</div>
+<div data-testid="whole-words">
+  <MultiSelect
+    {...several}
+    label="Ports"
+    selectedIds={["kiel"]}
+    selectionDisplay="tags"
+  />
+  {#each labels as labelText (labelText)}
+    <div class="row">
+      <span>{words}</span>
+      <Dropdown {...one} {labelText} selectedId="north" />
+    </div>
+    <table>
+      <tbody>
+        <tr>
+          <td>{words}</td>
+          <td><Dropdown {...one} {labelText} selectedId="north" /></td>
+        </tr>
+      </tbody>
+    </table>
+    <Toolbar>
+      <ToolbarContent>
+        <Dropdown {...one} {labelText} selectedId="north" />
+      </ToolbarContent>
+    </Toolbar>
+  {/each}
+</div>
 <div class="scroll">
   {#each ["dropdown", "multi-select", "tree-select"] as kind (kind)}
     <table>
@@ -56,6 +118,21 @@
 </div>
 
 <style>
+  [data-testid="labels"],
+  [data-testid="whole-words"] {
+    margin-block-start: 2rem;
+  }
+
+  [data-testid="whole-words"] {
+    inline-size: 200px;
+    overflow-x: auto;
+  }
+
+  .row {
+    display: flex;
+    gap: 1rem;
+  }
+
   .scroll {
     margin-block-start: 2rem;
     overflow-x: auto;
