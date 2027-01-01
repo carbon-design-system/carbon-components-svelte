@@ -30,6 +30,9 @@ export function setRowChanges<T extends Changes>(
   values: Readonly<Record<string, unknown>> | undefined,
 ): T;
 
+/** Whether a value is the saved one. An empty field is the same as no value. */
+export function isSameValue(value: unknown, saved: unknown): boolean;
+
 /** Set the value of a cell. The saved value isn't a change. */
 export function setCellChange<T extends Changes>(
   changes: T,

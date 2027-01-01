@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/svelte";
+import DataGridWithText from "carbon-components-svelte/DataGrid/DataGrid.svelte";
 import { tick } from "svelte";
 import { rect } from "../utils/rect";
 import { user } from "../utils/user";
@@ -902,6 +903,124 @@ describe("DataGrid", () => {
       expect(announced()).toHaveTextContent(
         "Pasted 2 rows by 3 columns. 4 cells not changed",
       );
+    });
+  });
+
+  describe("changes that aren't saved", () => {
+    const columns = [
+      { key: "team" },
+      {
+        key: "budget",
+        editable: true,
+        parse: (text: string) => (text === "" ? null : Number(text)),
+        format: (value: number | null) => (value === null ? "" : `$${value}`),
+      },
+      {
+        key: "note",
+        editable: (row: Record<string, unknown>) => row.budget !== 0,
+      },
+    ];
+    const rows = [
+      { id: "a", team: "Payments", budget: 100, note: "" },
+      { id: "b", team: "Platform", budget: 200, note: "late" },
+      { team: "No id", budget: 300, note: "" },
+    ];
+    const written = () => screen.getByTestId("changes").textContent;
+
+    function setup(props: Record<string, unknown> = {}) {
+      const details: unknown[] = [];
+      const view = render(DataGrid, {
+        rows,
+        columns,
+        changes: {},
+        activeCell: { row: 0, column: 1 },
+        onEdit: ({ detail }: CustomEvent) => details.push(detail),
+        ...props,
+      });
+      mustCell(0, 1).focus();
+      return { ...view, details };
+    }
+
+    it("writes an edit, and drops it when the saved value is back", async () => {
+      const first = {};
+      const { details } = setup({ changes: first });
+
+      await user.keyboard("150{Enter}");
+      expect(written()).toBe('{"a":{"budget":150}}');
+      expect(first).toEqual({});
+      expect(mustCell(0, 1)).toHaveTextContent("150");
+
+      mustCell(0, 1).focus();
+      await user.keyboard("100{Enter}");
+      expect(written()).toBe("{}");
+      expect(details).toMatchObject([
+        { changes: [{ value: 150, previous: 100 }] },
+        { changes: [{ value: 100, previous: 150 }] },
+      ]);
+    });
+
+    it("writes nothing without `changes`, or when the page refuses", async () => {
+      const { unmount } = setup({ changes: undefined });
+      await user.keyboard("150{Enter}");
+      expect(written()).toBe("null");
+      unmount();
+
+      setup({ onEdit: (event: CustomEvent) => event.preventDefault() });
+      await user.keyboard("150{Enter}");
+      expect(written()).toBe("{}");
+    });
+
+    it("writes a paste and a clear, each in one change", async () => {
+      setup();
+
+      await fireEvent.paste(mustCell(0, 1), {
+        clipboardData: { getData: () => "5\tnew\n200\tlate\n7\tx" },
+      });
+      // Row 1 has its saved values, and row 2 has no id.
+      expect(written()).toBe('{"a":{"budget":5,"note":"new"}}');
+
+      await user.keyboard("{Delete}");
+      // The note was empty before.
+      expect(written()).toBe(
+        '{"a":{"budget":null},"b":{"budget":null,"note":""}}',
+      );
+    });
+
+    it("keeps the changes of rows that aren't loaded", async () => {
+      setup({ changes: { z: { budget: 1 } } });
+      await user.keyboard("5{Enter}");
+      expect(written()).toBe('{"z":{"budget":1},"a":{"budget":5}}');
+    });
+
+    it("shows, copies and opens the new value, and reads the old one", async () => {
+      render(DataGridWithText, {
+        rows,
+        columns,
+        changes: { a: { budget: 0, note: "cut" }, b: { budget: null } },
+      });
+
+      expect(
+        screen.getByRole("gridcell", { name: "$0 Changed, was $100" }),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByRole("gridcell", { name: "cut Changed, was empty" }),
+      ).toHaveAttribute("aria-readonly", "true");
+      expect(mustCell(1, 2)).toHaveAccessibleName("late");
+
+      const setData = vi.fn();
+      mustCell(0, 1).focus();
+      await tick();
+      await fireEvent.copy(mustCell(0, 1), { clipboardData: { setData } });
+      expect(setData).toHaveBeenCalledWith("text/plain", "$0");
+      await user.keyboard("{F2}");
+      expect(screen.getByRole("textbox")).toHaveValue("0");
+    });
+
+    it("drops the marks when the page sets `{}`", async () => {
+      const { rerender } = setup({ changes: { a: { budget: 0 } } });
+      expect(mustCell(0, 1)).toHaveTextContent("Changed, was $100");
+      await rerender({ changes: {} });
+      expect(mustCell(0, 1)).not.toHaveTextContent("Changed");
     });
   });
 

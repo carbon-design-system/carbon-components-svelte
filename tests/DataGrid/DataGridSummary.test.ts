@@ -42,6 +42,21 @@ describe("DataGridSummary", () => {
     expect(setup({ selection: null })).toEqual({ text: "3 rows", figures: [] });
   });
 
+  it("counts the changes that aren't saved", () => {
+    const changed = rows.map((row, id) => ({ ...row, id }));
+    expect(
+      setup({
+        rows: changed,
+        changes: { 1: { budget: 60 }, 2: { spend: 99 } },
+        selection: range(0, 1, 1, 2),
+      }).figures,
+    ).toEqual([
+      ["Average", "$30.00"],
+      ["Count", "4"],
+      ["Sum", "$120.00"],
+    ]);
+  });
+
   it("writes the figures with the columns' format, over numbers only", () => {
     expect(setup({ selection: range(0, 0, 1, 2) })).toEqual({
       text: "2 rows by 3 columns",

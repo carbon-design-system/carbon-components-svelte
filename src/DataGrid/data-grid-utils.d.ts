@@ -20,6 +20,11 @@ export interface DataGridChange extends DataGridCell {
   previous: any;
 }
 
+/** The values that aren't saved, by row id and column key. */
+export type UnsavedChanges = Readonly<
+  Record<string, Readonly<Record<string, any>>>
+>;
+
 /** The parts of a column that say what can be typed in it. */
 export interface EditableColumn {
   key: string;
@@ -236,6 +241,32 @@ export function applyDataGridChange<Row extends object | undefined>(
   rows: ReadonlyArray<Row>,
   detail: { changes: ReadonlyArray<DataGridChange> },
 ): Row[];
+
+/** A row with its unsaved values, or the same object without any. */
+export function withUnsavedValues<Row extends Record<string, any> | undefined>(
+  row: Row,
+  changes: UnsavedChanges | undefined,
+): Row;
+
+/** The rows with their unsaved values. Other rows are the same objects. */
+export function withUnsaved<Row extends Record<string, any> | undefined>(
+  rows: ReadonlyArray<Row>,
+  changes: UnsavedChanges | undefined,
+): ReadonlyArray<Row>;
+
+/** Whether a saved row has an unsaved value in a column. */
+export function isChanged(
+  changes: UnsavedChanges | undefined,
+  row: Record<string, any> | undefined,
+  column: { key: string },
+): boolean;
+
+/** New `changes` with the cells of an edit. A value that is the saved one again isn't a change, and a row without an `id` has none. */
+export function writeChanges(
+  changes: UnsavedChanges,
+  rows: ReadonlyArray<Record<string, any> | undefined>,
+  cells: ReadonlyArray<DataGridChange>,
+): Record<string, Record<string, any>>;
 
 /** The rows that are missing from `rows`, in view and one screen on each side, or `null`. `top` is the number of rows scrolled away. */
 export function missingRange(

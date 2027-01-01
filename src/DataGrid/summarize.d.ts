@@ -1,4 +1,5 @@
 import type { DataGridColumn, DataGridRange } from "./DataGrid.svelte.js";
+import type { UnsavedChanges } from "./data-grid-utils.js";
 
 export type DataGridSummaryResult = {
   /** The number of selected rows. */
@@ -22,4 +23,6 @@ export function summarizeDataGrid(
   rows: ReadonlyArray<Record<string, any> | undefined>,
   columns: ReadonlyArray<DataGridColumn>,
   selection: DataGridRange | null | undefined,
+  /** The grid's `changes`, to add up the values that aren't saved. */
+  changes?: UnsavedChanges,
 ): DataGridSummaryResult | null;

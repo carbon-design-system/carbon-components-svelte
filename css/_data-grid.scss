@@ -270,6 +270,18 @@
     background-color: $layer;
   }
 
+  // The mark `DataTable` has on a changed cell.
+  .#{$prefix}--data-grid__cell--changed::before {
+    position: absolute;
+    border: 4px solid transparent;
+    border-block-start-color: $border-inverse;
+    border-inline-start-color: $border-inverse;
+    content: "";
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    pointer-events: none;
+  }
+
   .#{$prefix}--data-grid__cell--selected::after {
     position: absolute;
     border: 0 solid $border-interactive;
@@ -366,6 +378,12 @@
     .#{$prefix}--data-grid__cell--selected::after,
     .#{$prefix}--data-grid__cell--selected:focus::after {
       border-color: Highlight;
+    }
+
+    .#{$prefix}--data-grid__cell--changed::before {
+      border-block-start-color: CanvasText;
+      border-inline-start-color: CanvasText;
+      forced-color-adjust: none;
     }
 
     .#{$prefix}--data-grid__header--selected {

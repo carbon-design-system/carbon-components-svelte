@@ -9,11 +9,14 @@
 // Along the block axis the column headers are `headerHeight` tall and data
 // row `r` starts at `headerHeight + rowHeight * r`.
 
+import { isSameValue } from "../DataTable/row-edit.js";
+
 /**
  * @typedef {import("./data-grid-utils.js").DataGridCell} DataGridCell
  * @typedef {import("./data-grid-utils.js").DataGridRange} DataGridRange
  * @typedef {import("./data-grid-utils.js").DataGridChange} DataGridChange
  * @typedef {import("./data-grid-utils.js").EditableColumn} EditableColumn
+ * @typedef {import("./data-grid-utils.js").UnsavedChanges} UnsavedChanges
  */
 
 const ROW_HEIGHTS = new Map([
@@ -677,6 +680,74 @@ export function applyDataGridChange(rows, { changes }) {
     /** @type {Record<string, any>} */ (next[row])[key] = value;
   }
   return next;
+}
+
+/**
+ * @param {UnsavedChanges | undefined} changes
+ * @param {Record<string, any> | undefined} row
+ */
+function unsavedOf(changes, row) {
+  return row?.id === undefined ? undefined : changes?.[row.id];
+}
+
+/**
+ * @template {Record<string, any> | undefined} Row
+ * @param {Row} row
+ * @param {UnsavedChanges | undefined} changes
+ * @returns {Row}
+ */
+export function withUnsavedValues(row, changes) {
+  const values = unsavedOf(changes, row);
+  return values ? { ...row, ...values } : row;
+}
+
+/**
+ * @template {Record<string, any> | undefined} Row
+ * @param {ReadonlyArray<Row>} rows
+ * @param {UnsavedChanges | undefined} changes
+ * @returns {ReadonlyArray<Row>}
+ */
+export function withUnsaved(rows, changes) {
+  if (!changes || Object.keys(changes).length === 0) return rows;
+  return rows.map((row) => withUnsavedValues(row, changes));
+}
+
+/**
+ * @param {UnsavedChanges | undefined} changes
+ * @param {Record<string, any> | undefined} row
+ * @param {{ key: string }} column
+ */
+export function isChanged(changes, row, { key }) {
+  return Object.hasOwn(unsavedOf(changes, row) ?? {}, key);
+}
+
+/**
+ * @param {UnsavedChanges} changes
+ * @param {ReadonlyArray<Record<string, any> | undefined>} rows - The saved ones
+ * @param {ReadonlyArray<DataGridChange>} cells
+ * @returns {Record<string, Record<string, any>>}
+ */
+export function writeChanges(changes, rows, cells) {
+  /** @type {Map<string, Map<string, any>>} */
+  const edited = new Map();
+  for (const { row, key, value } of cells) {
+    const saved = rows[row];
+    if (saved?.id === undefined) continue;
+    const id = String(saved.id);
+    let values = edited.get(id);
+    if (!values) {
+      values = new Map(Object.entries(changes[id] ?? {}));
+      edited.set(id, values);
+    }
+    if (isSameValue(value, saved[key])) values.delete(key);
+    else values.set(key, value);
+  }
+  const next = new Map(Object.entries(changes));
+  for (const [id, values] of edited) {
+    if (values.size > 0) next.set(id, Object.fromEntries(values));
+    else next.delete(id);
+  }
+  return Object.fromEntries(next);
 }
 
 /**

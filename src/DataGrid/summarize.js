@@ -1,11 +1,14 @@
+import { withUnsavedValues } from "./data-grid-utils.js";
+
 /** @typedef {import("./DataGrid.svelte").DataGridColumn} DataGridColumn */
 
 /**
  * @param {ReadonlyArray<Record<string, any> | undefined>} rows
  * @param {ReadonlyArray<DataGridColumn>} columns
  * @param {import("./DataGrid.svelte").DataGridRange | null | undefined} selection
+ * @param {import("./data-grid-utils.js").UnsavedChanges} [changes]
  */
-export function summarizeDataGrid(rows, columns, selection) {
+export function summarizeDataGrid(rows, columns, selection, changes) {
   if (!selection) return null;
   const { startRow, endRow, startColumn, endColumn } = selection;
   const picked = columns.slice(startColumn, endColumn + 1);
@@ -16,7 +19,7 @@ export function summarizeDataGrid(rows, columns, selection) {
   const used = new Set();
 
   for (let index = startRow; index <= endRow; index++) {
-    const row = rows[index];
+    const row = withUnsavedValues(rows[index], changes);
     if (!row) {
       missing++;
       continue;

@@ -2103,6 +2103,13 @@
     },
     {
       "component": "DataGrid",
+      "prop": "changedDescription",
+      "type": "(text: string) => string",
+      "default": "(text) => `Changed, was ${text || \"empty\"}`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "DataGrid",
       "prop": "copyDescription",
       "type": "(rows: number, columns: number) => string",
       "default": "(rows, columns) => `Copied ${rows} ${rows === 1 ? \"row\" : \"rows\"} by ${columns} ${columns === 1 ? \"column\" : \"columns\"}`",

@@ -28,6 +28,7 @@
 
   export let activeCell: Props["activeCell"] = { row: 0, column: 0 };
   export let selection: Props["selection"] = null;
+  export let changes: Props["changes"] = undefined;
 
   let grid: DataGrid;
 
@@ -45,6 +46,7 @@
     bind:this={grid}
     bind:activeCell
     bind:selection
+    bind:changes
     {columns}
     {rows}
     {frozenRows}
@@ -78,6 +80,7 @@
   <button type="button" on:click={() => grid.focusCell(40, 3)}
     >Go to cell</button
   >
+  <output data-testid="changes">{JSON.stringify(changes ?? null)}</output>
   <output data-testid="active"
     >{activeCell ? `${activeCell.row},${activeCell.column}` : "none"}</output
   >
