@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Dropdown } from "carbon-components-svelte";
+  import { Dropdown, TreeSelect } from "carbon-components-svelte";
 
   const items = [
     { id: "0", text: "Slack" },
@@ -69,3 +69,21 @@
     invalidText="This field is required"
   />
 </div>
+
+{#each ["default", "inline"] as const as type (type)}
+  <div
+    data-testid="tree-select-clearable{type === 'inline'
+      ? '-inline'
+      : ''}-invalid"
+  >
+    <TreeSelect
+      labelText="Contact"
+      nodes={items}
+      selectedId="0"
+      clearable
+      {type}
+      invalid
+      invalidText="This field is required"
+    />
+  </div>
+{/each}
