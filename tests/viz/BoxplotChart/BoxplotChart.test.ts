@@ -120,7 +120,7 @@ describe("BoxplotChart", () => {
         .getAllByRole("columnheader")
         .map((header) => header.textContent?.trim()),
     ).toEqual([
-      "X",
+      "Service",
       "Maximum",
       "Upper quartile",
       "Middle",
@@ -128,4 +128,15 @@ describe("BoxplotChart", () => {
       "Minimum",
     ]);
   });
+
+  it.each(["swarm", "violin"] as const)(
+    "names the categories of a %s after their field",
+    (chart) => {
+      render(BoxplotChart, { chart, options: { view: "table" } });
+
+      expect(
+        screen.getByRole("columnheader", { name: "Service" }),
+      ).toBeInTheDocument();
+    },
+  );
 });
