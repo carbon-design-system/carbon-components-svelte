@@ -103,6 +103,13 @@
    */
   export let closed = [];
 
+  /**
+   * Specify the tasks or the workstreams that matter, a task as its id or its
+   * name. The bars of the rest turn gray.
+   * @type {ReadonlyArray<string | number> | undefined}
+   */
+  export let highlight = undefined;
+
   /** Specify the title, shown above the chart and used as its accessible name */
   export let title = "";
 
@@ -276,6 +283,7 @@
     groupHeight: GROUP,
     barTop,
   });
+  $: marked = markedTasks(plan.tasks, highlight);
   $: byGroup = plan.groups.map(({ key }) => ({
     key,
     tasks: placed.tasks.filter((task) => task.group === key),
@@ -327,6 +335,21 @@
         ),
       ])
     : null;
+  // Two links to one task share an end. The red one is on top there, and those
+  // of the active task are above all others.
+  $: links = placed.links
+    .map((link) => ({
+      ...link,
+      isNear: link.from === activeId || link.to === activeId,
+      isRed:
+        link.isEarly &&
+        (marked.size === 0 || marked.has(link.from) || marked.has(link.to)),
+    }))
+    .sort(
+      (a, b) =>
+        Number(a.isNear) - Number(b.isNear) ||
+        Number(a.isRed) - Number(b.isRed),
+    );
 
   $: dateFormat = getDateTimeFormatter(locale, {
     month: "short",
@@ -454,6 +477,22 @@
     const needed = textWidth(text) + GAP;
     if ((1 - over / 100) * room + END >= needed) return "after";
     return (left / 100) * room >= needed ? "before" : null;
+  }
+
+  /**
+   * The ids of the tasks that are named. None for a typo.
+   * @param {ReadonlyArray<{ id: string; label: string; group: string }>} tasks
+   * @param {typeof highlight} names
+   */
+  function markedTasks(tasks, names) {
+    const wanted = new Set((names ?? []).map(String));
+    return new Set(
+      tasks
+        .filter((task) =>
+          [task.id, task.label, task.group].some((name) => wanted.has(name)),
+        )
+        .map((task) => task.id),
+    );
   }
 
   /** @param {typeof placed.tasks[number]} task */
@@ -590,13 +629,12 @@
         width={plotWidth}
         height={placed.height}
       >
-        {#each placed.links as link (link.id)}
-          {@const isNear = link.from === activeId || link.to === activeId}
+        {#each links as link (link.id)}
           <g
             class:bx--viz-gantt__link={true}
-            class:bx--viz-gantt__link--near={isNear}
-            class:bx--viz-gantt__link--early={link.isEarly}
-            class:bx--viz-gantt__faded={active !== null && !isNear}
+            class:bx--viz-gantt__link--near={link.isNear}
+            class:bx--viz-gantt__link--early={link.isRed}
+            class:bx--viz-gantt__faded={active !== null && !link.isNear}
           >
             <path class:bx--viz-gantt__line={true} d={link.line} />
             <path class:bx--viz-gantt__head={true} d={link.head} />
@@ -670,6 +708,9 @@
               class:bx--viz-gantt__task={true}
               class:bx--viz-gantt__task--done={task.state === "done"}
               class:bx--viz-gantt__task--late={task.state === "late"}
+              class:bx--viz-gantt__task--marked={marked.has(task.id)}
+              class:bx--viz-gantt__task--context={marked.size > 0 &&
+                !marked.has(task.id)}
               class:bx--viz-gantt__task--selected={isSelected}
               class:bx--viz-gantt__faded={near !== null && !near.has(task.id)}
               on:mouseenter={() => enter(task)}

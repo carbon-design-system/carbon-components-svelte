@@ -51,6 +51,62 @@ describe("GanttChart", () => {
     expect(onhover).toHaveBeenLastCalledWith(null);
   });
 
+  it("turns all but the named tasks gray, by id, name or workstream", async () => {
+    const grays = () =>
+      Array.from(
+        document.querySelectorAll("tr.bx--viz-gantt__task--context th"),
+      ).map((name) => plain(name.textContent));
+    const { rerender } = render(GanttChart, {
+      options: { highlight: ["bay", "Build the press"] },
+    });
+    expect(grays()).toEqual(["Lay the power line"]);
+
+    await rerender({ options: { highlight: ["Hall"] } });
+    expect(grays()).toEqual(["Build the press"]);
+
+    await rerender({ options: { highlight: ["Hal"] } });
+    expect(grays()).toEqual([]);
+  });
+
+  it("draws a red link over a gray one, and those of a hovered task last", async () => {
+    const task = { stream: "Hall", done: 0 };
+    const onTop = () =>
+      Array.from(document.querySelectorAll(".bx--viz-gantt__link"))
+        .at(-1)
+        ?.classList.contains("bx--viz-gantt__link--early");
+    render(GanttChart, {
+      data: [
+        {
+          ...task,
+          id: "power",
+          name: "Power",
+          start: "2026-11-23",
+          end: "2026-12-09",
+        },
+        {
+          ...task,
+          id: "build",
+          name: "Build",
+          start: "2026-11-16",
+          end: "2026-12-10",
+        },
+        {
+          ...task,
+          id: "connect",
+          name: "Connect",
+          start: "2026-12-11",
+          end: "2026-12-18",
+          after: ["power", "build"],
+        },
+      ],
+      options: { highlight: ["power"] },
+    });
+    expect(onTop()).toBe(true);
+
+    await user.hover(screen.getByRole("rowheader", { name: "Build" }));
+    expect(onTop()).toBe(false);
+  });
+
   it("moves with the keys in the order that is drawn, and selects", async () => {
     const onselect = vi.fn();
     render(GanttChart, {

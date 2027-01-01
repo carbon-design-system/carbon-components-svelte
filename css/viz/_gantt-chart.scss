@@ -158,6 +158,12 @@
     white-space: nowrap;
   }
 
+  // What is done is gray too, so the name says which tasks matter.
+  .#{$prefix}--viz-gantt__task--marked .#{$prefix}--viz-gantt__name {
+    color: $text-primary;
+    font-weight: 600;
+  }
+
   .#{$prefix}--viz-gantt__task--selected .#{$prefix}--viz-gantt__name {
     color: $text-primary;
   }
@@ -284,6 +290,10 @@
     --bx-viz-color: var(--cds-viz-error);
   }
 
+  .#{$prefix}--viz-gantt__task--context {
+    --bx-viz-color: #{$border-strong};
+  }
+
   .#{$prefix}--viz-gantt__bar,
   .#{$prefix}--viz-gantt__over,
   .#{$prefix}--viz-gantt__point,
@@ -335,6 +345,10 @@
     margin-left: to-rem(1px);
     padding-inline: $carbon--spacing-03 $carbon--spacing-02;
     white-space: nowrap;
+  }
+
+  .#{$prefix}--viz-gantt__task--context .#{$prefix}--viz-gantt__late {
+    color: $text-secondary;
   }
 
   .#{$prefix}--viz-gantt__late--before {
@@ -442,8 +456,9 @@
     .#{$prefix}--viz-gantt__tick,
     .#{$prefix}--viz-gantt__name,
     .#{$prefix}--viz-gantt__task:hover .#{$prefix}--viz-gantt__name,
+    .#{$prefix}--viz-gantt__task--marked .#{$prefix}--viz-gantt__name,
     .#{$prefix}--viz-gantt__task--selected .#{$prefix}--viz-gantt__name,
-    .#{$prefix}--viz-gantt__late {
+    .#{$prefix}--viz-gantt__task .#{$prefix}--viz-gantt__late {
       color: CanvasText;
     }
 
