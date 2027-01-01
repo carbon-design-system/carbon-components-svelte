@@ -116,6 +116,31 @@ for (const query of ["", "wrap&details", "split&block"]) {
   });
 }
 
+for (const query of ["", "height=none"]) {
+  test(`a step shows more than the first line of a change: ${query || "in the box"}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 900, height: 700 });
+    await page.goto(`/diff-viewer-long.html?${query}`);
+    await expect(lineOf(page, 0)).toBeVisible();
+    // The first line of the change is the last one in view.
+    await lineOf(page, 45).evaluate((line) =>
+      line.scrollIntoView({ block: "end" }),
+    );
+    await nextFrames(page);
+    await boxOf(page).evaluate((box) => box.focus({ preventScroll: true }));
+    await page.keyboard.press("F7");
+    await expect(lineOf(page, 45)).toBeFocused();
+    const room = await lineOf(page, 45).evaluate((line) => {
+      const box = line.closest(".bx--diff-viewer__scroller");
+      const end = box?.getBoundingClientRect().bottom ?? 0;
+      const { bottom } = line.getBoundingClientRect();
+      return Math.min(end, window.innerHeight) - bottom;
+    });
+    expect(room).toBeGreaterThan(60);
+  });
+}
+
 test("a fold that makes the diff long moves nothing in view", async ({
   page,
 }) => {

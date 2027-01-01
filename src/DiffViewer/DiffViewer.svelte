@@ -226,6 +226,9 @@
   /** The row of the change that was gone to last. */
   let lastStart = -1;
 
+  /** Pixels below the first line of a change that are in view too. */
+  const ROOM_BELOW = 60;
+
   /** A diff with more lines draws those near the ones in view. */
   const MAX_DRAWN_LINES = 1_000;
 
@@ -385,9 +388,13 @@
     if (!line || !headerRef) return;
     if (maxHeight && scrollerRef) {
       const top = view.topOf(line);
-      const { clientHeight, scrollTop } = scrollerRef;
+      const { clientHeight, scrollHeight, scrollTop } = scrollerRef;
       const room = clientHeight - line.offsetHeight;
-      if (top < scrollTop || top > scrollTop + room) {
+      const bottom = top + line.offsetHeight + ROOM_BELOW;
+      if (
+        top < scrollTop ||
+        Math.min(bottom, scrollHeight) > scrollTop + clientHeight
+      ) {
         scrollerRef.scrollTop = top - room / 2;
       }
       if (!isInView(line)) scrollBelow(headerRef, scrollerRef, "nearest");
@@ -395,16 +402,23 @@
     if (!isInView(line)) scrollBelow(headerRef, line, "center");
   }
 
-  /** @param {HTMLElement} line */
+  /**
+   * Whether the window shows a line, and the ones right below it.
+   * @param {HTMLElement} line
+   */
   function isInView(line) {
-    if (!headerRef) return true;
+    if (!headerRef || !scrollerRef) return true;
     const { top, bottom } = line.getBoundingClientRect();
+    const last = scrollerRef.getBoundingClientRect().bottom;
     const scroller = stickyContainer(headerRef);
     const end =
       scroller === document.documentElement
         ? window.innerHeight
         : Math.min(scroller.getBoundingClientRect().bottom, window.innerHeight);
-    return top >= headerRef.getBoundingClientRect().bottom && bottom <= end;
+    return (
+      top >= headerRef.getBoundingClientRect().bottom &&
+      Math.min(bottom + ROOM_BELOW, Math.max(bottom, last)) <= end
+    );
   }
 
   /** @param {FocusEvent} event */
