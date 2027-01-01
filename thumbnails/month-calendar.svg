@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="320px" height="180px" viewBox="0 0 320 180" version="1.1" xmlns="http://www.w3.org/2000/svg">
+    <title>month-calendar</title>
+    <g id="month-calendar" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <rect id="title" fill="var(--cds-text-primary, #161616)" x="76" y="24" width="48" height="6"></rect>
+        <rect id="weekdays" fill="var(--cds-layer, #f4f4f4)" x="76" y="38" width="168" height="12"></rect>
+        <path id="lines" stroke="var(--cds-border-subtle, #e0e0e0)" d="M76.5,38.5 h167 v118 h-167 z M76,50.5 h168 M76,77.5 h168 M76,104.5 h168 M76,130.5 h168 M100.5,50 v107 M124.5,50 v107 M148.5,50 v107 M172.5,50 v107 M196.5,50 v107 M220.5,50 v107"></path>
+        <rect id="bar-1" fill="var(--cds-text-disabled, #c6c6c6)" x="127" y="62" width="67" height="6"></rect>
+        <rect id="bar-2" fill="var(--cds-button-primary, #0f62fe)" x="79" y="89" width="165" height="6"></rect>
+        <rect id="bar-3" fill="var(--cds-button-primary, #0f62fe)" x="76" y="116" width="94" height="6"></rect>
+        <rect id="bar-4" fill="var(--cds-text-disabled, #c6c6c6)" x="103" y="142" width="91" height="6"></rect>
+        <rect id="line-1" fill="var(--cds-text-primary, #161616)" x="80" y="63" width="4" height="4"></rect>
+        <rect id="line-2" fill="var(--cds-text-primary, #161616)" x="201" y="117" width="4" height="4"></rect>
+    </g>
+</svg>

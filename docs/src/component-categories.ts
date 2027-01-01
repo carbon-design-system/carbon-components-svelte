@@ -23,6 +23,7 @@ export const COMPONENT_CATEGORIES: ComponentCategory[] = [
       "DataTable",
       "Board",
       "DashboardGrid",
+      "MonthCalendar",
       "SaveBar",
       "SelectionBar",
       "DataGrid",
