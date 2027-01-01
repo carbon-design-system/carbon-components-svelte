@@ -3,6 +3,7 @@
     AILabel,
     ComboBox,
     Dropdown,
+    MultiSelect,
     TextInput,
   } from "carbon-components-svelte";
 
@@ -11,6 +12,7 @@
       id: "pager",
       text: "Legacy pager gateway for the platform on-call rotation",
     },
+    { id: "email", text: "Email" },
   ];
 </script>
 
@@ -44,6 +46,39 @@
   >
     <AILabel slot="decorator" />
   </Dropdown>
+</div>
+
+<div data-testid="dropdown-inline">
+  <Dropdown type="inline" labelText="Contact" selectedId="email" {items}>
+    <AILabel slot="decorator" />
+  </Dropdown>
+</div>
+
+<div data-testid="dropdown-inline-clearable-invalid">
+  <Dropdown
+    type="inline"
+    clearable
+    labelText="Contact"
+    selectedId="email"
+    {items}
+    invalid
+    invalidText="This contact method is no longer supported"
+  >
+    <AILabel slot="decorator" />
+  </Dropdown>
+</div>
+
+<div data-testid="multi-select-inline-warning">
+  <MultiSelect
+    type="inline"
+    labelText="Contact"
+    label="Email"
+    {items}
+    warn
+    warnText="This contact method is deprecated"
+  >
+    <AILabel slot="decorator" />
+  </MultiSelect>
 </div>
 
 <div data-testid="combobox-invalid">
