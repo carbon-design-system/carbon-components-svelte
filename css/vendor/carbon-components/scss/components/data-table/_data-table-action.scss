@@ -67,6 +67,11 @@
     > .#{$prefix}--form-item > * {
       flex-grow: 0;
     }
+
+    // The search takes all the room and squeezed the trigger.
+    > .#{$prefix}--overflow-menu {
+      flex-shrink: 0;
+    }
   }
 
   // ccs: the empty line of the message would keep its gap and make the field
