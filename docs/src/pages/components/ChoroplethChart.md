@@ -77,9 +77,9 @@ Set `palette` to `"blue"`, `"purple"`, `"cyan"` or `"teal"`, or to `"red-cyan"` 
 
 ## Height and projection
 
-`height` is the most a map takes. One that is as wide as its place is lower. Set `projection` to `"equirectangular"` for a map of the world. The default, `"mercator"`, keeps the shapes of regions.
+`height` is the most a map takes. One that is as wide as its place is lower. The default `projection`, `"mercator"`, keeps the shapes of regions but draws them larger the farther they are from the equator. Set it to `"equal-earth"` for a map of the world: a region then has as much color as it has land. `"equirectangular"` draws degrees as they are, also those of shapes that are projected already.
 
-<ChoroplethChart {features} data={late} region="region" value="share" format={percent} projection="equirectangular" height={200} title="Late deliveries" />
+<ChoroplethChart {features} data={late} region="region" value="share" format={percent} projection="equal-earth" height={200} title="Late deliveries" />
 
 ## Select
 
