@@ -46,7 +46,10 @@
   } from "../theme-builder";
   import { addFonts, type FontKey, fonts, looks } from "../theme-looks";
 
-  const PREVIEW = "/framed/ThemeBuilder/ThemePreview";
+  const previews = [
+    { name: "Page", src: "/framed/ThemeBuilder/ThemePreview" },
+    { name: "States", src: "/framed/ThemeBuilder/ThemeStates" },
+  ];
   const themeKeys = Object.keys(themes) as CarbonTheme[];
 
   const starts = presets.map(({ name, state }) => {
@@ -133,7 +136,14 @@
   const frames: HTMLIFrameElement[] = [];
   let compare = false;
   let exporting = false;
+  let preview = 0;
+  /** On a phone, the controls are a tab before the previews. */
   let view = 0;
+
+  function showView(index: number) {
+    view = index;
+    if (index > 0) preview = index - 1;
+  }
 
   function send(frame: HTMLIFrameElement | undefined, tokens: object) {
     frame?.contentWindow?.postMessage(
@@ -199,13 +209,26 @@
   <div class="bar">
     <Text tag="h1" type="heading-compact-01" color="primary">Theme builder</Text
     >
+    <div class="bar-previews">
+      <Tabs
+        selected={preview}
+        on:change={({ detail }) => {
+          preview = detail;
+          if (view > 0) view = detail + 1;
+        }}
+      >
+        {#each previews as { name } (name)}
+          <Tab label={name} />
+        {/each}
+      </Tabs>
+    </div>
     <div class="bar-actions">
       <Button
         kind="ghost"
         size="field"
         on:click={() => {
           compare = !compare;
-          view = 1;
+          showView(preview + 1);
         }}
       >
         {compare ? "Stop comparing" : "Compare with Carbon"}
@@ -235,13 +258,20 @@
   </div>
 
   <div class="views">
-    <Tabs type="container" fullWidth bind:selected={view}>
+    <Tabs
+      type="container"
+      fullWidth
+      selected={view}
+      on:change={({ detail }) => showView(detail)}
+    >
       <Tab label="Look" />
-      <Tab label="Preview" />
+      {#each previews as { name } (name)}
+        <Tab label={name} />
+      {/each}
     </Tabs>
   </div>
 
-  <div class="builder" class:preview-only={view === 1}>
+  <div class="builder" class:preview-only={view > 0}>
     <div class="controls">
       <BuilderSection title="Start from">
         <div class="starts" role="group" aria-label="Start from">
@@ -427,29 +457,36 @@
     </div>
 
     <div class="preview">
-      {#if compare}
-        <ImageCompare
-          hideLabels
-          beforeText="Carbon"
-          afterText="Your theme"
-          labelText="Carbon and your theme"
-        >
+      <!-- A new frame: another `src` in the same one is a step for Back. -->
+      {#key preview}
+        {#if compare}
+          <ImageCompare
+            hideLabels
+            beforeText="Carbon"
+            afterText="Your theme"
+            labelText="Carbon and your theme"
+          >
+            <iframe
+              slot="before"
+              title="Preview in Carbon"
+              src={previews[preview].src}
+              bind:this={frames[1]}
+            ></iframe>
+            <iframe
+              slot="after"
+              title="Preview in your theme"
+              src={previews[preview].src}
+              bind:this={frames[0]}
+            ></iframe>
+          </ImageCompare>
+        {:else}
           <iframe
-            slot="before"
-            title="Preview in Carbon"
-            src={PREVIEW}
-            bind:this={frames[1]}
-          ></iframe>
-          <iframe
-            slot="after"
-            title="Preview in your theme"
-            src={PREVIEW}
+            title="Preview"
+            src={previews[preview].src}
             bind:this={frames[0]}
           ></iframe>
-        </ImageCompare>
-      {:else}
-        <iframe title="Preview" src={PREVIEW} bind:this={frames[0]}></iframe>
-      {/if}
+        {/if}
+      {/key}
     </div>
   </div>
 </Content>
@@ -506,13 +543,20 @@
   }
 
   .bar {
-    display: flex;
+    display: grid;
     flex: none;
     align-items: center;
-    justify-content: space-between;
     background-color: var(--cds-layer);
+    grid-template-columns: 22rem 1fr auto;
     border-block-end: 1px solid var(--cds-border-subtle);
+  }
+
+  .bar > :global(h1) {
     padding-inline-start: var(--cds-spacing-05);
+  }
+
+  .bar-previews {
+    align-self: end;
   }
 
   .bar-actions {
@@ -671,7 +715,22 @@
     pointer-events: none;
   }
 
+  /* The tabs no longer start at the preview: the buttons need the room. */
+  @media (max-width: 56.23rem) {
+    .bar {
+      grid-template-columns: auto 1fr auto;
+    }
+  }
+
   @media (max-width: 41.98rem) {
+    .bar {
+      grid-template-columns: 1fr auto;
+    }
+
+    .bar-previews {
+      display: none;
+    }
+
     .bar-actions :global(.bx--btn--ghost) {
       display: none;
     }
