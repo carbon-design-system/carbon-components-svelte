@@ -1,8 +1,5 @@
 import { buildLinePath } from "../../../src/viz/Chart/line-geometry.js";
-import type {
-  ChartGroup,
-  ChartScales,
-} from "../../../src/viz/Chart/model.js";
+import type { ChartGroup, ChartScales } from "../../../src/viz/Chart/model.js";
 
 function makeScales(domain: [number, number], width = 568): ChartScales {
   const [d0, d1] = domain;
@@ -70,7 +67,7 @@ describe("buildLinePath zoom downsampling", () => {
     expect(countCommands(zoomed)).toBe(budget);
   });
 
-  it("keeps all in-window points and neighbors when zoomed inside budget", () => {
+  it("keeps all visible points when zoomed inside budget", () => {
     const zoomed = buildLinePath(group, makeScales([19_000, 20_000]), {
       budget,
     });
