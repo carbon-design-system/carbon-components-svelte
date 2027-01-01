@@ -4374,7 +4374,8 @@
                   cells={tableCellsByRowId[row.id]}
                   headerIds={cellHeaderIds}
                   actionsKey={EDIT}
-                  editable={!nonEditableRowIdsSet.has(row.id)}
+                  editable={!selectionLocked &&
+                    !nonEditableRowIdsSet.has(row.id)}
                   open={openRowId === row.id}
                   changes={changes?.[row.id]}
                   changedText={(cell) =>
@@ -4464,6 +4465,7 @@
                       <DataTableEditButtons
                         open={openRowId === row.id}
                         changed={changes?.[row.id] !== undefined}
+                        locked={selectionLocked}
                         size={buttonSize}
                         text={(textId) =>
                           translateWithId(textId, {
@@ -4752,6 +4754,7 @@
       {rows}
       {validateRow}
       lockedIds={nonEditableRowIdsSet}
+      locked={selectionLocked}
       bind:this={editRef}
       bind:changes
       bind:editingRowId

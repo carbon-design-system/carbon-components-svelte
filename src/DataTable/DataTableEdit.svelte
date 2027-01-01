@@ -38,6 +38,9 @@
    */
   export let lockedIds = new Set();
 
+  /** Set to `true` while the rows are about to be replaced. */
+  export let locked = false;
+
   import { onMount, tick } from "svelte";
   import { createAnnouncerChannel } from "../utils/announcer.js";
   import { deepEqual } from "../utils/deep-equal.js";
@@ -172,7 +175,7 @@
    * @param {string} [key] The column whose field takes the focus
    */
   export function open(id, key) {
-    if (id === openId || lockedIds.has(id)) return;
+    if (locked || id === openId || lockedIds.has(id)) return;
     const unread = unreadField();
     if (unread) {
       unread.focus();
@@ -276,6 +279,7 @@
 
   /** @param {any} id */
   export function undo(id) {
+    if (locked) return;
     setRow(id, undefined);
     focusEdit(id);
   }

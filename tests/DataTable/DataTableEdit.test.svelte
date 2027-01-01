@@ -11,6 +11,7 @@
   export let editingRowId: string | null = null;
   export let nonEditableRowIds = ["c"];
   export let hasDate = false;
+  export let loading = false;
   export let rows = [
     { id: "a", name: "Compute", plan: 100, forecast: 104, reason: "", due: "" },
     { id: "b", name: "Storage", plan: 50, forecast: 50, reason: "", due: "" },
@@ -70,6 +71,7 @@
   {validateRow}
   locale="en-US"
   {nonEditableRowIds}
+  {loading}
   bind:changes
   bind:editingRowId
   on:click:row={({ detail }) => onClick(detail.row.id)}

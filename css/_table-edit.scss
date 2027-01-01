@@ -36,6 +36,17 @@
     margin-block: -1px;
   }
 
+  .#{$prefix}--table-column-edit__buttons .#{$prefix}--btn[aria-disabled="true"] {
+    background-color: transparent;
+    cursor: not-allowed;
+
+    .#{$prefix}--btn__icon path {
+      fill: $icon-disabled;
+
+      @include high-contrast-mode("disabled");
+    }
+  }
+
   // A positioned cell would paint over the line below the row.
   .#{$prefix}--data-table :is(.#{$prefix}--table-cell--editing, .#{$prefix}--table-cell--changed) {
     position: relative;

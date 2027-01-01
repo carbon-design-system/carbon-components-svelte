@@ -12,6 +12,9 @@
   /** Set to `true` when the row has values to undo. */
   export let changed = false;
 
+  /** Set to `true` while the row can't be opened or restored. */
+  export let locked = false;
+
   /** @type {"xs" | "sm" | "md" | undefined} */
   export let size = undefined;
 
@@ -60,6 +63,7 @@
       {icon}
       iconDescription={text(id)}
       tooltipPosition="left"
+      aria-disabled={locked && !open ? "true" : undefined}
       data-edit-action={action}
       on:click={() => dispatch(action)}
     />
