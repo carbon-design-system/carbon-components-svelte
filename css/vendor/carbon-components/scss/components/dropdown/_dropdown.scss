@@ -202,12 +202,17 @@
   }
 
   .#{$prefix}--dropdown--readonly .#{$prefix}--list-box__field,
-  .#{$prefix}--dropdown--readonly .#{$prefix}--list-box__menu-icon {
+  .#{$prefix}--dropdown--readonly .#{$prefix}--list-box__menu-icon,
+  .#{$prefix}--dropdown--readonly .#{$prefix}--list-box__selection {
     cursor: default;
   }
 
   .#{$prefix}--dropdown--readonly .#{$prefix}--list-box__menu-icon svg {
     fill: $icon-secondary;
+  }
+
+  .#{$prefix}--dropdown--readonly .#{$prefix}--list-box__selection svg {
+    fill: $icon-disabled;
   }
 }
 

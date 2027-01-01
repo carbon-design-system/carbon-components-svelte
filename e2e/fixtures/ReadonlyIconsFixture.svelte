@@ -39,7 +39,7 @@
   </div>
 
   <div data-testid="readonly-dropdown">
-    <Dropdown readonly labelText="Contact" selectedId="0" {items} />
+    <Dropdown readonly clearable labelText="Contact" selectedId="0" {items} />
   </div>
 
   <div data-testid="readonly-combo-box">
