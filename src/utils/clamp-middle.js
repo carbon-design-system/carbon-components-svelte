@@ -60,16 +60,30 @@ function onFontsLoaded(update) {
 }
 
 /**
- * @param {HTMLElement} node
+ * @param {CSSStyleDeclaration} style
  * @returns {Font}
  */
-function readFont(node) {
-  const style = getComputedStyle(node);
+function readFont(style) {
   return {
     // Chrome's `font` shorthand is empty in forced colors.
     font: `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`,
     spacing: Number.parseFloat(style.letterSpacing) || 0,
   };
+}
+
+/**
+ * The width of the content box, as `contentRect` has it.
+ * @param {CSSStyleDeclaration} style
+ */
+function readRoom(style) {
+  const width = Number.parseFloat(style.width);
+  if (style.boxSizing !== "border-box") return width;
+  return [
+    style.paddingLeft,
+    style.paddingRight,
+    style.borderLeftWidth,
+    style.borderRightWidth,
+  ].reduce((rest, edge) => rest - (Number.parseFloat(edge) || 0), width);
 }
 
 /**
@@ -98,7 +112,7 @@ function createMeasure({ font, spacing }) {
  */
 export function createTextMeasure(node) {
   pen ??= document.createElement("canvas").getContext("2d");
-  return pen ? createMeasure(readFont(node)) : () => 0;
+  return pen ? createMeasure(readFont(getComputedStyle(node))) : () => 0;
 }
 
 /**
@@ -127,6 +141,7 @@ export function clampMiddle(node, options = {}) {
   let room = 0;
   /** Whether the page shows all of the text now. */
   let fitsNow = false;
+  let frame = 0;
   /** @type {Font} */
   let font = { font: "", spacing: 0 };
   /** What the cut copy shows now. */
@@ -250,8 +265,14 @@ export function clampMiddle(node, options = {}) {
     return range.getBoundingClientRect().width <= room + PAGE_ROUNDING;
   }
 
-  function update() {
-    font = readFont(node);
+  /** @param {number} [width] The room, when the caller knows it */
+  function update(width) {
+    cancelAnimationFrame(frame);
+    const style = getComputedStyle(node);
+    font = readFont(style);
+    // The last one is old when a new font or text changed the box. While the
+    // text is hidden it's 0, and the style has the width that CSS asks for.
+    room = width ?? (room && (readRoom(style) || room));
     fitsNow = readFits();
     schedule(render);
   }
@@ -260,11 +281,17 @@ export function clampMiddle(node, options = {}) {
     pen ??= document.createElement("canvas").getContext("2d");
     if (stop || !pen) return;
     const stopResize = observeResize(node, ({ contentRect }) => {
-      room = contentRect.width;
-      update();
+      // More of the text can make a box of its own width a fraction of a pixel
+      // wider, which the browser reports as a ResizeObserver loop.
+      if (moved.size > 0 && contentRect.width > room) {
+        cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(() => update(contentRect.width));
+      } else {
+        update(contentRect.width);
+      }
     });
-    const stopFonts = onFontsLoaded(update);
-    mutations = new MutationObserver(update);
+    const stopFonts = onFontsLoaded(() => update());
+    mutations = new MutationObserver(() => update());
     mutations.observe(node, {
       characterData: true,
       childList: true,
@@ -275,6 +302,7 @@ export function clampMiddle(node, options = {}) {
       stopFonts();
       mutations?.disconnect();
       pending.delete(render);
+      cancelAnimationFrame(frame);
       stop = null;
     };
   }

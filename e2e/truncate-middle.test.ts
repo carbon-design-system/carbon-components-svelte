@@ -115,3 +115,49 @@ test("follows a new width and a new name", async ({ page }) => {
   await expect(shrink).toHaveText("readme.md");
   await expect(shrink).not.toHaveAttribute("data-ccs-cut");
 });
+
+/** Resizes or restyles the page, and reads the errors it reports meanwhile. */
+const errorsOf = (page: Page, change: "box" | "font") =>
+  page.evaluate(async (change) => {
+    const errors: string[] = [];
+    const listen = (event: ErrorEvent) => errors.push(event.message);
+    addEventListener("error", listen);
+    const settle = () =>
+      new Promise((resolve) => {
+        requestAnimationFrame(() => requestAnimationFrame(resolve));
+      });
+    const box = document.querySelector<HTMLElement>("#app");
+    const name = document.querySelector<HTMLElement>(".bx--file-filename");
+    if (!box || !name) throw new Error("no name");
+    if (change === "font") {
+      // The event can come before the browser lays out the text again.
+      name.style.fontFamily = "Georgia";
+      name.style.letterSpacing = "1px";
+      document.fonts.dispatchEvent(new Event("loadingdone"));
+      await settle();
+    } else {
+      for (const width of ["7rem", "30rem", "6rem", "40rem"]) {
+        box.style.width = width;
+        // eslint-disable-next-line no-await-in-loop -- one after the other
+        await settle();
+      }
+      // The tests after this one can share the page.
+      box.style.width = "";
+    }
+    removeEventListener("error", listen);
+    return errors;
+  }, change);
+
+for (const change of ["box", "font"] as const) {
+  test(`a new ${change} causes no ResizeObserver loop error`, async ({
+    page,
+  }) => {
+    // The cut and the whole name differ in width by a part of a pixel.
+    await page.goto("/file-uploader-item.html");
+    await page.evaluate(() => document.fonts.ready);
+    const names = page.locator(".bx--file-filename");
+    await expect(names.nth(0)).toHaveText("report.pdf");
+    expect(await errorsOf(page, change)).toEqual([]);
+    await expect(names.nth(0)).not.toHaveAttribute("data-ccs-cut");
+  });
+}
