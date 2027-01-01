@@ -31,6 +31,7 @@
       .#{$prefix}--snippet__icon,
     .#{$prefix}--copy-input__field-wrapper .#{$prefix}--copy-btn:hover .#{$prefix}--snippet__icon,
     .#{$prefix}--action-list .#{$prefix}--btn .#{$prefix}--btn__icon,
+    .#{$prefix}--action-list .#{$prefix}--overflow-menu:not(.#{$prefix}--overflow-menu--open) .#{$prefix}--overflow-menu__icon,
     .#{$prefix}--content-switcher-btn.#{$prefix}--content-switcher-btn--icon svg,
     .#{$prefix}--content-switcher--low-contrast
       .#{$prefix}--content-switcher-btn.#{$prefix}--content-switcher-btn--icon
