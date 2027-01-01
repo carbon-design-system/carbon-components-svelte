@@ -186,6 +186,25 @@ describe("TreemapChart", () => {
     ]);
   });
 
+  it("shows the state of the chart in place of a table without data", async () => {
+    const shown = { view: "table", error: false, loading: false } as const;
+    const data = [{ team: "Web", service: "Edge", cost: 50 }];
+    const { rerender } = render(TreemapChart, {
+      options: { ...shown, data: [] },
+    });
+    expect(screen.getByText("No data")).toBeVisible();
+    expect(screen.queryByRole("table")).toBeNull();
+
+    await rerender({ options: { ...shown, data, error: true } });
+    expect(screen.getByText("Could not load this chart")).toBeVisible();
+
+    await rerender({ options: { ...shown, data, loading: true } });
+    expect(screen.queryByRole("table")).toBeNull();
+
+    await rerender({ options: { ...shown, data } });
+    expect(screen.getByRole("table")).toBeVisible();
+  });
+
   it("shows the text or the slot of the error state, and of no data", async () => {
     const { rerender } = render(TreemapChart, { options: { data: [] } });
     expect(screen.getByText("No data")).toBeInTheDocument();

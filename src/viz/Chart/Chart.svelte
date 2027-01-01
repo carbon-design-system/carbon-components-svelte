@@ -2128,6 +2128,9 @@
     loading ? "loading" : error ? "error" : empty ? "empty" : "ready",
   );
 
+  // The plot says why there is nothing to show, so it stays until there is.
+  $: isTable = view === "table" && !loading && !error && !empty;
+
   $: titledSeries = $groups.length === 1 ? chartName : undefined;
 
   // Only the keyboard walk speaks. A pointer sweep would queue a phrase per
@@ -2205,7 +2208,7 @@
     bind:this={plot}
     class:bx--viz-chart__plot={true}
     style:height="{$size.height}px"
-    hidden={view === "table"}
+    hidden={isTable}
     on:focusout={() => {
       said = "";
       clearHover();
@@ -2302,7 +2305,7 @@
   {#if view === "chart"}
     <slot name="zoom" />
   {/if}
-  {#if view === "table"}
+  {#if isTable}
     <div class:bx--viz-chart__table={true} style:max-height="{$size.height}px">
       <slot name="table"><ChartDataTable /></slot>
     </div>

@@ -84,6 +84,8 @@ describe("buildTableRows", () => {
   });
 });
 
+const ROWS = [{ quarter: "Q1", region: "a", revenue: 1200 }];
+
 describe("Chart table view", () => {
   it("shows the chart by default, with no table", () => {
     render(ChartTable);
@@ -139,6 +141,21 @@ describe("Chart table view", () => {
       "hidden",
     );
     expect(document.querySelector(".bx--viz-line__path")).toBe(path);
+  });
+
+  it("shows the state of the chart in place of a table without data", async () => {
+    const { rerender } = render(ChartTable, { view: "table", data: [] });
+    expect(screen.getByText("No data")).toBeVisible();
+    expect(screen.queryByRole("table")).toBeNull();
+
+    await rerender({ error: true });
+    expect(screen.getByText("Could not load this chart")).toBeVisible();
+
+    await rerender({ error: false, loading: true, data: ROWS });
+    expect(screen.queryByRole("table")).toBeNull();
+
+    await rerender({ loading: false });
+    expect(screen.getByRole("table")).toBeVisible();
   });
 
   it("leaves a hidden series out of the table", () => {

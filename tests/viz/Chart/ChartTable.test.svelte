@@ -9,7 +9,13 @@
   export let image: "png" | "svg" | false = "svg";
   export let copy = false;
 
-  const data = [
+  export let loading = false;
+  export let error = false;
+  export let data: ReadonlyArray<{
+    quarter: string;
+    region: string;
+    revenue: number | null;
+  }> = [
     { quarter: "Q1", region: "a", revenue: 1200 },
     { quarter: "Q2", region: "a", revenue: 1500 },
     { quarter: "Q1", region: "b", revenue: 800 },
@@ -25,6 +31,8 @@
   title="Revenue"
   width={640}
   {hidden}
+  {loading}
+  {error}
   bind:view
 >
   <ChartLine />
