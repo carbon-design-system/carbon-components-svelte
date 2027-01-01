@@ -21,6 +21,18 @@
 </script>
 
 <h1>Merge release/2.4</h1>
+{#if query.has("files")}
+  {#each ["pilots.yaml", "tugs.yaml"] as fileName (fileName)}
+    <MergeView
+      {fileName}
+      {base}
+      current={{ text: texts.current, name: branch }}
+      incoming={{ text: texts.incoming, name: "Mei Tanaka" }}
+      language="yaml"
+      style="margin-block: 1.5rem"
+    />
+  {/each}
+{/if}
 <MergeView
   fileName="payment-search.yaml"
   {base}

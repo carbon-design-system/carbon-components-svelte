@@ -19,6 +19,12 @@ export interface StickyOptions {
    */
   tuck?: number;
   /**
+   * Set to `false` for a top-edge element that leaves with its section, such
+   * as the header of a file in a list of files. Those after it then stick in
+   * its place, not below it. Defaults to `true`.
+   */
+  covers?: boolean;
+  /**
    * The element's own `style`, for `offset: "stack"`. Pass it when a consumer
    * can set one, so that the action puts its `top` back after a change.
    */

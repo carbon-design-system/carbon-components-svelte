@@ -45,6 +45,7 @@ export function sticky(node, options = {}) {
   let edge = options.edge ?? "top";
   let offset = options.offset;
   let tuck = options.tuck ?? 0;
+  let covers = options.covers ?? true;
   let onChange = options.onChange;
 
   /** @type {HTMLDivElement | null} */
@@ -109,7 +110,10 @@ export function sticky(node, options = {}) {
   function attach() {
     if (!enabled || typeof document === "undefined") return;
     if (edge === "top") {
-      stack = joinStack(node, offset === "stack", handleStackTop, { tuck });
+      stack = joinStack(node, offset === "stack", handleStackTop, {
+        tuck,
+        covers,
+      });
     }
     sentinel = document.createElement("div");
     sentinel.setAttribute("aria-hidden", "true");
@@ -160,6 +164,7 @@ export function sticky(node, options = {}) {
     update(next = {}) {
       const nextEnabled = next.enabled ?? true;
       const nextEdge = next.edge ?? "top";
+      const nextCovers = next.covers ?? true;
       onChange = next.onChange;
       offset = next.offset;
       tuck = next.tuck ?? 0;
@@ -167,8 +172,13 @@ export function sticky(node, options = {}) {
       // Svelte 4 writes a whole `style` again, without this `top`.
       else if (stackTop !== undefined) node.style.top = stackTop;
       stack?.update(offset === "stack", tuck);
-      if (nextEnabled !== enabled || nextEdge !== edge) {
+      if (
+        nextEnabled !== enabled ||
+        nextEdge !== edge ||
+        nextCovers !== covers
+      ) {
         detach(true);
+        covers = nextCovers;
         enabled = nextEnabled;
         edge = nextEdge;
         attach();
