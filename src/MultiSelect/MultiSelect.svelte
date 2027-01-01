@@ -3044,7 +3044,7 @@
   {/if}
   {#if hasSelectionDescription}
     <span id={selectionId} class:bx--visually-hidden={true}
-      >{selectionDescription}. {clearSelectionText}</span
+      >{selectionDescription}{#if !effectiveDisabled}. {clearSelectionText}{/if}</span
     >
   {/if}
 </div>

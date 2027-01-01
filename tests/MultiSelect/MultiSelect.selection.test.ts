@@ -1093,6 +1093,21 @@ describe("MultiSelect", () => {
       ).not.toBeInTheDocument();
     });
 
+    it("leaves the clear shortcut out while disabled", () => {
+      render(MultiSelect, {
+        props: {
+          items,
+          labelText: "Contact methods",
+          selectedIds: ["0"],
+          disabled: true,
+        },
+      });
+
+      expect(screen.getByRole("combobox")).toHaveAccessibleDescription(
+        "1 selected",
+      );
+    });
+
     it("supports overriding the shortcut hint and cleared announcement", async () => {
       render(MultiSelect, {
         props: {
