@@ -66,7 +66,6 @@
   import TrashCan from "carbon-icons-svelte/lib/TrashCan.svelte";
   import UserIcon from "carbon-icons-svelte/lib/UserAvatar.svelte";
   import { onMount } from "svelte";
-  import { addFonts } from "../../../theme-looks";
   import {
     BUDGET,
     CENTERS,
@@ -80,22 +79,16 @@
     TO_DATE,
     WAYS,
   } from "./_budget";
+  import { receiveTheme } from "./_receive";
 
   let theme: CarbonTheme = "white";
   let tokens: ThemeTokens = {};
 
-  // The theme builder sends each change.
-  onMount(() => {
-    function receive({ origin, source, data }: MessageEvent) {
-      if (origin !== location.origin || source !== parent) return;
-      if (data?.type !== "theme-preview") return;
-      ({ theme, tokens } = data);
-    }
-    addFonts();
-    addEventListener("message", receive);
-    parent.postMessage({ type: "theme-preview-ready" }, location.origin);
-    return () => removeEventListener("message", receive);
-  });
+  onMount(() =>
+    receiveTheme((preview) => {
+      ({ theme, tokens } = preview);
+    }),
+  );
 
   let way = "move";
   let menuOpen = false;
