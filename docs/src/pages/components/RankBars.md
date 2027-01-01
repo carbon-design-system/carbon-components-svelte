@@ -23,6 +23,13 @@ description: Rank bars list items in order of value, with a number, a label, a b
     { id: "deploy", label: "Deploy", value: 48 },
   ];
 
+  const stops = [
+    { id: "press", label: "Press 4", value: 14, marker: 6, color: "error" },
+    { id: "welder", label: "Welder 2", value: 9, marker: 10 },
+    { id: "oven", label: "Oven", value: 5, marker: 4 },
+    { id: "packer", label: "Packer", value: 2, marker: 3 },
+  ];
+
   let selected;
 </script>
 
@@ -63,6 +70,12 @@ Numbers are exact by default. `format` takes `Intl.NumberFormat` options, such a
     label="Pipeline stages by duration"
   />
 </Stack>
+
+## Usual value
+
+Give an item a `marker` to compare its value with another one, such as the one of a usual day. `markerText` says what the mark is. The longest bar or the farthest mark sets the scale. The folded row has a mark when all of its items do.
+
+<RankBars data={stops} markerText="Usual day" label="Stops today by machine" />
 
 ## Order
 
@@ -130,4 +143,4 @@ Set `loading` while the data is on its way, and `error` when it could not load. 
 
 ## Accessibility
 
-The list is a table: the `label` is its caption, each item is a row header, and the column headers are visually hidden. Set `translations` to translate them. The bars are hidden from assistive technology because the value column carries the same information. When `selectable`, the row buttons share one tab stop and the arrow keys move between them.
+The list is a table: the `label` is its caption, each item is a row header, and the column headers are visually hidden. Set `translations` to translate them. The bars are hidden from assistive technology because the value column carries the same information. A marked value is read after the name of the item, in a column named by `markerText`. When `selectable`, the row buttons share one tab stop and the arrow keys move between them.
