@@ -2,9 +2,8 @@
   import {
     Box,
     Button,
-    ContentSwitcher,
     DataTable,
-    Switch,
+    Dropdown,
     Toolbar,
     ToolbarContent,
     ToolbarSearch,
@@ -23,33 +22,31 @@
     { id: "d", name: "Load Balancer 6", protocol: "HTTPS", port: 8443 },
   ];
 
-  const protocols = ["All", "HTTP", "HTTPS"];
+  const protocols = [
+    { id: "all", text: "All" },
+    { id: "HTTP", text: "HTTP" },
+    { id: "HTTPS", text: "HTTPS" },
+  ];
 
   let collapsed = false;
-  let selectedIndex = 0;
+  let protocol = "all";
 
   $: shownRows =
-    selectedIndex === 0
-      ? rows
-      : rows.filter((row) => row.protocol === protocols[selectedIndex]);
+    protocol === "all" ? rows : rows.filter((row) => row.protocol === protocol);
 </script>
 
-<Box maxWidth="28rem">
+<Box maxWidth="20rem">
   <DataTable title="Load balancers" {headers} rows={shownRows}>
     <Toolbar overflow="popover" bind:collapsed>
       <ToolbarSearch persistent shouldFilterRows />
       <ToolbarContent>
-        <ContentSwitcher
-          size="lg"
-          autoWidth
+        <Dropdown
+          type="inline"
           labelText="Protocol"
           hideLabel={!collapsed}
-          bind:selectedIndex
-        >
-          {#each protocols as protocol (protocol)}
-            <Switch text={protocol} />
-          {/each}
-        </ContentSwitcher>
+          items={protocols}
+          bind:selectedId={protocol}
+        />
         <Button>Create balancer</Button>
       </ToolbarContent>
     </Toolbar>
