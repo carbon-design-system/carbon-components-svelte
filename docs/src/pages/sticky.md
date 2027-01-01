@@ -33,6 +33,7 @@ Use the `sticky` action on a bar of your own, such as a filter bar that isn't a 
 | `edge` | `"top"` | The edge the element sticks to: `"top"` or `"bottom"` |
 | `offset` | The element's computed `top` or `bottom` | The distance from that edge while stuck: pixels for a number, any CSS length for a string, or `"stack"` (see [Offsets that stack](#offsets-that-stack)) |
 | `tuck` | `0` | With `offset: "stack"`, how many pixels of the bar scroll past the edge before it sticks |
+| `covers` | `true` | With `offset: "stack"`, set to `false` for a bar that leaves with its section, such as the header of each file in a list: the next one then sticks in its place, not below it |
 | `enabled` | `true` | Set to `false` to stop reporting |
 
 The action adds a hidden, zero-height sentinel element that marks where the bar sits. In a block parent, the sentinel goes before the bar, or after it for the bottom edge. In a flex or grid parent, a sibling would take a gap or a grid cell, so the sentinel is the bar's first child. There it moves with the bar, so a bar that starts where it sticks reads as stuck from the start. Every bar on the page shares one `IntersectionObserver`.
