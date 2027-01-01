@@ -2,6 +2,8 @@ import { testAxeInThemes } from "./helpers/axe-themes";
 import { expect, test } from "./helpers/host";
 import { setDirection } from "./helpers/page";
 
+const NOT_DIMMED = /^(?!.*--dimmed)/;
+
 test.describe("viz spread of values", () => {
   test.beforeEach(async ({ page }) => {
     await page.setViewportSize({ width: 1360, height: 1200 });
@@ -71,5 +73,23 @@ test.describe("viz spread of values", () => {
       ];
     });
     expect(colors).toEqual([2, 2, 2]);
+  });
+
+  test("the pointer reads the bin it is over on a log axis", async ({
+    page,
+  }) => {
+    const chart = page.getByTestId("log-bins");
+    await chart.scrollIntoViewIfNeeded();
+    const bar = chart.locator(".bx--viz-bars__bar").nth(4);
+    const box = await bar.boundingBox();
+    if (!box) throw new Error("no bin");
+
+    for (const at of [box.x + 1, box.x + box.width - 1]) {
+      await page.mouse.move(at, box.y + box.height - 2);
+      await expect(
+        chart.locator(".bx--viz-bars__bar:not(.bx--viz-bars__bar--dimmed)"),
+      ).toHaveCount(1);
+      await expect(bar).toHaveClass(NOT_DIMMED);
+    }
   });
 });

@@ -37,6 +37,14 @@
   export let domain = undefined;
 
   /**
+   * Specify the scale of the x axis. `"log"` suits values that span orders of
+   * magnitude: each bin is as many times wider than the last. Zero and less
+   * have no place on it, so the data table alone counts them.
+   * @type {"linear" | "log"}
+   */
+  export let xScale = "linear";
+
+  /**
    * Specify values to mark with a labeled rule, such as percentiles.
    * One outside the bins is not drawn.
    * @type {ReadonlyArray<{ x: number; label?: string }>}
@@ -152,13 +160,15 @@
   });
   setContext(CHART_SEED_CONTEXT, seed);
 
-  $: counted = count(data, x, bins, domain);
-  $: rows = counted.map(({ x0, x1, count }) => ({
+  $: counted = count(data, x, bins, domain, xScale);
+  $: isLog = xScale === "log" && counted.some(({ x0 }) => x0 > 0);
+  $: listed = counted.map(({ x0, x1, count }) => ({
     x0,
     x1,
-    x: (x0 + x1) / 2,
+    x: middleOf(x0, x1, isLog),
     count,
   }));
+  $: rows = isLog ? listed.filter(({ x0 }) => x0 > 0) : listed;
   $: span = spanOf(rows);
   // Hoisted: an inline accessor is a new function on every render.
   $: seriesOf = () => seriesLabel;
@@ -171,7 +181,7 @@
   $: ordered = rows.slice().sort((a, b) => a.x0 - b.x0);
   $: starts = ordered.map((row) => row.x0);
   $: ranges = new Map(
-    rows.map((row) => [row.x, writeRange(row, rangeFormat, locale)]),
+    listed.map((row) => [row.x, writeRange(row, rangeFormat, locale)]),
   );
   $: writeBin = (/** @type {number} */ at) => {
     const range = ranges.get(at);
@@ -198,6 +208,18 @@
     }
   }
 
+  /**
+   * Where a bin stands on the axis. One that starts at zero or less has no
+   * place on a log axis, and its start tells it from the others there.
+   * @param {number} x0
+   * @param {number} x1
+   * @param {boolean} log
+   */
+  function middleOf(x0, x1, log) {
+    if (!log) return (x0 + x1) / 2;
+    return x0 > 0 ? Math.sqrt(x0 * x1) : x0;
+  }
+
   /** @param {typeof rows} list */
   function spanOf(list) {
     const last = list.at(-1);
@@ -213,7 +235,7 @@
    */
   function writeRange({ x0, x1 }, write, language) {
     if (write) return write(x0, x1);
-    return [x0, x1]
+    return (x0 === x1 ? [x0] : [x0, x1])
       .map((edge) => formatCompact(edge, { locale: language }))
       .join("–");
   }
@@ -223,11 +245,22 @@
    * @param {typeof x} accessor
    * @param {typeof bins} spec
    * @param {typeof domain} range
+   * @param {typeof xScale} scale
    */
-  function count(list, accessor, spec, range) {
+  function count(list, accessor, spec, range, scale) {
     if (typeof spec === "object") return spec;
     if (accessor === undefined) return [];
-    return bin(list.map(toAccessor(accessor)), { bins: spec, domain: range });
+    const values = list.map(toAccessor(accessor));
+    const made = bin(values, { bins: spec, domain: range, scale });
+    if (scale !== "log" || range || !(made[0]?.x0 > 0)) return made;
+    /** @type {number[]} */
+    const low = [];
+    for (const value of values) {
+      if (typeof value === "number" && value <= 0) low.push(value);
+    }
+    if (low.length === 0) return made;
+    const least = low.reduce((a, b) => Math.min(a, b));
+    return [{ x0: least, x1: 0, count: low.length }, ...made];
   }
 </script>
 
@@ -237,11 +270,12 @@
   bind:ref
   xHeader={header}
   {...$$restProps}
-  data={rows}
+  data={listed}
   x="x"
   y="count"
   series={seriesOf}
   xDomain={span}
+  {xScale}
   xLabelFormat={writeBin}
   summary={summary && words}
   {colors}
