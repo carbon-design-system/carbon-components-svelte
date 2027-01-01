@@ -88,6 +88,13 @@
    */
   export let colors = undefined;
 
+  /**
+   * Specify the groups or the blocks that matter, a block as its label or as
+   * `"group/label"`. The rest turn gray.
+   * @type {ReadonlyArray<string | number> | undefined}
+   */
+  export let highlight = undefined;
+
   /** Set to `false` to hide the legend, which shows and hides the groups */
   export let legend = true;
 
@@ -181,13 +188,14 @@
     toggleHidden,
   } from "../utils/group-legend.js";
   import {
+    CONTEXT_COLOR,
     getPageColors,
     ON_SINGLE_COLOR,
     pinnedColor,
     SINGLE_COLOR,
   } from "../utils/page-colors.js";
   import { onColor } from "../utils/tokens.js";
-  import { buildTreemap } from "./treemap-geometry.js";
+  import { buildTreemap, markedGroups } from "./treemap-geometry.js";
 
   const dispatch = createEventDispatcher();
   const pageColors = getPageColors();
@@ -214,12 +222,20 @@
     width,
     height,
   });
+  $: wanted = new Set((highlight ?? []).map(String));
+  // Hidden groups count too, so hiding one leaves the others gray.
+  $: marked = markedGroups(isInside ? rows : data, wanted, {
+    label: toAccessor(label),
+    group: groupOf,
+  });
   $: write = resolveFormat(format, locale);
   $: writeShare = (/** @type {number} */ share) =>
     formatPartialShare(share, { locale, digits: 0 });
   $: blocks = map.blocks.map((block) => {
-    const color =
-      block.group === null
+    const gray = isGray(block, marked, wanted);
+    const color = gray
+      ? CONTEXT_COLOR
+      : block.group === null
         ? groupOf
           ? undefined
           : pinnedColor(pinned, block.label, SINGLE_COLOR)
@@ -238,7 +254,10 @@
       width: block.width,
       height: block.height,
       color,
-      on: color === SINGLE_COLOR ? ON_SINGLE_COLOR : onColor(color),
+      on:
+        color === SINGLE_COLOR
+          ? ON_SINGLE_COLOR
+          : onColor(gray ? "muted" : color),
     };
   });
   $: words = { ...PART_WORDS, ...(typeof summary === "object" && summary) };
@@ -272,6 +291,15 @@
     return only === null
       ? dropGroups(all, read, gone)
       : all.filter((row, i) => String(read(row, i)) === only);
+  }
+
+  /**
+   * @param {{ id: string; label: string; group: string | null }} block
+   * @param {ReadonlySet<string>} groups
+   * @param {ReadonlySet<string>} names
+   */
+  function isGray({ id, label: name, group: key }, groups, names) {
+    return groups.size > 0 && ![id, name, key ?? ""].some((n) => names.has(n));
   }
 
   /** @param {number} index */
@@ -336,7 +364,10 @@
     ? keys.map((key) => ({
         key,
         label: key,
-        color: groupColors.get(key) ?? "",
+        color:
+          marked.size > 0 && !marked.has(key)
+            ? CONTEXT_COLOR
+            : (groupColors.get(key) ?? ""),
         hidden: hiddenKeys.has(key),
       }))
     : null}

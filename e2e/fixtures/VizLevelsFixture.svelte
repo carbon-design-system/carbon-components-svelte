@@ -166,6 +166,12 @@
   />
   <TreemapChart
     {...treemap}
+    title="Highlighted"
+    highlight={["Energy", "Material/Steel"]}
+    data-testid="highlight"
+  />
+  <TreemapChart
+    {...treemap}
     title="Without groups"
     group={undefined}
     valueType="percent"
