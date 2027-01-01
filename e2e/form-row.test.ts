@@ -148,6 +148,39 @@ test.describe("FormRow", () => {
     });
   }
 
+  for (const width of ["wide", "narrow"]) {
+    test(`a long error keeps clear of the next label, ${width}`, async ({
+      page,
+    }) => {
+      await page.goto(`/form-row.html?long&${width}`);
+      const close = await page.getByTestId("long").evaluate((row) => {
+        const parts = row.parentElement?.querySelectorAll(
+          ".bx--label, .bx--checkbox-label, .bx--form-requirement",
+        );
+        const boxes = Array.from(parts ?? [], (part) => {
+          const text = document.createRange();
+          text.selectNodeContents(part);
+          return { part, box: text.getBoundingClientRect() };
+        }).filter(({ box }) => box.height > 0);
+        return boxes
+          .filter(({ part }) => part.matches(".bx--form-requirement"))
+          .flatMap(({ box: message }) =>
+            boxes
+              .filter(
+                ({ part, box }) =>
+                  !part.matches(".bx--form-requirement") &&
+                  box.top > message.top &&
+                  box.left < message.right &&
+                  box.right > message.left &&
+                  box.top - message.bottom < 8,
+              )
+              .map(({ part }) => part.textContent?.trim()),
+          );
+      });
+      expect(close).toEqual([]);
+    });
+  }
+
   test("opens a menu over the row below", async ({ page }) => {
     await page.goto("/form-row.html");
     await page.getByLabel(/^Person who approves/).click();

@@ -29,6 +29,10 @@
   const layout = params.has("side") ? "side" : undefined;
   const maxWidth = params.has("narrow") ? "22rem" : undefined;
   let invalid = false;
+  const long = {
+    invalid: true,
+    invalidText: "Choose a value that no other server has. ".repeat(6),
+  };
   const people = ["Amara Okafor", "Jonas Weber", "Priya Raman"].map(
     (text, id) => ({ id, text }),
   );
@@ -125,6 +129,31 @@
     </FormRow>
     <TextInput labelText="Note" />
   </FormSection>
+  {#if params.has("long")}
+    <FormSection titleText="Long errors">
+      <FormRow columns={2} data-testid="long">
+        <TextInput labelText="Name" {...long} />
+        <PasswordInput labelText="Password" {...long} />
+        <TextArea labelText="Reason" rows={2} {...long} />
+        <NumberInput labelText="Limit" value={1} {...long} />
+        <Select labelText="Protocol" {...long}>
+          <SelectItem value="tcp" text="TCP" />
+        </Select>
+        <Dropdown labelText="Time zone" items={zones} {...long} />
+        <DatePicker datePickerType="single">
+          <DatePickerInput labelText="Valid from" {...long} />
+        </DatePicker>
+        <TimePicker labelText="At" {...long} />
+        <Slider labelText="Weight" hideTextInput {...long} />
+        <Toggle labelText="Health check" {...long} />
+        <Checkbox labelText="Encrypt the connection" {...long} />
+        <CheckboxGroup legendText="Who gets it" {...long}>
+          <Checkbox labelText="Owners" value="owners" />
+        </CheckboxGroup>
+      </FormRow>
+      <TextInput labelText="After" />
+    </FormSection>
+  {/if}
   {#if params.has("groups")}
     <FormSection titleText="Groups">
       <FormRow columns={2} data-testid="group-one">

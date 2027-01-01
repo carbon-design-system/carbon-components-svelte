@@ -143,6 +143,12 @@ $form-row-stack-width: to-rem(416px);
         grid-row: 3 / var(--ccs-form-row-message-end, -1);
       }
 
+      // A long one keeps clear of the next label.
+      .#{$prefix}--form-requirement:not([class*="__validation-msg"] > *),
+      .#{$prefix}--toggle__validation-msg {
+        padding-block-end: var(--ccs-form-row-message-space, #{$carbon--spacing-03});
+      }
+
       > .#{$prefix}--form-item > .#{$prefix}--select:not(.#{$prefix}--skeleton),
       > .#{$prefix}--form-item > .#{$prefix}--number:not(.#{$prefix}--skeleton),
       > .#{$prefix}--form-item > .#{$prefix}--date-picker,
