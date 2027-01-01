@@ -92,6 +92,9 @@ export interface DiffSegment {
   head: boolean;
 }
 
+/** Columns before the first word. */
+export function indentOf(text: string): number;
+
 /** Compare two texts. A missing one is a file that is new or deleted. */
 export function buildDiff(
   before: string | undefined,
@@ -152,6 +155,6 @@ export function tokenizeLines(
  * between the two, and leave its number alone.
  */
 export function toSegments(
-  row: DiffRow,
+  row: Pick<DiffRow, "text" | "words">,
   tokens: DiffToken[] | undefined,
 ): DiffSegment[];

@@ -927,6 +927,7 @@ export const exempt: Exemptions = {
   "BoxplotChart.data": NO_REFERENCE_CHECK,
   "CandlestickChart.data": NO_REFERENCE_CHECK,
   "ChartCandles.candles": NO_REFERENCE_CHECK,
+  "MergeLines.tokens": INTERNAL,
   "ChartPriceRows.colored": INTERNAL,
   "ChartPriceRows.points": INTERNAL,
   "StockChart.data": NO_REFERENCE_CHECK,

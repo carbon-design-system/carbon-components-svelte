@@ -1,0 +1,174 @@
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/helper-mixins";
+@import "carbon-components/scss/globals/scss/typography";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+@import "./diff-viewer";
+
+/// The edge of a marked line, and of a conflict.
+/// @type Number
+/// @access private
+/// @group components
+$merge-view-edge: 3px;
+
+/// MergeView: a merged text, with what is left to decide standing in it. The
+/// lines, the folds and the header are the ones of `DiffViewer`.
+/// @access private
+/// @group components
+@mixin merge-view {
+  .#{$prefix}--merge-view {
+    border: 1px solid $border-subtle;
+  }
+
+  .#{$prefix}--merge-view__header {
+    position: sticky;
+    z-index: 2;
+    flex-wrap: nowrap;
+    background-color: $background;
+  }
+
+  .#{$prefix}--merge-view__file {
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: $carbon--spacing-04;
+    min-inline-size: 0;
+  }
+
+  // The icons end above the texts of the buttons under them.
+  .#{$prefix}--merge-view__steps {
+    display: flex;
+    flex: none;
+    margin-block: -$carbon--spacing-02;
+    margin-inline-end: -$carbon--spacing-03;
+  }
+
+  .#{$prefix}--merge-view__lines {
+    &.#{$prefix}--diff-viewer__lines {
+      // One number and a sign.
+      --ccs-diff-viewer-gutter: calc(
+        (var(--ccs-diff-viewer-digits) + 3) * (1ch + 0.32px) + #{$carbon--spacing-06}
+      );
+    }
+  }
+
+  .#{$prefix}--merge-view__marked.#{$prefix}--diff-viewer__code .#{$prefix}--code-line {
+    --ccs-diff-viewer-edge: #{$merge-view-edge} solid #{$border-strong};
+  }
+
+  .#{$prefix}--merge-view__note {
+    @include type-style("label-01", $omit: (line-height));
+    @include carbon--font-family("sans");
+
+    overflow: hidden;
+    color: $text-secondary;
+    float: right;
+    line-height: inherit;
+    margin-inline-start: $carbon--spacing-05;
+    max-inline-size: 50%;
+    text-indent: 0;
+    text-overflow: ellipsis;
+    user-select: none;
+    white-space: nowrap;
+  }
+
+  .#{$prefix}--merge-view__who {
+    overflow: hidden;
+    flex: 0 1 auto;
+    margin-inline-start: auto;
+    text-overflow: ellipsis;
+  }
+
+  .#{$prefix}--merge-view__conflict {
+    border-block: 1px solid $border-subtle;
+    border-inline-start: $merge-view-edge solid $border-strong;
+    scroll-margin-block: calc(var(--ccs-sticky-offset, #{$carbon--spacing-12}) + #{$carbon--spacing-05})
+      $carbon--spacing-05;
+
+    &:focus {
+      @include focus-outline("outline");
+    }
+
+    &:focus:not(:focus-visible) {
+      outline: none;
+    }
+
+    // The edge is the conflict's, and the code stays under the code above it.
+    .#{$prefix}--merge-view__lines & .#{$prefix}--code-line {
+      border-left: 0;
+    }
+  }
+
+  // One line between two that each have their own.
+  .#{$prefix}--diff-viewer__fold,
+  .#{$prefix}--merge-view__conflict {
+    .#{$prefix}--merge-view__lines > &:first-child,
+    .#{$prefix}--merge-view__lines
+      > :is(.#{$prefix}--diff-viewer__fold, .#{$prefix}--merge-view__conflict)
+      + & {
+      border-block-start: 0;
+    }
+
+    .#{$prefix}--merge-view__lines &:last-child {
+      border-block-end: 0;
+    }
+  }
+
+  .#{$prefix}--merge-view__conflict--open {
+    border-inline-start-color: $support-warning;
+  }
+
+  .#{$prefix}--merge-view__row {
+    @include type-style("body-compact-01");
+
+    display: flex;
+    align-items: center;
+    background-color: $layer;
+    min-block-size: to-rem(32px);
+    padding-inline-start: calc(#{$carbon--spacing-05} - #{$merge-view-edge});
+
+    > .#{$prefix}--btn {
+      flex: none;
+    }
+  }
+
+  // The rows stand with the code from left to right, in each language. Only
+  // the order in a text follows its own.
+  .#{$prefix}--merge-view__side,
+  .#{$prefix}--merge-view__removed {
+    unicode-bidi: plaintext;
+  }
+
+  .#{$prefix}--merge-view__side {
+    flex: 1;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+    padding-block: to-rem(7px);
+  }
+
+  .#{$prefix}--merge-view__title {
+    font-weight: 600;
+  }
+
+  .#{$prefix}--merge-view__removed {
+    @include type-style("body-compact-01");
+
+    color: $text-secondary;
+    padding-block: to-rem(7px);
+    padding-inline: calc(#{$carbon--spacing-05} - #{$merge-view-edge}) $carbon--spacing-05;
+  }
+
+  @media (forced-colors: active) {
+    .#{$prefix}--merge-view__marked.#{$prefix}--diff-viewer__code .#{$prefix}--code-line {
+      --ccs-diff-viewer-edge: #{$merge-view-edge} solid CanvasText;
+    }
+
+    .#{$prefix}--merge-view__conflict--open {
+      border-inline-start-color: Highlight;
+    }
+  }
+}
+
+@include exports("merge-view") {
+  @include merge-view;
+}

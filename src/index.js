@@ -269,6 +269,8 @@ export {
   parseMentionTokens,
 } from "./Mentions/mention-tokens.js";
 export { default as Meter } from "./Meter/Meter.svelte";
+export { mergeTexts } from "./MergeView/merge-texts.js";
+export { default as MergeView } from "./MergeView/MergeView.svelte";
 export { default as Modal } from "./Modal/Modal.svelte";
 export { default as Motion } from "./motion/Motion.svelte";
 export { default as FluidMultiSelectSkeleton } from "./MultiSelect/FluidMultiSelectSkeleton.svelte";

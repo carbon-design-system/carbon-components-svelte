@@ -82,6 +82,13 @@ const OPENS = /\s*[{:([]\s*$/;
  */
 
 /**
+ * Columns before the first word.
+ * @param {string} text
+ */
+export const indentOf = (text) =>
+  columnsOf(INDENT_OF_WORD.exec(text)?.[0] ?? "", TAB_SIZE);
+
+/**
  * @param {string} text
  * @returns {string[]}
  */
@@ -157,7 +164,7 @@ export function buildDiff(before, after) {
       previousNumber: change === "added" ? undefined : ++i,
       number: change === "removed" ? undefined : ++j,
       text,
-      indent: columnsOf(INDENT_OF_WORD.exec(text)?.[0] ?? "", TAB_SIZE),
+      indent: indentOf(text),
       words: [],
       place: 1,
     });
@@ -464,7 +471,7 @@ export function tokenizeLines(text, tokenize, language) {
  * Cut a line where its color changes, at the words that differ, and after its
  * indent and the start of its first word: a row that wraps would break
  * between the two, and leave its number alone.
- * @param {DiffRow} row
+ * @param {Pick<DiffRow, "text" | "words">} row
  * @param {DiffToken[] | undefined} tokens
  * @returns {DiffSegment[]}
  */
