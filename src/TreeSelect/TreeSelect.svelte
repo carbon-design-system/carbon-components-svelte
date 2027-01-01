@@ -268,6 +268,12 @@
   export let size = undefined;
 
   /**
+   * Specify the type of tree select.
+   * @type {"default" | "inline"}
+   */
+  export let type = "default";
+
+  /**
    * Specify the direction of the menu.
    * @type {"bottom" | "top"}
    */
@@ -336,6 +342,7 @@
   /**
    * Set to `true` to use the fluid variant.
    * Inherited from the parent `FluidForm` context.
+   * Cannot be combined with the inline variant.
    */
   export let fluid = false;
 
@@ -544,7 +551,7 @@
   import { isOutsideClick } from "../utils/is-outside-click.js";
   import { getLayoutDirection, inlineKey } from "../utils/layout-direction.js";
   import { matchWords } from "../utils/match-words.js";
-  import { menuSide } from "../utils/menu-placement.js";
+  import { fitMenuToWindow, menuSide } from "../utils/menu-placement.js";
   import { scrollIntoViewWithin } from "../utils/scroll-into-view-within.js";
   import { observeResize } from "../utils/shared-observer.js";
   import {
@@ -614,17 +621,36 @@
   /** @type {"top" | "bottom" | null} */
   let measuredSide = null;
   $: placement = measuredSide ?? direction;
-  $: if (open && !effectivePortalMenu) {
+  $: inline = type === "inline";
+  // An inline menu is at least 18rem wide. One that runs past the window's
+  // side lines up with the field's other edge, or narrows to fit.
+  /** @type {"start" | "end"} */
+  let menuAlign = "start";
+  /** @type {number | null} */
+  let menuWidth = null;
+  $: if (open && (inline || !effectivePortalMenu)) {
     void direction;
     void columnsWidth;
+    void effectivePortalMenu;
     tick().then(placeMenu);
   } else {
     measuredSide = null;
+    menuAlign = "start";
+    menuWidth = null;
   }
 
   async function placeMenu() {
     const anchor = filterable ? fieldRef : ref;
     if (!(open && listRef && anchor)) return;
+    // The columns have a width and a place of their own.
+    if (inline && !showsColumns && menuWidth === null) {
+      ({ align: menuAlign, width: menuWidth } = fitMenuToWindow(
+        listRef,
+        anchor,
+        menuAlign,
+      ));
+    }
+    if (effectivePortalMenu) return;
     const mayPortal = portalMenu === undefined;
     if (mayPortal && clippedBy(listRef)) {
       portalWhenClipped = true;
@@ -735,6 +761,7 @@
       },
       rtl: field ? getComputedStyle(field).direction === "rtl" : false,
       rowHeight: getMenuItemHeight(effectiveSize, { fluid: hasFluidMenuItems }),
+      fitsField: type !== "inline",
     });
   }
 
@@ -746,7 +773,7 @@
   $: ({ helperId, errorId, warnId, readonlyId } = buildFieldIds(id));
   $: selectionId = `selection-${id}`;
   $: entriesId = `entries-${id}`;
-  $: isFluid = fluid || !!formContext?.isFluid;
+  $: isFluid = !inline && (fluid || !!formContext?.isFluid);
   $: showFieldFocus = !isFluid && (fieldFocused || open);
   $: showFluidFieldFocus = isFluid && (fieldFocused || open);
   $: fluidNeutral =
@@ -1289,6 +1316,10 @@
     ? `calc(${menuMaxHeight} + ${SUMMARY_HEIGHT / 16}rem)`
     : menuMaxHeight;
 
+  $: menuWidthStyle =
+    menuWidth === null
+      ? ""
+      : `min-width: ${menuWidth}px; max-width: ${menuWidth}px;`;
   $: columnsStyle = `box-sizing: border-box; min-width: ${columnsBox.width}px; height: ${columnRoom.height}px; max-height: none; margin-inline-start: ${columnsBox.shift}px; overflow: hidden;`;
 
   const announceStatus = createStatusAnnouncer((text) => (statusText = text));
@@ -1317,6 +1348,9 @@
   $: treeSelectListBoxClass = [
     "bx--tree-select",
     kindClass,
+    inline && "bx--tree-select--inline",
+    inline && checkbox && "bx--multi-select--inline",
+    inline && !checkbox && !filterable && "bx--dropdown--inline",
     checkbox && filterable && "bx--combo-box",
     checkbox && filterable && "bx--multi-select--filterable",
     !checkbox && !filterable && showInvalid && "bx--dropdown--invalid",
@@ -1866,6 +1900,9 @@
   class:bx--tree-select__wrapper={true}
   class:bx--list-box__wrapper={true}
   class:bx--multi-select__wrapper={checkbox}
+  class:bx--list-box__wrapper--inline={inline}
+  class:bx--dropdown__wrapper--inline={inline && !checkbox && !filterable}
+  class:bx--multi-select__wrapper--inline={inline && (checkbox || filterable)}
   class:bx--list-box__wrapper--fluid={isFluid}
   class:bx--list-box__wrapper--fluid--neutral={fluidNeutral}
   class:bx--list-box__wrapper--fluid--hoverable={fluidHoverable}
@@ -1922,6 +1959,7 @@
   {/if}
   <ListBox
     class={treeSelectListBoxClass}
+    type={inline ? "inline" : "default"}
     disabled={effectiveDisabled}
     invalid={showInvalid}
     invalidText={isFluid ? "" : shownInvalidText}
@@ -2096,7 +2134,7 @@
               title={pathText}
             >
               <span class:bx--visually-hidden={true}>{pathText}</span>
-              <TreeSelectPath names={pathNames} />
+              <TreeSelectPath names={pathNames} fitsText={inline} />
             </span>
           {:else}
             <span
@@ -2135,10 +2173,13 @@
         aria-label={menuAriaLabel}
         {id}
         portal={effectivePortalMenu}
-        portalHostClass="{kindClass} bx--tree-select bx--list-box--expanded"
+        portalHostClass="{kindClass} bx--tree-select bx--list-box--expanded{inline
+          ? ' bx--tree-select--inline bx--list-box--inline'
+          : ''}"
         {open}
         anchor={filterable ? fieldRef : ref}
         {direction}
+        align={showsColumns ? "start" : menuAlign}
         {highlightedId}
         twoLine={searching}
         summary={checkbox}
@@ -2156,10 +2197,10 @@
         style={showsColumns
           ? columnsStyle
           : isWindowed
-            ? `max-height: ${menuRoom}; overflow-y: auto;`
+            ? `max-height: ${menuRoom}; overflow-y: auto; ${menuWidthStyle}`
             : effectivePortalMenu || checkbox
-              ? `max-height: ${menuRoom};`
-              : undefined}
+              ? `max-height: ${menuRoom}; ${menuWidthStyle}`
+              : menuWidthStyle || undefined}
       >
         {#if found?.similar}
           <ListBoxMenuStatus>{similarText(value.trim())}</ListBoxMenuStatus>

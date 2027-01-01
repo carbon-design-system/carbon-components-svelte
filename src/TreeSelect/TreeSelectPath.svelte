@@ -11,6 +11,9 @@
   /** Lies over the search input, which holds the last name only */
   export let overlay = false;
 
+  /** In a field as wide as its text, take the width of the whole path */
+  export let fitsText = false;
+
   import { onMount } from "svelte";
   import { createTextMeasure } from "../utils/clamp-middle.js";
   import { observeResize } from "../utils/shared-observer.js";
@@ -41,7 +44,12 @@
   class:bx--multi-select__names--overlay={overlay}
   class:bx--tree-select__path={true}
   class:bx--tree-select__path--overlay={overlay}
+  class:bx--tree-select__path--fits-text={fitsText}
 >
+  {#if fitsText}
+    <span class:bx--tree-select__path-width={true}>{names.join(SEPARATOR)}</span
+    >
+  {/if}
   <span class:bx--multi-select__names-text={true}
     ><span class:bx--tree-select__path-above={true}
       >{#if first > 0}{CUT}{SEPARATOR}{/if}{#each above as { key, name } (key)}<bdi

@@ -17,6 +17,8 @@ export function columnLayout(options: {
   viewport: { width: number; height: number };
   rtl: boolean;
   rowHeight: number;
+  /** `false` for a field as wide as its text, which the columns don't go by. */
+  fitsField?: boolean;
 }): ColumnLayout;
 
 /**

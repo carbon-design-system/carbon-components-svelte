@@ -16,11 +16,67 @@
 /// @access private
 /// @group components
 @mixin tree-select {
+  // Keeps the texts for a screen reader inside a box that scrolls.
+  .#{$prefix}--tree-select__wrapper {
+    position: relative;
+  }
+
   .#{$prefix}--tree-select .#{$prefix}--list-box__menu-item__option {
     margin-inline-start: calc(
       #{$carbon--spacing-05} + var(--ccs-tree-select-depth, 0) *
         #{$carbon--spacing-05}
     );
+  }
+
+  // The menu, the indent and the input of an inline field. The class is also
+  // on the menu's host in a portal.
+  .#{$prefix}--tree-select--inline .#{$prefix}--list-box__menu {
+    min-width: to-rem(288px);
+  }
+
+  .#{$prefix}--tree-select.#{$prefix}--tree-select--inline.#{$prefix}--list-box--inline
+    .#{$prefix}--list-box__menu-item__option {
+    margin-inline-end: $carbon--spacing-03;
+    margin-inline-start: calc(
+      #{$carbon--spacing-03} + var(--ccs-tree-select-depth, 0) *
+        #{$carbon--spacing-05}
+    );
+  }
+
+  .#{$prefix}--tree-select--inline
+    .#{$prefix}--tree-select__path--overlay {
+    inset-inline-start: $carbon--spacing-03;
+  }
+
+  // In a narrow place the field gets smaller and cuts its text. A search
+  // beside it, as in a toolbar, doesn't squeeze it.
+  .#{$prefix}--tree-select__wrapper.#{$prefix}--list-box__wrapper--inline {
+    flex: none;
+    max-width: 100%;
+    grid-template-columns: auto minmax(0, auto);
+
+    &:not(:has(> .#{$prefix}--label:not(.#{$prefix}--visually-hidden))) {
+      grid-template-columns: minmax(0, auto);
+    }
+  }
+
+  .#{$prefix}--tree-select--inline,
+  .#{$prefix}--tree-select--inline.#{$prefix}--list-box--inline
+    .#{$prefix}--list-box__field {
+    max-width: min(#{to-rem(480px)}, 100%);
+  }
+
+  // A search that picks one node, as in a filterable inline MultiSelect.
+  .#{$prefix}--tree-select--inline.#{$prefix}--combo-box.#{$prefix}--list-box.#{$prefix}--list-box--inline {
+    .#{$prefix}--list-box__field {
+      padding: 0;
+    }
+
+    .#{$prefix}--text-input {
+      border: 0;
+      background-color: transparent;
+      padding-inline-start: $carbon--spacing-03;
+    }
   }
 
   .#{$prefix}--tree-select__row {
@@ -192,6 +248,22 @@
   .#{$prefix}--tree-select__path-label {
     min-width: 0;
     flex: 1;
+  }
+
+  // The whole path, out of sight, gives an inline field its width. Measured
+  // by the text that shows, the field would stay as narrow as a cut path.
+  .#{$prefix}--tree-select__path--fits-text {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .#{$prefix}--tree-select__path-width {
+    overflow: hidden;
+    height: 0;
+    flex: none;
+    // The measured text needs a pixel more than it takes.
+    padding-inline-end: to-rem(2px);
+    visibility: hidden;
   }
 
   // The last name says the most.

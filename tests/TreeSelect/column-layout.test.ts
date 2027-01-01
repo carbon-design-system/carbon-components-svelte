@@ -30,6 +30,17 @@ describe("columnLayout", () => {
     expect(measure(field(0, 359)).columnWidth).toBe(359);
   });
 
+  test("a field as wide as its text has columns of their own width", () => {
+    const layout = columnLayout({
+      field: field(16, 90),
+      viewport: { width: 1200, height: 900 },
+      rtl: false,
+      rowHeight: 40,
+      fitsField: false,
+    });
+    expect(menuBox(layout, 3)).toEqual({ width: 720, shift: 0 });
+  });
+
   test("the window decides whether there are columns, not the field", () => {
     expect(measure(field(0, 288), 1200).fits).toBe(true);
     expect(measure(field(16, 288), 608).fits).toBe(true);
