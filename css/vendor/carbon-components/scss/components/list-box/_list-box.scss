@@ -39,9 +39,12 @@ $list-box-width: 100%;
 
   .#{$prefix}--list-box__wrapper--inline {
     display: inline-grid;
+    max-width: 100%;
     align-items: center;
     grid-gap: to-rem(4px);
-    grid-template: auto auto / auto auto;
+    // ccs: a narrow place cuts the value. With 0 in place of the percentage,
+    // text beside the field in a table would take its room.
+    grid-template: auto auto / auto minmax(1%, auto);
     justify-content: start; // ccs: a wide parent doesn't pull the field away
 
     .#{$prefix}--label {
@@ -71,6 +74,7 @@ $list-box-width: 100%;
       :has(> .#{$prefix}--label:not(.#{$prefix}--visually-hidden))
     ) {
     column-gap: 0;
+    grid-template-columns: minmax(1%, auto);
 
     > .#{$prefix}--form-requirement,
     > .#{$prefix}--form__helper-text,
@@ -269,7 +273,7 @@ $list-box-width: 100%;
   }
 
   .#{$prefix}--dropdown--inline .#{$prefix}--list-box__field {
-    max-width: to-rem(480px);
+    max-width: min(#{to-rem(480px)}, 100%);
   }
 
   .#{$prefix}--dropdown--inline .#{$prefix}--list-box__menu {
