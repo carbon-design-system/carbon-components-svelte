@@ -1,7 +1,9 @@
 <script lang="ts">
   import {
     Content,
+    DiffViewer,
     Header,
+    Modal,
     PageHeader,
     ShellBanner,
     SidePanel,
@@ -17,6 +19,21 @@
   }));
 </script>
 
+{#if params.has("modal")}
+  <Modal open passiveModal hasScrollingContent modalHeading="Review">
+    <div data-testid="lead" style:height="40px">Two bars in one dialog</div>
+    <Toolbar sticky stickyOffset="stack" data-testid="modal-toolbar">
+      <ToolbarContent>
+        <ToolbarSearch labelText="Filter files" />
+      </ToolbarContent>
+    </Toolbar>
+    <DiffViewer
+      fileName="regions.txt"
+      oldText=""
+      newText={Array.from({ length: 80 }, (_, i) => `Region ${i}`).join("\n")}
+    />
+  </Modal>
+{/if}
 {#if params.has("banner")}
   <ShellBanner
     data-testid="banner"

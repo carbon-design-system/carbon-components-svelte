@@ -94,4 +94,36 @@ test.describe("sticky stacked offsets", () => {
       )
       .toBe(Math.round(offset));
   });
+
+  test("bars in a Modal stick at the edge of its scrolling content", async ({
+    page,
+  }) => {
+    await page.goto("/sticky-stack.html?modal");
+    const places = () =>
+      page.evaluate(() => {
+        const box = document.querySelector(".bx--modal-content");
+        const edge = box?.getBoundingClientRect().top ?? Number.NaN;
+        const at = (selector: string) => {
+          const rect = document
+            .querySelector(selector)
+            ?.getBoundingClientRect();
+          return rect && { top: rect.top - edge, bottom: rect.bottom - edge };
+        };
+        return {
+          lead: at("[data-testid=lead]"),
+          toolbar: at("[data-testid=modal-toolbar]"),
+          header: at(".bx--diff-viewer__header"),
+        };
+      });
+    const rest = await places();
+    expect(rest.lead?.top).toBe(8);
+    expect(rest.toolbar?.top).toBe(48);
+
+    await page
+      .locator(".bx--modal-content")
+      .evaluate((box) => box.scrollTo(0, 400));
+    await expect.poll(() => places().then((now) => now.toolbar?.top)).toBe(0);
+    const now = await places();
+    expect(now.header?.top).toBe(now.toolbar?.bottom);
+  });
 });

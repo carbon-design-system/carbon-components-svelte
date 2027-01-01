@@ -11,7 +11,7 @@ const CLIPPING_OVERFLOW = /auto|scroll|hidden|overlay/;
  * @property {boolean} stacked Whether the stack sets the entry's `top`.
  * @property {boolean} covers Whether later entries stick below this one.
  * @property {number} tuck Pixels of the entry past the edge while it sticks.
- * @property {(top: number) => void} onTop Called with a stacked entry's `top` in pixels.
+ * @property {(top: number, inset: number) => void} onTop Called with a stacked entry's `top`, and how far below the edge of the container that is, in pixels.
  */
 
 /**
@@ -57,7 +57,14 @@ function layout(stack) {
   const fixed = stack.entries.map((entry) =>
     entry.stacked ? 0 : Number.parseFloat(getComputedStyle(entry.node).top),
   );
-  let bottom = stack.header;
+  // A `top` counts from the padding of a scroll box, where what scrolls past
+  // a bar would show above it. A bar sticks at the edge instead.
+  const { container, header } = stack;
+  const isPage = container === container.ownerDocument.documentElement;
+  const padding = isPage
+    ? 0
+    : Number.parseFloat(getComputedStyle(container).paddingTop) || 0;
+  let bottom = header - padding;
   /** @type {Array<[StackEntry, number]>} */
   const stackedTops = [];
   stack.entries.forEach((entry, index) => {
@@ -66,13 +73,13 @@ function layout(stack) {
     if (!entry.covers) return;
     bottom = Math.max(bottom, top + (stack.heights.get(entry.node) ?? 0));
   });
-  for (const [entry, top] of stackedTops) entry.onTop(top);
+  for (const [entry, top] of stackedTops) entry.onTop(top, top + padding);
   // Only a stack publishes, so a page whose bars keep their own offsets
   // reads as it did, in a `TableOfContents` too.
   if (stackedTops.some(([entry]) => entry.covers)) {
-    stack.container.style.setProperty("--ccs-sticky-offset", `${bottom}px`);
+    container.style.setProperty("--ccs-sticky-offset", `${bottom + padding}px`);
   } else {
-    stack.container.style.removeProperty("--ccs-sticky-offset");
+    container.style.removeProperty("--ccs-sticky-offset");
   }
 }
 
@@ -89,13 +96,14 @@ function schedule(stack) {
 /**
  * Add a top-edge sticky element to the stack of its scroll container. A
  * stacked entry sticks below the UI Shell `Header` (when the page scrolls)
- * and below every entry before it. The container publishes the bottom of
- * the lowest entry as `--ccs-sticky-offset`, in pixels, while it holds a
+ * and below every entry before it. In a scroll box it goes up to the edge,
+ * past the box's padding. The container publishes the bottom of the lowest
+ * entry as `--ccs-sticky-offset`, in pixels from its edge, while it holds a
  * stacked entry.
  *
  * @param {HTMLElement} node
  * @param {boolean} stacked
- * @param {(top: number) => void} onTop
+ * @param {(top: number, inset: number) => void} onTop
  * @param {{ within?: HTMLElement, covers?: boolean, tuck?: number }} [options] `within`:
  * look for the scroll container from this element up. `covers: false`: the
  * entry leaves no room for itself, such as a table's header, which leaves

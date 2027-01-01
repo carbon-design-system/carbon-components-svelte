@@ -12,7 +12,7 @@
     container: #{$prefix}--list-detail / inline-size;
     contain-intrinsic-inline-size: to-rem(832px);
     min-inline-size: 0;
-    scroll-margin-block-start: var(--#{$prefix}-list-detail-top, 0);
+    scroll-margin-block-start: var(--#{$prefix}-list-detail-inset, 0);
   }
 
   .#{$prefix}--list-detail__panes {
@@ -25,7 +25,7 @@
     outline: none;
 
     [data-list-detail-id] {
-      scroll-margin-block-start: var(--#{$prefix}-list-detail-top, 0);
+      scroll-margin-block-start: var(--#{$prefix}-list-detail-inset, 0);
     }
   }
 
@@ -142,7 +142,7 @@
         overflow: auto;
         align-self: start;
         inset-block-start: var(--#{$prefix}-list-detail-top, 0);
-        max-block-size: calc(100dvh - var(--#{$prefix}-list-detail-top, 0px));
+        max-block-size: calc(100dvh - var(--#{$prefix}-list-detail-inset, 0px));
       }
     }
 
