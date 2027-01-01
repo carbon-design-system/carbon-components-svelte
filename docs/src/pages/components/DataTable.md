@@ -1606,7 +1606,7 @@ A row is named by its [row header](#row-headers), else by its first column. Set 
 
 Set `editable` on a header to `"text"` or `"number"` to let people correct a row where it is. The Edit button at the end of a row, or a press on one of its editable cells, puts fields in place of the text. Nothing else moves.
 
-The table keeps what people change in `changes`, by row id and column key, and never writes to `rows`. A changed cell has a mark in its corner, and Undo brings back the saved row. Bind to `changes`, save them together, then set it to `{}`. Sorting and filtering use the saved values, so a row stays where it is while someone edits it.
+The table keeps what people change in `changes`, by row id and column key, and never writes to `rows`. A changed cell has a mark in its corner, and Undo brings back the saved row. Bind to `changes`, save them together, then set it to `{}`. Sorting and filtering use the saved values, so a row stays where it is while someone edits it. Totals on group headings count the changes, so groups sorted by a total can look out of order until the changes are saved.
 
 <FileSource src="/framed/DataTable/DataTableEditRows" />
 
