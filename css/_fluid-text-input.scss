@@ -51,6 +51,10 @@
     min-block-size: to-rem(64px);
   }
 
+  .#{$prefix}--text-input--fluid.#{$prefix}--text-input-wrapper--readonly .#{$prefix}--text-input {
+    padding-inline-end: $carbon--spacing-08;
+  }
+
   .#{$prefix}--text-input--fluid .#{$prefix}--text-input__divider {
     display: none;
   }
@@ -134,8 +138,8 @@
     @include ccs-inset-inline($end: $carbon--spacing-03);
   }
 
-  // Level with the visibility toggle, not centered in the whole field.
-  .#{$prefix}--text-input--fluid.#{$prefix}--password-input-wrapper .#{$prefix}--text-input__readonly-icon {
+  // On the value's line, not centered in the whole field.
+  .#{$prefix}--text-input--fluid .#{$prefix}--text-input__readonly-icon {
     inset-block-start: to-rem(42px);
   }
 

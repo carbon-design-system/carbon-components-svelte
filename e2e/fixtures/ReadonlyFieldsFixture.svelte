@@ -1,5 +1,6 @@
 <script lang="ts">
   import {
+    AILabel,
     NumberInput,
     PasswordInput,
     Select,
@@ -46,6 +47,18 @@
     labelText="Workspace name"
     value="acme-production"
   />
+</div>
+
+<div data-testid="fluid-text-input-long">
+  <TextInput
+    fluid
+    readonly
+    labelText="Workspace name"
+    value="acme-production-europe-west-analytics-and-reporting"
+    style="inline-size: 12rem"
+  >
+    <AILabel slot="decorator" />
+  </TextInput>
 </div>
 
 <div data-testid="fluid-number-input">
