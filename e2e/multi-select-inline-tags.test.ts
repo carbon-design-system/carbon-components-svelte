@@ -9,7 +9,11 @@ const measure = (page: Page, name: string) =>
       const { left, top, bottom, width } = rect;
       return { left, top, bottom, width };
     };
-    return { field: box(".bx--list-box"), tags: box(".bx--tag-set") };
+    return {
+      field: box(".bx--list-box"),
+      text: box(".bx--form__helper-text, .bx--form-requirement"),
+      tags: box(".bx--tag-set"),
+    };
   });
 
 test("the tags of an inline field start under the field", async ({ page }) => {
@@ -48,4 +52,19 @@ test("an inline field stays in place as its tags grow", async ({ page }) => {
     expect(starts).toHaveLength(4);
     expect(new Set(starts).size, `${width}px: ${starts}`).toBe(1);
   }
+});
+
+test("a text about the field stands between it and its tags", async ({
+  page,
+}) => {
+  const check = async (name: string) => {
+    const { field, text, tags } = await measure(page, name);
+    expect.soft((text?.top ?? 0) - (field?.bottom ?? 0), name).toBe(4);
+    expect.soft((tags?.top ?? 0) - (text?.bottom ?? 0), name).toBe(8);
+  };
+  await page.goto("/multi-select-inline-tags.html");
+  await check("label");
+  await page.goto("/tree-select-states.html");
+  await check("multi-disabled");
+  await check("multi-invalid");
 });

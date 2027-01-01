@@ -2998,6 +2998,15 @@
   {#if isFluid && showWarn}
     <div id={warnId} class:bx--form-requirement={true}>{warnText || ""}</div>
   {/if}
+  {#if !isFluid && !showInvalid && !showWarn && helperText}
+    <div
+      id={helperId}
+      class:bx--form__helper-text={true}
+      class:bx--form__helper-text--disabled={effectiveDisabled}
+    >
+      {helperText}
+    </div>
+  {/if}
   {#if selectionDisplay === "tags" && selectedTagItems.length > 0}
     <div
       bind:this={selectedTagsRef}
@@ -3027,15 +3036,6 @@
           </slot>
         {/each}
       </TagSet>
-    </div>
-  {/if}
-  {#if !isFluid && !showInvalid && !showWarn && helperText}
-    <div
-      id={helperId}
-      class:bx--form__helper-text={true}
-      class:bx--form__helper-text--disabled={effectiveDisabled}
-    >
-      {helperText}
     </div>
   {/if}
   {#if groupRows}
