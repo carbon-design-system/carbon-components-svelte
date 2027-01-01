@@ -1,5 +1,41 @@
-import { buildLinePath } from "../../../src/viz/Chart/line-geometry.js";
-import type { ChartGroup, ChartScales } from "../../../src/viz/Chart/model.js";
+import {
+  buildLinePath,
+  splitAt,
+} from "../../../src/viz/Chart/line-geometry.js";
+import {
+  buildGroups,
+  type ChartGroup,
+  type ChartScales,
+} from "../../../src/viz/Chart/model.js";
+
+const rows = [0, 1, 2, 3, 4].map((day) => ({ day, value: day * 10 }));
+const [group] = buildGroups(rows, {
+  x: (row) => row.day,
+  y: (row) => row.value,
+  series: () => "s",
+}).groups;
+
+describe("splitAt", () => {
+  test("shares the datum at the cut so the halves meet", () => {
+    const { before, after } = splitAt(group, 2);
+    expect(before?.xs).toEqual([0, 1, 2]);
+    expect(after?.xs).toEqual([2, 3, 4]);
+    expect(after?.rows[0]).toBe(rows[2]);
+  });
+
+  test("meets at the last datum before a cut between two", () => {
+    const { before, after } = splitAt(group, 2.5);
+    expect(before?.xs).toEqual([0, 1, 2]);
+    expect(after?.xs).toEqual([2, 3, 4]);
+  });
+
+  test("a half of fewer than two points is null", () => {
+    expect(splitAt(group, 0).before).toBeNull();
+    expect(splitAt(group, 4).after).toBeNull();
+    expect(splitAt(group, 9).before?.xs).toEqual([0, 1, 2, 3, 4]);
+    expect(splitAt(group, 9).after).toBeNull();
+  });
+});
 
 function makeScales(domain: [number, number], width = 568): ChartScales {
   const [d0, d1] = domain;
@@ -57,18 +93,18 @@ describe("buildLinePath zoom downsampling", () => {
     if (i === 19_500) return 180;
     return Math.sin(i / 5) * 20 + 50;
   });
-  const group = makeGroup(xs, ys);
+  const dense = makeGroup(xs, ys);
   const budget = 1136;
 
   it("spends the full budget on a zoomed 25% window", () => {
-    const zoomed = buildLinePath(group, makeScales([15_000, 20_000]), {
+    const zoomed = buildLinePath(dense, makeScales([15_000, 20_000]), {
       budget,
     });
     expect(countCommands(zoomed)).toBe(budget);
   });
 
   it("keeps all visible points when zoomed inside budget", () => {
-    const zoomed = buildLinePath(group, makeScales([19_000, 20_000]), {
+    const zoomed = buildLinePath(dense, makeScales([19_000, 20_000]), {
       budget,
     });
     // 19_000..19_999 (1,000 points) + left neighbor 18_999 = 1,001 points.
