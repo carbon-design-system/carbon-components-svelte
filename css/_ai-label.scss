@@ -301,16 +301,15 @@ $ai-label-sizes: (
     border-bottom-right-radius: to-rem(7px);
   }
 
-  // In a field, the revert button is wider than the label it replaces, so it
-  // moves toward the field's edge by the difference on that side, as in v11:
-  // its icon sits where the label did.
+  // In a field, the revert button is larger than the 16px label it replaces.
+  // The margin keeps its icon where the label was, in both directions.
   .#{$prefix}--field-decorator .#{$prefix}--ai-label--revert {
-    transform: translateX(to-rem(8px));
+    margin: to-rem(-8px);
   }
 
   .#{$prefix}--field-decorator
     .#{$prefix}--ai-label--revert.#{$prefix}--ai-label--field-xs {
-    transform: translateX(to-rem(4px));
+    margin: to-rem(-4px);
   }
 
   // Revert button: a 24px square in extra-small fields
@@ -420,11 +419,9 @@ $ai-label-sizes: (
     bottom: auto;
     @include ccs-inset-inline($end: $carbon--spacing-05);
 
-    // Centered on the 16px label it replaces. A larger button covers the
-    // arrow and the clear button on the row below.
+    // A larger button covers the arrow and the clear button on the row below.
     .#{$prefix}--ai-label--revert {
       margin: to-rem(-4px);
-      transform: none;
     }
 
     .#{$prefix}--ai-label__revert {
