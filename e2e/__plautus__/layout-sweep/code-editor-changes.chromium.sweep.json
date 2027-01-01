@@ -1,0 +1,9 @@
+[
+  {
+    "variant": "1280",
+    "rule": "focus",
+    "kind": "no focus change",
+    "path": "div.bx--code-editor.bx--code-editor--flush > div.bx--code-editor__scroller:nth-of-type(1) > div.bx--code-editor__sheet > textarea.bx--code-editor__field",
+    "message": "div.bx--code-editor.bx--code-editor--flush > div.bx--code-editor__scroller:nth-of-type(1) > div.bx--code-editor__sheet > textarea.bx--code-editor__field: focus changes no outline, box-shadow, border, background or icon, on it or on a part that fits it"
+  }
+]

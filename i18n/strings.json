@@ -1144,6 +1144,13 @@
     },
     {
       "component": "CodeEditor",
+      "prop": "changeDescription",
+      "type": "(change: CodeEditorChange) => string",
+      "default": "({ kind, line, endLine }) => {\n  if (kind === \"added\") return `Added ${spokenLines(line, endLine)}`;\n  if (kind === \"changed\") return `Changed ${spokenLines(line, endLine)}`;\n  return line === 0\n    ? \"Lines removed above line 1\"\n    : `Lines removed below line ${line}`;\n}",
+      "defaultKind": "function"
+    },
+    {
+      "component": "CodeEditor",
       "prop": "helperText",
       "type": "string",
       "default": "",

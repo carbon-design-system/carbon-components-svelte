@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/svelte";
+import { fireEvent, render, screen, waitFor } from "@testing-library/svelte";
 import CodeEditor from "carbon-components-svelte/CodeEditor/CodeEditor.svelte";
 import { user } from "../utils/user";
 import CodeEditorTest from "./CodeEditor.test.svelte";
@@ -142,6 +142,23 @@ describe("CodeEditor", () => {
     expect(field()).toHaveAccessibleDescription(`Fires often. ${leave}`);
   });
 
+  it("leaves F7 to the browser without a change", async () => {
+    const { rerender } = render(CodeEditor, {
+      props: { value, savedValue: value },
+    });
+    const isLeft = () => fireEvent.keyDown(field(), { key: "F7" });
+    expect(await isLeft()).toBe(true);
+    await rerender({ savedValue: "" });
+    expect(await isLeft()).toBe(false);
+  });
+
+  it("keeps the changes of a disabled field", () => {
+    render(CodeEditorTest, {
+      props: { value, savedValue: "let a;\n", closed: true },
+    });
+    expect(screen.getByTestId("changes")).toHaveTextContent("added 2-2");
+  });
+
   describe("announcements", () => {
     beforeEach(() => {
       vi.useFakeTimers();
@@ -158,6 +175,32 @@ describe("CodeEditor", () => {
       place(9);
       await vi.advanceTimersByTimeAsync(2000);
       expect(screen.getByRole("status")).toHaveTextContent("No such name");
+    });
+
+    it("goes through the changes with F7 and says each", async () => {
+      render(CodeEditor, {
+        props: { value: "  b\nc\nD", savedValue: "a\n  b\nx\nc\nd" },
+      });
+      place(0);
+      const said: Array<[string | null, number]> = [];
+      const press = async (shiftKey = false) => {
+        await fireEvent.keyDown(field(), { key: "F7", shiftKey });
+        await vi.advanceTimersByTimeAsync(2000);
+        const { textContent } = screen.getByRole("status");
+        said.push([textContent, field().selectionStart]);
+      };
+      await press();
+      await press();
+      await press();
+      await press();
+      await press(true);
+      expect(said).toEqual([
+        ["Changed line 3", 6],
+        ["Lines removed above line 1", 2],
+        ["Lines removed below line 1", 2],
+        ["Changed line 3", 6],
+        ["Lines removed below line 1", 2],
+      ]);
     });
   });
 });

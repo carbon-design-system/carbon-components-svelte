@@ -47,3 +47,47 @@ export const alertRules = `- alert: PaymentsLate
     summary: "1 of 100 payments takes {{ $value }} s"
     runbook: runbooks/payments-late.md
 `;
+
+export const alertGroup = `groups:
+  - name: instant-payments
+    interval: 15s
+    rules:
+      - record: payments:settle_seconds:p99
+        expr: |
+          histogram_quantile(0.99,
+            sum by (le) (rate(payment_settle_seconds_bucket[1m])))
+
+      - alert: PaymentsLate
+        expr: payments:settle_seconds:p99 > 10
+        for: 2m
+        labels:
+          severity: critical
+          team: reliability
+        annotations:
+          summary: "1 of 100 payments takes {{ $value }} s"
+          runbook: runbooks/payments-late.md
+
+      # The bank is slow, not us. Partner banks calls them.
+      - alert: BankSlow
+        expr: |
+          histogram_quantile(0.99, sum by (le, bank) (
+            rate(payment_settle_seconds_bucket{route="tips"}[5m]))) > 10
+        for: 5m
+        labels:
+          severity: warning
+          team: partner-banks
+`;
+
+export const alertGroupEdited = `${alertGroup
+  .replace("[1m]", "[5m]")
+  .replace("critical", "urgent")
+  .replace(/ +# The bank.*\n/, "")}
+      # INC-4471: the pool was full 2 min before payments were late.
+      - alert: LedgerPoolFull
+        expr: |
+          max(hikaricp_connections_active / hikaricp_connections_max) > 0.95
+        for: 30s
+        labels:
+          severity: critical
+          team: reliability
+`;

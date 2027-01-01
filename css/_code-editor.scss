@@ -255,6 +255,56 @@
     text-align: end;
   }
 
+  // The edges of changed lines are drawn in their text color.
+  .#{$prefix}--code-editor__number--added::after,
+  .#{$prefix}--code-editor__number--changed::after {
+    position: absolute;
+    content: "";
+    inline-size: 3px;
+    inset-block: 0;
+    inset-inline-end: $carbon--spacing-02;
+  }
+
+  .#{$prefix}--code-editor__number--added::after {
+    background: currentColor;
+    color: $support-success;
+  }
+
+  // In quarters of the row, so the dashes go on evenly from line to line.
+  .#{$prefix}--code-editor__number--changed::after {
+    background: repeating-linear-gradient(
+      currentColor 0 calc(var(--ccs-code-editor-row) * 0.15),
+      transparent 0 calc(var(--ccs-code-editor-row) * 0.25)
+    );
+    color: $border-interactive;
+  }
+
+  // Over the line between two rows, from the row below: its number covers what
+  // hangs down from the one above.
+  .#{$prefix}--code-editor__number--gap-above::before,
+  .#{$prefix}--code-editor__number--gap-below::after {
+    position: absolute;
+    background: currentColor;
+    block-size: 3px;
+    color: $support-error;
+    content: "";
+    inline-size: $carbon--spacing-03;
+    inset-inline-end: 2px;
+  }
+
+  .#{$prefix}--code-editor__number--gap-above::before {
+    inset-block-start: -2px;
+  }
+
+  .#{$prefix}--code-editor__number--gap-below::after {
+    inset-block-end: -2px;
+  }
+
+  .#{$prefix}--code-editor--disabled .#{$prefix}--code-editor__number::before,
+  .#{$prefix}--code-editor--disabled .#{$prefix}--code-editor__number::after {
+    color: inherit;
+  }
+
   .#{$prefix}--code-editor__text {
     white-space: pre;
   }
@@ -418,6 +468,17 @@
 
     .#{$prefix}--code-editor__field:disabled,
     .#{$prefix}--code-editor--disabled .#{$prefix}--code-editor__number {
+      color: GrayText;
+    }
+
+    .#{$prefix}--code-editor__number::before,
+    .#{$prefix}--code-editor__number::after {
+      color: CanvasText;
+      forced-color-adjust: none;
+    }
+
+    .#{$prefix}--code-editor--disabled .#{$prefix}--code-editor__number::before,
+    .#{$prefix}--code-editor--disabled .#{$prefix}--code-editor__number::after {
       color: GrayText;
     }
 
