@@ -25,6 +25,12 @@ const SAME_BOTH_WAYS = new Set([
   // The text's own letters set its direction, not the page.
   "[dir=rtl] .bx--list-box__label:not(.bx--list-box__label--rtl) text-align",
   "[dir=rtl] .bx--list-box__label:not(.bx--list-box__label--rtl) unicode-bidi",
+  "[dir=rtl] .bx--list-box__menu-item[data-ltr-text]>.bx--list-box__menu-item__option text-align",
+  "[dir=rtl] .bx--list-box__menu-item[data-ltr-text]>.bx--list-box__menu-item__option unicode-bidi",
+  "[dir=rtl] .bx--list-box__menu-item [data-ltr-text] text-align",
+  "[dir=rtl] .bx--list-box__menu-item [data-ltr-text] unicode-bidi",
+  "[dir=rtl] .bx--list-box__menu--wrap-options [data-ltr-text]>.bx--checkbox-label-text text-align",
+  "[dir=rtl] .bx--list-box__menu--wrap-options [data-ltr-text]>.bx--checkbox-label-text unicode-bidi",
   // The nearest `dir`, as inherited.
   "[dir=rtl] .bx--multi-select__name--rtl direction",
 ]);

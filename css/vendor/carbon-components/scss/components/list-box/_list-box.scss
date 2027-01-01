@@ -1102,6 +1102,21 @@ $list-box-width: 100%;
     unicode-bidi: plaintext;
   }
 
+  // The same for an option of the menu. One that the page draws in a slot is
+  // not marked.
+  [dir="rtl"]
+    .#{$prefix}--list-box__menu-item[data-ltr-text]
+    > .#{$prefix}--list-box__menu-item__option,
+  [dir="rtl"] .#{$prefix}--list-box__menu-item [data-ltr-text],
+  [dir="rtl"]
+    .#{$prefix}--list-box__menu--wrap-options
+    [data-ltr-text]
+    > .#{$prefix}--checkbox-label-text {
+    text-align: match-parent;
+    text-align: -webkit-match-parent;
+    unicode-bidi: plaintext;
+  }
+
   .#{$prefix}--list-box__field .#{$prefix}--text-input {
     direction: inherit; // a `dir` must not turn the padding
     unicode-bidi: plaintext;

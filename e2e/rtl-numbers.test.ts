@@ -96,6 +96,48 @@ test("a cut value of a list box shows its start in a right-to-left page @webkit"
   expect(more.filter(({ first, last }) => first > last)).toEqual([]);
 });
 
+test("an option shows its start in a right-to-left page @webkit", async ({
+  page,
+}) => {
+  await page.goto("/rtl-numbers.html?open");
+  const options = page.locator(".open :is([role='option'], [role='treeitem'])");
+  await expect(options).toHaveCount(21);
+
+  // Each text's first and last letter, inside its option.
+  const found = await options.evaluateAll((nodes) =>
+    nodes.flatMap((option) => {
+      const box = option.getBoundingClientRect();
+      const walker = document.createTreeWalker(option, NodeFilter.SHOW_TEXT);
+      const texts = [];
+      while (walker.nextNode()) {
+        const node = walker.currentNode;
+        const text = node.textContent ?? "";
+        if (!text.trim()) continue;
+        const at = (index: number) => {
+          const range = document.createRange();
+          range.setStart(node, index);
+          range.setEnd(node, index + 1);
+          return range.getBoundingClientRect();
+        };
+        const first = at(text.search(/\S/));
+        const last = at(text.trimEnd().length - 1);
+        texts.push({
+          text: text.trim(),
+          startShows: first.left >= box.left && first.right <= box.right,
+          firstIsLeft: first.left < last.left,
+        });
+      }
+      return texts;
+    }),
+  );
+  // The seventh list has each text twice.
+  expect(found).toHaveLength(24);
+  expect(found.filter(({ startShows }) => !startShows)).toEqual([]);
+  expect(
+    found.filter(({ text, firstIsLeft }) => text === "3 / 4" && !firstIsLeft),
+  ).toEqual([]);
+});
+
 for (const dir of ["rtl", "ltr"]) {
   test(`an icon in the slot of a breadcrumb stands beside its text in ${dir} @webkit`, async ({
     page,

@@ -618,6 +618,7 @@
   import { moveIndex } from "../utils/move-index.js";
   import { preserveFocusSelection } from "../utils/preserve-focus-selection.js";
   import { requiredInvalid } from "../utils/required-invalid.js";
+  import { hasRtlLetters } from "../utils/rtl-letters.js";
   import { titleWhenTruncated } from "../utils/title-when-truncated.js";
   import { resetVirtualScrollOnClose } from "../utils/virtualize.js";
 
@@ -2156,6 +2157,10 @@
                     <ListBoxMenuItem
                       id={optionId}
                       active={shownId === item.id}
+                      data-ltr-text={$$slots.default ||
+                      hasRtlLetters(itemToString(item))
+                        ? undefined
+                        : ""}
                       disabled={item.disabled}
                       aria-setsize={optionSetSize}
                       aria-posinset={actualIndex + 1}
@@ -2289,6 +2294,10 @@
                   <ListBoxMenuItem
                     id={optionId}
                     active={shownId === item.id}
+                    data-ltr-text={$$slots.default ||
+                    hasRtlLetters(itemToString(item))
+                      ? undefined
+                      : ""}
                     disabled={item.disabled}
                     hidden={hideMode && matchIndex === undefined
                       ? true
