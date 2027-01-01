@@ -106,6 +106,12 @@
     on:select={() => (presses += 1)}
     data-testid="flow-selectable"
   />
+  <AlluvialChart
+    {...flow}
+    title="Highlighted"
+    highlight={["Seal"]}
+    data-testid="flow-highlight"
+  />
   <ChordDiagram
     {...circle}
     title="Pallets between sites"

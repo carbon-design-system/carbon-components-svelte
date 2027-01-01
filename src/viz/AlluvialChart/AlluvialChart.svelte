@@ -82,6 +82,13 @@
    */
   export let colors = undefined;
 
+  /**
+   * Specify the names that matter. They and their flows have a color, and the
+   * rest turn gray.
+   * @type {ReadonlyArray<string | number> | undefined}
+   */
+  export let highlight = undefined;
+
   /** Set to `true` to make names selectable */
   export let selectable = false;
 
@@ -166,6 +173,7 @@
   import { measureLabels } from "../utils/label-measure.js";
   import {
     CONTEXT_COLOR,
+    contextColors,
     getPageColors,
     pinnedColor,
   } from "../utils/page-colors.js";
@@ -220,9 +228,18 @@
     palette,
     pinned,
   );
+  $: grays = contextColors(linkNames(links), highlight, pinned);
   $: colorOf = (/** @type {string} */ name) =>
+    grays[name] ??
     startColors.get(name) ??
     /** @type {string} */ (pinnedColor(pinned, name, CONTEXT_COLOR));
+  // A flow into a name that matters has its color, unless it comes from one.
+  $: flowColor = (
+    /** @type {import("./alluvial-geometry.js").FlowLink} */ { source, target },
+  ) =>
+    grays[source.name] === CONTEXT_COLOR
+      ? grays[target.name]
+      : colorOf(source.name);
   $: write = resolveFormat(format, locale);
   $: names = nameRoom(flow, width, {
     name: widthOf,
@@ -312,7 +329,8 @@
   /** @type {(index: number, at: typeof pointed) => import("../Chart/context.js").ChartTip | null} */
   $: tipOf = (index, at) => {
     if (at >= 0 && spot) {
-      const { source: from, target: to, value: amount } = flow.links[at];
+      const link = flow.links[at];
+      const { source: from, target: to, value: amount } = link;
       return {
         ...spot,
         title: "",
@@ -320,7 +338,7 @@
           {
             label: `${from.name} → ${to.name}`,
             value: write(amount),
-            color: colorOf(from.name),
+            color: flowColor(link),
           },
         ],
       };
@@ -407,7 +425,7 @@
         class:bx--viz-flow__link--active={i === pointed ||
           link.source.name === activeName ||
           link.target.name === activeName}
-        style:--bx-viz-color={colorOf(link.source.name)}
+        style:--bx-viz-color={flowColor(link)}
         d={link.path}
         on:mousemove={(event) => point(i, event)}
         on:mouseleave={() => setActive(-1)}

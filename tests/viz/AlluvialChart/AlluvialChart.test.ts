@@ -45,6 +45,24 @@ describe("AlluvialChart", () => {
     expect(pinned[3]).toBe(repaired);
   });
 
+  it("colors a highlighted name and its flows, and turns the rest gray", async () => {
+    const GRAY = "var(--cds-border-strong-01)";
+    const grays = (selector: string) =>
+      colors(selector).map((color) => color === GRAY);
+    const { rerender } = render(AlluvialChart, {
+      options: { highlight: ["Installer"] },
+    });
+    expect(grays(".bx--viz-flow__bar")).toEqual([true, false, true, true]);
+    expect(grays(".bx--viz-flow__link")).toEqual([true, false, true]);
+
+    // What leads to a name that matters is a part of it.
+    await rerender({ options: { highlight: ["Repaired"] } });
+    expect(grays(".bx--viz-flow__link")).toEqual([true, true, false]);
+
+    await rerender({ options: { highlight: ["Repairs"] } });
+    expect(grays(".bx--viz-flow__link")).toEqual([false, false, true]);
+  });
+
   it("hovers a link with its rows", async () => {
     const onhover = vi.fn();
     render(AlluvialChart, { onhover });
