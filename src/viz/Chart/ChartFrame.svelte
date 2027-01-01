@@ -198,9 +198,11 @@
   $: name = title || $$restProps["aria-label"] || undefined;
   $: timing.settle(tip);
   // A new `table` isn't always seen as one, but what it reads is in `stops`.
-  $: tableRows = stops && view === "table" && table ? table() : null;
+  // The plot says why there is nothing to show, so it stays until there is.
+  $: isTable = view === "table" && ready && table !== null;
+  $: tableRows = stops && isTable && table ? table() : null;
   // A hidden plot has no height, so this keeps the last one.
-  $: if (view === "table" && height === 0 && plot?.clientHeight)
+  $: if (isTable && height === 0 && plot?.clientHeight)
     contentHeight = plot.clientHeight;
   // Cutting only a few pixels off the last row would look like a fault.
   $: tableHeight = Math.max(height || contentHeight, LEAST_TABLE);
@@ -361,7 +363,7 @@
     style:height={plotHeight ? `${plotHeight}px` : undefined}
     style:aspect-ratio={isScaled ? shape : undefined}
     style:max-inline-size={diameter > 0 ? `${diameter}px` : undefined}
-    hidden={view === "table"}
+    hidden={isTable}
     use:timing.track
     on:focusout={() => {
       if (active >= 0) dispatch("step", { index: -1 });
