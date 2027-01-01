@@ -69,6 +69,17 @@ describe("observeMove", () => {
     expect(instances[1].options?.rootMargin).toBe("-180px -780px -580px -20px");
   });
 
+  it("reports a move before the first look at once", () => {
+    const onMove = vi.fn();
+    observeMove(element, onMove);
+
+    box = rect({ top: 180, left: 20, width: 200, height: 40 });
+    deliver(0);
+
+    expect(onMove).toHaveBeenCalledOnce();
+    expect(instances[1].options?.rootMargin).toBe("-180px -780px -580px -20px");
+  });
+
   it("watches a clipped element for a change from the share that shows", () => {
     observeMove(element, () => {});
     deliver(0.25);

@@ -51,6 +51,11 @@ export function observeMove(element, onMove) {
     observer = new Observer(
       ([entry]) => {
         const ratio = entry.intersectionRatio;
+        // Moved between measuring and observing.
+        if (!sameRect(rect, element.getBoundingClientRect())) {
+          watch(1, true);
+          return;
+        }
         if (ratio !== threshold) {
           if (!first) {
             watch(1, true);
@@ -62,11 +67,6 @@ export function observeMove(element, onMove) {
             // Partly clipped: watch for a change from the share that shows.
             watch(ratio, true);
           }
-          return;
-        }
-        // Moved between measuring and observing.
-        if (ratio === 1 && !sameRect(rect, element.getBoundingClientRect())) {
-          watch(1, true);
           return;
         }
         first = false;
