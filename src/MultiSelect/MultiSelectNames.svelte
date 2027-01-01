@@ -11,6 +11,12 @@
   /** Lies over the filter input, which shows nothing itself */
   export let overlay = false;
 
+  /**
+   * Whether a name is cut or left out
+   * @bindable readonly
+   */
+  export let cut = false;
+
   import { onMount } from "svelte";
   import { createTextMeasure } from "../utils/clamp-middle.js";
   import { observeResize } from "../utils/shared-observer.js";
@@ -27,12 +33,15 @@
     });
   });
 
-  // The first name stays when it doesn't fit, cut by an ellipsis.
   $: fitting =
     ref && room > 0
-      ? Math.max(1, countFittingNames(names, room, createTextMeasure(ref)))
-      : 1;
-  $: shown = names.slice(0, fitting).map((name, index) => ({ index, name }));
+      ? countFittingNames(names, room, createTextMeasure(ref))
+      : undefined;
+  $: cut = fitting !== undefined && fitting < names.length;
+  // The first name stays when it doesn't fit, cut by an ellipsis.
+  $: shown = names
+    .slice(0, Math.max(1, fitting ?? 1))
+    .map((name, index) => ({ index, name }));
   $: hiddenCount = names.length - shown.length;
 </script>
 
