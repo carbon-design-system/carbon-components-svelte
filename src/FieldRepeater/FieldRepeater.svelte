@@ -158,6 +158,7 @@
   import { focusQuietly } from "../utils/focus.js";
   import { getIconContext } from "../utils/icon-context.js";
   import { createIdScope, useId } from "../utils/id-scope.js";
+  import { messageSpace } from "../utils/message-space.js";
   import { selectorTabbable } from "../utils/trap-focus.js";
   import { createEntryKeys } from "./entry-keys.js";
   import { createEntryStates } from "./entry-states.js";
@@ -455,6 +456,7 @@
           <div
             id={state ? `${id}-${key}-fields` : undefined}
             hidden={state && !state.open ? "until-found" : undefined}
+            use:messageSpace
             class:bx--field-repeater__fields={true}
             on:beforematch={(event) => reveal(event, key)}
           >
