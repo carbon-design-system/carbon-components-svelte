@@ -43,18 +43,6 @@
     inset-inline-start: $carbon--spacing-03;
   }
 
-  // In a narrow place the field gets smaller and cuts its text. A search
-  // beside it, as in a toolbar, doesn't squeeze it.
-  .#{$prefix}--tree-select__wrapper.#{$prefix}--list-box__wrapper--inline {
-    flex: none;
-    max-width: 100%;
-    grid-template-columns: auto minmax(0, auto);
-
-    &:not(:has(> .#{$prefix}--label:not(.#{$prefix}--visually-hidden))) {
-      grid-template-columns: minmax(0, auto);
-    }
-  }
-
   .#{$prefix}--tree-select--inline,
   .#{$prefix}--tree-select--inline.#{$prefix}--list-box--inline
     .#{$prefix}--list-box__field {

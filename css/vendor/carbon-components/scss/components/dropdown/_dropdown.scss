@@ -22,7 +22,7 @@
     display: inline-grid;
     align-items: center;
     grid-gap: 0 to-rem(24px);
-    grid-template: auto auto / auto min-content;
+    grid-template: auto auto / auto minmax(1%, min-content);
 
     .#{$prefix}--label {
       @include type-style('body-compact-01');
@@ -136,6 +136,7 @@
   .#{$prefix}--dropdown--inline {
     display: inline-block;
     width: auto;
+    max-width: 100%;
     border-color: transparent;
     background-color: transparent;
     justify-self: start;
