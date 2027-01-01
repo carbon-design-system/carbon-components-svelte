@@ -36,6 +36,7 @@ $list-box-width: 100%;
     align-items: center;
     grid-gap: to-rem(4px);
     grid-template: auto auto / auto auto;
+    justify-content: start; // ccs: a wide parent doesn't pull the field away
 
     .#{$prefix}--label {
       @include type-style('body-compact-01');

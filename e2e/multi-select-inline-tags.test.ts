@@ -45,7 +45,7 @@ test("an inline field stays in place as its tags grow", async ({ page }) => {
       .evaluateAll((fields) =>
         fields.map((field) => field.getBoundingClientRect().left),
       );
-    expect(starts).toHaveLength(3);
+    expect(starts).toHaveLength(4);
     expect(new Set(starts).size, `${width}px: ${starts}`).toBe(1);
   }
 });

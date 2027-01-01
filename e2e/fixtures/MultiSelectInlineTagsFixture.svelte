@@ -29,7 +29,7 @@
   <MultiSelect {...props} tagOverflow="collapse" selectedIds={all} />
 </div>
 <Stack>
-  {#each [1, 3, 6] as count (count)}
+  {#each [0, 1, 3, 6] as count (count)}
     <MultiSelect
       {...props}
       labelText="Ports of call"
