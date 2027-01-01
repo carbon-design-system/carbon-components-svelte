@@ -1,4 +1,5 @@
 import { createForm } from "../src/Form/create-form.js";
+import { readSchema } from "../src/SchemaFields/read-schema.js";
 import { createIdleTimer } from "../src/SessionTimeout/idle-timer.js";
 import { createUnsavedChanges } from "../src/UnsavedChanges/unsaved-changes.js";
 
@@ -35,6 +36,13 @@ const changedForm = (values: Record<string, string | boolean>) => {
   for (const [name, value] of Object.entries(values))
     form.setValue(name, value);
   return form;
+};
+const schemaFields = (title: string) => {
+  const { fields, options } = readSchema({
+    title,
+    properties: { name: { type: "string", title } },
+  });
+  return { fields, form: createForm({ ...options, id: title }) };
 };
 const MORE_NODES = [...NODES, { id: "c", text: "Gamma" }];
 const POINTS = [
@@ -708,6 +716,13 @@ export const SETUPS: Record<string, Setup> = {
       countText: String,
       failedText: String,
       undoDescription: (label: string) => `${label}: Undo`,
+    },
+  },
+  SchemaFields: {
+    props: schemaFields("Billing"),
+    to: {
+      ...schemaFields("Address"),
+      optionalText: (label: string) => `${label} (if any)`,
     },
   },
   Scheduler: {

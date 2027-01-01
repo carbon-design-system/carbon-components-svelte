@@ -1,0 +1,47 @@
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/helper-mixins";
+@import "carbon-components/scss/globals/scss/typography";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+
+/// SchemaFields: a group inside a section, or inside an entry of a list
+/// @access private
+/// @group components
+@mixin schema-fields {
+  .#{$prefix}--schema-fields__group {
+    min-inline-size: 0;
+
+    // The title looks like the one of a `FieldRepeater` entry.
+    > .#{$prefix}--label {
+      // In a fluid form a label is in its field.
+      position: static;
+      margin: 0 0 $carbon--spacing-05;
+    }
+
+    > .#{$prefix}--label:not(:disabled > *) {
+      color: $text-primary;
+    }
+
+    > .#{$prefix}--form__helper-text {
+      margin-block: (-$carbon--spacing-04) $carbon--spacing-05;
+    }
+  }
+
+  .#{$prefix}--schema-fields__group,
+  .#{$prefix}--schema-fields__rows {
+    margin-block-end: 0;
+
+    > .#{$prefix}--label {
+      @include type-style("heading-compact-01");
+    }
+  }
+
+  .#{$prefix}--schema-fields__group-fields {
+    display: grid;
+    gap: $carbon--spacing-07;
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@include exports("schema-fields") {
+  @include schema-fields;
+}

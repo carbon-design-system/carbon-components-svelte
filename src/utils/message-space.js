@@ -3,7 +3,7 @@
 const HELPER = ".bx--form__helper-text";
 // Not one field: a text of its own says nothing about the fields in it.
 const FIELDS =
-  ".bx--form-section__fields, .bx--field-repeater, .bx--field-repeater__fields";
+  ".bx--form-section__fields, .bx--field-repeater, .bx--field-repeater__fields, .bx--schema-fields__group";
 
 /**
  * Marks the element around a helper text that gives its place to a message,

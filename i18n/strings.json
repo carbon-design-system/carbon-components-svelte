@@ -5924,6 +5924,13 @@
       "defaultKind": "text"
     },
     {
+      "component": "SchemaFields",
+      "prop": "optionalText",
+      "type": "(label: string) => string",
+      "default": "(label) => `${label} (optional)`",
+      "defaultKind": "function"
+    },
+    {
       "component": "Search",
       "prop": "closeButtonLabelText",
       "type": "string",
