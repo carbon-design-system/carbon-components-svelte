@@ -1077,6 +1077,11 @@
       stroke-width: 1;
     }
 
+    // An outline would fill the 1px between two bins.
+    .#{$prefix}--viz-bars__bar--bin {
+      stroke: none;
+    }
+
     .#{$prefix}--viz-bars__bar--selected {
       stroke: Highlight;
       stroke-width: 3;

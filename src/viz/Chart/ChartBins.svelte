@@ -28,6 +28,7 @@
         ($emphasis !== null && $emphasis !== bin.series)}
       class:bx--viz-bars__bar--selected={$selectedKeys.has(bin.key)}
       class:bx--viz-bars__bar--top={true}
+      class:bx--viz-bars__bar--bin={true}
       x={bin.x}
       y={bin.y}
       width={bin.width}
