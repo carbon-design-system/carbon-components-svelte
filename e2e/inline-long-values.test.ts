@@ -109,3 +109,46 @@ test("a short inline label keeps its words whole and the value its room", async 
     .evaluateAll((nodes) => nodes.map((node) => node.clientWidth));
   expect(Math.min(...values)).toBeGreaterThanOrEqual(40);
 });
+
+test("the message of an inline field has the width of the row", async ({
+  page,
+}) => {
+  await page.goto("/inline-long-values.html");
+  const messages = page
+    .getByTestId("messages")
+    .locator(".bx--form__helper-text, .bx--form-requirement");
+  await expect(messages).toHaveCount(3);
+  const heights = () =>
+    messages.evaluateAll((nodes) =>
+      nodes.map((node) => node.getBoundingClientRect().height),
+    );
+  await page.setViewportSize({ width: 1100, height: 900 });
+  expect((await heights()).map(Math.round)).toEqual([16, 16, 16]);
+
+  await page.setViewportSize({ width: 320, height: 900 });
+  const rights = await messages.evaluateAll((nodes) =>
+    nodes.map((node) => node.getBoundingClientRect().right),
+  );
+  expect(Math.max(...rights)).toBeLessThanOrEqual(320);
+});
+
+test("the message of an inline field moves neither its label nor the field", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 900 });
+  await page.goto("/inline-long-values.html");
+  const places = (selector: string) =>
+    page
+      .getByTestId("same-place")
+      .locator(selector)
+      .evaluateAll((nodes) =>
+        nodes.map((node) => {
+          const { left, width, height } = node.getBoundingClientRect();
+          return [left, width, height].map(Math.round);
+        }),
+      );
+  for (const selector of [".bx--label", ".bx--list-box"]) {
+    const [plain, withMessage] = await places(selector);
+    expect.soft(withMessage, selector).toEqual(plain);
+  }
+});

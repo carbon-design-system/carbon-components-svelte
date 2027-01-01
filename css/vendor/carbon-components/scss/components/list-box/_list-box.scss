@@ -19,6 +19,30 @@
 /// @group list-box
 $list-box-width: 100%;
 
+/// What stands below an inline field reaches into a column of its own, so its
+/// width moves neither the label nor the field. The column of the label holds
+/// its margin too.
+/// @access private
+/// @group list-box
+@mixin ccs-inline-column-below {
+  column-gap: 0;
+  grid-template-columns:
+    minmax(calc(1% + #{$carbon--spacing-06}), auto)
+    minmax(var(--ccs-inline-value-min, 1%), auto)
+    minmax(0, 1fr);
+
+  > .#{$prefix}--label:not(.#{$prefix}--visually-hidden) {
+    max-width: calc(100% - #{$carbon--spacing-06});
+    margin-inline-end: $carbon--spacing-06;
+  }
+
+  > .#{$prefix}--form-requirement,
+  > .#{$prefix}--form__helper-text,
+  > .#{$prefix}--multi-select__tags {
+    grid-column: 2 / -1;
+  }
+}
+
 /// List box styles
 /// @access private
 /// @group list-box

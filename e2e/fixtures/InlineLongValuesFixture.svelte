@@ -96,6 +96,16 @@
     </Toolbar>
   {/each}
 </div>
+<Stack gap={5} data-testid="messages">
+  <Dropdown {...one} helperText={words} />
+  <Dropdown {...one} selectedId="kiel" invalid invalidText={words} />
+  <TreeSelect {...tree} helperText={words} />
+</Stack>
+<Stack gap={5} data-testid="same-place">
+  {#each [undefined, words] as helperText (helperText)}
+    <Dropdown {...one} labelText={labels[1]} selectedId="kiel" {helperText} />
+  {/each}
+</Stack>
 <div class="scroll">
   {#each ["dropdown", "multi-select", "tree-select"] as kind (kind)}
     <table>
@@ -131,6 +141,11 @@
   .row {
     display: flex;
     gap: 1rem;
+  }
+
+  :global([data-testid="messages"]),
+  :global([data-testid="same-place"]) {
+    margin-block-start: 2rem;
   }
 
   .scroll {

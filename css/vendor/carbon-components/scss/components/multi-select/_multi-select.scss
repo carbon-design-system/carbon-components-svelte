@@ -397,27 +397,11 @@
     max-width: 100%;
   }
 
-  // The tags have a column of their own beside the field's, so the field
-  // doesn't move with each tag. The label's column holds its margin too.
+  // The field doesn't move with each tag.
   .#{$prefix}--list-box__wrapper.#{$prefix}--list-box__wrapper--inline:has(
       > .#{$prefix}--multi-select__tags
     ) {
-    column-gap: 0;
-    grid-template-columns:
-      minmax(calc(1% + #{$carbon--spacing-06}), auto)
-      minmax(var(--ccs-inline-value-min, 1%), auto)
-      minmax(0, 1fr);
-
-    > .#{$prefix}--label:not(.#{$prefix}--visually-hidden) {
-      max-width: calc(100% - #{$carbon--spacing-06});
-      margin-inline-end: $carbon--spacing-06;
-    }
-
-    > .#{$prefix}--form-requirement,
-    > .#{$prefix}--form__helper-text,
-    > .#{$prefix}--multi-select__tags {
-      grid-column: 2 / -1;
-    }
+    @include ccs-inline-column-below;
 
     &:not(:has(> .#{$prefix}--label:not(.#{$prefix}--visually-hidden))) {
       grid-template-columns: minmax(0, 1fr);
