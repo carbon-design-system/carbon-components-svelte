@@ -30,12 +30,21 @@ const VISIBLE_ROWS = 8.5;
  * @param {{ width: number, height: number }} options.viewport
  * @param {boolean} options.rtl
  * @param {number} options.rowHeight
+ * @param {boolean} [options.fitsField] - `false` for a field as wide as its
+ *   text, which the columns don't go by.
  * @returns {ColumnLayout}
  */
-export function columnLayout({ field, viewport, rtl, rowHeight }) {
+export function columnLayout({
+  field,
+  viewport,
+  rtl,
+  rowHeight,
+  fitsField = true,
+}) {
   const fieldWidth = field.right - field.left;
   const count = Math.max(1, Math.round(fieldWidth / COLUMN));
-  const columnWidth = fieldWidth > 0 ? fieldWidth / count : MIN_COLUMN;
+  const ownWidth = fieldWidth > 0 ? fieldWidth / count : MIN_COLUMN;
+  const columnWidth = fitsField ? ownWidth : COLUMN;
   const ideal = VISIBLE_ROWS * rowHeight;
   const room = Math.max(viewport.height - field.bottom, field.top) - MARGIN;
   return {
