@@ -1,7 +1,7 @@
 ---
 components: ["ChoroplethChart"]
 description: Choropleth chart colors the regions of a map by their values, to show where something is high or low.
-keywords: ["map", "geography", "GeoJSON", "regions", "countries"]
+keywords: ["map", "geography", "GeoJSON", "regions", "countries", "bubble map", "points"]
 ---
 
 <script>
@@ -45,6 +45,12 @@ keywords: ["map", "geography", "GeoJSON", "regions", "countries"]
     { region: "Lakeland", orders: 50 },
     { region: "Isles", orders: 10 },
   ];
+  const depots = [
+    { label: "Harbor", at: [4, 48], value: 1900 },
+    { label: "Old town", at: [15, 40], value: 2600 },
+    { label: "Lakeside", at: [30, 37], value: 620 },
+    { label: "Mill", at: [12, 31], value: 140 },
+  ];
   /** @type {Intl.NumberFormatOptions} */
   const percent = { style: "percent", minimumFractionDigits: 1 };
 
@@ -61,7 +67,7 @@ A large region stands out whatever its value, so show rates, such as a share or 
 
 <ChoroplethChart {features} data={late} region="region" value="share" format={percent} title="Late deliveries" subtitle="Share of all" />
 
-The library has no maps of its own. Pass one as `features`: GeoJSON features or a `FeatureCollection`, with polygons in longitude and latitude. [Natural Earth](https://www.naturalearthdata.com) has maps of the world that are free to use.
+The library has no maps of its own. Pass one as `features`: GeoJSON features or a `FeatureCollection`, with polygons in longitude and latitude. [Natural Earth](https://www.naturalearthdata.com) has maps of the world that are free to use. A shape that crosses 180° has to be cut there, as it is in those files. One that isn't is drawn across the whole map.
 
 The `region` of a row is matched against the id of a feature. Rows of the same region are summed, and features with the same id are one region. A sum of rates is not a rate, so for a share or an amount per person pass one row per region. A region without a value is hatched, and the legend then names it.
 
@@ -75,6 +81,16 @@ Set `palette` to `"blue"`, `"purple"`, `"cyan"` or `"teal"`, or to `"red-cyan"` 
 
 <ChoroplethChart {features} data={change} region="region" value="orders" palette="red-cyan" height={280} title="Change in orders" />
 
+## Points
+
+Set `points` to show places over the regions, such as offices or depots. Each has a `label`, its longitude and latitude as `at`, and a `value`, which the area of its circle follows. `pointsLabel` says what the values are.
+
+<ChoroplethChart {features} data={late} region="region" value="share" format={percent} points={depots} pointsLabel="Parcels a day" toolbar title="Late deliveries and depots" />
+
+Leave out `region` and `value` for a map with points only. Totals are fine here, as a circle doesn't grow with its region. A point without a `value` has the smallest circle, and one outside the map is only in the data table.
+
+<ChoroplethChart {features} points={depots} pointsLabel="Parcels a day" height={280} title="Depots" />
+
 ## Height and projection
 
 `height` is the most a map takes. One that is as wide as its place is lower. The default `projection`, `"mercator"`, keeps the shapes of regions but draws them larger the farther they are from the equator. Set it to `"equal-earth"` for a map of the world: a region then has as much color as it has land. `"equirectangular"` draws degrees as they are, also those of shapes that are projected already.
@@ -82,6 +98,8 @@ Set `palette` to `"blue"`, `"purple"`, `"cyan"` or `"teal"`, or to `"red-cyan"` 
 <ChoroplethChart {features} data={late} region="region" value="share" format={percent} projection="equal-earth" height={200} title="Late deliveries" />
 
 ## Select
+
+A click or Enter selects a region, whose id is `selected`, or a point, whose id is `selectedPoint`. Selecting one clears the other.
 
 <ChoroplethChart {features} data={late} region="region" value="share" format={percent} height={280} selectable bind:selected toolbar title="Late deliveries" />
 
@@ -95,4 +113,4 @@ Set `palette` to `"blue"`, `"purple"`, `"cyan"` or `"teal"`, or to `"red-cyan"` 
 
 ## Accessibility
 
-The chart is one tab stop and works as a slider, with one step per region. The arrow keys go through the regions by name, as a map has no order of its own. Each is read with its value, such as "Eastvale: 6.2%". Enter or Space selects. `summary` changes the words, and `noValueText` those for a region without a value. The data table lists every region by name.
+The chart is one tab stop and works as a slider, with one step per region and point. The arrow keys go through the regions by name, as a map has no order of its own, and then through the points. Each is read with its value, such as "Eastvale: 6.2%". Enter or Space selects. `summary` changes the words, and `noValueText` those for a region without a value. The data table lists every region and point by name.
