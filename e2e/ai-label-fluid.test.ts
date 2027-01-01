@@ -81,3 +81,34 @@ test("the revert button is centered on the AI label and covers no icon", async (
     Array(FIELDS).fill(0),
   );
 });
+
+test("a fluid date field has the gradient and line of a fluid text field", async ({
+  page,
+}) => {
+  const looks = (testId: string, inputs: string) =>
+    page
+      .getByTestId(testId)
+      .locator(inputs)
+      .evaluateAll((nodes) =>
+        nodes.map((node) => {
+          const { backgroundImage, borderBottomColor, boxShadow } =
+            getComputedStyle(node);
+          return { backgroundImage, borderBottomColor, boxShadow };
+        }),
+      );
+  const TEXT = ".bx--text-input";
+  const DATE = ".bx--date-picker__input";
+
+  const [text] = await looks("label", TEXT);
+  expect(text.backgroundImage).toContain("gradient");
+  expect(await looks("label", DATE)).toEqual([text]);
+
+  const [edited] = await looks("revert", TEXT);
+  expect(edited.backgroundImage).toBe("none");
+  expect(await looks("revert", DATE)).toEqual([edited]);
+
+  const [start, end] = await looks("range", DATE);
+  expect(start.backgroundImage).toBe(text.backgroundImage);
+  expect(start.boxShadow).toContain(text.borderBottomColor);
+  expect(end).toMatchObject({ backgroundImage: "none", boxShadow: "none" });
+});
