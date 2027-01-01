@@ -309,6 +309,7 @@ export { default as Popconfirm } from "./Popconfirm/Popconfirm.svelte";
 export { default as Popover } from "./Popover/Popover.svelte";
 export { default as FloatingPortal } from "./Portal/FloatingPortal.svelte";
 export { default as Portal } from "./Portal/Portal.svelte";
+export { default as PresenceCursor } from "./PresenceCursor/PresenceCursor.svelte";
 export { default as PresenceMark } from "./PresenceMark/PresenceMark.svelte";
 export { default as ProgressBar } from "./ProgressBar/ProgressBar.svelte";
 export { default as ProgressIndicator } from "./ProgressIndicator/ProgressIndicator.svelte";

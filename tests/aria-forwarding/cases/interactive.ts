@@ -607,6 +607,10 @@ export const interactive: AriaEntry[] = [
     target: () => screen.getByRole("figure"),
   },
   {
+    name: "PresenceCursor",
+    exempt: "always aria-hidden; the page lists who is here",
+  },
+  {
     name: "PresenceMark",
     render: (attrs) =>
       render(PresenceMark, {

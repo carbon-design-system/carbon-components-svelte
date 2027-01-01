@@ -225,6 +225,11 @@
   "overlay-tokens.html": ["bx--overflow-menu-options", "bx--popover", "div"],
   "pin-code-input.html": ["bx--text-input"],
   "popover-directions.html": ["bx--popover"],
+  "presence-cursor.html": [
+    "button",
+    "bx--presence-cursor__arrow",
+    "bx--presence-cursor__label"
+  ],
   "prose.html": ["a", "bx--prose", "pre"],
   "resource-explorer.html": ["bx--menu", "bx--tree-node__status__word"],
   "rtl-fields.html": ["bx--header__search", "bx--text-input"],

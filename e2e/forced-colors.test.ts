@@ -2856,3 +2856,20 @@ test("forced colors: a month calendar outlines its bars", async ({
     background: system.CanvasText,
   });
 });
+
+test("forced colors: a presence cursor has a filled arrow and an edge on its label", async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName === "webkit", "WebKit does not force colors");
+  await page.emulateMedia({ forcedColors: "active" });
+  await page.goto("/presence-cursor.html");
+  const system = await systemColors(page);
+  const arrow = page
+    .getByTestId("person")
+    .locator(".bx--presence-cursor__arrow");
+  await expect(arrow).toHaveCSS("fill", system.Highlight);
+  expect(
+    await style(page, '[data-testid="person"] .bx--presence-cursor__label'),
+  ).toMatchObject({ borderColor: system.CanvasText });
+});
