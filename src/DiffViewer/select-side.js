@@ -1,13 +1,28 @@
 // @ts-check
+import { textOfSelection } from "./diff-window.js";
+
+/**
+ * @param {ClipboardEvent} event
+ * @param {string} text
+ */
+function writeCopy(event, text) {
+  const pre = document.createElement("pre");
+  pre.textContent = text;
+  event.clipboardData?.setData("text/plain", text);
+  event.clipboardData?.setData("text/html", pre.outerHTML);
+  event.preventDefault();
+}
 
 /**
  * Keep a selection of code to where it starts: `data-side` says, for the
  * styles, which side that is, or "both" in one column. Details are left out.
  * A selection that starts elsewhere, such as "Select all", takes the lines as
  * in one column.
- * @param {HTMLElement} node
+ * @type {typeof import("./select-side.js").selectSide}
  */
-export function selectSide(node) {
+export function selectSide(node, lines) {
+  let allLines = lines;
+
   /** @param {EventTarget | Node | null} [target] */
   const isInDetails = (target) => {
     const el = target instanceof Text ? target.parentElement : target;
@@ -61,14 +76,21 @@ export function selectSide(node) {
   }
 
   /**
-   * Chrome copies an empty line for each paragraph of the details between.
+   * Chrome copies an empty line for each paragraph of the details between, and
+   * nothing for a line that isn't drawn.
    * @param {ClipboardEvent} event
    */
   function handleCopy(event) {
     const { side } = node.dataset;
     const selection = document.getSelection();
     if (!side || !selection?.rangeCount || !event.clipboardData) return;
-    const copy = selection.getRangeAt(0).cloneContents();
+    const range = selection.getRangeAt(0);
+    const all = allLines?.();
+    if (all) {
+      writeCopy(event, textOfSelection(node, range, all, side));
+      return;
+    }
+    const copy = range.cloneContents();
     if (!copy.querySelector(".bx--diff-viewer__details")) return;
     const lines = [...copy.querySelectorAll(".bx--code-line")].filter(
       ({ classList }) => {
@@ -81,17 +103,16 @@ export function selectSide(node) {
     for (const line of lines) {
       line.querySelector(".bx--diff-viewer__change")?.remove();
     }
-    const pre = document.createElement("pre");
-    pre.textContent = lines.map((line) => line.textContent).join("\n");
-    event.clipboardData.setData("text/plain", pre.textContent);
-    event.clipboardData.setData("text/html", pre.outerHTML);
-    event.preventDefault();
+    writeCopy(event, lines.map((line) => line.textContent).join("\n"));
   }
 
   node.addEventListener("pointerdown", handlePointerdown);
   node.addEventListener("focusin", handleFocusin);
   node.addEventListener("copy", handleCopy);
   return {
+    update(next) {
+      allLines = next;
+    },
     destroy() {
       clear();
       node.removeEventListener("pointerdown", handlePointerdown);

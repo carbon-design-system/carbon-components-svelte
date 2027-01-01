@@ -88,6 +88,14 @@
   export let sideBySide = false;
 
   /**
+   * Specify how high the lines get before they scroll, as a CSS length or a
+   * number of pixels. Above 1,000 lines, only those near the ones in view are
+   * in the page then, so set it for a long diff.
+   * @type {number | string | undefined}
+   */
+  export let maxHeight = undefined;
+
+  /**
    * Specify what has a place below a line, for the `details` slot: an object
    * of your own, such as a comment, with the `side` and the `number` of its
    * line. Such a line is never folded.
@@ -163,19 +171,21 @@
   /** Specify the text for two texts that are equal */
   export let emptyText = "No changes";
 
-  import { getContext, tick } from "svelte";
+  import { getContext, onMount, tick } from "svelte";
   import Button from "../Button/Button.svelte";
   import ChangeCount from "../ChangeCount/ChangeCount.svelte";
   import Tag from "../Tag/Tag.svelte";
   import BuiltinArrowDown from "../icons/ArrowDown.svelte";
   import BuiltinArrowUp from "../icons/ArrowUp.svelte";
   import BuiltinRowExpand from "../icons/RowExpand.svelte";
+  import { toCssLength } from "../utils/css-length.js";
   import { getIconContext } from "../utils/icon-context.js";
   import { useId } from "../utils/id-scope.js";
   import { scrollBelow, uncoverFocus } from "../utils/scroll-below.js";
   import { stickyContainer } from "../utils/sticky-stack.js";
   import { sticky } from "../utils/sticky.js";
   import { titleWhenTruncated } from "../utils/title-when-truncated.js";
+  import { findLongest, layOutGroups } from "./cut-groups.js";
   import {
     buildDiff,
     foldRows,
@@ -185,6 +195,7 @@
     tokenizeLines,
     toSegments,
   } from "./diff-rows.js";
+  import { createDiffWindow } from "./diff-window.js";
   import { selectSide } from "./select-side.js";
 
   const {
@@ -209,8 +220,33 @@
   /** @type {null | HTMLElement} */
   let headerRef = null;
 
+  /** @type {null | HTMLElement} */
+  let scrollerRef = null;
+
   /** The row of the change that was gone to last. */
   let lastStart = -1;
+
+  /** A diff with more lines draws those near the ones in view. */
+  const MAX_DRAWN_LINES = 1_000;
+
+  let wasLong = false;
+  let isGrid = false;
+  let wraps = true;
+
+  /** @type {import("./cut-groups.js").DrawnGroup<Item>[]} */
+  let drawn = [];
+
+  const view = createDiffWindow({
+    redraw: () => {
+      drawn = view.draw(groups, layout);
+    },
+    onModeChange: (nextIsGrid, nextWraps) => {
+      isGrid = nextIsGrid;
+      wraps = nextWraps;
+    },
+  });
+
+  onMount(() => () => view.attach(null, null));
 
   $: headingTag = `h${
     headingLevel ?? (sectionLevel ? Math.min($sectionLevel + 1, 6) : 3)
@@ -237,6 +273,13 @@
     : [];
   $: isSplit = sideBySide && !isWhole && diff.longest <= MAX_GRID_ROWS;
   $: groups = groupRows(rows, isSplit, placed);
+  $: shownLines = rows.filter((row) => "change" in row);
+  $: isLong = staysLong(shownLines.length, maxHeight, opened);
+  $: layout = isLong ? layOutGroups(groups, isGrid) : undefined;
+  $: drawn = view.draw(groups, layout);
+  $: longestText = layout && !wraps ? findLongest(shownLines) : undefined;
+  $: allLines = layout ? () => linesOf(groups) : undefined;
+  $: settleAfter(drawn, maxHeight);
   $: keepFocus(details);
   $: oldTokens = tokenizeLines(oldText, highlight, language);
   $: newTokens = tokenizeLines(newText, highlight, language);
@@ -260,16 +303,56 @@
    */
   function closeFolds(..._texts) {
     lastStart = -1;
+    wasLong = false;
+    view.reset();
     return [];
   }
 
   /**
-   * @param {string | undefined} index
+   * A diff that got long by a fold that was opened stays so.
+   * @param {number} count
+   * @param {number | string | undefined} maxHeight
+   * @param {unknown} _opened
+   */
+  function staysLong(count, maxHeight, _opened) {
+    wasLong = !!maxHeight && (wasLong || count > MAX_DRAWN_LINES);
+    return wasLong;
+  }
+
+  /** @param {import("./diff-rows.js").DiffGroup<Item>[]} groups */
+  const linesOf = (groups) =>
+    groups.flatMap(({ parts }) =>
+      parts.flatMap((part) => (part.kind === "code" ? part.lines : [])),
+    );
+
+  /**
+   * @param {unknown} _drawn
+   * @param {number | string | undefined} maxHeight
+   */
+  async function settleAfter(_drawn, maxHeight) {
+    await tick();
+    view.attach(maxHeight ? scrollerRef : null, linesRef);
+    view.settle();
+  }
+
+  /** @param {number} index */
+  function findLine(index) {
+    const line = linesRef?.querySelector(`[data-line="${index}"]`);
+    return line instanceof HTMLElement ? line : undefined;
+  }
+
+  /**
+   * @param {number} index
    * @param {FocusOptions} [options]
    */
-  function focusLine(index, options) {
-    const line = linesRef?.querySelector(`[data-line="${index}"]`);
-    if (!(line instanceof HTMLElement)) return;
+  async function focusLine(index, options) {
+    if (layout && !findLine(index)) {
+      view.aimAt(index);
+      await tick();
+      view.settle();
+    }
+    const line = findLine(index);
+    if (!line) return;
     line.tabIndex = -1;
     line.focus(options);
   }
@@ -290,18 +373,26 @@
    * To the previous or the next change, and around at the ends.
    * @param {1 | -1} step
    */
-  function go(step) {
+  async function go(step) {
     const from = focusedRow();
     const ordered = step > 0 ? starts : [...starts].reverse();
     const next =
       ordered.find((start) => (start - from) * step > 0) ?? ordered[0];
     if (next === undefined) return;
     lastStart = next;
-    focusLine(`${next}`, { preventScroll: true });
-    const line = document.activeElement;
-    if (line instanceof HTMLElement && headerRef && !isInView(line)) {
-      scrollBelow(headerRef, line, "center");
+    await focusLine(next, { preventScroll: true });
+    const line = findLine(next);
+    if (!line || !headerRef) return;
+    if (maxHeight && scrollerRef) {
+      const top = view.topOf(line);
+      const { clientHeight, scrollTop } = scrollerRef;
+      const room = clientHeight - line.offsetHeight;
+      if (top < scrollTop || top > scrollTop + room) {
+        scrollerRef.scrollTop = top - room / 2;
+      }
+      if (!isInView(line)) scrollBelow(headerRef, scrollerRef, "nearest");
     }
+    if (!isInView(line)) scrollBelow(headerRef, line, "center");
   }
 
   /** @param {HTMLElement} line */
@@ -320,7 +411,10 @@
   function handleFocusin({ target }) {
     if (!headerRef || !(target instanceof Element)) return;
     // `go` and `openFold` place a line themselves.
-    if (!target.hasAttribute("data-line")) uncoverFocus(headerRef, target);
+    if (target.hasAttribute("data-line")) return;
+    uncoverFocus(headerRef, target);
+    // Tab finds the folds around this one, which may not be in the page yet.
+    if (layout) drawn = view.draw(groups, layout);
   }
 
   /** @param {KeyboardEvent} event */
@@ -335,7 +429,7 @@
     opened = [...opened, [index, index + rows.length]];
     await tick();
     // The button is gone, so the focus moves to the first line it showed.
-    focusLine(`${index}`, { preventScroll: true });
+    focusLine(index, { preventScroll: true });
   }
 
   /**
@@ -348,7 +442,7 @@
     if (!(held instanceof HTMLElement) || !linesRef.contains(held)) return;
     await tick();
     if (held.isConnected || document.activeElement !== document.body) return;
-    focusLine(held.dataset.below);
+    focusLine(Number(held.dataset.below));
   }
 
   /**
@@ -459,22 +553,38 @@
         aria-label={fileName ? undefined : labelText}
         aria-labelledby={fileName ? nameId : undefined}
         tabindex="0"
+        bind:this={scrollerRef}
+        class:bx--diff-viewer__scroller--both={!!maxHeight}
+        style:max-block-size={toCssLength(maxHeight)}
+        style:overflow-anchor={layout ? "none" : undefined}
+        on:scroll={view.handleScroll}
       >
         <div
           bind:this={linesRef}
-          use:selectSide
+          use:selectSide={allLines}
           on:focusin={handleFocusin}
           class:bx--diff-viewer__lines={true}
           class:bx--diff-viewer__lines--whole={isWhole}
           class:bx--diff-viewer__lines--split={isSplit}
           style:--ccs-diff-viewer-digits={diff.digits}
+          data-longest={longestText}
         >
-          {#each groups as group (group.index)}
-            <div class:bx--diff-viewer__group={true}>
+          {#each drawn as group (group.index)}
+            <div
+              class:bx--diff-viewer__group={true}
+              style:block-size={toCssLength(group.height)}
+            >
               {#each group.parts as part (part.key)}
-                {#if part.kind === "fold"}
+                {#if part.kind === "space"}
+                  <div
+                    class:bx--diff-viewer__space={true}
+                    style:block-size={toCssLength(part.height)}
+                    style:grid-row={part.place}
+                  ></div>
+                {:else if part.kind === "fold"}
                   <button
                     type="button"
+                    data-key={part.unit}
                     dir="ltr"
                     class:bx--diff-viewer__fold={true}
                     class:bx--diff-viewer__fold--below-details={part.isBelowDetails}
@@ -495,7 +605,7 @@
                     dir="ltr"
                     class:bx--code-lines={true}
                     class:bx--diff-viewer__code={true}><code
-                      >{#each part.lines as line (line.key)}{@const row =
+                      >{#each part.lines as line (line.key)}{#if line.row}{@const row =
                         line.row}<span
                         class:bx--code-line={true}
                         class:bx--code-line--added={!isWhole &&
@@ -507,6 +617,7 @@
                         style:grid-row={line.place}
                         aria-hidden={line.isTwin || undefined}
                         data-line={line.isTwin ? undefined : row.index}
+                        data-key={line.isTwin ? undefined : line.unit}
                         data-previous={isWhole
                           ? undefined
                           : `${pad(row.previousNumber, diff.digits)}  `}
@@ -532,7 +643,10 @@
                         >{:else}{segment.text}{/if}{/each}{#if isSplit && !row.text.trim()}<br
                           class:bx--diff-viewer__blank={true}
                         />{/if}</span
-                      >{#if !line.isTwin}{"\n"}{/if}{/each}</code
+                      >{#if !line.isTwin}{"\n"}{/if}{:else}<span
+                        class:bx--diff-viewer__space={true}
+                        style:block-size={toCssLength(line.height)}
+                      ></span>{"\n"}{/if}{/each}</code
                     ></pre>
                 {:else}
                   <div
@@ -540,6 +654,7 @@
                     class:bx--diff-viewer__details--old={part.side === "old"}
                     class:bx--diff-viewer__details--first={part.isFirst}
                     style:grid-row={part.place}
+                    data-key={part.unit}
                   >
                     {#each part.items as { key, item } (key)}
                       <div

@@ -136,6 +136,7 @@
   ],
   "date-picker.html": ["draws other boxes in RTL"],
   "diff-viewer-details.html": ["bx--diff-viewer__details"],
+  "diff-viewer-long.html": ["bx--diff-viewer__lines"],
   "disabled-fields.html": ["bx--btn", "bx--text-input", "pre"],
   "disabled-icons.html": ["bx--overflow-menu-options"],
   "due-line.html": [
