@@ -55,6 +55,23 @@
   </DatePicker>
 </div>
 
+<div data-testid="fluid-date-picker-range-invalid-warn">
+  <DatePicker fluid datePickerType="range">
+    <DatePickerInput
+      labelText="Start date"
+      placeholder="mm/dd/yyyy"
+      invalid
+      invalidText="Choose a date after the end of the contract"
+    />
+    <DatePickerInput
+      labelText="End date"
+      placeholder="mm/dd/yyyy"
+      warn
+      warnText="Holiday"
+    />
+  </DatePicker>
+</div>
+
 <div data-testid="fluid-date-picker-range-warn">
   <DatePicker fluid datePickerType="range">
     <DatePickerInput

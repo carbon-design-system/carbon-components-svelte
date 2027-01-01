@@ -207,3 +207,19 @@ test("forced colors: each cell of a fluid range with a warning has an edge", asy
   expect(edges).toEqual(["1px solid", "1px solid"]);
   await context.close();
 });
+
+test("the messages of a fluid range start on one line", async ({ page }) => {
+  await page.goto("/fluid-date-picker.html");
+  const messages = await page
+    .getByTestId("fluid-date-picker-range-invalid-warn")
+    .locator(".bx--form-requirement")
+    .evaluateAll((nodes) =>
+      nodes.map((node) => {
+        const { top, height } = node.getBoundingClientRect();
+        return { top, height };
+      }),
+    );
+  expect(messages).toHaveLength(2);
+  expect(messages[0].height).toBeGreaterThan(messages[1].height);
+  expect(messages[0].top).toBe(messages[1].top);
+});

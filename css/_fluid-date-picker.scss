@@ -49,6 +49,11 @@
     white-space: normal;
   }
 
+  // A cell is as tall as the other one, whose message can have more lines.
+  .#{$prefix}--date-picker--fluid .#{$prefix}--date-picker-container {
+    justify-content: flex-start;
+  }
+
   // Stretch every layer so underline and warn divider span the full field.
   .#{$prefix}--date-picker--fluid .#{$prefix}--date-picker-container,
   .#{$prefix}--date-picker--fluid .#{$prefix}--date-picker-input__wrapper {
