@@ -146,6 +146,15 @@
         </ToolbarContent>
       </Toolbar>
     {/each}
+    <h2>Group with a size of its own</h2>
+    <Toolbar size="xs">
+      <ToolbarContent>
+        <InputGroup size="sm" hideLegend legendText="Rate" data-testid="group">
+          <TextInput hideLabel labelText="Rate" placeholder="Rate" />
+          <Button kind="tertiary">Set</Button>
+        </InputGroup>
+      </ToolbarContent>
+    </Toolbar>
   </div>
 </div>
 
