@@ -22,6 +22,10 @@ export type StockIndicator = {
   slow?: number;
   signal?: number;
   label?: string;
+  /** The line of `"rsi"`, or the one of `"macd"` its signal line follows. */
+  color?: VizColor;
+  /** The signal line of `"macd"`. */
+  signalColor?: VizColor;
 };
 
 /** What the names of the lines beside a middle one end in. */
