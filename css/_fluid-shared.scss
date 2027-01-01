@@ -21,7 +21,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   block-size: to-rem(16px);
-  #{$size}: calc(100% - to-rem(32px));
+  #{$size}: calc(100% - to-rem(32px) - var(--ccs-fluid-label-end, 0px));
   inset-block-start: to-rem(13px);
   @include ccs-inset-inline($start: $carbon--spacing-05);
 }

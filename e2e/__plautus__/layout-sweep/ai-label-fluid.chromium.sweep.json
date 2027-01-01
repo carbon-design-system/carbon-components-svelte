@@ -1,0 +1,30 @@
+[
+  {
+    "variant": "1280",
+    "rule": "focus",
+    "kind": "faint focus",
+    "path": "div[data-testid=\"label\"] > div.bx--form-item.bx--text-area--fluid:nth-of-type(2) > div.bx--text-area__wrapper.bx--text-area__wrapper--ai-label:nth-of-type(2) > textarea.bx--text-area",
+    "message": "div[data-testid=\"label\"] > div.bx--form-item.bx--text-area--fluid:nth-of-type(2) > div.bx--text-area__wrapper.bx--text-area__wrapper--ai-label:nth-of-type(2) > textarea.bx--text-area: focus shows a border rgba(0, 0, 0, 0) where it was #4589ff, 1.00:1, under 3:1"
+  },
+  {
+    "variant": "1280",
+    "rule": "focus",
+    "kind": "faint focus",
+    "path": "div[data-testid=\"revert\"] > div.bx--form-item.bx--text-area--fluid:nth-of-type(2) > div.bx--text-area__wrapper:nth-of-type(2) > textarea.bx--text-area",
+    "message": "div[data-testid=\"revert\"] > div.bx--form-item.bx--text-area--fluid:nth-of-type(2) > div.bx--text-area__wrapper:nth-of-type(2) > textarea.bx--text-area: focus shows a border rgba(0, 0, 0, 0) where it was #8d8d8d, 1.00:1, under 3:1"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--multi-select.bx--list-box--ai-label > div.bx--list-box__field--wrapper:nth-of-type(2) > button.bx--list-box__field > div.bx--tag.bx--tag--filter:nth-of-type(1)",
+    "message": "div.bx--multi-select.bx--list-box--ai-label > div.bx--list-box__field--wrapper:nth-of-type(2) > button.bx--list-box__field > div.bx--tag.bx--tag--filter:nth-of-type(1): 1px outline inside 1px outline div.bx--multi-select__wrapper.bx--list-box__wrapper:nth-of-type(8) > div.bx--multi-select.bx--list-box--ai-label > div.bx--list-box__field--wrapper:nth-of-type(2) > button.bx--list-box__field, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--multi-select.bx--multi-select--selected > div.bx--list-box__field--wrapper:nth-of-type(2) > button.bx--list-box__field > div.bx--tag.bx--tag--filter:nth-of-type(1)",
+    "message": "div.bx--multi-select.bx--multi-select--selected > div.bx--list-box__field--wrapper:nth-of-type(2) > button.bx--list-box__field > div.bx--tag.bx--tag--filter:nth-of-type(1): 1px outline inside 1px outline div.bx--multi-select__wrapper.bx--list-box__wrapper:nth-of-type(8) > div.bx--multi-select.bx--multi-select--selected > div.bx--list-box__field--wrapper:nth-of-type(2) > button.bx--list-box__field, both on rgb(255, 255, 255)"
+  }
+]
