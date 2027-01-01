@@ -81,6 +81,14 @@ The log filters again when it gets another function, not when a variable in the 
 
 <FileSource src="/framed/LogViewer/LogViewerFilter" />
 
+## Equal lines
+
+Set `collapseRepeats` to `true` to show equal items after each other as one row, with their number before the text. They have the same `text`, `level` and `source`. Their `id`, `number` and `time` can differ: the row has those of the first one, and the tooltip of the number says when the last one came. Press the number to show each of them.
+
+<FileSource src="/framed/LogViewer/LogViewerRepeats" />
+
+Only what shows counts, so lines that a `filter` or `minLevel` brings together can become one row. All the lines still count in `levelCounts`, `selectedItems`, `getText` and the button with the number of new lines. In `matches`, a closed row is one match. A `selection` or `currentMatch` that is one of its later lines opens it.
+
 ## Link, range and copy
 
 Give an item an `id`, and its `number` or its `time` becomes a button that marks it. A press with <DocKbd label="Shift" /> marks from the entry pressed first up to there, and a press on a marked entry takes the mark away. The `number` stays with its item when older ones are dropped. An item with an `id` and neither a `number` nor a `time` has no button, so only the page can mark it.
