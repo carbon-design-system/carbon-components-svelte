@@ -12,7 +12,9 @@ $lists: ".#{$prefix}--form-section__fields, .#{$prefix}--field-repeater__list--s
 $fields: ":is(#{$lists}, :is(#{$lists}) > .#{$prefix}--changed-field)";
 $field: ":is(.#{$prefix}--form-item, .#{$prefix}--list-box__wrapper, .#{$prefix}--search-wrapper, .#{$prefix}--tile-group, .#{$prefix}--input-group)";
 // The last field has nothing under it to keep in place.
-$keeps-message-space: "[data-keeps-message-space] *, .#{$prefix}--form-section:last-child > * > * > :last-child *, .#{$prefix}--field-repeater__fields > :last-child *";
+$last-field: ":is(#{$field}, .#{$prefix}--changed-field):last-child";
+$last-in: ":is(.#{$prefix}--form-section:last-child > * > *, .#{$prefix}--field-repeater__fields)";
+$keeps-message-space: "[data-keeps-message-space] *, #{$last-in} > #{$last-field} *";
 $message-space: var(--ccs-message-space, #{$carbon--spacing-06});
 
 /// FormSection: the title of a group of fields, and the space between them
