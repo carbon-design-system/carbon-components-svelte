@@ -585,7 +585,8 @@ $ai-label-sizes: (
     content: none;
   }
 
-  .#{$prefix}--list-box--clearable .#{$prefix}--list-box__inner-wrapper--decorator {
+  .#{$prefix}--list-box--clearable:where(:not(.#{$prefix}--list-box__wrapper--fluid *))
+    .#{$prefix}--list-box__inner-wrapper--decorator {
     @include ccs-inset-inline($end: to-rem(82px));
   }
 

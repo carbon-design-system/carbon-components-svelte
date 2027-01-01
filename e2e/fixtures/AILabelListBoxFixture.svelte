@@ -93,6 +93,18 @@
   </ComboBox>
 </div>
 
+<div data-testid="dropdown-fluid">
+  <Dropdown fluid clearable labelText="Contact" selectedId="email" {items}>
+    <AILabel slot="decorator" />
+  </Dropdown>
+</div>
+
+<div data-testid="combobox-fluid">
+  <ComboBox fluid labelText="Contact" selectedId="email" {items}>
+    <AILabel slot="decorator" />
+  </ComboBox>
+</div>
+
 <!-- The revert button is wider than the label it replaces. -->
 <div data-testid="text-input">
   <TextInput labelText="Incident title" value="Database failover">
