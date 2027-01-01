@@ -7,3 +7,9 @@ export function scrollBelow(
   target: HTMLElement,
   block: "center" | "nearest",
 ): void;
+
+/**
+ * Scroll what the keyboard has just focused out from under a sticky `header`,
+ * which the browser doesn't know about.
+ */
+export function uncoverFocus(header: HTMLElement, target: Element): void;

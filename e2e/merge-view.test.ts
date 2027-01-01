@@ -83,3 +83,29 @@ test("the header of each file sticks in the place of the one before", async ({
   expect(box?.y).toBeGreaterThanOrEqual(bar?.height ?? 0);
   expect(box?.y).toBeLessThan(360);
 });
+
+test("Shift+Tab goes to a button below the sticky header", async ({ page }) => {
+  await page.setViewportSize({ width: 900, height: 240 });
+  await page.goto("/merge-view.html");
+  const diff = page.locator(".bx--merge-view");
+  const buttons = diff.locator(".bx--diff-viewer__lines button");
+  const last = (await buttons.count()) - 1;
+  await buttons.nth(last).focus();
+  for (let i = last - 1; i >= 0; i--) {
+    // eslint-disable-next-line no-await-in-loop -- one press after the other
+    await page.keyboard.press("Shift+Tab");
+    // eslint-disable-next-line no-await-in-loop -- one press after the other
+    await expect(buttons.nth(i)).toBeFocused();
+    // eslint-disable-next-line no-await-in-loop -- one press after the other
+    const gap = await buttons.nth(i).evaluate((button) => {
+      const header = button
+        .closest(".bx--diff-viewer")
+        ?.querySelector(".bx--diff-viewer__header");
+      return (
+        button.getBoundingClientRect().top -
+        (header?.getBoundingClientRect().bottom ?? 0)
+      );
+    });
+    expect(gap).toBeGreaterThanOrEqual(0);
+  }
+});
