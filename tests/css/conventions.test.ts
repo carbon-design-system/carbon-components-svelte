@@ -754,6 +754,22 @@ describe("hand-authored conventions (partials and patch blocks)", () => {
     expect(found).toEqual([]);
   });
 
+  it("guards the hover rules of the chart partials", () => {
+    const unguarded = scssFiles(join(CSS_DIR, "viz"))
+      .filter(
+        (file) =>
+          unguardedHover(readFileSync(file, "utf8").split("\n")).length > 0,
+      )
+      .map((file) => file.slice(CSS_DIR.length + 1))
+      .sort();
+    // They write a guarded hover in system colors, which does nothing alone.
+    expect(unguarded).toEqual([
+      "viz/_gantt-chart.scss",
+      "viz/_status-grid.scss",
+      "viz/_upset-plot.scss",
+    ]);
+  });
+
   it("flags a :has() the baseline can't invalidate", () => {
     expect(
       unsafeHas([

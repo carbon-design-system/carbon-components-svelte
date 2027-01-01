@@ -73,8 +73,10 @@
     cursor: pointer;
   }
 
-  .#{$prefix}--viz-winloss--selectable .#{$prefix}--viz-winloss__result:hover {
-    opacity: 0.7;
+  @media (any-hover: hover) {
+    .#{$prefix}--viz-winloss--selectable .#{$prefix}--viz-winloss__result:hover {
+      opacity: 0.7;
+    }
   }
 
   .#{$prefix}--viz-winloss__result--selected {

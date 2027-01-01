@@ -72,8 +72,10 @@
     cursor: pointer;
   }
 
-  .#{$prefix}--viz-uptime--selectable .#{$prefix}--viz-uptime__period:hover {
-    opacity: 0.7;
+  @media (any-hover: hover) {
+    .#{$prefix}--viz-uptime--selectable .#{$prefix}--viz-uptime__period:hover {
+      opacity: 0.7;
+    }
   }
 
   .#{$prefix}--viz-uptime__period--selected {
