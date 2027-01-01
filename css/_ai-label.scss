@@ -18,6 +18,16 @@ $ai-label-sizes: (
   xl: (64px, 20px, 26px),
 );
 
+/// Revert button as a 24px square
+/// @access private
+/// @group components
+@mixin ai-label-revert-small {
+  width: to-rem(24px);
+  height: to-rem(24px);
+  min-height: to-rem(24px);
+  padding: to-rem(3px);
+}
+
 /// AILabel button, explanation callout, and revert button
 /// @access private
 /// @group components
@@ -305,10 +315,7 @@ $ai-label-sizes: (
 
   // Revert button: a 24px square in extra-small fields
   .#{$prefix}--ai-label--field-xs .#{$prefix}--ai-label__revert {
-    width: to-rem(24px);
-    height: to-rem(24px);
-    min-height: to-rem(24px);
-    padding: to-rem(3px);
+    @include ai-label-revert-small;
   }
 
   // The undo arrow points back, to the inline start.
@@ -412,6 +419,17 @@ $ai-label-sizes: (
     top: to-rem(13px);
     bottom: auto;
     @include ccs-inset-inline($end: $carbon--spacing-05);
+
+    // Centered on the 16px label it replaces. A larger button covers the
+    // arrow and the clear button on the row below.
+    .#{$prefix}--ai-label--revert {
+      margin: to-rem(-4px);
+      transform: none;
+    }
+
+    .#{$prefix}--ai-label__revert {
+      @include ai-label-revert-small;
+    }
   }
 
   // The field's label shares that row, and ends before the decorator.

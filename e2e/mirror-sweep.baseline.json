@@ -7,7 +7,6 @@
   ],
   "action-bar-flush.html": ["strong"],
   "activity-feed.html": ["span"],
-  "ai-label-fluid.html": ["bx--ai-label"],
   "ai-label-list-box.html": ["bx--ai-label"],
   "ai-label.html": ["bx--ai-label", "bx--tag__decorator"],
   "bidi-names.html": [
