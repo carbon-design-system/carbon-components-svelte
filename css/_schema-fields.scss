@@ -22,6 +22,9 @@
     }
 
     > .#{$prefix}--form__helper-text {
+      @include type-style("body-compact-01");
+
+      max-inline-size: none;
       margin-block: (-$carbon--spacing-04) $carbon--spacing-05;
     }
   }
