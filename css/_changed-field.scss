@@ -150,9 +150,11 @@
     }
 
     // A group can be so high that it takes the space of the row, so it has its
-    // own at all times.
+    // own at all times, and so has a field with tags.
     .#{$prefix}--form-row__fields--lines
-      > .#{$prefix}--changed-field:has(> .#{$prefix}--form-item > fieldset) {
+      > .#{$prefix}--changed-field:has(> .#{$prefix}--form-item > fieldset, > .#{$prefix}--list-box__wrapper > .#{$prefix}--multi-select__tags) {
+      --ccs-form-row-message-space: 0;
+
       display: block;
       align-self: start;
       padding-block-end: $carbon--spacing-07;
@@ -171,7 +173,7 @@
     .#{$prefix}--form-row__fields--lines
       > .#{$prefix}--changed-field--changed {
       .#{$prefix}--form__helper-text,
-      .#{$prefix}--form-requirement {
+      :is([class*="__validation-msg"], .#{$prefix}--form-requirement):where(:not([class*="__validation-msg"] > *)) {
         position: relative;
 
         &::before {

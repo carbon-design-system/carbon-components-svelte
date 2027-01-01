@@ -9,6 +9,15 @@ $lines: minmax(min-content, 0) minmax(min-content, 0);
 // Under it, two fields side by side are too narrow to type in.
 $form-row-stack-width: to-rem(416px);
 
+// An open list that fills a phone has lines of its own. The `:where()` keeps
+// these rules as weak as the ones for other fields.
+$form-row-not-sheet: ":where(:not(.#{$prefix}--list-box__wrapper--sheet))";
+
+// Tags stand under the message, so their field has lines of its own.
+$form-row-tags: ".#{$prefix}--list-box__wrapper#{$form-row-not-sheet}:has(> .#{$prefix}--multi-select__tags)";
+
+$form-row-message-space: var(--ccs-message-space, #{$carbon--spacing-06});
+
 /// FormRow: fields side by side on shared lines
 /// @access private
 /// @group components
@@ -80,7 +89,7 @@ $form-row-stack-width: to-rem(416px);
     .#{$prefix}--form-row__fields--lines > .#{$prefix}--changed-field {
       // A field, and the elements in it that hold its label and message.
       > .#{$prefix}--form-item:not(.#{$prefix}--file-uploader):not(:has(> fieldset)),
-      > .#{$prefix}--list-box__wrapper,
+      > .#{$prefix}--list-box__wrapper#{$form-row-not-sheet}:where(:not(:has(> .#{$prefix}--multi-select__tags))),
       > .#{$prefix}--form-item > .#{$prefix}--select:not(.#{$prefix}--skeleton),
       > .#{$prefix}--form-item > .#{$prefix}--number:not(.#{$prefix}--skeleton),
       > .#{$prefix}--form-item > .#{$prefix}--date-picker,
@@ -105,7 +114,7 @@ $form-row-stack-width: to-rem(416px);
 
       // The field.
       > .#{$prefix}--form-item > *,
-      > .#{$prefix}--list-box__wrapper > *,
+      > .#{$prefix}--list-box__wrapper#{$form-row-not-sheet} > *,
       > .#{$prefix}--form-item > .#{$prefix}--select:not(.#{$prefix}--skeleton) > *,
       > .#{$prefix}--form-item > .#{$prefix}--number:not(.#{$prefix}--skeleton) > *,
       .#{$prefix}--date-picker-container > *,
@@ -118,7 +127,7 @@ $form-row-stack-width: to-rem(416px);
         inline-size: 100%;
       }
 
-      > * > .#{$prefix}--label,
+      > #{$form-row-not-sheet} > .#{$prefix}--label,
       > .#{$prefix}--form-item > .#{$prefix}--select:not(.#{$prefix}--skeleton) > .#{$prefix}--label,
       > .#{$prefix}--form-item > .#{$prefix}--number:not(.#{$prefix}--skeleton) > .#{$prefix}--label,
       .#{$prefix}--date-picker-container > .#{$prefix}--label,
@@ -214,11 +223,41 @@ $form-row-stack-width: to-rem(416px);
 
     // A fieldset can't share the lines with its legend. A group can be higher
     // than a field and the space of the row, so it brings its own space.
+    .#{$prefix}--form-row__fields--lines > #{$form-row-tags},
     .#{$prefix}--form-row__fields--lines > .#{$prefix}--form-item:has(> fieldset) {
+      --ccs-form-row-message-space: 0;
+
+      inline-size: 100%;
       padding-block-end: var(--ccs-form-row-space, #{$carbon--spacing-07});
 
       > fieldset {
         inline-size: 100%;
+      }
+    }
+
+    // An error uses that space. `messageSpace` marks the element around an error
+    // that takes the place of a helper text.
+    .#{$prefix}--form-row__fields--lines,
+    .#{$prefix}--form-row__fields--lines > .#{$prefix}--changed-field {
+      > .#{$prefix}--form-item:not([data-keeps-message-space]) > fieldset {
+        &.#{$prefix}--checkbox-group {
+          --ccs-message-start: 0px;
+        }
+
+        > [class*="__validation-msg"] {
+          min-block-size: calc(#{$form-row-message-space} - var(--ccs-message-start, #{$carbon--spacing-02}));
+          margin-block-end: calc(var(--ccs-radio-row-gap, 0px) - #{$form-row-message-space});
+        }
+
+        &:is(.#{$prefix}--radio-button-group--invalid, .#{$prefix}--radio-button-group--warning) {
+          margin-block-end: calc(-1 * var(--ccs-radio-row-gap));
+        }
+      }
+
+      > .#{$prefix}--list-box__wrapper:not([data-keeps-message-space])
+        > .#{$prefix}--form-requirement
+        ~ .#{$prefix}--multi-select__tags {
+        margin-block-end: calc(-1 * min(#{to-rem(20px)}, #{$form-row-message-space}));
       }
     }
 
@@ -228,7 +267,7 @@ $form-row-stack-width: to-rem(416px);
 
     // A minimum here would make the line of the label higher. The group keeps
     // the line of the message instead.
-    .#{$prefix}--form-row__fields--with-helper:has(fieldset) {
+    .#{$prefix}--form-row__fields--with-helper:has(fieldset, .#{$prefix}--multi-select__tags) {
       grid-auto-rows: $lines minmax(min-content, auto) $carbon--spacing-07;
     }
 

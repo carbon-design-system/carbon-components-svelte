@@ -1,6 +1,7 @@
 <script lang="ts">
   import {
     Button,
+    ChangedField,
     Checkbox,
     CheckboxGroup,
     ComboBox,
@@ -11,6 +12,7 @@
     FormItem,
     FormRow,
     FormSection,
+    matchWords,
     MultiSelect,
     NumberInput,
     PasswordInput,
@@ -29,6 +31,7 @@
   const layout = params.has("side") ? "side" : undefined;
   const maxWidth = params.has("narrow") ? "22rem" : undefined;
   let invalid = false;
+  $: one = { invalid, invalidText: "Choose one." };
   const long = {
     invalid: true,
     invalidText: "Choose a value that no other server has. ".repeat(6),
@@ -152,6 +155,67 @@
         </CheckboxGroup>
       </FormRow>
       <TextInput labelText="After" />
+    </FormSection>
+  {/if}
+  {#if params.has("tags")}
+    <FormSection titleText="Tags and groups">
+      <FormRow columns={2} data-testid="tags">
+        <MultiSelect
+          labelText="Teams"
+          label="Choose"
+          items={people}
+          selectedIds={[0, 1]}
+          selectionDisplay="tags"
+          {...one}
+        />
+        <TextInput labelText="Beside the teams" />
+        <CheckboxGroup legendText="Who gets it" {...one}>
+          <Checkbox labelText="Owners" value="owners" />
+        </CheckboxGroup>
+        <TextInput labelText="Beside the checks" />
+        <RadioButtonGroup legendText="Format" {...one}>
+          <RadioButton labelText="PDF" value="pdf" />
+        </RadioButtonGroup>
+        <TextInput labelText="Beside the format" />
+        <ChangedField changed savedText="Nobody" {invalid}>
+          <CheckboxGroup legendText="Approvers" {...one}>
+            <Checkbox labelText="Finance" value="finance" />
+          </CheckboxGroup>
+        </ChangedField>
+      </FormRow>
+      <TextInput labelText="After the tags" />
+    </FormSection>
+  {/if}
+  {#if params.has("sheet")}
+    <FormSection titleText="Lists that fill a phone">
+      <FormRow>
+        <Dropdown
+          fullScreen
+          search={matchWords}
+          labelText="Crane"
+          label="Choose"
+          items={people}
+        />
+        <MultiSelect
+          fullScreen
+          filterable
+          selectionDisplay="tags"
+          labelText="Approvers"
+          placeholder="Choose"
+          helperText="Two or more"
+          items={people}
+          selectedIds={[0, 1]}
+        />
+        <ChangedField changed savedText="Nobody">
+          <MultiSelect
+            fullScreen
+            filterable
+            labelText="Readers"
+            placeholder="Choose"
+            items={people}
+          />
+        </ChangedField>
+      </FormRow>
     </FormSection>
   {/if}
   {#if params.has("groups")}
