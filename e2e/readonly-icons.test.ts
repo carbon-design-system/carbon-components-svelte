@@ -42,3 +42,29 @@ test("read-only field icons contrast with the field in every theme", async ({
     }
   }
 });
+
+// A clear button that does nothing has to look it.
+for (const forcedColors of ["none", "active"] as const) {
+  test(`a read-only Dropdown grays its clear button as ComboBox does, forced colors ${forcedColors}`, async ({
+    page,
+    browserName,
+  }) => {
+    test.skip(
+      forcedColors === "active" && browserName === "webkit",
+      "WebKit does not force colors",
+    );
+    await page.emulateMedia({ forcedColors });
+    await page.goto("/readonly-icons.html");
+    const look = (id: string) =>
+      page
+        .getByTestId(id)
+        .locator(".bx--list-box__selection")
+        .evaluate((button) => ({
+          cursor: getComputedStyle(button).cursor,
+          fill: getComputedStyle(button.querySelector("svg") ?? button).fill,
+        }));
+    expect(await look("readonly-dropdown")).toEqual(
+      await look("readonly-combo-box"),
+    );
+  });
+}
