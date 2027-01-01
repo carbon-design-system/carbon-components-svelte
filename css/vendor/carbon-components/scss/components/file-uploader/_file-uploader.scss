@@ -19,6 +19,7 @@
 /// @group file-uploader
 @mixin file-uploader {
   .#{$prefix}--file {
+    position: relative; // ccs: keeps its hidden texts in a scroll box
     width: 100%;
   }
 
@@ -275,6 +276,7 @@
   }
 
   .#{$prefix}--file__state-container {
+    position: relative; // ccs: keeps its hidden texts in a scroll box
     display: flex;
     min-width: 1.5rem;
     align-items: center;
@@ -372,6 +374,7 @@
 // Name and optional size stack in one grid cell, and the group owns the
 // inset. `min-width: 0` lets the name's ellipsis apply.
 .#{$prefix}--file-filename-group {
+  position: relative;
   display: flex;
   min-width: 0;
   flex-direction: column;

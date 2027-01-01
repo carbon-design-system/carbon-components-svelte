@@ -20,6 +20,15 @@
     color: $text-inverse;
   }
 
+  // In the flow, without a width. Out of it, the text would be placed relative
+  // to the page, and a positioned avatar would cover a sticky bar above it.
+  .#{$prefix}--user-avatar > .#{$prefix}--visually-hidden {
+    position: static;
+    flex: none;
+    margin-inline-start: -1px;
+    clip-path: inset(50%);
+  }
+
   .#{$prefix}--user-avatar svg {
     color: $icon-inverse;
   }

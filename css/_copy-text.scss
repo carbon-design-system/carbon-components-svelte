@@ -10,6 +10,7 @@
   // of the value in the paragraph's direction. Without it, an LTR value in
   // an RTL line followed by LTR text pulls the button to the far side.
   .#{$prefix}--copy-text {
+    position: relative;
     unicode-bidi: isolate;
   }
 

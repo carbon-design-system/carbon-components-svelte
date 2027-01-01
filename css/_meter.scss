@@ -11,6 +11,7 @@
 /// @group components
 @mixin meter {
   .#{$prefix}--meter {
+    position: relative;
     display: flex;
     flex-direction: column;
     gap: $carbon--spacing-03;

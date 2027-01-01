@@ -32,6 +32,10 @@
     row-gap: var(--ccs-radio-row-gap);
   }
 
+  .#{$prefix}--radio-button-wrapper {
+    position: relative; // ccs: keeps its hidden texts in a scroll box
+  }
+
   // Remove spacing above collection of radio buttons if label is present
   .#{$prefix}--label + .#{$prefix}--form-item .#{$prefix}--radio-button-group {
     margin-top: 0;
