@@ -3,6 +3,7 @@
 @import "carbon-components/scss/globals/scss/functions";
 @import "carbon-components/scss/globals/scss/typography";
 @import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+@import "./text-tokens";
 
 /// PromptInput: the composer for an AI conversation. One surface holds the
 /// attachments, a text area that grows with the message, and a toolbar with
@@ -291,7 +292,7 @@
   }
 
   .#{$prefix}--prompt-input__chip--error .#{$prefix}--prompt-input__chip-meta {
-    color: $text-error;
+    color: ccs-text-color("text-error-on-selected");
   }
 
   // The remove button is a ghost Button; it keeps its size as the name
