@@ -35,7 +35,7 @@
     padding-inline: $carbon--spacing-05;
     // z-index only takes effect once Box sets position: sticky; harmless
     // (no-op) on the default static position.
-    z-index: 2;
+    z-index: z("page-header");
   }
 
   .#{$prefix}--page-header__content {

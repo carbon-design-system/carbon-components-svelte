@@ -653,6 +653,11 @@
     outline-offset: 0;
   }
 
+  .#{$prefix}--table-toolbar--sticky
+    ~ .#{$prefix}--data-table_inner-container:focus {
+    z-index: z('sticky-bar');
+  }
+
   .#{$prefix}--data-table_inner-container:focus:not(:focus-visible) {
     outline: none;
   }

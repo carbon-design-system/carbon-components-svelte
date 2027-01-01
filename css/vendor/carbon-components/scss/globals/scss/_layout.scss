@@ -21,6 +21,10 @@ $z-indexes: (
   overlay: 6000,
   floating: 6000,
   footer: 5000,
+  // ccs: bars that stick while a page scrolls. Content goes up to 10, as the
+  // copy button of a code snippet, and passes under them.
+  page-header: 12,
+  sticky-bar: 11,
   hidden: - 1,
   overflowHidden: - 1
 );

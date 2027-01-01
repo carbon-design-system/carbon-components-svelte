@@ -127,3 +127,32 @@ test.describe("sticky stacked offsets", () => {
     expect(now.header?.top).toBe(now.toolbar?.bottom);
   });
 });
+
+test("content passes under every sticky bar", async ({ page }) => {
+  await page.goto("/sticky-stack.html?sections");
+  await expect(page.getByTestId("actions")).toBeVisible();
+  const covered = await page.evaluate(async () => {
+    const found = new Set<string>();
+    const bars = ["page-header", "toolbar", "actions"].map(
+      (id) => document.querySelector(`[data-testid="${id}"]`) as Element,
+    );
+    for (let y = 0; y < document.documentElement.scrollHeight; y += 8) {
+      window.scrollTo(0, y);
+      // eslint-disable-next-line no-await-in-loop -- one position at a time
+      await new Promise(requestAnimationFrame);
+      for (const bar of bars) {
+        const box = bar.getBoundingClientRect();
+        for (let x = 8; x < box.width; x += 24) {
+          const top = document.elementFromPoint(x, box.top + box.height / 2);
+          const above =
+            top && !bar.contains(top) && !bars.some((b) => b.contains(top));
+          if (above && !top.closest(".bx--header")) {
+            found.add(`${top.className} over ${bar.className}`);
+          }
+        }
+      }
+    }
+    return [...found];
+  });
+  expect(covered).toEqual([]);
+});
