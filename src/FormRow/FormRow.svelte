@@ -22,6 +22,7 @@
 
   import { getContext, onMount } from "svelte";
   import { FORM_CONTEXT_KEY } from "../constants/context-keys.js";
+  import { messageSpace } from "../utils/message-space.js";
 
   const fluid = !!getContext(FORM_CONTEXT_KEY)?.isFluid;
 
@@ -43,6 +44,7 @@
 <div class:bx--form-row={true} {...$$restProps}>
   <div
     bind:this={fieldsRef}
+    use:messageSpace
     class:bx--form-row__fields={true}
     class:bx--form-row__fields--lines={!fluid}
     class:bx--form-row__fields--fluid={fluid}

@@ -1,4 +1,4 @@
-import type { Page } from "statius/test";
+import { type Locator, type Page, test as phone } from "statius/test";
 import { expect, test } from "./helpers/host";
 import { parity } from "./helpers/parity";
 
@@ -62,6 +62,36 @@ test.describe("FormRow", () => {
 
     expect(await distance()).toBe(before);
   });
+
+  for (const width of [360, 800]) {
+    test(`an error of a group or over tags moves nothing, ${width}px`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 1400 });
+      await page.goto("/form-row.html?tags");
+      const row = page.getByTestId("tags");
+      const tops = () =>
+        row.evaluate((node) => {
+          const start = node.getBoundingClientRect().top;
+          const labels = node.parentElement?.querySelectorAll(
+            "label.bx--label, legend",
+          );
+          return Array.from(labels ?? [], (label) => [
+            label.textContent?.trim(),
+            Math.round(label.getBoundingClientRect().top - start),
+          ]);
+        });
+      const before = await tops();
+      expect(before).toHaveLength(8);
+      const field = await boxOf(page, "tags", ".bx--list-box");
+      const tags = await boxOf(page, "tags", ".bx--multi-select__tags");
+      expect(tags.y).toBeGreaterThanOrEqual(bottom(field));
+
+      await page.getByRole("button", { name: "Create" }).click();
+      await expect(row.getByText("Choose one.").first()).toBeVisible();
+      expect(await tops()).toEqual(before);
+    });
+  }
 
   test("puts each message under its field", async ({ page }) => {
     await page.goto("/form-row.html?messages");
@@ -195,4 +225,49 @@ test.describe("FormRow", () => {
     await page.goto("/form-row.html?side");
     await parity(page).toHold("axe", { include: "#app" });
   });
+});
+
+phone.describe("FormRow on a phone", () => {
+  phone.use({
+    hasTouch: true,
+    isMobile: true,
+    viewport: { width: 390, height: 700 },
+  });
+
+  phone(
+    "a list that fills the screen keeps its own lines",
+    async ({ page }) => {
+      await page.goto("/form-row.html?sheet");
+      const sheet = page.locator(".bx--list-box__wrapper--sheet");
+      const layout = () =>
+        sheet.evaluate((node) => {
+          const top = (selector: string) => {
+            const part = node.querySelector(selector);
+            return part && part.getBoundingClientRect().top;
+          };
+          const label = node.querySelector(":scope > label");
+          const box = label?.getBoundingClientRect();
+          return {
+            field: top(":scope > .bx--list-box"),
+            label: box && (box.top + box.bottom) / 2,
+            bottom: getComputedStyle(node).paddingBottom,
+          };
+        });
+      const open = async (field: Locator) => {
+        await field.tap();
+        await expect(sheet).toHaveCount(1);
+        const found = await layout();
+        await page.keyboard.press("Escape");
+        await expect(sheet).toHaveCount(0);
+        return found;
+      };
+      const right = { field: 48, label: 24, bottom: "0px" };
+      const crane = page.getByLabel("Crane", { exact: true });
+      expect.soft(await open(crane), "Dropdown").toEqual(right);
+      const approvers = page.getByRole("combobox", { name: "Approvers" });
+      expect.soft(await open(approvers), "with tags").toEqual(right);
+      const readers = page.getByRole("combobox", { name: "Readers" });
+      expect.soft(await open(readers), "ChangedField").toEqual(right);
+    },
+  );
 });
