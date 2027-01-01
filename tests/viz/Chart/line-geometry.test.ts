@@ -1,4 +1,3 @@
-import { describe, expect, it } from "vitest";
 import { buildLinePath } from "../../../src/viz/Chart/line-geometry.js";
 import type {
   ChartGroup,
@@ -71,7 +70,7 @@ describe("buildLinePath zoom downsampling", () => {
     expect(countCommands(zoomed)).toBe(budget);
   });
 
-  it("keeps every in-window point plus neighbors when zoomed inside budget", () => {
+  it("keeps all in-window points and neighbors when zoomed inside budget", () => {
     const zoomed = buildLinePath(group, makeScales([19_000, 20_000]), {
       budget,
     });
@@ -81,7 +80,7 @@ describe("buildLinePath zoom downsampling", () => {
     expect(zoomed).toContain(",20");
   });
 
-  it("keeps a segment crossing the zoomed window when no datum falls inside", () => {
+  it("keeps a crossing segment when no datum falls inside the window", () => {
     const sparse = makeGroup(
       Array.from({ length: 100 }, (_, i) => i * 100),
       Array.from({ length: 100 }, (_, i) => i),
