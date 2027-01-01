@@ -30,9 +30,7 @@
       @include type-style('body-compact-01');
     }
 
-    .#{$prefix}--label,
-    .#{$prefix}--form__helper-text,
-    .#{$prefix}--form-requirement {
+    .#{$prefix}--label {
       margin: 0;
     }
 
