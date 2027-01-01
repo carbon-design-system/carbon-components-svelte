@@ -196,6 +196,7 @@
         <MicroFunnel {stages} variant="completion" />
       </Stack>
       <MicroHistogram {values} marker={9} label="Latency spread" />
+      <MicroHistogram {values} marker={[4, 9]} label="Latency filter" />
       <HeatStrip values={[...values, null, 2]} label="Traffic by hour" />
       <WinLoss
         data={[1, 1, 1, -1, 0]}

@@ -22,9 +22,10 @@
   export let domain = undefined;
 
   /**
-   * Specify a value to mark, such as the current reading.
-   * Drawn as a tick, and the bin that holds it is emphasized.
-   * @type {number | null | undefined}
+   * Specify a value to mark, such as the current reading, or a range, such as
+   * that of a filter. `null` is an open end, so `[500, null]` is from 500 on.
+   * Drawn as a tick, or one at each end, and the bins it holds are emphasized.
+   * @type {number | readonly [low: number | null, high: number | null] | null | undefined}
    */
   export let marker = undefined;
 
@@ -74,7 +75,7 @@
 
   import { bin } from "../utils/bin.js";
   import { resolveFormat } from "../utils/format-compact.js";
-  import { getHistogramGeometry } from "../utils/histogram.js";
+  import { getHistogramGeometry, markedRange } from "../utils/histogram.js";
   import { vizColor } from "../utils/tokens.js";
 
   $: counted =
@@ -90,15 +91,28 @@
       geometry.bars.length > 0
         ? `${words.range} ${formatValue(geometry.domain[0])}–${formatValue(geometry.domain[1])}`
         : "",
-      geometry.markerPct === null
+      geometry.markers.length === 0
         ? ""
-        : `${words.marker} ${formatValue(Number(marker))}`,
+        : `${words.marker} ${writeMarker(marker, formatValue)}`,
     ]
       .filter(Boolean)
       .join(", "),
   ]
     .filter(Boolean)
     .join(": ");
+
+  /**
+   * @param {typeof marker} mark
+   * @param {(value: number) => string} write
+   */
+  function writeMarker(mark, write) {
+    const range = markedRange(mark);
+    if (range === null) return write(Number(mark));
+    const [low, high] = range;
+    if (low === null) return `≤ ${write(Number(high))}`;
+    if (high === null) return `≥ ${write(low)}`;
+    return low === high ? write(low) : `${write(low)}–${write(high)}`;
+  }
 </script>
 
 <span
@@ -106,7 +120,7 @@
   class:bx--viz-micro-histogram={true}
   class:bx--viz-micro-histogram--sm={size === "sm"}
   class:bx--viz-micro-histogram--lg={size === "lg"}
-  class:bx--viz-micro-histogram--marked={geometry.markerPct !== null}
+  class:bx--viz-micro-histogram--marked={geometry.markers.length > 0}
   role={label ? "img" : undefined}
   aria-label={label ? name : undefined}
   aria-hidden={label ? undefined : "true"}
@@ -123,10 +137,10 @@
       ></span>
     {/each}
   </span>
-  {#if geometry.markerPct !== null}
-    <span
-      class:bx--viz-micro-histogram__marker={true}
-      style:--bx-viz-pct={geometry.markerPct}
+  <!-- Both ends can be at the same place. -->
+  <!-- eslint-disable-next-line svelte/no-index-key -->
+  {#each geometry.markers as pct, i (i)}
+    <span class:bx--viz-micro-histogram__marker={true} style:--bx-viz-pct={pct}
     ></span>
-  {/if}
+  {/each}
 </span>
