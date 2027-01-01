@@ -307,7 +307,7 @@
 
   .#{$prefix}--toolbar-search-container-persistent
     .#{$prefix}--search-magnifier-icon {
-    left: $spacing-05;
+    @include ccs-inset-inline($start: $spacing-05); // ccs
   }
 
   .#{$prefix}--toolbar-search-container-persistent .#{$prefix}--search-input {
@@ -493,7 +493,7 @@
       .#{$prefix}--search-magnifier-icon,
     .#{$prefix}--toolbar-search-container-persistent
       .#{$prefix}--search-magnifier-icon {
-      left: $spacing-03;
+      @include ccs-inset-inline($start: $spacing-03); // ccs
     }
 
     // ccs: the icon ends at 32px, so leave the 8px gap of a small Search
@@ -645,7 +645,7 @@
       width: 100%;
     }
 
-    // The magnifier icon fills the 24px leading square (left: 0), matching how
+    // The magnifier icon fills the 24px leading square, matching how
     // the default toolbar's icon fills its 48px square. The 16px glyph centers
     // via the $spacing-02 padding above.
     .#{$prefix}--toolbar-search-container-expandable
@@ -654,7 +654,7 @@
       .#{$prefix}--search-magnifier-icon,
     .#{$prefix}--toolbar-search-container-persistent
       .#{$prefix}--search-magnifier-icon {
-      left: 0;
+      @include ccs-inset-inline($start: 0); // ccs
     }
 
     .#{$prefix}--toolbar-search-container-expandable {
