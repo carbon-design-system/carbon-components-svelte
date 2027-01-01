@@ -320,6 +320,7 @@
     > * {
     grid-column: 1;
     grid-row: 3;
+    margin-inline: $carbon--spacing-02;
   }
 
   .#{$prefix}--date-range-picker__main
@@ -332,7 +333,6 @@
     .#{$prefix}--date-picker-container
     > .#{$prefix}--label {
     grid-row: 1;
-    margin-inline-start: $carbon--spacing-02;
   }
 
   .#{$prefix}--date-range-picker__main
@@ -340,7 +340,6 @@
     > .#{$prefix}--date-picker-input__wrapper {
     grid-row: 2;
     inline-size: auto;
-    margin-inline: $carbon--spacing-02;
   }
 
   .#{$prefix}--date-range-picker__main .#{$prefix}--date-picker__input {
@@ -448,7 +447,6 @@
     max-inline-size: none;
   }
 
-  // No room for the names beside two months: one row above, which scrolls.
   // On a phone the days would leave a toolbar's search no room.
   @include carbon--breakpoint-down("md") {
     .#{$prefix}--toolbar-content
@@ -458,6 +456,7 @@
     }
   }
 
+  // No room for the names beside two months: one row above, which scrolls.
   @include carbon--breakpoint-down("lg") {
     .#{$prefix}--date-range-picker__panel--named {
       grid-template-columns: minmax(0, 1fr);
@@ -474,6 +473,46 @@
 
     .#{$prefix}--date-range-picker__name-button {
       white-space: nowrap;
+    }
+  }
+
+  // No room for two dates side by side, one with the icon of an error.
+  @include carbon--breakpoint-down(to-rem(359px)) {
+    .#{$prefix}--date-range-picker__panel {
+      min-inline-size: calc(100vw - #{$carbon--spacing-07});
+    }
+
+    .#{$prefix}--date-range-picker__main {
+      .#{$prefix}--date-picker {
+        grid-template-columns: minmax(0, 1fr);
+        padding-inline: $carbon--spacing-02;
+      }
+
+      .#{$prefix}--date-picker-container {
+        > *:not(.#{$prefix}--date-picker__calendar) {
+          margin-inline: $carbon--spacing-04;
+        }
+
+        > .#{$prefix}--date-picker__calendar {
+          grid-row: 7;
+        }
+      }
+
+      .#{$prefix}--date-picker-container:nth-child(2) {
+        > * {
+          grid-column: 1;
+          grid-row: 6;
+        }
+
+        > .#{$prefix}--label {
+          grid-row: 4;
+          margin-block-start: $carbon--spacing-05;
+        }
+
+        > .#{$prefix}--date-picker-input__wrapper {
+          grid-row: 5;
+        }
+      }
     }
   }
 
