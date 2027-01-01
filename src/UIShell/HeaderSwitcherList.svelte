@@ -79,6 +79,7 @@
   import ListBoxSearch from "../ListBox/ListBoxSearch.svelte";
   import { isPhone } from "../ListBox/full-screen.js";
   import {
+    fitTouchRow,
     MENU_PAGE_STEP,
     shouldVirtualizeMenu,
   } from "../ListBox/list-box-utils.js";
@@ -176,7 +177,7 @@
       ];
   $: twoLine = items.some((item) => item.description);
   $: tall = inSideNav || twoLine;
-  $: rowHeight = tall ? TWO_LINE_ROW_HEIGHT : ROW_HEIGHT;
+  $: rowHeight = fitTouchRow(tall ? TWO_LINE_ROW_HEIGHT : ROW_HEIGHT);
   $: groupRows = entries.some((entry) => entry.group)
     ? buildGroupRows(entries)
     : null;

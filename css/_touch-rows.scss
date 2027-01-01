@@ -1,0 +1,75 @@
+// Options and menu items touch each other, so with a coarse pointer they need
+// real height instead of the areas in _touch-areas.scss. The height is also in
+// src/ListBox/list-box-utils.js, for the lists that are placed by script.
+
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/functions";
+@import "carbon-components/scss/globals/scss/helper-mixins";
+@import "carbon-components/scss/globals/scss/layout";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+
+/// The block padding of an option, which centers its line in at least 44px.
+/// @access private
+/// @group list-box
+@mixin touch-row-option($space, $size) {
+  padding-block: max(#{to-rem(13px)}, #{ccs-size-space($space, $size)});
+}
+
+/// Rows of at least 44px with a coarse pointer.
+/// @access private
+/// @group components
+@mixin touch-rows {
+  // Options with two lines and fluid ones are higher and keep their padding.
+  $fluid: ".#{$prefix}--list-box__wrapper--fluid:not(.#{$prefix}--list-box__wrapper--fluid--condensed)";
+  $menu: ".#{$prefix}--list-box__menu:where(:not(.#{$prefix}--list-box__menu--two-line, #{$fluid} *))";
+  $option: ":where(#{$menu}) .#{$prefix}--list-box__menu-item__option";
+
+  @media (pointer: coarse) {
+    .#{$prefix}--list-box__menu-item,
+    .#{$prefix}--list-box__menu-item__option,
+    .#{$prefix}--menu-option,
+    .#{$prefix}--overflow-menu-options__option,
+    .#{$prefix}--search-menu-item,
+    .#{$prefix}--search-menu__menu--sm .#{$prefix}--search-menu-item,
+    .#{$prefix}--search-menu__menu--lg .#{$prefix}--search-menu-item,
+    .#{$prefix}--header-switcher__item,
+    .#{$prefix}--profile-menu__item {
+      min-block-size: to-rem(44px);
+    }
+
+    // 48px on a phone.
+    .#{$prefix}--command-palette__row {
+      @include carbon--breakpoint-up("md") {
+        min-block-size: to-rem(44px);
+      }
+    }
+
+    #{$option} {
+      @include touch-row-option(to-rem(11px), "medium");
+    }
+
+    .#{$prefix}--list-box--sm #{$option} {
+      @include touch-row-option(to-rem(7px), "small");
+    }
+
+    .#{$prefix}--list-box--xs #{$option} {
+      @include touch-row-option(to-rem(3px), "xsmall");
+    }
+
+    // 44px item height * 5.5 items shown
+    .#{$prefix}--list-box--expanded #{$menu},
+    .#{$prefix}--list-box--expanded.#{$prefix}--list-box--sm #{$menu},
+    .#{$prefix}--list-box--expanded.#{$prefix}--list-box--xs #{$menu} {
+      max-block-size: to-rem(242px);
+    }
+
+    // 44px item height * 6.5 items shown
+    .#{$prefix}--header-switcher__list:not(.#{$prefix}--header-switcher__list--tall) {
+      max-block-size: to-rem(286px);
+    }
+  }
+}
+
+@include exports("touch-rows") {
+  @include touch-rows;
+}

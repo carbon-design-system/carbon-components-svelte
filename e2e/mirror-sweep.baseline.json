@@ -310,6 +310,7 @@
   "tooltip-edge.html": ["div"],
   "tooltip-hover.html": ["bx--btn"],
   "tooltip-matrix.html": ["bx--tooltip__trigger", "pre"],
+  "touch-rows.html": ["bx--overflow-menu-options"],
   "tree-edit.html": ["bx--menu"],
   "tree-long-names.html": ["bx--label", "bx--tree-node__label__text"],
   "tree-menu.html": ["bx--menu"],

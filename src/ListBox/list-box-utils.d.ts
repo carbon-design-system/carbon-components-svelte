@@ -13,6 +13,9 @@ export declare const MENU_MAX_HEIGHT: Readonly<{
 /** Max height of a menu whose options have two lines, for every size */
 export declare const TWO_LINE_MENU_MAX_HEIGHT: string;
 
+/** The height a row really has: at least 44 with a coarse pointer, in pixels */
+export declare function fitTouchRow(height: number): number;
+
 /**
  * Get the max height for a listbox/dropdown menu based on size.
  * @param size - The size variant (defaults to "md" when undefined)

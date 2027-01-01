@@ -27,13 +27,41 @@ export const MENU_MAX_HEIGHT = Object.freeze({
 export const TWO_LINE_MENU_MAX_HEIGHT = "19.25rem";
 
 /**
+ * The least height of an option or a menu item with a coarse pointer (px).
+ * Matches css/_touch-rows.scss.
+ */
+const TOUCH_ROW_HEIGHT = 44;
+
+/** Height of 5.5 options of `TOUCH_ROW_HEIGHT`. */
+const TOUCH_MENU_MAX_HEIGHT = "15.125rem";
+
+/** @type {MediaQueryList | undefined} */
+let coarsePointer;
+
+/**
+ * The height a row really has: with a coarse pointer, CSS makes it at least
+ * `TOUCH_ROW_HEIGHT`.
+ * @param {number} height In pixels
+ * @returns {number}
+ */
+export function fitTouchRow(height) {
+  if (typeof window === "undefined") return height;
+  coarsePointer ??= window.matchMedia?.("(pointer: coarse)");
+  return coarsePointer?.matches ? Math.max(height, TOUCH_ROW_HEIGHT) : height;
+}
+
+/**
  * Get the max height for a listbox/dropdown menu based on size.
  * @param {"xs" | "sm" | "md" | "lg" | "xl"} [size] - The size variant
  * @param {{ twoLine?: boolean }} [options] - Pass `twoLine: true` when the options have two lines
  * @returns {string} The max height in rem units
  */
 export function getMenuMaxHeight(size = "md", { twoLine = false } = {}) {
-  return twoLine ? TWO_LINE_MENU_MAX_HEIGHT : MENU_MAX_HEIGHT[size];
+  if (twoLine) return TWO_LINE_MENU_MAX_HEIGHT;
+  const height = MENU_ITEM_HEIGHT[size];
+  return fitTouchRow(height) > height
+    ? TOUCH_MENU_MAX_HEIGHT
+    : MENU_MAX_HEIGHT[size];
 }
 
 /**
@@ -74,7 +102,7 @@ export function getMenuItemHeight(
 ) {
   if (fluid) return FLUID_MENU_ITEM_HEIGHT;
   if (twoLine) return TWO_LINE_MENU_ITEM_HEIGHT;
-  return MENU_ITEM_HEIGHT[size] ?? MENU_ITEM_HEIGHT.md;
+  return fitTouchRow(MENU_ITEM_HEIGHT[size] ?? MENU_ITEM_HEIGHT.md);
 }
 
 /**

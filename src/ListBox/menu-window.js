@@ -15,7 +15,11 @@ import {
   scrollSelectedIntoView,
   virtualListState,
 } from "../utils/virtualize.js";
-import { getMenuItemHeight, getMenuMaxHeight } from "./list-box-utils.js";
+import {
+  fitTouchRow,
+  getMenuItemHeight,
+  getMenuMaxHeight,
+} from "./list-box-utils.js";
 
 /**
  * The windowing configuration once one has been resolved.
@@ -36,26 +40,23 @@ const SIZE_TOKENS = {
 };
 
 /**
- * The consumer's `virtualize` prop with any `measured` key dropped.
- *
- * `wrapOptions` is the only thing that turns measuring on.
+ * The consumer's `virtualize` prop with any `measured` key dropped, since
+ * `wrapOptions` is the only thing that turns measuring on, and with the height
+ * that CSS gives a row with a coarse pointer.
  *
  * @param {boolean | object | undefined} virtualizeProp
  * @returns {boolean | object | undefined}
  */
-function withoutMeasured(virtualizeProp) {
-  if (
-    typeof virtualizeProp !== "object" ||
-    virtualizeProp === null ||
-    !("measured" in virtualizeProp)
-  ) {
+function readVirtualizeProp(virtualizeProp) {
+  if (typeof virtualizeProp !== "object" || virtualizeProp === null) {
     return virtualizeProp;
   }
 
-  const { measured, ...rest } = /** @type {{ measured?: unknown }} */ (
-    virtualizeProp
-  );
-  return rest;
+  const { measured, ...rest } =
+    /** @type {{ measured?: unknown, itemHeight?: number }} */ (virtualizeProp);
+  return rest.itemHeight
+    ? { ...rest, itemHeight: fitTouchRow(rest.itemHeight) }
+    : rest;
 }
 
 /**
@@ -150,10 +151,12 @@ export function createMenuWindow({ getContainer, onScrollTop, onState }) {
   function getRowHeight(size = "md") {
     const container = getContainer() ?? null;
     if (row?.container !== container || row.size !== size) {
-      const height = resolveSizeToken(
-        container,
-        SIZE_TOKENS[size] ?? "medium",
-        getMenuItemHeight(size),
+      const height = fitTouchRow(
+        resolveSizeToken(
+          container,
+          SIZE_TOKENS[size] ?? "medium",
+          getMenuItemHeight(size),
+        ),
       );
       row = { container, size, height };
     }
@@ -460,7 +463,7 @@ export function createMenuWindow({ getContainer, onScrollTop, onState }) {
         items,
         scrollTop,
         shouldVirtualize,
-        virtualize: withoutMeasured(virtualizeProp),
+        virtualize: readVirtualizeProp(virtualizeProp),
         defaults: {
           itemHeight:
             shouldVirtualize && !fluid && !twoLine
