@@ -2659,6 +2659,20 @@ assets:
         name: Documentation
         action: link
         url: https://svelte.carbondesignsystem.com/components/Scheduler
+  schema-fields:
+    name: Schema fields
+    status: stable
+    type: component
+    platform: web
+    framework: svelte
+    thumbnailPath: './thumbnails/schema-fields.svg'
+    demoLinks:
+      - type: other
+        name: Documentation
+        action: link
+        url: https://svelte.carbondesignsystem.com/components/SchemaFields
+    tags:
+      - form
   scroll-gradient:
     name: Scroll gradient
     status: stable

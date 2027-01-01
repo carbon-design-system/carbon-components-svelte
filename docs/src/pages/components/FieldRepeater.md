@@ -43,6 +43,8 @@ At `min` entries none can be removed, and at `max` none can be added. A text say
 
 <FileSource src="/framed/FieldRepeater/FieldRepeaterLimits" />
 
+Set `readonly` for users who may only read the entries: the buttons and these texts are gone. Make the fields `readonly` too. Unlike in a `disabled` one, users can focus and copy the values.
+
 ## Ask before an entry is removed
 
 A removed entry leaves an "Undo" in its place until the next change or submit, so there is no need to ask first. It is out of `items` at once.

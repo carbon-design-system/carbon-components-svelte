@@ -169,6 +169,7 @@ export const COMPONENT_CATEGORIES: ComponentCategory[] = [
       "PinCodeInput",
       "PromptInput",
       "RecurrencePicker",
+      "SchemaFields",
       "Slider",
       "TagInput",
       "TextArea",
