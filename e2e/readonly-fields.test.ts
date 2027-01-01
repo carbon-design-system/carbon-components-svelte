@@ -116,3 +116,25 @@ test("a fluid read-only PasswordInput lines up its two icons", async ({
   expect(centers).toHaveLength(2);
   expect(centers[0]).toBe(centers[1]);
 });
+
+test("a fluid read-only TextInput has its icon beside the value", async ({
+  page,
+}) => {
+  await page.goto("/readonly-fields.html");
+  const field = page.getByTestId("fluid-text-input-long");
+  const [icon, label, input, padding] = await Promise.all([
+    field.locator(".bx--text-input__readonly-icon").boundingBox(),
+    field.locator(".bx--field-decorator button").boundingBox(),
+    field.locator("input").boundingBox(),
+    field.locator("input").evaluate((el) => {
+      const { paddingTop, paddingBottom, paddingRight } = getComputedStyle(el);
+      return [paddingTop, paddingBottom, paddingRight].map(Number.parseFloat);
+    }),
+  ]);
+  if (!icon || !label || !input) throw new Error("expected a laid out field");
+  const [top, bottom, end] = padding;
+  const line = input.y + top + (input.height - top - bottom) / 2;
+  expect(Math.abs(icon.y + icon.height / 2 - line)).toBeLessThanOrEqual(1);
+  expect(icon.y).toBeGreaterThanOrEqual(label.y + label.height);
+  expect(input.x + input.width - end).toBeLessThanOrEqual(icon.x);
+});
