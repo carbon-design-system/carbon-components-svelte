@@ -25,6 +25,18 @@ export function toAccessor(accessor) {
 }
 
 /**
+ * The name of a field as the heading of a column. A function has none.
+ *
+ * @param {import("./accessor.d.ts").Accessor<any, any>} accessor
+ * @returns {string | undefined}
+ */
+export function headingOf(accessor) {
+  return typeof accessor === "string"
+    ? accessor.charAt(0).toUpperCase() + accessor.slice(1)
+    : undefined;
+}
+
+/**
  * Group `rows` by `key` in one pass. Groups keep first-seen order and rows
  * keep input order.
  *

@@ -18,6 +18,9 @@ export function toAccessor<T, V = unknown>(
   accessor: Accessor<T, V>,
 ): (row: T, index: number) => V;
 
+/** The name of a field as the heading of a column. A function has none. */
+export function headingOf<T>(accessor: Accessor<T>): string | undefined;
+
 /**
  * Group `rows` by `key` in one pass. Groups keep first-seen order and rows
  * keep input order.

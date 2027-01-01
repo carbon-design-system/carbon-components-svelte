@@ -139,7 +139,7 @@
   import ChartToolbar from "../Chart/ChartToolbar.svelte";
   import ChartTooltip from "../Chart/ChartTooltip.svelte";
   import { CHART_SEED_CONTEXT } from "../Chart/context.js";
-  import { toAccessor } from "../utils/accessor.js";
+  import { headingOf, toAccessor } from "../utils/accessor.js";
   import { getPageColors } from "../utils/page-colors.js";
   import { buildPareto } from "./pareto.js";
 
@@ -183,9 +183,7 @@
   bind:selected
   bind:view
   bind:ref
-  xHeader={typeof x === "string"
-    ? x.charAt(0).toUpperCase() + x.slice(1)
-    : undefined}
+  xHeader={headingOf(x)}
   {...$$restProps}
   data={rows}
   x="category"

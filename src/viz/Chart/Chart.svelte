@@ -389,7 +389,7 @@
   import { getIconContext } from "../../utils/icon-context.js";
   import { useId } from "../../utils/id-scope.js";
   import { rafThrottle } from "../../utils/raf-throttle.js";
-  import { toAccessor } from "../utils/accessor.js";
+  import { headingOf, toAccessor } from "../utils/accessor.js";
   import { afterFirstPaint } from "../utils/after-first-paint.js";
   import { describeChart, SUMMARY_WORDS } from "../utils/describe.js";
   import { exportPlot } from "../utils/export-svg.js";
@@ -1010,8 +1010,11 @@
 
   $: xAccessor = toAccessor(x);
   $: yAccessor = toAccessor(y);
+  // What a tooltip and a data table call a series with no name of its own.
+  $: untitledName = headingOf(y) ?? preset.yHeading?.() ?? "Value";
+  $: chartName = title || $$restProps["aria-label"] || untitledName;
   // Apart from the accessor, so a new title regroups only a lone series.
-  $: loneSeries = series ? "" : title || "value";
+  $: loneSeries = series ? "" : chartName;
   $: seriesAccessor = series ? toAccessor(series) : () => loneSeries;
   $: keyAccessor = key === undefined ? undefined : toAccessor(key);
   $: hiddenStore.set(hidden);
@@ -1020,11 +1023,8 @@
   // A column header may not be empty, so there is always a fallback.
   $: xHeaderStore.set(
     xHeader ??
-      (typeof x === "string"
-        ? x.charAt(0).toUpperCase() + x.slice(1)
-        : { time: "Date", category: "Category", linear: "Value" }[
-            $scales.kind
-          ]),
+      headingOf(x) ??
+      { time: "Date", category: "Category", linear: "Value" }[$scales.kind],
   );
   $: scaleOptions.set({
     locale,
@@ -2128,7 +2128,7 @@
     loading ? "loading" : error ? "error" : empty ? "empty" : "ready",
   );
 
-  $: titledSeries = $groups.length === 1 ? title || "value" : undefined;
+  $: titledSeries = $groups.length === 1 ? chartName : undefined;
 
   // Only the keyboard walk speaks. A pointer sweep would queue a phrase per
   // frame, and charts that share a `syncId` would each repeat it.

@@ -76,6 +76,8 @@ export type ChartSeed = {
   /** Values the first y axis has to hold. */
   include?: ReadonlyArray<number>;
   limits?: ReadonlyArray<ChartLimit>;
+  /** The name of the y field, for a preset that reads it with a function. */
+  yHeading?: () => string | undefined;
   /** The sample x at a shared hover position, or undefined when none covers it. */
   syncHoverSampleX?: (x: number) => number | undefined;
 };
