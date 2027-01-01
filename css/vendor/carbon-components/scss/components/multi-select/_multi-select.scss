@@ -355,8 +355,16 @@
   .#{$prefix}--multi-select--readonly
     .#{$prefix}--list-box__field,
   .#{$prefix}--multi-select--readonly
-    .#{$prefix}--list-box__menu-icon {
+    .#{$prefix}--list-box__menu-icon,
+  .#{$prefix}--multi-select--readonly
+    .#{$prefix}--list-box__selection {
     cursor: default;
+  }
+
+  .#{$prefix}--multi-select--readonly
+    .#{$prefix}--list-box__selection
+    svg {
+    fill: $icon-disabled;
   }
 }
 
