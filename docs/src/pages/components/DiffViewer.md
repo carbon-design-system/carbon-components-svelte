@@ -108,6 +108,12 @@ A line with details is never folded: a fold opens around it and stays open. An i
 
 Screen readers get each one as a group with the name of its line, such as "Added line 7", or "Line 7" for an unchanged one. Set `detailsLabel` to say more, such as "2 comments on line 7", or to translate it.
 
+## Going to the next change
+
+A diff with more than one change has two buttons in its header, to the previous and the next one. F7 and Shift+F7 do the same while focus is in the diff. After the last change comes the first. Focus goes to the first line of the change, so a screen reader reads it.
+
+The header stays in view while its lines scroll, below the UI Shell `Header` and the [sticky](/sticky) bars of the page. With several files on a page, each header takes the place of the one before.
+
 ## Actions
 
 Use the `actions` slot for controls at the end of the header.
