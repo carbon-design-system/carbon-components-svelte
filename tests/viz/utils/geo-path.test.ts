@@ -140,6 +140,25 @@ describe("fitPlane", () => {
     expect(shapes[0].x).toBe(50);
   });
 
+  test("keeps circles at the edge inside, and a map without them as it is", () => {
+    const plane = projectFeatures([polygon("a", square(0, 0, 10))], flat);
+    const circles = [
+      { x: 0, y: -5, r: 29 },
+      { x: 10, y: -10, r: 9 },
+      { x: 5, y: -5, r: 20 },
+    ];
+    const room = { width: 200, height: 900, padding: 2 };
+    const { height, placeOf } = fitPlane(plane, { ...room, circles });
+    const [west, corner] = circles.map(({ x, y }) => placeOf(x, y));
+    expect(west.x).toBe(29);
+    expect(corner).toEqual({ x: 191, y: 9 });
+    // 162 wide, with 9 above and 2 below.
+    expect(height).toBe(173);
+    expect(fitPlane(plane, { ...room, circles: [circles[2]] }).height).toBe(
+      200,
+    );
+  });
+
   test("draws points in the same place once", () => {
     const coast = [
       [0, 0],

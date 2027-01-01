@@ -61,10 +61,30 @@ export function projectFeatures(
 ): GeoPlane;
 
 /**
+ * A position on the plane of the features, `NaN` for one that isn't two
+ * numbers.
+ */
+export function projectPosition(
+  position: unknown,
+  projection: GeoProjection,
+): [number, number];
+
+/**
  * Draws a plane as large as `width` and `height` allow, in the middle of the
  * width. The height returned is that of the map.
  */
 export function fitPlane(
   plane: GeoPlane,
-  room: { width: number; height: number; padding?: number },
-): { height: number; shapes: GeoShape[] };
+  room: {
+    width: number;
+    height: number;
+    padding?: number;
+    /** What is drawn on the plane with a size in pixels. It stays inside. */
+    circles?: ReadonlyArray<{ x: number; y: number; r: number }>;
+  },
+): {
+  height: number;
+  shapes: GeoShape[];
+  /** Where a place of the plane is in the drawing. */
+  placeOf: (x: number, y: number) => { x: number; y: number };
+};

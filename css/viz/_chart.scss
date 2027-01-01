@@ -524,6 +524,10 @@
   .#{$prefix}--viz-chart-tooltip__title {
     margin-block-end: $carbon--spacing-02;
     font-weight: 600;
+
+    &:last-child {
+      margin-block-end: 0;
+    }
   }
 
   // Rows align to their first line, so a label that wraps keeps the swatch

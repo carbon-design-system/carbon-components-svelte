@@ -130,6 +130,14 @@
    */
   export let ramp = null;
 
+  /**
+   * A key with circles in the size they are drawn, for a chart that shows
+   * amounts as circles too. Without `steps`, it is one circle of the radius
+   * `r` for all of them.
+   * @type {{ label: string; r: number; steps: ReadonlyArray<{ label: string; r: number }> } | null}
+   */
+  export let sizes = null;
+
   /** @type {null | HTMLElement} */
   export let ref = null;
 
@@ -238,12 +246,26 @@
       svg && ref
         ? exportPlot(svg, ref, format, {
             title,
-            legend: [...names, ...(ramp?.steps ?? [])],
+            legend: [
+              ...names,
+              ...(ramp?.steps ?? []),
+              ...(sizes ? [sizeEntry(sizes)] : []),
+            ],
           })
         : Promise.reject(new Error("The chart is not mounted")),
     readTable: () => read(),
   };
   setContext(CHART_CONTEXT, context);
+
+  // The image has no room for the circles themselves.
+  /** @param {NonNullable<typeof sizes>} key */
+  function sizeEntry({ label, steps }) {
+    const range = steps.map((step) => step.label).join("\u2013");
+    return {
+      label: range ? `${label}: ${range}` : label,
+      color: "currentColor",
+    };
+  }
 
   function announceSize() {
     screenHeight = $isFullscreen && ref && plot ? heightLeft(ref, plot) : 0;
@@ -505,19 +527,46 @@
       {/each}
     </div>
   {/if}
-  {#if ramp && ready}
-    <div class:bx--viz-heatmap__legend={true} aria-hidden="true">
-      <bdi>{ramp.from}</bdi>
-      <span class:bx--viz-heatmap__ramp={true}>
-        {#each ramp.steps as { label, color } (`${label} ${color}`)}
-          <span style:--bx-viz-color={color}></span>
-        {/each}
-      </span>
-      {#if ramp.to}
-        <bdi>{ramp.to}</bdi>
+  {#if (ramp || sizes) && ready}
+    <div
+      class:bx--viz-heatmap__legend={true}
+      class:bx--viz-heatmap__legend--sizes={sizes}
+      aria-hidden="true"
+    >
+      {#if ramp}
+        <bdi>{ramp.from}</bdi>
+        <span class:bx--viz-heatmap__ramp={true}>
+          {#each ramp.steps as { label, color } (`${label} ${color}`)}
+            <span style:--bx-viz-color={color}></span>
+          {/each}
+        </span>
+        {#if ramp.to}
+          <bdi>{ramp.to}</bdi>
+        {/if}
+        {#if ramp.none}
+          <span class:bx--viz-chart__none={true}><bdi>{ramp.none}</bdi></span>
+        {/if}
       {/if}
-      {#if ramp.none}
-        <span class:bx--viz-chart__none={true}><bdi>{ramp.none}</bdi></span>
+      {#if sizes}
+        <span class:bx--viz-chart__sizes={true}>
+          {#if sizes.steps.length === 0}
+            <svg width={2 * sizes.r} height={2 * sizes.r}>
+              <circle
+                class:bx--viz-map__point={true}
+                cx={sizes.r}
+                cy={sizes.r}
+                r={sizes.r}
+              />
+            </svg>
+          {/if}
+          <bdi>{sizes.label}</bdi>
+          {#each sizes.steps as { label, r } (r)}
+            <svg width={2 * r} height={2 * r}>
+              <circle class:bx--viz-map__point={true} cx={r} cy={r} {r} />
+            </svg>
+            <bdi>{label}</bdi>
+          {/each}
+        </span>
       {/if}
     </div>
   {/if}

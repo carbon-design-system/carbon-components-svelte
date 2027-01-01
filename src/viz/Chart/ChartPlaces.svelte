@@ -1,7 +1,7 @@
 <script>
   /**
-   * @event {{ index: number; place: import("../utils/places.js").Place } | null} hover Fires when the pointer or a key moves to another region, and with `null` when it leaves.
-   * @event {{ index: number; place: import("../utils/places.js").Place; originalEvent: Event }} select Fires when a region is activated by click, Enter or Space. Requires `selectable`.
+   * @event {{ index: number; place: import("../utils/places.js").Place & { point?: import("../utils/map-points.js").MapPoint } } | null} hover Fires when the pointer or a key moves to another region or point, and with `null` when it leaves.
+   * @event {{ index: number; place: import("../utils/places.js").Place & { point?: import("../utils/map-points.js").MapPoint }; originalEvent: Event }} select Fires when a region or a point is activated by click, Enter or Space. Requires `selectable`.
    * @event {{ width: number; height: number }} resize Fires with the width of the plot, and with the height a fullscreen chart leaves for it, or 0.
    */
 
@@ -64,6 +64,28 @@
    */
   export let selected = null;
 
+  /** Set to `true` for regions that are only what the points stand on. */
+  export let isPlain = false;
+
+  /**
+   * The points over the regions, in the order of the keys, which come to them
+   * after the last region. The default slot draws them.
+   * @type {ReadonlyArray<import("../utils/map-points.js").MapMark>}
+   */
+  export let points = [];
+
+  /** What the values of the points are. */
+  export let pointsLabel = "Points";
+
+  /** @type {import("../utils/format-compact.js").NumberFormat | undefined} */
+  export let pointFormat = undefined;
+
+  /**
+   * The id of the selected point.
+   * @type {string | null}
+   */
+  export let selectedPoint = null;
+
   /** @type {{ region?: string; value?: string }} */
   export let headerLabels = {};
 
@@ -92,6 +114,7 @@
   import { toAccessor } from "../utils/accessor.js";
   import { resolveFormat } from "../utils/format-compact.js";
   import { rampKey } from "../utils/heat-grid.js";
+  import { pointRange } from "../utils/map-points.js";
   import { colorPlaces, describePlaces, PLACE_WORDS } from "../utils/places.js";
   import { plotSpot, pointerTip } from "../utils/pointer-tip.js";
   import ChartFrame from "./ChartFrame.svelte";
@@ -100,8 +123,14 @@
 
   const hatchId = useId("viz-hatch");
 
-  /** @type {string | null} */
-  let activeId = null;
+  /** In the table, for a value that a row can't have. */
+  const NONE = "\u2013";
+
+  /**
+   * The id of a region, or the key of a point.
+   * @type {string | number | null}
+   */
+  let activeKey = null;
   /**
    * What the tooltip points at, in the plot.
    * @type {{ x: number; y: [number, number] } | null}
@@ -120,30 +149,68 @@
   });
   $: places = colored.places.map((place) => ({
     ...place,
+    key: place.id,
     amount: write(place.value),
   }));
   $: byName = [...places].sort((a, b) =>
     a.label.localeCompare(b.label, locale),
   );
-  $: active = places.findIndex(({ id }) => id === activeId);
-  $: hovered = places[active];
+  $: writePoint = resolveFormat(pointFormat, locale);
+  $: marks = points.map((mark) => ({
+    ...mark,
+    amount: mark.value === null ? "" : writePoint(mark.value),
+  }));
+  $: drawn = marks.filter((mark) => mark.isOnMap);
+  $: sizes = [...new Set(pointRange(drawn) ?? [])].map((size) => ({
+    label: writePoint(size),
+    r: drawn.find((mark) => mark.value === size)?.r ?? 0,
+  }));
+  // Different values in one size have nothing to tell apart.
+  $: sizeSteps = sizes.length === 2 && sizes[0].r === sizes[1].r ? [] : sizes;
+  $: targets = [...(isPlain ? [] : places), ...drawn];
+  $: firstMark = targets.length - drawn.length;
+  $: active = targets.findIndex(({ key }) => key === activeKey);
+  $: hovered = targets[active];
+  $: isMark = active >= firstMark;
   $: said = { ...PLACE_WORDS, ...(typeof words === "object" && words) };
-  $: described = describePlaces(places, write, said);
-  $: stops = places.map(({ id, label, amount }) =>
+  $: described = isPlain
+    ? describePlaces(drawn, (amount) => writePoint(Number(amount)), {
+        ...said,
+        size: said.points,
+      })
+    : describePlaces(places, write, {
+        ...said,
+        size: (count, known) =>
+          [
+            said.size(count, known),
+            ...(drawn.length > 0 ? [said.points(drawn.length)] : []),
+          ].join(" "),
+      });
+  $: stops = targets.map(({ id, label, amount }, index) =>
     [
-      `${label}: ${amount}`,
-      ...(selectable && id === selected ? [said.selected] : []),
+      amount ? `${label}: ${amount}` : label,
+      ...(selectable && id === (index < firstMark ? selected : selectedPoint)
+        ? [said.selected]
+        : []),
     ].join(", "),
   );
-  $: headers = { region: "Region", value: "Value", ...headerLabels };
-  $: columns = [headers.region, headers.value];
+  $: headers = {
+    region: points.length > 0 ? "Place" : "Region",
+    value: "Value",
+    ...headerLabels,
+  };
+  $: columns = [
+    headers.region,
+    ...(isPlain ? [] : [headers.value]),
+    ...(points.length > 0 ? [pointsLabel] : []),
+  ];
 
   /** @param {number} index */
   function setActive(index) {
-    const place = places[index];
-    const id = place?.id ?? null;
-    if (id === activeId) return;
-    activeId = id;
+    const place = targets[index];
+    const key = place?.key ?? null;
+    if (key === activeKey) return;
+    activeKey = key;
     dispatch("hover", place ? { index, place } : null);
   }
 
@@ -153,8 +220,11 @@
    */
   function press(index, originalEvent) {
     if (!selectable) return;
-    const place = places[index];
-    selected = selected === place.id ? null : place.id;
+    const place = targets[index];
+    const isRegion = index < firstMark;
+    const isSelected = place.id === (isRegion ? selected : selectedPoint);
+    selected = isRegion && !isSelected ? place.id : null;
+    selectedPoint = isRegion || isSelected ? null : place.id;
     dispatch("select", { index, place, originalEvent });
   }
 
@@ -164,7 +234,10 @@
     const svg = ref?.querySelector(".bx--viz-chart__svg");
     if (!svg || index < 0) return;
     const { left, top } = svg.getBoundingClientRect();
-    const at = spotOf(index);
+    const mark = drawn[index - firstMark];
+    const at = mark
+      ? { x: mark.x, top: mark.y - mark.r, bottom: mark.y + mark.r }
+      : spotOf(index);
     spot = plotSpot(svg, left + at.x, [top + at.top, top + at.bottom]);
   }
 
@@ -189,17 +262,22 @@
   tip={hovered && spot
     ? {
         ...spot,
-        title: "",
-        rows: [
-          {
-            label: hovered.label,
-            value: hovered.amount,
-            color: hovered.color,
-          },
-        ],
+        title: isMark ? hovered.label : "",
+        rows: hovered.amount
+          ? [
+              {
+                label: isMark ? pointsLabel : hovered.label,
+                value: hovered.amount,
+                color: hovered.color,
+              },
+            ]
+          : [],
       }
     : null}
-  ramp={hasRamp
+  sizes={hasRamp && drawn.length > 0
+    ? { label: pointsLabel, r: drawn[0].r, steps: sizeSteps }
+    : null}
+  ramp={hasRamp && !isPlain
     ? {
         ...rampKey(colored.range, palette, writeValue),
         none: places.some((place) => place.value === null) ? noValueText : "",
@@ -207,15 +285,33 @@
     : null}
   table={() => ({
     columns,
-    rows: byName.map(({ id, label, amount }) => ({
-      key: id,
-      name: label,
-      cells: [amount],
-    })),
+    rows: [
+      ...(isPlain ? [] : byName).map(({ id, label, amount }) => ({
+        key: id,
+        name: label,
+        cells: [amount, ...(points.length > 0 ? [NONE] : [])],
+      })),
+      ...marks.map(({ key, label, amount }) => ({
+        key: `${key} ${label}`,
+        name: label,
+        cells: [...(isPlain ? [] : [NONE]), amount || NONE],
+      })),
+    ],
   })}
   read={() => ({
     columns,
-    rows: byName.map((place) => [place.label, place.value]),
+    rows: [
+      ...(isPlain ? [] : byName).map((place) => [
+        place.label,
+        place.value,
+        ...(points.length > 0 ? [null] : []),
+      ]),
+      ...points.map((point) => [
+        point.label,
+        ...(isPlain ? [] : [null]),
+        point.value,
+      ]),
+    ],
   })}
   {...$$restProps}
   on:resize

@@ -5,6 +5,8 @@ const RADIANS = Math.PI / 180;
 /** Mercator stretches without bound toward the poles, so it stops short. */
 const MAX_LATITUDE = 85.05113;
 const SIN_60 = Math.sqrt(3) / 2;
+/** Enough for the room around circles to settle within a pixel. */
+const CIRCLE_PASSES = 4;
 
 /**
  * Keeps areas true. The numbers are those of Šavrič, Patterson and Jenny,
@@ -37,6 +39,22 @@ function project([longitude, latitude], projection) {
     longitude,
     -Math.log(Math.tan(Math.PI / 4 + (clamped * RADIANS) / 2)) / RADIANS,
   ];
+}
+
+/**
+ * A position on the plane of the features, `NaN` for one that isn't two
+ * numbers.
+ *
+ * @param {unknown} position
+ * @param {import("./geo-path.d.ts").GeoProjection} projection
+ * @returns {[number, number]}
+ */
+export function projectPosition(position, projection) {
+  const isPosition =
+    Array.isArray(position) &&
+    Number.isFinite(position[0]) &&
+    Number.isFinite(position[1]);
+  return isPosition ? project(position, projection) : [Number.NaN, Number.NaN];
 }
 
 /**
@@ -124,19 +142,41 @@ const round = (n) => Math.round(n * 10) / 10;
  * width.
  *
  * @param {import("./geo-path.d.ts").GeoPlane} plane
- * @param {{ width: number; height: number; padding?: number }} room
- * @returns {{ height: number; shapes: import("./geo-path.d.ts").GeoShape[] }}
+ * @param {{ width: number; height: number; padding?: number; circles?: ReadonlyArray<{ x: number; y: number; r: number }> }} room
+ * @returns {{ height: number; shapes: import("./geo-path.d.ts").GeoShape[]; placeOf: (x: number, y: number) => { x: number; y: number } }}
  */
 export function fitPlane({ shapes, x0, x1, y0, y1 }, room) {
-  const { width, height, padding = 0 } = room;
-  if (shapes.length === 0) return { height, shapes: [] };
-  const scale = Math.min(
-    Math.max(width - padding * 2, 1) / (x1 - x0 || 1),
-    Math.max(height - padding * 2, 1) / (y1 - y0 || 1),
-  );
-  const start = (width - (x1 - x0) * scale) / 2;
+  const { width, height, padding = 0, circles = [] } = room;
+  if (shapes.length === 0)
+    return { height, shapes: [], placeOf: () => ({ x: 0, y: 0 }) };
+  let before = padding;
+  let after = padding;
+  let above = padding;
+  let below = padding;
+  let scale = 0;
+  // A circle near the edge needs room past it, which makes the map smaller
+  // and brings the circle closer to the edge.
+  for (let pass = 0; pass < (circles.length > 0 ? CIRCLE_PASSES : 1); pass++) {
+    scale = Math.min(
+      Math.max(width - before - after, 1) / (x1 - x0 || 1),
+      Math.max(height - above - below, 1) / (y1 - y0 || 1),
+    );
+    for (const { x, y, r } of circles) {
+      before = Math.max(before, r - (x - x0) * scale);
+      after = Math.max(after, r - (x1 - x) * scale);
+      above = Math.max(above, r - (y - y0) * scale);
+      below = Math.max(below, r - (y1 - y) * scale);
+    }
+  }
+  const start = before + (width - before - after - (x1 - x0) * scale) / 2;
+  /** @param {number} x @param {number} y */
+  const placeOf = (x, y) => ({
+    x: round(start + (x - x0) * scale),
+    y: round(above + (y - y0) * scale),
+  });
   return {
-    height: Math.ceil((y1 - y0) * scale + padding * 2),
+    height: Math.ceil((y1 - y0) * scale + above + below),
+    placeOf,
     shapes: shapes.map(({ rings }) => {
       let left = Number.POSITIVE_INFINITY;
       let right = Number.NEGATIVE_INFINITY;
@@ -148,7 +188,7 @@ export function fitPlane({ shapes, x0, x1, y0, y1 }, room) {
           let drawn = "";
           for (const point of ring) {
             const x = round(start + (point[0] - x0) * scale);
-            const y = round(padding + (point[1] - y0) * scale);
+            const y = round(above + (point[1] - y0) * scale);
             if (index === 0) {
               left = Math.min(left, x);
               right = Math.max(right, x);
