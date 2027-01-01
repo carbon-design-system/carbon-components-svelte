@@ -4177,6 +4177,10 @@
                     type="button"
                     class:bx--table-reorder__button={true}
                     class:bx--table-reorder__button--sorted={sorting}
+                    aria-disabled={selectionLocked ||
+                    (hasEditing && openRowId === row.id)
+                      ? "true"
+                      : undefined}
                     aria-label={translateWithId("reorderRow", {
                       name: rowName(row, rowHeaderColumn),
                     })}
