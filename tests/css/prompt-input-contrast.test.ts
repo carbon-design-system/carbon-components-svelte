@@ -4,7 +4,7 @@ import { contrast, THEMES, themeTokens } from "./helpers";
 // An attachment chip sits on $layer-accent (#e0e0e0 in White and Gray 10),
 // where $text-error (#da1e28) falls to 3.79:1. Small error text needs 4.5:1.
 const CHIP = ".bx--prompt-input__chip";
-const ERROR_META = ".bx--prompt-input__chip--error .bx--prompt-input__chip-meta";
+const ERROR_META = `${CHIP}--error ${CHIP}-meta`;
 
 describe("PromptInput attachment chip error contrast", () => {
   it.each(THEMES)(
