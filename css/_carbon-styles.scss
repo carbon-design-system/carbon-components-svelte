@@ -326,6 +326,7 @@ $ccs-theme-switching: false !default;
 @import "./time-slot-picker";
 @import "./board";
 @import "./dashboard-grid";
+@import "./month-calendar";
 // Last: ties with the disabled rules of the fields above.
 @import "./field-disabled-forced-colors";
 @import "./heading-font";

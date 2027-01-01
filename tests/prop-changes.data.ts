@@ -688,6 +688,22 @@ export const SETUPS: Record<string, Setup> = {
     props: { items: ITEMS, open: true, selectedIds: ["a"], filterable: true },
     to: { items: MORE_ITEMS, selectedIds: ["b"] },
   },
+  MonthCalendar: {
+    props: {
+      month: "2027-03",
+      today: "2027-03-10",
+      items: [{ id: "a", start: "2027-03-08", text: "Load test" }],
+    },
+    to: {
+      month: "2027-04",
+      today: "2027-04-02",
+      items: [{ id: "b", start: "2027-04-08T09:00", text: "Fire drill" }],
+      openDay: "2027-04-08",
+      selectedId: "b",
+      firstDayOfWeek: 1,
+      headingLevel: 3,
+    },
+  },
   NumberInput: { props: { value: 5 }, to: { value: 6 } },
   NumberRangeInput: {
     props: { min: 0, max: 100, value: [200, 20] },
