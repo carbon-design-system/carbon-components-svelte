@@ -89,4 +89,22 @@
       <DatePickerInput labelText="Returns" placeholder="mm/dd/yyyy" />
     </DatePicker>
   </div>
+  <div data-testid="range-warn-readonly" style="grid-column: 1 / -1">
+    <DatePicker
+      fluid
+      datePickerType="range"
+      valueFrom="03/15/2024"
+      valueTo="03/18/2024"
+    >
+      <DatePickerInput
+        labelText="Sails"
+        placeholder="mm/dd/yyyy"
+        warn
+        warnText="Closed today"
+      />
+      <DatePickerInput labelText="Returns" placeholder="mm/dd/yyyy" readonly>
+        <AILabel slot="decorator" />
+      </DatePickerInput>
+    </DatePicker>
+  </div>
 </div>

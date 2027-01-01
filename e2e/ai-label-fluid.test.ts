@@ -112,3 +112,20 @@ test("a fluid date field has the gradient and line of a fluid text field", async
   expect(start.boxShadow).toContain(text.borderBottomColor);
   expect(end).toMatchObject({ backgroundImage: "none", boxShadow: "none" });
 });
+
+test("the line between the cells of a fluid range stays gray beside an AI label", async ({
+  page,
+}) => {
+  const [line, divider] = await page
+    .getByTestId("range-warn-readonly")
+    .evaluate((node) => {
+      const cell = node.querySelector(".bx--date-picker-container");
+      const input = node.querySelectorAll("input")[1];
+      if (!cell) throw new Error("no cell");
+      return [
+        getComputedStyle(cell).borderBlockEndColor,
+        getComputedStyle(input).borderInlineStartColor,
+      ];
+    });
+  expect(divider).toBe(line);
+});
