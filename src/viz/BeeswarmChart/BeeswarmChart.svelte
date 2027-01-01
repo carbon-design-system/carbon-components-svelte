@@ -130,6 +130,7 @@
   import ChartSwarm from "../Chart/ChartSwarm.svelte";
   import ChartToolbar from "../Chart/ChartToolbar.svelte";
   import ChartTooltip from "../Chart/ChartTooltip.svelte";
+  import { headingOf } from "../utils/accessor.js";
   import { resolveFormat } from "../utils/format-compact.js";
   import { describeSpread, pickOf, summarizeGroups } from "../utils/spread.js";
 
@@ -172,6 +173,7 @@
   bind:view
   bind:ref
   zero={false}
+  xHeader={headingOf(x) ?? "Category"}
   {...$$restProps}
   data={spread.rows}
   x="x"
