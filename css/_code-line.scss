@@ -151,6 +151,10 @@
         --ccs-code-added,
         color-mix(in srgb, #{$support-success} 14%, var(--ccs-code-line-base, #{$field}))
       );
+      --ccs-code-line-word: var(
+        --ccs-code-added-word,
+        color-mix(in srgb, #{$support-success} 26%, var(--ccs-code-line-base, #{$field}))
+      );
     }
 
     &--removed {
@@ -158,26 +162,22 @@
         --ccs-code-removed,
         color-mix(in srgb, #{$support-error} 14%, var(--ccs-code-line-base, #{$field}))
       );
+      --ccs-code-line-word: var(
+        --ccs-code-removed-word,
+        color-mix(in srgb, #{$support-error} 26%, var(--ccs-code-line-base, #{$field}))
+      );
     }
 
     &--highlighted::before {
       color: $text-primary;
       font-weight: 600;
     }
+  }
 
-    &--added .#{$prefix}--code-line__change {
-      background-color: var(
-        --ccs-code-added-word,
-        color-mix(in srgb, #{$support-success} 26%, var(--ccs-code-line-base, #{$field}))
-      );
-    }
-
-    &--removed .#{$prefix}--code-line__change {
-      background-color: var(
-        --ccs-code-removed-word,
-        color-mix(in srgb, #{$support-error} 26%, var(--ccs-code-line-base, #{$field}))
-      );
-    }
+  .#{$prefix}--code-line__change:not(.#{$prefix}--code-line__indent),
+  // The indent is a box as high as its row. Its text isn't.
+  .#{$prefix}--code-line__change::first-line {
+    background-color: var(--ccs-code-line-word);
   }
 
   // A tab stop is counted from the edge of the box.
