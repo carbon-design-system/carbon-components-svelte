@@ -201,8 +201,9 @@
   import { makeInert, makeLive, menuPreset } from "../utils/menu-transition.js";
   import { nextEnabledIndex } from "../utils/move-index.js";
   import { noop } from "../utils/noop.js";
+  import { observeMove } from "../utils/observe-move.js";
   import { rovingFocus } from "../utils/roving-focus.js";
-  import { scrolledOffset } from "../utils/scrolled-offset.js";
+  import { exactSize, scrolledOffset } from "../utils/scrolled-offset.js";
   import { normalizeFieldSize } from "../utils/size-aliases.js";
   import { insertByDomOrder } from "../utils/sort-by-dom-order.js";
   import { tooltipPlacement } from "../utils/tooltip-align.js";
@@ -287,6 +288,7 @@
       tooltipHandoff.cancel();
       disconnectModalObserver();
       tooltipHandoff.release();
+      stopFollowing();
     };
   });
 
@@ -522,6 +524,43 @@
     last();
   }
 
+  // Stops moving an in-place menu along with its button. A portalled menu
+  // follows by itself.
+  let stopFollowing = noop;
+
+  /**
+   * Put an in-place menu at its button, which is its sibling.
+   * @param {HTMLButtonElement} button
+   * @param {HTMLUListElement} menu
+   * @param {boolean} right
+   */
+  function placeMenu(button, menu, right) {
+    // Read before writing: a read after a style write lays the page out a
+    // second time.
+    const { width, height } = exactSize(button);
+    const { top: offsetTop, left: offsetLeft } = scrolledOffset(button);
+    const { width: menuWidth, height: menuHeight } = exactSize(menu);
+
+    let top =
+      menuPlacement === "top" ? offsetTop - menuHeight : offsetTop + height;
+    let left = right ? offsetLeft + width - menuWidth : offsetLeft;
+    if (ctxBreadcrumbItem) {
+      top = offsetTop + height + 10;
+      // The caret sits 21px in from the menu's inline start, so the menu
+      // mirrors around the trigger in RTL.
+      left =
+        resolveLayoutDirection($layoutDirection, button) === "rtl"
+          ? offsetLeft + width + 11 - menuWidth
+          : offsetLeft - 11;
+    }
+    menu.style.top = `${top}px`;
+    menu.style.left = `${left}px`;
+  }
+
+  function followButton() {
+    if (buttonRef && menuRef) placeMenu(buttonRef, menuRef, alignRight);
+  }
+
   afterUpdate(() => {
     if (open && $moveFocus && $focusedIndex < 0) {
       menuRef?.focus({ preventScroll: true });
@@ -529,10 +568,9 @@
 
     if (open && positionKey !== measuredPositionKey && buttonRef) {
       measuredPositionKey = positionKey;
-      const width = buttonRef.offsetWidth;
-      const height = buttonRef.offsetHeight;
-
-      buttonWidth = width;
+      buttonWidth = exactSize(buttonRef).width;
+      stopFollowing();
+      stopFollowing = noop;
 
       // Positioned below in this same pass, so read the side here rather
       // than wait for `alignRight` to catch up.
@@ -542,33 +580,12 @@
       const right = (flipped !== rtl) !== fitFlip;
 
       if (!effectivePortalMenu) {
-        // The menu is a sibling of the button.
-        const { top: offsetTop, left: offsetLeft } = scrolledOffset(buttonRef);
         const menu = /** @type {HTMLUListElement} */ (menuRef);
-        // Read before writing: a read after a style write lays the page out
-        // a second time.
-        const menuHeight = menu.offsetHeight;
-        const menuWidth = menu.offsetWidth;
         menuPlacement = ctxBreadcrumbItem
           ? direction
           : menuSide(buttonRef, menu, direction);
-
-        let top =
-          menuPlacement === "top" ? offsetTop - menuHeight : offsetTop + height;
-        let left = right ? offsetLeft + width - menuWidth : offsetLeft;
-        if (ctxBreadcrumbItem) {
-          top = offsetTop + height + 10;
-          // The caret sits 21px in from the menu's inline start, so the
-          // menu mirrors around the trigger in RTL.
-          left =
-            resolveLayoutDirection($layoutDirection, buttonRef) === "rtl"
-              ? offsetLeft + width + 11 - menuWidth
-              : offsetLeft - 11;
-        }
-        // eslint-disable svelte/no-dom-manipulating -- positioning writes after the geometry reads
-        menu.style.top = `${top}px`;
-        menu.style.left = `${left}px`;
-        // eslint-enable svelte/no-dom-manipulating
+        stopFollowing = observeMove(buttonRef, followButton);
+        placeMenu(buttonRef, menu, right);
 
         if (portalMenu === undefined && clippedBy(menu)) {
           portalWhenClipped = true;
@@ -578,6 +595,8 @@
 
     if (!open) {
       measuredPositionKey = null;
+      stopFollowing();
+      stopFollowing = noop;
       focusedIndex.set(-1);
     }
   });

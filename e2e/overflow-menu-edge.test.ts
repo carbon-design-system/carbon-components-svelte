@@ -70,6 +70,41 @@ test.describe("OverflowMenu at an edge", () => {
     });
   }
 
+  for (const [name, side] of [
+    ["Beside actions", "left"],
+    ["Beside flipped actions", "right"],
+  ] as const) {
+    test(`${name}: opens at a button at a fraction of a pixel`, async ({
+      page,
+    }) => {
+      const button = page.getByRole("button", { name, exact: true });
+      await button.click();
+      const menu = page.getByRole("menu", { name, exact: true });
+      await expect(menu).toBeVisible();
+
+      const from = (await edges(button))[side];
+      expect(Number.isInteger(from)).toBe(false);
+      expect((await edges(menu))[side]).toBeCloseTo(from, 1);
+    });
+
+    test(`${name}: follows a button that moves`, async ({ page }) => {
+      const button = page.getByRole("button", { name, exact: true });
+      await button.click();
+      const menu = page.getByRole("menu", { name, exact: true });
+      await expect(menu).toBeVisible();
+
+      const before = (await edges(button))[side];
+      await page.getByTestId("neighbor").evaluate((node) => {
+        node.style.inlineSize = "125px";
+      });
+      const after = (await edges(button))[side];
+      expect(after).toBeGreaterThan(before + 2);
+      await expect
+        .poll(async () => (await edges(menu))[side])
+        .toBeCloseTo(after, 1);
+    });
+  }
+
   for (const dir of ["ltr", "rtl"] as const) {
     test(`opens at the button in a box that has scrolled (${dir})`, async ({
       page,
