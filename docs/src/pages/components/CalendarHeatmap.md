@@ -57,7 +57,7 @@ Set `selectable` to make each day a button. `selected` is the day as `YYYY-MM-DD
 
 ## Toolbar
 
-Set `toolbar` for a CSV download and fullscreen.
+Set `toolbar` for a table view, a CSV download and fullscreen. Bind `view` to switch to the table yourself.
 
 <CalendarHeatmap data={days} date="day" value="parts" toolbar title="Parts per day, 2026" />
 

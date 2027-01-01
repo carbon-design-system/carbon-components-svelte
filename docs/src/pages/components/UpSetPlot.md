@@ -45,7 +45,7 @@ Each row of `data` is one thing. `membership` reads the ids of its sets, and `se
 
 <UpSetPlot data={deliveries} sets={reasons} membership="why" headerLabels={{ size: "Deliveries" }} toolbar title="Late, by reason" />
 
-Things without a set are left out.
+Things without a set are left out. Set `toolbar` for a table view, a CSV download and fullscreen.
 
 ## Fewer rows
 

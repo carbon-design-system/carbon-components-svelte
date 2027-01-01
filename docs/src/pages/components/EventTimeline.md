@@ -98,7 +98,7 @@ Marks are 8, 12 or 16 pixels. The smallest has no numbers.
 
 ## Toolbar
 
-Set `toolbar` for a CSV download and fullscreen.
+Set `toolbar` for a table view, a CSV download and fullscreen. Bind `view` to switch to the table yourself.
 
 <EventTimeline data={events} at="time" kind="kind" label="text" {kinds} toolbar title="Events" />
 

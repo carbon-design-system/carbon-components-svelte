@@ -127,7 +127,7 @@ Rows are 8, 20 or 28 pixels high. The smallest has no names in its spans.
 
 ## Toolbar
 
-Set `toolbar` for a CSV download and fullscreen.
+Set `toolbar` for a table view, a CSV download and fullscreen. Bind `view` to switch to the table yourself.
 
 <StateTimeline data={spans} row="machine" state="state" start="from" end="to" {states} toolbar title="Machines" />
 
