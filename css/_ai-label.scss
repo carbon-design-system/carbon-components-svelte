@@ -414,6 +414,23 @@ $ai-label-sizes: (
     @include ccs-inset-inline($end: $carbon--spacing-05);
   }
 
+  // The field's label shares that row, and ends before the decorator.
+  .#{$prefix}--text-input--fluid:has(.#{$prefix}--field-decorator),
+  .#{$prefix}--text-area--fluid:has(.#{$prefix}--field-decorator),
+  .#{$prefix}--number-input--fluid:has(.#{$prefix}--field-decorator),
+  .#{$prefix}--select--fluid:has(.#{$prefix}--field-decorator),
+  .#{$prefix}--list-box__wrapper--fluid:has(.#{$prefix}--field-decorator),
+  .#{$prefix}--date-picker--fluid .#{$prefix}--date-picker-container:has(.#{$prefix}--field-decorator) {
+    --ccs-fluid-label-end: #{to-rem(24px)};
+  }
+
+  // The steppers come later in the markup and reach up into the label row.
+  // On the button, not the decorator, whose callout it would trap.
+  .#{$prefix}--number-input--fluid .#{$prefix}--field-decorator .#{$prefix}--toggletip-button,
+  .#{$prefix}--number-input--fluid .#{$prefix}--field-decorator .#{$prefix}--ai-label__revert {
+    z-index: 1;
+  }
+
   .#{$prefix}--select--fluid .#{$prefix}--field-decorator::after,
   .#{$prefix}--list-box__wrapper--fluid .#{$prefix}--field-decorator::after {
     display: none;
