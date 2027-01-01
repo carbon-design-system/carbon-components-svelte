@@ -139,6 +139,7 @@
 
       // A warning keeps to its line, over the saved value.
       &:has(> .#{$prefix}--changed-field__saved) {
+        --ccs-form-row-kept-message: auto;
         --ccs-form-row-message-end: auto;
         --ccs-form-row-message-space: 0;
       }
@@ -153,6 +154,7 @@
     // own at all times, and so has a field with tags.
     .#{$prefix}--form-row__fields--lines
       > .#{$prefix}--changed-field:has(> .#{$prefix}--form-item > fieldset, > .#{$prefix}--list-box__wrapper > .#{$prefix}--multi-select__tags) {
+      --ccs-form-row-kept-message: auto;
       --ccs-form-row-message-space: 0;
 
       display: block;
