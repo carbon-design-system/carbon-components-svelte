@@ -214,6 +214,7 @@ export const COMPONENT_SINCE_VERSIONS: Record<string, string> = {
   SavingStatus: "0.115.0",
   ScatterChart: "0.115.0",
   Scheduler: "0.115.0",
+  SchemaFields: "0.115.0",
   ScrollGradient: "0.112.0",
   Search: "0.2.0",
   SearchMatches: "0.115.0",

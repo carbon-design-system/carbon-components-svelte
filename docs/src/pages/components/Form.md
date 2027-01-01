@@ -344,6 +344,8 @@ A field that refuses its text, such as a `DatePicker` with "soon" in it, a `Cidr
 
 Name a field in a group by its path, such as `address.city`. A name can't have a dot of its own.
 
+When a server describes the fields, [SchemaFields](/components/SchemaFields) makes the options and the fields from its JSON Schema.
+
 A component that takes a whole group, such as an address, binds to `$address.value` and sets a new object on each change. `$address.errors` holds the messages in the group: `{ city: "Enter a city." }`. Give each control the id of its path, `{$address.props.id}-city`, so that its error shows when the user leaves it.
 
 ### When an error shows
@@ -376,7 +378,7 @@ Without `submit`, the browser posts a valid form, as the `name` of each control 
 | `undo(name)` | Puts one field back to its saved value. |
 | `reset()` | Puts all fields back, and clears the errors. Pass values to start over with those. |
 | `accept()` | Makes the current values the saved ones, without a submit. |
-| `merge(theirs)` | Takes what somebody else saved in the meantime. A field with no change gets the new value. Returns the names that both sides changed, which keep the user's value. |
+| `merge(theirs)` | Takes what somebody else saved in the meantime. A field with no change gets the new value, and a key that is a symbol always does. Returns the names that both sides changed, which keep the user's value. |
 
 [SaveBar](/components/SaveBar) lists the changes, and saves or discards them. [ChangedField](/components/ChangedField) marks each changed field and undoes its change.
 
