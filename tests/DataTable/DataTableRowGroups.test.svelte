@@ -40,6 +40,7 @@
   export let collapsedGroups: Props["collapsedGroups"] = [];
   export let selectedRowIds: Props["selectedRowIds"] = [];
   export let nonSelectableRowIds: Props["nonSelectableRowIds"] = [];
+  export let changes: Props["changes"] = {};
   export let batchSelection = false;
   export let radio = false;
   export let zebra = false;
@@ -77,6 +78,7 @@
   {sortBy}
   {externalSort}
   {groupBy}
+  {changes}
   {batchSelection}
   {radio}
   {zebra}
