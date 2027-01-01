@@ -207,6 +207,16 @@
     />
   </div>
   <GanttChart
+    {...reads}
+    data={tasks}
+    group="stream"
+    progress="done"
+    {today}
+    highlight={["power", "floor", "Start"]}
+    title="Highlighted"
+    data-testid="highlight"
+  />
+  <GanttChart
     data={night}
     label="name"
     start="start"
