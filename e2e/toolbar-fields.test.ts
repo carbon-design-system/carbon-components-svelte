@@ -54,6 +54,17 @@ test("a field with a smaller size of its own sits in the middle", async ({
   expect((field?.y ?? 0) - (bar?.y ?? 0)).toBe(12);
 });
 
+test("a menu is as high as its toolbar, and square", async ({ page }) => {
+  await page.goto("/toolbar-fields.html");
+
+  for (const [size, height] of Object.entries(HEIGHTS)) {
+    const toolbar = page.getByTestId(`buttons-${size}`);
+    const menu = await toolbar.locator(".bx--overflow-menu").boundingBox();
+    expect.soft([menu?.width, menu?.height], size).toEqual([height, height]);
+    expect.soft((await toolbar.boundingBox())?.height, size).toBe(height);
+  }
+});
+
 test("a button keeps its padding in every toolbar", async ({ page }) => {
   await page.goto("/toolbar-fields.html");
 

@@ -4,7 +4,6 @@
     ComboBox,
     ComboBoxSkeleton,
     ComboButton,
-    ContentSwitcher,
     CopyInput,
     DatePicker,
     DatePickerInput,
@@ -25,7 +24,6 @@
     Select,
     SelectItem,
     SelectSkeleton,
-    Switch,
     TextInput,
     TextInputSkeleton,
     Toolbar,
@@ -108,10 +106,6 @@
             labelText="Own size"
             placeholder="Own size"
           />
-          <ContentSwitcher aria-label="View">
-            <Switch text="Day" />
-            <Switch text="Week" />
-          </ContentSwitcher>
           <OverflowMenu>
             <OverflowMenuItem text="Export" />
           </OverflowMenu>
