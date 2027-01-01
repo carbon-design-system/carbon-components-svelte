@@ -1,9 +1,8 @@
 <script>
   import {
     Button,
-    ContentSwitcher,
     DataTable,
-    Switch,
+    Dropdown,
     Toolbar,
     ToolbarContent,
     ToolbarSearch,
@@ -15,7 +14,11 @@
   } from "carbon-components-svelte/viz";
 
   const TODAY = "2026-06-17";
-  const ZOOMS = ["weeks", "months", "quarters"];
+  const zooms = [
+    { id: "weeks", text: "Weeks" },
+    { id: "months", text: "Months" },
+    { id: "quarters", text: "Quarters" },
+  ];
 
   const rows = [
     {
@@ -101,11 +104,11 @@
   ];
 
   let axis;
-  let selectedIndex = 1;
+  let zoom = "months";
 
   $: span = timelineSpan(
     rows.flatMap((row) => [row.start, row.end]),
-    { zoom: ZOOMS[selectedIndex], today: TODAY },
+    { zoom, today: TODAY },
   );
 </script>
 
@@ -125,16 +128,13 @@
     <ToolbarContent>
       <ToolbarSearch persistent shouldFilterRows placeholder="Find a project" />
       <Button kind="ghost" on:click={() => axis.scrollToToday()}>Today</Button>
-      <ContentSwitcher
-        size="sm"
-        bind:selectedIndex
-        aria-label="Zoom"
-        style="flex: none; inline-size: 18rem"
-      >
-        <Switch text="Weeks" />
-        <Switch text="Months" />
-        <Switch text="Quarters" />
-      </ContentSwitcher>
+      <Dropdown
+        type="inline"
+        labelText="Zoom"
+        hideLabel
+        items={zooms}
+        bind:selectedId={zoom}
+      />
     </ToolbarContent>
   </Toolbar>
   <svelte:fragment slot="headerBelow" let:header>

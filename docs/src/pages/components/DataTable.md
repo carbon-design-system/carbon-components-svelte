@@ -1106,7 +1106,7 @@ Opened with <DocKbd label="Enter" /> or <DocKbd label="Space" />, the popover mo
 
 ### Overflow (labels)
 
-Bind `collapsed` on `Toolbar` to show labels in the popover that the row hides. Here, the content switcher's "Protocol" label shows only in the popover.
+Bind `collapsed` on `Toolbar` to show labels in the popover that the row hides. Here, the dropdown's "Protocol" label shows only in the popover.
 
 <FileSource src="/framed/DataTable/DataTableToolbarOverflowLabels" />
 

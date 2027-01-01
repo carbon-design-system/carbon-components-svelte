@@ -1,9 +1,8 @@
 <script>
   import {
-    ContentSwitcher,
     DataTable,
+    Dropdown,
     pivot,
-    Switch,
     Toolbar,
     ToolbarContent,
   } from "carbon-components-svelte";
@@ -57,10 +56,10 @@
   });
 
   const edges = [0.05, 0.15, 0.3, 0.5];
-  let selectedIndex = 0;
+  let showAs = "amount";
   let collapsedGroups = ["Hansa Kontor", "Banco del Sur"];
 
-  $: isShare = selectedIndex === 1;
+  $: isShare = showAs === "share";
   $: table = pivot(payments, {
     rows: [
       "bank",
@@ -88,15 +87,16 @@
 >
   <Toolbar>
     <ToolbarContent>
-      <ContentSwitcher
-        size="lg"
-        aria-label="Show as"
-        bind:selectedIndex
-        style="inline-size: 16rem"
-      >
-        <Switch text="Amount" />
-        <Switch text="% of row" />
-      </ContentSwitcher>
+      <Dropdown
+        type="inline"
+        labelText="Show as"
+        hideLabel
+        items={[
+          { id: "amount", text: "Amount" },
+          { id: "share", text: "% of row" },
+        ]}
+        bind:selectedId={showAs}
+      />
     </ToolbarContent>
   </Toolbar>
   <svelte:fragment slot="cell" let:cell let:text>
