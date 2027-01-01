@@ -78,6 +78,14 @@
     padding-inline: $carbon--spacing-05;
   }
 
+  .#{$prefix}--list-box--inline .#{$prefix}--list-box__menu-summary {
+    padding-inline-start: $carbon--spacing-03;
+  }
+
+  .#{$prefix}--list-box--inline .#{$prefix}--list-box__menu-summary-clear {
+    padding-inline: $carbon--spacing-03;
+  }
+
   .#{$prefix}--list-box__menu-summary > span {
     flex: 1;
   }

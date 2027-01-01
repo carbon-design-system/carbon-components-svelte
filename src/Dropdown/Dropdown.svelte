@@ -505,7 +505,7 @@
   import { isImeComposition } from "../utils/ime-composition.js";
   import { isOutsideClick } from "../utils/is-outside-click.js";
   import { createScrollEndTracker } from "../utils/is-scroll-near-end.js";
-  import { fitEdgeMenu, menuSide } from "../utils/menu-placement.js";
+  import { fitMenuToWindow, menuSide } from "../utils/menu-placement.js";
   import { moveIndex } from "../utils/move-index.js";
   import { titleWhenTruncated } from "../utils/title-when-truncated.js";
   import { selectorTabbable } from "../utils/trap-focus.js";
@@ -585,7 +585,13 @@
       moveToPortal();
       return;
     }
-    fitMenuToWindow(box);
+    if (box.offsetParent) {
+      ({ align: measuredAlign, width: menuWidth } = fitMenuToWindow(
+        box,
+        box.offsetParent,
+        align,
+      ));
+    }
     const side = menuSide(ref, box, direction);
     if (side === placement) return;
     measuredSide = side;
@@ -599,26 +605,6 @@
     portalWhenClipped = true;
     // The portal draws the search again, without the focus.
     if (search) focusSearch();
-  }
-
-  /** @param {HTMLElement} menu */
-  function fitMenuToWindow(menu) {
-    const box = menu.offsetParent?.getBoundingClientRect();
-    if (!box) return;
-    const rtl = getComputedStyle(menu).direction === "rtl";
-    // `fitEdgeMenu` takes physical edges; in RTL, start is the right one.
-    /** @param {"start" | "end"} edge */
-    const mirror = (edge) =>
-      rtl ? (edge === "start" ? "end" : "start") : edge;
-    const fit = fitEdgeMenu({
-      before: box.left,
-      after: box.right,
-      size: menu.getBoundingClientRect().width,
-      max: document.documentElement.clientWidth,
-      align: mirror(align),
-    });
-    measuredAlign = mirror(fit.align);
-    menuWidth = fit.width;
   }
 
   // Naming and description belong on the combobox button. On the role-less

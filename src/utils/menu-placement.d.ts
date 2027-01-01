@@ -73,4 +73,17 @@ export function fitEdgeMenu(options: {
   width: number | null;
 };
 
+/**
+ * `fitEdgeMenu` for a rendered list box menu, with `align` along the text:
+ * `start` is the right edge in RTL.
+ */
+export function fitMenuToWindow(
+  menu: Element,
+  anchor: Element,
+  align: "start" | "end",
+): {
+  align: "start" | "end";
+  width: number | null;
+};
+
 export { physicalAlign } from "./inline-align";

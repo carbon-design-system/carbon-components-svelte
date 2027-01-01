@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Dropdown } from "carbon-components-svelte";
+  import { Dropdown, MultiSelect } from "carbon-components-svelte";
 
   // Short selected label so the inline field is far narrower than the
   // menu's 18rem minimum width.
@@ -71,3 +71,28 @@
     portalMenu={false}
   />
 </div>
+
+{#each [false, true] as portalMenu}
+  <div data-testid="multi-labelled-{portalMenu}" style="padding: 1rem">
+    <MultiSelect
+      type="inline"
+      labelText="Contact"
+      label="A"
+      {items}
+      {portalMenu}
+    />
+  </div>
+  <div
+    data-testid="multi-right-{portalMenu}"
+    style="display: flex; justify-content: flex-end; padding: 1rem 0.5rem"
+  >
+    <MultiSelect
+      type="inline"
+      labelText="Contact"
+      hideLabel
+      label="A"
+      {items}
+      {portalMenu}
+    />
+  </div>
+{/each}

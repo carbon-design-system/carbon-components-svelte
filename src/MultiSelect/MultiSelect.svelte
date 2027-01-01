@@ -712,7 +712,7 @@
   import { isImeComposition } from "../utils/ime-composition.js";
   import { isOutsideClick } from "../utils/is-outside-click.js";
   import { createScrollEndTracker } from "../utils/is-scroll-near-end.js";
-  import { menuSide } from "../utils/menu-placement.js";
+  import { fitMenuToWindow, menuSide } from "../utils/menu-placement.js";
   import { moveIndex } from "../utils/move-index.js";
   import { overflowTitle } from "../utils/overflow-title.js";
   import { preserveFocusSelection } from "../utils/preserve-focus-selection.js";
@@ -775,15 +775,32 @@
   /** @type {"top" | "bottom" | null} */
   let measuredSide = null;
   $: placement = measuredSide ?? direction;
-  $: if (open && !effectivePortalMenu && !sheet) {
+  // An inline menu is at least 18rem wide. One that runs past the window's
+  // side lines up with the field's other edge, or narrows to fit.
+  /** @type {"start" | "end"} */
+  let menuAlign = "start";
+  /** @type {number | null} */
+  let menuWidth = null;
+  $: if (open && !sheet) {
     void direction;
+    void effectivePortalMenu;
     tick().then(placeMenu);
   } else {
     measuredSide = null;
+    menuAlign = "start";
+    menuWidth = null;
   }
 
   async function placeMenu() {
     if (!(open && listRef && menuAnchor)) return;
+    if (inline && menuWidth === null) {
+      ({ align: menuAlign, width: menuWidth } = fitMenuToWindow(
+        listRef,
+        menuAnchor,
+        menuAlign,
+      ));
+    }
+    if (effectivePortalMenu) return;
     const mayPortal = portalMenu === undefined;
     if (mayPortal && clippedBy(listRef)) {
       portalWhenClipped = true;
@@ -797,6 +814,11 @@
       portalWhenClipped = true;
     }
   }
+
+  $: menuWidthStyle =
+    menuWidth === null
+      ? ""
+      : `min-width: ${menuWidth}px; max-width: ${menuWidth}px;`;
 
   /** @type {string | undefined} */
   let sortCollatorLocale;
@@ -2536,10 +2558,16 @@
         {id}
         portal={effectivePortalMenu}
         transition={sheet ? false : transition}
-        portalHostClass="bx--multi-select bx--list-box--expanded"
+        portalHostClass={[
+          "bx--multi-select bx--list-box--expanded",
+          inline && "bx--multi-select--inline",
+        ]
+          .filter(Boolean)
+          .join(" ")}
         {open}
         anchor={menuAnchor}
         {direction}
+        align={menuAlign}
         highlightedId={activeDescendantId}
         {wrapOptions}
         {twoLine}
@@ -2553,12 +2581,12 @@
         style={sheet
           ? undefined
           : isWindowed
-            ? `max-height: ${menuRoom}; overflow-y: auto;`
+            ? `max-height: ${menuRoom}; overflow-y: auto; ${menuWidthStyle}`
             : maxHeight === undefined
               ? effectivePortalMenu || hasSummary
-                ? `max-height: ${menuRoom};`
-                : undefined
-              : `max-height: ${toCssLength(maxHeight)};`}
+                ? `max-height: ${menuRoom}; ${menuWidthStyle}`
+                : menuWidthStyle || undefined
+              : `max-height: ${toCssLength(maxHeight)}; ${menuWidthStyle}`}
       >
         <!-- `isVirtualized` comes out of the window state, which a build-time
              specializer can't run. `shouldVirtualize` lets it drop VirtualWindow
