@@ -131,7 +131,7 @@ export function heldPins(room, start, end) {
  * @param {HTMLElement} root - The element around the table
  * @param {import("./pinned-columns.js").Pins} pins
  * @param {string} id - The table's id
- * @param {(sizes: { widths: Record<string, number>; room: number }) => void} onChange
+ * @param {(sizes: import("./pinned-columns.js").PinSizes) => void} onChange
  * @returns {() => void}
  */
 export function observePins(root, pins, id, onChange) {
@@ -153,12 +153,20 @@ export function observePins(root, pins, id, onChange) {
     for (const { name, cell } of pinned) {
       widths[name] = cell.getBoundingClientRect().width;
     }
-    onChange({ widths, room: root.clientWidth });
+    const room = root.clientWidth;
+    onChange({
+      widths,
+      room,
+      // The table can be a fraction of a pixel wider.
+      scrolls: (table?.getBoundingClientRect().width ?? 0) >= room + 1,
+    });
   }
 
-  const stops = [root, ...pinned.map(({ cell }) => cell)].map((element) =>
-    observeResize(element, measure),
-  );
+  const stops = [
+    root,
+    ...(table ? [table] : []),
+    ...pinned.map(({ cell }) => cell),
+  ].map((element) => observeResize(element, measure));
   return () => {
     for (const stop of stops) stop();
   };

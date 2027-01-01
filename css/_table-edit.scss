@@ -118,6 +118,17 @@
     border-block-end-width: 0;
   }
 
+  // A field is a pixel taller than such a row, and shows below the buttons
+  // once it scrolls under them.
+  .#{$prefix}--table-row--with-message > .#{$prefix}--table-column-edit.#{$prefix}--table-column--pinned-end::before {
+    position: absolute;
+    height: 1px;
+    background-color: inherit;
+    content: "";
+    inset-block-start: 100%;
+    inset-inline: 0;
+  }
+
   .#{$prefix}--data-table .#{$prefix}--table-row-message,
   .#{$prefix}--data-table .#{$prefix}--table-row-message > .#{$prefix}--table-cell {
     height: auto;
@@ -132,6 +143,27 @@
     position: sticky;
     width: fit-content;
     inset-inline: $ccs-table-pad;
+    // A long word must not make the table wider: a table that scrolls has the
+    // message somewhere else, where the word might fit again.
+    overflow-wrap: anywhere;
+  }
+
+  // Below a pinned name, and before the columns pinned to the end.
+  .#{$prefix}--table-row-message--pinned {
+    --ccs-message-pad: #{$ccs-table-pad};
+  }
+
+  .#{$prefix}--table-row-message--pinned.#{$prefix}--table-row-message--beside-checkbox {
+    --ccs-message-pad: #{$carbon--spacing-03};
+  }
+
+  .#{$prefix}--data-table .#{$prefix}--table-row-message--pinned > .#{$prefix}--table-cell:last-child {
+    padding-inline-start: var(--ccs-message-pad);
+  }
+
+  .#{$prefix}--table-row-message--pinned .#{$prefix}--table-row-message__text {
+    inset-inline-start: calc(var(--ccs-pinned-offset) + var(--ccs-message-pad));
+    max-inline-size: calc(var(--ccs-message-room) - var(--ccs-message-pad) - #{$carbon--spacing-03});
   }
 
   .#{$prefix}--table-row-message__line {

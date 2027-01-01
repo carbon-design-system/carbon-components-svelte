@@ -76,7 +76,7 @@
     loading={params.has("loading")}
     validateRow={(row) =>
       row.minutes > 120 && !row.reason
-        ? { reason: "Over 120 minutes, say why" }
+        ? { reason: params.get("message") ?? "Over 120 minutes, say why" }
         : {}}
     bind:changes
     bind:editingRowId
