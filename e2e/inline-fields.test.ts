@@ -54,6 +54,29 @@ test("an inline TreeSelect looks like the inline field of its kind", async ({
   }
 });
 
+test("each inline field has its message 4px below, and no space without one", async ({
+  page,
+}) => {
+  await page.goto("/inline-fields.html");
+  const spaces = await page.evaluate(() => {
+    const fields = document.querySelectorAll(
+      ".row :is(.bx--list-box__wrapper, .bx--date-range-picker)",
+    );
+    return Array.from(fields, (field) => {
+      const box = field
+        .querySelector(".bx--list-box, .bx--date-range-picker__button")
+        ?.getBoundingClientRect();
+      const message = field
+        .querySelector(".bx--form-requirement, .bx--form__helper-text")
+        ?.getBoundingClientRect();
+      const end = message?.top ?? field.getBoundingClientRect().bottom;
+      return `${message ? "message" : "none"} ${end - (box?.bottom ?? 0)}`;
+    });
+  });
+  expect(spaces.length).toBeGreaterThan(50);
+  expect([...new Set(spaces)].sort()).toEqual(["message 4", "none 0"]);
+});
+
 test("the menu of an inline TreeSelect has room and keeps its levels", async ({
   page,
 }) => {

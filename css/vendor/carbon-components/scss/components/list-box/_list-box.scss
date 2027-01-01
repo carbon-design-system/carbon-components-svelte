@@ -65,7 +65,7 @@ $list-box-width: 100%;
     display: inline-grid;
     max-width: 100%;
     align-items: center;
-    grid-gap: to-rem(4px);
+    grid-gap: 0 to-rem(4px); // ccs: a row with no message takes no room
     // ccs: a narrow place cuts the value. With 0 in place of the percentage,
     // text beside the field in a table would take its room. The label has one
     // too: a word wider than its half breaks there, and stays whole in a row.
@@ -78,9 +78,7 @@ $list-box-width: 100%;
       @include type-style('body-compact-01');
     }
 
-    .#{$prefix}--label,
-    .#{$prefix}--form__helper-text,
-    .#{$prefix}--form-requirement {
+    .#{$prefix}--label {
       margin: 0;
     }
 
