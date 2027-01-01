@@ -240,6 +240,11 @@
     min-width: to-rem(288px);
   }
 
+  // ccs: the gap beside an inline dropdown's label.
+  .#{$prefix}--multi-select__wrapper--inline {
+    column-gap: $carbon--spacing-06;
+  }
+
   .#{$prefix}--multi-select:not(.#{$prefix}--list-box--expanded)
     .#{$prefix}--list-box__menu {
     visibility: hidden;

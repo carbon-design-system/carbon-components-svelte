@@ -62,12 +62,16 @@ test("an inline MultiSelect looks like an inline Dropdown", async ({
         const text = box
           .querySelector(".bx--list-box__label")
           ?.getBoundingClientRect();
+        const label = box.parentElement
+          ?.querySelector("label, .bx--label")
+          ?.getBoundingClientRect();
         const arrow = box
           .querySelector(".bx--list-box__menu-icon")
           ?.getBoundingClientRect();
         return {
           width,
           height,
+          gap: x - (label?.right ?? 0),
           background: getComputedStyle(box).backgroundColor,
           textStart: (text?.x ?? 0) - x,
           textTop: (text?.y ?? 0) - y,
