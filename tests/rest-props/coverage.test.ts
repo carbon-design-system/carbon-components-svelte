@@ -17,6 +17,7 @@ const exempt: Record<string, string> = {
   Motion: "renderless; sets the default transition for its children",
   NotificationIcon:
     "renders an icon component that its notification places and names",
+  SchemaFields: "draws a `FormSection` for each group, and nothing around them",
   SessionStorage: "renderless; syncs a value with sessionStorage",
   Theme: "renderless; sets the theme on the document root",
   TooltipGroup: "renderless; shares the open delay across its tooltips",
