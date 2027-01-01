@@ -577,7 +577,10 @@
   }
 
   // V11: remove --small selector block
-  .#{$prefix}--table-toolbar--small .#{$prefix}--btn:not(.#{$prefix}--btn--lg):not(.#{$prefix}--btn--xl) { // ccs: resize every button kind, not only primary; leave an explicit lg/xl size alone
+  // ccs: resize every button kind, not only primary; leave an explicit lg/xl
+  // size alone, and a button that has the height of the fields in its group
+  .#{$prefix}--table-toolbar--small
+    .#{$prefix}--btn:not(.#{$prefix}--btn--lg):not(.#{$prefix}--btn--xl, .#{$prefix}--input-group *) {
     height: calc(#{$size-small} - 2 * var(--ccs-toolbar-room, 0px));
     min-height: auto;
     padding-top: max(0px, 0.375rem - 3px - var(--ccs-toolbar-room, 0px));
@@ -723,8 +726,10 @@
     padding: $carbon--spacing-02 0;
   }
 
-  // ccs: resize every button kind, not only primary; leave an explicit lg/xl size alone
-  .#{$prefix}--table-toolbar--xs .#{$prefix}--btn:not(.#{$prefix}--btn--lg):not(.#{$prefix}--btn--xl) {
+  // ccs: resize every button kind, not only primary; leave an explicit lg/xl
+  // size alone, and a button that has the height of the fields in its group
+  .#{$prefix}--table-toolbar--xs
+    .#{$prefix}--btn:not(.#{$prefix}--btn--lg):not(.#{$prefix}--btn--xl, .#{$prefix}--input-group *) {
     height: calc(#{$size-xsmall} - 2 * var(--ccs-toolbar-room, 0px));
     min-height: auto;
     padding-top: 0;

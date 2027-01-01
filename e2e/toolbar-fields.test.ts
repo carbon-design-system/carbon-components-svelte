@@ -65,6 +65,20 @@ test("a menu is as high as its toolbar, and square", async ({ page }) => {
   }
 });
 
+test("a button in a group is as high as the field beside it", async ({
+  page,
+}) => {
+  await page.goto("/toolbar-fields.html");
+
+  const heights = await page
+    .getByTestId("group")
+    .locator("input, .bx--btn")
+    .evaluateAll((controls) =>
+      controls.map((node) => node.getBoundingClientRect().height),
+    );
+  expect(heights).toEqual([32, 32]);
+});
+
 test("a button keeps its padding in every toolbar", async ({ page }) => {
   await page.goto("/toolbar-fields.html");
 
