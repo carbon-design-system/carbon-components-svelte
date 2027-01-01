@@ -10,6 +10,7 @@
  * @param {number[]} options.tagWidths - measured width of each tag, in order
  * @param {number} options.availableWidth
  * @param {number} options.overflowWidth - measured width of the "+N" trigger
+ * @param {number} [options.gap] - space between two tags, and before the trigger
  * @param {number} [options.maxVisible] - upper bound independent of space
  * @returns {number} count of tags to render before the overflow trigger
  */
@@ -17,21 +18,24 @@ export function getVisibleTagCount({
   tagWidths,
   availableWidth,
   overflowWidth,
+  gap = 0,
   maxVisible,
 }) {
   let willFit = 0;
   let remaining = availableWidth;
 
-  for (const width of tagWidths) {
-    if (remaining < width) break;
-    remaining -= width;
+  /** @param {number} index */
+  const room = (index) => tagWidths[index] + (index > 0 ? gap : 0);
+
+  while (willFit < tagWidths.length && remaining >= room(willFit)) {
+    remaining -= room(willFit);
     willFit += 1;
   }
 
   if (willFit < tagWidths.length) {
-    while (willFit > 0 && remaining < overflowWidth) {
+    while (willFit > 0 && remaining < overflowWidth + gap) {
       willFit -= 1;
-      remaining += tagWidths[willFit];
+      remaining += room(willFit);
     }
   }
 

@@ -24,4 +24,20 @@ describe("getVisibleTagCount", () => {
       }),
     ).toBe(expected);
   });
+
+  it.each([
+    ["counts a gap between two tags, none after the last", 166, 3],
+    // 50 + 8 + 50 leaves 57px of 165: the 40px trigger and its gap fit.
+    ["hides one tag when the gaps don't fit", 165, 2],
+    ["counts the gap before the trigger", 155, 1],
+  ])("%s", (_, availableWidth, expected) => {
+    expect(
+      getVisibleTagCount({
+        tagWidths: [50, 50, 50],
+        availableWidth,
+        overflowWidth: 40,
+        gap: 8,
+      }),
+    ).toBe(expected);
+  });
 });

@@ -397,11 +397,13 @@
       );
       const tagWidths = $items.map((item) => item.node?.offsetWidth ?? 0);
       const overflowWidth = overflowTriggerRef?.offsetWidth ?? 0;
+      const row = wrapperRef?.firstElementChild;
 
       visibleCount = getVisibleTagCount({
         tagWidths,
         availableWidth,
         overflowWidth,
+        gap: (row && Number.parseFloat(getComputedStyle(row).columnGap)) || 0,
         maxVisible,
       });
     }
@@ -451,12 +453,13 @@
     };
   });
 
-  // Re-measure whenever the registered tags, `maxVisible`, or `multiline`
+  // Re-measure whenever the registered tags, `maxVisible`, `multiline`, or `gap`
   // change, after the DOM settles from that change.
   $: {
     $items;
     maxVisible;
     multiline;
+    gap;
     navigation;
     if (wrapperRef) tick().then(measure);
   }

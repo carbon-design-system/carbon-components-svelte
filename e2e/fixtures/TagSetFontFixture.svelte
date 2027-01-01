@@ -18,10 +18,10 @@
 
 <button type="button" on:click={() => (late = true)}>Mount late set</button>
 
-<!-- 253px: with IBM Plex in place of the fallback font, one more tag
+<!-- 399px: with IBM Plex in place of the fallback font, one more tag
   overflows. -->
 {#each late ? ["early", "late"] : ["early"] as when (when)}
-  <div data-testid={when} style="inline-size: 253px">
+  <div data-testid={when} style="inline-size: 399px; max-inline-size: 100%">
     <TagSet>
       {#each regions as region (region)}<Tag type="teal">{region}</Tag>{/each}
     </TagSet>
