@@ -521,6 +521,19 @@ export const SETUPS: Record<string, Setup> = {
     props: { oldText: "a\nb", newText: "a\nc", fileName: "a.ts" },
     to: { highlight: (text: string) => [{ type: "comment", text }] },
   },
+  MergeView: {
+    props: {
+      base: "a\nb",
+      current: { text: "a\nB", name: "main" },
+      incoming: { text: "a\n2", name: "Mei" },
+    },
+    to: {
+      base: "a\nc",
+      current: { text: "a", name: "release" },
+      incoming: { text: "a\n3", name: "Tom" },
+      highlight: (text: string) => [{ type: "comment", text }],
+    },
+  },
   DonutChart: {
     props: { data: SHARES, value: "value", category: "label" },
     to: { data: MORE_SHARES, highlight: ["Beta"] },

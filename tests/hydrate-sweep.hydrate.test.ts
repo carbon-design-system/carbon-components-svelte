@@ -22,6 +22,7 @@ const isNoise = ({ kind, before, after }: Diff) =>
 
 const MEASURED = "sizes itself to the page, which the server has not seen";
 const LISTED = "the options that mount set it";
+const STICKS = "adds the marker that tells when it sticks";
 
 /** Why a component's markup changes as it hydrates. */
 const KNOWN: Record<string, string> = {
@@ -37,11 +38,12 @@ const KNOWN: Record<string, string> = {
   LogViewer: MEASURED,
   RetentionChart: MEASURED,
   Masonry: MEASURED,
+  MergeView: STICKS,
   Pagination: LISTED,
   RecurrencePicker: LISTED,
   ScatterChart: "learns its groups from the points that mount",
   SideNav: MEASURED,
-  SubHeader: "adds the marker that tells when it sticks",
+  SubHeader: STICKS,
   ThemeSelect: LISTED,
   TokenSearch: "colors the tokens over the plain text",
   TreeSelect: MEASURED,

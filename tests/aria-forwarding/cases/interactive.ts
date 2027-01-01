@@ -47,6 +47,7 @@ import MenuDivider from "carbon-components-svelte/Menu/MenuDivider.svelte";
 import MenuItemGroup from "carbon-components-svelte/Menu/MenuItemGroup.svelte";
 import MenuItemRadioGroup from "carbon-components-svelte/Menu/MenuItemRadioGroup.svelte";
 import MenuButton from "carbon-components-svelte/MenuButton/MenuButton.svelte";
+import MergeView from "carbon-components-svelte/MergeView/MergeView.svelte";
 import Meter from "carbon-components-svelte/Meter/Meter.svelte";
 import Modal from "carbon-components-svelte/Modal/Modal.svelte";
 import InlineNotification from "carbon-components-svelte/Notification/InlineNotification.svelte";
@@ -292,6 +293,12 @@ export const interactive: AriaEntry[] = [
     render: (attrs) =>
       render(DiffViewer, { props: { "data-testid": "diff", ...attrs } }),
     target: () => screen.getByTestId("diff"),
+  },
+  {
+    name: "MergeView",
+    render: (attrs) =>
+      render(MergeView, { props: { "data-testid": "merge", ...attrs } }),
+    target: () => screen.getByTestId("merge"),
   },
   {
     name: "EmptyState",

@@ -4356,6 +4356,111 @@
       "defaultKind": "text"
     },
     {
+      "component": "MergeView",
+      "prop": "bothText",
+      "type": "string",
+      "default": "Both",
+      "defaultKind": "text"
+    },
+    {
+      "component": "MergeView",
+      "prop": "cancelText",
+      "type": "string",
+      "default": "Cancel",
+      "defaultKind": "text"
+    },
+    {
+      "component": "MergeView",
+      "prop": "conflictText",
+      "type": "(number: number, total: number) => string",
+      "default": "(number, total) => `Conflict ${number} of ${total}`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "MergeView",
+      "prop": "countText",
+      "type": "(open: number, total: number) => string",
+      "default": "(open, total) => {\n  if (total === 0) return \"No conflicts\";\n  if (open > 0) return `${open} of ${total} open`;\n  return total === 1\n    ? \"1 conflict resolved\"\n    : `All ${total} conflicts resolved`;\n}",
+      "defaultKind": "function"
+    },
+    {
+      "component": "MergeView",
+      "prop": "editText",
+      "type": "string",
+      "default": "Edit",
+      "defaultKind": "text"
+    },
+    {
+      "component": "MergeView",
+      "prop": "foldText",
+      "type": "(count: number) => string",
+      "default": "(count) => `${count} unchanged lines`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "MergeView",
+      "prop": "labelText",
+      "type": "string",
+      "default": "Merge",
+      "defaultKind": "text"
+    },
+    {
+      "component": "MergeView",
+      "prop": "lineDescription",
+      "type": "(change: \"added\" | \"removed\") => string",
+      "default": "(change) => change === \"added\" ? \"Added\" : \"Before\"",
+      "defaultKind": "function"
+    },
+    {
+      "component": "MergeView",
+      "prop": "moreText",
+      "type": "(count: number) => string",
+      "default": "(count) => `${count} more lines`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "MergeView",
+      "prop": "nextText",
+      "type": "string",
+      "default": "Next conflict",
+      "defaultKind": "text"
+    },
+    {
+      "component": "MergeView",
+      "prop": "ownText",
+      "type": "string",
+      "default": "Your text",
+      "defaultKind": "text"
+    },
+    {
+      "component": "MergeView",
+      "prop": "previousText",
+      "type": "string",
+      "default": "Previous conflict",
+      "defaultKind": "text"
+    },
+    {
+      "component": "MergeView",
+      "prop": "removedText",
+      "type": "(count: number) => string",
+      "default": "(count) => `${count} ${count === 1 ? \"line\" : \"lines\"} removed`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "MergeView",
+      "prop": "undoText",
+      "type": "string",
+      "default": "Undo",
+      "defaultKind": "text"
+    },
+    {
+      "component": "MergeView",
+      "prop": "useText",
+      "type": "string",
+      "default": "Use",
+      "defaultKind": "text"
+    },
+    {
       "component": "MessageSequence",
       "prop": "emptyText",
       "type": "string",
