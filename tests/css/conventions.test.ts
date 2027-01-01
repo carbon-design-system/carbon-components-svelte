@@ -745,6 +745,15 @@ describe("hand-authored conventions (partials and patch blocks)", () => {
     ).toEqual([]);
   });
 
+  it("keeps :has() in the chart partials to what the baseline invalidates", () => {
+    const found = scssFiles(join(CSS_DIR, "viz")).flatMap((file) =>
+      unsafeHas(readFileSync(file, "utf8").split("\n")).map(
+        (line) => `${file.slice(CSS_DIR.length + 1)}:${line}`,
+      ),
+    );
+    expect(found).toEqual([]);
+  });
+
   it("flags a :has() the baseline can't invalidate", () => {
     expect(
       unsafeHas([
