@@ -843,7 +843,7 @@ This is a library load-more signal, not the browser's native `scrollend` (scroll
 
 ## Toolbar
 
-Add a Toolbar above the table for search, menus, and actions. A field in it, such as a [Dropdown](/components/Dropdown), is as high as the toolbar: 48px, 32px in a `short` table and 24px in a `compact` one. Set the field's own `size` for another height.
+Add a Toolbar above the table for search, menus, and actions. A field in it, such as a [Dropdown](/components/Dropdown), is as high as the toolbar: 48px, 32px in a `short` table and 24px in a `compact` one. So is an [OverflowMenu](/components/OverflowMenu). Set their own `size` for another height.
 
 ### Search & actions
 
