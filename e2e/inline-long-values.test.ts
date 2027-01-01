@@ -5,7 +5,7 @@ const measure = (fields: Locator) =>
   fields.evaluateAll((boxes) =>
     boxes.map((box) => {
       const text = box.querySelector(
-        ".bx--list-box__label, .bx--multi-select__names-text",
+        ".bx--list-box__label, .bx--multi-select__names-text--cut bdi, .bx--multi-select__names-text:not(.bx--multi-select__names-text--cut)",
       );
       return {
         right: box.getBoundingClientRect().right,

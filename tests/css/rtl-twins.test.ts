@@ -25,6 +25,8 @@ const SAME_BOTH_WAYS = new Set([
   // The text's own letters set its direction, not the page.
   "[dir=rtl] .bx--list-box__label:not(.bx--list-box__label--rtl) text-align",
   "[dir=rtl] .bx--list-box__label:not(.bx--list-box__label--rtl) unicode-bidi",
+  // The nearest `dir`, as inherited.
+  "[dir=rtl] .bx--multi-select__name--rtl direction",
 ]);
 
 describe("[dir=rtl] twins", () => {

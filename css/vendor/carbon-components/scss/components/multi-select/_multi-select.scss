@@ -137,8 +137,29 @@
     text-overflow: ellipsis;
   }
 
+  // The name cuts itself, at the end of its own direction.
+  .#{$prefix}--multi-select__names-text--cut {
+    display: flex;
+    white-space: pre;
+
+    > span {
+      flex: none;
+    }
+
+    > bdi {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  }
+
+  // A name with Arabic letters can start with a Latin word.
+  [dir="rtl"] .#{$prefix}--multi-select__name--rtl {
+    direction: inherit;
+  }
+
   .#{$prefix}--multi-select__names-more {
     flex-shrink: 0;
+    direction: ltr; // "+1", not "1+"
     color: $text-secondary;
   }
 

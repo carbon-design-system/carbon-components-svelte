@@ -16,6 +16,7 @@
 
   import { onMount } from "svelte";
   import { createTextMeasure } from "../utils/clamp-middle.js";
+  import { hasRtlLetters } from "../utils/rtl-letters.js";
   import { observeResize } from "../utils/shared-observer.js";
   import { CUT, firstFittingName, SEPARATOR } from "./fit-path.js";
 
@@ -32,6 +33,7 @@
 
   $: first =
     ref && room > 0 ? firstFittingName(names, room, createTextMeasure(ref)) : 0;
+  $: last = names[names.length - 1] ?? "";
   $: above = names
     .slice(first, -1)
     .map((name, index) => ({ key: first + index, name }));
@@ -50,11 +52,14 @@
     <span class:bx--tree-select__path-width={true}>{names.join(SEPARATOR)}</span
     >
   {/if}
-  <span class:bx--multi-select__names-text={true}
+  <span
+    class:bx--multi-select__names-text={true}
+    class:bx--multi-select__names-text--cut={first === names.length - 1}
     ><span class:bx--tree-select__path-above={true}
       >{#if first > 0}{CUT}{SEPARATOR}{/if}{#each above as { key, name } (key)}<bdi
-          >{name}</bdi
+          class:bx--multi-select__name--rtl={hasRtlLetters(name)}>{name}</bdi
         >{SEPARATOR}{/each}</span
-    ><bdi>{names[names.length - 1] ?? ""}</bdi></span
+    ><bdi class:bx--multi-select__name--rtl={hasRtlLetters(last)}>{last}</bdi
+    ></span
   >
 </span>
