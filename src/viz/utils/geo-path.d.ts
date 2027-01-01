@@ -24,7 +24,7 @@ export type GeoInput =
   | ReadonlyArray<GeoFeature>
   | { type?: string; features: ReadonlyArray<GeoFeature> };
 
-export type GeoProjection = "mercator" | "equirectangular";
+export type GeoProjection = "mercator" | "equirectangular" | "equal-earth";
 
 /** Features on a plane, in no unit, with y growing downward. */
 export type GeoPlane = {

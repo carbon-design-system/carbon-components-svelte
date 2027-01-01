@@ -73,8 +73,9 @@
 
   /**
    * Specify the projection. `"mercator"` keeps the shapes of regions.
-   * `"equirectangular"` draws degrees as they are, which suits a world map.
-   * @type {"mercator" | "equirectangular"}
+   * `"equal-earth"` keeps their areas, which suits a map of the world.
+   * `"equirectangular"` draws degrees as they are.
+   * @type {"mercator" | "equirectangular" | "equal-earth"}
    */
   export let projection = "mercator";
 
