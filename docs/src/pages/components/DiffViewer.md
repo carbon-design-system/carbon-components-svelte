@@ -36,6 +36,8 @@ logging:
 
 Set `oldText` and `newText` to the text before and after the change, and `fileName` to name it. Folders in the name are quiet, so the file stands out. A line that was added or removed has a sign, a tint and a line at its edge. The words that differ have a stronger tint.
 
+To let users decide between two versions that both changed, use a [MergeView](/components/MergeView).
+
 Lines further than three from a change are folded. The button says how many there are, and what the next line belongs to, such as a class and a method.
 
 <DiffViewer fileName="config/pool.yaml" oldText={before} newText={after} />
