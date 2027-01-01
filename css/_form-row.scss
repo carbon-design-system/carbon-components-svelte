@@ -225,6 +225,7 @@ $form-row-message-space: var(--ccs-message-space, #{$carbon--spacing-06});
     // than a field and the space of the row, so it brings its own space.
     .#{$prefix}--form-row__fields--lines > #{$form-row-tags},
     .#{$prefix}--form-row__fields--lines > .#{$prefix}--form-item:has(> fieldset) {
+      --ccs-form-row-kept-message: auto;
       --ccs-form-row-message-space: 0;
 
       inline-size: 100%;
@@ -269,6 +270,14 @@ $form-row-message-space: var(--ccs-message-space, #{$carbon--spacing-06});
     // the line of the message instead.
     .#{$prefix}--form-row__fields--with-helper:has(fieldset, .#{$prefix}--multi-select__tags) {
       grid-auto-rows: $lines minmax(min-content, auto) $carbon--spacing-07;
+    }
+
+    // Without that minimum, an error keeps the line of the helper text that it
+    // replaced, and the space under it.
+    .#{$prefix}--form-row__fields--with-helper
+      [data-keeps-message-space]
+      > .#{$prefix}--form-requirement {
+      min-block-size: var(--ccs-form-row-kept-message, #{$carbon--spacing-05 + $carbon--spacing-07});
     }
 
     @container #{$prefix}--form-row (width >= #{$form-row-stack-width}) {

@@ -186,6 +186,28 @@
       <TextInput labelText="After the tags" />
     </FormSection>
   {/if}
+  {#if params.has("helper")}
+    {@const field = { ...one, helperText: "From the contract" }}
+    <FormSection titleText="Helper texts">
+      <FormRow columns={2} data-testid="helper">
+        <CheckboxGroup legendText="Who gets it">
+          <Checkbox labelText="Owners" value="owners" />
+        </CheckboxGroup>
+        <TextInput labelText="Beside the checks" {...field} />
+        <MultiSelect
+          labelText="Teams"
+          label="Choose"
+          items={people}
+          selectedIds={[0, 1]}
+          selectionDisplay="tags"
+        />
+        <TextInput labelText="Beside the teams" {...field} />
+        <TextInput labelText="Carrier" {...field} />
+        <TextInput labelText="Route" {...field} />
+      </FormRow>
+      <TextInput labelText="After" />
+    </FormSection>
+  {/if}
   {#if params.has("sheet")}
     <FormSection titleText="Lists that fill a phone">
       <FormRow>

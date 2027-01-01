@@ -63,6 +63,34 @@ test.describe("FormRow", () => {
     expect(await distance()).toBe(before);
   });
 
+  /** The top of each label in the section of a row, from the row's top. */
+  const labelTops = (page: Page, row: string) =>
+    page.getByTestId(row).evaluate((node) => {
+      const start = node.getBoundingClientRect().top;
+      const labels = node.parentElement?.querySelectorAll(
+        "label.bx--label, legend",
+      );
+      return Array.from(labels ?? [], (label) => [
+        label.textContent?.trim(),
+        Math.round(label.getBoundingClientRect().top - start),
+      ]);
+    });
+
+  for (const width of [360, 800]) {
+    test(`an error in place of a helper text moves nothing, ${width}px`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 1400 });
+      await page.goto("/form-row.html?helper");
+      const before = await labelTops(page, "helper");
+      expect(before).toHaveLength(7);
+      await page.getByRole("button", { name: "Create" }).click();
+      const errors = page.getByTestId("helper").getByText("Choose one.");
+      await expect(errors).toHaveCount(4);
+      expect(await labelTops(page, "helper")).toEqual(before);
+    });
+  }
+
   for (const width of [360, 800]) {
     test(`an error of a group or over tags moves nothing, ${width}px`, async ({
       page,
@@ -70,18 +98,7 @@ test.describe("FormRow", () => {
       await page.setViewportSize({ width, height: 1400 });
       await page.goto("/form-row.html?tags");
       const row = page.getByTestId("tags");
-      const tops = () =>
-        row.evaluate((node) => {
-          const start = node.getBoundingClientRect().top;
-          const labels = node.parentElement?.querySelectorAll(
-            "label.bx--label, legend",
-          );
-          return Array.from(labels ?? [], (label) => [
-            label.textContent?.trim(),
-            Math.round(label.getBoundingClientRect().top - start),
-          ]);
-        });
-      const before = await tops();
+      const before = await labelTops(page, "tags");
       expect(before).toHaveLength(8);
       const field = await boxOf(page, "tags", ".bx--list-box");
       const tags = await boxOf(page, "tags", ".bx--multi-select__tags");
@@ -89,7 +106,7 @@ test.describe("FormRow", () => {
 
       await page.getByRole("button", { name: "Create" }).click();
       await expect(row.getByText("Choose one.").first()).toBeVisible();
-      expect(await tops()).toEqual(before);
+      expect(await labelTops(page, "tags")).toEqual(before);
     });
   }
 
