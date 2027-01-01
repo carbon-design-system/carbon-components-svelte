@@ -1,0 +1,133 @@
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/functions";
+@import "carbon-components/scss/globals/scss/motion";
+@import "carbon-components/scss/globals/scss/typography";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+@import "./user-avatar-tokens";
+
+/// PresenceCursor: the pointer of somebody else on a canvas, in the color of
+/// their avatar. Its offsets are in label-side.js too.
+/// @access private
+/// @group components
+@mixin presence-cursor {
+  // Physical, since `x` counts from the left in both directions.
+  .#{$prefix}--presence-cursor {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+    // About as long as the time between two positions, so it neither lags
+    // nor stops on the way.
+    transition: transform $duration--fast-02 linear;
+    user-select: none;
+  }
+
+  $colors: "red" "magenta" "purple" "blue" "cyan" "teal" "green" "gray"
+    "cool-gray" "warm-gray";
+
+  @each $color in $colors {
+    @each $suffix in "" "-strong" {
+      .#{$prefix}--presence-cursor--#{$color}#{$suffix} {
+        --ccs-presence-cursor-color: #{ccs-theme-color(
+            $ccs-user-avatar-colors,
+            "user-avatar-#{$color}#{$suffix}"
+          )};
+      }
+    }
+  }
+
+  // A line around both keeps them apart from what lies below.
+  .#{$prefix}--presence-cursor__arrow {
+    position: absolute;
+    top: 0;
+    left: 0;
+    overflow: visible;
+    fill: var(--ccs-presence-cursor-color);
+    paint-order: stroke;
+    stroke: $background;
+    stroke-width: 2px;
+  }
+
+  .#{$prefix}--presence-cursor__label {
+    @include type-style("label-01");
+
+    position: absolute;
+    top: 13px;
+    left: 12px;
+    display: flex;
+    box-sizing: border-box;
+    align-items: center;
+    padding-inline: to-rem(7px);
+    border: 1px solid transparent;
+    border-radius: 100px;
+    background-color: var(--ccs-presence-cursor-color);
+    block-size: to-rem(20px);
+    box-shadow: 0 0 0 1px $background;
+    color: $text-inverse;
+    gap: to-rem(6px);
+    inline-size: max-content;
+    max-inline-size: to-rem(256px);
+  }
+
+  .#{$prefix}--presence-cursor--before .#{$prefix}--presence-cursor__label {
+    right: 2px;
+    left: auto;
+  }
+
+  .#{$prefix}--presence-cursor--above .#{$prefix}--presence-cursor__label {
+    top: auto;
+    bottom: 4px;
+  }
+
+  .#{$prefix}--presence-cursor__name,
+  .#{$prefix}--presence-cursor__activity {
+    overflow: hidden;
+    min-inline-size: 0;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  // The name only shrinks once there is nothing left of the activity.
+  .#{$prefix}--presence-cursor__activity {
+    flex-shrink: 999999;
+  }
+
+  .#{$prefix}--presence-cursor--agent {
+    .#{$prefix}--presence-cursor__label {
+      padding-inline-start: to-rem(3px);
+      border-color: var(--ccs-presence-cursor-color);
+      border-radius: 0;
+      background-color: $background;
+      block-size: $carbon--spacing-06;
+      color: $text-primary;
+    }
+
+    .#{$prefix}--presence-cursor__name {
+      font-weight: 600;
+    }
+
+    .#{$prefix}--presence-cursor__activity {
+      color: $text-secondary;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .#{$prefix}--presence-cursor {
+      transition: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .#{$prefix}--presence-cursor .#{$prefix}--presence-cursor__arrow {
+      fill: Highlight;
+      forced-color-adjust: none;
+      stroke: Canvas;
+    }
+  }
+}
+
+@include exports("presence-cursor") {
+  @include presence-cursor;
+}

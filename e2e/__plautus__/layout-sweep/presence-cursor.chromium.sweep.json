@@ -1,0 +1,30 @@
+[
+  {
+    "variant": "1280",
+    "rule": "fits",
+    "kind": "no full text",
+    "path": "div[data-testid=\"long\"] > div.bx--presence-cursor__label > bdi.bx--presence-cursor__activity:nth-of-type(2)",
+    "message": "div[data-testid=\"long\"] > div.bx--presence-cursor__label > bdi.bx--presence-cursor__activity:nth-of-type(2): truncated \"collects what changed since the last release\" (251px in 132px) with no title, aria-label or tooltip holding it, at rest or on hover"
+  },
+  {
+    "variant": "320",
+    "rule": "fits",
+    "kind": "cut by ancestor",
+    "path": "div[data-testid=\"canvas\"] > button",
+    "message": "div[data-testid=\"canvas\"] > button: text is cut by div[data-testid=\"canvas\"] by 24px"
+  },
+  {
+    "variant": "320",
+    "rule": "fits",
+    "kind": "no full text",
+    "path": "div[data-testid=\"long\"] > div.bx--presence-cursor__label > bdi.bx--presence-cursor__activity:nth-of-type(2)",
+    "message": "div[data-testid=\"long\"] > div.bx--presence-cursor__label > bdi.bx--presence-cursor__activity:nth-of-type(2): truncated \"collects what changed since the last release\" (251px in 132px) with no title, aria-label or tooltip holding it, at rest or on hover"
+  },
+  {
+    "variant": "672",
+    "rule": "fits",
+    "kind": "no full text",
+    "path": "div[data-testid=\"long\"] > div.bx--presence-cursor__label > bdi.bx--presence-cursor__activity:nth-of-type(2)",
+    "message": "div[data-testid=\"long\"] > div.bx--presence-cursor__label > bdi.bx--presence-cursor__activity:nth-of-type(2): truncated \"collects what changed since the last release\" (251px in 132px) with no title, aria-label or tooltip holding it, at rest or on hover"
+  }
+]
