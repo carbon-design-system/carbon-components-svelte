@@ -188,11 +188,21 @@ If you do not call `preventDefault`, the pasted range becomes the selection, as 
 
 Set `editable` on a column to let people type in its cells, or pass a function to decide for each row. Typing replaces the value. <DocKbd label="Enter" />, <DocKbd label="F2" /> or a double click opens it. <DocKbd label="Enter" /> saves and moves down, <DocKbd label="Tab" /> saves and moves across, and <DocKbd label="Shift" /> with either goes back. <DocKbd label="Escape" /> leaves the value as it was. <DocKbd label="Delete" /> clears the selected cells, and <DocKbd label="Ctrl" /> + <DocKbd label="X" /> cuts them.
 
-Every edit is one `change` event, whether it types in one cell or pastes over a thousand. The grid doesn't write the values: pass `rows` and the event's `detail` to `applyDataGridChange`, which returns new rows, and reassign `rows`. Each entry in `changes` has its `previous` value, so an undo is the same call with the values swapped. To save on a server, check there which rows and columns the user may edit before you pass their `changes` to it. Call `event.preventDefault()` to refuse a paste.
+Every edit is one `change` event, whether it types in one cell or pastes over a thousand. The grid doesn't write the values to `rows`: pass them and the event's `detail` to `applyDataGridChange`, which returns new rows, and reassign `rows`. Each entry in `changes` has its `previous` value, so an undo is the same call with the values swapped. To save on a server, check there which rows and columns the user may edit before you pass their `changes` to it. Call `event.preventDefault()` to refuse a paste.
 
 A typed value is text. Set `parse` on a column to turn it into a number or a date. Return `undefined` or `NaN` for text the column can't take: the cell stays open, marked as invalid, and `invalidText` says why. A paste leaves those cells and the ones that aren't editable as they were, and `refused` counts them.
 
 <FileSource src="/framed/DataGrid/DataGridEditing" />
+
+### Save changes together
+
+Set `changes` to `{}` and bind it, and the grid writes each edit there, by row `id` and column key. `rows` keep their saved values, and a changed cell shows the new one with a mark in its corner. A value that is the saved one again is no longer a change. Rows need an `id`.
+
+To save, merge the two with `rows.map((row) => ({ ...row, ...changes[row.id] }))`, then set `changes` to `{}`, which also discards them. Count a `footerRow` from the merged rows, and pass `changes` to `DataGridSummary`. The grid makes a new object for each edit, so the one from before is an undo.
+
+The `change` event comes first. Call `event.preventDefault()` to keep an edit out of `changes`, and don't use `applyDataGridChange` with it. The changes of rows that haven't loaded stay, so send `changes` to the server when the grid doesn't have all the rows.
+
+<FileSource src="/framed/DataGrid/DataGridChanges" />
 
 ## Footer row
 
