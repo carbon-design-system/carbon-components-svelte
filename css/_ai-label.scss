@@ -463,7 +463,10 @@ $ai-label-sizes: (
   .#{$prefix}--text-input__field-wrapper:where(:has(> .#{$prefix}--text-input__field-inner-wrapper--decorator):not(.#{$prefix}--text-input--fluid *))
     .#{$prefix}--text-input--invalid,
   .#{$prefix}--text-input__field-wrapper:where(:has(> .#{$prefix}--text-input__field-inner-wrapper--decorator):not(.#{$prefix}--text-input--fluid *))
-    .#{$prefix}--text-input--warning {
+    .#{$prefix}--text-input--warning,
+  .#{$prefix}--text-input__field-wrapper:where(:has(> .#{$prefix}--text-input__field-inner-wrapper--decorator):not(.#{$prefix}--text-input--fluid *))
+    :where(.#{$prefix}--text-input__readonly-icon)
+    ~ .#{$prefix}--text-input {
     padding-inline-end: $carbon--spacing-10;
   }
 
