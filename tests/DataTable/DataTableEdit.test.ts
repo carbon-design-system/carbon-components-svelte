@@ -118,6 +118,31 @@ describe("DataTable editable columns", () => {
     expect(component.read().changes).toEqual({});
   });
 
+  it("opens and restores no row while the rows load", async () => {
+    const changes = { a: { forecast: 108 } };
+    const { component, rerender } = render(DataTableEdit, {
+      props: { changes },
+    });
+    await open("Storage");
+    await rerender({ loading: true });
+    await waitFor(() =>
+      expect(button("Edit Compute")).toHaveAttribute("aria-disabled", "true"),
+    );
+    await user.keyboard("52{Enter}");
+    await waitFor(() => expect(button("Edit Storage")).toHaveFocus());
+
+    await user.click(button("Undo changes to Compute"));
+    await user.click(button("Edit Compute"));
+    await user.click(screen.getByText("108"));
+    expect(component.read()).toMatchObject({
+      changes: { ...changes, b: { forecast: 52 } },
+      editingRowId: null,
+    });
+
+    await rerender({ loading: false });
+    await open("Compute");
+  });
+
   it("keeps a native dialog around the table open with Escape", async () => {
     mount();
     await open("Compute");
