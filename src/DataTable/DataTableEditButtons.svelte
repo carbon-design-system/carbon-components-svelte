@@ -62,7 +62,9 @@
       {size}
       {icon}
       iconDescription={text(id)}
-      tooltipPosition="left"
+      tooltipPosition={open ? "top" : "left"}
+      tooltipAlignment={open ? "end" : "center"}
+      portalTooltip={open ? true : undefined}
       aria-disabled={locked && !open ? "true" : undefined}
       data-edit-action={action}
       on:click={() => dispatch(action)}
