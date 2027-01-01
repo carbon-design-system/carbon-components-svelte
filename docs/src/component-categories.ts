@@ -388,6 +388,7 @@ export const COMPONENT_CATEGORIES: ComponentCategory[] = [
       "UserAvatar",
       "UserAvatarGroup",
       "AgentAvatar",
+      "PresenceCursor",
       "PresenceMark",
       "Menu",
     ],
