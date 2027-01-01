@@ -95,6 +95,7 @@ async function mountFixture(name: string, search: string, keepStorage = false) {
   const app = document.getElementById("app");
   if (!app) throw new Error("No #app");
   app.replaceChildren();
+  app.removeAttribute("style");
   current = mount(Fixture, { target: app });
   flushSync();
 }
