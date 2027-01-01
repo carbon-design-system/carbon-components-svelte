@@ -16,11 +16,22 @@
    */
   export let rows = [];
 
-  /** Specify how many columns from the start hold text. The others hold numbers. */
+  /**
+   * Specify how many columns from the start hold text, or for each column
+   * whether it does. The others hold numbers.
+   * @type {number | ReadonlyArray<boolean>}
+   */
   export let textColumns = 1;
 
   // Two columns can have the same name.
-  $: heads = columns.map((name, index) => ({ name, index }));
+  $: heads = columns.map((name, index) => ({
+    name,
+    index,
+    isNumber:
+      typeof textColumns === "number"
+        ? index >= textColumns
+        : !textColumns[index],
+  }));
 </script>
 
 <!-- Focusable so a keyboard can scroll a table taller than the chart. -->
@@ -35,11 +46,8 @@
   <table class:bx--data-table={true} class:bx--data-table--short={true}>
     <thead>
       <tr>
-        {#each heads as { name, index } (index)}
-          <th
-            scope="col"
-            class:bx--viz-data-table__number={index >= textColumns}
-          >
+        {#each heads as { name, index, isNumber } (index)}
+          <th scope="col" class:bx--viz-data-table__number={isNumber}>
             <div class:bx--table-header-label={true}>{name}</div>
           </th>
         {/each}
@@ -49,8 +57,8 @@
       {#each rows as row (row.key)}
         <tr>
           <th scope="row">{row.name}</th>
-          {#each heads.slice(1) as { index } (index)}
-            <td class:bx--viz-data-table__number={index >= textColumns}
+          {#each heads.slice(1) as { index, isNumber } (index)}
+            <td class:bx--viz-data-table__number={isNumber}
               >{row.cells[index - 1]}</td
             >
           {/each}

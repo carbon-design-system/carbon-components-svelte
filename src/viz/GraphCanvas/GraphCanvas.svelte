@@ -556,10 +556,7 @@
   bind:view
   {title}
   {subtitle}
-  toolbar={toolbar && {
-    table: true,
-    ...(typeof toolbar === "object" && toolbar),
-  }}
+  {toolbar}
   drawn={false}
   {loading}
   {error}

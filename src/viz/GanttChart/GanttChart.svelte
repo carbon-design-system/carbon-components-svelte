@@ -146,11 +146,17 @@
   export let selected = null;
 
   /**
-   * Set to `true` to show a toolbar with a download, or pass the toolbar's
-   * own props, such as `filename` or `copy`.
+   * Set to `true` to show a toolbar with a data table view and a download,
+   * or pass the toolbar's own props, such as `filename` or `copy`.
    * @type {boolean | Partial<import("../Chart/ChartToolbar.svelte").ChartToolbarProps>}
    */
   export let toolbar = false;
+
+  /**
+   * Specify whether to show the chart or its data as a table.
+   * @type {"chart" | "table"}
+   */
+  export let view = "chart";
 
   /** Specify the number of rows to hold the place of before there is data */
   export let placeholderRows = 4;
@@ -212,6 +218,8 @@
   /** Between a name and the bars, and around the text of a late task. */
   const GAP = 16;
   const DAY = 86_400_000;
+  /** In a cell of the table without a value. */
+  const NONE = "–";
   const STATES = /** @type {const} */ (["done", "running", "planned", "late"]);
   /** @type {Record<typeof STATES[number], { color: string; shape?: import("../utils/state-shape.js").StateShape }>} */
   const LOOKS = {
@@ -351,10 +359,11 @@
         Number(a.isRed) - Number(b.isRed),
     );
 
+  $: isShort = plan.domain[1] - plan.domain[0] < 2 * DAY;
   $: dateFormat = getDateTimeFormatter(locale, {
     month: "short",
     day: "numeric",
-    ...(plan.domain[1] - plan.domain[0] < 2 * DAY && {
+    ...(isShort && {
       hour: "numeric",
       minute: "numeric",
     }),
@@ -432,21 +441,65 @@
         .filter(({ value }) => value),
     ],
   };
-  $: readRows = () => ({
-    columns: [
-      texts.task,
-      ...(group === undefined ? [] : [texts.group]),
-      texts.start,
-      texts.end,
-      ...(progress === undefined ? [] : [texts.progress]),
-      ...(dependsOn === undefined ? [] : [texts.waitsFor]),
-      ...columns.map(({ header }) => header),
+  $: heads = [
+    texts.task,
+    ...(group === undefined ? [] : [texts.group]),
+    texts.start,
+    texts.end,
+    texts.state,
+    ...(progress === undefined ? [] : [texts.progress]),
+    ...(dependsOn === undefined ? [] : [texts.waitsFor]),
+    ...columns.map(({ header }) => header),
+  ];
+  // With the year, which the axis has only once.
+  $: longDate = getDateTimeFormatter(locale, {
+    dateStyle: "medium",
+    ...(isShort && { timeStyle: "short" }),
+    ...(utc && { timeZone: "UTC" }),
+  });
+  $: writeTable = () => ({
+    columns: heads,
+    textColumns: [
+      true,
+      ...(group === undefined ? [] : [true]),
+      true,
+      true,
+      true,
+      ...(progress === undefined ? [] : [false]),
+      ...(dependsOn === undefined ? [] : [true]),
+      ...columns.map(({ align }) => align !== "end"),
     ],
+    rows: placed.tasks.map((task) => ({
+      key: task.id,
+      name: task.label,
+      cells: [
+        ...(group === undefined ? [] : [task.group]),
+        task.hasDates ? longDate.format(task.from) : NONE,
+        task.hasDates ? longDate.format(task.last) : NONE,
+        write.state(task),
+        ...(progress === undefined
+          ? []
+          : [
+              task.progress === null
+                ? NONE
+                : formatPercent(task.progress, { locale, digits: 0 }),
+            ]),
+        ...(dependsOn === undefined ? [] : [write.waitsFor(task) || NONE]),
+        ...columns.map(
+          (column) =>
+            writeCell(column, readCell(column, task.datum), locale) || NONE,
+        ),
+      ],
+    })),
+  });
+  $: readRows = () => ({
+    columns: heads,
     rows: placed.tasks.map((task) => [
       task.label,
       ...(group === undefined ? [] : [task.group]),
       task.hasDates ? new Date(task.from).toISOString() : "",
       task.hasDates ? new Date(task.last).toISOString() : "",
+      write.state(task),
       ...(progress === undefined ? [] : [task.progress]),
       ...(dependsOn === undefined ? [] : [write.waitsFor(task)]),
       ...columns.map((column) => readCell(column, task.datum) ?? ""),
@@ -550,6 +603,7 @@
 
 <ChartFrame
   bind:ref
+  bind:view
   drawn={false}
   {title}
   {subtitle}
@@ -559,6 +613,7 @@
   empty={plan.tasks.length === 0}
   height={ready ? 0 : AXIS + placeholderRows * rowSize}
   {tip}
+  table={writeTable}
   read={readRows}
   legend={legend && ready
     ? [

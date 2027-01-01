@@ -10,6 +10,30 @@ test.describe("viz charts of what needs help now", () => {
 
   testAxeInThemes();
 
+  test("the table of a low chart scrolls in its box, and gives its place back", async ({
+    page,
+  }) => {
+    const chart = page.getByTestId("events");
+    const heightOf = () => chart.evaluate((node) => node.clientHeight);
+    const before = await heightOf();
+    await chart.getByRole("button", { name: "Show as table" }).click();
+    const box = chart.locator(".bx--viz-chart__table");
+    await expect(box).toBeVisible();
+    expect(
+      await box.evaluate((node) => [
+        node.clientHeight,
+        node.scrollHeight > node.clientHeight,
+      ]),
+    ).toEqual([240, true]);
+    await chart.getByRole("button", { name: "Show fullscreen" }).click();
+    await expect
+      .poll(() => box.evaluate((node) => node.scrollHeight - node.clientHeight))
+      .toBe(0);
+    await chart.getByRole("button", { name: "Exit fullscreen" }).click();
+    await chart.getByRole("button", { name: "Show as chart" }).click();
+    await expect.poll(heightOf).toBe(before);
+  });
+
   for (const width of [1360, 390])
     test(`marks don't touch each other at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 1200 });

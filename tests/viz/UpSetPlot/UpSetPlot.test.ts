@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/svelte";
 import { user } from "../../utils/user";
+import { showTable } from "../table-view";
 import UpSetPlot from "./UpSetPlot.test.svelte";
 
 const rows = () =>
@@ -107,5 +108,15 @@ describe("UpSetPlot", () => {
     expect(writeText).toHaveBeenCalledWith(
       "Combination\tCustoms\tWeather\tPacked late\tSize\r\nCustoms only\t1\t0\t0\t3\r\nCustoms and Weather\t1\t1\t0\t2\r\n",
     );
+  });
+
+  it("says in a table which sets a combination has", async () => {
+    render(UpSetPlot, { options: { toolbar: true, top: 2 } });
+
+    expect(await showTable()).toEqual([
+      ["Combination", "Customs", "Weather", "Packed late", "Size"],
+      ["Customs only", "Yes", "No", "No", "3"],
+      ["Customs and Weather", "Yes", "Yes", "No", "2"],
+    ]);
   });
 });

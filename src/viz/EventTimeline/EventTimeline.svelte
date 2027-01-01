@@ -93,7 +93,8 @@
   export let rowHeader = "Row";
 
   /**
-   * Override the words of the tooltip, of the CSV file, and for screen readers.
+   * Override the words of the tooltip, of the table and the CSV file, and for
+   * screen readers.
    * @type {Partial<import("./event-words.js").EventWords>}
    */
   export let words = {};
@@ -118,11 +119,17 @@
   export let syncId = undefined;
 
   /**
-   * Set to `true` to show a toolbar with a download, or pass the toolbar's
-   * own props, such as `filename` or `copy`. The chart is a table already.
+   * Set to `true` to show a toolbar with a data table view and a download,
+   * or pass the toolbar's own props, such as `filename` or `copy`.
    * @type {boolean | Partial<import("../Chart/ChartToolbar.svelte").ChartToolbarProps>}
    */
   export let toolbar = false;
+
+  /**
+   * Specify whether to show the chart or its data as a table.
+   * @type {"chart" | "table"}
+   */
+  export let view = "chart";
 
   /**
    * Specify how many rows the chart leaves room for while it has no data, so
@@ -338,13 +345,29 @@
     writeTime: (time) => writeShort.format(time),
     writeMore: (more) => texts.more(writeCount(more)),
   });
+  $: columns = [
+    rowHeader,
+    ...(hasKinds ? [texts.kind] : []),
+    ...(label === undefined ? [] : [texts.label]),
+    texts.time,
+  ];
+  $: writeTable = () => ({
+    columns,
+    textColumns: columns.length,
+    rows: timeline.rows.flatMap(({ spans }) =>
+      spans.map(detailOf).map((event) => ({
+        key: event.id,
+        name: event.row,
+        cells: [
+          ...(hasKinds ? [event.kind] : []),
+          ...(label === undefined ? [] : [event.label]),
+          writeTime.format(event.at),
+        ],
+      })),
+    ),
+  });
   $: readRows = () => ({
-    columns: [
-      rowHeader,
-      ...(hasKinds ? [texts.kind] : []),
-      ...(label === undefined ? [] : [texts.label]),
-      texts.time,
-    ],
+    columns,
     rows: timeline.rows.flatMap(({ spans }) =>
       spans
         .map(detailOf)
@@ -452,6 +475,7 @@
 
 <ChartFrame
   bind:ref
+  bind:view
   drawn={false}
   {title}
   {subtitle}
@@ -461,6 +485,7 @@
   empty={timeline.rows.length === 0}
   height={ready ? 0 : count * (rowSize + ROW_GAP) + AXIS}
   {tip}
+  table={writeTable}
   read={readRows}
   legend={legend && hasKinds
     ? timeline.states.map((key) => ({ label: key, ...looks[key] }))

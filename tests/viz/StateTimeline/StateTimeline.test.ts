@@ -2,6 +2,7 @@ import { fireEvent, render, screen, within } from "@testing-library/svelte";
 import { tick } from "svelte";
 import { joinSync } from "../../../src/viz/Chart/sync.js";
 import { user } from "../../utils/user";
+import { showTable } from "../table-view";
 import StateTimeline from "./StateTimeline.test.svelte";
 
 const plain = (text: string | null | undefined) =>
@@ -199,5 +200,34 @@ describe("StateTimeline", () => {
     return rerender({ options: { highlight: ["Pres"] } }).then(() =>
       expect(colors()[2]).toBe("var(--cds-viz-success)"),
     );
+  });
+
+  it("lists each span as a table, with the columns of its row", async () => {
+    render(StateTimeline, {
+      options: {
+        toolbar: true,
+        columns: [{ key: "parts", header: "Parts" }],
+        rowData: { Press: { parts: 1200 } },
+      },
+    });
+
+    expect(await showTable()).toEqual([
+      ["Machine", "State", "Start", "End", "Parts"],
+      [
+        "Press",
+        "On",
+        "Dec 14, 2026, 6:00 AM",
+        "Dec 14, 2026, 2:00 PM",
+        "1,200",
+      ],
+      [
+        "Press",
+        "Off",
+        "Dec 14, 2026, 2:00 PM",
+        "Dec 14, 2026, 4:30 PM",
+        "1,200",
+      ],
+      ["Welder", "On", "Dec 14, 2026, 7:00 AM", "Dec 14, 2026, 6:00 PM", "–"],
+    ]);
   });
 });

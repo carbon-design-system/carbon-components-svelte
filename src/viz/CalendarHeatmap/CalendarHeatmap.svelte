@@ -83,11 +83,17 @@
   export let selected = null;
 
   /**
-   * Set to `true` to show a toolbar with a download, or pass the toolbar's
-   * own props, such as `filename` or `copy`. The chart is a table already.
+   * Set to `true` to show a toolbar with a data table view and a download,
+   * or pass the toolbar's own props, such as `filename` or `copy`.
    * @type {boolean | Partial<import("../Chart/ChartToolbar.svelte").ChartToolbarProps>}
    */
   export let toolbar = false;
+
+  /**
+   * Specify whether to show the chart or its data as a table.
+   * @type {"chart" | "table"}
+   */
+  export let view = "chart";
 
   /** Set to `true` to show a skeleton while the data is on its way */
   export let loading = false;
@@ -105,11 +111,14 @@
   export let noValueText = "No data";
 
   /**
-   * Specify what the value is called in the tooltip. Defaults to the name of
-   * its property.
+   * Specify what the value is called in the tooltip and the table. Defaults to
+   * the name of its property.
    * @type {string | undefined}
    */
   export let valueLabel = undefined;
+
+  /** Specify the header of the days in the table */
+  export let dayHeaderText = "Day";
 
   /**
    * Specify the locale.
@@ -195,6 +204,23 @@
   $: last = grid.filled[grid.filled.length - 1]?.day ?? stops[0];
   $: tabStop =
     [focused, selected].find((day) => day && stops.includes(day)) ?? last;
+  $: valueName =
+    valueLabel ??
+    (typeof value === "string"
+      ? value.charAt(0).toUpperCase() + value.slice(1)
+      : "Value");
+  $: longDay = getDateTimeFormatter(locale, {
+    dateStyle: "full",
+    timeZone: "UTC",
+  });
+  $: writeTable = () => ({
+    columns: [dayHeaderText, valueName],
+    rows: grid.filled.map((day) => ({
+      key: day.day,
+      name: longDay.format(day.time),
+      cells: [write(Number(day.value))],
+    })),
+  });
   $: readRows = () => ({
     columns: [
       typeof date === "string" ? date : "date",
@@ -204,11 +230,7 @@
   });
 
   $: tip = tipOf(at, grid, {
-    name:
-      valueLabel ??
-      (typeof value === "string"
-        ? value.charAt(0).toUpperCase() + value.slice(1)
-        : "Value"),
+    name: valueName,
     writeDay: (time) => dayName.format(time),
     writeAmount: (amount) => (amount === null ? noValueText : write(amount)),
   });
@@ -339,6 +361,7 @@
 
 <ChartFrame
   bind:ref
+  bind:view
   drawn={false}
   {title}
   {subtitle}
@@ -348,6 +371,7 @@
   empty={data.length === 0}
   height={ready ? 0 : HEIGHT}
   {tip}
+  table={writeTable}
   read={readRows}
   ramp={legend ? rampKey(range, palette, write) : null}
   {...$$restProps}

@@ -1,5 +1,6 @@
 import { render, screen, within } from "@testing-library/svelte";
 import { user } from "../../utils/user";
+import { showTable } from "../table-view";
 import StatusGrid from "./StatusGrid.test.svelte";
 
 const cells = () =>
@@ -116,5 +117,21 @@ describe("StatusGrid", () => {
       screen.getByRole("button", { name: "Press 2, Running" }),
     ).toHaveAttribute("tabindex", "0");
     expect(legend()).toEqual(["Running 1", "Waiting 0", "Stopped 0"]);
+  });
+
+  it("lists the cells as a table, and says which have no state", async () => {
+    render(StatusGrid, {
+      data: [
+        { id: 1, name: "Press 1", site: "Turin", state: "Running" },
+        { id: 2, name: "Press 2", site: "Porto" },
+      ],
+      options: { toolbar: true, noValueText: "Silent" },
+    });
+
+    expect(await showTable()).toEqual([
+      ["ID", "Name", "Group", "State"],
+      ["1", "Press 1", "Turin", "Running"],
+      ["2", "Press 2", "Porto", "Silent"],
+    ]);
   });
 });

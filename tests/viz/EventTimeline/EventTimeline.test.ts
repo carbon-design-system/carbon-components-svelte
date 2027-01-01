@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/svelte";
 import { user } from "../../utils/user";
+import { showTable } from "../table-view";
 import EventTimeline from "./EventTimeline.test.svelte";
 
 // Some versions of the date formatter write "at" before the time.
@@ -172,5 +173,18 @@ describe("EventTimeline", () => {
       ],
     });
     expect(marks()).toEqual({ Check: ["Daily, Dec 14, 2026, 6:00 AM"] });
+  });
+
+  it("lists each event as a table, also those that share a mark", async () => {
+    render(EventTimeline, { options: { row: "machine", toolbar: true } });
+
+    expect(await showTable()).toEqual([
+      ["Row", "Kind", "Event", "Time"],
+      ["Press", "Alarm", "Too hot", "Dec 14, 2026, 6:00 AM"],
+      ["Press", "Repair", "New hose", "Dec 14, 2026, 12:00 PM"],
+      ["Welder", "Alarm", "Pressure low", "Dec 14, 2026, 4:00 PM"],
+      ["Welder", "Alarm", "Stopped", "Dec 14, 2026, 4:05 PM"],
+      ["Welder", "Repair", "New valve", "Dec 14, 2026, 6:00 PM"],
+    ]);
   });
 });
