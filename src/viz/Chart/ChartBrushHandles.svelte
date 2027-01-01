@@ -13,6 +13,7 @@
     nextStop,
   } from "./brush-geometry.js";
   import { CHART_CONTEXT } from "./context.js";
+  import { fromSpace, toSpace } from "./x-space.js";
 
   /** Shares of the visible axis that an arrow key and Page Up move at least. */
   const STEP = 0.01;
@@ -35,6 +36,7 @@
   }
   $: full = $fullX.domain;
   $: band = $fullX.kind === "category";
+  $: log = $fullX.log;
   $: visible = $zoom ?? full;
   $: current = $brush ?? (band ? wholeSlots(visible) : visible);
   $: edges = brushEdges(current, $scales);
@@ -76,7 +78,17 @@
    * @param {"start" | "end" | "both"} moving
    */
   function clamp(range, moving) {
-    const next = clampBrush(range, moving, full, band);
+    const known = [...range, ...full];
+    /** @param {number} value */
+    const placeOf = (value) => toSpace(log, value);
+    const [start, end] = clampBrush(
+      [placeOf(range[0]), placeOf(range[1])],
+      moving,
+      [placeOf(full[0]), placeOf(full[1])],
+      band,
+    );
+    /** @type {[number, number]} */
+    const next = [fromSpace(log, start, known), fromSpace(log, end, known)];
     return next[0] <= full[0] && next[1] >= full[1] ? null : next;
   }
 
@@ -150,13 +162,23 @@
     const from = kind === "start" ? start : end;
     const far = Math.abs(by) === 1;
     const [low, high] = far ? full : visible;
+    const reach = by * (toSpace(log, high) - toSpace(log, low));
     const least =
-      band && Math.abs(by) === STEP ? Math.sign(by) : by * (high - low);
+      band && Math.abs(by) === STEP
+        ? Math.sign(by)
+        : log
+          ? from * 10 ** reach - from
+          : reach;
     const to = nextStop($groups, from, least, full);
     /** @type {ReturnType<typeof clamp>} */
     let next;
     if (event.shiftKey) {
-      next = clamp([start + to - from, end + to - from], "both");
+      next = clamp(
+        log
+          ? [(start * to) / from, (end * to) / from]
+          : [start + to - from, end + to - from],
+        "both",
+      );
     } else if (far) {
       // Home and End stop at the other handle, and don't push it.
       next =

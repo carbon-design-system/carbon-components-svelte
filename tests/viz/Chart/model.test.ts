@@ -486,6 +486,45 @@ describe("buildScales", () => {
     );
   });
 
+  test("spans the values above zero on a log x axis", () => {
+    const build = (values: Array<number | Date>) =>
+      buildGroups(
+        values.map((at) => ({ at, v: 1 })),
+        {
+          x: (row) => row.at,
+          y: (row) => row.v,
+          series: () => "s",
+          xScale: "log",
+        },
+      );
+    const sizes = build([-3, 0, 4, 20, 300]);
+    expect(sizes.groups[0].xs).toEqual([4, 20, 300]);
+    const domain = resolveDomain(sizes, { xScale: "log" });
+    expect(domain.x).toEqual([4, 300]);
+    expect(resolveDomain(sizes, { xScale: "log", xDomain: "nice" }).x).toEqual([
+      1, 1000,
+    ]);
+    expect(
+      resolveDomain(sizes, { xScale: "log", xDomain: [0, 500] }).x,
+    ).toEqual([4, 500]);
+
+    const { x, xTicks } = buildScales(domain, { width: 480, height: 240 });
+    expect(xTicks).toEqual([5, 10, 20, 50, 100, 200]);
+    expect(x.map(0)).toBe(Number.NEGATIVE_INFINITY);
+    expect(x.invert(x.map(20))).toBeCloseTo(20);
+
+    // The 2 and the 5 go where there is no room for them.
+    const narrow = buildScales(domain, { width: 180, height: 240 });
+    expect(narrow.xTicks).toEqual([10, 100]);
+
+    const days = [new Date(-5), new Date(5)];
+    expect(resolveDomain(build(days), { xScale: "log" })).toMatchObject({
+      kind: "time",
+      xScale: "linear",
+      x: [-5, 5],
+    });
+  });
+
   test("has no secondary axis unless a series is put on one", () => {
     const built = buildGroups([{ q: "Q1", v: 3 }], {
       x: (row) => row.q,

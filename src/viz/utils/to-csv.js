@@ -43,10 +43,13 @@ export function groupsToRows(groups, options = {}) {
   const rows = [];
   for (const group of groups) {
     if (group.hidden || group.ghost !== undefined) continue;
-    for (let i = 0; i < group.xs.length; i++) {
-      const raw = group.xs[i];
+    // What a log axis has no place for comes first.
+    const { xs: lowXs, ys: lowYs } = group.below ?? { xs: [], ys: [] };
+    for (let i = -lowXs.length; i < group.xs.length; i++) {
+      const isLow = i < 0;
+      const raw = isLow ? lowXs[i + lowXs.length] : group.xs[i];
       if (range && (raw < range[0] || raw > range[1])) continue;
-      const y = group.ys[i];
+      const y = isLow ? lowYs[i + lowXs.length] : group.ys[i];
       const own = ranges.get(`${group.key}:${i}`);
       rows.push({
         x:

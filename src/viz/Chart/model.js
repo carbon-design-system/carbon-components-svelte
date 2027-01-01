@@ -32,22 +32,47 @@ const DAY = 86_400_000;
 
 /**
  * The rows that have a place on the axis. An invalid date or a missing x has
- * none.
+ * none, and nor does zero or less on a log axis.
  * @template T
  * @param {T[]} rows
  * @param {(row: T, index: number) => unknown} x
+ * @param {boolean} log
  * @returns {T[]}
  */
-function withPlace(rows, x) {
+function withPlace(rows, x, log) {
   /** @type {(row: T, index: number) => boolean} */
   const hasPlace = (row, index) => {
     const value = x(row, index);
+    if (log && isBelow(value)) return false;
     // `Number(null)` is 0, which would put a missing date in 1970.
     return (
       typeof value === "string" || !Number.isNaN(Number(value ?? Number.NaN))
     );
   };
   return rows.every(hasPlace) ? rows : rows.filter(hasPlace);
+}
+
+/** @param {unknown} value */
+function isBelow(value) {
+  return typeof value === "number" && value <= 0;
+}
+
+/**
+ * The samples a log axis has no place for, which only the table shows.
+ * @template T
+ * @param {T[]} rows
+ * @param {import("./model.d.ts").GroupRowsOptions<T>} options
+ */
+function samplesBelow(rows, { x, y }) {
+  /** @type {{ xs: number[]; ys: number[] }} */
+  const below = { xs: [], ys: [] };
+  rows.forEach((row, j) => {
+    const at = x(row, j);
+    if (!isBelow(at)) return;
+    below.xs.push(Number(at));
+    below.ys.push(Number(y(row, j) ?? Number.NaN));
+  });
+  return below;
 }
 
 /**
@@ -66,10 +91,25 @@ function withPlace(rows, x) {
  * @param {import("./model.d.ts").GroupRowsOptions<T>} options
  * @returns {import("./model.d.ts").GroupedRows<T>}
  */
-export function groupRows(
-  rows,
-  { x, y, series, key: keyOf, band = false, locale, ghosts = {} },
-) {
+export function groupRows(rows, options) {
+  const {
+    x,
+    y,
+    series,
+    key: keyOf,
+    band = false,
+    locale,
+    ghosts = {},
+    xScale = "linear",
+  } = options;
+  // Without a value above zero the axis is linear, and has a place for all.
+  const log =
+    xScale === "log" &&
+    !band &&
+    rows.some((row, j) => {
+      const value = x(row, j);
+      return typeof value === "number" && value > 0;
+    });
   const grouped = groupBy(rows, series);
   /** @type {string[]} */
   const categories = [];
@@ -84,7 +124,7 @@ export function groupRows(
   /** @type {import("./model.d.ts").GroupedSeries<T>[]} */
   const groups = [];
   for (const [key, allRows] of grouped) {
-    const groupRows = withPlace(allRows, x);
+    const groupRows = withPlace(allRows, x, log);
     const n = groupRows.length;
     /** @type {number[]} */
     const xs = new Array(n);
@@ -150,6 +190,9 @@ export function groupRows(
       xExtent: xMin <= xMax ? [xMin, xMax] : null,
       yExtent: yMin <= yMax ? [yMin, yMax] : null,
       yPositive,
+      ...(groupRows.length < allRows.length && log
+        ? { below: samplesBelow(allRows, options) }
+        : {}),
       ...(ghostOf === undefined ? {} : { ghost: ghostOf }),
     });
   }
@@ -252,6 +295,7 @@ export function decorateGroups(
         baseCount === 1 && color ? `var(--bx-viz-single, ${color})` : color,
       hidden: hidden.includes(base.key),
       axis: secondary.includes(base.key) ? "y2" : "y",
+      ...(base.below === undefined ? {} : { below: base.below }),
       ...(base.ghost === undefined ? {} : { ghost: base.ghost }),
     });
   }
@@ -413,6 +457,7 @@ export function resolveDomain(
     xDomain,
     yDomain = "nice",
     y2Domain = "nice",
+    xScale = "linear",
     yScale = "linear",
     zero = true,
     include = [],
@@ -458,6 +503,7 @@ export function resolveDomain(
   }
 
   const measured = built.xExtent ?? [0, 1];
+  const logX = xScale === "log" && built.kind === "linear" && measured[0] > 0;
   /** @type {[number, number]} */
   const x =
     built.kind === "category"
@@ -465,8 +511,12 @@ export function resolveDomain(
       : Array.isArray(xDomain)
         ? [Number(xDomain[0]), Number(xDomain[1])]
         : xDomain === "nice" && built.kind === "linear"
-          ? niceDomain(measured[0], measured[1], 5)
+          ? logX
+            ? niceLogDomain(measured[0], measured[1])
+            : niceDomain(measured[0], measured[1], 5)
           : [measured[0], measured[1]];
+  // A fixed range from zero starts at the lowest value instead.
+  if (logX && !(x[0] > 0)) x[0] = Math.min(measured[0], x[1]);
 
   /** @type {[number, number] | null} */
   let y2 = null;
@@ -486,6 +536,7 @@ export function resolveDomain(
     x,
     y,
     y2,
+    xScale: logX && x[0] > 0 ? "log" : "linear",
     yScale: log && y[0] > 0 ? "log" : "linear",
     kind: built.kind,
     categories: built.categories,
@@ -537,6 +588,7 @@ export function leavesDomain(
 export function sameDomain(a, b) {
   if (!a) return false;
   if (a.kind !== b.kind) return false;
+  if ((a.xScale ?? "linear") !== (b.xScale ?? "linear")) return false;
   if ((a.yScale ?? "linear") !== (b.yScale ?? "linear")) return false;
   if (a.x[0] !== b.x[0] || a.x[1] !== b.x[1]) return false;
   if (a.y[0] !== b.y[0] || a.y[1] !== b.y[1]) return false;
@@ -579,6 +631,44 @@ function endTicks([from, to], length, apart, least) {
     }
   }
   return first;
+}
+
+/**
+ * Ticks of a log axis that runs beside its labels: the powers of ten, with
+ * their 2 and 5 where there is room, or even steps when it holds no two of
+ * those.
+ *
+ * @param {[number, number]} domain
+ * @param {[number, number]} range
+ * @param {number} count
+ * @returns {number[]}
+ */
+function roomyLogTicks([from, to], range, count) {
+  const decades = Math.log10(to / from);
+  const decade = Math.abs(range[1] - range[0]) / decades;
+  /** @param {ReadonlyArray<number>} multiples */
+  const ticksAt = (multiples) =>
+    niceDecades(from, to)
+      .flatMap((power) => multiples.map((multiple) => multiple * power))
+      .filter((value) => value >= from && value <= to);
+  const powers = ticksAt([1]);
+  // From 1 to 2 is the narrowest of the three steps.
+  const roomy = decades < 3 && decade * Math.log10(2) >= 48;
+  if (!roomy && powers.length > 1) return powers;
+  const values = ticksAt([1, 2, 5]);
+  return values.length > 1 ? values : ticks(from, to, count);
+}
+
+/**
+ * @param {number} from
+ * @param {number} to
+ * @returns {number[]}
+ */
+function niceDecades(from, to) {
+  const [low, high] = niceLogDomain(from, to);
+  const first = Math.round(Math.log10(low));
+  const last = Math.round(Math.log10(high));
+  return Array.from({ length: last - first + 1 }, (_, i) => 10 ** (first + i));
 }
 
 /**
@@ -668,6 +758,7 @@ export function buildScales(domain, size, options = {}) {
   const { locale, margin: marginOverride = {}, reserved = [] } = options;
   const horizontal = options.orientation === "horizontal";
   const log = domain.yScale === "log" && domain.y[0] > 0;
+  const logX = domain.xScale === "log" && domain.x[0] > 0;
   // Space marks asked for, such as an axis title, on top of the defaults.
   const extra = { top: 0, right: 0, bottom: 0, left: 0 };
   /** @type {Map<string, number>} */
@@ -756,6 +847,16 @@ export function buildScales(domain, size, options = {}) {
       const span = domain.x[1] - domain.x[0];
       xFormat = axisTimeFormat(result.interval, domain.x, locale);
       xLabel = momentFormat(span, locale);
+    } else if (logX) {
+      const scale = scaleLog({ domain: domain.x, range });
+      // Zero and less lie before any place on the axis.
+      x = {
+        map: (value) => scale.map(Math.max(0, Number(value))),
+        invert: scale.invert,
+      };
+      xTicks = roomyLogTicks(domain.x, range, count);
+      xFormat = defaultTickFormat(xTicks, locale, true);
+      xLabel = xFormat;
     } else {
       const linear = scaleLinear({ domain: domain.x, range });
       x = { map: (value) => linear.map(Number(value)), invert: linear.invert };
@@ -888,6 +989,7 @@ export function buildScales(domain, size, options = {}) {
     y2Format,
     xTicks: band.xTicks,
     yTicks,
+    xScale: logX ? "log" : "linear",
     xFormat: band.xFormat,
     yFormat,
     yValue,

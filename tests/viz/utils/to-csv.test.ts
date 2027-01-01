@@ -72,6 +72,20 @@ describe("groupsToCsv", () => {
     ]);
   });
 
+  test("lists what a log axis has no place for, except under a zoom", () => {
+    const sizes = [
+      { ...group("a", [1, 10], [5, 6]), below: { xs: [-2, 0], ys: [3, 4] } },
+    ];
+
+    expect(groupsToRows(sizes).map(({ x, y }) => [x, y])).toEqual([
+      [-2, 3],
+      [0, 4],
+      [1, 5],
+      [10, 6],
+    ]);
+    expect(groupsToRows(sizes, { range: [1, 5] })).toHaveLength(1);
+  });
+
   test("uses custom column names", () => {
     expect(groupsToCsv([], { header: ["date", "region", "revenue"] })).toBe(
       "date,region,revenue\r\n",

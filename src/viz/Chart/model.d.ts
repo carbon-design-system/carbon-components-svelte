@@ -30,6 +30,8 @@ export type ChartGroup<T> = {
   hidden: boolean;
   /** Which y scale the series is plotted on. Defaults to the first. */
   axis?: "y" | "y2";
+  /** Samples a log x axis has no place for, at zero or less, for the table. */
+  below?: { xs: number[]; ys: number[] };
   /** Set when the series is a ghost of another, as a prior period is: it shares that series' color and hides with it. */
   ghost?: ChartSeriesKey;
 };
@@ -65,6 +67,8 @@ export type GroupedSeries<T> = {
   yExtent: [number, number] | null;
   /** The smallest value above zero, for a log axis. `Infinity` without one. */
   yPositive: number;
+  /** Samples a log x axis has no place for, at zero or less, for the table. */
+  below?: { xs: number[]; ys: number[] };
   ghost?: ChartSeriesKey;
 };
 
@@ -91,6 +95,8 @@ export type GroupRowsOptions<T> = {
    * becomes categories in ascending order.
    */
   band?: boolean;
+  /** `"log"` leaves a numeric x of zero or less out of the plot. @default "linear" */
+  xScale?: "linear" | "log";
   /** Used to label time and number categories in band mode. */
   locale?: string;
 };
@@ -114,6 +120,8 @@ export type ChartDomain = {
   y: [number, number];
   /** Domain of the secondary y axis, or `null` without one. */
   y2: [number, number] | null;
+  /** `"log"` only when it was asked for and a numeric x is above zero. */
+  xScale?: "linear" | "log";
   /** `"log"` only when it was asked for and a value is above zero. */
   yScale?: "linear" | "log";
   kind: ChartXKind;
@@ -136,6 +144,8 @@ export type ResolveDomainOptions = {
    */
   yDomain?: readonly [number, number] | "auto" | "nice" | "marks";
   y2Domain?: readonly [number, number] | "auto" | "nice";
+  /** @default "linear" */
+  xScale?: "linear" | "log";
   /** @default "linear" */
   yScale?: "linear" | "log";
   /** Include zero in the y domains. @default true */
@@ -176,6 +186,8 @@ export type ChartValueScale = {
 
 export type ChartScales = {
   x: { map(value: number | Date): number; invert(px: number): number };
+  /** How `x` places numbers. Times and categories are on a linear scale. */
+  xScale?: "linear" | "log";
   /** A log axis maps a value that is not above zero to `NaN`. */
   y: ChartValueScale;
   xTicks: number[];

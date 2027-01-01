@@ -140,6 +140,8 @@ export type ChartContext<T> = {
   fullX: Readable<{
     domain: [number, number];
     kind: "time" | "linear" | "category";
+    /** Whether the range is on a log scale. */
+    log: boolean;
   }>;
   /** `clip-path` value that keeps a mark inside the plot. Set while data lies outside. */
   clip: Readable<string | undefined>;

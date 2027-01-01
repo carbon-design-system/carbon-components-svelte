@@ -30,6 +30,7 @@
 
   import { createEventDispatcher, getContext } from "svelte";
   import { CHART_CONTEXT } from "./context.js";
+  import { fromSpace, spacesOf, toSpace } from "./x-space.js";
   import { clampWindow, overviewPath } from "./zoom-geometry.js";
 
   /** @type {import("./context.js").ChartContext<any>} */
@@ -42,10 +43,18 @@
   /** @type {{ kind: "start" | "end" | "both"; grab: number; window: [number, number] } | null} */
   let drag = null;
 
-  $: full = $fullX.domain;
+  $: ends = $fullX.domain;
+  $: log = $fullX.log;
+  $: shown = $zoom ?? ends;
+  // The bar has its ends and its window in even steps, as the axis draws them.
+  /** @type {[number, number]} */
+  let full;
+  $: full = [toSpace(log, ends[0]), toSpace(log, ends[1])];
+  /** @type {[number, number]} */
+  let current;
+  $: current = [toSpace(log, shown[0]), toSpace(log, shown[1])];
   $: span = full[1] - full[0];
   $: usable = span > 0;
-  $: current = $zoom ?? full;
   // The bar lines up with the plot above it.
   $: x0 = $scales.plot.x0;
   $: x1 = $scales.plot.x1;
@@ -58,15 +67,26 @@
         },
       ]
     : $groups;
-  $: path = usable ? overviewPath(shape, full, { x0, x1, height }) : "";
+  $: path = usable
+    ? overviewPath(
+        shape.map((line) => ({ ...line, xs: spacesOf(log, line.xs) })),
+        full,
+        { x0, x1, height },
+      )
+    : "";
   $: startPct = usable ? ((current[0] - full[0]) / span) * 100 : 0;
   $: endPct = usable ? ((current[1] - full[0]) / span) * 100 : 100;
 
   /** @param {[number, number]} range */
   function apply(range) {
     const whole = range[0] <= full[0] && range[1] >= full[1];
-    setZoom(whole ? null : range);
-    dispatch("zoom", { range: whole ? null : range });
+    const known = [...shown.map(Number), ...ends];
+    /** @type {[number, number] | null} */
+    const next = whole
+      ? null
+      : [fromSpace(log, range[0], known), fromSpace(log, range[1], known)];
+    setZoom(next);
+    dispatch("zoom", { range: next });
   }
 
   /** @param {number} clientX */
@@ -174,15 +194,15 @@
         on:pointercancel={onPointerUp}
         on:dblclick={() => apply([full[0], full[1]])}
       ></div>
-      {#each [{ kind: "start", label: startLabel, value: current[0] }, { kind: "end", label: endLabel, value: current[1] }] as handle (handle.kind)}
+      {#each [{ kind: "start", label: startLabel, value: shown[0] }, { kind: "end", label: endLabel, value: shown[1] }] as handle (handle.kind)}
         <button
           type="button"
           class="bx--viz-zoom__handle bx--viz-zoom__handle--{handle.kind}"
           role="slider"
           aria-label={handle.label}
           aria-orientation="horizontal"
-          aria-valuemin={full[0]}
-          aria-valuemax={full[1]}
+          aria-valuemin={ends[0]}
+          aria-valuemax={ends[1]}
           aria-valuenow={handle.value}
           aria-valuetext={$scales.xLabel(handle.value)}
           on:pointerdown={(event) =>

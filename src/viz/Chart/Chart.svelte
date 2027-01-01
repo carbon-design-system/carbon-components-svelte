@@ -209,6 +209,15 @@
   export let zoom = null;
 
   /**
+   * Specify the scale of an x axis of numbers. `"log"` suits values that span
+   * orders of magnitude, and spans those above zero. Zero and less have no
+   * place on it: they are left out of the plot, and the table still lists
+   * them. Times and categories ignore it.
+   * @type {"linear" | "log"}
+   */
+  export let xScale = "linear";
+
+  /**
    * Specify the y scale. `"log"` suits values that span orders of magnitude,
    * and spans those above zero. Zero and less have no place on it: no mark
    * is drawn, and the tooltip and the table still write the value.
@@ -422,6 +431,7 @@
   } from "./model.js";
   import { marksAt, notesAt } from "./notes.js";
   import { joinSync } from "./sync.js";
+  import { fromSpace, spacesOf, toSpace } from "./x-space.js";
 
   const dispatch = createEventDispatcher();
   const { Reset = BuiltinReset } = getIconContext();
@@ -759,9 +769,10 @@
   /** Whether `fullX` has been set from data, so a brush may be judged by it. */
   let measuredOnce = false;
   const fullX = writable(
-    /** @type {{ domain: [number, number]; kind: "time" | "linear" | "category" }} */ ({
+    /** @type {{ domain: [number, number]; kind: "time" | "linear" | "category"; log: boolean }} */ ({
       domain: [0, 1],
       kind: "linear",
+      log: false,
     }),
   );
   // Marks clip to the plot only while data lies outside it, since the clip
@@ -1124,6 +1135,7 @@
     key: compared.key,
     ghosts: compared.ghosts,
     band: wantsBand,
+    xScale,
     locale,
   });
   // Colors a `ChartColors` around the page pinned to series keys, under
@@ -1147,6 +1159,7 @@
     $included,
     y2Domain,
     yScale,
+    xScale,
     zoom,
     yTicks,
   );
@@ -1228,6 +1241,7 @@
    * @param {Array<{ value: number, axis: "y" | "y2" }>} include
    * @param {any} y2D
    * @param {"linear" | "log"} scaleKind
+   * @param {"linear" | "log"} xScaleKind
    * @param {[number | Date, number | Date] | null} zoomRange
    * @param {number} yTicks
    */
@@ -1239,6 +1253,7 @@
     include,
     y2D,
     scaleKind,
+    xScaleKind,
     zoomRange,
     yTicks,
   ) {
@@ -1246,16 +1261,20 @@
     // The zoom bar spans the range with no zoom applied. A category axis
     // has no domain of its own to fix: its bounds are only ever a zoom.
     const category = built.kind === "category";
-    const unzoomed = resolveDomain(built, {
+    const whole = resolveDomain(built, {
       xDomain: category ? undefined : xD,
-    }).x;
+      xScale: xScaleKind,
+    });
+    const unzoomed = whole.x;
+    const log = whole.xScale === "log";
     const before = get(fullX);
     if (
       before.kind !== built.kind ||
+      before.log !== log ||
       before.domain[0] !== unzoomed[0] ||
       before.domain[1] !== unzoomed[1]
     ) {
-      fullX.set({ domain: unzoomed, kind: built.kind });
+      fullX.set({ domain: unzoomed, kind: built.kind, log });
     }
     if (rows.length > 0) measuredOnce = true;
     syncBrush(brush);
@@ -1304,6 +1323,7 @@
       xDomain: zoomed ?? (category ? undefined : xD),
       yDomain: yD,
       y2Domain: y2D,
+      xScale: xScaleKind,
       yScale: scaleKind,
       zero: includeZero,
       yTicks,
@@ -1546,6 +1566,12 @@
   function hoverAt(xValue, { fromSync = false, refresh = false } = {}) {
     const current = get(scales);
     const sharedX = fromSync && current.kind !== "category";
+    const log = current.xScale === "log";
+    /** @param {number} value */
+    const placeOf = (value) => toSpace(log, value);
+    /** @param {number[]} xs @param {number} value */
+    const nearestTo = (xs, value) =>
+      bisectNearest(spacesOf(log, xs), placeOf(value));
     const visible = get(groups).filter(
       (group) => !group.hidden && group.xs.length > 0,
     );
@@ -1553,8 +1579,12 @@
     let x = sharedX ? xValue : null;
     if (!sharedX) {
       for (const group of visible) {
-        const candidate = group.xs[bisectNearest(group.xs, xValue)];
-        if (x === null || Math.abs(candidate - xValue) < Math.abs(x - xValue)) {
+        const candidate = group.xs[nearestTo(group.xs, xValue)];
+        const at = placeOf(xValue);
+        if (
+          x === null ||
+          Math.abs(placeOf(candidate) - at) < Math.abs(placeOf(x) - at)
+        ) {
           x = candidate;
         }
       }
@@ -1576,7 +1606,7 @@
     const points = [];
     for (const group of visible) {
       if (targetX === undefined) break;
-      const index = bisectNearest(group.xs, targetX);
+      const index = nearestTo(group.xs, targetX);
       const sampleX = group.xs[index];
       const y = group.ys[index];
       if (!Number.isFinite(y)) continue;
@@ -1585,7 +1615,8 @@
         !(
           sharedX &&
           !sampleXAt &&
-          Math.abs(sampleX - x) <= halfSampleInterval(group.xs)
+          Math.abs(placeOf(sampleX) - placeOf(x)) <=
+            halfSampleInterval(spacesOf(log, group.xs))
         )
       ) {
         continue;
@@ -1681,9 +1712,12 @@
    * @param {number} [anchor] A data x; the middle by default.
    */
   function zoomBy(factor, anchor) {
-    const [lo, hi] = shownRange();
-    const full = get(fullX).domain;
-    const at = anchor ?? (lo + hi) / 2;
+    const { domain: ends, log } = get(fullX);
+    /** @param {number} value */
+    const placeOf = (value) => toSpace(log, value);
+    const [lo, hi] = shownRange().map(placeOf);
+    const full = ends.map(placeOf);
+    const at = anchor === undefined ? (lo + hi) / 2 : placeOf(anchor);
     const minSpan = (full[1] - full[0]) / 1000;
     const span = Math.max(minSpan, (hi - lo) * factor);
     let from = at - (at - lo) * (span / (hi - lo));
@@ -1696,7 +1730,10 @@
       from -= to - full[1];
       to = full[1];
     }
-    setZoom([Math.max(full[0], from), Math.min(full[1], to)]);
+    setZoom([
+      fromSpace(log, Math.max(full[0], from), ends),
+      fromSpace(log, Math.min(full[1], to), ends),
+    ]);
   }
 
   /** @param {WheelEvent} event */
@@ -1735,12 +1772,15 @@
   function onPanMove(event) {
     if (!pan || !svg) return false;
     const rect = svg.getBoundingClientRect();
-    const full = get(fullX).domain;
-    const [lo, hi] = pan.range;
+    const { domain: ends, log } = get(fullX);
+    /** @param {number} value */
+    const placeOf = (value) => toSpace(log, value);
+    const full = ends.map(placeOf);
+    const [lo, hi] = pan.range.map(placeOf);
     const perPixel = (hi - lo) / Math.max(1, rect.width);
     let shift = -(event.clientX - pan.at) * perPixel;
     shift = Math.max(full[0] - lo, Math.min(full[1] - hi, shift));
-    zoom = [lo + shift, hi + shift];
+    zoom = [fromSpace(log, lo + shift, ends), fromSpace(log, hi + shift, ends)];
     return true;
   }
 
