@@ -15,3 +15,18 @@ test("a fluid filterable MultiSelect shows its options above the field", async (
     input?.y ?? 0,
   );
 });
+
+// The status icon sits beside the message, not in the field.
+test("a fluid Dropdown gives its value the same room with a status", async ({
+  page,
+}) => {
+  await page.goto("/fluid-list-box.html");
+  const room = (state: string) =>
+    page
+      .getByTestId(`fluid-list-box-${state}`)
+      .locator(".bx--list-box__field")
+      .evaluate((field) => getComputedStyle(field).paddingInlineEnd);
+  const neutral = await room("neutral");
+  expect(await room("invalid")).toBe(neutral);
+  expect(await room("warning")).toBe(neutral);
+});
