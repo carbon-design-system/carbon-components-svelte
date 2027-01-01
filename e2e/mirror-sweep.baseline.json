@@ -7,8 +7,7 @@
   ],
   "action-bar-flush.html": ["strong"],
   "activity-feed.html": ["span"],
-  "ai-label-list-box.html": ["bx--ai-label"],
-  "ai-label.html": ["bx--ai-label", "bx--tag__decorator"],
+  "ai-label.html": ["bx--tag__decorator"],
   "bidi-names.html": [
     "bx--icon-indicator--in-progress",
     "bx--meter__bar",

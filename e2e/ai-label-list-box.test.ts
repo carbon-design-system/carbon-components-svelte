@@ -81,22 +81,28 @@ test.describe("AILabel in list boxes", () => {
     });
   }
 
-  test("the revert button's icon sits where the label did", async ({
-    page,
-  }) => {
-    const iconRight = (testId: string) =>
-      page
-        .getByTestId(testId)
-        .locator(".bx--field-decorator")
-        .evaluate((node) => {
-          const icon = node.querySelector(
-            ".bx--toggletip-button, .bx--ai-label__revert svg",
-          );
-          return icon?.getBoundingClientRect().right ?? Number.NaN;
-        });
-    expect(await iconRight("text-input-revert")).toBeCloseTo(
-      await iconRight("text-input"),
-      0,
-    );
-  });
+  for (const field of ["text-input", "text-area"]) {
+    for (const dir of ["ltr", "rtl"]) {
+      test(`${field}, ${dir}: the revert button's icon sits where the label did`, async ({
+        page,
+      }) => {
+        await page.evaluate((value) => {
+          document.documentElement.dir = value;
+        }, dir);
+        const center = (testId: string) =>
+          page.getByTestId(testId).evaluate((node) => {
+            const icon = node.querySelector(
+              ".bx--toggletip-button, .bx--ai-label__revert svg",
+            );
+            const box = icon?.getBoundingClientRect() ?? new DOMRect();
+            const { x, y } = node.getBoundingClientRect();
+            return [
+              Math.round(box.x + box.width / 2 - x),
+              Math.round(box.y + box.height / 2 - y),
+            ];
+          });
+        expect(await center(`${field}-revert`)).toEqual(await center(field));
+      });
+    }
+  }
 });

@@ -4,6 +4,7 @@
     ComboBox,
     Dropdown,
     MultiSelect,
+    TextArea,
     TextInput,
   } from "carbon-components-svelte";
 
@@ -116,4 +117,16 @@
   <TextInput labelText="Incident title" value="Database failover">
     <AILabel slot="decorator" edited />
   </TextInput>
+</div>
+
+<div data-testid="text-area">
+  <TextArea labelText="Summary" value="Failed over at 04:12">
+    <AILabel slot="decorator" />
+  </TextArea>
+</div>
+
+<div data-testid="text-area-revert">
+  <TextArea labelText="Summary" value="Failed over at 04:12">
+    <AILabel slot="decorator" edited />
+  </TextArea>
 </div>
