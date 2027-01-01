@@ -1,3 +1,5 @@
+import type { AnsiRun } from "./ansi.js";
+
 /** The levels a log can show, most severe first. */
 export const LOG_LEVELS: readonly ["error", "warn", "info", "debug"];
 
@@ -8,7 +10,10 @@ export type LogRow<Item extends ItemLike> = {
   /** Stays the same while the item is in the log. */
   key: number;
   item: Item;
+  /** Without the codes of a terminal. */
   text: string;
+  /** The places in `text` that a terminal shows in a color, bold or dim. */
+  runs: ReadonlyArray<AnsiRun>;
   /** Whether it is the item's first line. */
   first: boolean;
   /** Whether it is the item's last line. */

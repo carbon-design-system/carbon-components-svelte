@@ -10,7 +10,7 @@ const ITEMS = [
   { id: "b", time: time(2), level: "error", source: "db", text: "no\n  at x" },
   { id: "c", number: 9, text: "plain" },
   { id: "d", text: "without a button" },
-  { number: 11, time: time(5), text: "without an id" },
+  { number: 11, time: time(5), text: "without an \u001b[1mid\u001b[22m" },
 ];
 
 const setup = (props = {}) =>
@@ -63,6 +63,8 @@ describe("LogViewer selection", () => {
         "2026-12-24T10:47:02.000+01:00 Error db no\n  at x",
     );
     component.selection = null;
+    await tick();
+    expect(component.getText()).toMatch(/without an id$/);
     component.minLevel = "error";
     await tick();
     expect(component.getText()).toBe("no\n  at x");

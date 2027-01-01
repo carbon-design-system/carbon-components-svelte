@@ -23,6 +23,23 @@ describe("createLogView", () => {
     expect(rows[2].item).toBe(trace);
   });
 
+  it("takes a color on to the next lines of an item, not to the next item", () => {
+    const rows = createLogRows()(
+      lines("a \u001b[31mb\r\n\r\nc\u001b[1md\u001b[22m\n", "e"),
+    );
+    expect(
+      rows.map(({ text, runs }) => [
+        text,
+        ...runs.map(({ start, end, color, bold }) => [start, end, color, bold]),
+      ]),
+    ).toEqual([
+      ["a b", [2, 3, "red", undefined]],
+      [""],
+      ["cd", [0, 1, "red", undefined], [1, 2, "red", true]],
+      ["e"],
+    ]);
+  });
+
   it("keeps an empty item as one row", () => {
     expect(createLogRows()(lines("", "\n")).map((row) => row.text)).toEqual([
       "",

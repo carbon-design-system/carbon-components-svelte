@@ -41,6 +41,58 @@ $ccs-text-colors: (
     g90: $carbon__green-20,
     g100: $carbon__green-30,
   ),
+  // The colors of a terminal in a log.
+  "text-red": (
+    white: $carbon__red-70,
+    g10: $carbon__red-70,
+    g80: $carbon__red-30,
+    g90: $carbon__red-30,
+    g100: $carbon__red-30,
+  ),
+  "text-green": (
+    white: $carbon__green-70,
+    g10: $carbon__green-70,
+    g80: $carbon__green-30,
+    g90: $carbon__green-30,
+    g100: $carbon__green-30,
+  ),
+  "text-yellow": (
+    white: $carbon__yellow-70,
+    g10: $carbon__yellow-70,
+    g80: $carbon__yellow-30,
+    g90: $carbon__yellow-30,
+    g100: $carbon__yellow-30,
+  ),
+  "text-blue": (
+    white: $carbon__blue-70,
+    g10: $carbon__blue-70,
+    g80: $carbon__blue-30,
+    g90: $carbon__blue-30,
+    g100: $carbon__blue-30,
+  ),
+  "text-purple": (
+    white: $carbon__purple-70,
+    g10: $carbon__purple-70,
+    g80: $carbon__purple-30,
+    g90: $carbon__purple-30,
+    g100: $carbon__purple-30,
+  ),
+  "text-cyan": (
+    white: $carbon__cyan-70,
+    g10: $carbon__cyan-70,
+    g80: $carbon__cyan-30,
+    g90: $carbon__cyan-30,
+    g100: $carbon__cyan-30,
+  ),
+  // Neither these nor `text-secondary` can be read on a selected row in
+  // Gray 80.
+  "text-color-on-selected": (
+    white: initial,
+    g10: initial,
+    g80: $carbon__gray-10,
+    g90: initial,
+    g100: initial,
+  ),
 );
 
 /// The name of a theme map, found by its `background`, which every theme sets

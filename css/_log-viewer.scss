@@ -164,6 +164,7 @@
 
   .#{$prefix}--log-viewer__row--marked {
     --cds-text-error: #{ccs-text-color("text-error-on-selected")};
+    --ccs-log-viewer-color: #{ccs-text-color("text-color-on-selected")};
 
     background-color: $layer-selected;
 
@@ -225,6 +226,20 @@
   .#{$prefix}--log-viewer__row--match .#{$prefix}--log-viewer__text {
     overflow-wrap: anywhere;
     white-space: pre-wrap;
+  }
+
+  .#{$prefix}--log-viewer__bold {
+    font-weight: 600;
+  }
+
+  .#{$prefix}--log-viewer__dim {
+    color: var(--ccs-log-viewer-color, #{$text-secondary});
+  }
+
+  @each $color in ("red", "green", "yellow", "blue", "purple", "cyan") {
+    .#{$prefix}--log-viewer__#{$color} {
+      color: var(--ccs-log-viewer-color, #{ccs-text-color("text-#{$color}")});
+    }
   }
 
   .#{$prefix}--log-viewer__mark {
