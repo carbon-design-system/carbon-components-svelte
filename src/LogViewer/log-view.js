@@ -27,6 +27,15 @@ const DEBUG = LOG_LEVELS.indexOf("debug");
  * @property {number} rank - Its place in `LOG_LEVELS`, or -1.
  * @property {boolean} found - Whether one of its lines has the search text.
  * @property {boolean} kept - Whether the page's filter lets it through.
+ * @property {LogRepeats<Item> | null} repeats - The equal entries it is one of.
+ * @property {boolean} open - Whether the reader opened those.
+ */
+
+/**
+ * @template {{ text: string; level?: string }} Item
+ * @typedef {object} LogRepeats
+ * @property {LogEntry<Item>[]} entries - Oldest first, at least two.
+ * @property {boolean} open
  */
 
 /**
@@ -60,12 +69,23 @@ function splitLines(text) {
   });
 }
 
+/**
+ * @template {{ text: string; level?: string; source?: string }} Item
+ * @param {LogEntry<Item>} a
+ * @param {LogEntry<Item>} b
+ */
+const isEqual = (a, b) =>
+  a.item.level === b.item.level &&
+  a.item.source === b.item.source &&
+  a.rows.length === b.rows.length &&
+  a.rows.every((row, i) => row.text === b.rows[i].text);
+
 /** @param {string | undefined} level */
 const rankOf = (level) =>
   /** @type {ReadonlyArray<string | undefined>} */ (LOG_LEVELS).indexOf(level);
 
 /**
- * @template {{ text: string; level?: string }} Item
+ * @template {{ text: string; level?: string; source?: string }} Item
  * @returns {import("./log-view.js").LogView<Item>}
  */
 export function createLogView() {
@@ -78,12 +98,16 @@ export function createLogView() {
   /** The least severe rank that shows. */
   let limit = DEBUG;
   let matchesOnly = false;
+  let collapse = false;
+  /** Whether equal entries were opened or closed since the last update. */
+  let toggled = false;
   /** @type {((item: Item) => boolean) | undefined} */
   let filter;
   /** @type {import("./log-view.js").LogViewState<Item>} */
   let state = {
     rows: [],
     matches: [],
+    repeats: new Map(),
     levelCounts: { error: 0, warn: 0, info: 0, debug: 0 },
     replaced: false,
     refiltered: false,
@@ -117,6 +141,8 @@ export function createLogView() {
       rank: rankOf(item.level),
       found: hasQuery(rows),
       kept: passes(item),
+      repeats: null,
+      open: false,
     };
   }
 
@@ -136,12 +162,56 @@ export function createLogView() {
     hasLevel(entry) &&
     (!matchesOnly || query === "" || entry.found);
 
-  /** @param {LogEntry<Item>[]} list */
-  const rowsOf = (list) =>
-    list.flatMap((entry) => (isShown(entry) ? entry.rows : []));
+  /**
+   * The entry that stands for this one: itself, or the first of its equals
+   * while those are one row.
+   * @param {LogEntry<Item>} entry
+   */
+  const leadOf = (entry) =>
+    entry.repeats && !entry.repeats.open ? entry.repeats.entries[0] : entry;
+
+  /** @param {LogEntry<Item>} entry */
+  const isVisible = (entry) => isShown(entry) && leadOf(entry) === entry;
+
+  /** Find the entries that show after an equal one. */
+  function findRepeats() {
+    /** @type {LogEntry<Item> | null} */
+    let previous = null;
+    for (const entry of entries) {
+      entry.repeats = null;
+      if (!collapse || !isShown(entry)) continue;
+      if (previous && isEqual(previous, entry)) {
+        previous.repeats ??= { entries: [previous], open: previous.open };
+        entry.repeats = previous.repeats;
+        entry.repeats.entries.push(entry);
+        entry.repeats.open ||= entry.open;
+      }
+      previous = entry;
+    }
+    /** @type {import("./log-view.js").LogViewState<Item>["repeats"]} */
+    const repeats = new Map();
+    for (const { repeats: own } of entries) {
+      if (!own || repeats.has(own.entries[0].item)) continue;
+      // New ones are open too, so they stay so when the first ones go.
+      for (const entry of own.entries) entry.open = own.open;
+      repeats.set(own.entries[0].item, {
+        count: own.entries.length,
+        last: own.entries[own.entries.length - 1].item,
+        open: own.open,
+      });
+    }
+    return repeats;
+  }
 
   /** @param {LogEntry<Item>[]} list */
-  const matchesOf = (list) => list.filter(isMatch).map((entry) => entry.item);
+  const rowsOf = (list) =>
+    list.flatMap((entry) => (isVisible(entry) ? entry.rows : []));
+
+  /** @param {LogEntry<Item>[]} list */
+  const matchesOf = (list) =>
+    list
+      .filter((entry) => isMatch(entry) && leadOf(entry) === entry)
+      .map((entry) => entry.item);
 
   /**
    * @param {import("./log-view.js").LogViewState<Item>["levelCounts"]} from
@@ -167,16 +237,17 @@ export function createLogView() {
   }
 
   /**
-   * The entry closest to the one at `index`: itself, else down, else up.
+   * The entry closest to the one at `index`: itself, else down, else up, or
+   * the one that stands for it.
    * @param {number} index
    * @param {(entry: LogEntry<Item>) => boolean} test
    */
   function closest(index, test) {
     for (let i = index; i < entries.length; i++) {
-      if (test(entries[i])) return entries[i];
+      if (test(entries[i])) return leadOf(entries[i]);
     }
     for (let i = index - 1; i >= 0; i--) {
-      if (test(entries[i])) return entries[i];
+      if (test(entries[i])) return leadOf(entries[i]);
     }
     return null;
   }
@@ -196,10 +267,14 @@ export function createLogView() {
       let changed =
         searched ||
         nextLimit !== limit ||
-        !!options.matchesOnly !== matchesOnly;
+        !!options.matchesOnly !== matchesOnly ||
+        !!options.collapse !== collapse ||
+        toggled;
       query = nextQuery;
       limit = nextLimit;
       matchesOnly = !!options.matchesOnly;
+      collapse = !!options.collapse;
+      toggled = false;
       filter = nextFilter;
 
       const dropped = countDropped(items);
@@ -231,7 +306,7 @@ export function createLogView() {
         return state;
       }
 
-      let { rows, matches, levelCounts } = state;
+      let { rows, matches, repeats, levelCounts } = state;
       if (refiltered || replaced) {
         const none = { error: 0, warn: 0, info: 0, debug: 0 };
         levelCounts = countLevels(none, stayed.concat(added), 1);
@@ -239,8 +314,10 @@ export function createLogView() {
         levelCounts = countLevels(levelCounts, added, 1);
         levelCounts = countLevels(levelCounts, removed, -1);
       }
-      if (changed || replaced) {
+      // One more line can be one more of the last one's equals.
+      if (changed || replaced || collapse) {
         entries = stayed.concat(added);
+        repeats = findRepeats();
         rows = rowsOf(entries);
         matches = matchesOf(entries);
       } else {
@@ -253,7 +330,7 @@ export function createLogView() {
         }
       }
       known = items.slice();
-      state = { rows, matches, levelCounts, replaced, refiltered };
+      state = { rows, matches, repeats, levelCounts, replaced, refiltered };
       return state;
     },
     closestMatch(item) {
@@ -261,6 +338,31 @@ export function createLogView() {
     },
     closestShown(item) {
       return closest(Math.max(0, known.indexOf(item)), isShown)?.item ?? null;
+    },
+    lead(item) {
+      const entry = entries[known.indexOf(item)];
+      return entry ? leadOf(entry).item : null;
+    },
+    toggle(item) {
+      const own = entries[known.indexOf(item)]?.repeats;
+      if (!own) return;
+      for (const entry of own.entries) entry.open = !own.open;
+      toggled = true;
+    },
+    reveal(start, end = start) {
+      const list = new Set(entries.slice(start, end + 1).filter(isShown));
+      for (const entry of list) {
+        if (leadOf(entry) === entry || !entry.repeats) continue;
+        const equals = entry.repeats.entries;
+        // All of them are in the closed row too.
+        if (list.has(equals[0]) && list.has(equals[equals.length - 1])) {
+          continue;
+        }
+        entry.repeats.open = true;
+        for (const equal of equals) equal.open = true;
+        toggled = true;
+      }
+      return toggled;
     },
     has: (item) => known.includes(item),
     matchRow(item) {
@@ -278,7 +380,7 @@ export function createLogView() {
       let found = item;
       let i = known.indexOf(item) + step;
       for (; left > 0 && i >= 0 && i < entries.length; i += step) {
-        if (!isShown(entries[i]) || !test(entries[i].item)) continue;
+        if (!isVisible(entries[i]) || !test(entries[i].item)) continue;
         found = entries[i].item;
         left--;
       }

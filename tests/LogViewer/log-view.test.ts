@@ -1,4 +1,7 @@
-import { createLogView } from "carbon-components-svelte/LogViewer/log-view.js";
+import {
+  createLogView,
+  type LogViewOptions,
+} from "carbon-components-svelte/LogViewer/log-view.js";
 
 const lines = (...texts: string[]) => texts.map((text) => ({ text }));
 
@@ -101,5 +104,102 @@ describe("createLogView", () => {
     expect(toRows([a, c]).map((row) => row.text)).toEqual(["a", "c"]);
     expect(toRows([c, a]).map((row) => row.text)).toEqual(["c", "a"]);
     expect(toRows([b]).map((row) => row.text)).toEqual(["b"]);
+  });
+});
+
+describe("createLogView with collapse", () => {
+  const item = (text: string, level = "info", source = "api") => ({
+    text,
+    level,
+    source,
+  });
+  type Item = ReturnType<typeof item>;
+
+  function create(options: LogViewOptions<Item> = {}) {
+    const view = createLogView<Item>();
+    let items: Item[] = [];
+    const update = (next = items, more: LogViewOptions<Item> = {}) => {
+      items = next;
+      const state = view.update(items, { collapse: true, ...options, ...more });
+      return {
+        ...state,
+        rows: state.rows.map((row) => items.indexOf(row.item)),
+        matches: state.matches.map((match) => items.indexOf(match)),
+        repeats: [...state.repeats].map(
+          ([first, { count, last, open }]) =>
+            `${items.indexOf(first)}-${items.indexOf(last)}: ${count}${open ? " open" : ""}`,
+        ),
+      };
+    };
+    return { view, update };
+  }
+
+  it("has one row for items with the same text, level and source", () => {
+    const { update } = create();
+    const { rows, repeats } = update([
+      item("a"),
+      item("\u001b[31ma"),
+      item("a", "warn"),
+      item("a", "warn", "db"),
+      item("b\n  at c"),
+      item("b\n  at c"),
+      item("b\n  at d"),
+      item("a"),
+    ]);
+    expect(rows).toEqual([0, 2, 3, 4, 4, 6, 6, 7]);
+    expect(repeats).toEqual(["0-1: 2", "4-5: 2"]);
+  });
+
+  it("goes by the items that show", () => {
+    const { update } = create();
+    const items = [item("a"), item("b", "debug"), item("a")];
+    expect(update(items).repeats).toEqual([]);
+    expect(update(items, { minLevel: "info" }).repeats).toEqual(["0-2: 2"]);
+    expect(update(items, { collapse: false }).repeats).toEqual([]);
+  });
+
+  it("stays open as equal items come and the first ones go", () => {
+    const { view, update } = create();
+    const items = [item("a"), item("a")];
+    update(items);
+    view.toggle(items[0]);
+    expect(update()).toMatchObject({ rows: [0, 1], repeats: ["0-1: 2 open"] });
+    const more = [...items, item("a"), item("a")];
+    expect(update(more).repeats).toEqual(["0-3: 4 open"]);
+    expect(update(more.slice(2)).repeats).toEqual(["0-1: 2 open"]);
+    view.toggle(more[3]);
+    expect(update()).toMatchObject({ rows: [0], repeats: ["0-1: 2"] });
+  });
+
+  it("has one match for a closed row, and each item of an open one", () => {
+    const { view, update } = create({ searchText: "a" });
+    const items = [item("b"), item("a"), item("a"), item("a"), item("a b")];
+    expect(update(items).matches).toEqual([1, 4]);
+    expect(view.closestMatch(items[2])).toBe(items[1]);
+    view.toggle(items[1]);
+    expect(update().matches).toEqual([1, 2, 3, 4]);
+    expect(view.closestMatch(items[2])).toBe(items[2]);
+  });
+
+  it.each([
+    ["the first item", 1, 1, false],
+    ["another item", 2, 2, true],
+    ["some of them", 0, 2, true],
+    ["all of them", 1, 3, false],
+    ["up to the first", 0, 1, false],
+  ])("reveals %s", (_, start, end, opened) => {
+    const { view, update } = create();
+    update([item("b"), item("a"), item("a"), item("a"), item("c")]);
+    expect(view.reveal(start, end)).toBe(opened);
+    expect(update().rows).toEqual(opened ? [0, 1, 2, 3, 4] : [0, 1, 4]);
+  });
+
+  it("steps over what a closed row stands for, and counts it as new", () => {
+    const { view, update } = create();
+    const items = [item("a"), item("a"), item("a"), item("b")];
+    update(items);
+    expect(view.stepShown(items[0], 1, () => true)).toBe(items[3]);
+    expect(view.countAfter(items[0])).toBe(3);
+    expect(view.shown()).toEqual(items);
   });
 });

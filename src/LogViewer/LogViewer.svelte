@@ -103,6 +103,26 @@
   export let filter = undefined;
 
   /**
+   * Set to `true` to show equal items after each other as one row, with their
+   * number before the text. Equal ones have the same `text`, `level` and
+   * `source`, and show after each other. The number is a button that shows
+   * each of them. They all count in `levelCounts`, `selectedItems` and
+   * `getText`.
+   */
+  export let collapseRepeats = false;
+
+  /** @type {(count: number, lastTime: string | undefined) => string} */
+  const defaultRepeatsText = (count, lastTime) =>
+    lastTime ? `${count} times, last at ${lastTime}` : `${count} times`;
+
+  /**
+   * Specify the tooltip and accessible name of the number of equal items.
+   * `lastTime` is the time of the last one as the log writes it, if it has one.
+   * @type {(count: number, lastTime: string | undefined) => string}
+   */
+  export let repeatsText = defaultRepeatsText;
+
+  /**
    * How many of the items that `filter` shows have each level, also those
    * that `minLevel` hides. Writes to this prop are overwritten.
    * @type {LogViewerLevelCounts}
@@ -122,7 +142,8 @@
 
   /**
    * The items that have `searchText`, of those that `filter` and `minLevel`
-   * show, oldest first. Writes to this prop are overwritten.
+   * show, oldest first. Equal items in one row are one match, the first of
+   * them. Writes to this prop are overwritten.
    * @type {ReadonlyArray<Item>}
    * @bindable readonly
    */
@@ -264,12 +285,17 @@
   import { isTimeZone } from "../utils/zoned-time.js";
   import LogViewerDetails from "./LogViewerDetails.svelte";
   import LogViewerEntry from "./LogViewerEntry.svelte";
+  import LogViewerRepeats from "./LogViewerRepeats.svelte";
   import { readAnsi, styleParts } from "./ansi.js";
   import { createLogRange, sameSelection } from "./log-range.js";
   import { formatClock, formatIso } from "./log-time.js";
   import { createLogView, LOG_LEVELS, splitMarks } from "./log-view.js";
 
   const { ArrowDown = BuiltinArrowDown } = getIconContext();
+
+  const ENTRY = ".bx--log-viewer__entry";
+  const REPEATS = ".bx--log-viewer__repeats";
+  const BUTTONS = `${ENTRY}, ${REPEATS}`;
 
   /** Characters: "10:47:11.204", a source, and the gap after a column. */
   const TIME_WIDTH = 12;
@@ -304,6 +330,15 @@
   let list;
   /** @type {import("./log-view.js").LogRow<Item>[]} */
   let rows = [];
+  /** @type {import("./log-view.js").LogViewState<Item>["repeats"]} */
+  let repeats = new Map();
+  /** Counts the rows of equal items that were opened or closed. */
+  let toggles = 0;
+  /**
+   * The row whose number the reader pressed, and where it is.
+   * @type {ReturnType<typeof readPlace>}
+   */
+  let toggledPlace = null;
   let following = true;
 
   /**
@@ -320,6 +355,7 @@
   let prevSearched = false;
   let prevMinLevel = minLevel;
   let prevMatchesOnly = matchesOnly;
+  let prevCollapse = collapseRepeats;
   /** Only the last of several moves places the log. */
   let moves = 0;
 
@@ -370,10 +406,20 @@
     };
   });
 
-  $: update(items, filter, minLevel, searchText, matchesOnly);
+  $: update(
+    items,
+    filter,
+    minLevel,
+    searchText,
+    matchesOnly,
+    collapseRepeats,
+    toggles,
+  );
   $: if (currentMatch !== placedMatch) goTo(currentMatch);
   $: placeSelection(rows, selection);
   $: marked = new Set(selectedItems);
+  $: markedStart = leadOf(repeats, selectedItems[0]);
+  $: markedEnd = leadOf(repeats, selectedItems[selectedItems.length - 1]);
   $: openItem =
     $$slots.details && selection && selection.from === selection.to
       ? (selectedItems[0] ?? null)
@@ -385,28 +431,44 @@
    * @param {LogViewerLevel | undefined} minLevel
    * @param {string} searchText
    * @param {boolean} matchesOnly
+   * @param {boolean} collapse
+   * @param {number} _toggles
    */
-  function update(items, filter, minLevel, searchText, matchesOnly) {
-    const state = view.update(items, {
-      filter,
-      minLevel,
-      searchText,
-      matchesOnly,
-    });
+  function update(
+    items,
+    filter,
+    minLevel,
+    searchText,
+    matchesOnly,
+    collapse,
+    _toggles,
+  ) {
+    const options = { filter, minLevel, searchText, matchesOnly, collapse };
+    let state = view.update(items, options);
+    // The page can go to a match that is in a row of several.
+    if (
+      currentMatch !== placedMatch &&
+      revealMatch(currentMatch, state.matches)
+    ) {
+      state = { ...view.update(items, options), replaced: state.replaced };
+    }
     const searched = searchText !== prevSearchText;
     const filtered =
       state.refiltered ||
       minLevel !== prevMinLevel ||
       matchesOnly !== prevMatchesOnly ||
+      collapse !== prevCollapse ||
       (searched && matchesOnly);
     prevSearchText = searchText;
     prevMinLevel = minLevel;
     prevMatchesOnly = matchesOnly;
+    prevCollapse = collapse;
 
     // The lines in the page are still the ones from before.
     const place = searched || filtered ? readPlace() : null;
     if (state.replaced) range.reset();
     rows = state.rows;
+    repeats = state.repeats;
     matches = state.matches;
     levelCounts = state.levelCounts;
 
@@ -434,8 +496,33 @@
     placedMatch = match;
     currentMatch = match;
     if (!ref) return;
-    const hold = filtered && !(followEnd && following) ? place : null;
+    const hold =
+      toggledPlace ?? (filtered && !(followEnd && following) ? place : null);
+    toggledPlace = null;
     if (hold || (moved && match)) move(hold, moved ? match : null);
+  }
+
+  const refresh = () =>
+    update(
+      items,
+      filter,
+      minLevel,
+      searchText,
+      matchesOnly,
+      collapseRepeats,
+      toggles,
+    );
+
+  /**
+   * Whether a closed row has to open to show `match`.
+   * @param {Item | null} match
+   * @param {ReadonlyArray<Item>} matches
+   */
+  function revealMatch(match, matches) {
+    const lead = match && view.lead(match);
+    return (
+      !!lead && matches.includes(lead) && view.reveal(items.indexOf(match))
+    );
   }
 
   $: ({ ariaLabel, ariaLabelledBy, ariaDescribedBy, rest } =
@@ -589,6 +676,7 @@
       awaited = selection !== null;
     }
     const found = range.find(items, selection);
+    if (awaited && found && view.reveal(...found)) refresh();
     const next = found ? view.shown(...found) : [];
     if (
       next.length !== selectedItems.length ||
@@ -600,6 +688,38 @@
     if (ref) tick().then(syncTabItem);
   }
 
+  /**
+   * The item whose row stands for `item`.
+   * @param {import("./log-view.js").LogViewState<Item>["repeats"]} all
+   * @param {Item | undefined} item
+   */
+  const leadOf = (all, item) => (all.size > 0 && item ? view.lead(item) : item);
+
+  /**
+   * The `id` of the newest item that the row of `item` stands for.
+   * @param {Item} item
+   */
+  function lastIdOf(item) {
+    const repeat = repeats.get(item);
+    return (repeat && !repeat.open ? repeat.last.id : undefined) ?? item.id;
+  }
+
+  /**
+   * Show each of the equal items, or one row for all of them.
+   * @param {Item} item
+   * @param {HTMLElement} button
+   */
+  function toggleRepeats(item, button) {
+    const row = rows[rowOf(item)];
+    if (!row || !ref) return;
+    const line = button.closest(`[${VIRTUAL_INDEX_ATTRIBUTE}]`);
+    const top = line?.getBoundingClientRect().top ?? 0;
+    const offset = Math.round(top - ref.getBoundingClientRect().top);
+    toggledPlace = { item, key: row.key, offset };
+    view.toggle(item);
+    toggles++;
+  }
+
   /** @param {Item} item */
   const rowOf = (item) => rows.findIndex((row) => row.item === item);
 
@@ -607,9 +727,13 @@
   const nodeAt = (index) =>
     ref?.querySelector(`[${VIRTUAL_INDEX_ATTRIBUTE}="${index}"]`) ?? null;
 
-  /** @param {Item} item */
-  const buttonOf = (item) => {
-    const button = nodeAt(rowOf(item))?.querySelector(".bx--log-viewer__entry");
+  /**
+   * @param {Item} item
+   * @param {string} [kind] The button to take if it has both
+   */
+  const buttonOf = (item, kind = ENTRY) => {
+    const node = nodeAt(rowOf(item));
+    const button = node?.querySelector(kind) ?? node?.querySelector(BUTTONS);
     return button instanceof HTMLElement ? button : null;
   };
 
@@ -689,12 +813,18 @@
       anchor = isMarked ? undefined : id;
       if (isMarked) return;
     } else {
-      const start = items.findIndex((other) => other.id === anchor);
-      if (start === -1) anchor = selectedItems[0]?.id ?? id;
-      const from = anchor ?? id;
-      const isOlder =
-        items.findIndex((other) => other.id === from) <= items.indexOf(item);
-      if (!select(isOlder ? { from, to: id } : { from: id, to: from })) return;
+      let start = items.findIndex((other) => other.id === anchor);
+      if (start === -1) {
+        anchor = selectedItems[0]?.id ?? id;
+        start = items.findIndex((other) => other.id === anchor);
+      }
+      // A closed row of equal items is marked as a whole.
+      const first = view.lead(items[start]) ?? item;
+      const next =
+        start <= items.indexOf(item)
+          ? { from: first.id ?? id, to: lastIdOf(item) ?? id }
+          : { from: id, to: lastIdOf(first) ?? id };
+      if (!select(next)) return;
     }
     await tick();
     const line = nodeAt(rowOf(item));
@@ -726,11 +856,11 @@
   function syncTabItem() {
     keepFocus();
     if (!ref || focusing) return;
-    if (held?.matches(".bx--log-viewer__entry")) return;
+    if (held?.matches(BUTTONS)) return;
     const box = ref.getBoundingClientRect();
     /** @type {Item | null} */
     let first = null;
-    for (const button of ref.querySelectorAll(".bx--log-viewer__entry")) {
+    for (const button of ref.querySelectorAll(BUTTONS)) {
       const { top, bottom } = button.getBoundingClientRect();
       if (top < box.top - 1) continue;
       if (bottom > box.bottom + 1) break;
@@ -768,7 +898,7 @@
   function handleFocusin({ target }) {
     held = target instanceof Element && target !== ref ? target : null;
     const row = rowAt(target);
-    if (row && held?.matches(".bx--log-viewer__entry")) tabItem = row.item;
+    if (row && held?.matches(BUTTONS)) tabItem = row.item;
   }
 
   async function handleFocusout() {
@@ -780,8 +910,11 @@
     else if (!left.contains(document.activeElement)) held = null;
   }
 
-  /** @param {Item} item */
-  async function focusItem(item) {
+  /**
+   * @param {Item} item
+   * @param {string} kind
+   */
+  async function focusItem(item, kind) {
     const id = ++moves;
     focusing = item;
     following = false;
@@ -793,7 +926,7 @@
     following = false;
     focusing = null;
     tabItem = item;
-    buttonOf(item)?.focus({ preventScroll: true });
+    buttonOf(item, kind)?.focus({ preventScroll: true });
   }
 
   /** @type {Record<string, number>} */
@@ -817,18 +950,23 @@
       return;
     }
     const { target } = event;
-    const onButton =
-      target instanceof Element && target.matches(".bx--log-viewer__entry");
-    const item = onButton ? rowAt(target)?.item : null;
+    if (!(target instanceof Element) || !target.matches(BUTTONS)) return;
+    const item = rowAt(target)?.item;
     if (!item) return;
+    const kind = target.matches(REPEATS) ? REPEATS : ENTRY;
     if (event.key === "Enter" || event.key === " ") {
+      if (kind === REPEATS) return;
       event.preventDefault();
       if (!event.repeat) press(item, event.shiftKey);
     } else if (event.key in STEPS) {
       event.preventDefault();
       const by = STEPS[event.key];
-      const next = view.stepShown(focusing ?? item, by, isButton);
-      if (next !== item) focusItem(next);
+      const next = view.stepShown(
+        focusing ?? item,
+        by,
+        (other) => isButton(other) || repeats.has(other),
+      );
+      if (next !== item) focusItem(next, kind);
     }
   }
 
@@ -840,8 +978,8 @@
   function pointedItem(target) {
     const row = rowAt(target);
     if (!row?.first || !isButton(row.item)) return null;
-    const onButton =
-      target instanceof Element && target.closest(".bx--log-viewer__entry");
+    if (!(target instanceof Element) || target.closest(REPEATS)) return null;
+    const onButton = target.closest(ENTRY);
     return onButton || (rootRef?.clientWidth ?? NARROW) < NARROW
       ? row.item
       : null;
@@ -861,6 +999,13 @@
 
   /** @param {MouseEvent} event */
   function handleClick(event) {
+    const { target } = event;
+    const button = target instanceof Element ? target.closest(REPEATS) : null;
+    const repeated = rowAt(button)?.item;
+    if (button instanceof HTMLElement && repeated) {
+      toggleRepeats(repeated, button);
+      return;
+    }
     const item = pointedItem(event.target);
     if (!item) return;
     if (!event.shiftKey && hasTextSelected()) return;
@@ -919,6 +1064,7 @@
 
   /** @param {Item | null} match */
   function goTo(match) {
+    if (revealMatch(match, matches)) refresh();
     placedMatch = match && matches.includes(match) ? match : null;
     currentMatch = placedMatch;
     if (!placedMatch) return;
@@ -1065,7 +1211,8 @@
     {@const parts = partsOf(row, searchText, currentRow)}
     {@const [sourceStart, sourceEnd] = splitSource(item.source ?? "")}
     {@const time = first ? formatClock(item.time, zone) : ""}
-    {@const isMarked = marked.has(item)}
+    {@const isMarked = marked.has(item) || item === markedStart}
+    {@const repeat = first ? repeats.get(item) : undefined}
     <!-- The spaces between the columns are text, so copied lines have them. -->
     <div
       class:bx--log-viewer__row={true}
@@ -1078,7 +1225,7 @@
       class:bx--log-viewer__row--marked={isMarked}
       class:bx--log-viewer__row--marked-end={isMarked &&
         last &&
-        item === selectedItems[selectedItems.length - 1]}
+        item === markedEnd}
     >
       {#if first}{#if numberWidth > 0 || hasTime}<LogViewerEntry
             pressable={item.id !== undefined &&
@@ -1108,7 +1255,15 @@
         use:titleWhenTruncated
         class:bx--log-viewer__text={true}
         dir="auto"
-        >{#each parts as part (part.start)}{#if part.mark}<mark
+        >{#if repeat}<LogViewerRepeats
+            count={repeat.count}
+            open={repeat.open}
+            label={repeatsText(
+              repeat.count,
+              formatClock(repeat.last.time, zone) || undefined,
+            )}
+            tabbable={item === tabItem}
+          />{/if}{#each parts as part (part.start)}{#if part.mark}<mark
               class:bx--log-viewer__mark={true}
               class:bx--log-viewer__mark--current={part.current}
               >{part.text}</mark

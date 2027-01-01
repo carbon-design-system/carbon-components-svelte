@@ -4259,6 +4259,13 @@
     },
     {
       "component": "LogViewer",
+      "prop": "repeatsText",
+      "type": "(count: number, lastTime: string | undefined) => string",
+      "default": "(count, lastTime) => lastTime ? `${count} times, last at ${lastTime}` : `${count} times`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "LogViewer",
       "prop": "searchText",
       "type": "string",
       "default": "",

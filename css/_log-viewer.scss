@@ -103,6 +103,11 @@
       color: $text-primary;
       text-decoration: underline;
     }
+
+    .#{$prefix}--log-viewer__row .#{$prefix}--log-viewer__repeats:hover {
+      background-color: $layer-accent-hover;
+      color: $text-primary;
+    }
   }
 
   .#{$prefix}--log-viewer__number {
@@ -226,6 +231,46 @@
   .#{$prefix}--log-viewer__row--match .#{$prefix}--log-viewer__text {
     overflow-wrap: anywhere;
     white-space: pre-wrap;
+  }
+
+  .#{$prefix}--log-viewer__repeats {
+    position: relative;
+    box-sizing: border-box;
+    border: 1px solid transparent;
+    appearance: none;
+    background-color: $layer-accent;
+    color: $text-secondary;
+    cursor: pointer;
+    font: inherit;
+    line-height: to-rem(16px);
+    margin-block: 0;
+    margin-inline: 0 1ch;
+    // Room for two digits, so the text stays where it is up to 99.
+    min-inline-size: calc(3ch + #{$carbon--spacing-03} + 2px);
+    padding-block: 0;
+    padding-inline: $carbon--spacing-02;
+    text-align: center;
+
+    // Not text, so that a selection of lines copies without it.
+    &::before {
+      content: attr(data-count);
+    }
+
+    // As high as the line.
+    &::after {
+      position: absolute;
+      content: "";
+      inset: (-$carbon--spacing-02) 0;
+    }
+
+    &:focus-visible {
+      @include focus-outline("outline");
+    }
+  }
+
+  // The fill of the row is the same gray in the light themes.
+  .#{$prefix}--log-viewer__row--marked .#{$prefix}--log-viewer__repeats {
+    background-color: $background;
   }
 
   .#{$prefix}--log-viewer__bold {
