@@ -2407,6 +2407,15 @@
   {#if isFluid && showWarn}
     <div id={warnId} class:bx--form-requirement={true}>{warnText || ""}</div>
   {/if}
+  {#if !isFluid && !showInvalid && !showWarn && helperText}
+    <div
+      id={helperId}
+      class:bx--form__helper-text={true}
+      class:bx--form__helper-text--disabled={effectiveDisabled}
+    >
+      {helperText}
+    </div>
+  {/if}
   {#if checkbox && selectionDisplay === "tags" && shownEntries.length > 0}
     <div
       bind:this={tagsRef}
@@ -2436,15 +2445,6 @@
           >
         {/if}
       </TagSet>
-    </div>
-  {/if}
-  {#if !isFluid && !showInvalid && !showWarn && helperText}
-    <div
-      id={helperId}
-      class:bx--form__helper-text={true}
-      class:bx--form__helper-text--disabled={effectiveDisabled}
-    >
-      {helperText}
     </div>
   {/if}
   {#if readonly}
