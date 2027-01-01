@@ -60,6 +60,10 @@ Each of the `indicators` has a pane of its own under the prices. `"rsi"` weighs 
 
 Set `height` for the pane of the prices and `indicatorHeight` for the others.
 
+Set `color` on an indicator to change its line, and `signalColor` to change the signal line of `"macd"`. This chart keeps to one hue.
+
+<StockChart data={days} x="day" open="open" high="high" low="low" close="close" upColor="seq-blue-05" downColor="neutral" indicators={[{ type: "macd", label: "Momentum", color: "seq-blue-07", signalColor: "neutral" }]} title="Price in one hue, USD" />
+
 ## Zoom
 
 `zoom` binds to the range in view, as indexes.
