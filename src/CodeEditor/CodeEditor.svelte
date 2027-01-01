@@ -9,6 +9,7 @@
    * @property {number} [endColumn] - The column after its last letter. Defaults to the end of the line
    * @property {string} text - What is wrong, in a few words
    * @property {{ text: string; value?: string }} [fix] - The text of a button that fixes it, and what then replaces the marked code
+   * @typedef {{ kind: "added" | "changed" | "removed"; line: number; endLine: number }} CodeEditorChange - Lines from 1, both included. For `"removed"`, both are the line above the gap, or 0 above line 1
    */
 
   /**
@@ -145,6 +146,43 @@
   export let caret = undefined;
 
   /**
+   * Specify the text to compare the code with, such as the one last saved.
+   * Lines that differ from it get an edge, and F7 and Shift+F7 go through them.
+   * @type {string | undefined}
+   */
+  export let savedValue = undefined;
+
+  /**
+   * What differs from `savedValue`, in order. Neighbouring lines are one
+   * change.
+   * @type {ReadonlyArray<CodeEditorChange>}
+   * @bindable readonly
+   */
+  export let changes = [];
+
+  /**
+   * @param {number} line
+   * @param {number} endLine
+   */
+  const spokenLines = (line, endLine) =>
+    line === endLine ? `line ${line}` : `lines ${line} to ${endLine}`;
+
+  /** @type {(change: CodeEditorChange) => string} */
+  const defaultChangeDescription = ({ kind, line, endLine }) => {
+    if (kind === "added") return `Added ${spokenLines(line, endLine)}`;
+    if (kind === "changed") return `Changed ${spokenLines(line, endLine)}`;
+    return line === 0
+      ? "Lines removed above line 1"
+      : `Lines removed below line ${line}`;
+  };
+
+  /**
+   * Specify what screen readers say after a step to a change.
+   * @type {(change: CodeEditorChange) => string}
+   */
+  export let changeDescription = defaultChangeDescription;
+
+  /**
    * Specify the text to mark in the code. Accents and spaces always count.
    * `CodeFind` sets it itself.
    */
@@ -258,6 +296,24 @@
     return count;
   }
 
+  /**
+   * Put the caret at the change after the one it is at, or from the last to the
+   * first, and bring it into view.
+   * @type {() => void}
+   */
+  export function nextChange() {
+    stepToChange(1);
+  }
+
+  /**
+   * Put the caret at the change before the one it is at, or from the first to
+   * the last, and bring it into view.
+   * @type {() => void}
+   */
+  export function previousChange() {
+    stepToChange(-1);
+  }
+
   import { createEventDispatcher, onMount, tick } from "svelte";
   import Tag from "../Tag/Tag.svelte";
   import BuiltinWarningAltFilled from "../icons/WarningAltFilled.svelte";
@@ -279,6 +335,12 @@
   import { moveIndex } from "../utils/move-index.js";
   import { requiredInvalid } from "../utils/required-invalid.js";
   import { observeResize } from "../utils/shared-observer.js";
+  import {
+    changeFrom,
+    changeMarks,
+    findChanges,
+    lineOfChange,
+  } from "./code-changes.js";
   import { createColors, linesInView, toSegments } from "./code-rows.js";
   import {
     codeSearchOf,
@@ -301,6 +363,10 @@
   /** Characters that stay in view beside the caret. */
   const CARET_ROOM = 3;
   const MANY_LINES = 50;
+  /** Pixels in view below the line that a step goes to. */
+  const ROOM_BELOW = 60;
+  /** Pixels above the first line, as in the styles. */
+  const PAD = 8;
   const FIRST_LETTER = /\S|$/;
   const MODIFIERS = new Set(["Shift", "Control", "Alt", "Meta"]);
 
@@ -333,6 +399,11 @@
   let lastStart = 0;
   /** @type {CodeEditorPosition} */
   let searchFrom = { line: 1, column: 1 };
+  /**
+   * Two changes can lead to line 1, above and below it.
+   * @type {undefined | CodeEditorChange}
+   */
+  let reachedChange;
 
   // What the server draws, until the field has been measured.
   let lineHeight = 20;
@@ -380,6 +451,11 @@
   $: problemOf = new Map([...ranges].reverse().map((r) => [r.line, r]));
   $: columns = widest(lines, tabSize, ranges);
   $: digits = Math.max(2, String(lines.length).length);
+
+  $: savedLines = savedValue === undefined ? undefined : toLines(savedValue);
+  $: foundChanges = findChanges(savedLines, lines);
+  $: changes = foundChanges;
+  $: marks = changeMarks(foundChanges, from, to);
 
   $: indents = indentWithTab && !readonly && !isDisabled;
   $: leaveId = `leave-${id}`;
@@ -588,6 +664,34 @@
     sayMatch();
   }
 
+  /** @param {1 | -1} by */
+  function stepToChange(by) {
+    if (!scroller || foundChanges.length === 0) return;
+    // `selectionchange` comes after the key that follows an arrow key.
+    if (focused) readCaret();
+    const at = caret?.line ?? 0;
+    const reached = reachedChange ? foundChanges.indexOf(reachedChange) : -1;
+    const isThere =
+      reached !== -1 && lineOfChange(foundChanges[reached]) === at;
+    const change =
+      foundChanges[
+        isThere
+          ? moveIndex(reached, by, foundChanges.length)
+          : changeFrom(foundChanges, at, by)
+      ];
+    reachedChange = change;
+    const line = lineOfChange(change);
+    const { scrollTop, clientHeight, scrollHeight } = scroller;
+    goTo(line, lines[line - 1].search(FIRST_LETTER) + 1);
+    const top = PAD + (line - 1) * lineHeight;
+    const bottom = Math.min(top + lineHeight + ROOM_BELOW, scrollHeight);
+    const isInView = top >= scrollTop && bottom <= scrollTop + clientHeight;
+    scroller.scrollTop = isInView
+      ? scrollTop
+      : top - (clientHeight - lineHeight) / 2;
+    announcer.announce(changeDescription(change));
+  }
+
   /**
    * At once, or a bar says "No matches" in between.
    * @param {CodeEditorPosition} place
@@ -789,7 +893,10 @@
   function handleKeydown(event) {
     if (!ref || event.defaultPrevented || isImeComposition(event)) return;
     followsCaret = true;
-    if (event.key === "Escape") {
+    if (event.key === "F7" && foundChanges.length > 0) {
+      event.preventDefault();
+      stepToChange(event.shiftKey ? -1 : 1);
+    } else if (event.key === "Escape") {
       if (!indents || tabLeaves) return;
       // A modal around the field closes with the next one.
       event.stopPropagation();
@@ -967,8 +1074,19 @@
               class:bx--code-editor__line--active={line === activeLine}
               class:bx--code-editor__line--problem={range}
             >
-              <span class:bx--code-editor__number={true} aria-hidden="true"
-                >{line}</span
+              <span
+                class:bx--code-editor__number={true}
+                class:bx--code-editor__number--added={marks.edges.get(line) ===
+                  "added"}
+                class:bx--code-editor__number--changed={marks.edges.get(
+                  line,
+                ) === "changed"}
+                class:bx--code-editor__number--gap-above={marks.gaps.has(
+                  line - 1,
+                )}
+                class:bx--code-editor__number--gap-below={line ===
+                  lines.length && marks.gaps.has(line)}
+                aria-hidden="true">{line}</span
               >
               <span class:bx--code-editor__text={true} aria-hidden="true"
                 >{#each toSegments( text, colors[i], ranges.flatMap( (r) => (r.line === line ? [[r.start, r.end]] : []) ), foundParts.get(line) ) as segment (segment.start)}{#if segment.type || segment.marked || segment.match}<span

@@ -384,7 +384,12 @@ export const SETUPS: Record<string, Setup> = {
   Citation: { props: { sources: [1, 2] }, to: { sources: [3] } },
   CodeEditor: {
     props: { value: "a = 1", problems: [{ line: 1, text: "Unknown a" }] },
-    to: { height: "10rem", problems: [], value: "b = 1\n" },
+    to: {
+      height: "10rem",
+      problems: [],
+      savedValue: "a = 1",
+      value: "b = 1\n",
+    },
   },
   CodeFind: { props: { open: true } },
   CodeHint: { props: { items: ITEMS }, to: { items: MORE_ITEMS } },

@@ -1030,6 +1030,7 @@ export const exempt: Exemptions = {
   "ChatSteps.steps": NO_REFERENCE_CHECK,
   "ChatTask.steps": NO_REFERENCE_CHECK,
   "CidrInput.avoid": NO_REFERENCE_CHECK,
+  "CodeEditor.changes": OUTPUT,
   "CodeEditor.matches": OUTPUT,
   "CodeHint.items": NO_REFERENCE_CHECK,
   "ComboBox.items": NO_REFERENCE_CHECK,
