@@ -56,6 +56,10 @@
     />
   </div>
 
+  <div data-testid="readonly-multi-select-filterable">
+    <MultiSelect readonly filterable labelText="Contact" value="Sla" {items} />
+  </div>
+
   <div data-testid="readonly-date-picker">
     <DatePicker datePickerType="single" value="03/15/2024">
       <DatePickerInput

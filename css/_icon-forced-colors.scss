@@ -89,6 +89,7 @@
     .#{$prefix}--combo-box--readonly .#{$prefix}--list-box__menu-icon svg,
     .#{$prefix}--combo-box--readonly .#{$prefix}--list-box__selection svg,
     .#{$prefix}--multi-select--readonly .#{$prefix}--list-box__menu-icon svg,
+    .#{$prefix}--multi-select--readonly .#{$prefix}--list-box__selection svg,
     .#{$prefix}--number input:is([type="number"], [type="text"]):disabled ~ .#{$prefix}--number__controls svg,
     .#{$prefix}--progress-step--disabled svg,
     .#{$prefix}--search--disabled .#{$prefix}--search-magnifier-icon,

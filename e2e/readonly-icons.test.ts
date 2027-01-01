@@ -45,7 +45,7 @@ test("read-only field icons contrast with the field in every theme", async ({
 
 // A clear button that does nothing has to look it.
 for (const forcedColors of ["none", "active"] as const) {
-  test(`a read-only Dropdown grays its clear button as ComboBox does, forced colors ${forcedColors}`, async ({
+  test(`read-only Dropdown and MultiSelect gray their clear button as ComboBox does, forced colors ${forcedColors}`, async ({
     page,
     browserName,
   }) => {
@@ -63,8 +63,8 @@ for (const forcedColors of ["none", "active"] as const) {
           cursor: getComputedStyle(button).cursor,
           fill: getComputedStyle(button.querySelector("svg") ?? button).fill,
         }));
-    expect(await look("readonly-dropdown")).toEqual(
-      await look("readonly-combo-box"),
-    );
+    const gray = await look("readonly-combo-box");
+    expect(await look("readonly-dropdown")).toEqual(gray);
+    expect(await look("readonly-multi-select-filterable")).toEqual(gray);
   });
 }
