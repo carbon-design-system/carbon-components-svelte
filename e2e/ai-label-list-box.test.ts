@@ -66,6 +66,21 @@ test.describe("AILabel in list boxes", () => {
     });
   }
 
+  for (const testId of ["dropdown-fluid", "combobox-fluid"]) {
+    test(`${testId}: the label ends at the field's edge beside a clear button`, async ({
+      page,
+    }) => {
+      const wrapper = page.getByTestId(testId);
+      const field = await left(wrapper.locator(".bx--list-box"));
+      const decorator = await left(wrapper.locator(".bx--field-decorator"));
+      await expect(wrapper.locator(".bx--list-box__selection")).toBeVisible();
+      expect(field.x + field.width - decorator.x - decorator.width).toBeCloseTo(
+        16,
+        0,
+      );
+    });
+  }
+
   test("the revert button's icon sits where the label did", async ({
     page,
   }) => {
