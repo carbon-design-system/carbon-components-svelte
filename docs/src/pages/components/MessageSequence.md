@@ -9,6 +9,7 @@ description: Message sequence shows who said what to whom between people, agents
   import Checkmark from "carbon-icons-svelte/lib/Checkmark.svelte";
   import Close from "carbon-icons-svelte/lib/Close.svelte";
   import Help from "carbon-icons-svelte/lib/Help.svelte";
+  import WarningAlt from "carbon-icons-svelte/lib/WarningAlt.svelte";
 
   const at = (time) => Date.parse(`2026-12-27T${time}Z`);
 
@@ -75,8 +76,27 @@ description: Message sequence shows who said what to whom between people, agents
     asks: { icon: Help, title: "Asks" },
   };
 
+  const payment = [
+    { id: 1, from: "north", to: "center", at: at("10:47:12"), label: "Payment", status: "Received", ms: 84 },
+    { id: 2, from: "center", to: "clearing", at: at("10:47:12"), label: "Payment", status: "Sent", ms: 62 },
+    { id: 3, from: "clearing", to: "adria", at: at("10:47:13"), label: "Payment", status: "Sent", ms: 71 },
+    { id: 4, from: "adria", to: "clearing", at: at("10:47:14"), label: "Accepted", status: "Received", ms: 55 },
+    { id: 5, from: "clearing", to: "center", at: at("10:47:14"), label: "Settled", status: "Not read", ms: 1290 },
+    { id: 6, from: "center", to: "north", at: at("10:47:22"), label: "Rejected", status: "Sent", ms: 90 },
+  ];
+
+  const banks = [
+    { id: "north", label: "Nordhaven" },
+    { id: "center", label: "Payments" },
+    { id: "clearing", label: "Clearing" },
+    { id: "adria", label: "Adriatica" },
+  ];
+
   /** @type {number | undefined} */
   let selected = 5;
+
+  /** @type {number | undefined} */
+  let selectedPayment = 5;
 </script>
 
 ## Basic
@@ -132,6 +152,51 @@ The default slot draws what stands above a name. The `sign` slot replaces the ar
     {/if}
   </svelte:fragment>
 </MessageSequence>
+
+## Columns
+
+Set `columns` to write fields of the messages beside them, such as a status. A column has a `key`, a `header`, an `align`, and a `format` for numbers. It is after the messages, or between the times and the messages with `place: "start"`. With the texts in a column of their own, set `labels` to `false` to leave them off the lines.
+
+Fill the `cell` slot for anything but text. It gets the `message`, the `column`, the `value`, and the `formattedValue`. Put nothing to press in it, as screen readers and the keyboard get the value only.
+
+<MessageSequence
+  label="A payment"
+  participants={banks}
+  messages={payment}
+  columns={[
+    { key: "label", header: "Message", place: "start" },
+    { key: "status", header: "Status" },
+    { key: "ms", header: "Took", align: "end", format: { style: "unit", unit: "millisecond" } },
+  ]}
+  labels={false}
+  timeFormat={{ timeStyle: "medium" }}
+  utc
+  selectable
+  bind:selected={selectedPayment}
+>
+  <svelte:fragment slot="cell" let:column let:value let:formattedValue>
+    {#if column.key === "status"}
+      <svelte:component this={value === "Not read" ? WarningAlt : Checkmark} />
+    {/if}
+    {formattedValue}
+  </svelte:fragment>
+</MessageSequence>
+
+Where the columns don't fit, the chart scrolls sideways and the times stay.
+
+## Silence
+
+Set `gapAfter` to show when nobody said a thing for longer than that, in milliseconds. The gap has its length in it. The bars of `work` and of open messages go on through it.
+
+<MessageSequence
+  label="A payment"
+  participants={banks}
+  messages={payment}
+  work={[{ participant: "center", start: at("10:47:14"), end: at("10:47:22") }]}
+  gapAfter={5000}
+  timeFormat={{ timeStyle: "medium" }}
+  utc
+/>
 
 ## Highlight
 
@@ -195,6 +260,6 @@ Set `loading` while the messages are on their way, and `error` when they could n
 
 ## Accessibility
 
-Screen readers read a list named by `label`, with a sentence for each message: "10:09, Legal to Planner: Over 15% needs a reason". Give an icon in the `sign` slot a `title` to add what the sender does. Set `translations` to translate the words in between.
+Screen readers read a list named by `label`, with a sentence for each message: "10:09, Legal to Planner: Over 15% needs a reason". Give an icon in the `sign` slot a `title` to add what the sender does. The values of the `columns` end the sentence, each after its header, and the length of a silence starts the next one. Set `translations` to translate the words in between, and the header "Time".
 
 With `selectable`, the messages are one tab stop. The up and down arrow keys move between them, and `Home` and `End` go to the first and last.
