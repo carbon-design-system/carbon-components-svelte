@@ -209,6 +209,31 @@
     background-color: transparent;
   }
 
+  // ccs: the text, the tag and the input start where an inline dropdown's
+  // text does. The input has the padding of a filterable field.
+  .#{$prefix}--multi-select--inline .#{$prefix}--tag {
+    margin-inline-start: $carbon--spacing-03;
+  }
+
+  .#{$prefix}--multi-select--inline .#{$prefix}--multi-select__names--overlay {
+    inset-inline-start: $carbon--spacing-03;
+  }
+
+  // ccs: no bottom line to cover.
+  .#{$prefix}--multi-select--inline .#{$prefix}--list-box__field--wrapper {
+    height: 100%;
+  }
+
+  .#{$prefix}--multi-select--filterable.#{$prefix}--list-box.#{$prefix}--list-box--inline {
+    .#{$prefix}--list-box__field {
+      padding: 0;
+    }
+
+    &:not(.#{$prefix}--multi-select--selected) .#{$prefix}--text-input {
+      padding-inline-start: $carbon--spacing-03;
+    }
+  }
+
   .#{$prefix}--multi-select:not(.#{$prefix}--list-box--expanded)
     .#{$prefix}--list-box__menu {
     visibility: hidden;
