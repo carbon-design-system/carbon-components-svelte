@@ -1836,6 +1836,8 @@
   // The filter input shows the typed text, and it is where the menu's
   // placeholder reads.
   $: showsNamesOverFilter = showsNames && !open && !value;
+  let namesCut = false;
+  $: namesTitle = showsNames && namesCut ? selectedNames.join(", ") : undefined;
   $: hasSummary = selectionDisplay === "names" || sheet;
   // The summary takes no room from the options, windowed ones included.
   $: menuRoom = hasSummary
@@ -2224,7 +2226,11 @@
             <IconSearch size={20} class="bx--list-box__sheet-search" />
           {/if}
           {#if showsNamesOverFilter}
-            <MultiSelectNames overlay names={selectedNames} />
+            <MultiSelectNames
+              overlay
+              names={selectedNames}
+              bind:cut={namesCut}
+            />
           {:else if selectionCount > 0 && !showsNames && !sheet}
             <ListBoxSelection
               {selectionCount}
@@ -2243,6 +2249,7 @@
             bind:value
             aria-invalid={showInvalid ? "true" : undefined}
             aria-required={required ? "true" : undefined}
+            title={showsNamesOverFilter ? namesTitle : undefined}
             {...controlProps}
             inputmode={quiet ? "none" : controlProps.inputmode}
             role="combobox"
@@ -2407,6 +2414,7 @@
         <ListBoxField
           aria-invalid={showInvalid || undefined}
           aria-required={required || undefined}
+          title={namesTitle}
           {...controlProps}
           role="combobox"
           tabindex="0"
@@ -2520,7 +2528,7 @@
           {readonly}
         >
           {#if showsNames}
-            <MultiSelectNames names={selectedNames} />
+            <MultiSelectNames names={selectedNames} bind:cut={namesCut} />
           {:else if selectionCount > 0}
             <ListBoxSelection
               {selectionCount}

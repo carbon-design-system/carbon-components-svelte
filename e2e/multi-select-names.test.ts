@@ -17,6 +17,51 @@ test.describe("selected names in the closed field", () => {
     await expect(names.nth(1)).toHaveText("Dallas +3");
   });
 
+  test("has all names as its title while one is cut or left out", async ({
+    page,
+  }) => {
+    await page.goto("/multi-select-names.html");
+    const fields = page.getByRole("combobox");
+    await expect(fields.nth(0)).toHaveAttribute(
+      "title",
+      /^db-prod-tok-0004, .*-0010$/,
+    );
+    const regions = "Dallas, Frankfurt, Madrid, Osaka";
+    await expect(page.locator(".bx--multi-select__names").nth(1)).toHaveText(
+      regions,
+    );
+    await expect(fields.nth(1)).not.toHaveAttribute("title");
+
+    await page.addStyleTag({
+      content: ".bx--multi-select__wrapper { inline-size: 6rem }",
+    });
+    await expect(fields.nth(1)).toHaveAttribute("title", regions);
+    // One name, cut by an ellipsis.
+    await expect(fields.nth(2)).toHaveAttribute("title", "Dallas");
+
+    await fields.nth(0).click();
+    await expect(fields.nth(0)).not.toHaveAttribute("title");
+  });
+
+  test("a TreeSelect has them too", async ({ page }) => {
+    await page.goto("/disabled-fields.html");
+    const fields = page
+      .locator('[data-testid="enabled"] [data-field="TreeSelect names"]')
+      .getByRole("combobox", { name: "Teams" });
+    await expect(fields).toHaveCount(2);
+    for (const index of [0, 1])
+      await expect(fields.nth(index)).not.toHaveAttribute("title");
+
+    await page.addStyleTag({
+      content: ".bx--tree-select { inline-size: 10rem }",
+    });
+    for (const index of [0, 1])
+      await expect(fields.nth(index)).toHaveAttribute(
+        "title",
+        "Motion design, User research",
+      );
+  });
+
   for (const query of ["count=24", "count=300", "count=300&portal"]) {
     test(`the last line of the menu does not cover the highlight, ${query}`, async ({
       page,

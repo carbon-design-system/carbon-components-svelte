@@ -1302,6 +1302,8 @@
   // The search input shows the typed text, and no names while it is in use.
   $: showsNames = checkbox && entryNames.length > 0;
   $: showsNamesOverSearch = showsNames && filterable && !open && !value;
+  let namesCut = false;
+  $: namesTitle = showsNames && namesCut ? entryNames.join(", ") : undefined;
   $: pathNames =
     wantsColumns && selectedNode
       ? path.map((nodeId) =>
@@ -1995,7 +1997,7 @@
             showFieldFocus}
         >
           {#if showsNamesOverSearch}
-            <MultiSelectNames overlay names={entryNames} />
+            <MultiSelectNames overlay names={entryNames} bind:cut={namesCut} />
           {/if}
           {#if showsPathOverSearch}
             <TreeSelectPath overlay names={pathNames} />
@@ -2005,7 +2007,11 @@
             bind:value
             aria-invalid={showInvalid ? "true" : undefined}
             aria-required={required ? "true" : undefined}
-            title={showsPathOverSearch ? pathText : undefined}
+            title={showsPathOverSearch
+              ? pathText
+              : showsNamesOverSearch
+                ? namesTitle
+                : undefined}
             {...controlProps}
             role="combobox"
             tabindex="0"
@@ -2092,6 +2098,7 @@
         <ListBoxField
           aria-invalid={showInvalid || undefined}
           aria-required={required || undefined}
+          title={namesTitle}
           {...controlProps}
           role="combobox"
           tabindex="0"
@@ -2126,7 +2133,7 @@
           {readonly}
         >
           {#if showsNames}
-            <MultiSelectNames names={entryNames} />
+            <MultiSelectNames names={entryNames} bind:cut={namesCut} />
           {:else if pathNames.length > 0}
             <span
               class:bx--list-box__label={true}
