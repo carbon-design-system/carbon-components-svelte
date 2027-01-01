@@ -59,6 +59,18 @@ Give a problem a `fix` for a button that replaces the marked code with `value`, 
 
 The focus stays where it is with each of them. Nothing is replaced in a field that is `readonly` or `disabled`.
 
+## Changed lines
+
+Pass the text that was last saved to `savedValue` to mark what differs from it: a green edge at added lines, blue dashes at changed ones, and a short red bar where lines were removed. Typing a line back to what it was, or undoing it, takes its mark away. Leave `savedValue` out for a new file, or every line is green.
+
+Bind to `changes` for a count, or for a "Save" that is off until something changed. Neighbouring lines are one change.
+
+<FileSource src="/framed/CodeEditor/CodeEditorChanges" />
+
+`nextChange()` and `previousChange()` focus the field, put the caret at a change and bring it into view, around the ends. F7 and Shift+F7 do the same in the field, and screen readers say what changed there. In your own words, set `changeDescription`.
+
+To show the old lines too, use a [DiffViewer](/components/DiffViewer).
+
 ## Indent with Tab
 
 Tab moves to the next field, as elsewhere on the page. Where the editor is the page, set `indentWithTab` to `true`: Tab then indents the selected lines and Shift+Tab outdents them. Escape, then Tab, leaves the field, and a line below the code says so. Set `leaveText` to `""` only if the page says it elsewhere.
