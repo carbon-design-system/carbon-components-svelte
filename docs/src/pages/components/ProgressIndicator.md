@@ -220,7 +220,7 @@ The icon says how a step goes: done, running, failed or not yet. The line on top
 
 <FileSource src="/framed/ProgressIndicator/ProgressIndicatorFlush" />
 
-A step that hasn't started can't be opened. When the steps don't fit, the row scrolls and keeps the open step in view.
+A step that hasn't started can't be opened. When the steps don't fit, the row scrolls and keeps the open step in view. For steps that go from person to person, see [Approval](/approval).
 
 Set `size` to `"sm"` for a row of 32px, with the secondary label at the end of the line.
 
