@@ -122,6 +122,8 @@ export const CASES: [query: string, id: string, place: number][] = [
   ["one-time code", "PinCodeInput-page", 3],
   ["2fa", "PinCodeInput-page", 3],
   ["login", "PasswordInput-page", 3],
+  ["password strength", "PasswordRequirements-page", 1],
+  ["password rules", "PasswordRequirements-page", 1],
   ["multiline", "TextArea-page", 3],
   ["spinbutton", "NumberInput-page", 3],
   ["quantity", "NumberInput-page", 3],
