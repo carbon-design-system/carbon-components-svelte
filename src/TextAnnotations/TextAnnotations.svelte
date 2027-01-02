@@ -136,6 +136,7 @@
   import { isPointerFocus } from "../utils/focus.js";
   import { getIconContext } from "../utils/icon-context.js";
   import { createIdScope, useId } from "../utils/id-scope.js";
+  import { getLocaleContext } from "../utils/locale-context.js";
   import { observeResize } from "../utils/shared-observer.js";
   import { titleWhenTruncated } from "../utils/title-when-truncated.js";
   import { createAnnotationPlaces } from "./annotation-places.js";
@@ -166,6 +167,7 @@
   } = getIconContext();
   const dispatch = createEventDispatcher();
   const sectionLevel = getContext("carbon:Section");
+  const localeContext = getLocaleContext();
   createIdScope(id);
 
   const places = createAnnotationPlaces();
@@ -899,7 +901,9 @@
           <span class:bx--text-annotations__name={true}>
             <span>{panelText}</span>
             {#if annotations.length > 0}
-              <span class:bx--text-annotations__count={true}>{openCount}</span>
+              <span class:bx--text-annotations__count={true}
+                >{openCount.toLocaleString($localeContext.locale)}</span
+              >
             {/if}
           </span>
         </span>
@@ -913,7 +917,9 @@
           <span class:bx--text-annotations__name={true}>
             <span>{panelText}</span>
             {#if annotations.length > 0}
-              <span class:bx--text-annotations__count={true}>{openCount}</span>
+              <span class:bx--text-annotations__count={true}
+                >{openCount.toLocaleString($localeContext.locale)}</span
+              >
             {/if}
           </span>
           <svelte:component this={open ? ChevronDown : ChevronUp} />

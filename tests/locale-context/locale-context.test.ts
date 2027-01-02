@@ -3,6 +3,7 @@ import ComboBox from "carbon-components-svelte/ComboBox/ComboBox.svelte";
 import CountryPicker from "carbon-components-svelte/CountryPicker/CountryPicker.svelte";
 import Dropdown from "carbon-components-svelte/Dropdown/Dropdown.svelte";
 import LanguagePicker from "carbon-components-svelte/LanguagePicker/LanguagePicker.svelte";
+import MonthCalendar from "carbon-components-svelte/MonthCalendar/MonthCalendar.svelte";
 import MultiSelect from "carbon-components-svelte/MultiSelect/MultiSelect.svelte";
 import NumberInput from "carbon-components-svelte/NumberInput/NumberInput.svelte";
 import NumberRangeInput from "carbon-components-svelte/NumberRangeInput/NumberRangeInput.svelte";
@@ -129,5 +130,25 @@ describe("the number of results and the locale context", () => {
       () => expect(document.body).toHaveTextContent("written in de"),
       { timeout: 3000 },
     );
+  });
+});
+
+describe("the digits of the locale context", () => {
+  const LATIN_DIGIT = /\d/;
+  const settings = { locale: "ar-EG" };
+
+  it("write the days of MonthCalendar and what has no room", () => {
+    const items = ["a", "b", "c", "d"].map((id) => ({
+      id,
+      text: id,
+      start: "2027-03-08",
+    }));
+    const props = { month: "2027-03", today: "2027-03-10", items };
+    const { container } = render(LocaleContext, {
+      props: { component: MonthCalendar, settings, props },
+    });
+    expect(container).toHaveTextContent("٣١");
+    expect(container).toHaveTextContent("+٢");
+    expect(container.textContent).not.toMatch(LATIN_DIGIT);
   });
 });

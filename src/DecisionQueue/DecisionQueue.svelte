@@ -83,9 +83,11 @@
 
   /**
    * Specify the text of the button that shows the other waiting items.
-   * @type {(count: number) => string}
+   * `locale` is the one of `setLocaleContext`.
+   * @type {(count: number, locale?: string) => string}
    */
-  export let moreText = (count) => `${count} more`;
+  export let moreText = (count, locale) =>
+    `${count.toLocaleString(locale)} more`;
 
   /** Specify the text shown when there is nothing to decide */
   export let emptyText = "Nothing to decide";
@@ -112,12 +114,14 @@
   import { focusIsFree, focusQuietly } from "../utils/focus.js";
   import { getIconContext } from "../utils/icon-context.js";
   import { createIdScope, useId } from "../utils/id-scope.js";
+  import { getLocaleContext } from "../utils/locale-context.js";
   import { overflowTitle } from "../utils/overflow-title.js";
 
   createIdScope(id);
 
   const { Chat = BuiltinChat } = getIconContext();
   const dispatch = createEventDispatcher();
+  const localeContext = getLocaleContext();
 
   // Undefined outside a `Section`; `$sectionLevel` is read only when it is set.
   /** @type {import("svelte/store").Readable<1 | 2 | 3 | 4 | 5 | 6>} */
@@ -282,7 +286,9 @@
       id="{id}-heading"
       class:bx--decision-queue__heading={true}>{labelText}</svelte:element
     >
-    <span class:bx--decision-queue__count={true}>{items.length}</span>
+    <span class:bx--decision-queue__count={true}
+      >{items.length.toLocaleString($localeContext.locale)}</span
+    >
   </div>
   {#if item}
     <div bind:this={openRef} class:bx--decision-queue__open={true}>
@@ -404,7 +410,7 @@
           {#if hidden > 0}
             <ContainedListItem interactive on:click={showAll}>
               <span dir="auto" class:bx--decision-queue__more={true}
-                >{moreText(hidden)}</span
+                >{moreText(hidden, $localeContext.locale)}</span
               >
             </ContainedListItem>
           {/if}

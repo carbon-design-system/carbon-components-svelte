@@ -150,21 +150,31 @@
    * Specify the text at the end of a branch: how many of its `total` nodes
    * without children are checked. Not called for a branch that has not loaded
    * all of its nodes. Return `""` to show none.
-   * @type {(checked: number, total: number) => string}
+   * `locale` is the one of `setLocaleContext`.
+   * @type {(checked: number, total: number, locale?: string) => string}
    */
-  export let branchCountText = function branchCountText(checked, total) {
+  export let branchCountText = function branchCountText(
+    checked,
+    total,
+    locale,
+  ) {
     return checked > 0 && checked < total
-      ? `${checked} of ${total}`
-      : String(total);
+      ? `${checked.toLocaleString(locale)} of ${total.toLocaleString(locale)}`
+      : total.toLocaleString(locale);
   };
 
   /**
    * Specify the text at the end of the menu. `count` is the number of checked
-   * nodes without children.
-   * @type {(count: number) => string}
+   * nodes without children. `locale` is the one of `setLocaleContext`.
+   * @type {(count: number, locale?: string) => string}
    */
-  export let selectionSummaryText = function selectionSummaryText(count) {
-    return count === 0 ? "None selected" : `${count} selected`;
+  export let selectionSummaryText = function selectionSummaryText(
+    count,
+    locale,
+  ) {
+    return count === 0
+      ? "None selected"
+      : `${count.toLocaleString(locale)} selected`;
   };
 
   /** Specify the text of the button at the end of the menu that clears the selection */
@@ -187,10 +197,11 @@
 
   /**
    * Specify the text of the tag that counts the entries past `tagLimit`.
-   * @type {(count: number) => string}
+   * `locale` is the one of `setLocaleContext`.
+   * @type {(count: number, locale?: string) => string}
    */
-  export let tagLimitText = function tagLimitText(count) {
-    return `+${count} more`;
+  export let tagLimitText = function tagLimitText(count, locale) {
+    return `+${count.toLocaleString(locale)} more`;
   };
 
   /**
@@ -391,19 +402,23 @@
 
   /**
    * Specify the text announced for the number of nodes a search finds.
-   * @type {(count: number) => string}
+   * `locale` is the one of `setLocaleContext`.
+   * @type {(count: number, locale?: string) => string}
    */
-  export let filterResultsText = function filterResultsText(count) {
+  export let filterResultsText = function filterResultsText(count, locale) {
     if (count === 0) return "No results";
-    return count === 1 ? "1 result" : `${count} results`;
+    return count === 1 ? "1 result" : `${count.toLocaleString(locale)} results`;
   };
 
   /**
    * Specify the text announced for the number of checked nodes.
-   * @type {(count: number) => string}
+   * `locale` is the one of `setLocaleContext`.
+   * @type {(count: number, locale?: string) => string}
    */
-  export let selectionCountText = function selectionCountText(count) {
-    return count === 1 ? "1 item selected" : `${count} items selected`;
+  export let selectionCountText = function selectionCountText(count, locale) {
+    return count === 1
+      ? "1 item selected"
+      : `${count.toLocaleString(locale)} items selected`;
   };
 
   /**
@@ -550,6 +565,7 @@
   import { isImeComposition } from "../utils/ime-composition.js";
   import { isOutsideClick } from "../utils/is-outside-click.js";
   import { getLayoutDirection, inlineKey } from "../utils/layout-direction.js";
+  import { getLocaleContext } from "../utils/locale-context.js";
   import { matchWords } from "../utils/match-words.js";
   import { fitMenuToWindow, menuSide } from "../utils/menu-placement.js";
   import { hasRtlLetters } from "../utils/rtl-letters.js";
@@ -609,6 +625,7 @@
   /** @type {undefined | import("svelte/store").Readable<undefined | "xs" | "sm" | "md" | "xl">} */
   const formSize = getContext(FORM_SIZE_CONTEXT_KEY);
   const layoutDirection = getLayoutDirection();
+  const localeContext = getLocaleContext();
   $: effectiveSize = size ?? $formSize;
 
   // Set for one open when the in-place menu turns out to be cut off by a
@@ -1111,10 +1128,11 @@
    * @param {Node["id"]} nodeId
    * @param {ReturnType<typeof countLeaves> | null} counts
    * @param {typeof branchCountText} toText
+   * @param {string | undefined} locale
    */
-  function branchCount(nodeId, counts, toText) {
+  function branchCount(nodeId, counts, toText, locale) {
     const count = counts?.byId.get(nodeId);
-    return count?.complete ? toText(count.checked, count.total) : "";
+    return count?.complete ? toText(count.checked, count.total, locale) : "";
   }
 
   /** @type {typeof rows} */
@@ -1333,7 +1351,7 @@
     const count = rows.length;
     if (count !== prevResultCount) {
       prevResultCount = count;
-      const message = filterResultsText(count);
+      const message = filterResultsText(count, $localeContext.locale);
       if (count > 0) {
         announceStatus(
           found?.similar ? `${similarText(value.trim())} ${message}` : message,
@@ -1547,7 +1565,12 @@
         removed,
         indeterminateIds: state.indeterminateIds,
       });
-      announceStatus(selectionCountText(checkedCountOf(state.checkedIds)));
+      announceStatus(
+        selectionCountText(
+          checkedCountOf(state.checkedIds),
+          $localeContext.locale,
+        ),
+      );
     }
   }
 
@@ -1628,7 +1651,7 @@
       loadedChildren = new Map(loadedChildren).set(node.id, children);
       setLoadState(node.id, undefined);
       dispatch("load", { node, nodes: children });
-      announceStatus(filterResultsText(children.length));
+      announceStatus(filterResultsText(children.length, $localeContext.locale));
     } catch (error) {
       if (destroyed) return;
       setLoadState(node.id, "error");
@@ -1999,7 +2022,12 @@
             showFieldFocus}
         >
           {#if showsNamesOverSearch}
-            <MultiSelectNames overlay names={entryNames} bind:cut={namesCut} />
+            <MultiSelectNames
+              overlay
+              locale={$localeContext.locale}
+              names={entryNames}
+              bind:cut={namesCut}
+            />
           {/if}
           {#if showsPathOverSearch}
             <TreeSelectPath overlay names={pathNames} />
@@ -2138,7 +2166,11 @@
           {readonly}
         >
           {#if showsNames}
-            <MultiSelectNames names={entryNames} bind:cut={namesCut} />
+            <MultiSelectNames
+              locale={$localeContext.locale}
+              names={entryNames}
+              bind:cut={namesCut}
+            />
           {:else if pathNames.length > 0}
             <span
               class:bx--list-box__label={true}
@@ -2321,7 +2353,12 @@
                   : ""}
                 count={searching
                   ? ""
-                  : branchCount(nodeId, leafCounts, branchCountText)}
+                  : branchCount(
+                      nodeId,
+                      leafCounts,
+                      branchCountText,
+                      $localeContext.locale,
+                    )}
                 loadState={loadStates.get(nodeId)}
                 errorText={loadStates.get(nodeId) === "error"
                   ? loadErrorText(row.node)
@@ -2358,7 +2395,12 @@
                 : ""}
               count={searching
                 ? ""
-                : branchCount(nodeId, leafCounts, branchCountText)}
+                : branchCount(
+                    nodeId,
+                    leafCounts,
+                    branchCountText,
+                    $localeContext.locale,
+                  )}
               loadState={loadStates.get(nodeId)}
               errorText={loadStates.get(nodeId) === "error"
                 ? loadErrorText(row.node)
@@ -2384,7 +2426,7 @@
         {/if}
         {#if checkbox}
           <ListBoxMenuSummary
-            text={selectionSummaryText(checkedCount)}
+            text={selectionSummaryText(checkedCount, $localeContext.locale)}
             clearText={canClear ? clearText : ""}
             on:clear={clearFromMenu}
           />
@@ -2441,7 +2483,10 @@
         {/each}
         {#if shownEntries.length > tagLimit}
           <Tag type="outline"
-            >{tagLimitText(shownEntries.length - tagLimit)}</Tag
+            >{tagLimitText(
+              shownEntries.length - tagLimit,
+              $localeContext.locale,
+            )}</Tag
           >
         {/if}
       </TagSet>
@@ -2452,7 +2497,7 @@
   {/if}
   {#if entryNames.length > 0}
     <span id={entriesId} class:bx--visually-hidden={true}
-      >{selectionCountText(checkedCount)}: {entryNames
+      >{selectionCountText(checkedCount, $localeContext.locale)}: {entryNames
         .slice(0, 10)
         .join(", ")}</span
     >

@@ -52,9 +52,9 @@ export function toStamp(day: string, minutes: number): number;
 export function fromStamp(stamp: number): { day: string; time: string };
 export function addDays(day: string, count: number): string;
 
-/** The order of day, month and year in the locale, such as "d.m.Y". */
 export function withLatinDigits(locale: string): string;
 
+/** The order of day, month and year in the locale, such as "d.m.Y". */
 export function dateFormatOf(locale: string): string;
 export function placeholderOf(format: string): string;
 export function formatDay(day: string, format: string): string;

@@ -2255,6 +2255,7 @@
             <MultiSelectNames
               overlay
               names={selectedNames}
+              locale={textLocale}
               bind:cut={namesCut}
             />
           {:else if selectionCount > 0 && !showsNames && !sheet}
@@ -2555,7 +2556,11 @@
           {readonly}
         >
           {#if showsNames}
-            <MultiSelectNames names={selectedNames} bind:cut={namesCut} />
+            <MultiSelectNames
+              names={selectedNames}
+              locale={textLocale}
+              bind:cut={namesCut}
+            />
           {:else if selectionCount > 0}
             <ListBoxSelection
               {selectionCount}
