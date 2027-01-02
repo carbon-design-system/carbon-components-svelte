@@ -551,6 +551,30 @@ deleted file, style the label.
 
 <FileSource src="/framed/Tabs/TabsFiles" />
 
+## Tabs that move
+
+Set `reorderable` to let readers put the tabs in another order. Tabs doesn't
+change your data: put it in the order of `ids` in the `move` event. Give each
+`Tab` a stable `id`, use a keyed `{#each}`, and bind `selectedId`.
+
+<FileSource src="/framed/Tabs/TabsReorderable" />
+
+There are three ways to move a tab:
+
+- Drag it. On a touch screen, press it for a moment first, since a swipe
+  scrolls the row. Escape cancels.
+- Right-click it, press <DocKbd label="Shift" /> + <DocKbd label="F10" />, or on a
+  touch screen press it for a moment and let go. A menu opens.
+- Press <DocKbd label="Ctrl" /> + <DocKbd label="Shift" /> + an arrow key, <DocKbd label="Home" />
+  or <DocKbd label="End" /> (<DocKbd label="Cmd" /> in place of <DocKbd label="Ctrl" /> on macOS).
+
+Pinned tabs move among themselves and stay first. A disabled tab can't be
+moved. A tab with an `href` keeps the browser's menu for links, so a pointer
+can only drag it. TabsVertical doesn't have `reorderable`.
+
+Screen readers hear the new place once your tabs have changed, such as
+"pool.go, 2 of 6". Translate the texts with `translateWithId`.
+
 ## Custom label
 
 Use the default slot with `let:selected` to customize the tab label based on
