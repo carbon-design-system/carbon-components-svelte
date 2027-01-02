@@ -169,6 +169,25 @@
     background: $button-disabled;
   }
 
+  // Carbon draws this line in the color of a disabled icon, as the fields that
+  // aren't fluid have it.
+  .#{$prefix}--time-picker--fluid.#{$prefix}--time-picker--readonly
+    .#{$prefix}--time-picker--fluid__wrapper
+    .#{$prefix}--text-input[readonly],
+  .#{$prefix}--time-picker--fluid.#{$prefix}--time-picker--readonly
+    .#{$prefix}--time-picker--fluid__wrapper
+    .#{$prefix}--select-input {
+    border-block-end-color: $border-subtle;
+  }
+
+  // A read-only time has the text color of the select beside it.
+  .#{$prefix}--time-picker--fluid.#{$prefix}--time-picker--readonly
+    .#{$prefix}--time-picker--fluid__wrapper
+    .#{$prefix}--text-input__field-wrapper
+    .#{$prefix}--text-input {
+    color: $text-primary;
+  }
+
   .#{$prefix}--time-picker--fluid .#{$prefix}--form-requirement {
     @include fluid-requirement-padding;
 
