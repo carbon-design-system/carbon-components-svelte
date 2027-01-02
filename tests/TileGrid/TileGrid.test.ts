@@ -33,6 +33,24 @@ describe("TileGrid", () => {
     ]);
   });
 
+  it("marks the current tile, and starts the tab stop on it", async () => {
+    const { rerender } = render(TileGrid, { props: { currentId: "storage" } });
+    const tiles = screen.getAllByRole("button");
+    expect(screen.getByRole("button", { current: true })).toBe(tiles[1]);
+    expect(tiles.map((tile) => tile.tabIndex)).toEqual([-1, 0, -1]);
+
+    await rerender({ currentId: "secrets" });
+    expect(screen.getByRole("button", { current: true })).toBe(tiles[2]);
+    expect(tiles.map((tile) => tile.tabIndex)).toEqual([-1, -1, 0]);
+
+    // It stays with the reader, who went to another tile.
+    await user.tab();
+    await user.keyboard("{Home}");
+    await rerender({ currentId: "storage" });
+    expect(tiles[0]).toHaveFocus();
+    expect(tiles.map((tile) => tile.tabIndex)).toEqual([0, -1, -1]);
+  });
+
   it("dispatches click:tile with the id and item", async () => {
     const onClick = vi.fn();
     render(TileGrid, { props: { onClick } });

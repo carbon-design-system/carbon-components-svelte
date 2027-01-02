@@ -10,6 +10,7 @@
     { id: "secrets", text: "Secrets Manager" },
   ];
   export let props: Partial<ComponentProps<TileGrid<Service>>> = {};
+  export let currentId: string | undefined = undefined;
   export let onClick: (detail: {
     id: unknown;
     item: Service;
@@ -19,6 +20,7 @@
 <TileGrid
   {items}
   labelText="Services"
+  {currentId}
   {...props}
   on:click:tile={(event) => onClick(event.detail)}
   let:item
