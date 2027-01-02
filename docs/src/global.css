@@ -433,6 +433,15 @@ h3:hover .heading-anchor,
   min-height: calc(var(--cds-spacing-13) + var(--cds-spacing-08));
 }
 
+/* The tabs under it close it off. */
+.hero--views {
+  margin-bottom: var(--cds-spacing-06);
+  padding-top: var(--cds-spacing-06);
+  padding-bottom: 0;
+  min-height: 0;
+  border-bottom: 0;
+}
+
 [data-components] .hero.band {
   margin-inline: 0;
   padding-inline: 0;

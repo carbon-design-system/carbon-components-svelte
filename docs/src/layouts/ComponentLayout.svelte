@@ -33,7 +33,7 @@
   import ComponentTocNav from "../components/ComponentTocNav.svelte";
   import DocPageLinks from "../components/DocPageLinks.svelte";
   import { queueIdleMount } from "../idle-mount";
-  import { eagerContent, route } from "../router";
+  import { eagerContent, location, params, route } from "../router";
   import { componentTocOpen, DOC_THEMES, theme } from "../store";
 
   type DocComponent = (typeof COMPONENT_API.components)[number];
@@ -47,6 +47,8 @@
   export let component = $route?.name ?? "";
   export let description = "";
   export let headings: { id: string; text: string; depth: number }[] = [];
+  /** The headings of the `use` slot. */
+  export let useHeadings: { id: string; text: string; depth: number }[] = [];
 
   export let api: (DocComponent | null)[] = [];
 
@@ -100,6 +102,29 @@
   $: markdownUrl = `/components/${component}.md`;
   $: markdownBytes = markdownBytesFor(component);
 
+  const views = [
+    { id: "use", text: "Use", query: "" },
+    { id: "examples", text: "Examples", query: "?view=examples" },
+    { id: "api", text: "API", query: "?view=api" },
+  ];
+
+  /** An address with a heading opens the view that has it. */
+  function viewOf(hash: string, view: string | undefined) {
+    const id = decodeURIComponent(hash.slice(1));
+    if (id.startsWith("component-api")) return "api";
+    if (useHeadings.some((heading) => heading.id === id)) return "use";
+    if (headings.some((heading) => heading.id === id)) return "examples";
+    return view === "examples" || view === "api" ? view : "use";
+  }
+
+  /** `"all"` on a page that has no `use` slot. */
+  $: view = $$slots.use ? viewOf($location.hash, $params.view) : "all";
+  $: toc = {
+    headings: view === "use" ? useHeadings : view === "api" ? [] : headings,
+    labelText: view === "use" ? "Use" : "Examples",
+    api: view === "all" || view === "api",
+  };
+
   $: tocToggleIcon = $componentTocOpen ? OpenPanelFilledRight : OpenPanelRight;
   $: tocToggleDescription = $componentTocOpen ? "Hide sidebar" : "Show sidebar";
 </script>
@@ -123,7 +148,7 @@
       direction="column"
       gap={3}
       tag="section"
-      class="hero band hero--component"
+      class="hero band hero--component {view === 'all' ? '' : 'hero--views'}"
     >
       {#if category}
         <Breadcrumb noTrailingSlash size="sm">
@@ -132,19 +157,42 @@
           <BreadcrumbItem isCurrentPage>{component}</BreadcrumbItem>
         </Breadcrumb>
       {/if}
-      <Stack gap={7}>
-        <Text tag="h1" type="fluid-heading-06" color="primary">
-          {component}
-        </Text>
-        {#if description}
-          <div class="hero__description">
-            <Text type="heading-04" color="secondary" maxWidth="52ch">
+      {#if view === "all"}
+        <Stack gap={7}>
+          <Text tag="h1" type="fluid-heading-06" color="primary">
+            {component}
+          </Text>
+          {#if description}
+            <div class="hero__description">
+              <Text type="heading-04" color="secondary" maxWidth="52ch">
+                {description}
+              </Text>
+            </div>
+          {/if}
+        </Stack>
+      {:else}
+        <Stack gap={4}>
+          <Text tag="h1" type="fluid-heading-05" color="primary">
+            {component}
+          </Text>
+          {#if description}
+            <Text type="body-02" color="secondary" maxWidth="72ch">
               {description}
             </Text>
-          </div>
-        {/if}
-      </Stack>
+          {/if}
+        </Stack>
+      {/if}
     </Box>
+
+    {#if view !== "all"}
+      <div class="views">
+        <Tabs navigation aria-label={component} selectedId={view}>
+          {#each views as { id, text, query } (id)}
+            <Tab {id} label={text} href="/components/{component}{query}" />
+          {/each}
+        </Tabs>
+      </div>
+    {/if}
 
     <div class="bar bar--component">
       <Dropdown
@@ -173,11 +221,17 @@
       />
     </div>
     <div class="toc mobile">
-      <ComponentTocNav {headings} />
+      <ComponentTocNav {...toc} />
     </div>
-    <slot />
-    <DocPageLinks name={component} component />
-    {#if api_components.length > 0}
+    {#if view === "use"}
+      <slot name="use" />
+    {:else if view !== "api"}
+      <slot />
+    {/if}
+    {#if view !== "api"}
+      <DocPageLinks name={component} component />
+    {/if}
+    {#if api_components.length > 0 && view === "all"}
       <div class="component-api-header">
         <Stack gap={4}>
           <Text tag="h2" id="component-api" type="heading-05" color="primary">
@@ -204,10 +258,14 @@
     {/if}
 
     <svelte:fragment slot="rows">
-      {#if api_components.length > 0}
+      {#if api_components.length > 0 && (view === "all" || view === "api")}
         <Row>
           <Column class="prose" noGutter={multiple}>
-            <div bind:this={apiSection} class="component-api">
+            <div
+              bind:this={apiSection}
+              id={view === "api" ? "component-api" : undefined}
+              class="component-api"
+            >
               <LazyMount
                 rootMargin="1200px"
                 estimatedHeight={apiEstimatedHeight}
@@ -241,7 +299,7 @@
 
     <svelte:fragment slot="aside">
       <div class="toc">
-        <ComponentTocNav {headings} />
+        <ComponentTocNav {...toc} />
       </div>
     </svelte:fragment>
   </ComponentDocLayout>
@@ -290,6 +348,10 @@
   .bar--component {
     margin-top: calc(-1 * var(--cds-spacing-06));
     margin-bottom: var(--cds-spacing-06);
+  }
+
+  .views {
+    margin-bottom: var(--cds-spacing-09);
   }
 
   .toc.mobile {

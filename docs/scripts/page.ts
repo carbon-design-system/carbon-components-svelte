@@ -229,6 +229,8 @@ const SCRIPT_OPEN_RE = /^<script\b[^>]*>/i;
 const MODULE_SCRIPT_RE = /^<script\b[^>]*\bcontext=["']?module/i;
 const STYLE_RE = /^<style\b/i;
 const SPECIAL_RE = /^<svelte:(options|head|window|body)\b/;
+/** What is before this comment goes into the layout's `use` slot. */
+const EXAMPLES_RE = /^<!--\s*examples\s*-->$/;
 
 export async function compilePage(
   source: string,
@@ -286,6 +288,11 @@ export async function compilePage(
       continue;
     }
     lastBlank = false;
+    if (EXAMPLES_RE.test(html.trim())) {
+      parts.html.unshift('<svelte:fragment slot="use">\n');
+      parts.html.push("\n</svelte:fragment>\n");
+      continue;
+    }
     const part = SCRIPT_RE.test(html)
       ? MODULE_SCRIPT_RE.test(html)
         ? "module"

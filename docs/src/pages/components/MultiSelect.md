@@ -4,9 +4,173 @@ description: Multi-selects provide a dropdown for selecting multiple options wit
 ---
 
 <script>
-  import { AILabel, Box, FluidMultiSelectSkeleton, Layer, MultiSelect, MultiSelectSkeleton, Tag, TooltipIcon } from "carbon-components-svelte";
+  import { AILabel, Box, FluidMultiSelectSkeleton, FormItem, FormLabel, FormRow, Layer, MultiSelect, MultiSelectSkeleton, Tag, TooltipIcon } from "carbon-components-svelte";
   import Information from "carbon-icons-svelte/lib/Information.svelte";
 </script>
+
+<MultiSelect
+  filterable
+  selectionDisplay="tags"
+  labelText="Regions"
+  placeholder="Search regions"
+  selectedIds={["frankfurt", "london"]}
+  items={[
+    { id: "dallas", text: "Dallas" },
+    { id: "frankfurt", text: "Frankfurt" },
+    { id: "london", text: "London" },
+    { id: "mumbai", text: "Mumbai" },
+    { id: "sao-paulo", text: "São Paulo" },
+    { id: "sydney", text: "Sydney" },
+    { id: "tokyo", text: "Tokyo" },
+    { id: "toronto", text: "Toronto" },
+  ]}
+/>
+
+## When to use it
+
+| People | Use |
+| :--- | :--- |
+| Choose several from a list that is too long to show | MultiSelect |
+| Choose several from about six or fewer | [Checkbox](/components/Checkbox), which shows them all |
+| Choose one | [Dropdown](/components/Dropdown), or [ComboBox](/components/ComboBox) when the list needs a search |
+| Choose from a tree, such as departments and their teams | [TreeSelect](/components/TreeSelect) |
+| Choose other people | [PeoplePicker](/components/PeoplePicker) |
+| Enter values of their own | [TagInput](/components/TagInput) |
+| Narrow a list, and need the number of results for each choice | [FilterPanel](/components/FilterPanel) |
+
+## What to set
+
+| Case | Set |
+| :--- | :--- |
+| More options than fit in the menu | [`filterable`](#filterable) |
+| The choices have to stay readable | [`selectionDisplay="tags"`](#selected-tags), or [`"names"`](#selected-names) where there is no room for tags |
+| Most people take all of them | [An item that selects all](#select-all) |
+| Options of several kinds | [`group`](#groups) on each item |
+| An option somebody can't pick | [`disabledReason`](#second-line-and-reason) on the item |
+| Options that come from a server | [`loading`](#async), and the items it sends |
+| A limit | [`maxSelectedItems`](#maximum-selection) |
+| A phone | [`fullScreen`](#full-screen-on-a-phone), with `filterable` |
+
+## All states
+
+<FormRow columns={2}>
+  <MultiSelect
+    labelText="Empty"
+    label="Choose regions"
+    helperText="The service runs in each of them."
+    items={[
+      { id: "frankfurt", text: "Frankfurt" },
+      { id: "london", text: "London" },
+      { id: "mumbai", text: "Mumbai" },
+    ]}
+  />
+  <MultiSelect
+    labelText="Chosen"
+    label="Choose regions"
+    selectedIds={["frankfurt", "london"]}
+    items={[
+      { id: "frankfurt", text: "Frankfurt" },
+      { id: "london", text: "London" },
+      { id: "mumbai", text: "Mumbai" },
+    ]}
+  />
+  <MultiSelect
+    labelText="Disabled"
+    label="Choose regions"
+    disabled
+    items={[
+      { id: "frankfurt", text: "Frankfurt" },
+      { id: "london", text: "London" },
+      { id: "mumbai", text: "Mumbai" },
+    ]}
+  />
+  <MultiSelect
+    labelText="Read-only"
+    label="Choose regions"
+    readonly
+    selectedIds={["frankfurt", "london"]}
+    items={[
+      { id: "frankfurt", text: "Frankfurt" },
+      { id: "london", text: "London" },
+      { id: "mumbai", text: "Mumbai" },
+    ]}
+  />
+  <MultiSelect
+    labelText="Loading options"
+    label="Choose regions"
+    loading
+    items={[
+      { id: "frankfurt", text: "Frankfurt" },
+      { id: "london", text: "London" },
+      { id: "mumbai", text: "Mumbai" },
+    ]}
+  />
+  <MultiSelect
+    labelText="Invalid"
+    label="Choose regions"
+    invalid
+    invalidText="Choose at least one region."
+    items={[
+      { id: "frankfurt", text: "Frankfurt" },
+      { id: "london", text: "London" },
+      { id: "mumbai", text: "Mumbai" },
+    ]}
+  />
+  <MultiSelect
+    labelText="Warning"
+    label="Choose regions"
+    selectedIds={["mumbai"]}
+    warn
+    warnText="Mumbai is at 92% of its capacity."
+    items={[
+      { id: "frankfurt", text: "Frankfurt" },
+      { id: "london", text: "London" },
+      { id: "mumbai", text: "Mumbai" },
+    ]}
+  />
+  <FormItem>
+    <FormLabel>Skeleton</FormLabel>
+    <MultiSelectSkeleton hideLabel />
+  </FormItem>
+</FormRow>
+
+## Keyboard
+
+| Key | What it does |
+| :--- | :--- |
+| <DocKbd label="Space" /> or <DocKbd label="Enter" /> | Opens the menu, then selects or clears the option |
+| <DocKbd label="ArrowDown" /> and <DocKbd label="ArrowUp" /> | Open the menu and move between the options |
+| <DocKbd label="Home" /> and <DocKbd label="End" /> | Move to the first and the last option |
+| <DocKbd label="PageUp" /> and <DocKbd label="PageDown" /> | Move 10 options |
+| Letters | Move to the next option that starts with them |
+| <DocKbd label="Shift" /> + <DocKbd label="Space" /> | Selects all options from the last one picked to this one |
+| <DocKbd label="Ctrl" /> + <DocKbd label="A" />, or <DocKbd label="⌘" /> + <DocKbd label="A" /> | Selects all options, or clears them |
+| <DocKbd label="Delete" /> or <DocKbd label="Backspace" /> | Clears all choices |
+| <DocKbd label="Escape" /> | Closes the menu |
+
+With `filterable`, letters and <DocKbd label="Space" /> go into the search, <DocKbd label="Enter" /> selects, and <DocKbd label="Home" />, <DocKbd label="End" /> and <DocKbd label="Ctrl" /> + <DocKbd label="A" /> work on the text.
+
+## Accessibility
+
+| Case | What a screen reader says |
+| :--- | :--- |
+| The field | Its label, how many options are selected, and the help or error text |
+| A search | The number of results, when the typing stops |
+| An option that can't be picked | Its `disabledReason`, when somebody tries |
+| A read-only field | That it is read-only, and how many options are selected. The menu still opens |
+
+Set `hideLabel` when the field has no room for its label. It stays there for screen readers.
+
+## Writing
+
+| Text | Write |
+| :--- | :--- |
+| `labelText` | What the options are: "Regions" |
+| `label`, or `placeholder` with `filterable` | What to do: "Choose regions", "Search regions" |
+| `invalidText` | How to fix it: "Choose at least one region." |
+| `emptyText` | What was looked for, and what to try: "Nothing for 'frnk'. Try fewer letters." |
+
+<!-- examples -->
 
 ## Basic
 

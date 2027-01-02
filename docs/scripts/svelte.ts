@@ -364,10 +364,15 @@ export const options = {
           path.basename(filename, PAGE_EXTENSION),
         ];
         const apiLocals = names.map((_, i) => `__component_api_${i}`);
+        const examplesAt = content.indexOf("</svelte:fragment>\n");
+        const hasUse = content.includes('<svelte:fragment slot="use">');
+        const [use, examples] = hasUse
+          ? [content.slice(0, examplesAt), content.slice(examplesAt)]
+          : ["", content];
         const code = content.replace(
           LAYOUT_OPEN_TAG_RE,
           (tag) =>
-            `${tag.slice(0, -1)} headings={${JSON.stringify(tocHeadings(content))}} api={[${apiLocals.join(", ")}]}>`,
+            `${tag.slice(0, -1)} headings={${JSON.stringify(tocHeadings(examples))}} useHeadings={${JSON.stringify(tocHeadings(use))}} api={[${apiLocals.join(", ")}]}>`,
         );
         const withApi = code.replace(
           SCRIPT_TAG_REGEX,
