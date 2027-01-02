@@ -58,7 +58,7 @@
   import { buildBars, stackedExtent } from "./bar-geometry.js";
   import { layoutBarLabels } from "./bar-labels.js";
   import { CHART_CONTEXT } from "./context.js";
-  import { pickGroups } from "./model.js";
+  import { besidePrior, pickGroups, withoutPrior } from "./model.js";
   import {
     assignShapes,
     PATTERNS,
@@ -116,8 +116,11 @@
   }
 
   // In a stack only the part at the base can be compared, so the highlighted
-  // series goes there.
-  $: picked = pickGroups($groups, series);
+  // series goes there. A prior period has no place in it.
+  $: picked = pickGroups(
+    mode === "grouped" ? besidePrior($groups) : withoutPrior($groups),
+    series,
+  );
   $: mine =
     mode === "grouped" || $highlight.length === 0
       ? picked
@@ -128,7 +131,7 @@
         );
   const patternId = ids.next("pattern");
   $: patterns = assignShapes(
-    mine.map((group) => group.key),
+    withoutPrior(mine).map((group) => group.key),
     pattern,
     PATTERNS,
   );
@@ -217,6 +220,11 @@
 
   $: format =
     labelFormat === undefined ? undefined : resolveFormat(labelFormat);
+  $: priorOf = new Map(
+    mine.flatMap((group) =>
+      group.ghost === undefined ? [] : [[group.key, group.ghost]],
+    ),
+  );
   $: axisOf = new Map(mine.map((group) => [group.key, group.axis]));
   /** @type {(value: number, key: string | number, slot?: number) => string} */
   let write;
@@ -228,6 +236,12 @@
       ? $scales.y2Format(value)
       : $scales.yFormat(value);
   };
+  // On a pattern or a light bar, a label keeps its halo.
+  $: solid = new Set(
+    bars
+      .filter((bar) => !fillOf.has(bar.key) && !priorOf.has(bar.series))
+      .map((bar) => bar.key),
+  );
   $: labelBoxes =
     labels === "none"
       ? []
@@ -316,8 +330,10 @@
       class:bx--viz-bars__bar={true}
       class:bx--viz-bars__bar--dimmed={($hover !== null &&
         $hover.x !== bar.slot) ||
-        ($emphasis !== null && $emphasis !== bar.series) ||
+        ($emphasis !== null &&
+          $emphasis !== (priorOf.get(bar.series) ?? bar.series)) ||
         (mine.length > 1 && outside(bar.slot))}
+      class:bx--viz-bars__bar--prior={priorOf.has(bar.series)}
       class:bx--viz-bars__bar--selected={$selectedKeys.has(bar.key)}
       class:bx--viz-bars__bar--top={bar.end === "top"}
       class:bx--viz-bars__bar--right={bar.end === "right"}
@@ -334,7 +350,7 @@
   {#each labelBoxes as box (box.key)}
     <text
       class:bx--viz-labels__label={true}
-      class:bx--viz-labels__label--inside={box.inside && !fillOf.has(box.key)}
+      class:bx--viz-labels__label--inside={box.inside && solid.has(box.key)}
       style:--bx-viz-on-color={box.inside
         ? textOn(colors.get(box.key))
         : undefined}

@@ -57,7 +57,7 @@
     placeNames,
     prefersNames,
   } from "./end-names.js";
-  import { pickGroups } from "./model.js";
+  import { pickGroups, withoutPrior } from "./model.js";
   import {
     assignShapes,
     PATTERNS,
@@ -110,8 +110,11 @@
   }
 
   // In a stack only the layer at the base can be compared, so the highlighted
-  // series goes there.
-  $: picked = pickGroups($groups, series);
+  // series goes there. A prior period has no place in it.
+  $: picked = pickGroups(
+    stack === "none" ? $groups : withoutPrior($groups),
+    series,
+  );
   $: mine =
     stack === "none" || $highlight.length === 0
       ? picked
@@ -124,12 +127,12 @@
   // Depends on groups and scales only, so hover never rebuilds a layer.
   const patternId = ids.next("pattern");
   $: patterns = assignShapes(
-    pickGroups($groups, series).map((group) => group.key),
+    withoutPrior(picked).map((group) => group.key),
     pattern,
     PATTERNS,
   );
   $: setShapes(patterns, "pattern");
-  $: tiles = pickGroups($groups, series)
+  $: tiles = picked
     .filter((group) => (patterns.get(group.key) ?? "solid") !== "solid")
     .map((group) => ({
       key: group.key,
@@ -141,6 +144,11 @@
     }));
   $: fillOf = new Map(tiles.map((tile) => [tile.key, `url(#${tile.id})`]));
   $: layers = buildAreas(mine, $scales, { stack, curve });
+  $: priorOf = new Map(
+    mine.flatMap((group) =>
+      group.ghost === undefined ? [] : [[group.key, group.ghost]],
+    ),
+  );
   /** @type {(() => void) | undefined} */
   let releaseNames;
   /** @param {number} px */
@@ -240,21 +248,24 @@
     </defs>
   {/if}
   {#each layers as layer (layer.key)}
-    <path
-      class:bx--viz-area__fill={true}
-      class:bx--viz-area__fill--dimmed={$emphasis !== null &&
-        $emphasis !== layer.key}
-      d={layer.area}
-      fill-opacity={fillOf.has(layer.key) ? 1 : fill}
-      style:--bx-viz-color={layer.color}
-      style:fill={fillOf.get(layer.key)}
-    />
+    {#if !priorOf.has(layer.key)}
+      <path
+        class:bx--viz-area__fill={true}
+        class:bx--viz-area__fill--dimmed={$emphasis !== null &&
+          $emphasis !== layer.key}
+        d={layer.area}
+        fill-opacity={fillOf.has(layer.key) ? 1 : fill}
+        style:--bx-viz-color={layer.color}
+        style:fill={fillOf.get(layer.key)}
+      />
+    {/if}
   {/each}
   {#each layers as layer (layer.key)}
     <path
       class:bx--viz-area__line={true}
+      class:bx--viz-area__line--prior={priorOf.has(layer.key)}
       class:bx--viz-area__line--dimmed={$emphasis !== null &&
-        $emphasis !== layer.key}
+        $emphasis !== (priorOf.get(layer.key) ?? layer.key)}
       d={layer.line}
       style:--bx-viz-color={layer.color}
     />

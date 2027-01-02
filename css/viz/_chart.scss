@@ -437,17 +437,22 @@
     stroke-dasharray: 6 4;
   }
 
+  // A prior period is in the color of its series, lighter.
+  .#{$prefix}--viz-line__path--ghost,
+  .#{$prefix}--viz-area__line--prior {
+    opacity: 0.55;
+  }
+
+  .#{$prefix}--viz-area__line--prior {
+    stroke-dasharray: 6 4;
+  }
+
   // The legend points at one series: the rest step back.
   .#{$prefix}--viz-line__path--dimmed,
   .#{$prefix}--viz-area__fill--dimmed,
   .#{$prefix}--viz-area__line--dimmed {
     opacity: 0.2;
     transition: opacity $duration--fast-02 carbon--motion(standard, productive);
-  }
-
-  // A prior period sits behind its series: the same color, lighter.
-  .#{$prefix}--viz-line__path--ghost {
-    opacity: 0.55;
   }
 
   .#{$prefix}--viz-chart-tooltip__prior {
@@ -860,6 +865,11 @@
     fill: var(--bx-viz-color, #{$border-interactive});
     shape-rendering: crispEdges;
     transition: opacity $duration--fast-02 carbon--motion(standard, productive);
+  }
+
+  .#{$prefix}--viz-bars__bar--prior {
+    fill-opacity: 0.3;
+    stroke: var(--bx-viz-color, #{$border-interactive});
   }
 
   // Hovering a slot quiets the others rather than recoloring the focused one.

@@ -333,9 +333,10 @@
   /**
    * Overlay the previous period: every row shifted forward by `period`,
    * milliseconds on a time axis or units on a linear one, becomes a ghost
-   * of its series, dashed in the same color, left out of the legend, and
-   * written under its series in the tooltip with the change. `label` is
-   * the suffix on the ghost's name.
+   * of its series, left out of the legend, and written under its series in
+   * the tooltip with the change. Lines and areas draw it dashed, and grouped
+   * bars lighter. A stack has no place for it, so only the tooltip has it.
+   * `label` is the suffix on the ghost's name.
    * @type {{ period: number; label?: string } | null}
    */
   export let compare = null;

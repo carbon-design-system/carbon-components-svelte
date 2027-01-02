@@ -315,6 +315,14 @@ export function pickGroups<G extends { key: ChartSeriesKey }>(
   keys: ReadonlyArray<ChartSeriesKey> | undefined,
 ): ReadonlyArray<G>;
 
+export function withoutPrior<G extends { ghost?: ChartSeriesKey }>(
+  groups: ReadonlyArray<G>,
+): ReadonlyArray<G>;
+
+export function besidePrior<
+  G extends { key: ChartSeriesKey; ghost?: ChartSeriesKey },
+>(groups: ReadonlyArray<G>): ReadonlyArray<G>;
+
 /** A point the tooltip lists: the hovered x's value in one series. */
 export type TooltipPoint<T = any> = {
   series: ChartSeriesKey;

@@ -26,6 +26,7 @@
   export let yFormat: Intl.NumberFormatOptions | undefined = undefined;
   export let view: "chart" | "table" = "chart";
   export let goal: number | undefined = undefined;
+  export let compare: { period: number } | null = null;
   export let selected: { series: string; index: number } | null = null;
 </script>
 
@@ -38,6 +39,7 @@
   {width}
   locale="en-US"
   {mode}
+  {compare}
   {orientation}
   {yScale}
   {labels}

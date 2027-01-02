@@ -66,6 +66,34 @@ describe("BarChart", () => {
     expect(labels("left").at(-1)).toBe("50");
   });
 
+  it("draws a prior period after its own series, and none in a pile", async () => {
+    const DAY = 86_400_000;
+    const { rerender } = render(BarChart, {
+      compare: { period: DAY },
+      labels: "outside",
+      data: [0, 1].flatMap((day) => [
+        { quarter: new Date(day * DAY), product: "a", revenue: 10 + day },
+        { quarter: new Date(day * DAY), product: "b", revenue: 30 + day },
+      ]),
+    });
+    const written = () =>
+      Array.from(
+        document.querySelectorAll<SVGTextElement>(".bx--viz-labels__label"),
+      )
+        .sort(
+          (a, b) => Number(a.getAttribute("x")) - Number(b.getAttribute("x")),
+        )
+        .map((label) => label.textContent?.trim());
+    expect(written()).toEqual(["10", "30", "11", "10", "31", "30"]);
+
+    await rerender({ hidden: ["a"] });
+    expect(written()).toEqual(["30", "31", "30"]);
+
+    await rerender({ hidden: [], mode: "stacked" });
+    expect(bars()).toHaveLength(4);
+    expect(written()).toEqual(["40", "42"]);
+  });
+
   it("shows shares from 0% to 100% when normalized", () => {
     render(BarChart, { mode: "normalized" });
 
