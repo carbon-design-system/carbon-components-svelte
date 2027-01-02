@@ -10,6 +10,9 @@ on:
       - "!examples/**"
       - "docs/src/pages/framed/DatePicker/**"
       - "docs/src/code-view-height.ts"
+      - "docs/src/icon-words.ts"
+      - "docs/src/search.ts"
+      - "docs/src/search-names.ts"
       - "docs/scripts/cache-prune.ts"
   push:
     branches: [master]
@@ -20,6 +23,9 @@ on:
       - "!examples/**"
       - "docs/src/pages/framed/DatePicker/**"
       - "docs/src/code-view-height.ts"
+      - "docs/src/icon-words.ts"
+      - "docs/src/search.ts"
+      - "docs/src/search-names.ts"
       - "docs/scripts/cache-prune.ts"
   workflow_dispatch:
 

@@ -3,8 +3,10 @@
 /public/sitemap.xml
 /public/components/
 /public/guides/
+/public/search-icons/
 /public/llms.txt
 /public/llms-full.txt
 /.routify
 src/SEARCH_INDEX.json
+src/SEARCH_NAMES.json
 src/COMPONENT_MD_SIZES.json

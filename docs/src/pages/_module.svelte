@@ -8,11 +8,8 @@
     HeaderPanelDivider,
     HeaderPanelLink,
     HeaderPanelLinks,
-    HeaderSearch,
     HeaderUtilities,
     ScrollGradient,
-    SearchMenuGroup,
-    SearchMenuItem,
     SideNav,
     SideNavDivider,
     SideNavItems,
@@ -21,13 +18,6 @@
     Text,
     Theme,
   } from "carbon-components-svelte";
-  import type { HeaderSearchResult } from "carbon-components-svelte/src/UIShell/HeaderSearch.svelte";
-  import {
-    fuzzyMatch,
-    highlightSegments,
-  } from "carbon-components-svelte/src/utils/fuzzy-match.js";
-  import Code from "carbon-icons-svelte/lib/Code.svelte";
-  import Document from "carbon-icons-svelte/lib/Document.svelte";
   import Launch from "carbon-icons-svelte/lib/Launch.svelte";
   import LogoGithub from "carbon-icons-svelte/lib/LogoGithub.svelte";
   import { onMount } from "svelte";
@@ -36,87 +26,13 @@
     assertCategoriesCover,
     COMPONENT_CATEGORIES,
   } from "../component-categories";
+  import DocsSearch from "../components/DocsSearch.svelte";
   import IbmFooter from "../components/IbmFooter.svelte";
   import { loadIbmScripts } from "../ibm-scripts";
-  import { beforeNavigate, componentPages, goto, isActive } from "../router";
-  import { createSearch, type SearchDocument } from "../search";
-  import type { CompactPage } from "../search-index";
+  import { beforeNavigate, componentPages, isActive } from "../router";
   import { theme } from "../store";
 
-  type ModuleSearchResult = HeaderSearchResult & { isComponent: boolean };
-
-  /**
-   * The search index loads on its own, when the search opens or the page
-   * is idle, so it isn't in the site's main chunk.
-   */
-  let search: ((query: string) => SearchDocument[]) | undefined;
-  let searchLoading: Promise<void> | undefined;
-  function loadSearch() {
-    searchLoading ??= Promise.all([
-      import("../SEARCH_INDEX.json"),
-      import("../search-index"),
-    ]).then(([index, { expandSearchIndex }]) => {
-      // Bun's dev server resolves a JSON import to the bare value.
-      const pages = (index.default ?? index) as CompactPage[];
-      search = createSearch(expandSearchIndex(pages));
-    });
-  }
-
-  let value = "";
   let active = false;
-  let results: ModuleSearchResult[] = [];
-  $: if (active || value) loadSearch();
-  $: results = search?.(value).slice(0, 10) ?? [];
-
-  // Split the hits into two groups. `search` already ranks and filters, so
-  // pass shouldFilter={false} and let `matchQuery` highlight labels.
-  $: componentHits = results.filter((r) => r.isComponent);
-  $: sectionHits = results.filter((r) => !r.isComponent);
-
-  /** Build highlighted label HTML from `segments`. */
-  function toHtml(segments: { text: string; match: boolean }[]) {
-    return segments
-      .map((s) => {
-        const escaped = s.text
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;");
-        return s.match
-          ? `<strong class="bx--search-menu-item__highlight">${escaped}</strong>`
-          : escaped;
-      })
-      .join("");
-  }
-
-  /**
-   * Match `query` against `text` by OR-ing per-term fuzzy matches, mirroring how
-   * `search` matches each term independently. A single whole-string match would
-   * fail whenever the query spans two displayed fields (e.g. "multiselect bas"
-   * matching text "MultiSelect" + description "Basic") or a query term isn't
-   * present in this particular field at all.
-   */
-  function matchQuery(text: string, query: string) {
-    const terms = query.trim().split(/\s+/).filter(Boolean);
-    if (terms.length === 0) return { matched: true, indices: [] as number[] };
-    const indices = new Set<number>();
-    let matched = false;
-    for (const term of terms) {
-      const result = fuzzyMatch(text, term);
-      if (result.matched) {
-        matched = true;
-        for (const i of result.indices) indices.add(i);
-      }
-    }
-    return { matched, indices: [...indices].sort((a, b) => a - b) };
-  }
-
-  /** Highlight the current query in arbitrary text (e.g. a description). */
-  function highlightHtml(text: string | undefined) {
-    if (!text) return "";
-    const { matched, indices } = matchQuery(text, value);
-    return toHtml(highlightSegments(text, matched ? indices : []));
-  }
-
   let isOpen = false;
   let isSideNavOpen = true;
   let innerWidth = 2048;
@@ -156,16 +72,6 @@
       if (isMobile) isSideNavOpen = false;
     }),
   );
-
-  onMount(() => {
-    // Safari has no `requestIdleCallback`.
-    if ("requestIdleCallback" in window) {
-      const id = requestIdleCallback(loadSearch, { timeout: 5000 });
-      return () => cancelIdleCallback(id);
-    }
-    const id = setTimeout(loadSearch, 2000);
-    return () => clearTimeout(id);
-  });
 
   const guides = [
     { name: "App frame", path: "/app-frame" },
@@ -211,56 +117,7 @@
       />
     </HeaderNav>
     <HeaderUtilities>
-      <HeaderSearch
-        bind:value
-        bind:active
-        placeholder="Search"
-        shortcut={["mod+k", "/"]}
-        spellcheck="false"
-        shouldFilter={false}
-        match={matchQuery}
-        on:select={(e) => {
-          // The menu's items are links, which would navigate natively; go
-          // there in the page instead.
-          if (!("item" in e.detail) || !e.detail.item.href) return;
-          e.detail.event.preventDefault();
-          goto(e.detail.item.href);
-        }}
-      >
-        <svelte:fragment slot="menu">
-          {#if componentHits.length}
-            <SearchMenuGroup label="Components">
-              {#each componentHits as hit (hit.id)}
-                <SearchMenuItem text={hit.text} href={hit.href} icon={Code} />
-              {/each}
-            </SearchMenuGroup>
-          {/if}
-
-          {#if sectionHits.length}
-            <SearchMenuGroup label="Sections">
-              {#each sectionHits as hit (hit.id)}
-                <SearchMenuItem
-                  text={hit.text}
-                  href={hit.href}
-                  icon={Document}
-                  let:segments
-                >
-                  <span class="docs-search-hit"
-                    ><span>{@html toHtml(segments)}</span>
-                    {#if hit.description}
-                      <span class="bx--header-search-menu-description"
-                        >{@html highlightHtml(hit.description)}</span
-                      >
-                    {/if}</span
-                  >
-                </SearchMenuItem>
-              {/each}
-            </SearchMenuGroup>
-          {/if}
-        </svelte:fragment>
-
-        <svelte:fragment slot="noResults">No results</svelte:fragment>
-      </HeaderSearch>
+      <DocsSearch bind:active />
       <HeaderActionLink
         icon={LogoGithub}
         href="https://github.com/carbon-design-system/carbon-components-svelte"
@@ -409,19 +266,6 @@
     .platform-name-full {
       display: none;
     }
-  }
-
-  :global(.docs-search-hit) {
-    display: flex;
-    align-items: baseline;
-    gap: var(--cds-spacing-03);
-    min-width: 0;
-  }
-
-  :global(.docs-search-hit > span) {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
   }
 
   :global(.docs-sidenav > .bx--scroll-gradient) {
