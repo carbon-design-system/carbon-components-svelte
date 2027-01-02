@@ -1,7 +1,7 @@
 ---
 title: Dev tools
 layout: guide
-description: Show your own components in every Carbon theme at once, and read which Carbon tokens an element uses.
+description: Show your own components in every Carbon theme at once, check a page for faults, and read which Carbon tokens an element uses.
 ---
 
 `carbon-components-svelte/devtools` holds tools for the people who build with the library. Use them on a page that shows your own components, and in visual tests. They are not for an app's screens, so the package root and the theme stylesheets leave them out.
@@ -112,3 +112,79 @@ inspect($0);
 ```
 
 To learn which token a color uses, `inspect` gives each token another color for a moment. Nothing of it shows, but a transition that runs at that moment goes to its end.
+
+## audit
+
+`audit()` checks the page as it is now and returns what it finds, as data. It looks at what your app adds: your own elements, and your css on a library component.
+
+```js
+import { audit } from "carbon-components-svelte/devtools";
+
+const { findings, notChecked } = audit();
+// findings[0]
+// {
+//   check: "color",
+//   severity: "warning",
+//   selector: ".card > p",
+//   message: "The text color doesn't follow the theme.",
+//   value: "#525252",
+//   expected: "#525252",
+//   token: "text-secondary",
+//   fix: "color: var(--cds-text-secondary)",
+//   rule: ".card p",
+//   related: null,
+//   count: 3
+// }
+```
+
+<FileSource src="/framed/DevTools/Audit" />
+
+| `check` | Finds | Severity |
+| :--- | :--- | :--- |
+| `"contrast"` | Text with too little contrast, by WCAG AA | `"error"` |
+| `"target"` | A control smaller than 24px with another one too close, by WCAG 2.5.8 | `"error"` |
+| `"overflow"` | The element that makes the page scroll sideways, and text that is cut off | `"error"`, `"warning"` |
+| `"spacing"` | Margin, padding and gaps that aren't on the spacing scale | `"warning"` |
+| `"type"` | Text with a size and a line height that are no type style | `"warning"` |
+| `"color"` | Colors of text, backgrounds and borders that don't come from a token | `"warning"` |
+
+| Key | Value |
+| :--- | :--- |
+| `value`, `expected` | What the page has, and what it should have |
+| `token` | The token with that value, or the closest one |
+| `fix` | The line of css to copy, or `null` if there isn't exactly one |
+| `rule` | The selector of the css rule to change, or `"[style]"` for a `style` attribute |
+| `related` | For `"target"`, the selector of the other control |
+| `count` | How many elements have the same fault from the same rule. The finding is about the first |
+| `selector`, `element` | The element. JSON keeps `selector` and leaves `element` out |
+
+`notChecked` lists what no check can answer, each with its `reason` and `count`: text on a `"picture"`, text with `"opacity"`, a `"stylesheet"` of another origin, `"forced-colors"`, and what is in a `"shadow"` root or a `"frame"`. No findings means that all is well only if it is empty too. Colors of `::before` and `::after` aren't checked either.
+
+| Option | Default | Use |
+| :--- | :--- | :--- |
+| `checks` | All six | The checks to run |
+| `scope` | `document.body` | The part of the page to check |
+| `ignore` | None | A selector for what to leave out, such as a brand mark or color swatches, which are data |
+| `carbon` | `false` | Check the library's own parts too. Their findings are `"info"`, and some colors there are no token on purpose |
+| `targetSize` | `24` | The smallest control, in pixels |
+
+A rule that names only the library's own classes, such as `.bx--btn`, counts as the library's, also in your css. Give such a rule a class of your own.
+
+### In a test
+
+A test of a page can fail on any finding. Open what the page hides first, such as a menu, since `audit()` sees only what shows.
+
+```js
+import { audit } from "carbon-components-svelte/devtools";
+
+// In a page that only your tests open.
+window.audit = audit;
+```
+
+```js
+test("uses Carbon's tokens", async ({ page }) => {
+  await page.goto("/settings");
+  const { findings } = await page.evaluate(() => window.audit());
+  expect(findings).toEqual([]);
+});
+```
