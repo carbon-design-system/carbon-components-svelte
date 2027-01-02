@@ -165,6 +165,7 @@
   export let ref = null;
 
   import { createEventDispatcher } from "svelte";
+  import { getLocaleContext } from "../../utils/locale-context.js";
   import ChartFrame from "../Chart/ChartFrame.svelte";
   import { labelWidth } from "../Chart/label-layout.js";
   import { toAccessor } from "../utils/accessor.js";
@@ -180,6 +181,8 @@
   import { CLOUD_WORDS, describeWords } from "./describe-words.js";
   import { layoutWords, sumWords, wordAt } from "./word-cloud.js";
 
+  const localeContext = getLocaleContext();
+
   const dispatch = createEventDispatcher();
   const pageColors = getPageColors();
   /** The font size of an estimated width, and of a measured one. */
@@ -193,6 +196,7 @@
   /** How wide a text is for each pixel of its font size. */
   let widthOf = (/** @type {string} */ text) => labelWidth(text) / LABEL;
 
+  $: effectiveLocale = locale ?? $localeContext.locale;
   $: groupOf = group === undefined ? undefined : toAccessor(group);
   $: keys = groupOf ? listGroups(data, groupOf) : [];
   $: groupColors = new Map(
@@ -224,7 +228,7 @@
   $: leftOut = missing > 0 ? leftOutLabel(missing) : "";
   // A word can go while the pointer is on it.
   $: if (active >= placed.length) active = -1;
-  $: write = resolveFormat(format, locale);
+  $: write = resolveFormat(format, effectiveLocale);
   $: said = { ...CLOUD_WORDS, ...(typeof summary === "object" && summary) };
   $: described = describeWords(words, leftOut, write, said);
   $: wordOf = (/** @type {number} */ index) => words[placed[index].index];

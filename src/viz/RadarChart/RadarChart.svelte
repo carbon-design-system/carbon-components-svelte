@@ -163,6 +163,7 @@
   export let ref = null;
 
   import { createEventDispatcher } from "svelte";
+  import { getLocaleContext } from "../../utils/locale-context.js";
   import ChartFrame from "../Chart/ChartFrame.svelte";
   import { labelWidth } from "../Chart/label-layout.js";
   import { toAccessor } from "../utils/accessor.js";
@@ -192,6 +193,8 @@
     readRadar,
   } from "./radar-geometry.js";
 
+  const localeContext = getLocaleContext();
+
   const dispatch = createEventDispatcher();
   const pageColors = getPageColors();
   /** From the middle of a name to the tooltip above or below it. */
@@ -210,6 +213,7 @@
   /** @type {import("../utils/label-measure.js").LabelMeasure} */
   let widthOf = labelWidth;
 
+  $: effectiveLocale = locale ?? $localeContext.locale;
   $: seriesOf = series === undefined ? undefined : toAccessor(series);
   $: keys = seriesOf ? listGroups(data, seriesOf) : [];
   $: pinned = { ...$pageColors, ...colors };
@@ -247,11 +251,11 @@
     );
   // An axis can go while the pointer is on it.
   $: if (active >= values.axes.length) active = -1;
-  $: writeLevel = resolveFormat(format, locale);
+  $: writeLevel = resolveFormat(format, effectiveLocale);
   $: writeValue = resolveEven(
     format,
     values.series.flatMap((entry) => entry.values),
-    locale,
+    effectiveLocale,
   );
   $: write = (/** @type {number | null} */ amount) =>
     amount === null ? NONE : writeValue(amount);

@@ -179,6 +179,7 @@
   export let ref = null;
 
   import { createEventDispatcher } from "svelte";
+  import { getLocaleContext } from "../../utils/locale-context.js";
   import ChartFrame from "../Chart/ChartFrame.svelte";
   import ChartValueAxis from "../Chart/ChartValueAxis.svelte";
   import { fitLabel, labelWidth as textWidth } from "../Chart/label-layout.js";
@@ -194,6 +195,8 @@
   } from "../utils/page-colors.js";
   import { decimalsOf } from "../utils/spread.js";
   import { placeForest, readForest } from "./forest-geometry.js";
+
+  const localeContext = getLocaleContext();
 
   const dispatch = createEventDispatcher();
   const pageColors = getPageColors();
@@ -217,6 +220,7 @@
   let active = -1;
   let isOverallHovered = false;
 
+  $: effectiveLocale = locale ?? $localeContext.locale;
   $: layoutWidth = width === "auto" ? measured || 640 : width;
   $: rows = readForest(data, {
     label: toAccessor(label),
@@ -254,12 +258,12 @@
     row.estimate,
     row.hi,
   ]);
-  $: writeTick = resolveFormat(format, locale);
+  $: writeTick = resolveFormat(format, effectiveLocale);
   $: writeValue = resolveFormat(
     sameDecimals(format, decimalsOf(bounds)),
-    locale,
+    effectiveLocale,
   );
-  $: writeWeight = resolveFormat(undefined, locale);
+  $: writeWeight = resolveFormat(undefined, effectiveLocale);
 
   $: count = rows.length + (pooled ? 1 : 0) || placeholderRows;
   $: row = Math.max(rowHeight, Math.min(MAX_ROW, (room - AXIS) / count));

@@ -205,6 +205,7 @@
   export let ref = null;
 
   import { createEventDispatcher } from "svelte";
+  import { getLocaleContext } from "../../utils/locale-context.js";
   import ChartPlaces from "../Chart/ChartPlaces.svelte";
   import { fitPlane, projectFeatures } from "../utils/geo-path.js";
   import {
@@ -215,6 +216,8 @@
     roomOf,
   } from "../utils/map-points.js";
 
+  const localeContext = getLocaleContext();
+
   const dispatch = createEventDispatcher();
   /** Around the map, for the line of a selected region at its edge. */
   const AROUND = 2;
@@ -222,6 +225,7 @@
   let measured = 0;
   let room = 0;
 
+  $: effectiveLocale = locale ?? $localeContext.locale;
   $: idOf =
     featureId ??
     ((/** @type {import("../utils/geo-path.js").GeoFeature} */ feature) =>
@@ -240,12 +244,12 @@
       feature,
       index,
     }))
-    .sort((a, b) => a.label.localeCompare(b.label, locale));
+    .sort((a, b) => a.label.localeCompare(b.label, effectiveLocale));
   $: isPlain = region === undefined || value === undefined;
   $: marks = placePoints(points, plane, {
     projection,
     sizeRange: fitSizes(pointSizeRange, measured || 640),
-    locale,
+    locale: effectiveLocale,
   });
   $: map = fitPlane(plane, {
     width: measured || 640,
@@ -320,7 +324,7 @@
   {errorText}
   {emptyText}
   {noValueText}
-  {locale}
+  locale={effectiveLocale}
   empty={order.length === 0 ||
     (points.length === 0 && (isPlain || data.length === 0))}
   width={measured || 640}

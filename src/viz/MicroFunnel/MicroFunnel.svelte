@@ -59,15 +59,22 @@
    */
   export let ref = null;
 
+  import { getLocaleContext } from "../../utils/locale-context.js";
   import { formatPercent } from "../utils/format-compact.js";
   import { getFunnelStats } from "../utils/funnel.js";
   import { vizColor } from "../utils/tokens.js";
 
+  const localeContext = getLocaleContext();
+
+  $: effectiveLocale = locale ?? $localeContext.locale;
   $: funnel = getFunnelStats(stages);
   $: overall =
     funnel.overallRate === null
       ? ""
-      : formatPercent(funnel.overallRate, { locale, digits: 1 });
+      : formatPercent(funnel.overallRate, {
+          locale: effectiveLocale,
+          digits: 1,
+        });
   $: words = { conversion: "overall conversion", ...translations };
   $: name = [label, overall ? `${words.conversion} ${overall}` : ""]
     .filter(Boolean)

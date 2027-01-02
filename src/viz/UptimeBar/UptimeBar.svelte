@@ -64,9 +64,12 @@
   export let ref = null;
 
   import { createEventDispatcher } from "svelte";
+  import { getLocaleContext } from "../../utils/locale-context.js";
   import { rovingFocus } from "../../utils/roving-focus.js";
   import { formatPercent } from "../utils/format-compact.js";
   import { pressStrip } from "../utils/press-strip.js";
+
+  const localeContext = getLocaleContext();
 
   const dispatch = createEventDispatcher();
 
@@ -74,6 +77,7 @@
   /** @type {null | import("../utils/press-strip.js").PressStripMark} */
   let held = null;
 
+  $: effectiveLocale = locale ?? $localeContext.locale;
   $: words = {
     ok: "Operational",
     degraded: "Degraded",
@@ -86,7 +90,7 @@
   $: text =
     uptime === null
       ? ""
-      : `${formatPercent(uptime, { locale, digits: fractionDigits })} ${words.uptime}`;
+      : `${formatPercent(uptime, { locale: effectiveLocale, digits: fractionDigits })} ${words.uptime}`;
   $: name = [label, text].filter(Boolean).join(": ");
   $: tabStopIndex =
     focusedIndex >= 0 && focusedIndex < data.length

@@ -178,6 +178,7 @@
   export let ref = null;
 
   import { createEventDispatcher } from "svelte";
+  import { getLocaleContext } from "../../utils/locale-context.js";
   import ChartFrame from "../Chart/ChartFrame.svelte";
   import { labelWidth } from "../Chart/label-layout.js";
   import { toAccessor } from "../utils/accessor.js";
@@ -195,6 +196,8 @@
   import { getPageColors } from "../utils/page-colors.js";
   import { plotSpot } from "../utils/pointer-tip.js";
   import { dotAt, layoutHive } from "./hive-geometry.js";
+
+  const localeContext = getLocaleContext();
 
   const dispatch = createEventDispatcher();
   const pageColors = getPageColors();
@@ -221,6 +224,7 @@
   /** @type {import("../utils/label-measure.js").LabelMeasure} */
   let widthOf = labelWidth;
 
+  $: effectiveLocale = locale ?? $localeContext.locale;
   $: graph = joinGraph(nodes, links, {
     id: toAccessor(id),
     label: label === undefined ? undefined : toAccessor(label),
@@ -283,7 +287,7 @@
     }),
   );
   $: write = (/** @type {number} */ amount) =>
-    value === undefined ? "" : resolveFormat(format, locale)(amount);
+    value === undefined ? "" : resolveFormat(format, effectiveLocale)(amount);
   $: words = { ...GRAPH_WORDS, ...(typeof summary === "object" && summary) };
   $: described = describeLinks(
     graph.nodes.length,

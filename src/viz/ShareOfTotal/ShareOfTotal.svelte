@@ -53,15 +53,25 @@
    */
   export let ref = null;
 
+  import { getLocaleContext } from "../../utils/locale-context.js";
   import { formatPartialShare } from "../utils/format-compact.js";
   import { vizColor } from "../utils/tokens.js";
 
+  const localeContext = getLocaleContext();
+
+  $: effectiveLocale = locale ?? $localeContext.locale;
   $: share =
     Number.isFinite(value) && Number.isFinite(total) && total > 0
       ? Math.min(Math.max(value / total, 0), 1)
       : null;
   $: write = (/** @type {number} */ ratio) =>
-    [formatPartialShare(ratio, { locale, digits: fractionDigits }), suffix]
+    [
+      formatPartialShare(ratio, {
+        locale: effectiveLocale,
+        digits: fractionDigits,
+      }),
+      suffix,
+    ]
       .filter(Boolean)
       .join(" ");
   $: text = share === null ? "" : write(share);

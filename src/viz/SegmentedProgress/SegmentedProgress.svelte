@@ -49,11 +49,17 @@
   export let ref = null;
 
   import { getNumberFormatter } from "../../utils/intl-formatter-cache.js";
+  import { getLocaleContext } from "../../utils/locale-context.js";
 
+  const localeContext = getLocaleContext();
+
+  $: effectiveLocale = locale ?? $localeContext.locale;
   $: count = Math.max(1, Math.floor(max));
   $: done = Number.isFinite(value) ? Math.min(Math.max(value, 0), count) : 0;
   $: words = { of: "of", ...translations };
-  $: formatter = getNumberFormatter(locale, { maximumFractionDigits: 1 });
+  $: formatter = getNumberFormatter(effectiveLocale, {
+    maximumFractionDigits: 1,
+  });
   $: text = `${formatter.format(done)} ${words.of} ${formatter.format(count)}`;
   // How full each segment is: whole ones, then the fraction, then none.
   $: segments = Array.from({ length: count }, (_, i) => ({

@@ -18,13 +18,17 @@
   /** @type {string | undefined} */
   export let locale = undefined;
 
+  import { getLocaleContext } from "../../utils/locale-context.js";
   import { numberWriter } from "../utils/format-compact.js";
   import { decimalsOf } from "../utils/spread.js";
   import ChartTooltipRow from "./ChartTooltipRow.svelte";
 
+  const localeContext = getLocaleContext();
+
+  $: effectiveLocale = locale ?? $localeContext.locale;
   $: digits = decimalsOf(points.map((point) => point.y));
   // The same decimals in each row, so the column lines up.
-  $: writeEven = numberWriter(locale, {
+  $: writeEven = numberWriter(effectiveLocale, {
     minimumFractionDigits: digits,
     maximumFractionDigits: digits,
   });

@@ -70,6 +70,7 @@
    */
   export let ref = null;
 
+  import { getLocaleContext } from "../../utils/locale-context.js";
   import ShareOfTotal from "../ShareOfTotal/ShareOfTotal.svelte";
   import Sparkline from "../Sparkline/Sparkline.svelte";
   import TargetIndicator from "../TargetIndicator/TargetIndicator.svelte";
@@ -80,6 +81,9 @@
     normalizeSparklineValues,
   } from "../utils/sparkline.js";
 
+  const localeContext = getLocaleContext();
+
+  $: effectiveLocale = locale ?? $localeContext.locale;
   $: points = kind === "trend" ? normalizeSparklineValues(values) : [];
   $: domain = getTrendDomain(points);
   $: number =
@@ -89,8 +93,8 @@
   $: over = kind === "target" && typeof number === "number" && number > target;
   $: text =
     kind === "change"
-      ? formatCellChange(number, format, locale)
-      : formatCellNumber(number, format, locale);
+      ? formatCellChange(number, format, effectiveLocale)
+      : formatCellNumber(number, format, effectiveLocale);
   $: spoken = [over ? overText : "", description].filter(Boolean).join(", ");
 </script>
 

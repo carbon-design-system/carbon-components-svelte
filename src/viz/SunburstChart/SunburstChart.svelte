@@ -198,6 +198,7 @@
   export let ref = null;
 
   import { createEventDispatcher, tick } from "svelte";
+  import { getLocaleContext } from "../../utils/locale-context.js";
   import ChartRings from "../Chart/ChartRings.svelte";
   import { PART_WORDS } from "../utils/describe-parts.js";
   import {
@@ -208,9 +209,12 @@
   import { getPageColors } from "../utils/page-colors.js";
   import { largestPart, treeParts } from "../utils/tree-parts.js";
 
+  const localeContext = getLocaleContext();
+
   const dispatch = createEventDispatcher();
   const pageColors = getPageColors();
 
+  $: effectiveLocale = locale ?? $localeContext.locale;
   $: hiddenKeys = new Set(hidden.map(String));
   // Depends on the data and the options only, so hover never lays the rings
   // out again.
@@ -242,9 +246,9 @@
       item.depth >= inner &&
       (maxDepth === undefined || item.depth < inner + maxDepth),
   );
-  $: write = resolveFormat(format, locale);
+  $: write = resolveFormat(format, effectiveLocale);
   $: writeShare = (/** @type {number} */ share) =>
-    formatPartialShare(share, { locale, digits: 0 });
+    formatPartialShare(share, { locale: effectiveLocale, digits: 0 });
   $: parts = nodes.map(({ item, x0, x1, key, color, path }) => ({
     id: item.id,
     parent: item.parent,

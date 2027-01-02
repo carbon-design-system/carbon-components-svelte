@@ -98,11 +98,14 @@
     getDateTimeFormatter,
     getNumberFormatter,
   } from "../../utils/intl-formatter-cache.js";
+  import { getLocaleContext } from "../../utils/locale-context.js";
   import { overflowTitle } from "../../utils/overflow-title.js";
   import { getTranslateContext } from "../../utils/translate-context.js";
   import { formatShare } from "../utils/format-compact.js";
   import { rovingButtons } from "../utils/roving-buttons.js";
   import { countLeft, isSameFilter, profileColumn } from "./column-profile.js";
+
+  const localeContext = getLocaleContext();
 
   /** @type {Record<ColumnProfileTranslationId, string>} */
   const defaultTranslations = {
@@ -139,7 +142,7 @@
 
   $: allRows = rows ?? $tableFilters.rows;
   $: activeFilters = filters ?? $tableFilters.filters;
-  $: textLocale = locale ?? $tableFilters.locale;
+  $: textLocale = locale ?? $tableFilters.locale ?? $localeContext.locale;
   $: key = String(header.key);
   $: formatCount = (/** @type {number} */ count) =>
     getNumberFormatter(textLocale).format(count);

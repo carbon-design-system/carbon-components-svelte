@@ -84,8 +84,12 @@
    */
   export let ref = null;
 
+  import { getLocaleContext } from "../../utils/locale-context.js";
   import { formatPercent, resolveFormat } from "../utils/format-compact.js";
 
+  const localeContext = getLocaleContext();
+
+  $: effectiveLocale = locale ?? $localeContext.locale;
   $: words = {
     of: "of",
     ahead: "ahead of pace",
@@ -111,7 +115,7 @@
       : null;
   $: attainment =
     goal - min > 0 && amount !== null ? (amount - min) / (goal - min) : null;
-  $: formatValue = resolveFormat(format, locale);
+  $: formatValue = resolveFormat(format, effectiveLocale);
   $: pace =
     amount === null
       ? "none"
@@ -138,7 +142,7 @@
       text,
       attainment === null
         ? ""
-        : formatPercent(attainment, { locale, digits: 0 }),
+        : formatPercent(attainment, { locale: effectiveLocale, digits: 0 }),
       pace === "none" ? "" : words[/** @type {keyof typeof words} */ (pace)],
     ]
       .filter(Boolean)

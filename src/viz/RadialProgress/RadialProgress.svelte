@@ -76,6 +76,7 @@
   export let ref = null;
 
   import { createEventDispatcher, tick } from "svelte";
+  import { getLocaleContext } from "../../utils/locale-context.js";
   import { formatPercent, resolveFormat } from "../utils/format-compact.js";
   import { pathArc } from "../utils/path-arc.js";
   import {
@@ -84,6 +85,8 @@
     statusAt,
   } from "../utils/thresholds.js";
   import { vizColor } from "../utils/tokens.js";
+
+  const localeContext = getLocaleContext();
 
   const dispatch = createEventDispatcher();
   const SWEEPS = {
@@ -95,6 +98,7 @@
   /** @type {number | undefined} */
   let previous;
 
+  $: effectiveLocale = locale ?? $localeContext.locale;
   $: marks = normalizeThresholds(thresholds);
   $: span = max - min;
   $: ratio =
@@ -103,8 +107,8 @@
       : 0;
   $: status = Number.isFinite(value) ? statusAt(value, marks) : "default";
   $: formattedValue = format
-    ? resolveFormat(format, locale)(value)
-    : formatPercent(ratio, { locale, digits: 0 });
+    ? resolveFormat(format, effectiveLocale)(value)
+    : formatPercent(ratio, { locale: effectiveLocale, digits: 0 });
   $: geometry = build(arc, diameter, thickness, ratio, marks, min, span);
   $: inlineColor = vizColor(status === "default" ? color : status);
   $: announce(value, marks);

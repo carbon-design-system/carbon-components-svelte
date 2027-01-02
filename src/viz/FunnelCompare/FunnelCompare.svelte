@@ -104,11 +104,14 @@
 
   import { createEventDispatcher } from "svelte";
   import SkeletonText from "../../SkeletonText/SkeletonText.svelte";
+  import { getLocaleContext } from "../../utils/locale-context.js";
   import { overflowTitle } from "../../utils/overflow-title.js";
   import { formatPercent, resolveFormat } from "../utils/format-compact.js";
   import { getFunnelStats } from "../utils/funnel.js";
   import { rovingButtons } from "../utils/roving-buttons.js";
   import { vizColor } from "../utils/tokens.js";
+
+  const localeContext = getLocaleContext();
 
   const SKELETON_WIDTHS = [100, 65, 40, 20];
 
@@ -116,6 +119,7 @@
 
   let focusedIndex = 0;
 
+  $: effectiveLocale = locale ?? $localeContext.locale;
   $: columns = funnels.map((funnel) => ({
     id: funnel.id,
     label: funnel.label,
@@ -124,9 +128,11 @@
   }));
   $: largest = Math.max(0, ...columns.map((column) => column.stats.max));
   $: ready = !loading && !error && funnels.length > 0;
-  $: formatValue = resolveFormat(format, locale);
+  $: formatValue = resolveFormat(format, effectiveLocale);
   $: percent = (/** @type {number | null} */ ratio) =>
-    ratio === null ? "" : formatPercent(ratio, { locale, digits: 0 });
+    ratio === null
+      ? ""
+      : formatPercent(ratio, { locale: effectiveLocale, digits: 0 });
   $: headers = {
     stage: "Stage",
     overall: "Overall conversion",

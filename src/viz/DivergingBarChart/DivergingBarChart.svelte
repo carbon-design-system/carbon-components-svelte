@@ -119,11 +119,14 @@
    */
   export let ref = null;
 
+  import { getLocaleContext } from "../../utils/locale-context.js";
   import ChartFrame from "../Chart/ChartFrame.svelte";
   import { toAccessor } from "../utils/accessor.js";
   import { resolveFormat } from "../utils/format-compact.js";
   import { CONTEXT_COLOR, contextColors } from "../utils/page-colors.js";
   import { buildDiverging, divergingSteps } from "./diverging-geometry.js";
+
+  const localeContext = getLocaleContext();
 
   const MIDDLE_COLOR = "var(--cds-border-subtle)";
   const FORMATS = {
@@ -136,6 +139,7 @@
   /** @type {import("../Chart/context.js").ChartTip | null} */
   let tip = null;
 
+  $: effectiveLocale = locale ?? $localeContext.locale;
   $: xOf = toAccessor(x);
   $: yOf = toAccessor(y);
   $: seriesOf = toAccessor(series);
@@ -167,7 +171,7 @@
   $: colors = steps.map((n) => `var(--cds-viz-div-${hue}-${n})`);
   $: write = resolveFormat(
     format ?? /** @type {Intl.NumberFormatOptions} */ (FORMATS[mode]),
-    locale,
+    effectiveLocale,
   );
   // With one part on each side, the bar already says the sum.
   $: sums = parts.length - (chart.at >= 0 ? 1 : 0) > 2;

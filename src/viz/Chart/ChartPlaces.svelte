@@ -111,6 +111,7 @@
 
   import { createEventDispatcher } from "svelte";
   import { useId } from "../../utils/id-scope.js";
+  import { getLocaleContext } from "../../utils/locale-context.js";
   import { toAccessor } from "../utils/accessor.js";
   import { resolveFormat } from "../utils/format-compact.js";
   import { rampKey } from "../utils/heat-grid.js";
@@ -118,6 +119,8 @@
   import { colorPlaces, describePlaces, PLACE_WORDS } from "../utils/places.js";
   import { plotSpot, pointerTip } from "../utils/pointer-tip.js";
   import ChartFrame from "./ChartFrame.svelte";
+
+  const localeContext = getLocaleContext();
 
   const dispatch = createEventDispatcher();
 
@@ -137,7 +140,8 @@
    */
   let spot = null;
 
-  $: writeValue = resolveFormat(format, locale);
+  $: effectiveLocale = locale ?? $localeContext.locale;
+  $: writeValue = resolveFormat(format, effectiveLocale);
   $: write = (/** @type {number | null} */ amount) =>
     amount === null ? noValueText : writeValue(amount);
   // Depends on the data and the regions, so hover never sums the rows again.
@@ -153,9 +157,9 @@
     amount: write(place.value),
   }));
   $: byName = [...places].sort((a, b) =>
-    a.label.localeCompare(b.label, locale),
+    a.label.localeCompare(b.label, effectiveLocale),
   );
-  $: writePoint = resolveFormat(pointFormat, locale);
+  $: writePoint = resolveFormat(pointFormat, effectiveLocale);
   $: marks = points.map((mark) => ({
     ...mark,
     amount: mark.value === null ? "" : writePoint(mark.value),

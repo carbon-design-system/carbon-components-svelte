@@ -70,16 +70,20 @@
   export let ref = null;
 
   import { getDateTimeFormatter } from "../../utils/intl-formatter-cache.js";
+  import { getLocaleContext } from "../../utils/locale-context.js";
   import { layoutRunStrip } from "../utils/run-strip.js";
   import { vizColor } from "../utils/tokens.js";
 
+  const localeContext = getLocaleContext();
+
+  $: effectiveLocale = locale ?? $localeContext.locale;
   $: layout = layoutRunStrip({ domain, runs, waits, now, utc });
   // A later wait must not cover the line of one that is stuck.
   $: drawnWaits = [
     ...layout.waits.filter(({ item }) => item.kind !== "error"),
     ...layout.waits.filter(({ item }) => item.kind === "error"),
   ];
-  $: clock = getDateTimeFormatter(locale, {
+  $: clock = getDateTimeFormatter(effectiveLocale, {
     ...timeFormat,
     ...(utc && { timeZone: "UTC" }),
   });

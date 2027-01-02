@@ -66,12 +66,16 @@
    */
   export let ref = null;
 
+  import { getLocaleContext } from "../../utils/locale-context.js";
   import { resolveFormat } from "../utils/format-compact.js";
   import { getRangeGeometry } from "../utils/range.js";
   import { vizColor } from "../utils/tokens.js";
 
+  const localeContext = getLocaleContext();
+
+  $: effectiveLocale = locale ?? $localeContext.locale;
   $: geometry = getRangeGeometry({ min, max, value, quartiles });
-  $: formatValue = resolveFormat(format, locale);
+  $: formatValue = resolveFormat(format, effectiveLocale);
   $: words = { range: "range", median: "median", ...translations };
   $: name = [
     label,

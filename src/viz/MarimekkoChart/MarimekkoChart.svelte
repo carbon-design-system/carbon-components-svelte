@@ -162,6 +162,7 @@
   export let ref = null;
 
   import { createEventDispatcher } from "svelte";
+  import { getLocaleContext } from "../../utils/locale-context.js";
   import ChartBlocks from "../Chart/ChartBlocks.svelte";
   import { toAccessor } from "../utils/accessor.js";
   import { COLUMN_WORDS } from "../utils/describe-parts.js";
@@ -179,6 +180,8 @@
   import { onColor } from "../utils/tokens.js";
   import { buildMarimekko } from "./marimekko-geometry.js";
 
+  const localeContext = getLocaleContext();
+
   const dispatch = createEventDispatcher();
   const pageColors = getPageColors();
 
@@ -189,6 +192,7 @@
   /** What a fullscreen chart leaves for the plot, or 0. */
   let room = 0;
 
+  $: effectiveLocale = locale ?? $localeContext.locale;
   $: width = measured || 640;
   $: tall = room ? Math.max(0, room - HEAD) : height;
   $: seriesOf = toAccessor(series);
@@ -207,9 +211,9 @@
     width,
     height: tall,
   });
-  $: write = resolveFormat(format, locale);
+  $: write = resolveFormat(format, effectiveLocale);
   $: writeShare = (/** @type {number} */ share) =>
-    formatPartialShare(share, { locale, digits: 0 });
+    formatPartialShare(share, { locale: effectiveLocale, digits: 0 });
   $: cells = chart.columns.flatMap((column) => column.cells);
   $: heads = chart.columns.map((column) => ({
     key: column.key,

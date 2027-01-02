@@ -174,6 +174,7 @@
   export let ref = null;
 
   import { createEventDispatcher } from "svelte";
+  import { getLocaleContext } from "../../utils/locale-context.js";
   import ChartFrame from "../Chart/ChartFrame.svelte";
   import ChartValueAxis from "../Chart/ChartValueAxis.svelte";
   import { fitLabel, labelWidth as textWidth } from "../Chart/label-layout.js";
@@ -190,6 +191,8 @@
   import { ticks } from "../utils/ticks.js";
   import { categoricalColors } from "../utils/tokens.js";
   import { measureRidges, placeRidges } from "./ridgeline-geometry.js";
+
+  const localeContext = getLocaleContext();
 
   const dispatch = createEventDispatcher();
   const pageColors = getPageColors();
@@ -211,12 +214,13 @@
   /** Index of the row under the pointer or the keys, or -1. */
   let active = -1;
 
+  $: effectiveLocale = locale ?? $localeContext.locale;
   $: layoutWidth = width === "auto" ? measured || 640 : width;
   $: xOf = toAccessor(x);
-  $: write = resolveFormat(format, locale);
+  $: write = resolveFormat(format, effectiveLocale);
   $: digits = decimalsOf(data.map(xOf));
   // A median lies between two values, with a decimal they don't have.
-  $: writeEven = resolveFormat(sameDecimals(format, digits), locale);
+  $: writeEven = resolveFormat(sameDecimals(format, digits), effectiveLocale);
   $: writeValue = (/** @type {number | null} */ value) =>
     value === null ? "\u2013" : writeEven(Number(value.toFixed(digits)));
   // Depends on neither the width nor the hover, as the curves are the

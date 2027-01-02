@@ -136,6 +136,7 @@
   export let ref = null;
 
   import { createEventDispatcher } from "svelte";
+  import { getLocaleContext } from "../../utils/locale-context.js";
   import { overflowTitle } from "../../utils/overflow-title.js";
   import ChartFrame from "../Chart/ChartFrame.svelte";
   import { labelWidth as textWidth } from "../Chart/label-layout.js";
@@ -145,6 +146,8 @@
   import { rovingButtons } from "../utils/roving-buttons.js";
   import { stateShape } from "../utils/state-shape.js";
   import { categoricalColors } from "../utils/tokens.js";
+
+  const localeContext = getLocaleContext();
 
   const dispatch = createEventDispatcher();
   const pageColors = getPageColors();
@@ -158,6 +161,7 @@
    */
   let at = null;
 
+  $: effectiveLocale = locale ?? $localeContext.locale;
   $: cells = data.map((datum, index) => {
     const own = String(toAccessor(id)(datum, index));
     return {
@@ -206,7 +210,7 @@
       ];
     }),
   );
-  $: writeCount = resolveFormat({}, locale);
+  $: writeCount = resolveFormat({}, effectiveLocale);
   $: ready = !loading && !error && cells.length > 0;
   $: side =
     labelWidth ??

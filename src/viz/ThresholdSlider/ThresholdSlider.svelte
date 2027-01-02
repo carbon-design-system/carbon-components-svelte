@@ -115,18 +115,22 @@
   import { splitAriaNaming } from "../../utils/aria-naming.js";
   import { formReset } from "../../utils/form-reset.js";
   import { useId } from "../../utils/id-scope.js";
+  import { getLocaleContext } from "../../utils/locale-context.js";
   import { resolveFormat } from "../utils/format-compact.js";
   import { getLimitScale, nearestEdge, toShare } from "../utils/limit-scale.js";
+
+  const localeContext = getLocaleContext();
 
   /** @type {import("svelte").EventDispatcher<{ input: number; change: number }>} */
   const dispatch = createEventDispatcher();
 
+  $: effectiveLocale = locale ?? $localeContext.locale;
   $: ({ edges, cells } = getLimitScale(bins));
   $: index = nearestEdge(edges, value);
   $: limit = edges[index];
   $: steps = Math.max(edges.length - 1, 1);
   $: tallest = maxCount ?? Math.max(...cells.map((cell) => cell.count), 1);
-  $: formatValue = resolveFormat(format ?? {}, locale);
+  $: formatValue = resolveFormat(format ?? {}, effectiveLocale);
   $: valueText = limit === undefined ? "" : formatValue(limit);
   $: tickValues = ticks ?? (edges.length > 1 ? [edges[0], edges[steps]] : []);
   $: fromShare = from === undefined ? null : toShare(edges, from);

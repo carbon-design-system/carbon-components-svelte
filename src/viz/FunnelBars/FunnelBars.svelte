@@ -134,6 +134,7 @@
   import SkeletonText from "../../SkeletonText/SkeletonText.svelte";
   import BuiltinWarningAltFilled from "../../icons/WarningAltFilled.svelte";
   import { getIconContext } from "../../utils/icon-context.js";
+  import { getLocaleContext } from "../../utils/locale-context.js";
   import { overflowTitle } from "../../utils/overflow-title.js";
   import {
     formatDuration,
@@ -144,6 +145,8 @@
   import { rovingButtons } from "../utils/roving-buttons.js";
   import { vizColor } from "../utils/tokens.js";
 
+  const localeContext = getLocaleContext();
+
   const SKELETON_WIDTHS = [100, 65, 40, 20];
 
   const dispatch = createEventDispatcher();
@@ -152,10 +155,13 @@
 
   let focusedIndex = -1;
 
+  $: effectiveLocale = locale ?? $localeContext.locale;
   $: funnel = getFunnelStats(stages, { scale });
-  $: formatValue = resolveFormat(format, locale);
+  $: formatValue = resolveFormat(format, effectiveLocale);
   $: percent = (/** @type {number | null} */ ratio) =>
-    ratio === null ? "" : formatPercent(ratio, { locale, digits: 0 });
+    ratio === null
+      ? ""
+      : formatPercent(ratio, { locale: effectiveLocale, digits: 0 });
   $: headers = {
     stage: "Stage",
     value: "Value",
@@ -391,7 +397,9 @@
           {#if showDuration}
             <td class:bx--viz-funnel-bars__duration={true}>
               {#if i > 0 && typeof stage.medianDurationMs === "number" && Number.isFinite(stage.medianDurationMs)}
-                {formatDuration(stage.medianDurationMs, { locale })}
+                {formatDuration(stage.medianDurationMs, {
+                  locale: effectiveLocale,
+                })}
               {/if}
             </td>
           {/if}

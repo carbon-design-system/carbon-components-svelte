@@ -125,12 +125,15 @@
 
   import { createEventDispatcher } from "svelte";
   import SkeletonText from "../../SkeletonText/SkeletonText.svelte";
+  import { getLocaleContext } from "../../utils/locale-context.js";
   import { formatShare, resolveFormat } from "../utils/format-compact.js";
   import { getPageColors } from "../utils/page-colors.js";
   import { pressStrip } from "../utils/press-strip.js";
   import { rovingButtons } from "../utils/roving-buttons.js";
   import { shareParts } from "../utils/share-parts.js";
   import { getShares } from "../utils/shares.js";
+
+  const localeContext = getLocaleContext();
 
   const pageColors = getPageColors();
 
@@ -140,12 +143,13 @@
   /** @type {null | import("../utils/press-strip.js").PressStripMark} */
   let held = null;
 
+  $: effectiveLocale = locale ?? $localeContext.locale;
   $: shares = getShares(data, { maxSegments, otherLabel, whole: max });
   $: parts = shareParts(shares.segments, {
     palette,
     valueType,
-    formatValue: resolveFormat(format, locale),
-    locale,
+    formatValue: resolveFormat(format, effectiveLocale),
+    locale: effectiveLocale,
     pinned: $pageColors,
     highlight,
   });
@@ -155,8 +159,12 @@
           label: restLabel,
           text:
             valueType === "value"
-              ? resolveFormat(format, locale)(shares.rest)
-              : formatShare(shares.restShare, shares.restRounded, locale),
+              ? resolveFormat(format, effectiveLocale)(shares.rest)
+              : formatShare(
+                  shares.restShare,
+                  shares.restRounded,
+                  effectiveLocale,
+                ),
         }
       : null;
   $: ready = !loading && !error && data.length > 0;

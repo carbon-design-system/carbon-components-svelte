@@ -69,9 +69,13 @@
    */
   export let ref = null;
 
+  import { getLocaleContext } from "../../utils/locale-context.js";
   import { formatChange } from "../utils/format-change.js";
   import { vizColor } from "../utils/tokens.js";
 
+  const localeContext = getLocaleContext();
+
+  $: effectiveLocale = locale ?? $localeContext.locale;
   $: plain = vizColor(color);
   $: amount =
     typeof value === "number" && Number.isFinite(value) ? value : null;
@@ -89,7 +93,7 @@
       : ((typeof format === "function"
           ? formatChange(amount, { format })
           : formatChange(amount, {
-              locale,
+              locale: effectiveLocale,
               compact: format === undefined,
               formatOptions: format,
             })) ?? "–");

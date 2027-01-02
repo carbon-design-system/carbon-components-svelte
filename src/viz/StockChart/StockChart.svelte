@@ -234,6 +234,7 @@
 
   import { createEventDispatcher } from "svelte";
   import { useId } from "../../utils/id-scope.js";
+  import { getLocaleContext } from "../../utils/locale-context.js";
   import Chart from "../Chart/Chart.svelte";
   import ChartAxis from "../Chart/ChartAxis.svelte";
   import ChartBars from "../Chart/ChartBars.svelte";
@@ -254,6 +255,8 @@
   import { niceDomain, ticks } from "../utils/ticks.js";
   import { hiddenLines, indicatorPanes, overlayLines } from "./stock-lines.js";
 
+  const localeContext = getLocaleContext();
+
   const dispatch = createEventDispatcher();
 
   const WORDS = {
@@ -271,12 +274,13 @@
   /** Under a plot without an axis of periods, half a line of text. */
   const NO_AXIS = 8;
 
+  $: effectiveLocale = locale ?? $localeContext.locale;
   $: words = { ...WORDS, ...priceLabels };
   $: periods = readPeriods(data, { x, open, high, low, close, volume });
   $: prices = describePrices(periods, {
     priceLabels,
     yFormat,
-    locale,
+    locale: effectiveLocale,
     summary: typeof summary === "object" ? summary : undefined,
   });
   $: lines = overlayLines(
@@ -320,7 +324,7 @@
       : indicatorPanes(periods, indicators, words);
   $: margin = { left: axisRoom(span, panes, writePrice), right: 16 };
   $: tight = { ...margin, bottom: NO_AXIS };
-  $: writePrice = resolveFormat(prices.format, locale);
+  $: writePrice = resolveFormat(prices.format, effectiveLocale);
   $: overview = periods.map((period, i) => ({ x: i, y: period.close }));
 
   /** @param {{ key: string }} line */
@@ -423,7 +427,7 @@
     {xFormat}
     {xLabelFormat}
     {xHeader}
-    {locale}
+    locale={effectiveLocale}
     {loading}
     {error}
     on:select={onSelect}
@@ -512,7 +516,7 @@
       {xFormat}
       {xLabelFormat}
       {xHeader}
-      {locale}
+      locale={effectiveLocale}
       {loading}
       {emptyText}
       on:select={onSelect}

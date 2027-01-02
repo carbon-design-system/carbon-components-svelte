@@ -146,6 +146,7 @@
   export let ref = null;
 
   import { createEventDispatcher } from "svelte";
+  import { getLocaleContext } from "../../utils/locale-context.js";
   import ChartFrame from "../Chart/ChartFrame.svelte";
   import { toAccessor } from "../utils/accessor.js";
   import { PART_WORDS } from "../utils/describe-parts.js";
@@ -170,6 +171,8 @@
   import { circleText, LINE_HEIGHT } from "./circle-text.js";
   import { buildPack } from "./pack-geometry.js";
 
+  const localeContext = getLocaleContext();
+
   const dispatch = createEventDispatcher();
   const pageColors = getPageColors();
 
@@ -186,6 +189,7 @@
   /** @type {import("../utils/label-measure.js").LabelMeasure | undefined} */
   let widthOf;
 
+  $: effectiveLocale = locale ?? $localeContext.locale;
   $: widest = room || diameter;
   $: side = Math.min(measured || widest, widest);
   $: groupOf = group === undefined ? undefined : toAccessor(group);
@@ -202,9 +206,9 @@
     side: widest,
   });
   $: scale = side / widest;
-  $: write = resolveFormat(format, locale);
+  $: write = resolveFormat(format, effectiveLocale);
   $: writeShare = (/** @type {number} */ share) =>
-    formatPartialShare(share, { locale, digits: 0 });
+    formatPartialShare(share, { locale: effectiveLocale, digits: 0 });
   $: circles = pack.circles.map((circle) => ({
     ...circle,
     cx: circle.cx * scale,

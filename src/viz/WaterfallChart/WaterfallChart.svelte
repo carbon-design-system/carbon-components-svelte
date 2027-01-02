@@ -141,6 +141,7 @@
   export let ref = null;
 
   import { setContext } from "svelte";
+  import { getLocaleContext } from "../../utils/locale-context.js";
   import Chart from "../Chart/Chart.svelte";
   import ChartAxis from "../Chart/ChartAxis.svelte";
   import ChartGrid from "../Chart/ChartGrid.svelte";
@@ -157,6 +158,8 @@
   import { changeWords } from "../utils/change-words.js";
   import { resolveFormat } from "../utils/format-compact.js";
 
+  const localeContext = getLocaleContext();
+
   /** @param {number} _series @param {number} count @param {string} from @param {string} to */
   const size = (_series, count, from, to) =>
     `${count} steps, ${from} to ${to}.`;
@@ -169,12 +172,15 @@
   });
   setContext(CHART_SEED_CONTEXT, seed);
 
+  $: effectiveLocale =
+    /** @type {string | undefined} */ ($$restProps.locale) ??
+    $localeContext.locale;
   $: xOf = toAccessor(x);
   $: yOf = toAccessor(y);
   // The tooltip, the table and the downloads say what a total adds up to.
   $: values = runningTotals(data, { x: xOf, y: yOf, totals });
   $: valueOf = (/** @type {T} */ _row, /** @type {number} */ i) => values[i];
-  $: write = resolveFormat($$restProps.yFormat, $$restProps.locale);
+  $: write = resolveFormat($$restProps.yFormat, effectiveLocale);
   $: said = changeWords(
     data
       .map((row, i) => ({ name: String(xOf(row, i)), change: values[i] ?? 0 }))

@@ -397,6 +397,7 @@
   import BuiltinReset from "../../icons/Reset.svelte";
   import { getIconContext } from "../../utils/icon-context.js";
   import { useId } from "../../utils/id-scope.js";
+  import { getLocaleContext } from "../../utils/locale-context.js";
   import { rafThrottle } from "../../utils/raf-throttle.js";
   import { headingOf, toAccessor } from "../utils/accessor.js";
   import { afterFirstPaint } from "../utils/after-first-paint.js";
@@ -432,6 +433,8 @@
   import { marksAt, notesAt } from "./notes.js";
   import { joinSync } from "./sync.js";
   import { fromSpace, spacesOf, toSpace } from "./x-space.js";
+
+  const localeContext = getLocaleContext();
 
   const dispatch = createEventDispatcher();
   const { Reset = BuiltinReset } = getIconContext();
@@ -581,6 +584,7 @@
   // Marks that paint pixels share one canvas behind the SVG.
   const canvasLayer = createCanvasLayer();
   const { count: painterCount, dimming: canvasDims } = canvasLayer;
+  $: effectiveLocale = locale ?? $localeContext.locale;
   $: canvasLayer.resize($size.width, $size.height);
   /**
    * @param {typeof $groups} _groups
@@ -667,7 +671,7 @@
       ? asOf
       : asOf === undefined || asOf === null || Number.isNaN(Number(asOf))
         ? ""
-        : new Intl.DateTimeFormat(locale, {
+        : new Intl.DateTimeFormat(effectiveLocale, {
             dateStyle: "medium",
             timeStyle: "short",
           }).format(asOf instanceof Date ? asOf : new Date(asOf));
@@ -1038,7 +1042,7 @@
       { time: "Date", category: "Category", linear: "Value" }[$scales.kind],
   );
   $: scaleOptions.set({
-    locale,
+    locale: effectiveLocale,
     margin,
     reserved: $reserved,
     yFormat,
@@ -1136,7 +1140,7 @@
     ghosts: compared.ghosts,
     band: wantsBand,
     xScale,
-    locale,
+    locale: effectiveLocale,
   });
   // Colors a `ChartColors` around the page pinned to series keys, under
   // this chart's own.

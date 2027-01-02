@@ -149,6 +149,7 @@
   export let ref = null;
 
   import { createEventDispatcher } from "svelte";
+  import { getLocaleContext } from "../../utils/locale-context.js";
   import { overflowTitle } from "../../utils/overflow-title.js";
   import ChartFrame from "../Chart/ChartFrame.svelte";
   import { toAccessor } from "../utils/accessor.js";
@@ -162,12 +163,15 @@
   import { uprightNames } from "./upright-names.js";
   import { combineSets } from "./upset.js";
 
+  const localeContext = getLocaleContext();
+
   const dispatch = createEventDispatcher();
 
   let focusedIndex = -1;
   /** Whether the names of the sets have no room side by side. */
   let isUpright = false;
 
+  $: effectiveLocale = locale ?? $localeContext.locale;
   // Depends on the data and the options only, so hover never counts again.
   $: plot = combineSets(data, {
     sets,
@@ -182,16 +186,16 @@
     only: (/** @type {string} */ set) => `${set} only`,
     ...translations,
   };
-  $: list = new Intl.ListFormat(locale, { type: "conjunction" });
+  $: list = new Intl.ListFormat(effectiveLocale, { type: "conjunction" });
   $: nameOf = (/** @type {(typeof plot.entries)[number]} */ { members }) =>
     members.length === 1
       ? words.only(names[members[0]])
       : list.format(members.map((place) => names[place]));
   $: headers = { combination: "Combination", size: "Size", ...headerLabels };
-  $: writeSize = resolveFormat(format ?? {}, locale);
+  $: writeSize = resolveFormat(format ?? {}, effectiveLocale);
   $: write = (/** @type {{ size: number; share: number }} */ entry) =>
     valueType === "percent"
-      ? formatPartialShare(entry.share, { locale, digits: 0 })
+      ? formatPartialShare(entry.share, { locale: effectiveLocale, digits: 0 })
       : writeSize(entry.size);
   $: tabStopIndex =
     focusedIndex >= 0 && focusedIndex < plot.entries.length

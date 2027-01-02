@@ -130,6 +130,7 @@
 
   import { createEventDispatcher } from "svelte";
   import SkeletonText from "../../SkeletonText/SkeletonText.svelte";
+  import { getLocaleContext } from "../../utils/locale-context.js";
   import { overflowTitle } from "../../utils/overflow-title.js";
   import {
     formatPercent,
@@ -141,10 +142,13 @@
   import { rovingButtons } from "../utils/roving-buttons.js";
   import { vizColor } from "../utils/tokens.js";
 
+  const localeContext = getLocaleContext();
+
   const dispatch = createEventDispatcher();
 
   let focusedIndex = -1;
 
+  $: effectiveLocale = locale ?? $localeContext.locale;
   $: ranks = getRanks(data, {
     top,
     other,
@@ -157,10 +161,10 @@
   )
     ? highlight
     : undefined;
-  $: formatValue = resolveFormat(format ?? {}, locale);
+  $: formatValue = resolveFormat(format ?? {}, effectiveLocale);
   $: write = (/** @type {import("../utils/rank.js").RankRow<Id>} */ row) =>
     valueType === "percent"
-      ? formatShare(row.share, row.rounded, locale)
+      ? formatShare(row.share, row.rounded, effectiveLocale)
       : formatValue(row.value);
   $: writeMarker = (
     /** @type {import("../utils/rank.js").RankRow<Id>} */ {
@@ -169,7 +173,7 @@
     },
   ) =>
     valueType === "percent"
-      ? formatPercent(markerShare, { locale, digits: 0 })
+      ? formatPercent(markerShare, { locale: effectiveLocale, digits: 0 })
       : formatValue(marker ?? 0);
   $: hasMarkers =
     !loading && !error && ranks.rows.some((row) => row.marker !== null);

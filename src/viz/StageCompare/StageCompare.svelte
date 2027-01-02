@@ -80,10 +80,13 @@
   export let ref = null;
 
   import { createEventDispatcher } from "svelte";
+  import { getLocaleContext } from "../../utils/locale-context.js";
   import { resolveFormat } from "../utils/format-compact.js";
   import { pressStrip } from "../utils/press-strip.js";
   import { rovingButtons } from "../utils/roving-buttons.js";
   import { bandRoom, compareStages } from "../utils/stages.js";
+
+  const localeContext = getLocaleContext();
 
   // A line of 16px in a band of 72px, as in the stylesheet.
   const TEXT_SHARE = 16 / 72;
@@ -92,10 +95,11 @@
 
   let focusedIndex = 0;
 
+  $: effectiveLocale = locale ?? $localeContext.locale;
   $: runs = data.slice(0, 2);
   $: ready = !loading && !error && runs.length === 2;
   $: comparison = compareStages(runs[0]?.stages ?? [], runs[1]?.stages ?? []);
-  $: formatValue = resolveFormat(format, locale);
+  $: formatValue = resolveFormat(format, effectiveLocale);
   $: signed = (/** @type {number} */ change) =>
     `${change > 0 ? "+" : change < 0 ? "\u2212" : ""}${formatValue(Math.abs(change))}`;
   $: colored = new Set(

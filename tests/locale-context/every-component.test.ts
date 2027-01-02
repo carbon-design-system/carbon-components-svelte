@@ -40,6 +40,10 @@ const OWN_DEFAULT = new Set(["LogViewer timeZone"]);
 
 const NOON = Date.UTC(2026, 10, 6, 12);
 const WEEKDAYS = "FREQ=WEEKLY;INTERVAL=2;BYDAY=SU,MO,WE,SA";
+const PRICES = [
+  { day: 1, load: 1234.5, low: 1200.5, high: 1300.5, zone: "east" },
+  { day: 2, load: 1250.5, low: 1210.5, high: 1310.5, zone: "west" },
+];
 const changed = createForm({ initialValues: { size: 0.5 } });
 changed.setValue("size", 1234.5);
 const messages = createMessages([
@@ -48,6 +52,19 @@ const messages = createMessages([
 
 /** What a component needs to show the value, over the props of `SETUPS`. */
 const SHOWN: Record<string, Props & { component?: ComponentType }> = {
+  ArcDiagram: { view: "table" },
+  BreakdownTree: {
+    rows: [
+      { zone: "east", load: 1234.5 },
+      { zone: "west", load: 1 },
+    ],
+    value: "load",
+    dimensions: [{ key: "zone", label: "Zone" }],
+  },
+  BulletChart: { value: 1234.5, label: "Load" },
+  BumpChart: { view: "table" },
+  CandlestickChart: { data: PRICES },
+  CellGraphic: { value: 1234.5 },
   CidrInput: { value: "10.0.0.0/8" },
   ConditionBuilder: {
     fields: [{ id: "day", text: "Day", type: "date" }],
@@ -67,6 +84,7 @@ const SHOWN: Record<string, Props & { component?: ComponentType }> = {
     value: { from: new Date(2026, 10, 2), to: new Date(2026, 10, 6) },
     open: true,
   },
+  DotStrip: { values: [1234.5, 2], label: "Load" },
   DurationInput: { value: 5_400_000 },
   EmptyState: {
     titleText: "Nothing found",
@@ -85,35 +103,93 @@ const SHOWN: Record<string, Props & { component?: ComponentType }> = {
     resultCount: 1234,
     mode: "batch",
   },
+  ForestPlot: { data: PRICES, lo: "low", hi: "high" },
+  HeatStrip: { values: [1234.5, 2], label: "Load" },
+  Histogram: { x: (n: number) => n * 1000.5 },
+  HivePlot: {
+    view: "table",
+    links: [{ from: "a", to: "b", n: 2 }],
+    value: "n",
+  },
+  KpiCard: { label: "Load", value: 1234.5 },
   LanguagePicker: { open: true },
   LogViewer: { component: OpenLogViewer },
+  MessageSequence: {
+    participants: ["a", "b"].map((id) => ({ id, label: id })),
+    messages: [
+      { id: 1, from: "a", to: "b", label: "Ask", at: NOON, bytes: 1234.5 },
+    ],
+    columns: [{ key: "bytes", header: "Bytes", format: {} }],
+  },
   Meter: { value: 1234.5, max: 1000, overCapacity: true },
+  MicroDonut: { label: "Load" },
+  MicroFunnel: { label: "Load" },
+  MicroHistogram: { values: [1234.5, 2], label: "Load" },
   MultiSelect: {
     items: ["z", "ö"].map((text) => ({ id: text, text })),
     open: true,
   },
   NotificationsPanel: { messages, open: true, now: NOON },
-  RecurrencePicker: { value: WEEKDAYS, startDate: new Date(2026, 10, 6) },
   NumberInput: { value: 0.5 },
   NumberRangeInput: { value: [0.5, 1.5] },
+  RangeIndicator: { min: 0.5, max: 1234.5, value: 2, label: "Load" },
+  RecurrencePicker: { value: WEEKDAYS, startDate: new Date(2026, 10, 6) },
+  RidgelineChart: { data: PRICES },
+  RunStrip: { label: "Copy" },
   SaveBar: { form: changed, open: true },
   SavingStatus: { status: "saved", savedAt: new Date(NOON - 1e10) },
+  SegmentedProgress: { value: 2.5, max: 4, label: "Setup", showValue: true },
   SessionTimeoutModal: { timer: createIdleTimer({ expiresAt: NOON }) },
+  SpanWaterfall: {
+    data: [{ id: "a", name: "Checkout", at: 0, ms: 1500 }],
+    id: "id",
+    start: "at",
+    duration: "ms",
+    label: "name",
+  },
+  StackedBar: { label: "Load" },
+  StageCompare: {
+    data: [1234.5, 2].map((value, id) => ({
+      id,
+      label: `Build ${id}`,
+      stages: [{ id: "lint", label: "Lint", value }],
+    })),
+  },
+  StatusGrid: { data: Array.from({ length: 1001 }, () => ({ zone: "east" })) },
+  StockChart: { data: PRICES },
   TableColumnFilter: { component: OpenColumnFilter },
-  TokenSearch: { value: "zone:east", resultCount: 1234 },
+  TargetIndicator: {
+    value: 1234.5,
+    target: 2000,
+    label: "Load",
+    showValue: true,
+  },
+  TimelineItem: { time: NOON, now: NOON + 1e10 },
   TimePicker: { parse: true, value: "14:30" },
   TimeRangePicker: { value: { from: "now/w", to: "now" }, now: NOON },
-  TimelineItem: { time: NOON, now: NOON + 1e10 },
   TimezonePicker: { open: true },
+  TokenSearch: { value: "zone:east", resultCount: 1234 },
+  UnitChart: { value: 1234, label: "Load" },
+  UptimeBar: { label: "API", fractionDigits: 2 },
+  VarianceIndicator: { value: 1234.5, max: 2000, label: "Load" },
 };
 
-const cases = sweptComponents("tests/locale-context/every-component.test.ts")
-  .filter(({ file }) => !file.startsWith("src/viz/"))
-  .flatMap(({ name, source, load }) =>
-    [...new Set([...source.matchAll(PROP)].map(([, prop]) => prop))]
-      .filter((prop) => !OWN_DEFAULT.has(`${name} ${prop}`))
-      .map((prop) => ({ name, prop, load })),
-  );
+const cases = sweptComponents(
+  "tests/locale-context/every-component.test.ts",
+).flatMap(({ name, file, source, load }) =>
+  [...new Set([...source.matchAll(PROP)].map(([, prop]) => prop))]
+    .filter((prop) => !OWN_DEFAULT.has(`${name} ${prop}`))
+    .map((prop) => ({
+      name,
+      prop,
+      load,
+      // A chart of small numbers looks the same in every locale without it.
+      format:
+        file.startsWith("src/viz/") && /export let format\b/.test(source)
+          ? { minimumFractionDigits: 1 }
+          : undefined,
+    })),
+);
 
 async function settle() {
   await tick();
@@ -145,12 +221,17 @@ describe("components read the locale context", () => {
     await waitFor(() => expect(get(lazyConditionDate)).not.toBeNull());
   });
 
-  it.each(cases)("$name $prop", async ({ name, prop, load }) => {
+  it.each(cases)("$name $prop", async ({ name, prop, load, format }) => {
     const { component = await load(), ...shown } = SHOWN[name] ?? {};
     const key = prop === "weekStart" ? "firstDayOfWeek" : prop;
     const [value, other] = OWN_VALUES[`${name} ${prop}`] ?? VALUES[key];
     const html = async (own: Props, settings?: Props, later?: Props) => {
-      const { [prop]: _, ...props } = { ...SETUPS[name]?.props, ...shown };
+      const all: Props = {
+        ...(format && { format }),
+        ...SETUPS[name]?.props,
+        ...shown,
+      };
+      const { [prop]: _, ...props } = all;
       const store = writable<Settings>(settings);
       render(LocaleContext, {
         props: { component, settings: store, props: { ...props, ...own } },
