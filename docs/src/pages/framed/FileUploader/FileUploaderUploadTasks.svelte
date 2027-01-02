@@ -5,6 +5,7 @@
     FileUploader,
     uploadTaskProps,
   } from "carbon-components-svelte";
+  import { onMount } from "svelte";
 
   let files = [];
 
@@ -28,6 +29,9 @@
   }
 
   const uploads = createUploadTasks(upload);
+
+  // Stops what still runs when this leaves the page.
+  onMount(() => () => uploads.remove());
 
   $: uploads.sync(files);
   $: done = $uploads.filter((task) => task.status === "complete").length;

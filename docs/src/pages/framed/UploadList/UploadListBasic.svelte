@@ -5,6 +5,7 @@
     Stack,
     UploadList,
   } from "carbon-components-svelte";
+  import { onMount } from "svelte";
 
   const names = [
     "site-photos-frankfurt.zip",
@@ -38,6 +39,9 @@
   }
 
   const uploads = createUploadTasks(upload);
+
+  // Stops what still runs when this leaves the page.
+  onMount(() => () => uploads.remove());
 
   function addFiles() {
     uploads.add(

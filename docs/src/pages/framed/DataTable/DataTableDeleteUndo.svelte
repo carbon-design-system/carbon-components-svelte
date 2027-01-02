@@ -91,7 +91,8 @@
     try {
       await sendDelete(ids);
     } catch (error) {
-      if (!deletes.includes(entry)) return;
+      // The table may have left the page by now.
+      if (!table || !deletes.includes(entry)) return;
       await restore(entry);
       queue.add({
         kind: "error",

@@ -1,7 +1,11 @@
 <script>
   import { Button, NotificationQueue } from "carbon-components-svelte";
+  import { onMount } from "svelte";
 
   let queue;
+  let interval;
+
+  onMount(() => () => clearInterval(interval));
 </script>
 
 <NotificationQueue bind:this={queue} />
@@ -17,7 +21,8 @@
     });
 
     let progress = 0;
-    const interval = setInterval(() => {
+    clearInterval(interval);
+    interval = setInterval(() => {
       progress += 25;
       if (progress < 100) {
         queue.update(id, { subtitle: `${progress}%` });

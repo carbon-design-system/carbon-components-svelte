@@ -54,7 +54,8 @@
               hideCloseButton: true,
             });
             setTimeout(() => {
-              queue.update(id, {
+              // The queue may have left the page by now.
+              queue?.update(id, {
                 kind: "success",
                 title: "Upload complete",
                 subtitle: "quarterly-report.pdf is in Reports.",
