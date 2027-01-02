@@ -584,7 +584,7 @@ describe("CodeSnippet", () => {
     const snippet = container.querySelector(".bx--snippet-container");
     expectInlineStyle(snippet, {
       "min-height": "3rem",
-      "max-height": "15rem",
+      "--ccs-snippet-max-height": "15rem",
     });
   });
 
@@ -605,14 +605,14 @@ describe("CodeSnippet", () => {
     const snippet = container.querySelector(".bx--snippet-container");
     expectInlineStyle(snippet, {
       "min-height": "2rem",
-      "max-height": "5rem",
+      "--ccs-snippet-max-height": "5rem",
     });
 
     await user.click(await screen.findByText("Show more"));
 
     expectInlineStyle(snippet, {
       "min-height": "10rem",
-      "max-height": "20rem",
+      "--ccs-snippet-max-height": "20rem",
     });
   });
 
@@ -620,17 +620,17 @@ describe("CodeSnippet", () => {
     {
       name: "minExpandedNumberOfRows 0 sets no min-height",
       props: { expanded: true, minExpandedNumberOfRows: 0 },
-      expected: { "min-height": "", "max-height": "none" },
+      expected: { "min-height": "", "--ccs-snippet-max-height": "none" },
     },
     {
       name: "maxExpandedNumberOfRows 0 sets max-height none",
       props: { expanded: true, maxExpandedNumberOfRows: 0 },
-      expected: { "min-height": "16rem", "max-height": "none" },
+      expected: { "min-height": "16rem", "--ccs-snippet-max-height": "none" },
     },
     {
       name: "collapsed rows of 0 set neither",
       props: { minCollapsedNumberOfRows: 0, maxCollapsedNumberOfRows: 0 },
-      expected: { "min-height": "", "max-height": "" },
+      expected: { "min-height": "", "--ccs-snippet-max-height": "" },
     },
   ])(
     "treats zero row counts as no constraint ($name)",
@@ -656,7 +656,7 @@ describe("CodeSnippet", () => {
     await waitForSnippetMeasurement();
     const snippet = container.querySelector(".bx--snippet-container");
     expectInlineStyle(snippet, {
-      "max-height": "15rem",
+      "--ccs-snippet-max-height": "15rem",
       "overflow-y": "auto",
     });
     expect(screen.queryByText("Show more")).not.toBeInTheDocument();

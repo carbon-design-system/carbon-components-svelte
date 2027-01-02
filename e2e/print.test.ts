@@ -32,6 +32,24 @@ test("prints the content without the controls around it", async ({ page }) => {
     ).toBeGreaterThan(176);
   }
 
+  // Every line of code, wrapped, with nothing that only works on a screen.
+  for (const id of ["snippet-multi", "snippet-lines", "snippet-single"]) {
+    const snippet = page.getByTestId(id);
+    await expect(snippet.locator(".bx--copy-btn")).toBeHidden();
+    const container = snippet.locator(".bx--snippet-container");
+    await expect(container).toHaveCSS("mask-image", "none");
+    expect(
+      await container.evaluate((el) => [
+        el.scrollWidth - el.clientWidth,
+        el.scrollHeight - el.clientHeight,
+      ]),
+    ).toEqual([0, 0]);
+  }
+  await expect(page.locator(".bx--snippet-btn--expand")).toHaveCount(2);
+  for (const button of await page.locator(".bx--snippet-btn--expand").all()) {
+    await expect(button).toBeHidden();
+  }
+
   const href = await page
     .getByTestId("external-link")
     .evaluate((el) => getComputedStyle(el, "::after").content);

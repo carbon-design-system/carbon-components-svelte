@@ -202,7 +202,7 @@
   .#{$prefix}--snippet--multi > .#{$prefix}--snippet-container {
     position: relative;
     min-height: 100%;
-    max-height: 100%;
+    max-height: var(--ccs-snippet-max-height, 100%); // ccs: print can lift it
     order: 1;
     overflow-y: auto;
     transition: max-height $duration--moderate-01 motion(standard, productive);
