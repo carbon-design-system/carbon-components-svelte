@@ -651,6 +651,7 @@ The stylesheets leave out what only works on a screen and print the rest.
 | In full | Closed Accordion and Disclosure items, a closed ExpandableTile, a closed CodeSnippet, whose long lines wrap, a table with a sticky header, and code in [Prose](/components/Prose), which also prints the address of each external link |
 | In one piece | Table rows, tiles and notifications don't break across pages |
 | In color | Marks that are only a background: ticks, switches, sliders, bars, status dots and legends, and the ground under light text, such as a high contrast tag. Browsers leave out other backgrounds unless the reader turns them on |
+| In White's colors | A page or `ThemeZone` in Gray 80, 90 or 100, since paper is white and browsers leave out backgrounds. Colors in the `tokens` of a dark `Theme` are left out too; its sizes, corners and fonts stay |
 
 An open modal or side panel prints. A closed item with `lazy` has no content yet, so it stays empty. To print every row and column of a table, see [Print](/components/DataTable#print).
 
@@ -671,6 +672,16 @@ To print the background of your own mark, set `print-color-adjust` on it. Leave 
   .route-color {
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
+  }
+}
+```
+
+Colors that your own CSS gives a dark theme, or that come from [`css`](#static-css), also apply on paper, next to White's. Keep them on the screen:
+
+```css
+@media screen {
+  :root[theme="g100"] {
+    --cds-background: #0b1f2a;
   }
 }
 ```
