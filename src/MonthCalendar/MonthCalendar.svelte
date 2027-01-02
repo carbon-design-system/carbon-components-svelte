@@ -76,8 +76,12 @@
    */
   export let firstDayOfWeek = undefined;
 
-  /** Specify the language tag for dates and times, such as `"de"` */
-  export let locale = "en";
+  /**
+   * Specify the language tag for dates and times, such as `"de"`. English
+   * when unset.
+   * @type {string | undefined}
+   */
+  export let locale = undefined;
 
   /**
    * Specify the heading level of the month.
@@ -132,6 +136,7 @@
   import { inlineKey } from "../utils/inline-direction.js";
   import { getDateTimeFormatter } from "../utils/intl-formatter-cache.js";
   import { getLayoutDirection } from "../utils/layout-direction.js";
+  import { getLocaleContext } from "../utils/locale-context.js";
   import { observeResize } from "../utils/shared-observer.js";
   import { titleWhenTruncated } from "../utils/title-when-truncated.js";
   import { selectorTabbable } from "../utils/trap-focus.js";
@@ -147,6 +152,8 @@
     toLocalDate,
     weeksOf,
   } from "./month-layout.js";
+
+  const localeContext = getLocaleContext();
 
   const MONTH = /^\d{4}-(0[1-9]|1[0-2])/;
   /** The day itself, and its "2 more". */
@@ -186,20 +193,26 @@
 
   $: todayIso = toIso(readTime(today).day);
   $: shownMonth = (MONTH.test(month) ? month : todayIso).slice(0, 7);
+  $: effectiveLocale = locale ?? $localeContext.locale ?? "en";
+  $: effectiveFirstDay = firstDayOfWeek ?? $localeContext.firstDayOfWeek;
   $: weeks = weeksOf(
     shownMonth,
-    firstDayOfWeek ?? resolveWeekInfo(locale).firstDay,
+    effectiveFirstDay ?? resolveWeekInfo(effectiveLocale).firstDay,
   );
   $: lanes = Math.max(1, Math.floor(maxItems) || 1);
   $: entries = toEntries(items);
 
   $: formats = {
-    title: formatter(locale, { month: "long", year: "numeric" }),
-    day: formatter(locale, { weekday: "long", month: "long", day: "numeric" }),
-    month: formatter(locale, { month: "short" }),
-    dates: formatter(locale, { month: "short", day: "numeric" }),
-    time: formatter(locale, { timeStyle: "short" }),
-    dateTimes: formatter(locale, {
+    title: formatter(effectiveLocale, { month: "long", year: "numeric" }),
+    day: formatter(effectiveLocale, {
+      weekday: "long",
+      month: "long",
+      day: "numeric",
+    }),
+    month: formatter(effectiveLocale, { month: "short" }),
+    dates: formatter(effectiveLocale, { month: "short", day: "numeric" }),
+    time: formatter(effectiveLocale, { timeStyle: "short" }),
+    dateTimes: formatter(effectiveLocale, {
       month: "short",
       day: "numeric",
       hour: "numeric",
@@ -209,7 +222,7 @@
   $: title = formats.title.format(Date.parse(`${shownMonth}-01`));
   $: weekdays = weeks[0].map(({ day }) =>
     /** @type {const} */ (["short", "long", "narrow"]).map((weekday) =>
-      formatter(locale, { weekday }).format(day * DAY_MS),
+      formatter(effectiveLocale, { weekday }).format(day * DAY_MS),
     ),
   );
 

@@ -138,9 +138,10 @@
   /**
    * A language tag. Sets the month names, the date format and the first
    * day of the week. Never read from the browser, so the server and the
-   * browser agree.
+   * browser agree. English when unset.
+   * @type {string | undefined}
    */
-  export let locale = "en";
+  export let locale = undefined;
 
   /**
    * First day of the week, 0 (Sunday) to 6, for `now/w`. Defaults to the
@@ -312,6 +313,7 @@
   import { isImeComposition } from "../utils/ime-composition.js";
   import { getDateTimeFormatter } from "../utils/intl-formatter-cache.js";
   import { isOutsideClick } from "../utils/is-outside-click.js";
+  import { getLocaleContext } from "../utils/locale-context.js";
   import { rovingFocus } from "../utils/roving-focus.js";
   import {
     defaultTimeRanges,
@@ -335,6 +337,8 @@
     offsetOf,
     resolveWeekStart,
   } from "../utils/zoned-time.js";
+
+  const localeContext = getLocaleContext();
 
   const {
     ChevronDown = BuiltinChevronDown,
@@ -430,11 +434,16 @@
   } = splitAriaNaming($$restProps));
   $: grouped = stepping || refresh !== "none";
   $: panelId = `${id}-panel`;
-  $: zone = pickZone(timeZone, browserZone);
-  $: effectiveWeekStart = weekStart ?? resolveWeekStart(locale);
+  $: effectiveLocale = locale ?? $localeContext.locale ?? "en";
+  $: effectiveTimeZone = timeZone ?? $localeContext.timeZone;
+  $: zone = pickZone(effectiveTimeZone, browserZone);
+  $: effectiveWeekStart =
+    weekStart ??
+    $localeContext.firstDayOfWeek ??
+    resolveWeekStart(effectiveLocale);
   $: fixedNow = now === undefined ? undefined : +new Date(now);
   $: at = fixedNow ?? clock;
-  $: clockFormat = hourCycle ?? localeHourCycle(locale);
+  $: clockFormat = hourCycle ?? localeHourCycle(effectiveLocale);
   $: isFluid = fluid || !!formContext?.isFluid;
 
   /**
@@ -472,7 +481,7 @@
 
   $: textContext = {
     ranges,
-    locale,
+    locale: effectiveLocale,
     now: fixedNow,
     weekStart: effectiveWeekStart,
     hourCycle: clockFormat,
@@ -488,7 +497,14 @@
     [value.from, value.to].some(
       (bound) => parseTimeBound(bound)?.kind === "now",
     )
-      ? timesOf(value, at, zone, effectiveWeekStart, locale, clockFormat)
+      ? timesOf(
+          value,
+          at,
+          zone,
+          effectiveWeekStart,
+          effectiveLocale,
+          clockFormat,
+        )
       : "";
   $: paused = at !== undefined && !isLive(value, at, zone, effectiveWeekStart);
 
@@ -738,7 +754,7 @@
 
   $: everyText =
     refreshInterval > 0
-      ? intervalText(refreshInterval, { short: true, locale })
+      ? intervalText(refreshInterval, { short: true, locale: effectiveLocale })
       : t(translationIds.refreshOff);
 
   function toggleMenu() {
@@ -1271,7 +1287,7 @@
               <TimezonePicker
                 id="{id}-zone"
                 labelText={t(translationIds.timeZone)}
-                {locale}
+                locale={effectiveLocale}
                 values={timeZones}
                 value={draftZone}
                 portalMenu={false}
@@ -1380,7 +1396,7 @@
             id="{id}-every-{choice}"
             labelText={choice === 0
               ? t(translationIds.refreshOff)
-              : intervalText(choice, { short: false, locale })}
+              : intervalText(choice, { short: false, locale: effectiveLocale })}
             on:click={() => {
               if (choice !== refreshInterval) refreshInterval = choice;
             }}

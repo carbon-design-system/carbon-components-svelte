@@ -198,8 +198,10 @@
 
   /**
    * Specify the locale of the date in the `details`, such as `"de"`.
+   * English when unset.
+   * @type {string | undefined}
    */
-  export let locale = "en";
+  export let locale = undefined;
 
   /**
    * Obtain a reference to the element that scrolls.
@@ -281,6 +283,7 @@
   import { useId } from "../utils/id-scope.js";
   import { isImeComposition } from "../utils/ime-composition.js";
   import { isEditableTarget } from "../utils/is-editable-target.js";
+  import { getLocaleContext } from "../utils/locale-context.js";
   import { titleWhenTruncated } from "../utils/title-when-truncated.js";
   import { isTimeZone } from "../utils/zoned-time.js";
   import LogViewerDetails from "./LogViewerDetails.svelte";
@@ -290,6 +293,8 @@
   import { createLogRange, sameSelection } from "./log-range.js";
   import { formatClock, formatIso } from "./log-time.js";
   import { createLogView, LOG_LEVELS, splitMarks } from "./log-view.js";
+
+  const localeContext = getLocaleContext();
 
   const { ArrowDown = BuiltinArrowDown } = getIconContext();
 
@@ -528,6 +533,7 @@
   $: ({ ariaLabel, ariaLabelledBy, ariaDescribedBy, rest } =
     splitAriaNaming($$restProps));
 
+  $: effectiveLocale = locale ?? $localeContext.locale ?? "en";
   $: zone = isTimeZone(timeZone) ? timeZone : "UTC";
 
   $: numberWidth = items.reduce(
@@ -1287,7 +1293,7 @@
         title={item.number === undefined ? "" : lineDescription(item.number)}
         time={item.time}
         timeZone={zone}
-        {locale}
+        locale={effectiveLocale}
         {closeText}
         on:close={clear}
       >

@@ -94,6 +94,7 @@
 
   import { onMount } from "svelte";
   import { getDateTimeFormatter } from "../utils/intl-formatter-cache.js";
+  import { getLocaleContext } from "../utils/locale-context.js";
   import { localeDirection } from "../utils/locale-direction.js";
   import { subscribeRelativeTimeTick } from "../utils/relative-time-timer-pool.js";
   import {
@@ -101,6 +102,8 @@
     getRelativeTimeNextChange,
     toTimestamp,
   } from "../utils/relative-time.js";
+
+  const localeContext = getLocaleContext();
 
   let tickNow = Date.now();
   /** @type {(() => void) | undefined} */
@@ -125,11 +128,23 @@
         minUnit,
         numeric,
         now: at,
-        timeZone,
+        timeZone: effectiveTimeZone,
       });
     const absoluteAt =
       absoluteAfter == null ? Number.NaN : timestamp + absoluteAfter;
     return absoluteAt > at ? Math.min(next, Math.ceil(absoluteAt)) : next;
+  }
+
+  /**
+   * Format options with a time zone: the prop, then the one they name, then
+   * the one of the app.
+   * @param {Intl.DateTimeFormatOptions | undefined} options
+   * @param {string | undefined} own
+   * @param {string | undefined} outer
+   */
+  function inZone(options, own, outer) {
+    const zone = own || options?.timeZone || outer;
+    return zone ? { ...options, timeZone: zone } : options;
   }
 
   // Called with the inputs that move the next change. It reads only the
@@ -153,8 +168,10 @@
     round,
     minUnit,
     numeric,
-    timeZone,
+    effectiveTimeZone,
   );
+  $: effectiveLocale = locale ?? $localeContext.locale;
+  $: effectiveTimeZone = timeZone ?? $localeContext.timeZone;
   $: timestamp = toTimestamp(date);
   $: valid = !Number.isNaN(timestamp);
   $: referenceNow = now == null ? tickNow : toTimestamp(now);
@@ -163,31 +180,29 @@
   $: formatted = valid
     ? absolute
       ? getDateTimeFormatter(
-          locale,
-          timeZone
-            ? { ...absoluteFormatOptions, timeZone }
-            : absoluteFormatOptions,
+          effectiveLocale,
+          inZone(absoluteFormatOptions, timeZone, $localeContext.timeZone),
         ).format(timestamp)
       : formatRelativeTime(timestamp, {
           now: referenceNow,
-          locale,
+          locale: effectiveLocale,
           numeric,
           style,
           minUnit,
           round,
-          timeZone,
+          timeZone: effectiveTimeZone,
         })
     : "";
   // Intl writes the text for its own locale. Lay it out in that direction,
   // isolated from the page, so "1 hr. ago" does not read "hr. ago 1" on an
   // RTL page. A custom slot has no known locale, so its text picks its own.
   /** @type {"auto" | "ltr" | "rtl"} */
-  $: dir = $$slots.default ? "auto" : localeDirection(locale);
+  $: dir = $$slots.default ? "auto" : localeDirection(effectiveLocale);
   $: isoString = valid ? new Date(timestamp).toISOString() : undefined;
   $: absoluteTitle = valid
     ? getDateTimeFormatter(
-        locale,
-        timeZone ? { ...titleFormatOptions, timeZone } : titleFormatOptions,
+        effectiveLocale,
+        inZone(titleFormatOptions, timeZone, $localeContext.timeZone),
       ).format(timestamp)
     : undefined;
   // Absolute text never changes, so it needs no timer.
@@ -201,7 +216,7 @@
     minUnit,
     absoluteAfter,
     numeric,
-    timeZone,
+    effectiveTimeZone,
   );
 
   onMount(() => {

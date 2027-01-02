@@ -215,7 +215,10 @@
   import { createAnnouncerChannel } from "../utils/announcer.js";
   import { getIconContext } from "../utils/icon-context.js";
   import { createIdScope, useId } from "../utils/id-scope.js";
+  import { getLocaleContext } from "../utils/locale-context.js";
   import { toTimestamp } from "../utils/relative-time.js";
+
+  const localeContext = getLocaleContext();
 
   /** How close to the end, in pixels, still counts as being there. */
   const NEAR_END = 24;
@@ -548,8 +551,9 @@
   $: if (mounted) readClock(items);
   $: context = {
     now: now == null ? clock : toTimestamp(now),
-    locale: locale ?? (mounted ? undefined : "en"),
-    timeZone: timeZone ?? (mounted ? undefined : "UTC"),
+    locale: locale ?? $localeContext.locale ?? (mounted ? undefined : "en"),
+    timeZone:
+      timeZone ?? $localeContext.timeZone ?? (mounted ? undefined : "UTC"),
   };
 
   /** @param {ReadonlyArray<ActivityFeedComment | Event>} _items */

@@ -24,7 +24,8 @@
    */
   export let editing = false;
 
-  export let locale = "en";
+  /** @type {string | undefined} */
+  export let locale = undefined;
   export let step = 30;
   /** @type {number | undefined} */
   export let min = undefined;
@@ -65,6 +66,7 @@
   import { getIconContext } from "../utils/icon-context.js";
   import { isImeComposition } from "../utils/ime-composition.js";
   import { isOutsideClick } from "../utils/is-outside-click.js";
+  import { getLocaleContext } from "../utils/locale-context.js";
   import { menuSide } from "../utils/menu-placement.js";
   import { moveIndex } from "../utils/move-index.js";
   import { preserveFocusSelection } from "../utils/preserve-focus-selection.js";
@@ -77,6 +79,8 @@
     toMinutes,
     toValue,
   } from "./time-text.js";
+
+  const localeContext = getLocaleContext();
 
   const { Time = BuiltinTime } = getIconContext();
   const insideModal = getContext(MODAL_CONTEXT_KEY);
@@ -94,18 +98,20 @@
   /** @type {"top" | "bottom"} */
   let side = "bottom";
 
-  let text = textOf(value, locale);
+  $: effectiveLocale = locale ?? $localeContext.locale ?? "en";
+
+  let shownLocale = locale ?? $localeContext.locale ?? "en";
+  let text = textOf(value, shownLocale);
   let shownValue = value;
-  let shownLocale = locale;
   let prevAfter = after;
 
   $: follow(after);
-  $: if (value !== shownValue || locale !== shownLocale) {
+  $: if (value !== shownValue || effectiveLocale !== shownLocale) {
     // A text that isn't a time stays through a change of the language.
-    if (value !== shownValue || !unread) text = textOf(value, locale);
+    if (value !== shownValue || !unread) text = textOf(value, effectiveLocale);
     if (value !== shownValue) unread = editing = false;
     shownValue = value;
-    shownLocale = locale;
+    shownLocale = effectiveLocale;
   }
 
   $: times = open ? listTimes({ step, min, max, after }) : [];
@@ -152,9 +158,9 @@
 
   function read() {
     if (!editing) return;
-    const minutes = parseTime(text, locale);
+    const minutes = parseTime(text, effectiveLocale);
     unread = minutes === undefined && text.trim() !== "";
-    if (minutes !== undefined) write(formatTime(minutes, locale));
+    if (minutes !== undefined) write(formatTime(minutes, effectiveLocale));
     else if (!unread) write("");
     set(minutes === undefined ? "" : toValue(minutes));
   }
@@ -168,7 +174,7 @@
     const next = toValue(minutes);
     const changed = next !== value || unread;
     unread = false;
-    write(formatTime(minutes, locale));
+    write(formatTime(minutes, effectiveLocale));
     set(next);
     close();
     if (changed) notify();
@@ -216,7 +222,7 @@
     editing = true;
     moved = false;
     if (!open) return;
-    const minutes = parseTime(text, locale);
+    const minutes = parseTime(text, effectiveLocale);
     if (minutes !== undefined) highlightedIndex = Math.max(0, rowAt(minutes));
   }
 
@@ -363,7 +369,7 @@
           on:mousedown={(event) => event.preventDefault()}
           on:click={() => pick(time)}
         >
-          <bdi>{formatTime(time, locale)}</bdi>
+          <bdi>{formatTime(time, effectiveLocale)}</bdi>
           {#if after !== undefined}
             <span class:bx--time-picker__duration={true}>
               <bdi>{durationText(minutesBetween(after, time), false)}</bdi>

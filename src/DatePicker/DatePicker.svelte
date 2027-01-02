@@ -303,10 +303,10 @@
   export let initialMonth = null;
 
   /**
-   * Specify the locale.
-   * @type {string | Partial<import("./calendar-dates.js").CalendarLocale>}
+   * Specify the locale. English when unset.
+   * @type {string | Partial<import("./calendar-dates.js").CalendarLocale> | undefined}
    */
-  export let locale = "en";
+  export let locale = undefined;
 
   /**
    * Specify the first day of the week, from 0 (Sunday) to 6 (Saturday).
@@ -630,6 +630,7 @@
     getLayoutDirection,
     resolveLayoutDirection,
   } from "../utils/layout-direction.js";
+  import { getLocaleContext } from "../utils/locale-context.js";
   import { rafThrottle } from "../utils/raf-throttle.js";
   import { addPooledListener } from "../utils/window-listener-pool.js";
   import { createCalendarApi } from "./calendar-api.js";
@@ -651,6 +652,8 @@
   } from "./date-readback.js";
   import { daysInWords, freeInWords, limitInWords } from "./day-words.js";
   import { getPropWarnings, getShortWarning } from "./unsupported-options.js";
+
+  const localeContext = getLocaleContext();
 
   // The sizes in `_date-picker-calendar.scss`.
   const MONTH_WIDTH = 280;
@@ -712,7 +715,10 @@
   const inputValueTo = writable(valueTo);
   const mode = writable(datePickerType);
   const sharedDateFormat = writable(dateFormat);
-  const sharedLocale = writable(locale);
+  /**
+   * @type {import("svelte/store").Writable<string | Partial<import("./calendar-dates.js").CalendarLocale>>}
+   */
+  const sharedLocale = writable(locale ?? $localeContext.locale ?? "en");
   const sharedConjunction = writable(conjunction);
   /**
    * Typed text that can't be picked, in the first and the second input.
@@ -1354,7 +1360,7 @@
     const format = (usesDisplayFormat && displayFormat) || dateFormat;
     return engine
       ? engine.formatDate(date, format)
-      : formatWithTokens(date, format, getCalendarLocale(locale));
+      : formatWithTokens(date, format, getCalendarLocale(effectiveLocale));
   }
 
   /** @param {NonNullable<import("./calendar.js").UnreadText["closed"]>} closed */
@@ -1363,13 +1369,13 @@
       const { reason, next } = closed;
       return disabledDateText(
         reason,
-        next && freeInWords(next, datePickerType, locale),
+        next && freeInWords(next, datePickerType, effectiveLocale),
       );
     }
     const { min, max } = closed;
     return dateLimitsText(
-      min && limitInWords(min, datePickerType, locale),
-      max && limitInWords(max, datePickerType, locale),
+      min && limitInWords(min, datePickerType, effectiveLocale),
+      max && limitInWords(max, datePickerType, effectiveLocale),
     );
   }
 
@@ -1573,8 +1579,8 @@
   async function initCalendar(options) {
     if (engine) {
       applyBounds();
-      applyOptionIfChanged("locale", locale);
-      applyOptionIfChanged("firstDayOfWeek", firstDayOfWeek);
+      applyOptionIfChanged("locale", effectiveLocale);
+      applyOptionIfChanged("firstDayOfWeek", effectiveFirstDay);
       applyOptionIfChanged("dateFormat", dateFormat);
       applyDisabledDates();
       applyEnabledDates();
@@ -1820,7 +1826,9 @@
   });
 
   $: sharedDateFormat.set(dateFormat);
-  $: sharedLocale.set(locale);
+  $: effectiveLocale = locale ?? $localeContext.locale ?? "en";
+  $: effectiveFirstDay = firstDayOfWeek ?? $localeContext.firstDayOfWeek;
+  $: sharedLocale.set(effectiveLocale);
   $: sharedConjunction.set(conjunction);
   // Repaint a pending range's window when the limits change.
   $: if (
@@ -1860,7 +1868,7 @@
         (readBack === "always" && hasDay(dateFormat)))
       ? createReadBack({
           dateFormat,
-          locale,
+          locale: effectiveLocale,
           parseDate,
           readTyped: engine?.readTyped,
           always: readBack === "always",
@@ -1934,7 +1942,7 @@
   $: if ($hasCalendar && inputRef && calendarEpoch >= 0) {
     initCalendar({
       dateFormat,
-      locale,
+      locale: effectiveLocale,
       maxDate,
       minDate,
       // default to static: true so the
@@ -1951,7 +1959,9 @@
       ...(inline && { inline: true }),
       ...(weekNumbers && { weekNumbers: true }),
       ...(monthSelect && { monthSelect: true }),
-      ...(firstDayOfWeek !== undefined && { firstDayOfWeek }),
+      ...(effectiveFirstDay !== undefined && {
+        firstDayOfWeek: effectiveFirstDay,
+      }),
     }).catch((error) => {
       console.error(error);
     });
@@ -2015,7 +2025,7 @@
       ? describeDay(engine, lineDay, [
           dayNote,
           dayDescription,
-          locale,
+          effectiveLocale,
           rulesEpoch,
         ])
       : "";
@@ -2039,7 +2049,7 @@
     }
     const { reason, from, to } = closed;
     return from && to && dayTime(from) !== dayTime(to)
-      ? `${reason}, ${daysInWords(from, to, locale)}`
+      ? `${reason}, ${daysInWords(from, to, effectiveLocale)}`
       : reason;
   }
 

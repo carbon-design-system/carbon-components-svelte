@@ -182,6 +182,7 @@
   import { createAnnouncerChannel } from "../utils/announcer.js";
   import { splitAriaNaming } from "../utils/aria-naming.js";
   import { useId } from "../utils/id-scope.js";
+  import { getLocaleContext } from "../utils/locale-context.js";
   import { toTimestamp } from "../utils/relative-time.js";
   import {
     buildTimeline,
@@ -189,6 +190,8 @@
     defaultStatusDescription,
   } from "../utils/timeline.js";
   import TimelineItem from "./TimelineItem.svelte";
+
+  const localeContext = getLocaleContext();
 
   /** @type {Intl.DateTimeFormatOptions} */
   const TIME_OF_DAY = { timeStyle: "short" };
@@ -269,8 +272,12 @@
   // The server and the first client render know no clock, locale or zone of
   // the browser: they print "en" and UTC, with dates for headings and no
   // relative time. Once mounted, the browser's values take over.
-  $: language = locale ?? (mounted ? undefined : "en");
-  $: zone = timeZone ?? (mounted ? undefined : "UTC");
+  $: language = locale ?? $localeContext.locale ?? (mounted ? undefined : "en");
+  // A zone in `timeFormat` goes before the one of the app.
+  $: zone =
+    timeZone ??
+    (timeFormat?.timeZone ? undefined : $localeContext.timeZone) ??
+    (mounted ? undefined : "UTC");
   $: referenceNow = now == null ? clock : toTimestamp(now);
   $: timeline = buildTimeline(items, {
     order,

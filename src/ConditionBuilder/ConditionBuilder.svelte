@@ -57,9 +57,10 @@
 
   /**
    * Specify a BCP 47 locale for numbers, dates, times and lists.
-   * @type {string}
+   * American English when unset.
+   * @type {string | undefined}
    */
-  export let locale = "en-US";
+  export let locale = undefined;
 
   /** Default translation ids */
   export const translationIds = /** @type {const} */ ({
@@ -127,6 +128,7 @@
   import { captureFocusTarget } from "../utils/focus-handoff.js";
   import { focusQuietly } from "../utils/focus.js";
   import { createIdScope, useId } from "../utils/id-scope.js";
+  import { getLocaleContext } from "../utils/locale-context.js";
   import { getTranslateContext } from "../utils/translate-context.js";
   import ConditionBuilderGroup from "./ConditionBuilderGroup.svelte";
   import ConditionBuilderMatch from "./ConditionBuilderMatch.svelte";
@@ -144,6 +146,8 @@
     lazyConditionDate,
     lazyConditionItems,
   } from "./lazy-condition-fields.js";
+
+  const localeContext = getLocaleContext();
 
   const LINE = ".bx--condition-builder__condition";
   const REMOVE = ".bx--condition-builder__remove button";
@@ -196,13 +200,15 @@
   $: keys = itemKeys.sync(value);
   // Each edit tries a failed load again.
   $: if (value) loadFields(fields);
+  $: effectiveLocale = locale ?? $localeContext.locale ?? "en-US";
   $: hasLongTimes =
-    fields.some(({ type }) => type === "timeRange") && hasDayPeriod(locale);
+    fields.some(({ type }) => type === "timeRange") &&
+    hasDayPeriod(effectiveLocale);
   $: settings = {
     id,
     fields,
     fieldsById: new Map(fields.map((field) => [field.id, field])),
-    locale,
+    locale: effectiveLocale,
     maxDepth,
     disabled,
     readonly,

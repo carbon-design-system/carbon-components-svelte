@@ -205,6 +205,7 @@
   } from "../utils/inline-direction.js";
   import { getDateTimeFormatter } from "../utils/intl-formatter-cache.js";
   import { getLayoutDirection } from "../utils/layout-direction.js";
+  import { getLocaleContext } from "../utils/locale-context.js";
   import { edgeSpeed, pressDrag } from "../utils/press-drag.js";
   import {
     endAfter,
@@ -222,6 +223,8 @@
   } from "../utils/schedule.js";
   import { observeResize } from "../utils/shared-observer.js";
   import { getTranslateContext } from "../utils/translate-context.js";
+
+  const localeContext = getLocaleContext();
 
   const { WarningFilled = BuiltinWarningFilled } = getIconContext();
   const translate = getTranslateContext();
@@ -277,10 +280,11 @@
 
   $: plan = toPieces(spans);
   $: shownTicks = ticks ?? planTicks(plan);
+  $: effectiveLocale = locale ?? $localeContext.locale;
   $: formatTime =
     format ??
     ((/** @type {number} */ time) =>
-      getDateTimeFormatter(locale, {
+      getDateTimeFormatter(effectiveLocale, {
         hour: "2-digit",
         minute: "2-digit",
         timeZone: "UTC",

@@ -110,9 +110,10 @@
 
   /**
    * Specify the locale the time is written in with `parse`, such as
-   * "2:30 PM" in `"en"` and "14:30" in `"de"`.
+   * "2:30 PM" in `"en"` and "14:30" in `"de"`. English when unset.
+   * @type {string | undefined}
    */
-  export let locale = "en";
+  export let locale = undefined;
 
   /** Specify the minutes between two times of the list, with `parse` */
   export let step = 30;
@@ -196,6 +197,7 @@
   import { holdDuringPress } from "../utils/hold-during-press.js";
   import { getIconContext } from "../utils/icon-context.js";
   import { createIdScope, useId } from "../utils/id-scope.js";
+  import { getLocaleContext } from "../utils/locale-context.js";
   import { preserveFocusSelection } from "../utils/preserve-focus-selection.js";
   import { requiredInvalid } from "../utils/required-invalid.js";
   import { normalizeFieldSize } from "../utils/size-aliases.js";
@@ -207,6 +209,8 @@
     minutesBetween,
     toMinutes,
   } from "./time-text.js";
+
+  const localeContext = getLocaleContext();
 
   const {
     WarningAltFilled = BuiltinWarningAltFilled,
@@ -259,6 +263,7 @@
 
   let unread = false;
   let editing = false;
+  $: effectiveLocale = locale ?? $localeContext.locale ?? "en";
   $: minutes = parse ? toMinutes(value) : undefined;
   $: minMinutes = toMinutes(min);
   $: maxMinutes = toMinutes(max);
@@ -267,18 +272,19 @@
     !parse || editing
       ? ""
       : unread
-        ? (parseInvalidText ?? `Enter a time like ${formatTime(570, locale)}`)
+        ? (parseInvalidText ??
+          `Enter a time like ${formatTime(570, effectiveLocale)}`)
         : minutes === undefined || isInRange(minutes, minMinutes, maxMinutes)
           ? ""
           : rangeInvalidText({
               min:
                 minMinutes === undefined
                   ? undefined
-                  : formatTime(minMinutes, locale),
+                  : formatTime(minMinutes, effectiveLocale),
               max:
                 maxMinutes === undefined
                   ? undefined
-                  : formatTime(maxMinutes, locale),
+                  : formatTime(maxMinutes, effectiveLocale),
             });
   $: duration =
     minutes === undefined || afterMinutes === undefined || editing
@@ -317,7 +323,7 @@
     ...controlProps,
     id,
     name,
-    locale,
+    locale: effectiveLocale,
     step,
     min: minMinutes,
     max: maxMinutes,
@@ -330,7 +336,7 @@
     readonly,
     required,
     selectTextOnFocus,
-    placeholder: $$props.placeholder ?? formatTime(540, locale),
+    placeholder: $$props.placeholder ?? formatTime(540, effectiveLocale),
     customValidity: parseError,
     onBlocked: handleBlocked,
     "data-invalid": showInvalid || undefined,

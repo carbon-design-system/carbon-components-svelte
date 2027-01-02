@@ -86,12 +86,15 @@
   import IconIndicator from "../IconIndicator/IconIndicator.svelte";
   import RelativeTime from "../RelativeTime/RelativeTime.svelte";
   import { getDateTimeFormatter } from "../utils/intl-formatter-cache.js";
+  import { getLocaleContext } from "../utils/locale-context.js";
   import { localeDirection } from "../utils/locale-direction.js";
   import { toTimestamp } from "../utils/relative-time.js";
   import {
     defaultStatusDescription,
     isWithinRelative,
   } from "../utils/timeline.js";
+
+  const localeContext = getLocaleContext();
 
   /** @type {Record<TimelineStatus, "succeeded" | "caution-minor" | "failed" | "informative" | "in-progress">} */
   const KINDS = {
@@ -115,8 +118,12 @@
     mounted = true;
   });
 
-  $: language = locale ?? (mounted ? undefined : "en");
-  $: zone = timeZone ?? (mounted ? undefined : "UTC");
+  $: language = locale ?? $localeContext.locale ?? (mounted ? undefined : "en");
+  // A zone in `timeFormat` goes before the one of the app.
+  $: zone =
+    timeZone ??
+    (timeFormat?.timeZone ? undefined : $localeContext.timeZone) ??
+    (mounted ? undefined : "UTC");
   $: reference = now == null ? clock : toTimestamp(now);
   $: timestamp = toTimestamp(time);
   $: valid = !Number.isNaN(timestamp);

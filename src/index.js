@@ -531,6 +531,7 @@ export { getLayoutDirection } from "./utils/layout-direction.js";
 export { linkSegments } from "./utils/link-segments.js";
 export { createMarkdownParser, parseMarkdown } from "./Markdown/markdown.js";
 export { linkify } from "./utils/linkify.js";
+export { getLocaleContext, setLocaleContext } from "./utils/locale-context.js";
 export { matchWords } from "./utils/match-words.js";
 export { createOutbox } from "./utils/outbox.js";
 export { preserveFocusSelection } from "./utils/preserve-focus-selection.js";

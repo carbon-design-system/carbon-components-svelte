@@ -136,6 +136,9 @@
   import { initialFocus } from "../utils/focus.js";
   import { useId } from "../utils/id-scope.js";
   import { getDateTimeFormatter } from "../utils/intl-formatter-cache.js";
+  import { getLocaleContext } from "../utils/locale-context.js";
+
+  const localeContext = getLocaleContext();
 
   const dispatch = createEventDispatcher();
   const announcer = createAnnouncerChannel(() => ref);
@@ -152,12 +155,13 @@
   $: if (status !== "active") shown = $timer;
   $: ended = shown?.status === "expired";
   $: endsAt = shown?.expiresAt ?? undefined;
+  $: effectiveLocale = locale ?? $localeContext.locale;
   $: idleTime = shown?.idleFor
     ? formatDuration(shown.idleFor, ["hour", "minute", "second"], {
-        locale: locale ?? "en",
+        locale: effectiveLocale ?? "en",
       })
     : undefined;
-  $: endedText = endedDescription(formatEnd(endsAt, locale));
+  $: endedText = endedDescription(formatEnd(endsAt, effectiveLocale));
   $: if (mounted) watch(timer);
   $: if (mounted) follow(status, $timer?.expiresAt);
 

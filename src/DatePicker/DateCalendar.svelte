@@ -9,6 +9,7 @@
     getLayoutDirection,
     resolveLayoutDirection,
   } from "../utils/layout-direction.js";
+  import { getLocaleContext } from "../utils/locale-context.js";
   import {
     compareDays,
     formatMonthYear,
@@ -16,6 +17,8 @@
     isoWeek,
   } from "./calendar-dates.js";
   import { dayClassName, dayState, toNote } from "./day-state.js";
+
+  const localeContext = getLocaleContext();
 
   /**
    * The picked date.
@@ -79,9 +82,10 @@
 
   /**
    * A language tag such as `"de"`, or a partial locale object.
-   * @type {string | Partial<import("./calendar-dates.js").CalendarLocale>}
+   * English when unset.
+   * @type {string | Partial<import("./calendar-dates.js").CalendarLocale> | undefined}
    */
-  export let locale = "en";
+  export let locale = undefined;
 
   /**
    * First day of the week, 0 (Sunday) to 6 (Saturday). Defaults to the
@@ -111,11 +115,13 @@
   /** The day that takes Tab focus in the grid. */
   let focusTarget = value ?? today;
 
-  $: l10n = getCalendarLocale(locale);
-  $: firstDay = firstDayOfWeek ?? l10n.firstDayOfWeek;
+  $: effectiveLocale = locale ?? $localeContext.locale ?? "en";
+  $: effectiveFirstDay = firstDayOfWeek ?? $localeContext.firstDayOfWeek;
+  $: l10n = getCalendarLocale(effectiveLocale);
+  $: firstDay = effectiveFirstDay ?? l10n.firstDayOfWeek;
   $: year = month.getFullYear();
   $: monthIndex = month.getMonth();
-  $: heading = formatMonthYear(month, locale, l10n.months.longhand);
+  $: heading = formatMonthYear(month, effectiveLocale, l10n.months.longhand);
   $: weekdayLabels = [
     ...l10n.weekdays.shorthand.slice(firstDay),
     ...l10n.weekdays.shorthand.slice(0, firstDay),

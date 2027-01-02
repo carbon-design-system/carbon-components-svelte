@@ -101,6 +101,13 @@ export const TRANSLATE_CONTEXT_KEY = "carbon:translate";
 export const ICON_CONTEXT_KEY = "carbon:icons";
 
 /**
+ * Set by `setLocaleContext` to a readable store; read by every component
+ * with a `locale`, `timeZone` or `firstDayOfWeek` prop, when the prop is not
+ * passed.
+ */
+export const LOCALE_CONTEXT_KEY = "carbon:locale";
+
+/**
  * Set by `Figure` to a store with the id of its title; read by a table
  * without a title of its own, for its name.
  */
