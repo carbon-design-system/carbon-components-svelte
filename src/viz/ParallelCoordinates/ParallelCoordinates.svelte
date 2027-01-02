@@ -305,9 +305,9 @@
       ...(selectable && index === selected ? [words.selected] : []),
     ].join(", "),
   );
-  $: size = `${words.size(drawn.length, measures.length)}${
+  $: size = `${words.size(drawn.length, measures.length, effectiveLocale)}${
     inside.length < drawn.length
-      ? ` ${words.inside(inside.length, drawn.length)}`
+      ? ` ${words.inside(inside.length, drawn.length, effectiveLocale)}`
       : ""
   }`;
   $: columns = [
@@ -565,6 +565,7 @@
         bottom={tall - BELOW}
         count={inside.length}
         total={drawn.length}
+        locale={effectiveLocale}
         on:change={({ detail }) => setBrushes(detail)}
       />
     {/if}

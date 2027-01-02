@@ -3,9 +3,9 @@
 
 /** The words, so an app can translate them. */
 export const LINK_WORDS = {
-  /** @param {number} names @param {number} links */
-  size: (names, links) =>
-    `${names} ${names === 1 ? "name" : "names"}, ${links} ${links === 1 ? "link" : "links"}.`,
+  /** @param {number} names @param {number} links @param {string} [locale] */
+  size: (names, links, locale) =>
+    `${names.toLocaleString(locale)} ${names === 1 ? "name" : "names"}, ${links.toLocaleString(locale)} ${links === 1 ? "link" : "links"}.`,
   /** @param {string} source @param {string} target @param {string} value */
   largest: (source, target, value) =>
     `Largest: ${source} to ${target}, ${value}.`,
@@ -23,9 +23,10 @@ export const LINK_WORDS = {
  * @param {ReadonlyArray<{ source: string; target: string; value: number }>} links
  * @param {(value: number) => string} write
  * @param {import("./describe-links.d.ts").LinkWords} words
+ * @param {string} [locale]
  */
-export function describeLinks(names, links, write, words) {
-  const size = words.size(names, links.length);
+export function describeLinks(names, links, write, words, locale) {
+  const size = words.size(names, links.length, locale);
   if (links.length < 2) return { size, summary: size };
   const largest = links.reduce((most, link) =>
     link.value > most.value ? link : most,

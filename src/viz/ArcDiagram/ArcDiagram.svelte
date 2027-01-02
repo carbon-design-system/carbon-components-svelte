@@ -278,6 +278,7 @@
       isSelected: selectable && node.id === selected,
       write,
       words,
+      locale: effectiveLocale,
     }),
   );
   $: write = (/** @type {number} */ amount) =>
@@ -294,8 +295,9 @@
         })),
     write,
     words,
+    effectiveLocale,
   );
-  $: size = words.size(graph.nodes.length, graph.links.length);
+  $: size = words.size(graph.nodes.length, graph.links.length, effectiveLocale);
   $: columns = [
     headerLabels.source ?? "From",
     headerLabels.target ?? "To",
@@ -396,7 +398,13 @@
     return {
       ...place,
       title: node.label,
-      rows: endRows(node, { directed, write, words, colorOf }),
+      rows: endRows(node, {
+        directed,
+        write,
+        words,
+        colorOf,
+        locale: effectiveLocale,
+      }),
     };
   };
 </script>

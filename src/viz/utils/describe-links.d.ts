@@ -1,6 +1,6 @@
 /** What a screen reader hears about a chart of links between names. */
 export type LinkWords = {
-  size: (names: number, links: number) => string;
+  size: (names: number, links: number, locale?: string) => string;
   largest: (source: string, target: string, value: string) => string;
   from: (list: string) => string;
   to: (list: string) => string;
@@ -17,6 +17,7 @@ export function describeLinks(
   links: ReadonlyArray<Link>,
   write: (value: number) => string,
   words: LinkWords,
+  locale?: string,
 ): { size: string; summary: string };
 
 /** A name with its amount, and what it is linked to, the largest first. */

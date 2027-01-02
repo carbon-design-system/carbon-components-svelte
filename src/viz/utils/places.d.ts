@@ -20,9 +20,9 @@ export type Place<T = any> = PlaceItem<T> & {
 
 /** What a screen reader hears about a map. */
 export type PlaceWords = {
-  size: (count: number, known: number) => string;
+  size: (count: number, known: number, locale?: string) => string;
   /** After `size`, on a map with points. */
-  points: (count: number) => string;
+  points: (count: number, locale?: string) => string;
   highest: (name: string, value: string) => string;
   lowest: (name: string, value: string) => string;
   selected: string;
@@ -51,4 +51,5 @@ export function describePlaces(
   places: ReadonlyArray<PlaceItem>,
   write: (value: number | null) => string,
   words: PlaceWords,
+  locale?: string,
 ): { size: string; summary: string };

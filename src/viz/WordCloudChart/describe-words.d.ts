@@ -1,6 +1,6 @@
 /** What a screen reader hears about a word cloud. */
 export type CloudWords = {
-  size: (words: number) => string;
+  size: (words: number, locale?: string) => string;
   largest: (words: ReadonlyArray<{ text: string; value: string }>) => string;
   selected: string;
 };
@@ -16,4 +16,5 @@ export function describeWords(
   leftOut: string,
   write: (value: number) => string,
   words: CloudWords,
+  locale?: string,
 ): { size: string; summary: string };

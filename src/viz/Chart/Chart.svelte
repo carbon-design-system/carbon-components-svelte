@@ -2026,6 +2026,7 @@
                 yValue: $scales.yValue,
                 ordered: $scales.kind !== "category" || $groups.length > 1,
                 words,
+                locale: effectiveLocale,
               })
             : "",
           ...$limits.map((limit) => sayLimit(limit, $scales, words)),
@@ -2087,6 +2088,7 @@
           stops.length,
           $scales.xLabel(stops[0]),
           $scales.xLabel(stops[stops.length - 1]),
+          effectiveLocale,
         )
       : emptyText);
 

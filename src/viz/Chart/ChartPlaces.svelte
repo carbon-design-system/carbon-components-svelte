@@ -178,18 +178,28 @@
   $: isMark = active >= firstMark;
   $: said = { ...PLACE_WORDS, ...(typeof words === "object" && words) };
   $: described = isPlain
-    ? describePlaces(drawn, (amount) => writePoint(Number(amount)), {
-        ...said,
-        size: said.points,
-      })
-    : describePlaces(places, write, {
-        ...said,
-        size: (count, known) =>
-          [
-            said.size(count, known),
-            ...(drawn.length > 0 ? [said.points(drawn.length)] : []),
-          ].join(" "),
-      });
+    ? describePlaces(
+        drawn,
+        (amount) => writePoint(Number(amount)),
+        {
+          ...said,
+          size: (count, _known, locale) => said.points(count, locale),
+        },
+        effectiveLocale,
+      )
+    : describePlaces(
+        places,
+        write,
+        {
+          ...said,
+          size: (count, known, locale) =>
+            [
+              said.size(count, known, locale),
+              ...(drawn.length > 0 ? [said.points(drawn.length, locale)] : []),
+            ].join(" "),
+        },
+        effectiveLocale,
+      );
   $: stops = targets.map(({ id, label, amount }, index) =>
     [
       amount ? `${label}: ${amount}` : label,

@@ -243,7 +243,7 @@
     x1,
   }));
   $: words = { ...SEQUENCE_WORDS, ...(typeof summary === "object" && summary) };
-  $: size = words.size(parts.length, write(tree.total));
+  $: size = words.size(parts.length, write(tree.total), effectiveLocale);
   $: largest = largestPart(tree);
   $: headers = {
     way: "Way",

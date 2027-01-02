@@ -466,8 +466,8 @@
     {
       "component": "BreakdownTree",
       "prop": "othersText",
-      "type": "(count: number) => string",
-      "default": "(count) => `${count} others`",
+      "type": "(count: number, locale?: string) => string",
+      "default": "(count, locale) => `${count.toLocaleString(locale)} others`",
       "defaultKind": "function"
     },
     {

@@ -222,7 +222,13 @@
   $: if (active >= names.length) active = -1;
   $: if (pointed >= chord.ribbons.length) pointed = -1;
   $: words = { ...LINK_WORDS, ...(typeof summary === "object" && summary) };
-  $: described = describeLinks(names.length, links, write, words);
+  $: described = describeLinks(
+    names.length,
+    links,
+    write,
+    words,
+    effectiveLocale,
+  );
   $: stops = chord.groups.map(({ name, sent }) =>
     describeEnds(
       { name, value: sent, isSelected: selectable && name === selected },

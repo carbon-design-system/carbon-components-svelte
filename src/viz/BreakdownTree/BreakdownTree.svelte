@@ -77,9 +77,11 @@
 
   /**
    * Override the text of the row with the smallest groups.
-   * @type {(count: number) => string}
+   * `locale` is the one of this component or of `setLocaleContext`.
+   * @type {(count: number, locale?: string) => string}
    */
-  export let othersText = (count) => `${count} others`;
+  export let othersText = (count, locale) =>
+    `${count.toLocaleString(locale)} others`;
 
   /** Set to `true` while the data loads */
   export let loading = false;
@@ -446,7 +448,9 @@
                   >
                     <span class:bx--viz-breakdown__others={true}>
                       <ChevronDown />
-                      <bdi>{othersText(column.others.count)}</bdi>
+                      <bdi
+                        >{othersText(column.others.count, effectiveLocale)}</bdi
+                      >
                     </span>
                     <bdi>{formatValue(column.others.total)}</bdi>
                     <span class:bx--viz-breakdown__bar={true}></span>

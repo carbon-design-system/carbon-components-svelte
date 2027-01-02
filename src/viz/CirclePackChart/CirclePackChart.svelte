@@ -241,7 +241,7 @@
     ].join(", "),
   );
   $: words = { ...PART_WORDS, ...(typeof summary === "object" && summary) };
-  $: size = words.size(circles.length, write(pack.total));
+  $: size = words.size(circles.length, write(pack.total), effectiveLocale);
   $: largest = pack.circles.reduce(
     (most, circle) => (most && most.value >= circle.value ? most : circle),
     pack.circles[0],

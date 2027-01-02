@@ -5,6 +5,7 @@ import { GRAPH_WORDS } from "../utils/graph.js";
 export const CANVAS_WORDS = {
   ...GRAPH_WORDS,
   open: "Expanded",
-  /** @param {number} count */
-  folded: (count) => `Collapsed, ${count} hidden`,
+  /** @param {number} count @param {string} [locale] */
+  folded: (count, locale) =>
+    `Collapsed, ${count.toLocaleString(locale)} hidden`,
 };

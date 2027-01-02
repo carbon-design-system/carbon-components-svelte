@@ -126,6 +126,7 @@
   export let ref = null;
 
   import { createEventDispatcher } from "svelte";
+  import { getLocaleContext } from "../../utils/locale-context.js";
   import ChartNodes from "../Chart/ChartNodes.svelte";
   import { labelWidth } from "../Chart/label-layout.js";
   import { toAccessor } from "../utils/accessor.js";
@@ -135,6 +136,7 @@
   import { DOT, layoutTree, LINE, TO_COUNT } from "./tree-geometry.js";
 
   const dispatch = createEventDispatcher();
+  const localeContext = getLocaleContext();
 
   /** Around a name that is lit. */
   const AROUND = 4;
@@ -165,7 +167,7 @@
     isAligned: type === "dendrogram",
   });
   $: words = { ...TREE_WORDS, ...(typeof summary === "object" && summary) };
-  $: described = describeTree(all, nameOf, words);
+  $: described = describeTree(all, nameOf, words, $localeContext.locale);
   $: items = nodes.map((node, i) => {
     const name = nameOf(node);
     return {

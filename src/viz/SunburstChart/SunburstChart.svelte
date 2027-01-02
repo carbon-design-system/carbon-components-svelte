@@ -271,7 +271,7 @@
   $: size =
     isBare && center
       ? `${center.label}: ${write(center.value)}`
-      : words.size(parts.length, write(tree.total));
+      : words.size(parts.length, write(tree.total), effectiveLocale);
   $: largest = largestPart(tree);
   $: headers = {
     label: "Name",

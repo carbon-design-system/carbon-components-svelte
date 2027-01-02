@@ -57,8 +57,9 @@
   /**
    * Override the words used in the accessible name: "2 runs, last 13:10 to
    * 14:00. Stuck since 14:00". `waiting` is for a wait of kind `"info"`, and
-   * `stuck` for `"error"`.
-   * @type {{ runs?: (count: number) => string; last?: string; to?: string; since?: string; waiting?: string; stuck?: string }}
+   * `stuck` for `"error"`. `locale` is the one of this component or
+   * of `setLocaleContext`.
+   * @type {{ runs?: (count: number, locale?: string) => string; last?: string; to?: string; since?: string; waiting?: string; stuck?: string }}
    */
   export let translations = {};
 
@@ -88,8 +89,13 @@
     ...(utc && { timeZone: "UTC" }),
   });
   $: words = {
-    runs: (/** @type {number} */ count) =>
-      count === 0 ? "No runs" : count === 1 ? "1 run" : `${count} runs`,
+    runs: (
+      /** @type {number} */ count,
+      /** @type {string | undefined} */ locale,
+    ) =>
+      count === 0
+        ? "No runs"
+        : `${count.toLocaleString(locale)} ${count === 1 ? "run" : "runs"}`,
     last: "last",
     to: "to",
     since: "since",
@@ -97,20 +103,23 @@
     stuck: "Stuck",
     ...translations,
   };
-  $: name = label ? `${label}: ${describe(layout, words, clock)}` : undefined;
+  $: name = label
+    ? `${label}: ${describe(layout, words, clock, effectiveLocale)}`
+    : undefined;
 
   /**
    * @param {import("../utils/run-strip.js").RunStripLayout} layout
    * @param {Required<typeof translations>} words
    * @param {Intl.DateTimeFormat} clock
+   * @param {string | undefined} locale
    */
-  function describe({ runs, waits }, words, clock) {
+  function describe({ runs, waits }, words, clock, locale) {
     const when = (/** @type {{ start: number; end: number | null }} */ part) =>
       part.end === null
         ? `${words.since} ${clock.format(part.start)}`
         : `${clock.format(part.start)} ${words.to} ${clock.format(part.end)}`;
     const lastRun = runs[runs.length - 1];
-    const count = words.runs(runs.length);
+    const count = words.runs(runs.length, locale);
     const open = waits.filter(({ end }) => end === null);
     return [
       lastRun

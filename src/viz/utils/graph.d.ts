@@ -3,9 +3,9 @@ import type { LinkWords } from "./describe-links.js";
 type Read<T> = (row: T, index: number) => unknown;
 
 export type GraphWords = LinkWords & {
-  links: (count: number) => string;
+  links: (count: number, locale?: string) => string;
   linked: (list: string) => string;
-  more: (count: number) => string;
+  more: (count: number, locale?: string) => string;
 };
 
 export const GRAPH_WORDS: GraphWords;
@@ -65,6 +65,7 @@ export type EndOptions<N, L> = {
   write: (value: number) => string;
   words: GraphWords;
   colorOf: (node: GraphNode<N, L>) => string;
+  locale?: string;
 };
 
 /** The links of a node as the rows of its tooltip. */
@@ -81,5 +82,6 @@ export function describeNode<N, L>(
     isSelected: boolean;
     write: (value: number) => string;
     words: GraphWords;
+    locale?: string;
   },
 ): string;

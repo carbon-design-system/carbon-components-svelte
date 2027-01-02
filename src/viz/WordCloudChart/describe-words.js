@@ -6,8 +6,9 @@ const NAMED = 3;
 
 /** The words, so an app can translate them. */
 export const CLOUD_WORDS = {
-  /** @param {number} words */
-  size: (words) => `${words} ${words === 1 ? "word" : "words"}.`,
+  /** @param {number} words @param {string} [locale] */
+  size: (words, locale) =>
+    `${words.toLocaleString(locale)} ${words === 1 ? "word" : "words"}.`,
   /** @param {ReadonlyArray<{ text: string; value: string }>} words */
   largest: (words) =>
     `Largest: ${words.map(({ text, value }) => `${text} ${value}`).join(", ")}.`,
@@ -22,9 +23,10 @@ export const CLOUD_WORDS = {
  * @param {string} leftOut
  * @param {(value: number) => string} write
  * @param {import("./describe-words.d.ts").CloudWords} words
+ * @param {string} [locale]
  */
-export function describeWords(all, leftOut, write, words) {
-  const size = words.size(all.length);
+export function describeWords(all, leftOut, write, words, locale) {
+  const size = words.size(all.length, locale);
   const largest = all
     .slice(0, NAMED)
     .map(({ text, value }) => ({ text, value: write(value) }));
