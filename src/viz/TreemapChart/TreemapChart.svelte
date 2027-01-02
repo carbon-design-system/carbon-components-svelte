@@ -265,7 +265,7 @@
     };
   });
   $: words = { ...PART_WORDS, ...(typeof summary === "object" && summary) };
-  $: size = words.size(blocks.length, write(map.total));
+  $: size = words.size(blocks.length, write(map.total), effectiveLocale);
   $: largest = map.blocks.reduce(
     (most, block) => (most && most.value >= block.value ? most : block),
     map.blocks[0],

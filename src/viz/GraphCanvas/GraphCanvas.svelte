@@ -201,6 +201,7 @@
   import BuiltinZoomIn from "../../icons/ZoomIn.svelte";
   import BuiltinZoomOut from "../../icons/ZoomOut.svelte";
   import { getIconContext } from "../../utils/icon-context.js";
+  import { getLocaleContext } from "../../utils/locale-context.js";
   import ChartFrame from "../Chart/ChartFrame.svelte";
   import { labelWidth } from "../Chart/label-layout.js";
   import { toAccessor } from "../utils/accessor.js";
@@ -226,6 +227,7 @@
 
   const dispatch = createEventDispatcher();
   const pageColors = getPageColors();
+  const localeContext = getLocaleContext();
   const {
     FitToScreen = BuiltinFitToScreen,
     ZoomIn = BuiltinZoomIn,
@@ -350,16 +352,21 @@
           isSelected: selectable && node.id === selected,
           write: () => "",
           words,
+          locale: $localeContext.locale,
         },
       ),
       ...(node.isFolded
-        ? [words.folded(node.hidden)]
+        ? [words.folded(node.hidden, $localeContext.locale)]
         : node.under > 0
           ? [words.open]
           : []),
     ].join(". ");
   });
-  $: summed = words.size(graph.nodes.length, graph.links.length);
+  $: summed = words.size(
+    graph.nodes.length,
+    graph.links.length,
+    $localeContext.locale,
+  );
   $: labels = {
     zoomIn: "Zoom in",
     zoomOut: "Zoom out",

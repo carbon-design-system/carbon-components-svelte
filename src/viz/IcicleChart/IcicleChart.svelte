@@ -288,7 +288,7 @@
             .name === "",
       ));
   $: words = { ...PART_WORDS, ...(typeof summary === "object" && summary) };
-  $: size = words.size(blocks.length, write(tree.total));
+  $: size = words.size(blocks.length, write(tree.total), effectiveLocale);
   $: largest = largestPart(tree);
   $: headers = {
     label: "Name",

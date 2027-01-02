@@ -160,6 +160,7 @@
   export let ref = null;
 
   import { createEventDispatcher } from "svelte";
+  import { getLocaleContext } from "../../utils/locale-context.js";
   import ChartNodes from "../Chart/ChartNodes.svelte";
   import { fitLabel, labelWidth } from "../Chart/label-layout.js";
   import { toAccessor } from "../utils/accessor.js";
@@ -176,6 +177,7 @@
   import { CARD_HEIGHT, layoutOrg, LOW_CARD_HEIGHT } from "./org-geometry.js";
 
   const dispatch = createEventDispatcher();
+  const localeContext = getLocaleContext();
   const pageColors = getPageColors();
 
   const PADDING = 12;
@@ -226,7 +228,7 @@
     compact,
   });
   $: words = { ...ORG_WORDS, ...(typeof summary === "object" && summary) };
-  $: described = describeTree(all, nameOf, words);
+  $: described = describeTree(all, nameOf, words, $localeContext.locale);
   $: headers = {
     label: "Name",
     sublabel: "Job",
@@ -262,7 +264,7 @@
         job,
         team,
         manager ? words.reportsTo(manager) : "",
-        node.count > 0 ? words.reports(node.count) : "",
+        node.count > 0 ? words.reports(node.count, $localeContext.locale) : "",
       ].filter(Boolean),
       whole:
         text.name === name && text.job === job

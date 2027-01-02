@@ -261,7 +261,13 @@
   $: if (active >= flow.nodes.length) active = -1;
   $: if (pointed >= flow.links.length) pointed = -1;
   $: words = { ...LINK_WORDS, ...(typeof summary === "object" && summary) };
-  $: described = describeLinks(flow.nodes.length, links, write, words);
+  $: described = describeLinks(
+    flow.nodes.length,
+    links,
+    write,
+    words,
+    effectiveLocale,
+  );
   $: stops = flow.nodes.map(({ name, value: amount }) =>
     describeEnds(
       { name, value: amount, isSelected: selectable && name === selected },

@@ -360,7 +360,12 @@
   );
   $: words = typeof summary === "object" ? summary : undefined;
   $: said = summary
-    ? describeChart(horizon.series, { xLabel: writeX, yValue: write, words })
+    ? describeChart(horizon.series, {
+        xLabel: writeX,
+        yValue: write,
+        words,
+        locale: effectiveLocale,
+      })
     : "";
   $: size =
     horizon.xs.length > 0
@@ -369,6 +374,7 @@
           horizon.xs.length,
           writeX(horizon.domain[0]),
           writeX(horizon.domain[1]),
+          effectiveLocale,
         )
       : "";
   $: columns = [

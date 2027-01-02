@@ -3,9 +3,9 @@
 
 /** The words, so an app can translate them. */
 export const PART_WORDS = {
-  /** @param {number} count @param {string} total */
-  size: (count, total) =>
-    `${count} ${count === 1 ? "part" : "parts"}, ${total} in all.`,
+  /** @param {number} count @param {string} total @param {string} [locale] */
+  size: (count, total, locale) =>
+    `${count.toLocaleString(locale)} ${count === 1 ? "part" : "parts"}, ${total} in all.`,
   /** @param {string} name @param {string} value */
   largest: (name, value) => `Largest: ${name}, ${value}.`,
   selected: "selected",
@@ -13,9 +13,9 @@ export const PART_WORDS = {
 
 /** The same for a chart of the ways that people take. */
 export const SEQUENCE_WORDS = {
-  /** @param {number} count @param {string} total */
-  size: (count, total) =>
-    `${count} ${count === 1 ? "step" : "steps"}, ${total} in all.`,
+  /** @param {number} count @param {string} total @param {string} [locale] */
+  size: (count, total, locale) =>
+    `${count.toLocaleString(locale)} ${count === 1 ? "step" : "steps"}, ${total} in all.`,
   /** @param {string} name @param {string} value */
   largest: (name, value) => `Most start at ${name}, ${value}.`,
   selected: "selected",

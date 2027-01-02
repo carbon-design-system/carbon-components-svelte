@@ -4,11 +4,12 @@ import { heatColor, isPale, rampDomain } from "./heat-grid.js";
 
 /** The words, so an app can translate them. */
 export const PLACE_WORDS = {
-  /** @param {number} count @param {number} known */
-  size: (count, known) =>
-    `${count} ${count === 1 ? "region" : "regions"}, ${known} with a value.`,
-  /** @param {number} count */
-  points: (count) => `${count} ${count === 1 ? "point" : "points"}.`,
+  /** @param {number} count @param {number} known @param {string} [locale] */
+  size: (count, known, locale) =>
+    `${count.toLocaleString(locale)} ${count === 1 ? "region" : "regions"}, ${known.toLocaleString(locale)} with a value.`,
+  /** @param {number} count @param {string} [locale] */
+  points: (count, locale) =>
+    `${count.toLocaleString(locale)} ${count === 1 ? "point" : "points"}.`,
   /** @param {string} name @param {string} value */
   highest: (name, value) => `Highest: ${name}, ${value}.`,
   /** @param {string} name @param {string} value */
@@ -70,12 +71,13 @@ export function colorPlaces(regions, rows, options) {
  * @param {ReadonlyArray<import("./places.d.ts").PlaceItem>} places
  * @param {(value: number | null) => string} write
  * @param {import("./places.d.ts").PlaceWords} words
+ * @param {string} [locale]
  */
-export function describePlaces(places, write, words) {
+export function describePlaces(places, write, words, locale) {
   const known = places
     .filter((place) => place.value !== null)
     .sort((a, b) => Number(b.value) - Number(a.value));
-  const size = words.size(places.length, known.length);
+  const size = words.size(places.length, known.length, locale);
   const lowest = known[known.length - 1];
   return {
     size,

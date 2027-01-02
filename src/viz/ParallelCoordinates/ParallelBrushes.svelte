@@ -36,6 +36,9 @@
   /** How many rows there are. */
   export let total = 0;
 
+  /** @type {string | undefined} */
+  export let locale = undefined;
+
   import { createEventDispatcher } from "svelte";
   import { brushStep, moveEnd } from "./parallel-geometry.js";
 
@@ -220,7 +223,7 @@
         aria-valuenow={value}
         aria-valuetext={[
           write(axis, value),
-          ...(count < total ? [words.inside(count, total)] : []),
+          ...(count < total ? [words.inside(count, total, locale)] : []),
         ].join(". ")}
         style:left="{leftOf(x, WIDTH)}px"
         style:top="{y - height}px"

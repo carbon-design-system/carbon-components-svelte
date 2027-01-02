@@ -1,6 +1,12 @@
 /** The words of a chart's summary. */
 export type SummaryWords = {
-  size: (series: number, points: number, from: string, to: string) => string;
+  size: (
+    series: number,
+    points: number,
+    from: string,
+    to: string,
+    locale?: string,
+  ) => string;
   change: (from: string, to: string, part: number) => string;
   highest: (value: string, at: string) => string;
   lowest: (value: string, at: string) => string;
@@ -30,5 +36,6 @@ export function describeChart(
     yValue: (y: number) => string;
     ordered?: boolean;
     words?: Partial<SummaryWords>;
+    locale?: string;
   },
 ): string;

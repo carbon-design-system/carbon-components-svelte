@@ -5,12 +5,13 @@ import { sumLinks } from "./sum-links.js";
 /** The words for a screen reader, so an app can translate them. */
 export const GRAPH_WORDS = {
   ...LINK_WORDS,
-  /** @param {number} count */
-  links: (count) => `${count} ${count === 1 ? "link" : "links"}`,
+  /** @param {number} count @param {string} [locale] */
+  links: (count, locale) =>
+    `${count.toLocaleString(locale)} ${count === 1 ? "link" : "links"}`,
   /** @param {string} list */
   linked: (list) => `Linked to ${list}`,
-  /** @param {number} count */
-  more: (count) => `${count} more`,
+  /** @param {number} count @param {string} [locale] */
+  more: (count, locale) => `${count.toLocaleString(locale)} more`,
 };
 
 /** How many links of a node are listed. */
@@ -119,7 +120,7 @@ function listEnds(node) {
  * @param {import("./graph.d.ts").GraphNode<N, L>} node
  * @param {import("./graph.d.ts").EndOptions<N, L>} options
  */
-export function endRows(node, { directed, write, words, colorOf }) {
+export function endRows(node, { directed, write, words, colorOf, locale }) {
   const ends = listEnds(node);
   const labels = ends.map(({ isOut, other }) =>
     directed ? `${isOut ? "→" : "←"} ${other.label}` : other.label,
@@ -134,7 +135,7 @@ export function endRows(node, { directed, write, words, colorOf }) {
     };
   });
   return ends.length > MOST
-    ? [...rows, { label: words.more(ends.length - MOST), value: "" }]
+    ? [...rows, { label: words.more(ends.length - MOST, locale), value: "" }]
     : rows;
 }
 
@@ -144,9 +145,12 @@ export function endRows(node, { directed, write, words, colorOf }) {
  * @template N
  * @template L
  * @param {import("./graph.d.ts").GraphNode<N, L>} node
- * @param {{ directed: boolean; isSelected: boolean; write: (value: number) => string; words: import("./graph.d.ts").GraphWords }} options
+ * @param {{ directed: boolean; isSelected: boolean; write: (value: number) => string; words: import("./graph.d.ts").GraphWords; locale?: string }} options
  */
-export function describeNode(node, { directed, isSelected, write, words }) {
+export function describeNode(
+  node,
+  { directed, isSelected, write, words, locale },
+) {
   const ends = listEnds(node);
   /** @param {typeof ends} list */
   const join = (list) =>
@@ -154,7 +158,7 @@ export function describeNode(node, { directed, isSelected, write, words }) {
       ...list
         .slice(0, MOST)
         .map(({ other, value }) => `${other.label} ${write(value)}`.trim()),
-      ...(list.length > MOST ? [words.more(list.length - MOST)] : []),
+      ...(list.length > MOST ? [words.more(list.length - MOST, locale)] : []),
     ].join(", ");
   const incoming = join(ends.filter(({ isOut }) => !isOut));
   const outgoing = join(ends.filter(({ isOut }) => isOut));
@@ -169,7 +173,7 @@ export function describeNode(node, { directed, isSelected, write, words }) {
   const head = [
     node.label,
     ...(node.group ? [node.group] : []),
-    words.links(ends.length),
+    words.links(ends.length, locale),
     ...(isSelected ? [words.selected] : []),
   ].join(", ");
   return [head, ...lists].join(". ");

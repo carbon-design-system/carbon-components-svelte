@@ -3,9 +3,9 @@
 
 /** The words, so an app can translate them. */
 export const SUMMARY_WORDS = {
-  /** @param {number} series @param {number} points @param {string} from @param {string} to */
-  size: (series, points, from, to) =>
-    `${series > 1 ? `${series} series, ` : ""}${points} points, ${from} to ${to}.`,
+  /** @param {number} series @param {number} points @param {string} from @param {string} to @param {string} [locale] */
+  size: (series, points, from, to, locale) =>
+    `${series > 1 ? `${series.toLocaleString(locale)} series, ` : ""}${points.toLocaleString(locale)} points, ${from} to ${to}.`,
   /** @param {string} from @param {string} to @param {number} part */
   change: (from, to, part) =>
     `From ${from} to ${to}${Number.isFinite(part) && Math.abs(part) >= 0.005 ? `, ${part > 0 ? "up" : "down"} ${Math.round(Math.abs(part) * 100)}%` : ""}.`,
@@ -47,13 +47,13 @@ export function replaceSummary(say, sentences) {
 
 /**
  * @param {ReadonlyArray<{ key: string | number; hidden?: boolean; xs: ArrayLike<number>; ys: ArrayLike<number> }>} groups
- * @param {{ xLabel: (x: number) => string; yValue: (y: number) => string; ordered?: boolean; words?: Partial<typeof SUMMARY_WORDS> }} options
+ * @param {{ xLabel: (x: number) => string; yValue: (y: number) => string; ordered?: boolean; words?: Partial<typeof SUMMARY_WORDS>; locale?: string }} options
  *   `ordered`: whether the x values have an order, as time has and names have not.
  * @returns {string}
  */
 export function describeChart(
   groups,
-  { xLabel, yValue, ordered = true, words },
+  { xLabel, yValue, ordered = true, words, locale },
 ) {
   const say = { ...SUMMARY_WORDS, ...words };
   const series = groups
@@ -75,6 +75,7 @@ export function describeChart(
       count,
       xLabel(first[0].x),
       xLabel(first[first.length - 1].x),
+      locale,
     ),
   );
 

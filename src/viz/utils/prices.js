@@ -19,8 +19,8 @@ const LABELS = {
 
 /** @type {Pick<import("./describe.d.ts").SummaryWords, "size">} */
 const WORDS = {
-  size: (_series, count, from, to) =>
-    `${count} ${count === 1 ? "period" : "periods"}, ${from === to ? from : `${from} to ${to}`}.`,
+  size: (_series, count, from, to, locale) =>
+    `${count.toLocaleString(locale)} ${count === 1 ? "period" : "periods"}, ${from === to ? from : `${from} to ${to}`}.`,
 };
 
 /** @param {number | null | undefined} value */

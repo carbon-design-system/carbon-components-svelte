@@ -99,10 +99,11 @@
   /**
    * Specify the text below the chart when some words have no room, or are past
    * `maxWords`. The data table has them.
-   * @type {(count: number) => string}
+   * `locale` is the one of this component or of `setLocaleContext`.
+   * @type {(count: number, locale?: string) => string}
    */
-  export let leftOutLabel = (count) =>
-    `${count} ${count === 1 ? "word" : "words"} not shown`;
+  export let leftOutLabel = (count, locale) =>
+    `${count.toLocaleString(locale)} ${count === 1 ? "word" : "words"} not shown`;
 
   /** Set to `true` to make words selectable */
   export let selectable = false;
@@ -225,12 +226,12 @@
     widthOf,
   });
   $: missing = words.length - placed.length;
-  $: leftOut = missing > 0 ? leftOutLabel(missing) : "";
+  $: leftOut = missing > 0 ? leftOutLabel(missing, effectiveLocale) : "";
   // A word can go while the pointer is on it.
   $: if (active >= placed.length) active = -1;
   $: write = resolveFormat(format, effectiveLocale);
   $: said = { ...CLOUD_WORDS, ...(typeof summary === "object" && summary) };
-  $: described = describeWords(words, leftOut, write, said);
+  $: described = describeWords(words, leftOut, write, said, effectiveLocale);
   $: wordOf = (/** @type {number} */ index) => words[placed[index].index];
   $: stops = placed.map((_, i) => {
     const { text, value: amount, group: key } = wordOf(i);
