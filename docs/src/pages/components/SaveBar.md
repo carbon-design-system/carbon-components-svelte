@@ -75,8 +75,8 @@ Set `countText`, `saveText`, `discardText`, `undoText` and the other texts, and 
 <SaveBar
   {form}
   locale="de"
-  countText={(count) =>
-    count === 1 ? "1 Änderung" : `${count} Änderungen`}
+  countText={(count, locale) =>
+    `${count.toLocaleString(locale)} ${count === 1 ? "Änderung" : "Änderungen"}`}
   saveText="Speichern"
   savingText="Wird gespeichert"
   savedText="Gespeichert"

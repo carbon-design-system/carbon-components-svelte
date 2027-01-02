@@ -27,7 +27,7 @@ With `required`, the form isn't sent without a file, and the field shows `requir
 
 `accept`, `minFileSize`, `maxFileSize`, `maxFiles`, `preventDuplicate` and `validateFiles` decide which files are added. The field names each file that isn't, and says what works instead: "orders.pdf can't be added. Use PEM or CRT." The `rejected` event has the files and the reasons.
 
-Set `rejectedText` for your own words or language. It gets the files with the same reason, the reason and the limits.
+Set `rejectedText` for your own words or language. It gets the files with the same reason, the reason, the limits and the locale of `setLocaleContext`.
 
 A browser and a person can both get around these checks. Check the file on the server too.
 
