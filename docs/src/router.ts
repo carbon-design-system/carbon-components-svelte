@@ -239,7 +239,39 @@ export function startRouter() {
   };
 }
 
+const SETTLE_TIME = 2000;
+const INPUTS = ["wheel", "touchstart", "pointerdown", "keydown"] as const;
+
+let stopHolding = () => {};
+
+/**
+ * Lazy content near the target mounts after the scroll, and can be taller
+ * than the height kept for it. Scrolls again when the page's height changes,
+ * until the reader does something.
+ */
 export function restoreScroll() {
+  stopHolding();
+  scrollToTarget();
+  if (!scrollsAwayFromTop()) return;
+  const observer = new ResizeObserver(scrollToTarget);
+  observer.observe(document.body);
+  const holding = new AbortController();
+  const timer = setTimeout(() => stopHolding(), SETTLE_TIME);
+  stopHolding = () => {
+    clearTimeout(timer);
+    observer.disconnect();
+    holding.abort();
+  };
+  for (const type of INPUTS) {
+    window.addEventListener(type, () => stopHolding(), {
+      capture: true,
+      passive: true,
+      signal: holding.signal,
+    });
+  }
+}
+
+function scrollToTarget() {
   const { hash } = get(location);
   const target =
     hash && document.getElementById(decodeURIComponent(hash.slice(1)));
