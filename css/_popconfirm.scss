@@ -77,13 +77,6 @@
     margin-block-start: $carbon--spacing-03;
     column-gap: $carbon--spacing-03;
   }
-
-  // A finger needs more than the 32px small button.
-  @media (pointer: coarse) {
-    .#{$prefix}--popconfirm__actions .#{$prefix}--btn {
-      min-block-size: $size-medium;
-    }
-  }
 }
 
 @include exports("popconfirm") {

@@ -149,6 +149,23 @@
       @include touch-area(to-rem(-6px), 0);
     }
 
+    .#{$prefix}--popconfirm__actions .#{$prefix}--btn {
+      @include touch-area(to-rem(-6px), -$carbon--spacing-02);
+    }
+
+    // The two can wrap to lines of their own, 4px apart.
+    .#{$prefix}--code-editor__foot .#{$prefix}--code-editor__fix {
+      @include touch-area(-$carbon--spacing-01, to-rem(-6px));
+
+      &:first-child::before {
+        inset-block-start: -$carbon--spacing-03;
+      }
+
+      &:last-child::before {
+        inset-block-end: -$carbon--spacing-03;
+      }
+    }
+
     // A row's height is the most its menu can answer in.
     .#{$prefix}--data-table .#{$prefix}--overflow-menu::before {
       content: none;

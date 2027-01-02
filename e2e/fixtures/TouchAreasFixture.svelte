@@ -3,11 +3,13 @@
     Button,
     Checkbox,
     CheckboxGroup,
+    CodeEditor,
     ComboBox,
     DataTable,
     NumberInput,
     OverflowMenu,
     OverflowMenuItem,
+    Popconfirm,
     RadioButton,
     RadioButtonGroup,
     Stack,
@@ -58,5 +60,28 @@
     <TagInput size="sm" labelText="Tags" value={["web", "eu"]} />
     <DataTable batchSelection {headers} {rows} selectedRowIds={["a"]} />
     <DataTable batchSelection size="compact" {headers} {rows} />
+    {#each ["20rem", "12rem"] as width (width)}
+      <div style:max-width={width}>
+        <CodeEditor
+          labelText="Rule in {width}"
+          height="8rem"
+          value="timeout: 30s"
+          problems={[
+            {
+              line: 1,
+              column: 10,
+              endColumn: 13,
+              text: "Not a number",
+              fix: { text: "Use 30", value: "30" },
+            },
+          ]}
+        />
+      </div>
+    {/each}
+    <div style:min-height="12rem">
+      <Popconfirm open title="Delete eu-de-1?" confirmText="Delete">
+        <Button size="small" kind="danger-tertiary">Delete server</Button>
+      </Popconfirm>
+    </div>
   </Stack>
 </main>

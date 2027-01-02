@@ -139,17 +139,6 @@ $field-repeater-wide-indent: clamp(
     }
   }
 
-  @media (pointer: coarse) {
-    .#{$prefix}--field-repeater__toggle {
-      min-block-size: to-rem(44px);
-      padding-block: $carbon--spacing-01;
-
-      + .#{$prefix}--btn {
-        margin-block-start: $carbon--spacing-01;
-      }
-    }
-  }
-
   .#{$prefix}--field-repeater__chevron {
     flex: none;
     fill: currentColor;

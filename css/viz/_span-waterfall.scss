@@ -200,10 +200,6 @@
   .#{$prefix}--viz-spans--selectable .#{$prefix}--viz-spans__row {
     block-size: to-rem(24px);
     cursor: pointer;
-
-    @media (pointer: coarse) {
-      block-size: to-rem(44px);
-    }
   }
 
   // Keeps the text off the edge of the row's own background.

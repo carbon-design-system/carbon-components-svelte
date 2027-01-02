@@ -87,7 +87,7 @@ Before you write CSS, look for a Carbon block whose rules you can use unchanged.
 - The current choice in a menu has a checkmark, and every row has a hover and a focus state.
 - A panel is as tall as its content, up to a maximum. It has no minimum height.
 - When many rows choose from the same few values, make each value a column with one mark per row, not a menu in each row. A closed group keeps its columns and shows counts in them.
-- Rows for scanning are 24 px high, with 24 px targets, and 44 px on touch.
+- Rows for scanning are 24 px high, with 24 px targets, on a touch screen too.
 
 ### Alignment
 
@@ -613,7 +613,7 @@ Measure positions and sizes in the browser (`getBoundingClientRect`, computed st
 | ARIA pattern | The pull request names the APG pattern and each deviation. Example: color swatches use `listbox` because in a `radiogroup` arrow keys select each swatch they pass. |
 | Screen readers | Test with VoiceOver, and NVDA for new patterns. Add an axe test in `e2e/a11y-<component>.test.ts`. |
 | Target size | At least 24 × 24 px (WCAG 2.5.8), or a documented exception. |
-| Touch | Works with touch input. Controls that appear on hover also appear on focus, and always appear under `(any-hover: none)`. A control smaller than 44 px answers in the empty space around it under `(pointer: coarse)`, up to 44 px or halfway to the next control, and looks the same. Add it to `css/_touch-areas.scss` and to `e2e/touch-areas.test.ts`. |
+| Touch | Works with touch input. Controls that appear on hover also appear on focus, and always appear under `(any-hover: none)`. A touch screen changes the area that answers to a press, never the look: no larger rows, buttons or text. Under `(pointer: coarse)`, a control smaller than 44 px answers in the empty space around it, up to 44 px or halfway to the next control. Add it to `css/_touch-areas.scss` and to `e2e/touch-areas.test.ts`. The exceptions are 16 px text where Safari would zoom into the field (`CodeEditor`), key hints that a phone has no key for (`CodeHint`), and the full-screen list of `HeaderSwitcher` on a phone. |
 | Motion | Each animation has a reason from [Motion](#motion). Test with `prefers-reduced-motion: reduce` emulated in Chromium. |
 | Text | Markup contains no hard-coded English. Strings follow [UI text](#ui-text). |
 | Icons | Decorative icons are hidden from assistive technology. Status uses color, shape and text. See [Icons and pictograms](#icons-and-pictograms). |

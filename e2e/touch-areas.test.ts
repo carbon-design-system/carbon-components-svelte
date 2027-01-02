@@ -13,6 +13,9 @@ const LEAST: [RegExp, number, number][] = [
   [/list-box__selection/, 26, 38],
   [/number__control-btn/, 20, 42],
   [/tag__close-icon/, 24, 24],
+  // Two beside each other, or each on a line of its own.
+  [/code-editor__fix/, 40, 32],
+  [/btn--sm.*btn--(ghost|danger$)/, 60, 40],
 ];
 
 test.describe("touch areas", () => {
@@ -34,7 +37,13 @@ test.describe("touch areas", () => {
         ),
       ).toEqual([]);
     }
-    expect(areas.filter(({ covered }) => covered > 0)).toEqual([]);
+    // The field of a CodeEditor is wider than the box it scrolls in.
+    expect(
+      areas.filter(
+        ({ control, covered }) =>
+          covered > 0 && !control.includes("code-editor__field"),
+      ),
+    ).toEqual([]);
 
     // The checkboxes of a row of the default height.
     const inRow = await touchAreas(
