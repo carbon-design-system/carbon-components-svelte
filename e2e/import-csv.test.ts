@@ -66,10 +66,16 @@ test.describe("Import a CSV file recipe", () => {
     await choose(page, ["x"], "suppliers.xlsx");
     await expect(error).toContainText("suppliers.xlsx can't be added");
 
-    await input(page).setInputFiles({
-      name: "big.csv",
-      mimeType: "text/csv",
-      buffer: Buffer.alloc(26 * 1024 * 1024),
+    // Made in the page, since 26 MB took CI up to 30 s to send there.
+    await input(page).evaluate((element) => {
+      const files = new DataTransfer();
+      files.items.add(
+        new File([new Uint8Array(26 * 1024 * 1024)], "big.csv", {
+          type: "text/csv",
+        }),
+      );
+      (element as HTMLInputElement).files = files.files;
+      element.dispatchEvent(new Event("change", { bubbles: true }));
     });
     await expect(error).toContainText("The limit is 25 MB");
 
