@@ -1,0 +1,214 @@
+import { cleanup, render, screen, waitFor } from "@testing-library/svelte";
+import ActivityFeed from "carbon-components-svelte/ActivityFeed/ActivityFeed.svelte";
+import ChatSteps from "carbon-components-svelte/Chat/ChatSteps.svelte";
+import ChatVersions from "carbon-components-svelte/Chat/ChatVersions.svelte";
+import DiffViewer from "carbon-components-svelte/DiffViewer/DiffViewer.svelte";
+import FileUploaderRejections from "carbon-components-svelte/FileUploader/FileUploaderRejections.svelte";
+import MergeView from "carbon-components-svelte/MergeView/MergeView.svelte";
+import PromptInput from "carbon-components-svelte/PromptInput/PromptInput.svelte";
+import SearchMatches from "carbon-components-svelte/SearchMatches/SearchMatches.svelte";
+import HeaderNavItem from "carbon-components-svelte/UIShell/HeaderNavItem.svelte";
+import ShellBanner from "carbon-components-svelte/UIShell/ShellBanner.svelte";
+import UploadList from "carbon-components-svelte/UploadList/UploadList.svelte";
+import { type ComponentType, tick } from "svelte";
+import Board from "../Board/Board.test.svelte";
+import CodeFind from "../CodeFind/CodeFind.test.svelte";
+import CodeHint from "../CodeHint/CodeHint.test.svelte";
+import DataTablePrint from "../DataTable/DataTablePrint.test.svelte";
+import FileUploaderDropArea from "../FileUploader/FileUploaderDropArea.test.svelte";
+import { createDragEvent } from "../FileUploader/helpers";
+import Mentions from "../Mentions/Mentions.test.svelte";
+import HeaderSwitcher from "../UIShell/HeaderSwitcherItems.test.svelte";
+import SideNavFilter from "../UIShell/SideNavFilter.test.svelte";
+import { user } from "../utils/user";
+import LocaleContext from "./LocaleContext.test.svelte";
+
+type Props = Record<string, unknown>;
+
+const LATIN_DIGIT = /\d/;
+const LINES = Array.from({ length: 40 }, () => "same");
+const file = (name: string) => new File(["a"], name);
+const conflict = (own: string) => [...LINES, own].join("\n");
+
+/** With the digits of Egypt, a number without the locale shows. */
+async function renderInArabic(component: ComponentType, props: Props) {
+  const { container } = render(LocaleContext, {
+    props: { component, settings: { locale: "ar-EG" }, props },
+  });
+  await tick();
+  return container;
+}
+
+const SHOWN: [string, ComponentType, Props, string[]][] = [
+  [
+    "ActivityFeed",
+    ActivityFeed,
+    { items: [], earlier: 12 },
+    ["Show ١٢ earlier"],
+  ],
+  [
+    "Board",
+    Board,
+    {
+      columns: [{ id: "a", title: "Open", limit: 3 }],
+      items: [{ id: "x", column: "a", title: "Card" }],
+    },
+    ["١ of ٣"],
+  ],
+  [
+    "ChatSteps",
+    ChatSteps,
+    {
+      steps: [
+        { id: "a", text: "Read", duration: 61_000 },
+        { id: "b", text: "Write", duration: 1000, status: "error" },
+      ],
+    },
+    ["٢ steps in ١ min ٢ s, ١ failed"],
+  ],
+  ["ChatVersions", ChatVersions, { count: 3, page: 2 }, ["٢ of ٣"]],
+  [
+    "FileUploaderRejections",
+    FileUploaderRejections,
+    {
+      added: 2,
+      rejected: ["a", "b", "c", "d"].map((name) => ({
+        file: file(name),
+        reason: "duplicate",
+      })),
+    },
+    ["٤ of ٦ files not added", "Show all ٤"],
+  ],
+  [
+    "HeaderNavItem",
+    HeaderNavItem,
+    { text: "Orders", href: "#", count: 1204 },
+    ["١٬٢٠٤"],
+  ],
+  ["PromptInput", PromptInput, { value: "abc", maxCount: 2000 }, ["٣/٢٬٠٠٠"]],
+  ["SearchMatches", SearchMatches, { count: 12, position: 3 }, ["٣ of ١٢"]],
+  [
+    "ShellBanner",
+    ShellBanner,
+    {
+      items: ["a", "b", "c"].map((title) => ({ title, dismissId: title })),
+    },
+    ["٢ more"],
+  ],
+  [
+    "UploadList",
+    UploadList,
+    {
+      tasks: ["a", "b", "c"].map((name, i) => ({
+        id: name,
+        file: file(name),
+        status: i === 0 ? "complete" : "error",
+        error: "Too slow",
+        canRetry: true,
+      })),
+    },
+    ["١ of ٣ files uploaded", "٢ files need", "Try ٢ files again"],
+  ],
+];
+
+describe("counts in the locale context", () => {
+  it.each(SHOWN)("%s shows them", async (_, component, props, texts) => {
+    const container = await renderInArabic(component, props);
+    for (const text of texts) expect(container).toHaveTextContent(text);
+    expect(container.textContent).not.toMatch(LATIN_DIGIT);
+  });
+
+  it("DiffViewer and MergeView count lines and conflicts", async () => {
+    await renderInArabic(DiffViewer, {
+      oldText: conflict("a"),
+      newText: conflict("b"),
+    });
+    expect(document.body).toHaveTextContent("٣٧ unchanged lines");
+    cleanup();
+
+    await renderInArabic(MergeView, {
+      base: conflict("a"),
+      current: { text: conflict("b") },
+      incoming: { text: conflict("c") },
+    });
+    expect(document.body).toHaveTextContent("٣٧ unchanged lines");
+    expect(document.body).toHaveTextContent("Conflict ١ of ١");
+    expect(document.body).toHaveTextContent("١ of ١ open");
+  });
+
+  it.each([
+    [
+      "CodeHint",
+      CodeHint,
+      { items: [{ text: "query" }, { text: "end" }] },
+      ".",
+      "٢ suggestions",
+    ],
+    ["Mentions", Mentions, {}, "@ali", "٢ suggestions available"],
+    ["SideNavFilter", SideNavFilter, {}, "back", "١ page"],
+  ])("%s announces them", async (_, component, props, text, said) => {
+    const container = await renderInArabic(component, props);
+    const field = container.querySelector("textarea, input");
+    await user.click(field as Element);
+    await user.keyboard(text);
+    await waitFor(() => expect(document.body).toHaveTextContent(said));
+  });
+
+  it("CodeFind counts the matches, and those it replaced", async () => {
+    const container = await renderInArabic(CodeFind, {
+      value: "let a;\nlet b;",
+      open: true,
+      searchText: "let",
+      replaceText: "var",
+    });
+    const status = container.querySelector("[role=search] [role=status]");
+    await waitFor(() => expect(status).toHaveTextContent("of ٢"));
+    await user.click(screen.getByRole("button", { name: "Replace all" }));
+    expect(status).toHaveTextContent("٢ replaced");
+  });
+
+  it("FileUploaderDropContainer counts the files over it", async () => {
+    await renderInArabic(FileUploaderDropArea, {});
+    const pdf = { kind: "file", type: "application/pdf" };
+    const png = { kind: "file", type: "image/png" };
+    for (const type of ["dragenter", "dragover"]) {
+      const event = createDragEvent(type as "drop", []);
+      Object.defineProperties(event.dataTransfer as DataTransfer, {
+        types: { value: ["Files"] },
+        items: { value: [pdf, pdf, png] },
+      });
+      screen.getByRole("button", { name: "Row" }).dispatchEvent(event);
+    }
+    await tick();
+    expect(document.body).toHaveTextContent("Add ٣ files to Contracts");
+    expect(document.body).toHaveTextContent("١ of them can't be added");
+  });
+
+  it("DataTable counts the parts of a wide table on paper", async () => {
+    const headers = Array.from({ length: 12 }, (_, i) => ({
+      key: `key${i}`,
+      value: "Column",
+    }));
+    await renderInArabic(DataTablePrint, {
+      props: { print: true, headers, rows: [{ id: "a" }] },
+    });
+    window.dispatchEvent(new Event("beforeprint"));
+    expect(document.body).toHaveTextContent("Part ١ of ٣");
+    window.dispatchEvent(new Event("afterprint"));
+  });
+
+  it("HeaderSwitcher counts all items", async () => {
+    const container = await renderInArabic(HeaderSwitcher, {
+      recentIds: ["a"],
+      switcher: {
+        items: Array.from({ length: 12 }, (_, i) => ({
+          id: String.fromCharCode(97 + i),
+          text: `Account ${String.fromCharCode(97 + i)}`,
+        })),
+        search: true,
+      },
+    });
+    await user.click(container.querySelector("button") as Element);
+    await waitFor(() => expect(document.body).toHaveTextContent("All ١٢"));
+  });
+});

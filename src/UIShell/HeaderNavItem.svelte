@@ -47,8 +47,10 @@
   import { getContext, onMount } from "svelte";
   import { get, readable } from "svelte/store";
   import { resolveLinkRel } from "../utils/link-rel.js";
+  import { getLocaleContext } from "../utils/locale-context.js";
   import { uniqueId } from "../utils/unique-id.js";
 
+  const localeContext = getLocaleContext();
   const id = uniqueId();
   const ctx = getContext("carbon:HeaderNavMenu");
   // Only a top-level item roves; items inside a `HeaderNavMenu` belong to its
@@ -139,7 +141,11 @@
     <!-- Menu rows wrap long labels; top-level menubar items stay on one line. -->
     <span class:bx--text-truncate--end={!ctx}><slot>{text}</slot></span>
     {#if count !== undefined}
-      <span class:bx--header__menu-item-count={true}>{count}</span>
+      <span class:bx--header__menu-item-count={true}
+        >{typeof count === "number"
+          ? count.toLocaleString($localeContext.locale)
+          : count}</span
+      >
     {/if}
     {#if icon || $$slots.icon}
       <slot name="icon">

@@ -2,7 +2,7 @@
   import CodeHint from "carbon-components-svelte/CodeHint/CodeHint.svelte";
   import type { ComponentProps } from "svelte";
 
-  export let items: ComponentProps<CodeHint>["items"];
+  export let items: ComponentProps<CodeHint>["items"] = [];
   export let value = "";
   export let readonly = false;
   export let props = {};

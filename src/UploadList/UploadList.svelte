@@ -44,18 +44,19 @@
 
   /**
    * Specify the title.
-   * @type {(complete: number, total: number) => string}
+   * `locale` is the one of `setLocaleContext`.
+   * @type {(complete: number, total: number, locale?: string) => string}
    */
-  export let titleText = (complete, total) =>
-    `${complete === total ? "" : `${complete} of `}${total} ${total === 1 ? "file" : "files"} uploaded`;
+  export let titleText = (complete, total, locale) =>
+    `${complete === total ? "" : `${complete.toLocaleString(locale)} of `}${total.toLocaleString(locale)} ${total === 1 ? "file" : "files"} uploaded`;
 
   /**
    * Specify the line below the title. `secondsLeft` is an estimate, and
-   * `undefined` until there is one.
-   * @type {(sent: string, total: string, secondsLeft: number | undefined) => string}
+   * `undefined` until there is one. `locale` is the one of `setLocaleContext`.
+   * @type {(sent: string, total: string, secondsLeft: number | undefined, locale?: string) => string}
    */
-  export let progressText = (sent, total, secondsLeft) =>
-    `${sent} of ${total}${secondsLeft === undefined ? "" : `, ${timeLeftText(secondsLeft)}`}`;
+  export let progressText = (sent, total, secondsLeft, locale) =>
+    `${sent} of ${total}${secondsLeft === undefined ? "" : `, ${timeLeftText(secondsLeft, locale)}`}`;
 
   /** Specify the line below the title while there is no network */
   export let offlineText = "No connection. The upload goes on when it is back.";
@@ -71,29 +72,35 @@
 
   /**
    * Specify the heading of the failed files.
-   * @type {(count: number) => string}
+   * `locale` is the one of `setLocaleContext`.
+   * @type {(count: number, locale?: string) => string}
    */
-  export let failedText = (count) =>
-    `${count} ${count === 1 ? "file needs" : "files need"} your attention`;
+  export let failedText = (count, locale) =>
+    `${count.toLocaleString(locale)} ${count === 1 ? "file needs" : "files need"} your attention`;
 
   /**
    * Specify the heading of the files on the way. Shown below failed files.
-   * @type {(count: number) => string}
+   * `locale` is the one of `setLocaleContext`.
+   * @type {(count: number, locale?: string) => string}
    */
-  export let activeText = (count) => `${count} on the way`;
+  export let activeText = (count, locale) =>
+    `${count.toLocaleString(locale)} on the way`;
 
   /**
    * Specify the text for the files that are not shown.
-   * @type {(count: number) => string}
+   * `locale` is the one of `setLocaleContext`.
+   * @type {(count: number, locale?: string) => string}
    */
-  export let moreText = (count) => `and ${count} more`;
+  export let moreText = (count, locale) =>
+    `and ${count.toLocaleString(locale)} more`;
 
   /**
    * Specify the text of the button that shows the uploaded files.
-   * @type {(count: number, expanded: boolean) => string}
+   * `locale` is the one of `setLocaleContext`.
+   * @type {(count: number, expanded: boolean, locale?: string) => string}
    */
-  export let completeToggleText = (count, expanded) =>
-    `${expanded ? "Hide" : "Show"} ${count === 1 ? "the uploaded file" : `the ${count} uploaded files`}`;
+  export let completeToggleText = (count, expanded, locale) =>
+    `${expanded ? "Hide" : "Show"} ${count === 1 ? "the uploaded file" : `the ${count.toLocaleString(locale)} uploaded files`}`;
 
   /** Specify the accessible name of the icon of an uploaded file */
   export let completeText = "Uploaded";
@@ -121,9 +128,11 @@
 
   /**
    * Specify the text of the button that tries all failed files again.
-   * @type {(count: number) => string}
+   * `locale` is the one of `setLocaleContext`.
+   * @type {(count: number, locale?: string) => string}
    */
-  export let retryAllText = (count) => `Try ${count} files again`;
+  export let retryAllText = (count, locale) =>
+    `Try ${count.toLocaleString(locale)} files again`;
 
   /**
    * Specify the text of the button that stops one file.
@@ -151,10 +160,12 @@
   import { formatFileSize } from "../utils/format-file-size.js";
   import { getIconContext } from "../utils/icon-context.js";
   import { useId } from "../utils/id-scope.js";
+  import { getLocaleContext } from "../utils/locale-context.js";
   import { addPooledListener } from "../utils/window-listener-pool.js";
   import UploadListItem from "./UploadListItem.svelte";
   import { createTimeLeft, timeLeftText } from "./time-left.js";
 
+  const localeContext = getLocaleContext();
   const {
     ChevronDown = BuiltinChevronDown,
     ChevronUp = BuiltinChevronUp,
@@ -269,7 +280,7 @@
   $: onlyComplete =
     done && failed.length === 0 && complete.length <= maxVisible;
 
-  $: title = titleText(complete.length, tasks.length);
+  $: title = titleText(complete.length, tasks.length, $localeContext.locale);
   $: subtitle = resolveSubtitle(
     done,
     offline,
@@ -278,7 +289,7 @@
     totalSize,
     failed.length,
     open || !dock,
-    [failedText, offlineText, pausedText, progressText],
+    [failedText, offlineText, pausedText, progressText, $localeContext.locale],
   );
   $: announce(tasks);
 
@@ -303,7 +314,8 @@
     _changes,
   ) {
     // Folded, no row says that a file failed.
-    if (failedCount > 0 && !showsFiles) return failedText(failedCount);
+    if (failedCount > 0 && !showsFiles)
+      return failedText(failedCount, $localeContext.locale);
     if (done || offline || isPaused) {
       timeLeft.reset();
       if (done) return "";
@@ -313,6 +325,7 @@
       formatFileSize(sent),
       formatFileSize(total),
       timeLeft.update(sent, total),
+      $localeContext.locale,
     );
   }
 
@@ -333,7 +346,7 @@
     if (fresh.length === 1) {
       messages.push(`${fresh[0].file.name}: ${fresh[0].error}`);
     } else if (fresh.length > 1) {
-      messages.push(failedText(errors.length));
+      messages.push(failedText(errors.length, $localeContext.locale));
     }
     if (messages.length > 0) status.announce(messages.join(". "));
   }
@@ -348,7 +361,12 @@
     if (status === "waiting") return `${size}, ${waitingFileText}`;
     if (status === "paused") return `${size}, ${pausedFileText}`;
     if (status === "complete" || progress === undefined) return size;
-    return progressText(formatFileSize(file.size * progress), size, undefined);
+    return progressText(
+      formatFileSize(file.size * progress),
+      size,
+      undefined,
+      $localeContext.locale,
+    );
   }
 </script>
 
@@ -430,7 +448,7 @@
       <div id="{id}-files" class:bx--upload-list__files={true}>
         {#if failed.length > 0}
           <p id="{id}-failed" class:bx--upload-list__group={true}>
-            {failedText(failed.length)}
+            {failedText(failed.length, $localeContext.locale)}
           </p>
           <ul aria-labelledby="{id}-failed">
             {#each failed.slice(0, MAX_ROWS) as task (task.id)}
@@ -450,7 +468,7 @@
           </ul>
           {#if failed.length > MAX_ROWS}
             <p class:bx--upload-list__more={true}>
-              {moreText(failed.length - MAX_ROWS)}
+              {moreText(failed.length - MAX_ROWS, $localeContext.locale)}
             </p>
           {/if}
           {#if retryable.length > 1}
@@ -461,7 +479,7 @@
                 icon={Restart}
                 on:click={() => retry(undefined)}
               >
-                {retryAllText(retryable.length)}
+                {retryAllText(retryable.length, $localeContext.locale)}
               </Button>
             </div>
           {/if}
@@ -469,7 +487,7 @@
         {#if active.length > 0}
           {#if failed.length > 0}
             <p id="{id}-active" class:bx--upload-list__group={true}>
-              {activeText(active.length)}
+              {activeText(active.length, $localeContext.locale)}
             </p>
           {/if}
           <ul
@@ -483,6 +501,7 @@
                   waitingFileText,
                   pausedFileText,
                   progressText,
+                  $localeContext.locale,
                 ])}
                 cancelLabel={cancelText(task.file)}
                 on:cancel={() => cancel(task.file)}
@@ -495,7 +514,7 @@
           </ul>
           {#if active.length > maxVisible}
             <p class:bx--upload-list__more={true}>
-              {moreText(active.length - maxVisible)}
+              {moreText(active.length - maxVisible, $localeContext.locale)}
             </p>
           {/if}
         {/if}
@@ -508,7 +527,11 @@
               class:bx--upload-list__toggle={true}
               on:click={() => (showComplete = !showComplete)}
             >
-              {completeToggleText(complete.length, showComplete)}
+              {completeToggleText(
+                complete.length,
+                showComplete,
+                $localeContext.locale,
+              )}
             </button>
           {/if}
           {#if showComplete || onlyComplete}
@@ -520,6 +543,7 @@
                     waitingFileText,
                     pausedFileText,
                     progressText,
+                    $localeContext.locale,
                   ])}
                   {completeText}
                 >
@@ -531,7 +555,7 @@
             </ul>
             {#if complete.length > MAX_ROWS}
               <p class:bx--upload-list__more={true}>
-                {moreText(complete.length - MAX_ROWS)}
+                {moreText(complete.length - MAX_ROWS, $localeContext.locale)}
               </p>
             {/if}
           {/if}

@@ -46,13 +46,15 @@
 
   /**
    * Override the title.
-   * @type {(rejected: number, added: number) => string}
+   * `locale` is the one of `setLocaleContext`.
+   * @type {(rejected: number, added: number, locale?: string) => string}
    */
-  export let titleText = (rejected, added) => {
+  export let titleText = (rejected, added, locale) => {
     const total = rejected + added;
-    const files = total === 1 ? "File" : `${total} files`;
+    const files =
+      total === 1 ? "File" : `${total.toLocaleString(locale)} files`;
     return added > 0
-      ? `${rejected} of ${files} not added`
+      ? `${rejected.toLocaleString(locale)} of ${files} not added`
       : `${files} not added`;
   };
 
@@ -65,9 +67,11 @@
   /**
    * Specify the text of the button that shows all files. More than three are
    * folded.
-   * @type {(count: number) => string}
+   * `locale` is the one of `setLocaleContext`.
+   * @type {(count: number, locale?: string) => string}
    */
-  export let showMoreText = (count) => `Show all ${count}`;
+  export let showMoreText = (count, locale) =>
+    `Show all ${count.toLocaleString(locale)}`;
 
   /** Specify the text of the button that folds the files again */
   export let showLessText = "Show fewer";
@@ -79,9 +83,11 @@
   import InlineNotification from "../Notification/InlineNotification.svelte";
   import { clampMiddle } from "../utils/clamp-middle.js";
   import { useId } from "../utils/id-scope.js";
+  import { getLocaleContext } from "../utils/locale-context.js";
   import { overflowTitle } from "../utils/overflow-title.js";
   import { fileRejectionReason } from "./rejection-text.js";
 
+  const localeContext = getLocaleContext();
   const MAX_ROWS = 3;
   const FOLDED_ROWS = 2;
 
@@ -106,7 +112,7 @@
     role="alert"
     lowContrast
     fullWidth
-    title={titleText(rejected.length, added)}
+    title={titleText(rejected.length, added, $localeContext.locale)}
     {closeButtonDescription}
     {...$$restProps}
     class={["bx--file-rejections-message", $$restProps.class]
@@ -142,7 +148,9 @@
             expanded = !expanded;
           }}
         >
-          {expanded ? showLessText : showMoreText(rejected.length)}
+          {expanded
+            ? showLessText
+            : showMoreText(rejected.length, $localeContext.locale)}
         </button>
       {/if}
     </div>

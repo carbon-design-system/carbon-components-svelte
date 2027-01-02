@@ -29,11 +29,12 @@
 
   /**
    * Build the text announced for the number of pages found.
-   * @type {(count: number) => string}
+   * `locale` is the one of `setLocaleContext`.
+   * @type {(count: number, locale?: string) => string}
    */
-  export let filterResultsText = function filterResultsText(count) {
+  export let filterResultsText = function filterResultsText(count, locale) {
     if (count === 0) return "No pages";
-    return count === 1 ? "1 page" : `${count} pages`;
+    return `${count.toLocaleString(locale)} ${count === 1 ? "page" : "pages"}`;
   };
 
   /** Set an id for the input element. */
@@ -56,11 +57,13 @@
   import { getIconContext } from "../utils/icon-context.js";
   import { useId } from "../utils/id-scope.js";
   import { isImeComposition } from "../utils/ime-composition.js";
+  import { getLocaleContext } from "../utils/locale-context.js";
   import { matchWords } from "../utils/match-words.js";
   import { scrollIntoViewWithin } from "../utils/scroll-into-view-within.js";
   import { getNavStores } from "./nav-store.js";
   import { isPlainClick, readPages, watchPages } from "./side-nav-pages.js";
 
+  const localeContext = getLocaleContext();
   const { Search: IconSearch = BuiltinIconSearch } = getIconContext();
 
   const { isSideNavMobile } = getNavStores();
@@ -104,7 +107,7 @@
   $: hasIcons = hits.some((page) => page.icon);
   $: similarMessage = found?.similar ? similarText(query) : "";
   $: resultsDescription = found
-    ? `${similarMessage} ${filterResultsText(hits.length)}`.trim()
+    ? `${similarMessage} ${filterResultsText(hits.length, $localeContext.locale)}`.trim()
     : "";
 
   function updatePages() {

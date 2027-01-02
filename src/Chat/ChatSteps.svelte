@@ -38,36 +38,42 @@
   /**
    * Specify the line once the work is done. `duration` is the sum of the
    * steps, or `undefined` when none has one.
-   * @type {(summary: { count: number, failed: number, duration: number | undefined }) => string}
+   * `locale` is the one of `setLocaleContext`.
+   * @type {(summary: { count: number, failed: number, duration: number | undefined }, locale?: string) => string}
    */
-  export let summaryText = ({ count, failed, duration }) =>
-    `${count} ${count === 1 ? "step" : "steps"}${
-      duration === undefined ? "" : ` in ${durationText(duration)}`
-    }${failed > 0 ? `, ${failed} failed` : ""}`;
+  export let summaryText = ({ count, failed, duration }, locale) =>
+    `${count.toLocaleString(locale)} ${count === 1 ? "step" : "steps"}${
+      duration === undefined ? "" : ` in ${durationText(duration, locale)}`
+    }${failed > 0 ? `, ${failed.toLocaleString(locale)} failed` : ""}`;
 
   /**
    * Specify the text of a duration, in milliseconds.
-   * @type {(duration: number) => string}
+   * `locale` is the one of `setLocaleContext`.
+   * @type {(duration: number, locale?: string) => string}
    */
-  export let durationText = (duration) => {
-    if (duration < 950) return "< 1 s";
+  export let durationText = (duration, locale) => {
+    if (duration < 950) return `< ${(1).toLocaleString(locale)} s`;
     const seconds = Math.round(duration / 1000);
     return seconds < 60
-      ? `${seconds} s`
-      : `${Math.floor(seconds / 60)} min ${seconds % 60} s`;
+      ? `${seconds.toLocaleString(locale)} s`
+      : `${Math.floor(seconds / 60).toLocaleString(locale)} min ${(seconds % 60).toLocaleString(locale)} s`;
   };
 
   /**
    * Specify the text of a group, such as "Read 12 runbooks".
-   * @type {(group: string, count: number) => string}
+   * `locale` is the one of `setLocaleContext`.
+   * @type {(group: string, count: number, locale?: string) => string}
    */
-  export let groupText = (group, count) => `${group} (${count})`;
+  export let groupText = (group, count, locale) =>
+    `${group} (${count.toLocaleString(locale)})`;
 
   /**
    * Specify the text of the button that shows the rest of a group.
-   * @type {(count: number) => string}
+   * `locale` is the one of `setLocaleContext`.
+   * @type {(count: number, locale?: string) => string}
    */
-  export let showMoreText = (count) => `Show ${count} more`;
+  export let showMoreText = (count, locale) =>
+    `Show ${count.toLocaleString(locale)} more`;
 
   /** Specify the text that screen readers hear before a step that failed */
   export let failedText = "Failed";
@@ -85,8 +91,10 @@
   import { focusHandoff } from "../utils/focus-handoff.js";
   import { getIconContext } from "../utils/icon-context.js";
   import { useId } from "../utils/id-scope.js";
+  import { getLocaleContext } from "../utils/locale-context.js";
   import { titleWhenTruncated } from "../utils/title-when-truncated.js";
 
+  const localeContext = getLocaleContext();
   const {
     Checkmark = BuiltinCheckmark,
     ChevronDown = BuiltinChevronDown,
@@ -199,11 +207,14 @@
     ? current
       ? (current.activeText ?? current.text)
       : startingText
-    : summaryText({
-        count: steps.length,
-        failed,
-        duration: sumDurations(steps),
-      });
+    : summaryText(
+        {
+          count: steps.length,
+          failed,
+          duration: sumDurations(steps),
+        },
+        $localeContext.locale,
+      );
 
   const channel = createAnnouncerChannel(() => element);
   /** @type {undefined | (() => void)} */
@@ -320,7 +331,11 @@
                     <span class:bx--visually-hidden={true}>{failedText}: </span>
                   {/if}
                   {grouped
-                    ? groupText(step.group ?? "", members.length)
+                    ? groupText(
+                        step.group ?? "",
+                        members.length,
+                        $localeContext.locale,
+                      )
                     : step === current
                       ? (step.activeText ?? step.text)
                       : step.text}
@@ -333,7 +348,7 @@
               </span>
               {#if duration !== undefined}
                 <span class:bx--chat-steps__duration={true}
-                  >{durationText(duration)}</span
+                  >{durationText(duration, $localeContext.locale)}</span
                 >
               {/if}
               {#if opens}
@@ -352,7 +367,10 @@
                         >
                         {#if member.duration !== undefined && member.duration >= MIN_MEMBER_DURATION_MS}
                           <span class:bx--chat-steps__duration={true}
-                            >{durationText(member.duration)}</span
+                            >{durationText(
+                              member.duration,
+                              $localeContext.locale,
+                            )}</span
                           >
                         {/if}
                       </li>
@@ -363,7 +381,10 @@
                           type="button"
                           class:bx--chat-steps__more={true}
                           on:click={(event) => showAll(event, key)}
-                          >{showMoreText(members.length - shown.length)}</button
+                          >{showMoreText(
+                            members.length - shown.length,
+                            $localeContext.locale,
+                          )}</button
                         >
                       </li>
                     {/if}

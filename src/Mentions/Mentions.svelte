@@ -1,12 +1,12 @@
 <script context="module">
   /**
    * @param {number} count
+   * @param {string} _trigger
+   * @param {string} [locale]
    * @returns {string}
    */
-  function defaultResultsText(count) {
-    return count === 1
-      ? "1 suggestion available"
-      : `${count} suggestions available`;
+  function defaultResultsText(count, _trigger, locale) {
+    return `${count.toLocaleString(locale)} ${count === 1 ? "suggestion" : "suggestions"} available`;
   }
 </script>
 
@@ -144,7 +144,8 @@
 
   /**
    * Specify the text announced to screen readers when results arrive.
-   * @type {(count: number, trigger: string) => string}
+   * `locale` is the one of `setLocaleContext`.
+   * @type {(count: number, trigger: string, locale?: string) => string}
    */
   export let resultsText = defaultResultsText;
 
@@ -172,6 +173,7 @@
   import { useId } from "../utils/id-scope.js";
   import { isImeComposition } from "../utils/ime-composition.js";
   import { physicalAlign } from "../utils/inline-align.js";
+  import { getLocaleContext } from "../utils/locale-context.js";
   import { fitIntrinsicAlign } from "../utils/menu-placement.js";
   import { moveIndex } from "../utils/move-index.js";
   import { rafThrottle } from "../utils/raf-throttle.js";
@@ -187,6 +189,7 @@
     spliceFromValues,
   } from "./mention-tokens.js";
 
+  const localeContext = getLocaleContext();
   const dispatch = createEventDispatcher();
 
   /**
@@ -195,13 +198,15 @@
    * @param {string} state
    * @param {number} count
    * @param {string} char
-   * @param {{ errorText: string, loadingText: string, emptyText: string, resultsText: (count: number, trigger: string) => string }} texts
+   * @param {{ errorText: string, loadingText: string, emptyText: string, resultsText: (count: number, trigger: string, locale?: string) => string, locale: string | undefined }} texts
    */
   function announcementFor(isOpen, state, count, char, texts) {
     if (!isOpen) return "";
     if (state === "error") return texts.errorText;
     if (state === "loading") return texts.loadingText;
-    return count === 0 ? texts.emptyText : texts.resultsText(count, char);
+    return count === 0
+      ? texts.emptyText
+      : texts.resultsText(count, char, texts.locale);
   }
 
   /** @param {MentionTrigger} trigger */
@@ -324,6 +329,7 @@
       loadingText,
       emptyText,
       resultsText,
+      locale: $localeContext.locale,
     }),
   );
 

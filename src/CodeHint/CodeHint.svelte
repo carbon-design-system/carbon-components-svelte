@@ -54,13 +54,14 @@
   /** Specify the accessible name of the list */
   export let labelText = "Suggestions";
 
-  /** @type {(count: number) => string} */
-  const defaultResultsText = (count) =>
-    count === 1 ? "1 suggestion" : `${count} suggestions`;
+  /** @type {(count: number, locale?: string) => string} */
+  const defaultResultsText = (count, locale) =>
+    `${count.toLocaleString(locale)} ${count === 1 ? "suggestion" : "suggestions"}`;
 
   /**
    * Specify what screen readers say when the list opens or its length changes.
-   * @type {(count: number) => string}
+   * `locale` is the one of `setLocaleContext`.
+   * @type {(count: number, locale?: string) => string}
    */
   export let resultsText = defaultResultsText;
 
@@ -85,10 +86,12 @@
   import { createAnnouncerChannel } from "../utils/announcer.js";
   import { useId } from "../utils/id-scope.js";
   import { isImeComposition } from "../utils/ime-composition.js";
+  import { getLocaleContext } from "../utils/locale-context.js";
   import { moveIndex } from "../utils/move-index.js";
   import { addPooledListener } from "../utils/window-listener-pool.js";
   import { opensAt, placeAt, rankHints } from "./code-hints.js";
 
+  const localeContext = getLocaleContext();
   const PAGE = 7;
   const DETAIL_REM = 21;
   /** Between the list and the edge of the window. */
@@ -149,7 +152,7 @@
 
   /** @param {number} count */
   function announceCount(count) {
-    announcer.announce(resultsText(count), {
+    announcer.announce(resultsText(count, $localeContext.locale), {
       debounce: RESULTS_ANNOUNCE_DELAY_MS,
     });
   }

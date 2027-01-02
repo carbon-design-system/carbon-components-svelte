@@ -79,10 +79,13 @@
 
   /**
    * Return the number of cards beside a column's title.
-   * @type {(count: number, limit: number | undefined) => string}
+   * `locale` is the one of `setLocaleContext`.
+   * @type {(count: number, limit: number | undefined, locale?: string) => string}
    */
-  export let countText = (count, limit) =>
-    limit === undefined ? `${count}` : `${count} of ${limit}`;
+  export let countText = (count, limit, locale) =>
+    limit === undefined
+      ? count.toLocaleString(locale)
+      : `${count.toLocaleString(locale)} of ${limit.toLocaleString(locale)}`;
 
   /**
    * Return the name of a card's handle, and of its menu.
@@ -110,10 +113,11 @@
 
   /**
    * Return what screen readers read after a move.
-   * @type {(name: string, column: string, position: number, total: number) => string}
+   * `locale` is the one of `setLocaleContext`.
+   * @type {(name: string, column: string, position: number, total: number, locale?: string) => string}
    */
-  export let movedText = (name, column, position, total) =>
-    `${name} moved to ${column}, ${position} of ${total}`;
+  export let movedText = (name, column, position, total, locale) =>
+    `${name} moved to ${column}, ${position.toLocaleString(locale)} of ${total.toLocaleString(locale)}`;
 
   /**
    * Return what screen readers read when a move wasn't saved.
@@ -143,10 +147,12 @@
   import { slideIntoWindow } from "../utils/fit-align.js";
   import { getIconContext } from "../utils/icon-context.js";
   import { useId } from "../utils/id-scope.js";
+  import { getLocaleContext } from "../utils/locale-context.js";
   import { pressDrag } from "../utils/press-drag.js";
   import { titleWhenTruncated } from "../utils/title-when-truncated.js";
   import { groupByColumn, moveItem } from "./board-items.js";
 
+  const localeContext = getLocaleContext();
   /** Past this limit, free places would fill the page. */
   const MAX_PLACES = 6;
   const CARD = ".bx--board__item";
@@ -387,7 +393,13 @@
     // The page may have left the card where it was.
     if (position === -1 || !column) return;
     announcer.announce(
-      movedText(name, column.title, position + 1, list.length),
+      movedText(
+        name,
+        column.title,
+        position + 1,
+        list.length,
+        $localeContext.locale,
+      ),
     );
   }
 
@@ -517,7 +529,11 @@
               {column.title}
             </svelte:element>
             <bdi class:bx--board__count={true}
-              >{countText(list.length, column.limit)}</bdi
+              >{countText(
+                list.length,
+                column.limit,
+                $localeContext.locale,
+              )}</bdi
             >
           </div>
           <!-- Safari drops the role of a list without markers. -->

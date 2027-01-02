@@ -38,19 +38,22 @@ export function createTimeLeft(now = Date.now) {
 /**
  * @param {number} count
  * @param {string} unit
+ * @param {string | undefined} locale
  */
-function about(count, unit) {
-  return `about ${count} ${unit}${count === 1 ? "" : "s"} left`;
+function about(count, unit, locale) {
+  return `about ${count.toLocaleString(locale)} ${unit}${count === 1 ? "" : "s"} left`;
 }
 
 /**
  * The time in words, rounded: it is an estimate.
  * @param {number} seconds
+ * @param {string} [locale]
  */
-export function timeLeftText(seconds) {
+export function timeLeftText(seconds, locale) {
   if (seconds < 10) return "a few seconds left";
-  if (seconds < 55) return about(Math.ceil(seconds / 10) * 10, "second");
+  if (seconds < 55)
+    return about(Math.ceil(seconds / 10) * 10, "second", locale);
   const minutes = Math.round(seconds / 60);
-  if (minutes < 60) return about(Math.max(1, minutes), "minute");
-  return about(Math.round(minutes / 60), "hour");
+  if (minutes < 60) return about(Math.max(1, minutes), "minute", locale);
+  return about(Math.round(minutes / 60), "hour", locale);
 }
