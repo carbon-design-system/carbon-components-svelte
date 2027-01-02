@@ -3,6 +3,7 @@
   import Accordion from "carbon-components-svelte/Accordion/Accordion.svelte";
   import AccordionItem from "carbon-components-svelte/Accordion/AccordionItem.svelte";
   import Button from "carbon-components-svelte/Button/Button.svelte";
+  import CodeSnippet from "carbon-components-svelte/CodeSnippet/CodeSnippet.svelte";
   import DataTable from "carbon-components-svelte/DataTable/DataTable.svelte";
   import Toolbar from "carbon-components-svelte/DataTable/Toolbar.svelte";
   import ToolbarContent from "carbon-components-svelte/DataTable/ToolbarContent.svelte";
@@ -31,6 +32,14 @@
     region: "us-east-1",
     status: "Healthy",
   }));
+
+  const command =
+    "deploy --service payments-api --region us-east-1 --image registry.example.com/payments-api:2027.1.4 --replicas 12 --wait";
+
+  const code = Array.from(
+    { length: 24 },
+    (_, i) => `${i + 1}: ${command}`,
+  ).join("\n");
 </script>
 
 <Header companyName="Carbon" platformName="Print" data-testid="header">
@@ -85,6 +94,16 @@
       </div>
     </ExpandableTile>
   {/each}
+
+  <CodeSnippet type="multi" {code} data-testid="snippet-multi" />
+  <CodeSnippet
+    type="multi"
+    lineNumbers
+    highlightLines="2"
+    {code}
+    data-testid="snippet-lines"
+  />
+  <CodeSnippet code={command} data-testid="snippet-single" />
 
   <InlineNotification
     lowContrast

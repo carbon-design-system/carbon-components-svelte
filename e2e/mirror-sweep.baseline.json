@@ -230,6 +230,7 @@
     "bx--presence-cursor__arrow",
     "bx--presence-cursor__label"
   ],
+  "print.html": ["bx--btn", "bx--code-lines", "pre"],
   "prose.html": ["a", "bx--prose", "pre"],
   "resource-explorer.html": ["bx--menu", "bx--tree-node__status__word"],
   "rtl-fields.html": ["bx--header__search", "bx--text-input"],

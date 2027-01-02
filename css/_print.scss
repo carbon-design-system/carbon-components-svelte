@@ -48,6 +48,51 @@
       visibility: inherit;
     }
 
+    .#{$prefix}--snippet > .#{$prefix}--copy-btn,
+    .#{$prefix}--snippet-btn--expand {
+      display: none;
+    }
+
+    .#{$prefix}--snippet--single {
+      height: auto;
+      min-height: $carbon--spacing-08;
+      padding: 0;
+    }
+
+    .#{$prefix}--snippet > .#{$prefix}--snippet-container {
+      overflow: visible;
+      max-height: none;
+      mask-image: none;
+    }
+
+    .#{$prefix}--snippet--single > .#{$prefix}--snippet-container {
+      padding: $carbon--spacing-03 $carbon--spacing-05;
+    }
+
+    // Paper doesn't scroll, and has no buttons to keep room for.
+    .#{$prefix}--snippet:not(.#{$prefix}--skeleton) > .#{$prefix}--snippet-container pre {
+      --ccs-code-line-before: 0px;
+      --ccs-code-line-end: #{$carbon--spacing-05};
+
+      padding-right: 0;
+      padding-bottom: 0;
+      padding-left: 0;
+      inline-size: auto;
+      overflow-wrap: anywhere;
+      white-space: pre-wrap;
+    }
+
+    // Left, since code reads left to right in any language.
+    .#{$prefix}--snippet--inline {
+      text-align: left;
+    }
+
+    .#{$prefix}--snippet--inline code {
+      box-decoration-break: clone;
+      overflow-wrap: anywhere;
+      white-space: pre-wrap;
+    }
+
     // A browser prints no backgrounds, so the edge of a tile is a border.
     .#{$prefix}--tile,
     .#{$prefix}--card {

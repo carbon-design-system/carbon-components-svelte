@@ -1058,7 +1058,7 @@
       class:bx--snippet-container--fade-right={showRightFade}
       style:width="100%"
       style:min-height={minHeight}
-      style:max-height={maxHeight}
+      style:--ccs-snippet-max-height={maxHeight}
       style:overflow-y={overflowY}
       bind:this={containerRef}
       on:scroll={updateScrollState}
