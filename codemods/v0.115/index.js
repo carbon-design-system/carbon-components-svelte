@@ -92,6 +92,10 @@ export const SUMMARY = [
   "A Checkbox that starts checked through CheckboxGroup or `bind:group` no longer fires `check` as it mounts. Code that relied on that first event must read `selected` or `group`.",
   "SideNav draws a line between it and the page. Set `hideBorder` to leave it out. `border` is deprecated: remove it.",
   "`css/syntax-tokens*.css` colors code by role, in five colors. `tokenize` calls parameters, imports and variables in a function `local`, not `definition`.",
+  "Below its breakpoint, an open SideNav closes after a press on a link. Call `preventDefault()` on its `close` event to keep it open.",
+  'A Button with an icon and a `shortcut` shows the icon first. Set `iconPosition="end"` to keep it after the keys.',
+  'In a Form with a `size`, an unsized ContentSwitcher, ToggleButtonGroup, OverflowMenu, MenuButton or ComboButton takes that size. Set `size="md"` on the control to keep 40px.',
+  'createTheme sets dark button text on a light brand, and its `warnings` cover more pairs. Pass `tokens: { "button-primary-text": undefined }` to keep white text.',
 ];
 
 const REMOVED_CLASS = new RegExp(
