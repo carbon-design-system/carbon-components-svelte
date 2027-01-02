@@ -158,7 +158,7 @@ Set `interactive` on a list item to render it as a clickable button with keyboar
 
 ### With actions
 
-Use the `action` slot on an item for trailing controls such as buttons or icons. Actions sit on the trailing edge and do not block the item click target.
+Use the `action` slot on an item for trailing controls such as buttons or icons. Actions sit on the trailing edge and do not block the item click target. The text wraps beside an action of any width.
 
 <ContainedList labelText="Notifications">
   <ContainedListItem interactive on:click={() => console.log('click')}>
