@@ -129,6 +129,7 @@
   export let ref = null;
 
   import { createEventDispatcher, setContext } from "svelte";
+  import { getLocaleContext } from "../../utils/locale-context.js";
   import Chart from "../Chart/Chart.svelte";
   import ChartAxis from "../Chart/ChartAxis.svelte";
   import ChartBars from "../Chart/ChartBars.svelte";
@@ -140,6 +141,7 @@
   import ChartTooltip from "../Chart/ChartTooltip.svelte";
   import { CHART_SEED_CONTEXT } from "../Chart/context.js";
   import { headingOf, toAccessor } from "../utils/accessor.js";
+  import { formatPercent } from "../utils/format-compact.js";
   import { getPageColors } from "../utils/page-colors.js";
   import { buildPareto } from "./pareto.js";
 
@@ -150,8 +152,14 @@
 
   const dispatch = createEventDispatcher();
   const pageColors = getPageColors();
+  const localeContext = getLocaleContext();
 
-  $: limitLabel = thresholdLabel ?? `${Math.round(threshold * 100)}%`;
+  $: effectiveLocale =
+    /** @type {string | undefined} */ ($$restProps.locale) ??
+    $localeContext.locale;
+  $: limitLabel =
+    thresholdLabel ??
+    formatPercent(threshold, { locale: effectiveLocale, digits: 0 });
   /** @type {() => import("../Chart/context.js").ChartSeed} */
   const seed = () => ({
     limits: limitLabel
