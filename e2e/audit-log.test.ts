@@ -1,4 +1,4 @@
-// A new page for each test: new events arrive a few seconds after it opens.
+// A new page for each test, which can set the clock and the network.
 import { expect, type Locator, type Page, test } from "statius/test";
 import { parity } from "./helpers/parity";
 
@@ -144,6 +144,9 @@ test.describe("Audit log recipe", () => {
     page,
   }) => {
     await link(page, ROLE).click();
+    await page.evaluate(() => {
+      sessionStorage.removeItem("clock");
+    });
     await expect(button(page, "Show 3 new")).toBeVisible({ timeout: 15_000 });
     await expect(count(page)).toHaveText("49 events");
     await button(page, "Show 3 new").click();

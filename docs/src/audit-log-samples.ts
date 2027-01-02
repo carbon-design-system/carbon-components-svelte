@@ -38,8 +38,14 @@ const DAY = 86_400_000;
 const NOW = Date.parse("2026-12-24T08:41:00Z");
 const opened = Date.now();
 
-/** The time of the server, a few days before the end of 2026. */
-export const serverNow = () => NOW + (Date.now() - opened);
+/**
+ * The time of the server, a few days before the end of 2026. With
+ * `sessionStorage.clock = "still"` it stays, and no new events come.
+ */
+export const serverNow = () =>
+  globalThis.sessionStorage?.getItem("clock") === "still"
+    ? NOW
+    : NOW + (Date.now() - opened);
 
 const places: Record<string, string> = {
   "Ana Costa": "Verona, Safari",
