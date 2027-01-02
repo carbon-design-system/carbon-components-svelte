@@ -288,6 +288,10 @@
     align-items: center;
     margin-inline-start: $carbon--spacing-02;
     color: $text-primary;
+
+    > svg {
+      @include ccs-mirror-rtl;
+    }
   }
 
   .#{$prefix}--breadcrumb--sm .#{$prefix}--breadcrumb-item__separator {
