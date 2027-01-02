@@ -185,7 +185,8 @@ function toHast(node: Node): HastNode | null {
       if (rows.length > 1) {
         sections.push(element(null, "tbody", {}, wrap(rows.slice(1), true)));
       }
-      return element(node, "table", {}, wrap(sections, true));
+      const table = element(node, "table", {}, wrap(sections, true));
+      return element(null, "div", { class: "table-scroll" }, [table]);
     }
     default:
       throw new Error(`Unsupported mdast node: ${node.type}`);

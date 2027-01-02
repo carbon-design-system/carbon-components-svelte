@@ -15,7 +15,7 @@ Pass the event's `startDate`. The first field offers the usual rules made from i
 
 Below the fields are the rule as a sentence and its next five dates, since a wrong monthly rule often looks right in the first two. Set `previewCount` for another number, or to `0` for none.
 
-<Box width="30rem">
+<Box maxWidth="30rem">
   <RecurrencePicker {startDate} value="FREQ=MONTHLY;BYDAY=2TU" />
 </Box>
 
@@ -25,7 +25,7 @@ Below the fields are the rule as a sentence and its next five dates, since a wro
 
 The weekdays start on the locale's first day of the week, which is Sunday for `en-US`, Monday for `de` and Saturday for `ar-EG`. Set `firstDayOfWeek` for another one. Every second week on Sunday and Monday is a different set of dates when weeks start on Sunday, so the picker adds `WKST` to such a rule when the week doesn't start on Monday, the RFC default.
 
-<Box width="30rem">
+<Box maxWidth="30rem">
   <RecurrencePicker {startDate} value="FREQ=WEEKLY;INTERVAL=2;BYDAY=TU,TH" />
 </Box>
 
@@ -41,7 +41,7 @@ An event can repeat forever, until a day, or a number of times. The first day of
 
 `UNTIL` is written as a date, which suits an all-day event. For a timed event, convert it to a UTC date-time in your own code.
 
-<Box width="30rem">
+<Box maxWidth="30rem">
   <RecurrencePicker {startDate} value="FREQ=WEEKLY;BYDAY=TU;COUNT=5" />
 </Box>
 
@@ -49,7 +49,7 @@ An event can repeat forever, until a day, or a number of times. The first day of
 
 A rule on the 29th, 30th or 31st skips the months without that day, as RFC 5545 says. The picker says so, and a button changes the rule to the last day of the month.
 
-<Box width="30rem">
+<Box maxWidth="30rem">
   <RecurrencePicker startDate={new Date(2026, 11, 31)} value="FREQ=MONTHLY;BYMONTHDAY=31" />
 </Box>
 
@@ -65,7 +65,7 @@ An `RRULE` has no place for this answer. Store `disabledAction` next to `value`,
 
 Set `frequencies` to offer fewer.
 
-<Box width="30rem">
+<Box maxWidth="30rem">
   <RecurrencePicker {startDate} frequencies={["WEEKLY", "MONTHLY"]} value="FREQ=WEEKLY;BYDAY=TU" />
 </Box>
 
@@ -78,7 +78,7 @@ Weekday and month names, dates, lists and unit words come from `Intl` and follow
 | Labels, options and the monthly patterns of "Custom" | Pass any of them in `text`. |
 | The usual rules and the sentence above the dates | Pass `summaryText(rule, context)`. `context.format` writes names, dates and lists in the locale. |
 
-<Box width="30rem">
+<Box maxWidth="30rem">
   <RecurrencePicker
     {startDate}
     locale="de"
@@ -110,7 +110,7 @@ Weekday and month names, dates, lists and unit words come from `Intl` and follow
 
 A `value` that `parseRRule` doesn't support is kept as given until another rule is chosen, and the first field says so.
 
-<Box width="30rem">
+<Box maxWidth="30rem">
   <RecurrencePicker {startDate} value="FREQ=MONTHLY;BYSETPOS=-1;BYDAY=MO,TU,WE,TH,FR" />
 </Box>
 
@@ -132,14 +132,14 @@ A start that fits no day of the rule is not one of its dates, so a weekly rule o
 
 Set `disabled` to `true` to prevent user interaction.
 
-<Box width="30rem">
+<Box maxWidth="30rem">
   <RecurrencePicker {startDate} disabled value="FREQ=WEEKLY;BYDAY=TU" />
 </Box>
 
 ## Layering
 
 <Layer>
-  <Box padding={5} width="30rem">
+  <Box padding={5} maxWidth="30rem">
     <RecurrencePicker {startDate} value="FREQ=DAILY" />
   </Box>
 </Layer>

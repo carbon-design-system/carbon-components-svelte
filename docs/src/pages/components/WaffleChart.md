@@ -75,7 +75,7 @@ Set `selectable` to make each legend entry a toggle that lights up its cells and
 
 Set `loading` while the data is on its way, and `error` when it could not load. Without `data`, the chart says so. Write your own text with `errorText` and `emptyText`, or fill the `error` and `empty` slots, for example to add a button that tries again.
 
-<Stack orientation="horizontal" gap={7}>
+<Stack orientation="horizontal" gap={7} wrap="wrap">
   <WaffleChart loading label="Sessions by device" />
   <WaffleChart error label="Sessions by device" />
   <WaffleChart data={[]} label="Sessions by device" />

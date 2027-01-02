@@ -29,7 +29,7 @@ Pass a `value` and a `label`. The scale runs from `min` to `max`, 0 to 100 by de
 
 Set `arc` to `"full"`, `"three-quarter"`, or `"half"`. The open arcs read as gauges.
 
-<Stack orientation="horizontal" gap={7}>
+<Stack orientation="horizontal" gap={7} wrap="wrap">
   <RadialProgress value={72} label="Full" />
   <RadialProgress value={72} arc="three-quarter" label="Three quarter" />
   <RadialProgress value={72} arc="half" label="Half" />
@@ -39,7 +39,7 @@ Set `arc` to `"full"`, `"three-quarter"`, or `"half"`. The open arcs read as gau
 
 Set `thresholds` to status levels. The arc takes the color of the highest one the value has reached, and each is drawn as a tick across the track, so status never rests on color alone. The shape is the same one [Meter](/components/Meter) takes, including the `{ warning, error }` object.
 
-<Stack orientation="horizontal" gap={7}>
+<Stack orientation="horizontal" gap={7} wrap="wrap">
   <RadialProgress value={62} {thresholds} arc="three-quarter" label="Disk usage" />
   <RadialProgress value={86} {thresholds} arc="three-quarter" label="Disk usage" />
   <RadialProgress value={97} thresholds={{ warning: 80, error: 95 }} arc="three-quarter" label="Disk usage" />
@@ -51,7 +51,7 @@ Set `thresholds` to status levels. The arc takes the color of the highest one th
 
 `format` takes `Intl.NumberFormat` options or a function, and is given the value rather than the share. Set `hideValue` for a bare arc, or fill the default slot with anything. The slot receives `value`, `ratio`, `formattedValue`, and `status`.
 
-<Stack orientation="horizontal" gap={7}>
+<Stack orientation="horizontal" gap={7} wrap="wrap">
   <RadialProgress value={412} max={512} format={(value) => `${value} GB`} label="Storage" />
   <RadialProgress value={72} hideValue label="Bare" />
   <RadialProgress value={72} diameter={128} label="Completion" let:formattedValue>
@@ -66,7 +66,7 @@ Set `thresholds` to status levels. The arc takes the color of the highest one th
 
 Set `diameter` in pixels. `thickness` defaults to an eighth of it.
 
-<Stack orientation="horizontal" gap={7}>
+<Stack orientation="horizontal" gap={7} wrap="wrap">
   <RadialProgress value={72} diameter={32} hideValue label="32 pixels" />
   <RadialProgress value={72} diameter={64} label="64 pixels" />
   <RadialProgress value={72} diameter={128} thickness={6} label="Thin" />
@@ -77,7 +77,7 @@ Set `diameter` in pixels. `thickness` defaults to an eighth of it.
 
 Set `color` to a semantic name, a categorical index from 1 to 14, a viz token name, or any CSS color. A reached threshold wins.
 
-<Stack orientation="horizontal" gap={7}>
+<Stack orientation="horizontal" gap={7} wrap="wrap">
   <RadialProgress value={72} color="success" label="Success" />
   <RadialProgress value={72} color={3} label="Categorical" />
 </Stack>
