@@ -63,7 +63,8 @@
 
   /**
    * File size to show under the name.
-   * A number is bytes, formatted with decimal units (1000 bytes = 1 kB).
+   * A number is bytes, formatted with decimal units (1000 bytes = 1 kB)
+   * in the locale of `setLocaleContext`.
    * A string is shown as-is; use `formatFileSize(bytes, { units: "binary" })`
    * for binary units or a localized size.
    * Omit to show the name only.
@@ -76,15 +77,19 @@
   import { clampMiddle } from "../utils/clamp-middle.js";
   import { formatFileSize } from "../utils/format-file-size.js";
   import { useId } from "../utils/id-scope.js";
+  import { getLocaleContext } from "../utils/locale-context.js";
   import { overflowTitle } from "../utils/overflow-title.js";
   import { normalizeFileItemSize } from "../utils/size-aliases.js";
   import Filename from "./Filename.svelte";
 
   const dispatch = createEventDispatcher();
+  const localeContext = getLocaleContext();
 
   $: errorId = invalid && errorSubject ? `${id}-error` : undefined;
   $: fileSizeText =
-    typeof fileSize === "number" ? formatFileSize(fileSize) : (fileSize ?? "");
+    typeof fileSize === "number"
+      ? formatFileSize(fileSize, { locale: $localeContext.locale })
+      : (fileSize ?? "");
 
   /**
    * The file item size whose height matches the `Form` size. An `if`

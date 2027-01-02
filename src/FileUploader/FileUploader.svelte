@@ -63,7 +63,8 @@
   export let fileErrorBody = undefined;
 
   /**
-   * Show each file's size under its name.
+   * Show each file's size under its name, in the locale of
+   * `setLocaleContext`.
    * - `false` (default): show the name only
    * - `true` or `"decimal"`: format `file.size` with decimal units (1000 bytes = 1 kB)
    * - `"binary"`: format `file.size` with binary units (1024 bytes = 1 KiB)
@@ -279,6 +280,7 @@
   import { formatFileSize } from "../utils/format-file-size.js";
   import { useId } from "../utils/id-scope.js";
   import { isEditableTarget } from "../utils/is-editable-target.js";
+  import { getLocaleContext } from "../utils/locale-context.js";
   import { overflowTitle } from "../utils/overflow-title.js";
   import { normalizeButtonSize } from "../utils/size-aliases.js";
   import FileUploaderButton from "./FileUploaderButton.svelte";
@@ -290,6 +292,7 @@
 
   const dispatch = createEventDispatcher();
 
+  const localeContext = getLocaleContext();
   const formSize = getContext(FORM_BUTTON_SIZE_CONTEXT_KEY);
   $: effectiveSize =
     normalizeButtonSize(size) ?? formButtonSize($formSize) ?? "small";
@@ -471,13 +474,15 @@
    * @param {typeof fileSize} option
    * @param {File} file
    * @param {number} index
+   * @param {string | undefined} locale
    * @returns {string}
    */
-  function resolveFileSize(option, file, index) {
+  function resolveFileSize(option, file, index, locale) {
     if (typeof option === "function") return option(file, index);
     if (!option) return "";
     return formatFileSize(file.size, {
       units: option === "binary" ? "binary" : "decimal",
+      locale,
     });
   }
 
@@ -578,7 +583,12 @@
         file,
         index,
       )}
-      {@const rowFileSize = resolveFileSize(fileSize, file, index)}
+      {@const rowFileSize = resolveFileSize(
+        fileSize,
+        file,
+        index,
+        $localeContext.locale,
+      )}
       {@const rowErrorId =
         rowInvalid && rowErrorSubject ? `${id}-error-${index}` : undefined}
       {@const rowName = file.webkitRelativePath || file.name}
