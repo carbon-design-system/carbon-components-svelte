@@ -22,6 +22,16 @@ const createSortItem = () =>
 
 describe("MultiSelect", () => {
   describe("sorting behavior", () => {
+    it("sorts again when the locale changes", async () => {
+      const items = ["z", "ö"].map((text) => ({ id: text, text }));
+      const { rerender } = render(MultiSelect, { props: { items } });
+      await openMenu();
+      expect(optionTexts()).toEqual(["ö", "z"]);
+
+      await rerender({ locale: "sv" });
+      expect(optionTexts()).toEqual(["z", "ö"]);
+    });
+
     it("moves selected items to top with selectionFeedback: top", async () => {
       render(MultiSelect, {
         props: {
