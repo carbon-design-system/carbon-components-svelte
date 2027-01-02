@@ -78,6 +78,8 @@ export type ChartSeed = {
   limits?: ReadonlyArray<ChartLimit>;
   /** The name of the y field, for a preset that reads it with a function. */
   yHeading?: () => string | undefined;
+  /** What the description calls y. Defaults to the name of its field. */
+  yName?: () => string;
   /** The sample x at a shared hover position, or undefined when none covers it. */
   syncHoverSampleX?: (x: number) => number | undefined;
 };
@@ -175,6 +177,11 @@ export type ChartContext<T> = {
    * plot needs, instead of the nearest x. Returns a release function.
    */
   usePointHover(): () => void;
+  /**
+   * Say that the names along the x axis have an order, as a line through
+   * them has. Returns a function that takes it back.
+   */
+  useOrder(): () => void;
   /**
    * Reserve margin space, as an axis title does. Marks that write on the same
    * line pass the same `shared` name, and take the room once. Returns a

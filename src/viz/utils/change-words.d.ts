@@ -1,4 +1,4 @@
-import type { SummaryWords } from "./describe.js";
+import type { ReplacedWords, SummaryWords } from "./describe.js";
 
 /**
  * The words of a chart that shows changes: how many there are, then the
@@ -10,4 +10,4 @@ export function changeWords(
     write: (value: number) => string;
     words: Partial<SummaryWords> & Pick<SummaryWords, "size">;
   },
-): SummaryWords;
+): ReplacedWords;

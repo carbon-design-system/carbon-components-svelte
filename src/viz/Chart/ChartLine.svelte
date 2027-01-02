@@ -79,7 +79,9 @@
     highlight,
     named,
     reserveMargin,
+    useOrder,
   } = getContext(CHART_CONTEXT);
+  const releaseOrder = useOrder();
 
   /** @type {(() => void) | undefined} */
   let releaseNames;
@@ -101,6 +103,7 @@
   }
 
   onMount(() => () => {
+    releaseOrder();
     reserveNames(0);
     setNamed(false, false);
   });

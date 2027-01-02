@@ -1,4 +1,7 @@
-import { describeChart } from "../../../src/viz/utils/describe.js";
+import {
+  describeChart,
+  describePoints,
+} from "../../../src/viz/utils/describe.js";
 
 const line = (key: string, ...ys: number[]) => ({
   key,
@@ -71,12 +74,92 @@ describe("describeChart", () => {
     const margin = { ...line("Margin", 1, 900), axis: "y2" as const };
 
     expect(sayEnglish(line("Revenue", 10, 20), margin)).toBe(
-      "2 series, 2 points, 0 to 1.",
+      "2 series, 2 points, 0 to 1. Revenue: from 10 to 20. Margin: from 1 to 900.",
     );
     expect(
       sayEnglish(line("Revenue", 10, 20), line("Cost", 10, 12), margin),
     ).toBe(
-      "3 series, 2 points, 0 to 1. Largest at the end: Revenue, 20. Changed most: Revenue, up 100%.",
+      "3 series, 2 points, 0 to 1. Largest at the end: Revenue, 20. Changed most: Revenue, up 100%. Margin: from 1 to 900.",
+    );
+  });
+
+  const sayNames = (...groups: ReturnType<typeof line>[]) =>
+    describeChart(groups, {
+      xLabel: (x) => ["Web", "Data", "Ops"][x],
+      yValue: String,
+      ordered: false,
+      locale: "en",
+    });
+
+  test("writes a value of the second axis in its own unit", () => {
+    expect(
+      describeChart(
+        [
+          line("Revenue", 10, 20),
+          { ...line("Margin", 12, 18), axis: "y2" as const },
+        ],
+        { xLabel: String, yValue: (y) => `$${y}`, y2Value: (y) => `${y}%` },
+      ),
+    ).toContain("Revenue: from $10 to $20. Margin: from 12% to 18%.");
+  });
+
+  test("says a single value once", () => {
+    expect(sayEnglish(line("Oslo", 5))).toBe("1 point, 0: 5.");
+    expect(
+      describeChart([line("Oslo", 5)], {
+        xLabel: String,
+        yValue: String,
+        words: { size: (_, points) => `${points} bin.` },
+      }),
+    ).toBe("1 bin. All 5.");
+  });
+
+  test("says values that are all the same once", () => {
+    expect(sayEnglish(line("Oslo", 5, 5, 5))).toBe("3 points, 0 to 2. All 5.");
+    expect(sayEnglish(line("Oslo", 5, 5), line("Bergen", 5, 5))).toBe(
+      "2 series, 2 points, 0 to 1.",
+    );
+  });
+
+  test("names the series of the highest and the lowest of names", () => {
+    expect(sayNames(line("2025", 62, 71, 50), line("2026", 78, 65, 55))).toBe(
+      "2 series, 3 points, Web to Ops. Highest: 78, 2026, Web. Lowest: 50, 2025, Ops.",
+    );
+  });
+
+  test("compares the series of a single moment by their values", () => {
+    expect(sayEnglish(line("Oslo", 5), line("Bergen", 8))).toBe(
+      "2 series, 1 point, 0. Highest: 8, Bergen, 0. Lowest: 5, Oslo, 0.",
+    );
+  });
+});
+
+describe("describePoints", () => {
+  const axes = {
+    xName: "Height",
+    yName: "Weight",
+    xLabel: String,
+    yValue: String,
+    locale: "en-US",
+  };
+
+  test("says how far the points reach along both axes", () => {
+    const xs = Array.from({ length: 1204 }, (_, i) => i);
+    expect(
+      describePoints(
+        [
+          { key: "a", xs, ys: xs.map((x) => x * 2) },
+          { key: "b", xs: [-4, 9000], ys: [7, Number.NaN] },
+          { key: "c", xs: [-90], ys: [1], hidden: true },
+        ],
+        axes,
+      ),
+    ).toBe("2 series, 1,205 points. Height: -4 to 1203. Weight: 0 to 2406.");
+  });
+
+  test("says a single point's values once", () => {
+    expect(describePoints([{ key: "a", xs: [2], ys: [3] }], axes)).toBe(
+      "1 point. Height: 2. Weight: 3.",
     );
   });
 });

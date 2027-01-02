@@ -1,5 +1,5 @@
 import type { Accessor } from "./accessor.js";
-import type { SummaryWords } from "./describe.js";
+import type { ReplacedWords, SummaryWords } from "./describe.js";
 import type { BoxStats } from "./quantiles.js";
 import type { VizColor } from "./tokens.js";
 
@@ -57,7 +57,7 @@ export type Spread<T> = {
   ) => { series: string; index: number; key: string } | null;
   counts: ReadonlyMap<string, number>;
   countLabel: string;
-  summary: SummaryWords;
+  summary: ReplacedWords;
 };
 
 /** The statistics of each group, in the order the groups come up. */
@@ -93,7 +93,7 @@ export function medianWords(
     write: (value: number) => string;
     words?: Partial<SummaryWords>;
   },
-): SummaryWords;
+): ReplacedWords;
 
 /** The most decimals any value is written with, two for all but tiny values. */
 export function decimalsOf(

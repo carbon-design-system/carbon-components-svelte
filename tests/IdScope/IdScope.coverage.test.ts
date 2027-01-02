@@ -49,6 +49,7 @@ const EXEMPT: Record<string, string> = {
   // Pass their own id to the Chart they render.
   "viz/Histogram/Histogram": "passes its id",
   "viz/ParetoChart/ParetoChart": "passes its id",
+  "viz/ScatterChart/ScatterChart": "passes its id",
   "viz/WaterfallChart/WaterfallChart": "passes its id",
   // Toasts are pushed in the browser, never rendered on the server.
   "Notification/NotificationQueue": "browser only",

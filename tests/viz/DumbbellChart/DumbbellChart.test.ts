@@ -120,4 +120,39 @@ describe("DumbbellChart", () => {
     expect(pairs()[0]).toHaveClass("bx--viz-dumbbells__pair--dimmed");
     expect(pairs()[1]).not.toHaveClass("bx--viz-dumbbells__pair--dimmed");
   });
+
+  describe("description", () => {
+    const description = () =>
+      document.querySelector("figure .bx--visually-hidden[id]")?.textContent;
+
+    it("says the largest rise and the largest fall", async () => {
+      const { rerender } = render(DumbbellChart);
+      expect(description()).toBe(
+        "2 rows, 2025 to 2026. Largest rise: 16, Web. Largest fall: 6, Data.",
+      );
+
+      await rerender({ options: { from: "2026", to: "2025" } });
+      expect(description()).toBe(
+        "2 rows, 2026 to 2025. Largest rise: 6, Data. Largest fall: 16, Web.",
+      );
+    });
+
+    it("counts only the rows with both values", () => {
+      render(DumbbellChart, {
+        data: [
+          { team: "Web", year: "2025", score: 62 },
+          { team: "Web", year: "2026", score: 78 },
+          { team: "Data", year: "2025", score: 71 },
+        ],
+      });
+      expect(description()).toBe("1 row, 2025 to 2026. Largest rise: 16, Web.");
+    });
+
+    it("says the values when one series is hidden", () => {
+      render(DumbbellChart, { options: { hidden: ["2025"] } });
+      expect(description()).toBe(
+        "2 points, Web to Data. Highest: 78, Web. Lowest: 65, Data.",
+      );
+    });
+  });
 });

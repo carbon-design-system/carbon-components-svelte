@@ -77,4 +77,14 @@ describe("ComboChart", () => {
       ),
     ).toEqual(["Q2", "1,800", "1,100", "40%"]);
   });
+
+  it("describes each axis in its own unit, in the order of the line", () => {
+    render(ComboChart);
+
+    expect(
+      document.querySelector("figure .bx--visually-hidden[id]"),
+    ).toHaveTextContent(
+      "3 series, 2 points, Q1 to Q2. Largest at the end: Revenue, 1,800. Changed most: Revenue, up 50%. Margin: from 25% to 40%.",
+    );
+  });
 });

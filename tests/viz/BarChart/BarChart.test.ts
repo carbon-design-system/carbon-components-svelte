@@ -176,14 +176,14 @@ describe("BarChart", () => {
       expect(faded()).toEqual([]);
     });
 
-    it("says the share at the end, and a target in percent", () => {
+    it("says the largest and the smallest share, and a target in percent", () => {
       const { container } = render(BarChart, {
         mode: "normalized",
         goal: 0.5,
       });
 
       expect(container).toHaveTextContent(
-        "Largest at the end: b, 62%. Target: 50%.",
+        "Highest: 75%, b, Q1. Lowest: 25%, a, Q1. Target: 50%.",
       );
     });
 

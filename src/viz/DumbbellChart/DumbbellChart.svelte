@@ -67,6 +67,14 @@
    */
   export let orientation = "horizontal";
 
+  /**
+   * Set to `false` to leave out the sentences that tell a screen reader what
+   * the chart shows, or pass your own words for them. `highest` and `lowest`
+   * say the largest rise and the largest fall.
+   * @type {boolean | Partial<typeof import("../utils/describe.js").SUMMARY_WORDS>}
+   */
+  export let summary = true;
+
   /** Set to `false` to hide the grid */
   export let grid = true;
 
@@ -133,6 +141,7 @@
    */
   export let ref = null;
 
+  import { getLocaleContext } from "../../utils/locale-context.js";
   import Chart from "../Chart/Chart.svelte";
   import ChartAxis from "../Chart/ChartAxis.svelte";
   import ChartDumbbells from "../Chart/ChartDumbbells.svelte";
@@ -140,11 +149,19 @@
   import ChartLegend from "../Chart/ChartLegend.svelte";
   import ChartToolbar from "../Chart/ChartToolbar.svelte";
   import ChartTooltip from "../Chart/ChartTooltip.svelte";
+  import { changesOf } from "../Chart/dumbbell-geometry.js";
+  import { groupRows } from "../Chart/model.js";
   import { toAccessor } from "../utils/accessor.js";
+  import { changeWords } from "../utils/change-words.js";
+  import { resolveFormat } from "../utils/format-compact.js";
   import { getPageColors } from "../utils/page-colors.js";
 
+  const localeContext = getLocaleContext();
   const pageColors = getPageColors();
 
+  $: effectiveLocale =
+    /** @type {string | undefined} */ ($$restProps.locale) ??
+    $localeContext.locale;
   $: seriesOf = toAccessor(series);
   $: names = [...new Set(data.map((row, i) => String(seriesOf(row, i))))];
   $: start = String(from ?? names.find((name) => name !== String(to)));
@@ -155,6 +172,29 @@
     ...$pageColors,
     ...colors,
   };
+  $: changes = changesOf(
+    groupRows(data, {
+      x: toAccessor(x),
+      y: toAccessor(y),
+      series: seriesOf,
+      band: true,
+      locale: effectiveLocale,
+    }),
+    {
+      from,
+      to,
+      hidden,
+      label: $$restProps.xLabelFormat ?? $$restProps.xFormat,
+    },
+  );
+  $: said = changeWords(changes, {
+    write: resolveFormat($$restProps.yFormat, effectiveLocale),
+    words: {
+      size: (_series, _points, _from, _to, locale) =>
+        `${changes.length.toLocaleString(locale)} ${changes.length === 1 ? "row" : "rows"}, ${start} to ${end}.`,
+      ...(typeof summary === "object" && summary),
+    },
+  });
 </script>
 
 <!-- The bar is the gap between two values, not a length from zero. -->
@@ -173,6 +213,7 @@
   {error}
   colors={ends}
   {orientation}
+  summary={summary && changes.length > 0 ? said : summary}
   on:select
   on:hover
   on:update

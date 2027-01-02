@@ -160,9 +160,9 @@
 
   const localeContext = getLocaleContext();
 
-  /** @param {number} _series @param {number} count @param {string} from @param {string} to */
-  const size = (_series, count, from, to) =>
-    `${count} steps, ${from} to ${to}.`;
+  /** @param {number} _series @param {number} count @param {string} from @param {string} to @param {string} [locale] */
+  const size = (_series, count, from, to, locale) =>
+    `${count.toLocaleString(locale)} ${count === 1 ? "step" : "steps"}, ${from === to ? from : `${from} to ${to}`}.`;
 
   /** @type {() => import("../Chart/context.js").ChartSeed} */
   const seed = () => ({

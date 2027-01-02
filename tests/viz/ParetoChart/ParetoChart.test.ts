@@ -58,4 +58,41 @@ describe("ParetoChart", () => {
       expect.objectContaining({ datum: { cause: "Crash", tickets: 50 } }),
     );
   });
+
+  describe("description", () => {
+    const description = () =>
+      document.querySelector("figure .bx--visually-hidden[id]")?.textContent;
+
+    it("says the largest group and what the first ones make up", async () => {
+      const { rerender } = render(ParetoChart);
+      expect(description()).toBe(
+        "4 groups. Largest: Crash, 50. The first 2 make up 85%.",
+      );
+
+      await rerender({ options: { threshold: 0.4, thresholdLabel: "Goal" } });
+      expect(description()).toBe(
+        "4 groups. Largest: Crash, 50. The first makes up 50%. Goal: 40%.",
+      );
+    });
+
+    it("leaves out that all groups make up everything", async () => {
+      const { rerender } = render(ParetoChart, { options: { threshold: 1 } });
+      expect(description()).toBe("4 groups. Largest: Crash, 50.");
+
+      await rerender({
+        options: { data: [{ cause: "Crash", tickets: 5 }] },
+      });
+      expect(description()).toBe("1 group. Largest: Crash, 5.");
+    });
+
+    it("takes other words, or none", async () => {
+      const { rerender } = render(ParetoChart, {
+        options: { summary: { few: (count) => `${count} matter.` } },
+      });
+      expect(description()).toBe("4 groups. Largest: Crash, 50. 2 matter.");
+
+      await rerender({ options: { summary: false } });
+      expect(description()).toBeUndefined();
+    });
+  });
 });

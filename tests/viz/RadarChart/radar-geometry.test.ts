@@ -104,12 +104,13 @@ it("says the ends of each series with two values", () => {
       series: [
         { key: "Halden", values: [4, 9, 7] },
         { key: "New", values: [null, 3, null] },
+        { key: "Average", values: [6.5, 6.5, 6.5] },
       ],
     },
     String,
     RADAR_WORDS,
   );
   expect(summary).toBe(
-    "3 measures, 2 series. Halden: highest at Speed, 9, lowest at Price, 4.",
+    "3 measures, 3 series. Halden: highest at Speed, 9, lowest at Price, 4. Average: 6.5 for all.",
   );
 });

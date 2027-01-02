@@ -284,7 +284,7 @@
           write: formatValue,
         })
       : null;
-  $: said = say(slope, summary, formatValue);
+  $: said = say(slope, summary, formatValue, effectiveLocale);
   $: columns = [headers.series, ...slope.periods, headers.change];
   $: readTable = () => ({
     columns,
@@ -381,10 +381,11 @@
    * @param {import("./slope-geometry.js").Slope<T>} current
    * @param {typeof summary} words
    * @param {(value: number) => string} write
+   * @param {string | undefined} by
    */
-  function say({ lines, periods: [from, to] }, words, write) {
+  function say({ lines, periods: [from, to] }, words, write, by) {
     const size = (/** @type {number} */ count) =>
-      `${count} ${count === 1 ? "line" : "lines"}, ${from} to ${to}.`;
+      `${count.toLocaleString(by)} ${count === 1 ? "line" : "lines"}, ${from} to ${to}.`;
     const spoken = { size, ...(typeof words === "object" && words) };
     const all = changeWords(
       lines.map((line) => ({ name: line.label, change: line.change })),
