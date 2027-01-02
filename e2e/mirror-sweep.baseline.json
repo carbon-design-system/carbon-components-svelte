@@ -96,7 +96,6 @@
     "bx--table-sort__icon-unsorted"
   ],
   "comment-thread.html": ["span", "strong"],
-  "context-menu.html": ["bx--menu"],
   "copy-text.html": ["bx--copy-btn", "bx--copy-text__value"],
   "data-table-combined.html": [
     "bx--table-header-label",
@@ -137,7 +136,6 @@
     "bx--table-header-label",
     "bx--table-sort__icon-unsorted"
   ],
-  "date-picker.html": ["draws other boxes in RTL"],
   "diff-viewer-details.html": ["bx--diff-viewer__details"],
   "diff-viewer-long.html": ["bx--diff-viewer__lines"],
   "disabled-fields.html": ["bx--btn", "bx--text-input", "pre"],
@@ -165,7 +163,6 @@
     "bx--time-picker"
   ],
   "field-line.html": ["bx--text-input"],
-  "file-tree.html": ["bx--menu"],
   "fluid-form-fields.html": ["bx--text-input"],
   "fluid-label.html": ["bx--text-input"],
   "focus-ring-cover.html": ["bx--btn"],
@@ -232,7 +229,7 @@
   ],
   "print.html": ["bx--btn", "bx--code-lines", "pre"],
   "prose.html": ["a", "bx--prose", "pre"],
-  "resource-explorer.html": ["bx--menu", "bx--tree-node__status__word"],
+  "resource-explorer.html": ["bx--tree-node__status__word"],
   "rtl-fields.html": ["bx--header__search", "bx--text-input"],
   "rtl-nested.html": [
     "bx--date-picker",
@@ -245,7 +242,7 @@
     "bx--text-input--password__visibility__toggle",
     "bx--text-input__invalid-icon"
   ],
-  "rtl-placement.html": ["bx--menu", "div"],
+  "rtl-placement.html": ["div"],
   "rtl-tooltips.html": [
     "bx--operational-tag__popover",
     "bx--popover",
@@ -312,10 +309,7 @@
   "tooltip-hover.html": ["bx--btn"],
   "tooltip-matrix.html": ["bx--tooltip__trigger", "pre"],
   "touch-areas.html": ["bx--popconfirm__popover"],
-  "tree-edit.html": ["bx--menu"],
   "tree-long-names.html": ["bx--label", "bx--tree-node__label__text"],
-  "tree-menu.html": ["bx--menu"],
-  "tree-move.html": ["bx--menu"],
   "uishell-variants.html": ["draws other boxes in RTL"],
   "uishell.html": ["bx--header__search"],
   "user-avatar-group.html": ["bx--user-avatar"],

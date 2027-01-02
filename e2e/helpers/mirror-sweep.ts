@@ -17,6 +17,8 @@ const boxes = (page: Page) =>
     const indexes = new Map<Element, number>();
     const found: Box[] = [];
     for (const element of document.body.querySelectorAll("*")) {
+      // Such as a closed calendar, built once the pointer is over its field.
+      if (getComputedStyle(element).visibility === "hidden") continue;
       const { width: w, height, left, right } = element.getBoundingClientRect();
       if (w === 0 || height === 0 || element.matches(SKIP)) continue;
       // The words of a sentence keep their order, so what is inline in one
