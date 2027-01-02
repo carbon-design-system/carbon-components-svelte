@@ -40,6 +40,8 @@ import type {
 
 export type { ErrorBoundary } from "carbon-components-svelte/boundary";
 export type {
+  AuditFinding,
+  audit,
   InspectedElement,
   inspect,
   ThemeGrid,

@@ -1,14 +1,19 @@
 // @ts-check
 
 /**
- * @typedef {{ selector: string; subject: string; style: CSSStyleDeclaration; layer: number; order: number; weight?: number }} Rule
- * @typedef {{ rules: Map<string, Rule[]>; matched: Map<Element, Map<string, Rule[]>>; unread: number }} RuleSet
- * @typedef {{ selector: string; property: string; text: string }} Declaration
+ * @typedef {{ selector: string; subject: string; needs: string[]; style: CSSStyleDeclaration; layer: number; order: number; owner: Owner; weight?: number }} Rule
+ * @typedef {{ rules: Map<string, Rule[]>; possible: Map<string, Rule[]>; matched: Map<Element, Map<string, Rule[]>>; unread: number }} RuleSet
+ * @typedef {"app" | "carbon" | null} Owner whose css it is, or `null` for a `style` attribute
+ * @typedef {{ selector: string; property: string; text: string; owner: Owner }} Declaration
  */
 
 const SPLIT_SPACE = /\s+/;
 const COMBINATOR = /[\s>+~]/;
 const KEY = /(\.[^.#:]+)|(#[^.#:]+)|^([^.#:*]+)/;
+const ATTRIBUTE = /\[[^\]]*\]/g;
+const CLASS = /\.(?:\\.|[\w-])+/g;
+// Components, and the colors of `css/syntax.css`.
+const LIBRARY = /^\.(?:bx--|tok-)/;
 const PSEUDO_ELEMENT = /::[\w-]+$/;
 const PSEUDO_CLASS_WITH_LIST = /^:(?:is|not|has|matches|-webkit-any)$/;
 const SPECIFICITY_PART =
@@ -119,7 +124,41 @@ export function currentRules() {
     last = { state, media, set: readRules(sheets, media) };
   }
   // What an element matches changes with its classes.
-  return { ...last.set, matched: new Map() };
+  return { ...last.set, possible: new Map(), matched: new Map() };
+}
+
+/**
+ * The classes that the page must have for a selector to match anything.
+ * @param {string} selector
+ */
+function neededClasses(selector) {
+  let outside = "";
+  for (let i = 0; i < selector.length; i++) {
+    if (selector[i] === "(") i = closing(selector, i) - 1;
+    else outside += selector[i];
+  }
+  return (outside.replace(ATTRIBUTE, "").match(CLASS) ?? [])
+    .filter((name) => !name.includes("\\"))
+    .map((name) => name.slice(1));
+}
+
+/**
+ * The rules with a key. One without a class or an id is asked for every
+ * element, so those that can't match anything on this page are left out.
+ * @param {RuleSet} set
+ * @param {string} key
+ * @returns {Rule[]}
+ */
+function rulesWith(set, key) {
+  const rules = set.rules.get(key) ?? [];
+  if (key.includes(".") || key.includes("#")) return rules;
+  const known = set.possible.get(key);
+  if (known) return known;
+  const possible = rules.filter(({ needs }) =>
+    needs.every((name) => document.getElementsByClassName(name)[0]),
+  );
+  set.possible.set(key, possible);
+  return possible;
 }
 
 /**
@@ -154,6 +193,19 @@ function applies(rule, queries) {
 }
 
 /**
+ * Whether most rules of a stylesheet are the library's.
+ * @param {CSSRuleList} rules
+ */
+function isCarbonSheet(rules) {
+  let count = 0;
+  for (const rule of rules) {
+    const { selectorText } = /** @type {CSSStyleRule} */ (rule);
+    if (selectorText?.includes(".bx--")) count++;
+  }
+  return count > rules.length / 2;
+}
+
+/**
  * Every style rule that applies to the page now, by the class, id or tag it
  * needs. `unread` counts the stylesheets of another origin, which a script
  * can't read.
@@ -166,6 +218,8 @@ function readRules(sheets, queries) {
   const rules = new Map();
   let order = 0;
   let unread = 0;
+  /** Whose a rule without a class is. @type {Owner} */
+  let sheetOwner = "app";
   /** @type {string[]} */
   const layers = [];
 
@@ -186,7 +240,22 @@ function readRules(sheets, queries) {
       let subject = selector.slice(0, selector.length - pseudo.length);
       if (!subject || COMBINATOR.test(subject.at(-1) ?? "")) subject += "*";
       const key = pseudo + keyOf(subject);
-      const rule = { selector, subject, style, layer, order: order++ };
+      const classes = selector.match(CLASS);
+      /** @type {Owner} */
+      let owner = sheetOwner;
+      if (classes) {
+        const own = classes.every((name) => LIBRARY.test(name));
+        owner = own ? "carbon" : "app";
+      }
+      const rule = {
+        selector,
+        subject,
+        needs: neededClasses(subject),
+        style,
+        layer,
+        order: order++,
+        owner,
+      };
       const same = rules.get(key);
       if (same) same.push(rule);
       else rules.set(key, [rule]);
@@ -202,6 +271,7 @@ function readRules(sheets, queries) {
     const media = sheet.media?.mediaText;
     if (media && !matchesMedia(media, queries)) return;
     try {
+      sheetOwner = isCarbonSheet(sheet.cssRules) ? "carbon" : "app";
       read(sheet.cssRules, layer, "");
     } catch {
       unread++;
@@ -247,7 +317,7 @@ function readRules(sheets, queries) {
   }
 
   for (const sheet of sheets) readSheet(sheet, "");
-  return { rules, matched: new Map(), unread };
+  return { rules, possible: new Map(), matched: new Map(), unread };
 }
 
 /**
@@ -319,7 +389,7 @@ function matchedRules(set, element, pseudo) {
     ...[...element.classList].map((each) => `.${each}`),
   ];
   const found = keys
-    .flatMap((key) => set.rules.get(name + key) ?? [])
+    .flatMap((key) => rulesWith(set, name + key))
     .filter(({ subject }) => {
       try {
         return element.matches(subject);
@@ -339,10 +409,12 @@ function matchedRules(set, element, pseudo) {
     found.unshift({
       selector: "[style]",
       subject: "",
+      needs: [],
       weight: 0,
       style,
       layer: 0,
       order: 0,
+      owner: null,
     });
   }
   known.set(name, found);
@@ -363,7 +435,7 @@ export function declarations(set, element, pseudo, properties) {
   const normal = [];
   /** @type {Declaration[]} */
   const important = [];
-  for (const { selector, style } of matchedRules(set, element, pseudo)) {
+  for (const { selector, style, owner } of matchedRules(set, element, pseudo)) {
     const property =
       properties.find((name) => style.getPropertyValue(name)) ??
       // A shorthand with a `var()`, partly replaced by a later longhand, is
@@ -376,6 +448,7 @@ export function declarations(set, element, pseudo, properties) {
       selector,
       property,
       text: style.getPropertyValue(property).trim(),
+      owner,
     });
   }
   return [...important, ...normal];

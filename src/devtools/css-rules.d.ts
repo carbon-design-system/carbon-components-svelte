@@ -1,9 +1,13 @@
+/** Whose css it is, or `null` for a `style` attribute. */
+export type Owner = "app" | "carbon" | null;
+
 export type Rule = {
   selector: string;
   subject: string;
   style: CSSStyleDeclaration;
   layer: number;
   order: number;
+  owner: Owner;
   weight?: number;
 };
 
@@ -13,7 +17,12 @@ export type RuleSet = {
   unread: number;
 };
 
-export type Declaration = { selector: string; property: string; text: string };
+export type Declaration = {
+  selector: string;
+  property: string;
+  text: string;
+  owner: Owner;
+};
 
 /** Split at the commas that are outside brackets. */
 export function splitList(text: string): string[];
