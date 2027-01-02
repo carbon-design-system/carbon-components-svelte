@@ -39,7 +39,7 @@ keywords: ["navbar", "sidebar", "hamburger", "topbar"]
 
 ## Header
 
-Create a basic header with the header component. Open these examples in a new tab to experience them in full.
+Create a basic header with the header component. Open these examples in a new tab to experience them in full. For whole apps, with a side nav, a list and its details, see [App frame](/app-frame).
 
 ### Basic header
 

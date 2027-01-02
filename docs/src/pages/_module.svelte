@@ -168,6 +168,7 @@
   });
 
   const guides = [
+    { name: "App frame", path: "/app-frame" },
     { name: "Fonts", path: "/fonts" },
     { name: "Icons", path: "/icons" },
     { name: "Internationalization", path: "/internationalization" },
