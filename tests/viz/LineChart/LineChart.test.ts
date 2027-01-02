@@ -74,6 +74,21 @@ describe("LineChart", () => {
     expect(document.querySelector(".bx--viz-ruler")).toBeNull();
   });
 
+  it("writes no change from a prior value below zero", async () => {
+    const profit = [-12, 8, 15, 10];
+    render(LineChart, {
+      data: profit.map((revenue, day) => ({ day, region: "a", revenue })),
+      compare: { period: 2 },
+    });
+
+    screen.getByRole("slider", { name: "Revenue" }).focus();
+    await user.keyboard("{End}{ArrowLeft}");
+    const tooltip = document.querySelector(".bx--viz-chart-tooltip");
+    expect(tooltip).toHaveTextContent(/15 prior −12$/);
+    await user.keyboard("{End}");
+    expect(tooltip).toHaveTextContent("8 (+25.0%)");
+  });
+
   it("shows the tooltip and ruler for the focused point", async () => {
     render(LineChart);
 
