@@ -37,6 +37,10 @@ import type {
 } from "carbon-components-svelte";
 
 export type { ErrorBoundary } from "carbon-components-svelte/boundary";
+export type {
+  ThemeGrid,
+  ThemeGridSurface,
+} from "carbon-components-svelte/devtools";
 import { type FlagData, JP } from "carbon-components-svelte/flags";
 import { flags, getFlag } from "carbon-components-svelte/flags/all";
 import {
@@ -124,6 +128,7 @@ import {
 } from "carbon-components-svelte/viz";
 
 import "carbon-components-svelte/css/all.css";
+import "carbon-components-svelte/css/devtools.css";
 import "carbon-components-svelte/css/g100.css";
 import "carbon-components-svelte/css/g10.css";
 import "carbon-components-svelte/css/g80.css";

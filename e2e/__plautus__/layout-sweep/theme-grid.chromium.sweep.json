@@ -1,0 +1,121 @@
+[
+  {
+    "variant": "1280",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "fieldset.bx--radio-button-group.bx--radio-button-group--label-right > div.bx--radio-button-wrapper:nth-of-type(1) > label.bx--radio-button__label > span.bx--radio-button__appearance:nth-of-type(1)",
+    "message": "fieldset.bx--radio-button-group.bx--radio-button-group--label-right > div.bx--radio-button-wrapper:nth-of-type(1) > label.bx--radio-button__label > span.bx--radio-button__appearance:nth-of-type(1): bordered box inside bordered box div#app > div.bx--theme-grid, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "fieldset.bx--radio-button-group.bx--radio-button-group--label-right > div.bx--radio-button-wrapper:nth-of-type(2) > label.bx--radio-button__label > span.bx--radio-button__appearance:nth-of-type(1)",
+    "message": "fieldset.bx--radio-button-group.bx--radio-button-group--label-right > div.bx--radio-button-wrapper:nth-of-type(2) > label.bx--radio-button__label > span.bx--radio-button__appearance:nth-of-type(1): bordered box inside bordered box div#app > div.bx--theme-grid, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280",
+    "rule": "focus",
+    "kind": "faint focus",
+    "path": "div.bx--form-item.bx--text-input-wrapper:nth-of-type(1) > div.bx--text-input__field-outer-wrapper:nth-of-type(2) > div.bx--text-input__field-wrapper:nth-of-type(1) > input.bx--text-input.bx--text-input--invalid",
+    "message": "div.bx--form-item.bx--text-input-wrapper:nth-of-type(1) > div.bx--text-input__field-outer-wrapper:nth-of-type(2) > div.bx--text-input__field-wrapper:nth-of-type(1) > input.bx--text-input.bx--text-input--invalid: focus shows an outline 2px #ffffff over #ff8389, 2.37:1, under 3:1"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--form-item.bx--text-input-wrapper:nth-of-type(1) > div.bx--text-input__field-outer-wrapper:nth-of-type(2) > div.bx--text-input__field-wrapper > input.bx--text-input",
+    "message": "div.bx--form-item.bx--text-input-wrapper:nth-of-type(1) > div.bx--text-input__field-outer-wrapper:nth-of-type(2) > div.bx--text-input__field-wrapper > input.bx--text-input: 2px outline inside 1px outline div#app > div.bx--theme-grid > div.bx--theme-grid__theme.bx--theme-zone:nth-of-type(1), both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--form-item.bx--text-input-wrapper:nth-of-type(1) > div.bx--text-input__field-outer-wrapper:nth-of-type(2) > div.bx--text-input__field-wrapper:nth-of-type(1) > input.bx--text-input.bx--text-input--invalid",
+    "message": "div.bx--form-item.bx--text-input-wrapper:nth-of-type(1) > div.bx--text-input__field-outer-wrapper:nth-of-type(2) > div.bx--text-input__field-wrapper:nth-of-type(1) > input.bx--text-input.bx--text-input--invalid: 2px outline inside 1px outline div#app > div.bx--theme-grid > div.bx--theme-grid__theme.bx--theme-zone:nth-of-type(4), both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--layer-one.bx--theme-grid__surface:nth-of-type(2) > div.bx--stack.bx--stack-vertical:nth-of-type(2) > div.bx--dropdown__wrapper.bx--list-box__wrapper:nth-of-type(2) > div.bx--dropdown.bx--list-box",
+    "message": "div.bx--layer-one.bx--theme-grid__surface:nth-of-type(2) > div.bx--stack.bx--stack-vertical:nth-of-type(2) > div.bx--dropdown__wrapper.bx--list-box__wrapper:nth-of-type(2) > div.bx--dropdown.bx--list-box: 2px outline inside 1px outline div#app > div.bx--theme-grid > div.bx--theme-grid__theme.bx--theme-zone:nth-of-type(1), both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div#app > div.bx--theme-grid > div.bx--theme-grid__theme.bx--theme-zone:nth-of-type(1)",
+    "message": "div#app > div.bx--theme-grid > div.bx--theme-grid__theme.bx--theme-zone:nth-of-type(1): 1px outline inside bordered box div#app > div.bx--theme-grid, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div#app > div.bx--theme-grid > div.bx--theme-grid__theme.bx--theme-zone:nth-of-type(2)",
+    "message": "div#app > div.bx--theme-grid > div.bx--theme-grid__theme.bx--theme-zone:nth-of-type(2): 1px outline inside bordered box div#app > div.bx--theme-grid, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div#app > div.bx--theme-grid > div.bx--theme-grid__theme.bx--theme-zone:nth-of-type(3)",
+    "message": "div#app > div.bx--theme-grid > div.bx--theme-grid__theme.bx--theme-zone:nth-of-type(3): 1px outline inside bordered box div#app > div.bx--theme-grid, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div#app > div.bx--theme-grid > div.bx--theme-grid__theme.bx--theme-zone:nth-of-type(4)",
+    "message": "div#app > div.bx--theme-grid > div.bx--theme-grid__theme.bx--theme-zone:nth-of-type(4): 1px outline inside bordered box div#app > div.bx--theme-grid, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div#app > div.bx--theme-grid > div.bx--theme-grid__theme.bx--theme-zone:nth-of-type(5)",
+    "message": "div#app > div.bx--theme-grid > div.bx--theme-grid__theme.bx--theme-zone:nth-of-type(5): 1px outline inside bordered box div#app > div.bx--theme-grid, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "fieldset.bx--radio-button-group.bx--radio-button-group--label-right > div.bx--radio-button-wrapper:nth-of-type(1) > label.bx--radio-button__label > span.bx--radio-button__appearance:nth-of-type(1)",
+    "message": "fieldset.bx--radio-button-group.bx--radio-button-group--label-right > div.bx--radio-button-wrapper:nth-of-type(1) > label.bx--radio-button__label > span.bx--radio-button__appearance:nth-of-type(1): bordered box inside 1px outline div#app > div.bx--theme-grid > div.bx--theme-grid__theme.bx--theme-zone:nth-of-type(1), both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "fieldset.bx--radio-button-group.bx--radio-button-group--label-right > div.bx--radio-button-wrapper:nth-of-type(2) > label.bx--radio-button__label > span.bx--radio-button__appearance:nth-of-type(1)",
+    "message": "fieldset.bx--radio-button-group.bx--radio-button-group--label-right > div.bx--radio-button-wrapper:nth-of-type(2) > label.bx--radio-button__label > span.bx--radio-button__appearance:nth-of-type(1): bordered box inside 1px outline div#app > div.bx--theme-grid > div.bx--theme-grid__theme.bx--theme-zone:nth-of-type(1), both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "320",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "fieldset.bx--radio-button-group.bx--radio-button-group--label-right > div.bx--radio-button-wrapper:nth-of-type(1) > label.bx--radio-button__label > span.bx--radio-button__appearance:nth-of-type(1)",
+    "message": "fieldset.bx--radio-button-group.bx--radio-button-group--label-right > div.bx--radio-button-wrapper:nth-of-type(1) > label.bx--radio-button__label > span.bx--radio-button__appearance:nth-of-type(1): bordered box inside bordered box div#app > div.bx--theme-grid, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "320",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "fieldset.bx--radio-button-group.bx--radio-button-group--label-right > div.bx--radio-button-wrapper:nth-of-type(2) > label.bx--radio-button__label > span.bx--radio-button__appearance:nth-of-type(1)",
+    "message": "fieldset.bx--radio-button-group.bx--radio-button-group--label-right > div.bx--radio-button-wrapper:nth-of-type(2) > label.bx--radio-button__label > span.bx--radio-button__appearance:nth-of-type(1): bordered box inside bordered box div#app > div.bx--theme-grid, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "672",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "fieldset.bx--radio-button-group.bx--radio-button-group--label-right > div.bx--radio-button-wrapper:nth-of-type(1) > label.bx--radio-button__label > span.bx--radio-button__appearance:nth-of-type(1)",
+    "message": "fieldset.bx--radio-button-group.bx--radio-button-group--label-right > div.bx--radio-button-wrapper:nth-of-type(1) > label.bx--radio-button__label > span.bx--radio-button__appearance:nth-of-type(1): bordered box inside bordered box div#app > div.bx--theme-grid, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "672",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "fieldset.bx--radio-button-group.bx--radio-button-group--label-right > div.bx--radio-button-wrapper:nth-of-type(2) > label.bx--radio-button__label > span.bx--radio-button__appearance:nth-of-type(1)",
+    "message": "fieldset.bx--radio-button-group.bx--radio-button-group--label-right > div.bx--radio-button-wrapper:nth-of-type(2) > label.bx--radio-button__label > span.bx--radio-button__appearance:nth-of-type(1): bordered box inside bordered box div#app > div.bx--theme-grid, both on rgb(255, 255, 255)"
+  }
+]

@@ -38,6 +38,7 @@ const UNREGISTERED_PARTIALS = [
   "_status-tokens.scss",
   "_text-tokens.scss",
   "_theme-entry.scss",
+  "_theme-grid.scss",
   "_theme-token-properties.scss",
   "_user-avatar-tokens.scss",
   "_validation-row.scss",

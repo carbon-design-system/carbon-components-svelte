@@ -1,6 +1,7 @@
 // @glob-registry
 import type { ComponentType, SvelteComponent } from "svelte";
 import { biviumCases } from "../../e2e/helpers/bivium-cases";
+import devtoolsBarrel from "../../src/devtools/index.js?raw";
 import barrel from "../../src/index.js?raw";
 import vizBarrel from "../../src/viz/index.js?raw";
 import { NEEDS_PARENT } from "./needs-parent";
@@ -20,6 +21,7 @@ const sources = import.meta.glob<string>("../../src/**/*.svelte", {
 /** Every exported component that renders without a parent component. */
 export const publicComponents = Object.entries({
   "../../src/": barrel,
+  "../../src/devtools/": devtoolsBarrel,
   "../../src/viz/": vizBarrel,
 })
   .flatMap(([dir, source]) =>

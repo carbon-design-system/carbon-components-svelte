@@ -1,3 +1,4 @@
+import devtoolsBarrel from "../../src/devtools/index.js?raw";
 import barrel from "../../src/index.js?raw";
 import vizBarrel from "../../src/viz/index.js?raw";
 import { parseComponent } from "../utils/component-source";
@@ -24,11 +25,14 @@ const exempt: Record<string, string> = {
 };
 
 const exported = new Map(
-  Object.entries({ "../../src/": barrel, "../../src/viz/": vizBarrel }).flatMap(
-    ([dir, source]) =>
-      [...source.matchAll(BARREL_EXPORT)].map(
-        ([, name, path]): [string, string] => [name, `${dir}${path}`],
-      ),
+  Object.entries({
+    "../../src/": barrel,
+    "../../src/devtools/": devtoolsBarrel,
+    "../../src/viz/": vizBarrel,
+  }).flatMap(([dir, source]) =>
+    [...source.matchAll(BARREL_EXPORT)].map(
+      ([, name, path]): [string, string] => [name, `${dir}${path}`],
+    ),
   ),
 );
 

@@ -5,6 +5,7 @@ import { JSDOM } from "jsdom";
 import type { ComponentType, SvelteComponent } from "svelte";
 import { render } from "svelte/server";
 import { biviumCases } from "../e2e/helpers/bivium-cases";
+import devtoolsBarrel from "../src/devtools/index.js?raw";
 import barrel from "../src/index.js?raw";
 import vizBarrel from "../src/viz/index.js?raw";
 import { SETUPS } from "./prop-changes.data";
@@ -28,6 +29,7 @@ const sources = import.meta.glob<string>("../src/**/*.svelte", {
 
 const components = Object.entries({
   "../src/": barrel,
+  "../src/devtools/": devtoolsBarrel,
   "../src/viz/": vizBarrel,
 }).flatMap(([dir, source]) =>
   [...source.matchAll(BARREL_EXPORT)].map(([, name, file]) => {
