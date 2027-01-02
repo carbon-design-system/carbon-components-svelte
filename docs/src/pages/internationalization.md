@@ -61,11 +61,21 @@ const itemRangeText = (min, max, total) =>
 
 | Prop | Receives |
 | :--- | :--- |
-| `itemRangeText` on Pagination | `(min, max, total)` |
-| `pageRangeText` on Pagination | `(current, total)` |
-| `pageText` on Pagination, PaginationNav | `(page)` |
+| `itemRangeText` on Pagination | `(min, max, total, locale)` |
+| `pageRangeText` on Pagination, PaginationNav | `(current, total, locale)` |
+| `pageText` on Pagination | `(page, locale)` |
+| `filterResultsText` on Dropdown, ComboBox, MultiSelect | `(count, locale)` |
 | `counterText` on TextInput, TextArea | `(count, max)` |
-| `formatTotalSelected` on ToolbarBatchActions | `(totalSelected, hidden)` |
+| `formatTotalSelected` on ToolbarBatchActions | `(totalSelected, hidden, locale)` |
+
+`locale` is the one you set with [setLocaleContext](#set-the-locale-once), or the component's own. Write the numbers with it, so one function serves every language of the app. A text of `translateWithId` with a number gets it as `params.locale`.
+
+```js
+const itemRangeText = (min, max, total, locale) => {
+  const number = new Intl.NumberFormat(locale);
+  return `${number.formatRange(min, max)} / ${number.format(total)}`;
+};
+```
 
 ## Built-in labels with `translateWithId`
 
@@ -177,7 +187,7 @@ Choose another language. None of the components in this example has a `locale` o
 
 | Value | Props that read it | Without a value |
 | :--- | :--- | :--- |
-| `locale` | `locale` | The component's own default: English, or the language of the browser |
+| `locale` | `locale`, and the numbers in texts such as "1–10 of 1,204 items" | The component's own default: English, or the language of the browser |
 | `timeZone` | `timeZone` | The time zone of the browser |
 | `firstDayOfWeek` | `firstDayOfWeek`, and `weekStart` of TimeRangePicker and CalendarHeatmap | The first day of the component's `locale` |
 
