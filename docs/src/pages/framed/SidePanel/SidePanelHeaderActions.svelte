@@ -53,6 +53,7 @@
       kind="ghost"
       size={buttonSize}
       icon={ChevronLeft}
+      iconProps={{ class: "bx--icon--mirror-rtl" }}
       iconDescription="Previous service"
       on:click={() => {
         current = (current - 1 + services.length) % services.length;
@@ -62,6 +63,7 @@
       kind="ghost"
       size={buttonSize}
       icon={ChevronRight}
+      iconProps={{ class: "bx--icon--mirror-rtl" }}
       iconDescription="Next service"
       on:click={() => {
         current = (current + 1) % services.length;
