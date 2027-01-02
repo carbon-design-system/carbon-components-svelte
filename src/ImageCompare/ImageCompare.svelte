@@ -99,11 +99,19 @@
    * Override the divider's `aria-valuetext`. It receives the share of
    * "before" showing, from 0 to 100, and the text that names the "before"
    * side. The default reads "Showing 40% of Before". Translators control
-   * the word order.
-   * @type {(value: number, beforeText: string) => string}
+   * the word order. `locale` is the one of `setLocaleContext`.
+   * @type {(value: number, beforeText: string, locale?: string) => string}
    */
-  export let valueDescription = function valueDescription(value, beforeText) {
-    return `Showing ${Math.round(value)}% of ${beforeText}`;
+  export let valueDescription = function valueDescription(
+    value,
+    beforeText,
+    locale,
+  ) {
+    const percent = getNumberFormatter(locale, {
+      style: "percent",
+      maximumFractionDigits: 0,
+    });
+    return `Showing ${percent.format(value / 100)} of ${beforeText}`;
   };
 
   /**
@@ -118,14 +126,17 @@
   import ContentSwitcher from "../ContentSwitcher/ContentSwitcher.svelte";
   import Switch from "../ContentSwitcher/Switch.svelte";
   import { hasModifierKey } from "../utils/has-modifier-key.js";
+  import { getNumberFormatter } from "../utils/intl-formatter-cache.js";
   import {
     getLayoutDirection,
     resolveLayoutDirection,
   } from "../utils/layout-direction.js";
+  import { getLocaleContext } from "../utils/locale-context.js";
   import { pointerDrag } from "../utils/pointer-drag.js";
 
   const dispatch = createEventDispatcher();
   const layoutDirection = getLayoutDirection();
+  const localeContext = getLocaleContext();
 
   /** How far a touch moves before it is a drag and not a tap, in px. */
   const TAP_SLOP = 6;
@@ -150,7 +161,7 @@
 
   $: position = clamp(value);
   $: vertical = orientation === "vertical";
-  $: valueText = valueDescription(position, beforeText);
+  $: valueText = valueDescription(position, beforeText, $localeContext.locale);
   $: selectedIndex = selected === "after" ? 1 : 0;
 
   /** @param {number} next */

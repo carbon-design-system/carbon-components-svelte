@@ -4036,8 +4036,8 @@
     {
       "component": "ImageCompare",
       "prop": "valueDescription",
-      "type": "(value: number, beforeText: string) => string",
-      "default": "(value, beforeText) => `Showing ${Math.round(value)}% of ${beforeText}`",
+      "type": "(value: number, beforeText: string, locale?: string) => string",
+      "default": "function valueDescription(\n  value,\n  beforeText,\n  locale,\n) {\n  const percent = getNumberFormatter(locale, {\n    style: \"percent\",\n    maximumFractionDigits: 0,\n  });\n  return `Showing ${percent.format(value / 100)} of ${beforeText}`;\n}",
       "defaultKind": "function"
     },
     {
@@ -5815,7 +5815,7 @@
       "component": "PromptInput",
       "prop": "attachmentText",
       "type": "(attachment: PromptAttachment, locale?: string) => string",
-      "default": "(attachment, locale) => {\n  if (attachment.status === \"uploading\") {\n    return typeof attachment.progress === \"number\"\n      ? `Uploading ${Math.round(attachment.progress)}%`\n      : \"Uploading\";\n  }\n  if (attachment.status === \"error\") {\n    return attachment.errorText || \"Upload failed\";\n  }\n  return typeof attachment.size === \"number\"\n    ? formatFileSize(attachment.size, { locale })\n    : \"\";\n}",
+      "default": "(attachment, locale) => {\n  if (attachment.status === \"uploading\") {\n    if (typeof attachment.progress !== \"number\") return \"Uploading\";\n    const percent = getNumberFormatter(locale, {\n      style: \"percent\",\n      maximumFractionDigits: 0,\n    });\n    return `Uploading ${percent.format(attachment.progress / 100)}`;\n  }\n  if (attachment.status === \"error\") {\n    return attachment.errorText || \"Upload failed\";\n  }\n  return typeof attachment.size === \"number\"\n    ? formatFileSize(attachment.size, { locale })\n    : \"\";\n}",
       "defaultKind": "function"
     },
     {
