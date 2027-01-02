@@ -68,4 +68,12 @@ describe("ComparisonBar", () => {
       screen.getByTestId("missing").querySelector(".bx--viz-delta"),
     ).toHaveTextContent("–");
   });
+
+  it("gives no percent for a change from below zero", () => {
+    render(ComparisonBar, { value: 50, previous: -20 });
+
+    expect(
+      screen.getByTestId("basic").querySelector(".bx--viz-delta"),
+    ).toHaveTextContent("No change data");
+  });
 });
