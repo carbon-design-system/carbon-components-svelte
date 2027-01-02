@@ -13,6 +13,8 @@ export interface Address extends Readable<URLSearchParams> {
   replace(search: string): void;
 }
 
+const pageOf = (search: string) => new URLSearchParams(search).get("page");
+
 /**
  * The query parameters of the page. Call it in a component: a click on a link
  * that changes only the parameters then loads no new page.
@@ -55,7 +57,11 @@ export function createAddress(): Address {
     if (!link?.getAttribute("href")?.startsWith("?")) return;
     if (link.target || link.download) return;
     event.preventDefault();
-    if (link.search !== window.location.search) address.go(link.search);
+    if (link.search === window.location.search) return;
+    const leavesPage = pageOf(link.search) !== pageOf(window.location.search);
+    address.go(link.search);
+    // Another page starts at the top. After a Back, the browser scrolls.
+    if (leavesPage) window.scrollTo(0, 0);
   }
 
   onMount(() => {

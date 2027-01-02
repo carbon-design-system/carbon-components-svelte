@@ -1,13 +1,16 @@
 // Sample data for the examples of "App frame".
+import { matchWords } from "carbon-components-svelte";
 import Activity from "carbon-icons-svelte/lib/Activity.svelte";
 import Chip from "carbon-icons-svelte/lib/Chip.svelte";
 import DataBase from "carbon-icons-svelte/lib/DataBase.svelte";
+import Document from "carbon-icons-svelte/lib/Document.svelte";
 import Flow from "carbon-icons-svelte/lib/Flow.svelte";
 import Kubernetes from "carbon-icons-svelte/lib/Kubernetes.svelte";
 import MachineLearning from "carbon-icons-svelte/lib/MachineLearning.svelte";
 import Network_3 from "carbon-icons-svelte/lib/Network_3.svelte";
 import Receipt from "carbon-icons-svelte/lib/Receipt.svelte";
 import Security from "carbon-icons-svelte/lib/Security.svelte";
+import Ticket from "carbon-icons-svelte/lib/Ticket.svelte";
 
 export interface Page {
   id: string;
@@ -494,3 +497,159 @@ export const requests: Request[] = requestRows.map(
     text,
   }),
 );
+
+/** The pages of the room booking, which are links in its header. */
+export const roomPages = [
+  page("Today", ""),
+  page("My bookings", ""),
+  page("Rooms", "Every room, with its seats, its equipment and its week."),
+  page("Help", "How to book a room, and who to ask when it is taken."),
+];
+
+export interface Booking {
+  from: string;
+  to: string;
+  title: string;
+  room: string;
+}
+
+export const roomBookings: Booking[] = [
+  { from: "12:00", to: "12:30", title: "Weekly planning", room: "Room 2.14" },
+  {
+    from: "14:00",
+    to: "15:00",
+    title: "Interview with Ines Duarte",
+    room: "Room 4.02",
+  },
+  {
+    from: "16:30",
+    to: "17:00",
+    title: "Review of the Frankfurt move",
+    room: "Room 2.14",
+  },
+];
+
+export const freeRooms = [
+  { name: "Room 2.09", about: "4 seats, screen", until: "11:30" },
+  { name: "Room 3.11", about: "8 seats, screen and camera", until: "12:00" },
+  { name: "Room 4.05", about: "2 seats", until: "18:00" },
+  { name: "Lab 1", about: "12 seats, whiteboard", until: "11:45" },
+];
+
+export interface Result {
+  id: string;
+  kind: string;
+  /** What to search in, next to `description`. */
+  text: string;
+  description: string;
+  /** Where it is in the console. */
+  path: string;
+  /** Days since the last change. */
+  age: number;
+}
+
+const databases = ["billing-db", "billing-db-replica", "billing-db-test"];
+const docPages = [
+  ["Billing and invoices", "Who can see them, and how to pay."],
+  ["Change the billing address", "It is on every invoice from the next month."],
+  ["Export billing data", "Every cost of a month as one file."],
+  ["Roles and access", "What each role may do, such as to read billing data."],
+];
+const ticketTitles = [
+  ["Address is wrong on an invoice", "The billing team asked for the number."],
+  ["Access to billing for a new colleague", "They start on Monday."],
+  ["Billing export stops at 10,000 rows", "The file ends in the middle."],
+];
+
+/** The kinds of things to find, with the page of the console they are on. */
+export const resultKinds = [
+  {
+    id: "instances",
+    text: "Instances",
+    icon: Chip,
+    total: 214,
+    path: "Compute / Instances",
+    row: (i: number) => [
+      `billing-api-${String(i + 1).padStart(2, "0")}`,
+      i % 4 === 3 ? `Stopped. ${small}.` : `Running. ${medium}.`,
+    ],
+  },
+  {
+    id: "databases",
+    text: "Databases",
+    icon: DataBase,
+    total: 38,
+    path: "Storage and data / Databases",
+    row: (i: number) => [
+      i < 3 ? databases[i] : `${databases[i % 3]}-${Math.floor(i / 3) + 1}`,
+      "Holds the invoices and payments of the billing service.",
+    ],
+  },
+  {
+    id: "invoices",
+    text: "Invoices",
+    icon: Receipt,
+    total: 96,
+    path: "Billing / Invoices",
+    row: (i: number) => [
+      `Invoice ${2026 - Math.floor(i / 12)}-${String(12 - (i % 12)).padStart(2, "0")}`,
+      "Paid. The billing period is the whole month.",
+    ],
+  },
+  {
+    id: "docs",
+    text: "Docs",
+    icon: Document,
+    total: 61,
+    path: "Docs / Billing",
+    row: (i: number) =>
+      i < docPages.length
+        ? docPages[i]
+        : [`Billing API, part ${i - 3}`, "Every call, with an example."],
+  },
+  {
+    id: "tickets",
+    text: "Tickets",
+    icon: Ticket,
+    total: 12_009,
+    path: "Support / Cases",
+    row: (i: number) => {
+      const [title, description] = ticketTitles[i % 3];
+      return [`${title} (${48_213 - i * 3})`, description];
+    },
+  },
+];
+
+let everything: Result[] | undefined;
+
+/** One of each kind in turn, as long as there are some. */
+function allResults(): Result[] {
+  const results: Result[] = [];
+  const most = Math.max(...resultKinds.map(({ total }) => total));
+  for (let i = 0; i < most; i++) {
+    for (const { id, total, path, row } of resultKinds) {
+      if (i >= total) continue;
+      const [text, description] = row(i);
+      const age = (i * 7) % 90;
+      results.push({
+        id: `${id}-${i}`,
+        kind: id,
+        text,
+        description,
+        path,
+        age,
+      });
+    }
+  }
+  return results;
+}
+
+/** Your request for everything that fits `query`, best first. */
+export async function findEverything(query: string): Promise<Result[]> {
+  await new Promise((resolve) => {
+    setTimeout(resolve, 400);
+  });
+  everything ??= allResults();
+  const { items, similar } = matchWords(everything, query);
+  return similar ? [] : items;
+}
