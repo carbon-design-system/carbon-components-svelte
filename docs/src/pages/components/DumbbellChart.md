@@ -50,4 +50,4 @@ Set `highlight` to the categories to talk about. The rest turn gray.
 
 ## Accessibility
 
-The chart is one tab stop and works as a slider, with one step per category. See [Chart](/components/Chart#keyboard) for every key. Each category is read with both values, such as "Motors: 2025 41, 2026 26". The ring and the dot tell the ends apart without color, in the legend too. The data table lists both values.
+The chart is one tab stop and works as a slider, with one step per category. See [Chart](/components/Chart#keyboard) for every key. Each category is read with both values, such as "Motors: 2025 41, 2026 26". The ring and the dot tell the ends apart without color, in the legend too. The description says the largest rise and the largest fall, and `summary` changes the words. The data table lists both values.
