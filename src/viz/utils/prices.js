@@ -118,6 +118,7 @@ export function describePrices(
     },
     summary: priceWords(periods, {
       write,
+      locale,
       words: { ...SUMMARY_WORDS, ...WORDS, ...summary },
     }),
   };
@@ -128,9 +129,9 @@ export function describePrices(
  * all.
  *
  * @param {ReadonlyArray<import("./prices.d.ts").PricePeriod>} periods
- * @param {{ write: (value: number) => string; words: import("./describe.d.ts").SummaryWords }} options
+ * @param {{ write: (value: number) => string; locale: string | undefined; words: import("./describe.d.ts").SummaryWords }} options
  */
-function priceWords(periods, { write, words }) {
+function priceWords(periods, { write, locale, words }) {
   if (periods.length === 0) return words;
   const first = periods[0].close;
   const last = periods[periods.length - 1].close;
@@ -142,6 +143,7 @@ function priceWords(periods, { write, words }) {
         write(first),
         write(last),
         first > 0 ? last / first - 1 : Number.NaN,
+        locale,
       ),
     words.highest(write(high.high), high.x),
     words.lowest(write(low.low), low.x),

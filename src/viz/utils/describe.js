@@ -1,23 +1,28 @@
 // @ts-check
 // A chart in two or three sentences: what a sighted reader takes in at once.
+import { formatPercent } from "./format-compact.js";
+
+/** @param {number} part @param {string} [locale] */
+const moved = (part, locale) =>
+  `${part > 0 ? "up" : "down"} ${formatPercent(Math.abs(part), { locale, digits: 0 })}`;
 
 /** The words, so an app can translate them. */
 export const SUMMARY_WORDS = {
   /** @param {number} series @param {number} points @param {string} from @param {string} to @param {string} [locale] */
   size: (series, points, from, to, locale) =>
     `${series > 1 ? `${series.toLocaleString(locale)} series, ` : ""}${points.toLocaleString(locale)} points, ${from} to ${to}.`,
-  /** @param {string} from @param {string} to @param {number} part */
-  change: (from, to, part) =>
-    `From ${from} to ${to}${Number.isFinite(part) && Math.abs(part) >= 0.005 ? `, ${part > 0 ? "up" : "down"} ${Math.round(Math.abs(part) * 100)}%` : ""}.`,
+  /** @param {string} from @param {string} to @param {number} part @param {string} [locale] */
+  change: (from, to, part, locale) =>
+    `From ${from} to ${to}${Number.isFinite(part) && Math.abs(part) >= 0.005 ? `, ${moved(part, locale)}` : ""}.`,
   /** @param {string} value @param {string} at */
   highest: (value, at) => `Highest: ${value}, ${at}.`,
   /** @param {string} value @param {string} at */
   lowest: (value, at) => `Lowest: ${value}, ${at}.`,
   /** @param {string} name @param {string} value */
   largest: (name, value) => `Largest at the end: ${name}, ${value}.`,
-  /** @param {string} name @param {number} part */
-  rose: (name, part) =>
-    `Changed most: ${name}, ${part > 0 ? "up" : "down"} ${Math.round(Math.abs(part) * 100)}%.`,
+  /** @param {string} name @param {number} part @param {string} [locale] */
+  rose: (name, part, locale) =>
+    `Changed most: ${name}, ${moved(part, locale)}.`,
   /** @param {string} name @param {string} from @param {string | undefined} to */
   limit: (name, from, to) =>
     `${name}: ${to === undefined ? from : `${from} to ${to}`}.`,
@@ -85,7 +90,7 @@ export function describeChart(
     const start = first[0].y;
     const end = first[first.length - 1].y;
     if (ordered)
-      out.push(say.change(yValue(start), yValue(end), end / start - 1));
+      out.push(say.change(yValue(start), yValue(end), end / start - 1, locale));
     out.push(say.highest(yValue(high.y), xLabel(high.x)));
     out.push(say.lowest(yValue(low.y), xLabel(low.x)));
     return out.filter(Boolean).join(" ");
@@ -97,11 +102,11 @@ export function describeChart(
   const largest = ends.reduce((a, b) => (b.end > a.end ? b : a));
   out.push(say.largest(largest.name, yValue(largest.end)));
   if (ordered) {
-    const moved = ends.reduce((a, b) =>
+    const most = ends.reduce((a, b) =>
       Math.abs(b.part) > Math.abs(a.part) ? b : a,
     );
-    if (Math.abs(moved.part) >= 0.005)
-      out.push(say.rose(moved.name, moved.part));
+    if (Math.abs(most.part) >= 0.005)
+      out.push(say.rose(most.name, most.part, locale));
   }
   return out.filter(Boolean).join(" ");
 }
