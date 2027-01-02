@@ -44,8 +44,9 @@
     type TypeRow,
   } from "../token-reference";
 
-  // A row of a color table: the name cell plus five swatch cells.
-  const COLOR_ROW_HEIGHT = 112;
+  // Of a color table. A row is taller when its name or a value wraps.
+  const COLOR_HEAD_HEIGHT = 59;
+  const COLOR_ROW_HEIGHT = 97;
 
   const WEIGHT_NAMES: Record<string, string> = {
     "300": "Light",
@@ -189,7 +190,8 @@
               {#each section.groups as group (group.id)}
                 <TokenGroup {group}>
                   <LazyMount
-                    estimatedHeight={(group.rows.length + 1) * COLOR_ROW_HEIGHT}
+                    estimatedHeight={COLOR_HEAD_HEIGHT +
+                      group.rows.length * COLOR_ROW_HEIGHT}
                   >
                     <SkeletonText slot="placeholder" paragraph lines={4} />
                     <ColorTokenTable
