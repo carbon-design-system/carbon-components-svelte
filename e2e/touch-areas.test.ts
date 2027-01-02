@@ -52,4 +52,28 @@ test.describe("touch areas", () => {
     );
     expect(inRow.map(({ answers }) => answers[1] >= 42)).toEqual([true, true]);
   });
+
+  test("the handles of a brush end with their chart", async ({ page }) => {
+    await page.goto("/chart-brush.html");
+    const handles = page.locator(
+      ".bx--viz-brush__handle:not(.bx--viz-brush__handle--horizontal)",
+    );
+    await expect(handles).toHaveCount(4);
+    const boxes = await handles.evaluateAll((all) =>
+      all.map((handle) => {
+        const { left, right, width } = handle.getBoundingClientRect();
+        const chart = handle.closest(".bx--viz-chart")?.getBoundingClientRect();
+        return {
+          isInside:
+            chart !== undefined &&
+            left >= chart.left - 1 &&
+            right <= chart.right + 1,
+          width: Math.round(width),
+        };
+      }),
+    );
+    expect(boxes.filter(({ isInside }) => !isInside)).toEqual([]);
+    expect(Math.min(...boxes.map(({ width }) => width))).toBe(20);
+    expect(Math.max(...boxes.map(({ width }) => width))).toBe(44);
+  });
 });
