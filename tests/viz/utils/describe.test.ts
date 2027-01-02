@@ -59,6 +59,14 @@ describe("describeChart", () => {
     ).toContain("Changed most: Oslo, up 20%.");
   });
 
+  test("counts and compares no prior period", () => {
+    const prior = { ...line("Revenue (prior)", 90, 95), ghost: "Revenue" };
+
+    expect(sayEnglish(line("Revenue", 10, 20), prior)).toBe(
+      "2 points, 0 to 1. From 10 to 20, up 100%. Highest: 20, 1. Lowest: 10, 0.",
+    );
+  });
+
   test("compares no values of two units", () => {
     const margin = { ...line("Margin", 1, 900), axis: "y2" as const };
 

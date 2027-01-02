@@ -51,8 +51,9 @@ export function replaceSummary(say, sentences) {
 }
 
 /**
- * @param {ReadonlyArray<{ key: string | number; hidden?: boolean; axis?: "y" | "y2"; xs: ArrayLike<number>; ys: ArrayLike<number> }>} groups
+ * @param {ReadonlyArray<{ key: string | number; hidden?: boolean; ghost?: string | number; axis?: "y" | "y2"; xs: ArrayLike<number>; ys: ArrayLike<number> }>} groups
  * @param {{ xLabel: (x: number) => string; yValue: (y: number) => string; ordered?: boolean; words?: Partial<typeof SUMMARY_WORDS>; locale?: string }} options
+ *   A `ghost`, as a prior period, is no series of its own.
  *   `ordered`: whether the x values have an order, as time has and names have not.
  * @returns {string}
  */
@@ -62,7 +63,7 @@ export function describeChart(
 ) {
   const say = { ...SUMMARY_WORDS, ...words };
   const series = groups
-    .filter((group) => !group.hidden)
+    .filter((group) => !group.hidden && group.ghost === undefined)
     .map((group) => ({
       name: String(group.key),
       axis: group.axis,
