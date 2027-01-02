@@ -89,9 +89,10 @@
   $: max = Math.max(clean(value), clean(previous));
   $: valuePct = max > 0 ? (clean(value) / max) * 100 : 0;
   $: previousPct = max > 0 ? (clean(previous) / max) * 100 : 0;
+  // From zero or less there is no fair percent.
   $: change =
-    hasPrevious && previous !== 0 && Number.isFinite(value)
-      ? (value - Number(previous)) / Math.abs(Number(previous))
+    hasPrevious && Number(previous) > 0 && Number.isFinite(value)
+      ? value / Number(previous) - 1
       : null;
   $: headers = { period: "Period", value: "Value", ...headerLabels };
 </script>
