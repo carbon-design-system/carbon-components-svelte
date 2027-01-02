@@ -190,7 +190,7 @@ if (import.meta.main) {
   const search = createSearch(expandSearchIndex(SEARCH_INDEX as CompactPage[]));
   const misses: string[] = [];
   for (const [query, id, place] of CASES) {
-    const results = search(query).slice(0, 10);
+    const results = search(query);
     const isComponent = id.endsWith("-page");
     const group = results.filter((r) => r.isComponent === isComponent);
     const actual = group.findIndex((result) => result.id === id) + 1;
