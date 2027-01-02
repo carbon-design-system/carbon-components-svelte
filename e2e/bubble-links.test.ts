@@ -42,5 +42,34 @@ test.describe("links in a dark bubble", () => {
       const onPage = await linkColors(page, "page");
       expect(await linkColors(page, "selected")).toEqual(onPage);
     });
+
+    test(`has icons that show in a selected row: ${kind}`, async ({ page }) => {
+      await page.emulateMedia({ forcedColors: "active" });
+      await page.goto(`/bubble-links.html?kind=${kind}`);
+      const canvasText = await page.evaluate(
+        () => getComputedStyle(document.body).color,
+      );
+      const row = page.getByTestId("selected");
+      // The icon in the bubble, and the mark on the fill of the row.
+      const icon = page.getByTestId("selected-icon");
+      const button = row.getByRole("button").first();
+      const mark = button.locator("svg, .bx--coachmark-beacon__core");
+      const highlightText = await row.evaluate(
+        (el) => getComputedStyle(el).color,
+      );
+      expect
+        .soft(
+          await mark.first().evaluate((el, isDot) => {
+            const { backgroundColor, fill } = getComputedStyle(el);
+            return isDot ? backgroundColor : fill;
+          }, kind === "coachmark"),
+        )
+        .toBe(highlightText);
+      await button.click();
+      await expect(icon).toBeVisible();
+      expect(await icon.evaluate((el) => getComputedStyle(el).fill)).toBe(
+        canvasText,
+      );
+    });
   }
 });

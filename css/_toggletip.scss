@@ -129,10 +129,10 @@
   // Forced-colors mode leaves SVG fills alone, and the button's icon fills
   // outrank the global `ButtonText` icon rule, so the theme's dark gray icon
   // vanished on a dark contrast theme. The icon reads `ButtonText` when
-  // closed, open and hovered.
+  // closed, open and hovered, and the text color of a selected row.
   @media (forced-colors: active) {
     .#{$prefix}--toggletip .#{$prefix}--toggletip-button svg {
-      fill: ButtonText;
+      fill: var(--ccs-forced-text, ButtonText);
     }
   }
 }
