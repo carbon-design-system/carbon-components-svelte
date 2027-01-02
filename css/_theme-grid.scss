@@ -1,0 +1,69 @@
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/helper-mixins";
+@import "carbon-components/scss/globals/scss/typography";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+
+/// ThemeGrid: one `ThemeZone` per theme, side by side while each has its
+/// minimum width. The line around them is the page's, so a theme with the
+/// page's own background still has an edge.
+/// @access private
+/// @group components
+@mixin theme-grid {
+  .#{$prefix}--theme-grid {
+    display: grid;
+    border: 1px solid $border-subtle;
+    grid-template-columns: repeat(
+      auto-fit,
+      minmax(min(var(--ccs-theme-grid-min-width), 100%), 1fr)
+    );
+  }
+
+  // The themes share the rows, so a surface stays in line when its content is
+  // higher in one theme. Without subgrid each theme has rows of its own.
+  .#{$prefix}--theme-grid__theme {
+    display: grid;
+    min-width: 0;
+    grid-row: span var(--ccs-theme-grid-rows);
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: subgrid;
+  }
+
+  .#{$prefix}--theme-grid__name {
+    @include type-style("heading-compact-01");
+
+    padding: $carbon--spacing-05 $carbon--spacing-05 0;
+  }
+
+  // The first surface isn't the page, so its edge is right below the name.
+  .#{$prefix}--theme-grid__name--apart {
+    padding-block-end: $carbon--spacing-05;
+  }
+
+  .#{$prefix}--theme-grid__surface {
+    padding: $carbon--spacing-05;
+  }
+
+  .#{$prefix}--theme-grid__surface-name {
+    @include type-style("label-01");
+
+    color: $text-secondary;
+    margin-block-end: $carbon--spacing-03;
+  }
+
+  // Forced colors drop the backgrounds that tell the themes apart. Two themes
+  // share the line in the gap between them, and the grid's border at its edge.
+  @media (forced-colors: active) {
+    .#{$prefix}--theme-grid {
+      gap: 1px;
+    }
+
+    .#{$prefix}--theme-grid__theme {
+      outline: 1px solid CanvasText;
+      row-gap: 0;
+    }
+  }
+}
+
+@include exports("theme-grid") {
+  @include theme-grid;
+}

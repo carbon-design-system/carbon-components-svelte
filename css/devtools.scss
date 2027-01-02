@@ -1,0 +1,9 @@
+// Styles for `carbon-components-svelte/devtools`, kept out of the theme
+// sheets so that an app doesn't pay for them. Reads the tokens that all.css
+// declares for each theme.
+@import "./viz/config";
+// all.css already emits Carbon's globals; claiming their keys keeps this
+// sheet to its own rules.
+$imported-modules: ("focus-outline-style", "skeleton");
+
+@import "./theme-grid";

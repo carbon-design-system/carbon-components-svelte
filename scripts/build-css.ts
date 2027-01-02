@@ -17,6 +17,7 @@ const FULL_THEMES = process.argv.includes("--themes");
 const DEFAULT_ENTRIES = [
   "all",
   "carbon",
+  "devtools",
   "fonts",
   "prose",
   "syntax",

@@ -30,6 +30,11 @@
       "svelte": "./src/motion/index.js",
       "import": "./src/motion/index.js"
     },
+    "./devtools": {
+      "types": "./src/devtools/index.d.ts",
+      "svelte": "./src/devtools/index.js",
+      "import": "./src/devtools/index.js"
+    },
     "./flags": {
       "types": "./src/flags/index.d.ts",
       "import": "./src/flags/index.js"
