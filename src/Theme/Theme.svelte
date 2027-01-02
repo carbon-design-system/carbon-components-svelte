@@ -64,6 +64,7 @@
   import { createEventDispatcher, onMount, tick } from "svelte";
   import LocalStorage from "../LocalStorage/LocalStorage.svelte";
   import { parseStoredValue, safeBrowserStorage } from "../utils/storage.js";
+  import { addPooledListener } from "../utils/window-listener-pool.js";
   import { customProperty, withContextualTokens } from "./contextual-tokens.js";
 
   const dispatch = createEventDispatcher();
@@ -93,6 +94,43 @@
   // Tokens set on the document, so one dropped from `tokens` can be removed.
   /** @type {Set<string>} */
   const appliedTokens = new Set();
+
+  /** @param {CarbonTheme} theme */
+  const isLight = (theme) => theme === "white" || theme === "g10";
+
+  /**
+   * @param {CarbonTheme} theme
+   * @param {Record<string, string>} values
+   */
+  function applyStyles(theme, values) {
+    const { style } = document.documentElement;
+    for (const [token, value] of Object.entries(values)) {
+      style.setProperty(customProperty(token), value);
+      appliedTokens.add(token);
+    }
+    if (theme in themes) {
+      style.setProperty("color-scheme", isLight(theme) ? "light" : "dark");
+    }
+  }
+
+  /**
+   * A dark theme prints in White's colors, and colors made for a dark page
+   * don't go with them. Sizes, corners and fonts stay.
+   */
+  function clearDarkColors() {
+    if (isLight(theme)) return;
+    const { style } = document.documentElement;
+    style.removeProperty("color-scheme");
+    for (const token of appliedTokens) {
+      const value = appliedValues[token];
+      if (
+        CSS.supports("color", value) ||
+        (value !== "none" && CSS.supports("background-image", value))
+      ) {
+        style.removeProperty(customProperty(token));
+      }
+    }
+  }
 
   /** @param {{ matches: boolean }} event */
   function onSystemChange(event) {
@@ -157,6 +195,10 @@
 
   onMount(() => {
     let destroyed = false;
+    const stopPrint = [
+      addPooledListener("beforeprint", clearDarkColors),
+      addPooledListener("afterprint", () => applyStyles(theme, appliedValues)),
+    ];
 
     // With `system` and `persist`, wait for the mount flush to end so the
     // stored value is restored first. On Svelte 3/4 a second write to the
@@ -171,6 +213,7 @@
 
     return () => {
       destroyed = true;
+      for (const stop of stopPrint) stop();
       unwatchSystem();
       window.removeEventListener("storage", onStorage);
     };
@@ -241,17 +284,10 @@
       appliedTokens.delete(token);
     }
 
-    for (const [token, value] of Object.entries(appliedValues)) {
-      document.documentElement.style.setProperty(customProperty(token), value);
-      appliedTokens.add(token);
-    }
+    applyStyles(theme, appliedValues);
 
     if (theme in themes) {
       document.documentElement.setAttribute("theme", theme);
-      document.documentElement.style.setProperty(
-        "color-scheme",
-        theme === "white" || theme === "g10" ? "light" : "dark",
-      );
     } else {
       console.warn(
         `[Theme.svelte] invalid theme "${theme}". Value must be one of: ${JSON.stringify(
