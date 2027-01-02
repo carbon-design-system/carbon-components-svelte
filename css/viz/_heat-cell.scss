@@ -77,11 +77,23 @@ $viz-heat-fills: (
   }
 
   .#{$prefix}--heat-cell--filled {
-    // The blue ring of a link is 1.5:1 on the darkest teal. The open bubble
-    // of a Toggletip sets its own.
-    --cds-link-focus-text-color: light-dark(#{$gray-100}, #{$white-0});
+    --bx-heat-cell-text: light-dark(#{$gray-100}, #{$white-0});
+    // A blue link and its ring are 1.5:1 on the darkest teal. The last one is
+    // what a hovered, selected or highlighted row reads. The open bubble of a
+    // Toggletip sets its own.
+    --cds-link-text-color: var(--bx-heat-cell-text);
+    --cds-link-hover-text-color: var(--bx-heat-cell-text);
+    --cds-link-visited-text-color: var(--bx-heat-cell-text);
+    --cds-link-focus-text-color: var(--bx-heat-cell-text);
+    --cds-link-secondary: var(--bx-heat-cell-text);
 
-    color: light-dark($gray-100, $white-0);
+    color: var(--bx-heat-cell-text);
+  }
+
+  // Without a color of its own, a link needs its line at rest too.
+  .#{$prefix}--heat-cell--filled
+    .#{$prefix}--link:not(.#{$prefix}--link--disabled, .#{$prefix}--popover-contents *, .#{$prefix}--tooltip *) {
+    text-decoration: underline;
   }
 
   // The mark of a note is as readable as the number beside it. Both classes
@@ -151,6 +163,8 @@ $viz-heat-fills: (
     }
 
     .#{$prefix}--heat-cell--filled {
+      --cds-link-secondary: inherit;
+
       color: inherit;
     }
 

@@ -132,6 +132,47 @@ test("a focus ring on a heat color has the color of the number", async ({
   }
 });
 
+test("a link on a heat color has the color of the number in every row", async ({
+  page,
+}) => {
+  await page.goto("/heat-cell.html");
+  await page.addStyleTag({ content: "* { transition: none !important; }" });
+  const rows = page.getByTestId("teal").locator("tbody tr");
+  for (const theme of ["white", "g100"]) {
+    await setTheme(page, theme);
+    await page.mouse.move(0, 0);
+    for (const [index, state] of ["resting", "selected"].entries()) {
+      const cell = rows.nth(index).locator(".bx--heat-cell--filled").last();
+      const number = await cell.evaluate((el) => getComputedStyle(el).color);
+      const link = cell.getByRole("link");
+      await expect.soft(link, `${theme} ${state}`).toHaveCSS("color", number);
+      await expect
+        .soft(link, `${theme} ${state}`)
+        .toHaveCSS("text-decoration-line", "underline");
+      await rows.nth(index).locator("td").nth(1).hover();
+      await expect
+        .soft(link, `${theme} ${state}, hovered`)
+        .toHaveCSS("color", number);
+    }
+  }
+});
+
+test("only the links on the heat color itself are underlined", async ({
+  page,
+}) => {
+  await page.goto("/heat-cell.html");
+  const note = page.getByTestId("note");
+  await page.getByRole("button", { name: "Estimated" }).click();
+  await expect(note.getByText("3 more")).toHaveCSS(
+    "text-decoration-line",
+    "none",
+  );
+  await expect(page.getByRole("link", { name: "Show the runs" })).toHaveCSS(
+    "text-decoration-line",
+    "none",
+  );
+});
+
 test("a legend names no steps where forced colors remove the fills", async ({
   page,
 }) => {
