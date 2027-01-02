@@ -347,6 +347,8 @@ default.
   ]}
 />
 
+The number follows the locale of [setLocaleContext](/internationalization#set-the-locale-once).
+
 Pass a function to write the text yourself. It receives `(file, index)` and
 returns a string. The exported `formatFileSize(bytes, { units, locale })`
 helper does the unit math; `locale` formats the number, for example `1,5 kB` in
