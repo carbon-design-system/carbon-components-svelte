@@ -37,6 +37,17 @@
       padding-bottom: $carbon--spacing-06;
     }
 
+    .#{$prefix}--tile--expandable {
+      max-height: none;
+    }
+
+    .#{$prefix}--tile--expandable .#{$prefix}--tile-content__below-the-fold {
+      display: block;
+      opacity: 1;
+      transition: none;
+      visibility: inherit;
+    }
+
     // A browser prints no backgrounds, so the edge of a tile is a border.
     .#{$prefix}--tile,
     .#{$prefix}--card {

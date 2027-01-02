@@ -205,6 +205,7 @@
     position: relative;
     overflow: hidden;
     width: 100%;
+    max-height: var(--ccs-tile-max-height, none); // ccs: print can lift it
     color: inherit;
     font-size: inherit;
     text-align: start; // ccs: a <button> centers its text by default

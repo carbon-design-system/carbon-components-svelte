@@ -356,10 +356,10 @@ describe("ExpandableTile", () => {
     });
 
     const tile = screen.getByRole("button");
-    expect(tile.getAttribute("style")).toBe("max-height: 220px;");
+    expect(tile.getAttribute("style")).toBe("--ccs-tile-max-height: 220px;");
 
     await user.click(tile);
-    expect(tile.getAttribute("style")).toBe("max-height: none;");
+    expect(tile.getAttribute("style")).toBe("--ccs-tile-max-height: none;");
   });
 
   it("should set max-height to none when tileMaxHeight is 0 to prevent height animation on initial load", () => {
@@ -371,7 +371,7 @@ describe("ExpandableTile", () => {
     });
 
     const tile = screen.getByRole("button");
-    expect(tile.getAttribute("style")).toBe("max-height: none;");
+    expect(tile.getAttribute("style")).toBe("--ccs-tile-max-height: none;");
   });
 
   it("should not overwrite consumer-bound tilePadding and tileMaxHeight after measuring", async () => {
@@ -479,11 +479,11 @@ describe("ExpandableTile", () => {
       assert(above);
       expect(targets.has(above)).toBe(true);
       expect(targets.has(tile)).toBe(true);
-      expect(tile.getAttribute("style")).toBe("max-height: none;");
+      expect(tile.getAttribute("style")).toBe("--ccs-tile-max-height: none;");
 
       deliver([{ target: above, contentRect: { height: 120 } }]);
       await tick();
-      expect(tile.getAttribute("style")).toBe("max-height: 120px;");
+      expect(tile.getAttribute("style")).toBe("--ccs-tile-max-height: 120px;");
 
       unmount();
       expect(targets.size).toBe(0);
