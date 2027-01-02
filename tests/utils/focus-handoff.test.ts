@@ -189,6 +189,24 @@ describe("focusHandoff", () => {
     expect(document.body).toHaveFocus();
   });
 
+  it("forgets a removed control once the app moved focus out of the list", async () => {
+    const outside = document.createElement("button");
+    document.body.appendChild(outside);
+    const ul = list(3);
+    const action = focusHandoff(ul, { items: "li", subtree: false });
+    const inner = ul.querySelectorAll("button")[1];
+    inner.focus();
+    inner.remove();
+    outside.focus();
+    await flushMacrotask();
+    outside.blur();
+    ul.lastElementChild?.remove();
+    await flushMacrotask();
+
+    expect(document.body).toHaveFocus();
+    action.destroy();
+  });
+
   it("falls back to the container when nothing is left", async () => {
     const ul = list(1);
     const action = focusHandoff(ul, { items: "li" });

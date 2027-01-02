@@ -346,6 +346,15 @@ export function focusHandoff(container, options = {}) {
     });
   }
 
+  // A removed control keeps its state. The app can move focus out of the
+  // container itself, which then shows up in no event here.
+  /** @param {FocusEvent} event */
+  function onFocusAnywhere(event) {
+    if (event.target instanceof Node && !container.contains(event.target)) {
+      state = null;
+    }
+  }
+
   const observer = new MutationObserver((records) => {
     const focused = state?.focused;
     if (!focused) return;
@@ -363,6 +372,7 @@ export function focusHandoff(container, options = {}) {
 
   container.addEventListener("focusin", onFocusIn);
   container.addEventListener("focusout", onFocusOut);
+  document.addEventListener("focusin", onFocusAnywhere, true);
   observer.observe(container, {
     childList: true,
     subtree: opts.subtree !== false,
@@ -377,6 +387,7 @@ export function focusHandoff(container, options = {}) {
       observer.disconnect();
       container.removeEventListener("focusin", onFocusIn);
       container.removeEventListener("focusout", onFocusOut);
+      document.removeEventListener("focusin", onFocusAnywhere, true);
       state = null;
     },
   };
