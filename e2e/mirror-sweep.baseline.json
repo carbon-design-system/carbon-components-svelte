@@ -228,6 +228,7 @@
     "bx--presence-cursor__arrow",
     "bx--presence-cursor__label"
   ],
+  "print-marks.html": ["bx--viz-uptime__period", "bx--viz-winloss__result"],
   "print.html": ["bx--btn", "bx--code-lines", "pre"],
   "prose.html": ["a", "bx--prose", "pre"],
   "resource-explorer.html": ["bx--tree-node__status__word"],
