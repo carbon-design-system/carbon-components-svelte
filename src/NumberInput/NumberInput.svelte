@@ -515,6 +515,9 @@
   }
   $: showsMixed = mixed && !mixedEdited;
   $: if (showsMixed) textInvalid = false;
+  // These leave digits and separators of the text before. A composition has
+  // the whole word as its data, also when one digit of it was deleted.
+  const EDIT_TYPE = /^(delete|history|insertCompositionText)/;
   // The user typed or pasted a group separator. Those of a formatted value end
   // up in the wrong place when a digit is deleted, and the digits still count.
   let groupTyped = false;
@@ -769,8 +772,9 @@
   /** @param {Event} event */
   function handleInput(event) {
     const input = /** @type {HTMLInputElement} */ (event.target);
-    const pasted =
-      /** @type {InputEvent} */ (event).inputType === "insertFromPaste";
+    // Autofill can send a plain `Event`, which has neither.
+    const { data, inputType = "" } = /** @type {InputEvent} */ (event);
+    const pasted = inputType === "insertFromPaste";
     if (mixed) {
       if (valueBeforeEdit === undefined) valueBeforeEdit = value;
       if (showsMixed) inputValue = "";
@@ -780,9 +784,9 @@
     if (useTextMode) {
       userInputActive = true;
       if (pasted) pastedText = input.value;
-      const { data } = /** @type {InputEvent} */ (event);
       // Digits pasted between others are an edit, like typed ones.
-      const replaced = pasted && (!data || data === input.value);
+      const replaced =
+        !EDIT_TYPE.test(inputType) && (!data || data === input.value);
       const groups = countGroups(input.value);
       if (groups === 0) groupTyped = false;
       else if (replaced || groups > countGroups(inputValue)) groupTyped = true;
