@@ -87,6 +87,8 @@ Set `currentId` to the id of the item that is open beside the grid, such as in a
 
 <FileSource src="/framed/TileGrid/TileGridCurrent" />
 
+For a page with a search, a step from one item to the next and the open item in its address, see [Gallery](/gallery).
+
 ## Sizes
 
 Set `size` to control tile density. The default is `"md"`. Set it to `"sm"` for dense galleries, such as icons: tiles have less padding, and labels use smaller, secondary text.
