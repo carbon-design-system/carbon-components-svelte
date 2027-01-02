@@ -24,6 +24,13 @@
     ["E2E-7Q4M-20803", "Banco del Norte", "settled", 7300],
   ].map(([id, bank, status, amount]) => ({ id, bank, status, amount }));
 
+  const statuses = [
+    { value: "settled", label: "Settled" },
+    { value: "rejected", label: "Rejected" },
+    { value: "returned", label: "Returned" },
+    { value: "held", label: "Held" },
+  ];
+
   const facets = defineFacets([
     {
       key: "bank",
@@ -40,12 +47,7 @@
       key: "status",
       label: "Status",
       type: "list",
-      options: [
-        { value: "settled", label: "Settled" },
-        { value: "rejected", label: "Rejected" },
-        { value: "returned", label: "Returned" },
-        { value: "held", label: "Held" },
-      ],
+      options: statuses,
     },
     {
       key: "amount",
@@ -58,8 +60,18 @@
   const headers = [
     { key: "id", value: "Payment" },
     { key: "bank", value: "Bank" },
-    { key: "status", value: "Status" },
-    { key: "amount", value: "Amount, €", columnAlign: "end" },
+    {
+      key: "status",
+      value: "Status",
+      display: (status) =>
+        statuses.find(({ value }) => value === status)?.label ?? status,
+    },
+    {
+      key: "amount",
+      value: "Amount, €",
+      kind: "number",
+      format: { minimumFractionDigits: 2 },
+    },
   ];
 
   let filters = [];
