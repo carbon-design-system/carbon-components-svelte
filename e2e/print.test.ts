@@ -56,3 +56,77 @@ test("prints the content without the controls around it", async ({ page }) => {
   expect(href).toBe('" (https://carbon.example.com/docs)"');
   await expect(page.getByTestId("code")).toHaveCSS("white-space", "pre-wrap");
 });
+
+// A browser leaves out backgrounds, so a small mark that is only one is gone
+// unless its `print-color-adjust` is `exact`. Text inherits that, and then
+// isn't darkened, so pale text needs a ground that prints too.
+test("prints the marks that are only a background", async ({ page }) => {
+  await page.goto("/print-marks.html");
+  await expect(page.getByText("Pump P-207")).toBeVisible();
+  await page.emulateMedia({ media: "print" });
+
+  const { exact, lost, bare } = await page.evaluate(() => {
+    const PARTS = ["", "::before", "::after"];
+    const CLEAR = ["rgba(0, 0, 0, 0)", "rgb(255, 255, 255)"];
+    const size = (el: Element, pseudo: string) => {
+      const box = pseudo
+        ? getComputedStyle(el, pseudo)
+        : el.getBoundingClientRect();
+      return [box.width, box.height].map((side) =>
+        Number.parseFloat(String(side)),
+      );
+    };
+    const draws = (el: Element, pseudo: string) => {
+      const style = getComputedStyle(el, pseudo);
+      return (
+        size(el, pseudo).every((side) => side > 0) &&
+        (style.backgroundImage !== "none" ||
+          !CLEAR.includes(style.backgroundColor))
+      );
+    };
+    const isExact = (el: Element, pseudo = "") =>
+      getComputedStyle(el, pseudo).printColorAdjust === "exact";
+    const hasGround = (el: Element) =>
+      PARTS.some((pseudo) => {
+        const [width, height] = size(el, pseudo);
+        const [fullWidth, fullHeight] = size(el, "");
+        return (
+          draws(el, pseudo) &&
+          width > fullWidth * 0.9 &&
+          height > fullHeight * 0.9
+        );
+      });
+
+    const marks = { exact: 0, lost: [] as string[], bare: [] as string[] };
+    for (const el of document.querySelectorAll("main *")) {
+      for (const pseudo of PARTS) {
+        if (!draws(el, pseudo)) continue;
+        // A surface: a row, a field, or a tile.
+        if (!pseudo && size(el, "")[1] > 24) continue;
+        if (isExact(el, pseudo)) marks.exact += 1;
+        else marks.lost.push(`${el.getAttribute("class")}${pseudo}`);
+      }
+
+      const text = [...el.childNodes]
+        .filter((node) => node.nodeType === Node.TEXT_NODE)
+        .map((node) => node.textContent?.trim())
+        .join("");
+      if (!text || el.closest("svg, [class*=visually-hidden]")) continue;
+      let part: Element | null = el;
+      while (part && isExact(part) && !hasGround(part))
+        part = part.parentElement;
+      if (isExact(el) && !(part && isExact(part))) marks.bare.push(text);
+    }
+    return marks;
+  });
+  expect(lost).toEqual([]);
+  expect(bare).toEqual([]);
+  expect(exact).toBeGreaterThan(50);
+
+  for (const text of ["Overdue", "Pump P-207", "Week", "14"]) {
+    await expect(page.getByText(text, { exact: true })).toHaveCSS(
+      "print-color-adjust",
+      "exact",
+    );
+  }
+});
