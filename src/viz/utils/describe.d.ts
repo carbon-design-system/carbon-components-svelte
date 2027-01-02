@@ -7,11 +7,11 @@ export type SummaryWords = {
     to: string,
     locale?: string,
   ) => string;
-  change: (from: string, to: string, part: number) => string;
+  change: (from: string, to: string, part: number, locale?: string) => string;
   highest: (value: string, at: string) => string;
   lowest: (value: string, at: string) => string;
   largest: (name: string, value: string) => string;
-  rose: (name: string, part: number) => string;
+  rose: (name: string, part: number, locale?: string) => string;
   limit: (name: string, from: string, to: string | undefined) => string;
 };
 

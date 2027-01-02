@@ -67,7 +67,10 @@ describe("CandlestickChart", () => {
       "4 periods, Mon to Fri. From 106 to 111, up 5%. Highest: 112, Fri. Lowest: 95, Mon.",
     );
 
-    await rerender({ data: [FRIDAY] });
+    await rerender({ options: { locale: "de-DE" } });
+    expect(slider()).toHaveAccessibleDescription(/up 5\s%\./);
+
+    await rerender({ data: [FRIDAY], options: {} });
     expect(slider()).toHaveAccessibleDescription(
       "1 period, Fri. Highest: 112, Fri. Lowest: 100, Fri.",
     );
