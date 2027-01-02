@@ -38,7 +38,7 @@ Set `layout` to `"horizontal"` to place each term beside its detail.
 
 ### Summary
 
-Set `layout` to `"summary"` for an order or price breakdown. Each detail sits at the right edge in tabular figures, so amounts line up, and a long term wraps without pushing it. Set `total` on the last item to rule it off with a larger detail.
+Set `layout` to `"summary"` for an order or price breakdown. Each detail sits at the right edge in tabular figures, so amounts line up, and a long term wraps without pushing it. Set `total` on the last item to rule it off with a larger detail. For a form whose choices change the costs, see [Cost beside a form](/cost-estimate).
 
 <DescriptionList layout="summary" gap={3}>
   <DescriptionListItem term="Subtotal">$128.00</DescriptionListItem>
