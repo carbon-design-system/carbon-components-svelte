@@ -236,3 +236,21 @@ With no scope and no `id`, a component still gets a random id, and Svelte rewrit
 ## Locale and time
 
 `Pagination` formats its item and page counts with the runtime locale, so a server in one locale and a browser in another print `12,345` and `12.345`. Svelte replaces the text on hydration. Pass `itemText`, `itemRangeText`, `pageText`, and `pageRangeText` functions that format with a fixed locale. `BigNumber`, `Meter`, and `RelativeTime` accept `locale`. `RelativeTime` also accepts `now` and `timeZone`, and `groupChatMessages` accepts `timeZone`, `now` and `locale`. Pass fixed values from the request to keep prerendered HTML correct.
+
+The server doesn't know the language and the time zone of the browser, so these two can differ when they are unset. Set both once for the whole app, from the request or from the person's settings:
+
+```svelte
+<!-- src/routes/+layout.svelte -->
+<script>
+  import { setLocaleContext } from "carbon-components-svelte";
+
+  // From +layout.server.js, which reads the person's settings.
+  export let data;
+
+  setLocaleContext({ locale: data.locale, timeZone: data.timeZone });
+</script>
+
+<slot />
+```
+
+The `Accept-Language` header names the languages, but no header names the time zone. Save it from the browser, with `Intl.DateTimeFormat().resolvedOptions().timeZone`, in a cookie or with the account. See [Internationalization](/internationalization#set-the-locale-once).

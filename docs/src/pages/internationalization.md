@@ -8,7 +8,7 @@ description: Translate Carbon Components Svelte with text props, function props 
   import { Pagination } from "carbon-components-svelte";
 </script>
 
-Every visible or announced string in the library is a prop with an English default. There is no message catalog to load and no locale to register. You pass the text you want, per component, or set one translation function for the whole app.
+Every visible or announced string in the library is a prop with an English default. There is no message catalog to load. You pass the text you want, per component, or set one translation function for the whole app. The language of numbers and dates is set once as well.
 
 ## Strings are props
 
@@ -143,11 +143,64 @@ Components that format values take a `locale` prop and format through `Intl`, so
 | DatePicker, DateCalendar | Month and weekday names, and the first day of the week |
 | MultiSelect | The sort order of the options |
 | RelativeTime | "3 hours ago" |
+| Timeline, ActivityFeed, CommentThread, NotificationsPanel | Times and headings such as "Yesterday" |
+| TimePicker with `parse`, TimeRangePicker, TimeSlotPicker, MonthCalendar | Times, dates and weekday names |
 
 ```svelte
 <DatePicker locale="de" dateFormat="d.m.Y">
   <DatePickerInput labelText="Datum" />
 </DatePicker>
+```
+
+### Set the locale once
+
+Call `setLocaleContext` in your root layout. Every component below it that has one of these props reads the value when the prop is not set.
+
+```svelte
+<!-- src/routes/+layout.svelte -->
+<script>
+  import { setLocaleContext } from "carbon-components-svelte";
+
+  setLocaleContext({
+    locale: "de-CH",
+    timeZone: "Europe/Zurich",
+    firstDayOfWeek: 1,
+  });
+</script>
+
+<slot />
+```
+
+Choose another language. None of the components in this example has a `locale` or a `timeZone` of its own.
+
+<FileSource src="/framed/Internationalization/SetLocale" />
+
+| Value | Props that read it | Without a value |
+| :--- | :--- | :--- |
+| `locale` | `locale` | The component's own default: English, or the language of the browser |
+| `timeZone` | `timeZone` | The time zone of the browser |
+| `firstDayOfWeek` | `firstDayOfWeek`, and `weekStart` of TimeRangePicker | The first day of the component's `locale` |
+
+- Each value is optional. A component's own prop goes first.
+- A nested call changes only the values it names.
+- Pass a store instead of an object if people can change the language while the app runs.
+- `LogViewer` shows UTC until you set its own `timeZone`, so that logs from different places can be compared.
+- A date you type into a [DatePicker](/components/DatePicker#order-of-the-date) keeps the order of its `dateFormat`.
+
+`getLocaleContext` returns the values as a store, for your own components. The store is empty without `setLocaleContext`.
+
+```svelte
+<script>
+  import { getLocaleContext } from "carbon-components-svelte";
+
+  export let amount;
+
+  const settings = getLocaleContext();
+
+  $: format = new Intl.NumberFormat($settings.locale);
+</script>
+
+{format.format(amount)}
 ```
 
 When you format a value in your own code, such as in `itemRangeText`, use `Intl.NumberFormat`, `Intl.DateTimeFormat` and `Intl.ListFormat` rather than building the string by hand.
