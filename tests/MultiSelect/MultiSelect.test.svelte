@@ -41,6 +41,7 @@
   export let virtualize: ComponentProps<MultiSelect>["virtualize"] = undefined;
   export let portalMenu: ComponentProps<MultiSelect>["portalMenu"] = false;
   export let sortItem: ComponentProps<MultiSelect>["sortItem"] = undefined;
+  export let locale: ComponentProps<MultiSelect>["locale"] = undefined;
   export let open: ComponentProps<MultiSelect>["open"] = undefined;
   export let onSelect: (detail: unknown) => void = () => {};
   export let onClear: (detail: unknown) => void = () => {};
@@ -82,6 +83,7 @@
   {virtualize}
   {portalMenu}
   {sortItem}
+  {locale}
   {open}
   {fluid}
   {condensed}

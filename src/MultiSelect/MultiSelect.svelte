@@ -1755,7 +1755,17 @@
     prevChecked = sortedItems.filter((item) => item.checked);
   }
 
+  let sortedLocale = locale;
+  /** @param {string | undefined} nextLocale */
+  function syncLocale(nextLocale) {
+    if (nextLocale === sortedLocale) return;
+    sortedLocale = nextLocale;
+    baseOrderItems = undefined;
+    sortedItems = sort();
+  }
+
   $: syncItems(items);
+  $: syncLocale(locale);
   $: if (
     selectedIds &&
     ((selectionFeedback === "top" &&
