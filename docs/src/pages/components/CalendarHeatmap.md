@@ -39,7 +39,7 @@ A day without data is a dot, so it can't be read as a low one. The days grow wit
 
 ## Year and week
 
-`year` defaults to the year of the latest date. `weekStart` is the first day of the week, 0 for Sunday. Set `utc` when a day of your data starts at midnight in UTC and not on the clock of the reader. A date without a time, such as `"2026-12-14"`, is that day either way.
+`year` defaults to the year of the latest date. `weekStart` is the first day of the week, 0 for Sunday. It defaults to the first day of the `locale`, which is Sunday when none is set. Set `utc` when a day of your data starts at midnight in UTC and not on the clock of the reader. A date without a time, such as `"2026-12-14"`, is that day either way.
 
 <CalendarHeatmap data={days} date="day" value="parts" weekStart={1} title="Weeks from Monday" />
 
