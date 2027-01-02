@@ -849,6 +849,7 @@
     cursor: ew-resize;
     direction: ltr;
     inline-size: to-rem(24px);
+    min-inline-size: to-rem(20px);
     touch-action: none;
     transform: translateX(to-rem(-4px));
   }

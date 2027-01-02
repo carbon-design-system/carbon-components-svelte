@@ -212,6 +212,9 @@
       style:left={$scales.horizontal
         ? `${(plot.x0 / $size.width) * 100}%`
         : `${(handle.at / $size.width) * 100}%`}
+      style:max-inline-size={$scales.horizontal
+        ? undefined
+        : `calc(${(handle.kind === "start" ? handle.at / $size.width : 1 - handle.at / $size.width) * 100}% + 4px)`}
       style:top="{$scales.horizontal ? handle.at : plot.y0}px"
       style:inline-size={$scales.horizontal
         ? `${((plot.x1 - plot.x0) / $size.width) * 100}%`
