@@ -203,6 +203,8 @@ export type ChartScales = {
    */
   yValue(value: number): string;
   y2Value(value: number): string;
+  /** A change from another value, as a signed percent. `0.1` is `+10.0%`. */
+  changeValue(ratio: number): string;
   /**
    * Width of one category slot. `x.map(index)` is the slot's center.
    * `undefined` on a time or linear axis.

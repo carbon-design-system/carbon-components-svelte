@@ -59,6 +59,7 @@ function makeScales(domain: [number, number], width = 568): ChartScales {
     yFormat: String,
     yValue: String,
     y2Value: String,
+    changeValue: String,
     xLabel: String,
     step: undefined,
     kind: "linear",
