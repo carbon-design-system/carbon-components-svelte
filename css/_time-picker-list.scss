@@ -84,6 +84,15 @@
     }
   }
 
+  // A read-only time isn't a disabled one: its clock looks like the calendar
+  // of a read-only date.
+  .#{$prefix}--time-picker__input-field[readonly]:not(:disabled)
+    ~ .#{$prefix}--time-picker__times svg {
+    fill: $icon-secondary;
+
+    @include high-contrast-mode("disabled");
+  }
+
   // As wide as the field, and wider only for a text that would be cut.
   .#{$prefix}--time-picker__menu {
     inline-size: max-content;
