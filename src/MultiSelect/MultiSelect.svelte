@@ -296,8 +296,11 @@
    */
   export let condensed = false;
 
-  /** Specify the locale */
-  export let locale = "en";
+  /**
+   * Specify the locale that the options are sorted by. English when unset.
+   * @type {string | undefined}
+   */
+  export let locale = undefined;
 
   /** Specify the placeholder text */
   export let placeholder = "";
@@ -712,6 +715,7 @@
   import { isImeComposition } from "../utils/ime-composition.js";
   import { isOutsideClick } from "../utils/is-outside-click.js";
   import { createScrollEndTracker } from "../utils/is-scroll-near-end.js";
+  import { getLocaleContext } from "../utils/locale-context.js";
   import { fitMenuToWindow, menuSide } from "../utils/menu-placement.js";
   import { moveIndex } from "../utils/move-index.js";
   import { overflowTitle } from "../utils/overflow-title.js";
@@ -726,6 +730,8 @@
   } from "../utils/typeahead.js";
   import { resetVirtualScrollOnClose } from "../utils/virtualize.js";
   import MultiSelectNames from "./MultiSelectNames.svelte";
+
+  const localeContext = getLocaleContext();
 
   const {
     Add = BuiltinAdd,
@@ -826,9 +832,10 @@
   /** @type {Intl.Collator | undefined} */
   let sortCollator;
   function getSortCollator() {
-    if (!sortCollator || sortCollatorLocale !== locale) {
-      sortCollatorLocale = locale;
-      sortCollator = new Intl.Collator(locale, { numeric: true });
+    const used = locale ?? $localeContext.locale ?? "en";
+    if (!sortCollator || sortCollatorLocale !== used) {
+      sortCollatorLocale = used;
+      sortCollator = new Intl.Collator(used, { numeric: true });
     }
     return sortCollator;
   }
@@ -1755,7 +1762,7 @@
     prevChecked = sortedItems.filter((item) => item.checked);
   }
 
-  let sortedLocale = locale;
+  let sortedLocale = locale ?? $localeContext.locale;
   /** @param {string | undefined} nextLocale */
   function syncLocale(nextLocale) {
     if (nextLocale === sortedLocale) return;
@@ -1765,7 +1772,7 @@
   }
 
   $: syncItems(items);
-  $: syncLocale(locale);
+  $: syncLocale(locale ?? $localeContext.locale);
   $: if (
     selectedIds &&
     ((selectionFeedback === "top" &&

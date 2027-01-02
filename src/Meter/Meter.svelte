@@ -133,6 +133,9 @@
   import { joinDescribedBy } from "../utils/field-status.js";
   import { useId } from "../utils/id-scope.js";
   import { getNumberFormatter } from "../utils/intl-formatter-cache.js";
+  import { getLocaleContext } from "../utils/locale-context.js";
+
+  const localeContext = getLocaleContext();
 
   $: helperId = `${id}-helper`;
   $: thresholdsId = `${id}-thresholds`;
@@ -158,8 +161,11 @@
   $: cappedValue =
     max > 0 && !Number.isNaN(value) ? Math.min(Math.max(value, 0), max) : 0;
   $: ratio = max > 0 ? cappedValue / max : 0;
+  $: effectiveLocale = locale ?? $localeContext.locale;
   $: resolvedThresholdsText =
-    showThresholds && thresholds ? thresholdsText(thresholds, locale) : "";
+    showThresholds && thresholds
+      ? thresholdsText(thresholds, effectiveLocale)
+      : "";
   $: statusText =
     resolvedStatus === "warning"
       ? warningText
@@ -172,8 +178,11 @@
   $: resolvedValueText = valueText?.trim()
     ? valueText
     : overCapacity || statusText
-      ? valueRangeText(overCapacity ? value : cappedValue, max, locale) +
-        (statusText ? `, ${statusText}` : "")
+      ? valueRangeText(
+          overCapacity ? value : cappedValue,
+          max,
+          effectiveLocale,
+        ) + (statusText ? `, ${statusText}` : "")
       : undefined;
   $: {
     if (prevStatus !== undefined && resolvedStatus !== prevStatus) {

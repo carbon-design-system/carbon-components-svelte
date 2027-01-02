@@ -52,9 +52,10 @@
 
   /**
    * Specify the BCP 47 locale of the unit labels and the spoken duration.
-   * Defaults to `"en"` so a server and a browser render the same text.
+   * English when unset, so a server and a browser render the same text.
+   * @type {string | undefined}
    */
-  export let locale = "en";
+  export let locale = undefined;
 
   /**
    * Specify how the visible unit labels are written: `h`, `hr`, or `hours`.
@@ -188,9 +189,12 @@
   import { getIconContext } from "../utils/icon-context.js";
   import { useId } from "../utils/id-scope.js";
   import { isImeComposition } from "../utils/ime-composition.js";
+  import { getLocaleContext } from "../utils/locale-context.js";
   import { localeDirection } from "../utils/locale-direction.js";
   import { preserveFocusSelection } from "../utils/preserve-focus-selection.js";
   import { normalizeFieldSize } from "../utils/size-aliases.js";
+
+  const localeContext = getLocaleContext();
 
   /**
    * @typedef {import("../utils/duration.js").DurationUnit} DurationUnit
@@ -240,7 +244,8 @@
     disabled: effectiveDisabled,
     readonly,
   }));
-  $: dir = localeDirection(locale);
+  $: effectiveLocale = locale ?? $localeContext.locale ?? "en";
+  $: dir = localeDirection(effectiveLocale);
   $: stepCount = Math.max(1, Math.floor(step) || 1);
 
   /** @type {Array<{ unit: DurationUnit; limit: number; digits: number; pad: number; label: string; name: string }>} */
@@ -252,8 +257,8 @@
       limit,
       digits: Math.max(pad, segmentDigits(limit)),
       pad,
-      label: unitLabel(unit, locale, unitDisplay),
-      name: segmentLabelText(unit, unitLabel(unit, locale, "long")),
+      label: unitLabel(unit, effectiveLocale, unitDisplay),
+      name: segmentLabelText(unit, unitLabel(unit, effectiveLocale, "long")),
     };
   });
 
@@ -308,7 +313,8 @@
 
   $: syncCounts(value, units);
   $: total = totalOf(counts, units);
-  $: spoken = total == null ? undefined : durationText(total, units, locale);
+  $: spoken =
+    total == null ? undefined : durationText(total, units, effectiveLocale);
   $: syncText(value, units, smallestUnit);
 
   /**
@@ -592,7 +598,9 @@
             max,
           );
     text = next == null ? "" : formatCompactDuration(next, units);
-    status.announce(next == null ? "" : durationText(next, units, locale));
+    status.announce(
+      next == null ? "" : durationText(next, units, effectiveLocale),
+    );
     setValue(next);
   }
 

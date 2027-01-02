@@ -1107,6 +1107,7 @@
   import { createIdScope, useId } from "../utils/id-scope.js";
   import { idToken } from "../utils/id-token.js";
   import { createScrollEndTracker } from "../utils/is-scroll-near-end.js";
+  import { getLocaleContext } from "../utils/locale-context.js";
   import { localeDirection } from "../utils/locale-direction.js";
   import { noop } from "../utils/noop.js";
   import { rangeSlice } from "../utils/range-slice.js";
@@ -1180,6 +1181,8 @@
     sortRows,
     sortRulesEqual,
   } from "./sort-rules.js";
+
+  const localeContext = getLocaleContext();
 
   const { ChevronRight = BuiltinChevronRight, Draggable = BuiltinDraggable } =
     getIconContext();
@@ -1857,12 +1860,13 @@
     ? $tableRows.filter((row) => matchedRowIdsSet.has(row.id))
     : $tableRows;
   $: rowIds = matchedRows.map((row) => row.id);
+  $: effectiveLocale = locale ?? $localeContext.locale;
   $: tableFilters.set({
     filters,
     headers: stableHeaders,
     rows: stableRows,
     shown: matchedRows.length,
-    locale,
+    locale: effectiveLocale,
   });
 
   // Use Sets for faster row lookups.
@@ -2135,13 +2139,13 @@
           }
           if (!summary) return "";
           const total = summarizeColumn(String(key), summary, row.rows);
-          return totalText(column, total, locale);
+          return totalText(column, total, effectiveLocale);
         }
         const value = resolvePath(row, key);
         return String(
           (display
             ? display(value, row)
-            : displayColumnValue(column, value, locale)) ?? "",
+            : displayColumnValue(column, value, effectiveLocale)) ?? "",
         );
       },
       totals:
@@ -4080,7 +4084,7 @@
                 >
               </svelte:fragment>
               <svelte:fragment slot="cell" let:header let:value>
-                {@const text = totalText(header, value, locale)}
+                {@const text = totalText(header, value, effectiveLocale)}
                 <slot
                   name="groupCell"
                   {header}
@@ -4096,7 +4100,7 @@
                             value,
                             display: header.display,
                           },
-                          locale,
+                          effectiveLocale,
                         )}
                         >{#if hasUnevenDigits(text)}<DataTableDigits
                             {text}
@@ -4403,7 +4407,7 @@
                     changedText(
                       cell,
                       lookUpRow(row.id, rowById, retiredRowById),
-                      locale,
+                      effectiveLocale,
                       translateWithId,
                     )}
                   aiLabelColumns={$aiLabelColumns}
@@ -4424,15 +4428,15 @@
                     name="cell"
                     {row}
                     {cell}
-                    text={cellText(cell, row, locale)}
+                    text={cellText(cell, row, effectiveLocale)}
                     {rowIndex}
                     {cellIndex}
                     rowSelected={isSelected}
                     rowExpanded={isExpanded}
                   >
                     {#if cell.kind === "number"}
-                      {@const text = numberText(cell, row, locale)}
-                      <bdi dir={numberDirection(cell, locale)}
+                      {@const text = numberText(cell, row, effectiveLocale)}
+                      <bdi dir={numberDirection(cell, effectiveLocale)}
                         >{#if hasUnevenDigits(text)}<DataTableDigits
                             {text}
                           />{:else}{text}{/if}</bdi
@@ -4468,7 +4472,7 @@
                         this={$lazyDataTableEditField}
                         kind={cell.editable}
                         value={cell.value}
-                        {locale}
+                        locale={effectiveLocale}
                         format={cell.kind === "number"
                           ? { useGrouping: "always", ...cell.format }
                           : undefined}
@@ -4526,15 +4530,15 @@
                     name="cell"
                     {row}
                     {cell}
-                    text={cellText(cell, row, locale)}
+                    text={cellText(cell, row, effectiveLocale)}
                     {rowIndex}
                     {cellIndex}
                     rowSelected={isSelected}
                     rowExpanded={isExpanded}
                   >
                     {#if cell.kind === "number"}
-                      {@const text = numberText(cell, row, locale)}
-                      <bdi dir={numberDirection(cell, locale)}
+                      {@const text = numberText(cell, row, effectiveLocale)}
+                      <bdi dir={numberDirection(cell, effectiveLocale)}
                         >{#if hasUnevenDigits(text)}<DataTableDigits
                             {text}
                           />{:else}{text}{/if}</bdi
@@ -4578,15 +4582,15 @@
                       name="cell"
                       {row}
                       {cell}
-                      text={cellText(cell, row, locale)}
+                      text={cellText(cell, row, effectiveLocale)}
                       {rowIndex}
                       cellIndex={j}
                       rowSelected={isSelected}
                       rowExpanded={isExpanded}
                     >
                       {#if cell.kind === "number"}
-                        {@const text = numberText(cell, row, locale)}
-                        <bdi dir={numberDirection(cell, locale)}
+                        {@const text = numberText(cell, row, effectiveLocale)}
+                        <bdi dir={numberDirection(cell, effectiveLocale)}
                           >{#if hasUnevenDigits(text)}<DataTableDigits
                               {text}
                             />{:else}{text}{/if}</bdi
@@ -4650,15 +4654,19 @@
                             name="cell"
                             {row}
                             {cell}
-                            text={cellText(cell, row, locale)}
+                            text={cellText(cell, row, effectiveLocale)}
                             {rowIndex}
                             {cellIndex}
                             rowSelected={isSelected}
                             rowExpanded={true}
                           >
                             {#if cell.kind === "number"}
-                              {@const text = numberText(cell, row, locale)}
-                              <bdi dir={numberDirection(cell, locale)}
+                              {@const text = numberText(
+                                cell,
+                                row,
+                                effectiveLocale,
+                              )}
+                              <bdi dir={numberDirection(cell, effectiveLocale)}
                                 >{#if hasUnevenDigits(text)}<DataTableDigits
                                     {text}
                                   />{:else}{text}{/if}</bdi

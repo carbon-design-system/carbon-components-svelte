@@ -113,8 +113,11 @@
   } from "../utils/focus.js";
   import { getIconContext } from "../utils/icon-context.js";
   import { createIdScope, useId } from "../utils/id-scope.js";
+  import { getLocaleContext } from "../utils/locale-context.js";
   import { clearFocus, keepFocusClear } from "./clear-focus.js";
   import { formatChangeValue } from "./format-change.js";
+
+  const localeContext = getLocaleContext();
 
   /** How long "Saved" shows. */
   const SAVED_MS = 6000;
@@ -192,13 +195,19 @@
 
   $: hasActions = count > 0 || hasFailed;
   $: visible = hasActions || hasSaved;
+  $: effectiveLocale = locale ?? $localeContext.locale;
   $: rows = open
     ? $changes.map(({ name, saved, value }) => {
         /** @param {unknown} given */
         const write = (given) => {
           const text = formatValue?.(given, name);
           return text === undefined
-            ? formatChangeValue(given, { locale, onText, offText, emptyText })
+            ? formatChangeValue(given, {
+                locale: effectiveLocale,
+                onText,
+                offText,
+                emptyText,
+              })
             : text;
         };
         return {

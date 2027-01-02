@@ -37,9 +37,11 @@
   /**
    * Specify the locale the names are written in.
    * Changing it at runtime renames the field and the menu.
-   * Where the browser has no data for the locale, names are in English.
+   * Where the browser has no data for the locale, names are in English, as
+   * when unset.
+   * @type {string | undefined}
    */
-  export let locale = "en";
+  export let locale = undefined;
 
   /**
    * Limit the list to these language tags, in this order, instead of every
@@ -168,11 +170,15 @@
   import IntlPicker from "../IntlPicker/IntlPicker.svelte";
   import { useId } from "../utils/id-scope.js";
   import { createLanguageSource } from "../utils/intl-languages.js";
+  import { getLocaleContext } from "../utils/locale-context.js";
+
+  const localeContext = getLocaleContext();
 
   let sourceKey = "";
   /** @type {import("../utils/intl-languages.js").LanguageSource} */
   let source;
-  $: rebuild(locale, values, variants, languageDisplay);
+  $: effectiveLocale = locale ?? $localeContext.locale ?? "en";
+  $: rebuild(effectiveLocale, values, variants, languageDisplay);
 
   /**
    * A new source for a change that matters. A `values` array that is new but
@@ -198,9 +204,9 @@
     ...$$restProps,
     kind: /** @type {const} */ ("language"),
     source,
-    locale,
+    locale: effectiveLocale,
     detect,
-    lang: locale,
+    lang: effectiveLocale,
     metadata,
     labelText,
     hideLabel,
