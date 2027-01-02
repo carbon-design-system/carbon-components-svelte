@@ -94,11 +94,13 @@
   import { writable } from "svelte/store";
   import Stack from "../Stack/Stack.svelte";
   import { batchStoreUpdates } from "../utils/batch-store-updates.js";
+  import { getLocaleContext } from "../utils/locale-context.js";
   import { insertByDomOrder } from "../utils/sort-by-dom-order.js";
   import { provideTooltipGroup } from "../utils/tooltip-group.js";
   import UserAvatarGroupOverflow from "./UserAvatarGroupOverflow.svelte";
 
   const dispatch = createEventDispatcher();
+  const localeContext = getLocaleContext();
 
   /** @type {import("svelte/store").Writable<Array<{ id: string; name: string; node?: HTMLElement }>>} */
   const items = writable([]);
@@ -191,8 +193,9 @@
    * @param {number} limit
    * @param {number | undefined} totalCount
    * @param {string | undefined} tooltipText
+   * @param {string | undefined} locale
    */
-  function overflowFor(names, limit, totalCount, tooltipText) {
+  function overflowFor(names, limit, totalCount, tooltipText, locale) {
     // Shown: capped at `max` unless `max` is 0 (no limit).
     const limited = Number.isFinite(limit) && limit > 0;
     const visible = limited ? Math.min(names.length, limit) : names.length;
@@ -203,7 +206,10 @@
     return {
       count,
       // Capped so it always fits the circle; above 99 reads as "99+".
-      label: count > 99 ? "99+" : `+${count}`,
+      label:
+        count > 99
+          ? `${(99).toLocaleString(locale)}+`
+          : `+${count.toLocaleString(locale)}`,
       // Names are known only for the slotted avatars past the visible ones.
       names: tooltipText ?? names.slice(visible).filter(Boolean).join(", "),
     };
@@ -214,6 +220,7 @@
     max,
     total,
     overflowTooltipText,
+    $localeContext.locale,
   );
 
   // The slotted avatars past `max`, for `click:overflow` and the `overflow`
@@ -230,7 +237,13 @@
   function shownOverflow(isMounted, registered) {
     return isMounted
       ? registered
-      : overflowFor(claims.names(), max, total, overflowTooltipText);
+      : overflowFor(
+          claims.names(),
+          max,
+          total,
+          overflowTooltipText,
+          $localeContext.locale,
+        );
   }
 
   // Overlap (stacked) when no gap is set, or when a negative gap tightens the
