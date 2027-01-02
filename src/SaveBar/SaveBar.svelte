@@ -40,17 +40,18 @@
   export let returnFocusTo = null;
 
   /**
-   * Specify the locale of numbers and lists in the changes
+   * Specify the locale of the count, and of numbers and lists in the changes
    * @type {string | undefined}
    */
   export let locale = undefined;
 
   /**
    * Return the text for the number of changes.
-   * @type {(count: number) => string}
+   * `locale` is the one of this component or of `setLocaleContext`.
+   * @type {(count: number, locale?: string) => string}
    */
-  export let countText = (count) =>
-    `${count} ${count === 1 ? "change" : "changes"} not saved`;
+  export let countText = (count, locale) =>
+    `${count.toLocaleString(locale)} ${count === 1 ? "change" : "changes"} not saved`;
 
   /** Specify the text of the save button */
   export let saveText = "Save";
@@ -168,7 +169,7 @@
       channel.clear();
       open = false;
     } else {
-      channel.announce(countText(count), {
+      channel.announce(countText(count, effectiveLocale), {
         debounce: SELECTION_ANNOUNCE_DELAY_MS,
       });
     }
@@ -381,7 +382,7 @@
             class:bx--save-bar__count={true}
             on:click={() => (open = !open)}
           >
-            <span dir="auto">{countText(count)}</span>
+            <span dir="auto">{countText(count, effectiveLocale)}</span>
             <ChevronUp />
           </button>
         {:else if hasSaved}

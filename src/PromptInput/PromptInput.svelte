@@ -200,9 +200,10 @@
 
   /**
    * Specify the line under a chip's name: the size, the progress or the error.
-   * @type {(attachment: PromptAttachment) => string}
+   * `locale` is the one of `setLocaleContext`.
+   * @type {(attachment: PromptAttachment, locale?: string) => string}
    */
-  export let attachmentText = (attachment) => {
+  export let attachmentText = (attachment, locale) => {
     if (attachment.status === "uploading") {
       return typeof attachment.progress === "number"
         ? `Uploading ${Math.round(attachment.progress)}%`
@@ -212,7 +213,7 @@
       return attachment.errorText || "Upload failed";
     }
     return typeof attachment.size === "number"
-      ? formatFileSize(attachment.size)
+      ? formatFileSize(attachment.size, { locale })
       : "";
   };
 
@@ -723,7 +724,7 @@
               title={attachment.name}>{attachment.name}</span
             >
             <span class:bx--prompt-input__chip-meta={true} dir="auto"
-              >{attachmentText(attachment)}</span
+              >{attachmentText(attachment, $localeContext.locale)}</span
             >
           </span>
           <Button
@@ -742,7 +743,7 @@
               class:bx--prompt-input__progress--indeterminate={typeof attachment.progress !==
                 "number"}
               role="progressbar"
-              aria-label={attachmentText(attachment)}
+              aria-label={attachmentText(attachment, $localeContext.locale)}
               aria-valuemin="0"
               aria-valuemax="100"
               aria-valuenow={typeof attachment.progress === "number"

@@ -60,7 +60,8 @@
 
   /**
    * Say why a file was refused and what to do instead.
-   * @type {(file: File, reason: FileRejection["reason"], limits: FileLimits) => string}
+   * `locale` is the one of `setLocaleContext`.
+   * @type {(file: File, reason: FileRejection["reason"], limits: FileLimits, locale?: string) => string}
    */
   export let reasonText = fileRejectionReason;
 
@@ -132,7 +133,7 @@
               >{file.webkitRelativePath || file.name}</span
             >
             <span class:bx--file-rejections__reason={true}
-              >{reasonText(file, reason, limits)}</span
+              >{reasonText(file, reason, limits, $localeContext.locale)}</span
             >
           </li>
         {/each}

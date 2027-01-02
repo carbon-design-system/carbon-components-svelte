@@ -171,7 +171,8 @@
 
   /**
    * Say why files were refused. All of `files` have the same reason.
-   * @type {(files: ReadonlyArray<File>, reason: "type" | "size" | "duplicate" | "invalid" | "count" | "folder", limits: { accept?: string | ReadonlyArray<string>; minFileSize?: number; maxFileSize?: number; maxFiles?: number; multiple?: boolean }) => string}
+   * `locale` is the one of `setLocaleContext`.
+   * @type {(files: ReadonlyArray<File>, reason: "type" | "size" | "duplicate" | "invalid" | "count" | "folder", limits: { accept?: string | ReadonlyArray<string>; minFileSize?: number; maxFileSize?: number; maxFiles?: number; multiple?: boolean }, locale?: string) => string}
    */
   export let rejectedText = fileRejectionText;
 
@@ -239,6 +240,7 @@
   import { formatFileSize } from "../utils/format-file-size.js";
   import { getIconContext } from "../utils/icon-context.js";
   import { useId } from "../utils/id-scope.js";
+  import { getLocaleContext } from "../utils/locale-context.js";
   import { overflowTitle } from "../utils/overflow-title.js";
   import { readDroppedFolders } from "../utils/read-dropped-folders.js";
   import { requiredInvalid } from "../utils/required-invalid.js";
@@ -254,6 +256,7 @@
   } = getIconContext();
 
   const dispatch = createEventDispatcher();
+  const localeContext = getLocaleContext();
 
   /** @type {undefined | import("svelte/store").Readable<undefined | "xs" | "sm" | "md" | "xl">} */
   const formSize = getContext(FORM_SIZE_CONTEXT_KEY);
@@ -379,6 +382,7 @@
             .map(({ file }) => file),
           reason,
           limits,
+          $localeContext.locale,
         ),
       }),
     );
@@ -395,7 +399,7 @@
             return {
               key: refusedCount,
               file,
-              text: rejectedText([file], reason, limits),
+              text: rejectedText([file], reason, limits, $localeContext.locale),
             };
           })
       : [];
@@ -529,13 +533,14 @@
    * @param {File} file
    * @param {undefined | import("../FileUploader/upload-tasks.js").UploadTask} task
    * @param {string} waiting
+   * @param {string | undefined} locale
    */
-  function describe(file, task, waiting) {
+  function describe(file, task, waiting, locale) {
     if (task?.status === "waiting") return waiting;
     if (task?.status === "uploading" && task.progress !== undefined) {
       return `${Math.round(task.progress * 100)}%`;
     }
-    return formatFileSize(file.size);
+    return formatFileSize(file.size, { locale });
   }
 
   /**
@@ -638,7 +643,14 @@
               : undefined}
             class:bx--file-field__meta={true}
           >
-            <bdi>{describe(current, currentTask, waitingText)}</bdi>
+            <bdi
+              >{describe(
+                current,
+                currentTask,
+                waitingText,
+                $localeContext.locale,
+              )}</bdi
+            >
           </span>
         {:else}
           <span id={textId} class:bx--file-field__name={true}>
@@ -734,7 +746,9 @@
               aria-hidden={task?.status === "uploading" ? "true" : undefined}
               class:bx--file-field__meta={true}
             >
-              <bdi>{describe(file, task, waitingText)}</bdi>
+              <bdi
+                >{describe(file, task, waitingText, $localeContext.locale)}</bdi
+              >
             </span>
             <FileFieldStatus
               {file}
@@ -771,7 +785,11 @@
               class:bx--file-field__name={true}>{file.name}</span
             >
             <span class:bx--file-field__meta={true}>
-              <bdi>{formatFileSize(file.size)}</bdi>
+              <bdi
+                >{formatFileSize(file.size, {
+                  locale: $localeContext.locale,
+                })}</bdi
+              >
             </span>
             <FileFieldStatus
               {file}

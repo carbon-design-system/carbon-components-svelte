@@ -89,3 +89,17 @@ describe("fileLimitsText", () => {
     expect(fileLimitsText(limits)).toBe(text);
   });
 });
+
+it("writes sizes and counts in the locale", () => {
+  const limits = { maxFileSize: 1_500_000, maxFiles: 1200, multiple: true };
+  expect(fileLimitsText(limits, "de")).toBe(
+    "Up to 1,5 MB each, 1.200 files at most.",
+  );
+  const many = Array.from({ length: 1204 }, () => file("a.pdf"));
+  expect(fileRejectionText(many, "count", limits, "de")).toBe(
+    "1.204 files weren't added. The limit is 1.200 files.",
+  );
+  expect(
+    fileRejectionReason(file("a.pdf", 1_600_000), "size", limits, "de"),
+  ).toBe("1,6 MB, the limit is 1,5 MB.");
+});

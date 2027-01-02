@@ -123,22 +123,24 @@
   export let recentText = "Recent";
 
   /**
-   * Build the text of the row that leads to all results of a group
-   * @type {(count: number, label: string) => string}
+   * Build the text of the row that leads to all results of a group.
+   * `locale` is the one of `setLocaleContext`.
+   * @type {(count: number, label: string, locale?: string) => string}
    */
-  export let showAllText = function showAllText(count, label) {
-    return `All ${count} ${label.toLowerCase()}`;
+  export let showAllText = function showAllText(count, label, locale) {
+    return `All ${count.toLocaleString(locale)} ${label.toLowerCase()}`;
   };
 
   /** Specify the text a screen reader reads while results load */
   export let loadingText = "Searching";
 
   /**
-   * Build the number of results a screen reader reads
-   * @type {(count: number) => string}
+   * Build the number of results a screen reader reads.
+   * `locale` is the one of `setLocaleContext`.
+   * @type {(count: number, locale?: string) => string}
    */
-  export let resultsText = function resultsText(count) {
-    return count === 1 ? "1 result" : `${count} results`;
+  export let resultsText = function resultsText(count, locale) {
+    return `${count.toLocaleString(locale)} ${count === 1 ? "result" : "results"}`;
   };
 
   /**
@@ -194,6 +196,7 @@
   import { getIconContext } from "../utils/icon-context.js";
   import { useId } from "../utils/id-scope.js";
   import { isImeComposition } from "../utils/ime-composition.js";
+  import { getLocaleContext } from "../utils/locale-context.js";
   import { scrollIntoViewWithin } from "../utils/scroll-into-view-within.js";
   import CommandPaletteClose from "./CommandPaletteClose.svelte";
   import {
@@ -217,6 +220,7 @@
   const WAITING_ROWS = [38, 32, 26];
 
   const dispatch = createEventDispatcher();
+  const localeContext = getLocaleContext();
   const channel = createAnnouncerChannel(() => ref);
 
   /** @type {null | HTMLElement} */
@@ -347,12 +351,14 @@
     ? loadingText
     : [
         similar && similarText(typed),
-        resultsText(resultCount),
+        resultsText(resultCount, $localeContext.locale),
         ...failedLabels.map((label) => errorText(label)),
       ]
         .filter(Boolean)
         .join(" ");
-  $: emptySummary = typed ? noResultsText(typed) : resultsText(0);
+  $: emptySummary = typed
+    ? noResultsText(typed)
+    : resultsText(0, $localeContext.locale);
   $: message =
     open && (typed || step) ? (nothing ? emptySummary : summary) : "";
   $: if (message) {
@@ -681,7 +687,11 @@
                 {/if}
               {:else if row.type === "all"}
                 <span class:bx--command-palette__text={true}
-                  >{showAllText(row.count, section.label)}</span
+                  >{showAllText(
+                    row.count,
+                    section.label,
+                    $localeContext.locale,
+                  )}</span
                 >
                 <ArrowRight />
               {:else}
