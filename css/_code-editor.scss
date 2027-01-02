@@ -426,15 +426,6 @@
 
       font-size: to-rem(16px);
     }
-
-    .#{$prefix}--code-editor__foot {
-      padding-block: 0;
-
-      .#{$prefix}--code-editor__fix {
-        min-block-size: to-rem(44px);
-        min-inline-size: to-rem(44px);
-      }
-    }
   }
 
   @container #{$prefix}--code-editor (width < #{to-rem(672px)}) {

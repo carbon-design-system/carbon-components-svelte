@@ -771,6 +771,27 @@ describe("hand-authored conventions (partials and patch blocks)", () => {
     ]);
   });
 
+  it("asks for a touch screen only where the look stays the same", () => {
+    const found = scssFiles(CSS_DIR)
+      .filter((file) =>
+        /@media[^{]*pointer: coarse/.test(readFileSync(file, "utf8")),
+      )
+      .map((file) => file.slice(CSS_DIR.length + 1))
+      .sort();
+    // Press areas, and the two exceptions of "Touch" in
+    // contributing/component-guidelines.md: CodeEditor and CodeHint.
+    expect(found).toEqual([
+      "_code-editor.scss",
+      "_code-hint.scss",
+      "_data-grid.scss",
+      "_splitter.scss",
+      "_table-resize.scss",
+      "_touch-areas.scss",
+      "viz/_chart.scss",
+      "viz/_press-strip.scss",
+    ]);
+  });
+
   it("flags a :has() the baseline can't invalidate", () => {
     expect(
       unsafeHas([

@@ -169,12 +169,8 @@
 
   // A phone has no Tab key.
   @media (pointer: coarse) {
-    .#{$prefix}--code-hint__option {
-      block-size: to-rem(44px);
-
-      .#{$prefix}--kbd {
-        display: none;
-      }
+    .#{$prefix}--code-hint__option .#{$prefix}--kbd {
+      display: none;
     }
   }
 
