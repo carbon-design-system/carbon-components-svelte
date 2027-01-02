@@ -424,6 +424,11 @@ For WCAG contrast of an element against what a viewer sees behind it, use `contr
 | `672`, `320` | `overflow`, `borders`, `fits` |
 | `1280-forced` (forced colors) | `borders`, and `ring` once for each `listbox`, `grid`, `treegrid`, `tree`, `tablist`, `menu`, `menubar` and `radiogroup` |
 
+At `1280` and `320`, [`helpers/cut-text.ts`](../e2e/helpers/cut-text.ts) also looks for two cuts that `fits` doesn't see. They have no baseline, so each one fails:
+
+- **`no dots`.** A field shows part of its value or placeholder without an ellipsis. Set `text-overflow: ellipsis` on it.
+- **`end padding`.** Cut text runs closer to the end of its row than 8 px, or than the row's own start padding when that is less. Put the padding on the row or on its last item.
+
 Before it measures, it waits for the fonts, finishes running transitions and stops looping animations at their start. `aligned` and `pitch` need selectors, so they stay in each component's tests.
 
 Each fixture's baseline, `e2e/__plautus__/layout-sweep/<fixture>.chromium.sweep.json`, lists its findings on `master`. The sweep compares findings by a key: variant, check, kind and a short CSS path. The key holds no pixel values, and the path skips ids that `uniqueId` generates. The `message` holds the numbers; the sweep shows it and does not compare it. Each fixture is one test, and it fails in two cases:

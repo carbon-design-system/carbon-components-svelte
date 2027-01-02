@@ -10,8 +10,9 @@ import {
 } from "plautus";
 import "./parity";
 import { biviumCases } from "./bivium-cases";
+import { badCuts } from "./cut-text";
 import { FIXTURE_PAGES, openFixture } from "./fixture-pages";
-import { test } from "./host";
+import { expect, test } from "./host";
 
 /**
  * Runs the page-wide layout, focus and touch checks on every fixture page
@@ -189,15 +190,25 @@ export function layoutSweep(part: number) {
     for (const fixture of pagesOf(part)) {
       test(fixture, async ({ page }) => {
         await page.setViewportSize({ width: 1280, height: HEIGHT });
+        const cuts = new Set<string>();
+        const readCuts = async (width: number) => {
+          for (const cut of await badCuts(page)) cuts.add(`${width} | ${cut}`);
+        };
         await sweep(page, {
           name: fixture.slice(0, -".html".length),
           rules: SWEEP_RULES,
           variants: VARIANTS,
-          open: (opened) => openFixture(opened, fixture),
+          open: async (opened) => {
+            await openFixture(opened, fixture);
+            if (opened.viewportSize()?.width === 320) await readCuts(320);
+          },
           ignore: UNSTABLE[fixture],
           // One folder for every part's baselines, named for the sweep.
           testFile: join(E2E, "layout-sweep"),
         });
+        // The last variant leaves the page mounted at 1280.
+        await readCuts(1280);
+        expect([...cuts], "cut text").toEqual([]);
       });
     }
   });
