@@ -123,7 +123,7 @@ In a narrow panel of settings beside a page, set `layout="panel"` on `Form`. Eac
 
 <FileSource src="/framed/Form/FormPanel" />
 
-These need the whole line, so their label stays above: `Slider`, `DateRangePicker`, a `DatePicker` with a range, a `TimePicker` with lists, a group of radio buttons or checkboxes, and a `FormRow`. In a panel, a `FormRow` keeps its columns, such as for X and Y.
+These need the whole line, so their label stays above: `Slider`, `DateRangePicker`, `DateTimePicker`, a `DatePicker` with a range, a `TimePicker` with lists, a group of radio buttons or checkboxes, and a `FormRow`. In a panel, a `FormRow` keeps its columns, such as for X and Y.
 
 | Component | Use it for |
 | --- | --- |

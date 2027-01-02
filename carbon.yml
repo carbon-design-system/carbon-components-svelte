@@ -1054,6 +1054,19 @@ assets:
         name: Documentation
         action: link
         url: https://svelte.carbondesignsystem.com/components/DateRangePicker
+  date-time-picker:
+    name: Date time picker
+    description: Takes a date and a time in one field, and an end that moves with its start.
+    status: experimental
+    type: component
+    platform: web
+    framework: svelte
+    thumbnailPath: './thumbnails/date-time-picker.svg'
+    demoLinks:
+      - type: other
+        name: Documentation
+        action: link
+        url: https://svelte.carbondesignsystem.com/components/DateTimePicker
   decision-queue:
     name: Decision queue
     description: Holds the choices that agents need a person to make, one open and the others below it.

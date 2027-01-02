@@ -154,7 +154,7 @@ Components that format values take a `locale` prop and format through `Intl`, so
 | MultiSelect | The sort order of the options |
 | RelativeTime | "3 hours ago" |
 | Timeline, ActivityFeed, CommentThread, NotificationsPanel | Times and headings such as "Yesterday" |
-| TimePicker with `parse`, TimeRangePicker, TimeSlotPicker, MonthCalendar | Times, dates and weekday names |
+| TimePicker with `parse`, DateTimePicker, TimeRangePicker, TimeSlotPicker, MonthCalendar | Times, dates and weekday names |
 
 ```svelte
 <DatePicker locale="de" dateFormat="d.m.Y">
