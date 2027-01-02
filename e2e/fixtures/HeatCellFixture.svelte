@@ -58,7 +58,11 @@
             value={cell.value}
             edges={scale === "warning" ? [90] : [50, 65, 80, 90]}
           >
-            {cell.value}%
+            {#if scale === "teal"}
+              <Link href="#jobs">{cell.value}%</Link>
+            {:else}
+              {cell.value}%
+            {/if}
           </HeatCell>
         {/if}
       </svelte:fragment>
@@ -115,6 +119,7 @@
             ></Toggletip
           >
           <Link inline muted href="#jobs">97%</Link>
+          <Link disabled href="#queue">3 more</Link>
         </HeatCell>
       </td>
     </tr>
