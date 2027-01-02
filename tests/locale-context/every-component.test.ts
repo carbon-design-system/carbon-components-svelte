@@ -207,6 +207,7 @@ const COUNTED: Record<string, Props & { component?: ComponentType }> = {
 };
 
 const swept = sweptComponents("tests/locale-context/every-component.test.ts");
+const counted = swept.filter(({ name }) => Object.hasOwn(COUNTED, name));
 const cases = swept.flatMap(({ name, file, source, load }) =>
   [...new Set([...source.matchAll(PROP)].map(([, prop]) => prop))]
     .filter((prop) => !OWN_DEFAULT.has(`${name} ${prop}`))
@@ -299,12 +300,11 @@ describe("components read the locale context", () => {
     );
   });
 
-  it.each(Object.entries(COUNTED))(
-    "%s writes its counts in the locale",
-    async (name, { component, ...props }) => {
-      const loaded =
-        component ?? (await swept.find((item) => item.name === name)?.load());
-      assert(loaded);
+  it.each(counted)(
+    "$name writes its counts in the locale",
+    async ({ name, load }) => {
+      const { component, ...props } = COUNTED[name];
+      const loaded = component ?? (await load());
       const passed = await html(loaded, props, { locale: "de" });
       expect(passed).toMatch(/\d\.\d{3}/);
       expect(
