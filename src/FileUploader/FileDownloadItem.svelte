@@ -26,7 +26,8 @@
 
   /**
    * File size to show under the name.
-   * A number is bytes, formatted with decimal units (1000 bytes = 1 kB).
+   * A number is bytes, formatted with decimal units (1000 bytes = 1 kB)
+   * in the locale of `setLocaleContext`.
    * A string is shown as-is, such as `formatFileSize(bytes, { units: "binary" })`
    * or "2.4 MB · PDF".
    * Omit to show the name only.
@@ -79,13 +80,17 @@
   import { clampMiddle } from "../utils/clamp-middle.js";
   import { formatFileSize } from "../utils/format-file-size.js";
   import { getIconContext } from "../utils/icon-context.js";
+  import { getLocaleContext } from "../utils/locale-context.js";
   import { overflowTitle } from "../utils/overflow-title.js";
   import { normalizeFileItemSize } from "../utils/size-aliases.js";
 
   const { Download = BuiltinDownload } = getIconContext();
+  const localeContext = getLocaleContext();
 
   $: fileSizeText =
-    typeof fileSize === "number" ? formatFileSize(fileSize) : (fileSize ?? "");
+    typeof fileSize === "number"
+      ? formatFileSize(fileSize, { locale: $localeContext.locale })
+      : (fileSize ?? "");
 
   $: effectiveSize = normalizeFileItemSize(size);
 </script>

@@ -4,6 +4,9 @@ import ChatSteps from "carbon-components-svelte/Chat/ChatSteps.svelte";
 import ChatVersions from "carbon-components-svelte/Chat/ChatVersions.svelte";
 import DiffViewer from "carbon-components-svelte/DiffViewer/DiffViewer.svelte";
 import FileField from "carbon-components-svelte/FileField/FileField.svelte";
+import FileDownloadItem from "carbon-components-svelte/FileUploader/FileDownloadItem.svelte";
+import FileUploader from "carbon-components-svelte/FileUploader/FileUploader.svelte";
+import FileUploaderItem from "carbon-components-svelte/FileUploader/FileUploaderItem.svelte";
 import FileUploaderRejections from "carbon-components-svelte/FileUploader/FileUploaderRejections.svelte";
 import { createForm } from "carbon-components-svelte/Form/create-form.js";
 import LogViewer from "carbon-components-svelte/LogViewer/LogViewer.svelte";
@@ -14,6 +17,7 @@ import HeaderNavItem from "carbon-components-svelte/UIShell/HeaderNavItem.svelte
 import ShellBanner from "carbon-components-svelte/UIShell/ShellBanner.svelte";
 import UploadList from "carbon-components-svelte/UploadList/UploadList.svelte";
 import { type ComponentType, tick } from "svelte";
+import { writable } from "svelte/store";
 import Board from "../Board/Board.test.svelte";
 import CodeFind from "../CodeFind/CodeFind.test.svelte";
 import CodeHint from "../CodeHint/CodeHint.test.svelte";
@@ -33,6 +37,7 @@ type Props = Record<string, unknown>;
 const LATIN_DIGIT = /\d/;
 const LINES = Array.from({ length: 40 }, () => "same");
 const file = (name: string) => new File(["a"], name);
+const SIZED = new File(["x".repeat(1540)], "a.pdf");
 const conflict = (own: string) => [...LINES, own].join("\n");
 
 /** With the digits of Egypt, a number without the locale shows. */
@@ -186,6 +191,33 @@ describe("counts in the locale context", () => {
       tasks: [{ id: "a", file: big, status: "uploading", progress: 0.5 }],
     });
     expect(document.body).toHaveTextContent("٧٧٠ B of ١٫٥ kB");
+  });
+
+  it.each([
+    ["FileUploader", FileUploader, { files: [SIZED], fileSize: true }],
+    ["FileUploaderItem", FileUploaderItem, { name: "a.pdf", fileSize: 1540 }],
+    ["FileDownloadItem", FileDownloadItem, { name: "a.pdf", fileSize: 1540 }],
+  ] as [string, ComponentType, Props][])(
+    "%s writes a size, and follows the locale",
+    async (_, component, props) => {
+      const settings = writable({ locale: "ar-EG" });
+      const { container } = render(LocaleContext, {
+        props: { component, settings, props },
+      });
+      await tick();
+      expect(container).toHaveTextContent("١٫٥ kB");
+      settings.set({ locale: "de" });
+      await tick();
+      expect(container).toHaveTextContent("1,5 kB");
+    },
+  );
+
+  it("FileUploader writes binary units in the locale", async () => {
+    const container = await renderInArabic(FileUploader, {
+      files: [SIZED],
+      fileSize: "binary",
+    });
+    expect(container).toHaveTextContent("١٫٥ KiB");
   });
 
   it("DiffViewer and MergeView count lines and conflicts", async () => {
