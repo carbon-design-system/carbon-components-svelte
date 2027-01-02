@@ -50,20 +50,42 @@ test.describe("HeaderAction", () => {
     expect(await tooltipShown(notifications)).toBe(false);
   });
 
-  test("closes the tooltip when the pointer leaves a clicked action", async ({
-    page,
-  }) => {
+  test("shows no tooltip over its open panel", async ({ page }) => {
     const help = page.getByRole("button", { name: "Help" });
 
-    await help.click();
+    await help.hover();
     await expect.poll(() => tooltipShown(help)).toBe(true);
-    await page.mouse.move(700, 600);
+    await help.click();
     await expect.poll(() => tooltipShown(help)).toBe(false);
+    await page.mouse.move(700, 600);
+    await help.hover();
+    expect(await tooltipShown(help)).toBe(false);
 
     await page.keyboard.press("Escape");
     await expect(help).toBeFocused();
     expect(await tooltipShown(help)).toBe(false);
   });
+
+  for (const dir of ["ltr", "rtl"]) {
+    test(`keeps a long tooltip inside the window in ${dir}`, async ({
+      page,
+    }) => {
+      await page.evaluate((value) => {
+        document.documentElement.dir = value;
+      }, dir);
+      const action = page.getByRole("button", { name: "Support requests" });
+      await action.hover();
+      await expect.poll(() => tooltipShown(action)).toBe(true);
+      const edges = () =>
+        action.locator(".bx--assistive-text").evaluate((el) => {
+          const { left, right } = el.getBoundingClientRect();
+          return [Math.round(left), Math.round(innerWidth - right)];
+        });
+      await expect
+        .poll(async () => Math.min(...(await edges())))
+        .toBeGreaterThanOrEqual(8);
+    });
+  }
 
   test("panel width follows --ccs-header-panel-width on an ancestor", async ({
     page,

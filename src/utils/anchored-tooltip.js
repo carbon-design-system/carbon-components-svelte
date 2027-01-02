@@ -26,9 +26,6 @@ import { createTooltipHandoff } from "./tooltip-handoff.js";
  * @param {boolean} [options.passEscapeWhenFocused] Let Escape reach the
  *   focused anchor's own handlers after it hides the tooltip. Set it for an
  *   anchor that is a control with its own Escape behavior.
- * @param {() => boolean} [options.passEscape] Let Escape go on after it
- *   hides the tooltip while this returns `true`, focused or not. Set it
- *   while something the anchor opened, such as a panel, closes on Escape.
  * @param {boolean} [options.dismissOnClick] Set to `false` to keep the
  *   tooltip open when the anchor is activated. Defaults to `true`.
  * @param {() => number | undefined} [options.enterDelayMs] Overrides the
@@ -38,7 +35,6 @@ export function createAnchoredTooltip({
   group,
   enabled = () => true,
   passEscapeWhenFocused = false,
-  passEscape = () => false,
   dismissOnClick = true,
   enterDelayMs,
 } = {}) {
@@ -130,17 +126,14 @@ export function createAnchoredTooltip({
   /**
    * Escape hides an open tooltip and stops there, so an ancestor such as a
    * `Modal` waits for the next Escape. With `passEscapeWhenFocused`, a
-   * focused anchor still gets the key, and with `passEscape`, everything
-   * does. As with an icon-only `Button`, it
+   * focused anchor still gets the key. As with an icon-only `Button`, it
    * also ends the group's skip window, so the next tooltip waits its delay.
    * @param {KeyboardEvent} event
    */
   function handleKeydown(event) {
     if (event.key !== "Escape" || !get(open)) return;
     if (isImeComposition(event)) return;
-    const pass =
-      passEscape() ||
-      (passEscapeWhenFocused && (get(focused) || get(passiveFocus)));
+    const pass = passEscapeWhenFocused && (get(focused) || get(passiveFocus));
     if (!pass) {
       // Preventing the default keeps a native modal `<dialog>` open, since
       // closing is Escape's default action there.
