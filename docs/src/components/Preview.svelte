@@ -1,4 +1,7 @@
 <script context="module" lang="ts">
+  /** An example that sets or switches the theme would look the same in all. */
+  const SETS_THEME = /<Theme\w*\b|\bcreateTheme\b/;
+
   let offscreenObserver: IntersectionObserver | undefined;
 </script>
 
@@ -7,14 +10,22 @@
   export let src = "";
   export let framed = false;
 
-  import { Button, CodeSnippet, LazyMount } from "carbon-components-svelte";
+  import {
+    Button,
+    CodeSnippet,
+    LazyMount,
+    Text,
+    ThemeZone,
+  } from "carbon-components-svelte";
+  import { themes } from "carbon-components-svelte/src/Theme/Theme.svelte";
   import { highlight } from "carbon-components-svelte/syntax";
+  import ColorSwitch from "carbon-icons-svelte/lib/ColorSwitch.svelte";
   import Launch from "carbon-icons-svelte/lib/Launch.svelte";
   import { flushSync, onMount } from "svelte";
   import { codeViewHeight } from "../code-view-height";
   import { queueIdleMount } from "../idle-mount";
   import { eagerContent } from "../router";
-  import { theme } from "../store";
+  import { DOC_THEMES, theme } from "../store";
 
   /** Highlighting adds hundreds of elements, so it waits until near. */
   const HIGHLIGHT_MARGIN = "1000px 0px";
@@ -26,6 +37,7 @@
   let nearViewport = false;
   let mounted = false;
   let idle = false;
+  let allThemes = false;
   let unqueue = () => {};
 
   $: if (mounted) unqueue();
@@ -74,7 +86,7 @@
   });
 
   $: reservedHeight = codeViewHeight(code);
-  $: themedSrcUrl = src ? `${src}?theme=${$theme}` : "";
+  $: name = src.split("/").pop() ?? "";
   $: highlighted = nearViewport ? (highlight(code, "svelte") ?? "") : "";
 </script>
 
@@ -88,6 +100,18 @@
     {#if framed}
       <CodeSnippet type="multi" {code} hideCopyButton={!nearViewport}>
         <svelte:fragment slot="previewActions">
+          {#if !SETS_THEME.test(code)}
+            <Button
+              kind="ghost"
+              size="small"
+              icon={ColorSwitch}
+              iconDescription="All themes"
+              tooltipPosition="top"
+              tooltipAlignment="end"
+              isSelected={allThemes}
+              on:click={() => (allThemes = !allThemes)}
+            ></Button>
+          {/if}
           <Button
             kind="ghost"
             target="_blank"
@@ -99,9 +123,33 @@
             tooltipAlignment="end"
           ></Button>
         </svelte:fragment>
-        <div slot="preview" class="preview-viewer framed" bind:this={viewer}>
-          <iframe loading="lazy" title={src.split("/").pop()} src={themedSrcUrl}
-          ></iframe>
+        <div
+          slot="preview"
+          class="preview-viewer framed"
+          class:all-themes={allThemes}
+          bind:this={viewer}
+        >
+          {#if allThemes}
+            {#each DOC_THEMES as id (id)}
+              <ThemeZone theme={id}>
+                <div class="theme-name">
+                  <Text type="heading-compact-01">{themes[id]}</Text>
+                </div>
+                <div class="frame">
+                  <iframe
+                    loading="lazy"
+                    title="{name}, {themes[id]}"
+                    src="{src}?theme={id}"
+                  ></iframe>
+                </div>
+              </ThemeZone>
+            {/each}
+          {:else}
+            <div class="frame">
+              <iframe loading="lazy" title={name} src="{src}?theme={$theme}"
+              ></iframe>
+            </div>
+          {/if}
         </div>
         {#if highlighted}{@html highlighted}{:else}{code}{/if}
       </CodeSnippet>
@@ -163,14 +211,24 @@
     z-index: 9101;
   }
 
-  .preview-viewer.framed {
+  .frame {
+    position: relative;
     min-height: 20rem;
   }
 
   @media (min-width: 1920px) {
-    .preview-viewer.framed {
+    .frame {
       min-height: 32rem;
     }
+  }
+
+  .all-themes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(42rem, 100%), 1fr));
+  }
+
+  .theme-name {
+    padding: var(--cds-spacing-05);
   }
 
   /* The snippet draws the frame. */
