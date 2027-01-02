@@ -67,6 +67,7 @@
   span {
     flex: none;
     font-size: 0.875rem;
+    line-height: 1.125rem;
     font-variant-numeric: tabular-nums;
   }
 </style>

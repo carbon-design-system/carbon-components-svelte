@@ -671,6 +671,7 @@
   .fault-sample {
     border: 1px solid var(--cds-border-subtle);
     font-size: 0.875rem;
+    line-height: 1.125rem;
     font-weight: 600;
     padding: 0.125rem 0.375rem;
   }

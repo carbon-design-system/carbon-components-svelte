@@ -136,8 +136,8 @@
   }
 
   .only {
-    /* As much as the checkbox has below it. */
-    padding-block-start: 3px;
+    /* The checkbox without the gap below it, to center it. */
+    block-size: 1.25rem;
   }
 
   .levels {
