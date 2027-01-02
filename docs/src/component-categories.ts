@@ -156,6 +156,7 @@ export const COMPONENT_CATEGORIES: ComponentCategory[] = [
       "DatePicker",
       "DurationInput",
       "DateRangePicker",
+      "DateTimePicker",
       "FieldRepeater",
       "FileField",
       "FileUploader",
