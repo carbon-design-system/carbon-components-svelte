@@ -81,6 +81,12 @@ Listen to `click:tile` to act on a tile. It fires when a tile is clicked, or whe
 
 <FileSource src="/framed/TileGrid/TileGridClick" />
 
+## Current tile
+
+Set `currentId` to the id of the item that is open beside the grid, such as in a [SidePanel](/components/SidePanel). Its tile looks selected and has `aria-current="true"`. The tab stop starts on it, until the user moves to another tile.
+
+<FileSource src="/framed/TileGrid/TileGridCurrent" />
+
 ## Sizes
 
 Set `size` to control tile density. The default is `"md"`. Set it to `"sm"` for dense galleries, such as icons: tiles have less padding, and labels use smaller, secondary text.
