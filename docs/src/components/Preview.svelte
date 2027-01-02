@@ -9,6 +9,8 @@
   export let code = "";
   export let src = "";
   export let framed = false;
+  /** The example is a whole app, shown at the width of a desktop or a phone. */
+  export let app = false;
 
   import {
     Button,
@@ -20,12 +22,15 @@
   import { themes } from "carbon-components-svelte/src/Theme/Theme.svelte";
   import { highlight } from "carbon-components-svelte/syntax";
   import ColorSwitch from "carbon-icons-svelte/lib/ColorSwitch.svelte";
+  import Laptop from "carbon-icons-svelte/lib/Laptop.svelte";
   import Launch from "carbon-icons-svelte/lib/Launch.svelte";
+  import Mobile from "carbon-icons-svelte/lib/Mobile.svelte";
   import { flushSync, onMount } from "svelte";
   import { codeViewHeight } from "../code-view-height";
   import { queueIdleMount } from "../idle-mount";
   import { eagerContent } from "../router";
   import { DOC_THEMES, theme } from "../store";
+  import PreviewFrame from "./PreviewFrame.svelte";
 
   /** Highlighting adds hundreds of elements, so it waits until near. */
   const HIGHLIGHT_MARGIN = "1000px 0px";
@@ -38,6 +43,9 @@
   let mounted = false;
   let idle = false;
   let allThemes = false;
+  /** On a phone, only the app's phone width fits. */
+  let innerWidth = 0;
+  let phone = false;
   let unqueue = () => {};
 
   $: if (mounted) unqueue();
@@ -85,10 +93,15 @@
     };
   });
 
+  $: fitsDesktop = innerWidth >= 672;
+  let device: "desktop" | "phone" | undefined;
+  $: if (app) device = phone || !fitsDesktop ? "phone" : "desktop";
   $: reservedHeight = codeViewHeight(code);
   $: name = src.split("/").pop() ?? "";
   $: highlighted = nearViewport ? (highlight(code, "svelte") ?? "") : "";
 </script>
+
+<svelte:window bind:innerWidth />
 
 <div class="preview">
   <div
@@ -100,6 +113,28 @@
     {#if framed}
       <CodeSnippet type="multi" {code} hideCopyButton={!nearViewport}>
         <svelte:fragment slot="previewActions">
+          {#if app && fitsDesktop}
+            <Button
+              kind="ghost"
+              size="small"
+              icon={Laptop}
+              iconDescription="Desktop width"
+              tooltipPosition="top"
+              tooltipAlignment="end"
+              isSelected={!phone}
+              on:click={() => (phone = false)}
+            ></Button>
+            <Button
+              kind="ghost"
+              size="small"
+              icon={Mobile}
+              iconDescription="Phone width"
+              tooltipPosition="top"
+              tooltipAlignment="end"
+              isSelected={phone}
+              on:click={() => (phone = true)}
+            ></Button>
+          {/if}
           {#if !SETS_THEME.test(code)}
             <Button
               kind="ghost"
@@ -135,20 +170,15 @@
                 <div class="theme-name">
                   <Text type="heading-compact-01">{themes[id]}</Text>
                 </div>
-                <div class="frame">
-                  <iframe
-                    loading="lazy"
-                    title="{name}, {themes[id]}"
-                    src="{src}?theme={id}"
-                  ></iframe>
-                </div>
+                <PreviewFrame
+                  title="{name}, {themes[id]}"
+                  src="{src}?theme={id}"
+                  {device}
+                />
               </ThemeZone>
             {/each}
           {:else}
-            <div class="frame">
-              <iframe loading="lazy" title={name} src="{src}?theme={$theme}"
-              ></iframe>
-            </div>
+            <PreviewFrame title={name} src="{src}?theme={$theme}" {device} />
           {/if}
         </div>
         {#if highlighted}{@html highlighted}{:else}{code}{/if}
@@ -211,17 +241,6 @@
     z-index: 9101;
   }
 
-  .frame {
-    position: relative;
-    min-height: 20rem;
-  }
-
-  @media (min-width: 1920px) {
-    .frame {
-      min-height: 32rem;
-    }
-  }
-
   .all-themes {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(42rem, 100%), 1fr));
@@ -248,13 +267,5 @@
   /* The iframe fills the example's area. */
   .preview-snippet.framed :global(.bx--snippet__preview-content) {
     padding: 0;
-  }
-
-  iframe {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
   }
 </style>

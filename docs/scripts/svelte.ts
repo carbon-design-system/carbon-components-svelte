@@ -21,6 +21,8 @@ const SCRIPT_TAG_REGEX = /(<script[^>]*>)/i;
 const METADATA_RE = /export const metadata = (\{.*\});/;
 const LAYOUT_OPEN_TAG_RE = /<PageLayout\b[^>]*>/;
 const FILE_SOURCE_SRC_REGEX = /src="([^"]+)"/;
+/** `<FileSource src="…" app />` shows the example at a desktop's width. */
+const APP_ATTR_REGEX = /\sapp\b(?!=)/;
 const NO_PREVIEW_HTML_RE = /^\s*<DocKbd\b/;
 const HTML_COMMENT_RE = /^\s*<!--/;
 const DOC_KBD_IMPORT_RE = /import\s+DocKbd\s+from/;
@@ -93,7 +95,9 @@ function plugin() {
       const sourceCode = stripDocsOnly(fs.readFileSync(filePath, "utf-8"));
       const formattedCode = await formatPreviewCode(sourceCode);
 
-      node.value = `<Preview framed src="${src}" code={${JSON.stringify(formattedCode)}} />`;
+      const app = APP_ATTR_REGEX.test(node.value) ? " app" : "";
+
+      node.value = `<Preview framed${app} src="${src}" code={${JSON.stringify(formattedCode)}} />`;
     }
   }
 

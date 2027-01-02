@@ -20,25 +20,32 @@
     function handleStorage(event: StorageEvent) {
       // A frame with a theme in its URL keeps it: the page that embeds it
       // changes the URL, or shows the example in every theme at once.
-      if (event.key === "theme" && !urlTheme()) applyTheme(event.newValue);
+      if (event.key === "theme" && !urlTheme) applyTheme(event.newValue);
     }
 
     window.addEventListener("storage", handleStorage);
 
     return () => {
-      document.body.classList.remove("framed");
+      document.body.classList.remove("framed", "framed-app");
       window.removeEventListener("storage", handleStorage);
     };
   });
 
-  const urlTheme = () =>
-    new URLSearchParams(window.location.search).get("theme");
+  /** Examples of whole apps, which fill the page up to its edges. */
+  const APPS = ["AppFrame"];
+
+  $: if (typeof document !== "undefined") {
+    document.body.classList.toggle("framed-app", APPS.includes(componentName));
+  }
+
+  /** Read once: an example can change its own URL. */
+  const urlTheme = new URLSearchParams(window.location.search).get("theme");
 
   $: {
     // NOTE: we *do not* want to persist the theme as this can
     // conflict with how the iframe is displayed in the docs.
     // Instead, we want the theme to be overridden in the standalone page.
-    applyTheme(urlTheme());
+    applyTheme(urlTheme);
   }
 </script>
 
@@ -61,6 +68,10 @@
     min-height: 100vh;
     width: 100%;
     padding: var(--cds-spacing-06) var(--cds-spacing-05);
+  }
+
+  :global(body.framed-app) {
+    padding: 0;
   }
 
   :global(.framed :not(.bx--content) [class^="bx--col"]),
