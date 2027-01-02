@@ -1,7 +1,7 @@
 ---
 components: ["PasswordRequirements"]
 description: Password requirements list what a new password needs and check each line as people type.
-keywords: ["password strength", "password rules", "policy"]
+keywords: ["strength", "rules", "policy"]
 ---
 
 <script>
