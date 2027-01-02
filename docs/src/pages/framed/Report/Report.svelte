@@ -606,9 +606,6 @@
     align-items: center;
     justify-content: end;
     gap: 0.25rem;
-
-    /* A mark takes the text color of the step that it is on. */
-    --cds-icon-secondary: currentcolor;
   }
 
   /* Keep the sums in one line when notes make one cell taller. */
