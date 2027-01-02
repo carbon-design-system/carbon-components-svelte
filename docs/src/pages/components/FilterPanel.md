@@ -65,6 +65,12 @@ A choice filters the list at once. Set `mode` to `"batch"` when an answer takes 
 
 A server can count too. Pass its numbers by facet and value, such as `{ status: { settled: 1204, held: 3 } }`. The bars of a number go by the start of each step.
 
+## Failed requests
+
+When a request fails, keep the rows of the last answer and say so above them. The choices stay in the panel, so "Try again" sends the same ones. Pass no `resultCount` until an answer comes, as the old number doesn't belong to the new choices. Here the first answer fails.
+
+<FileSource src="/framed/FilterPanel/FilterPanelFailed" />
+
 ## Filters in the address
 
 `filtersToSearchParams` writes the filters as query parameters, and `filtersFromSearchParams` reads them. Pass `prefix` when other parameters share the address. A value that no option has, such as a bank from an old link, stays in the panel until someone removes it.
