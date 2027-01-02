@@ -29,6 +29,8 @@ export function describeChart(
   groups: ReadonlyArray<{
     key: string | number;
     hidden?: boolean;
+    /** Set on a prior period, which is no series of its own. */
+    ghost?: string | number;
     axis?: "y" | "y2";
     xs: ArrayLike<number>;
     ys: ArrayLike<number>;
