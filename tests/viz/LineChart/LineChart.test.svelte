@@ -25,6 +25,7 @@
   export let forecastLabel: string | undefined = undefined;
   export let xDomain: [number, number] | undefined = undefined;
   export let yDomain: [number, number] | undefined = undefined;
+  export let compare: { period: number } | null = null;
   export let onselect: (detail: unknown) => void = () => {};
   export let ontoggle: (detail: unknown) => void = () => {};
 </script>
@@ -46,6 +47,7 @@
   {yTitle}
   {xDomain}
   {yDomain}
+  {compare}
   {forecastFrom}
   {forecastLabel}
   bind:hidden
