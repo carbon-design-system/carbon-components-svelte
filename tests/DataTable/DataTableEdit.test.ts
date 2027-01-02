@@ -177,7 +177,8 @@ describe("DataTable editable columns", () => {
     expect(component.read().editingRowId).toBe("a");
     expect(field("Compute, Forecast")).toHaveValue("1,5");
 
-    await user.click(button("Edit Storage"));
+    // Without a pointer on the button, whose tooltip would take the Escape.
+    await fireEvent.click(button("Edit Storage"));
     await waitFor(() => expect(field("Compute, Forecast")).toHaveFocus());
     expect(component.read().editingRowId).toBe("a");
 
