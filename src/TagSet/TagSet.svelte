@@ -98,9 +98,11 @@
   /**
    * Accessible name of the "+N" overflow indicator. Keep the visible "+N"
    * in the name so speech-input users can say what they see.
-   * @type {(count: number) => string}
+   * `locale` is the one of `setLocaleContext`.
+   * @type {(count: number, locale?: string) => string}
    */
-  export let overflowLabel = (count) => `+${count} more tags`;
+  export let overflowLabel = (count, locale) =>
+    `+${count.toLocaleString(locale)} more tags`;
 
   /**
    * Text a screen reader announces once a dismissible tag has left the set.

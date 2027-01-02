@@ -90,8 +90,9 @@
   /** @type {"top" | "bottom"} */
   export let overflowDirection = "bottom";
 
-  /** @type {(count: number) => string} */
-  export let overflowLabel = (count) => `+${count} more tags`;
+  /** @type {(count: number, locale?: string) => string} */
+  export let overflowLabel = (count, locale) =>
+    `+${count.toLocaleString(locale)} more tags`;
 
   /** @type {"xs" | "sm" | "default" | "lg" | "md" | undefined} */
   export let size = undefined;
@@ -100,6 +101,7 @@
   import OperationalTag from "../Tag/OperationalTag.svelte";
   import Tag from "../Tag/Tag.svelte";
   import TooltipDefinition from "../TooltipDefinition/TooltipDefinition.svelte";
+  import { getLocaleContext } from "../utils/locale-context.js";
   import { tabindexAttribute } from "../utils/tabindex.js";
 
   // The indicator is presentational, not a registered group item — shadow
@@ -107,6 +109,7 @@
   setContext("carbon:TagSet", undefined);
 
   const dispatch = createEventDispatcher();
+  const localeContext = getLocaleContext();
 
   /**
    * A popover tag closed while focus was in the popover: once that tag is
@@ -179,8 +182,12 @@
       on:click={() => dispatch("trigger")}
     >
       <!-- In RTL, bidi moves the sign to the far side of the count ("1+"). -->
-      <span aria-hidden="true" dir="ltr">+{count}</span>
-      <span class:bx--visually-hidden={true}>{overflowLabel(count)}</span>
+      <span aria-hidden="true" dir="ltr"
+        >+{count.toLocaleString($localeContext.locale)}</span
+      >
+      <span class:bx--visually-hidden={true}
+        >{overflowLabel(count, $localeContext.locale)}</span
+      >
       <svelte:fragment slot="content">
         {#if openedOnce}
           {#if customContent}
@@ -262,8 +269,12 @@
       class:bx--tag--sm={size === "sm"}
       class:bx--tag--lg={size === "lg"}
     >
-      <span aria-hidden="true" dir="ltr">+{count}</span>
+      <span aria-hidden="true" dir="ltr"
+        >+{count.toLocaleString($localeContext.locale)}</span
+      >
     </span>
-    <span class:bx--visually-hidden={true}>{overflowLabel(count)}</span>
+    <span class:bx--visually-hidden={true}
+      >{overflowLabel(count, $localeContext.locale)}</span
+    >
   </TooltipDefinition>
 {/if}

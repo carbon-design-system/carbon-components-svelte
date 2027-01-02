@@ -3504,8 +3504,8 @@
     {
       "component": "FileUploaderButton",
       "prop": "fileCountText",
-      "type": "(count: number) => string",
-      "default": "(count) => `${count} files`",
+      "type": "(count: number, locale?: string) => string",
+      "default": "(count, locale) => `${count.toLocaleString(locale)} files`",
       "defaultKind": "function"
     },
     {
@@ -7102,8 +7102,8 @@
     {
       "component": "TagInput",
       "prop": "addedText",
-      "type": "(tags: string[], count: number) => string",
-      "default": "(tags, count) => `${tags.length === 1 ? tags[0] : `${tags.length} tags`} added. ${count} ${count === 1 ? \"tag\" : \"tags\"}.`",
+      "type": "(tags: string[], count: number, locale?: string) => string",
+      "default": "(tags, count, locale) => `${tags.length === 1 ? tags[0] : `${tags.length.toLocaleString(locale)} tags`} added. ${count.toLocaleString(locale)} ${count === 1 ? \"tag\" : \"tags\"}.`",
       "defaultKind": "function"
     },
     {
@@ -7158,8 +7158,8 @@
     {
       "component": "TagInput",
       "prop": "removedText",
-      "type": "(tag: string, count: number) => string",
-      "default": "(tag, count) => `${tag} removed. ${count} ${count === 1 ? \"tag\" : \"tags\"}.`",
+      "type": "(tag: string, count: number, locale?: string) => string",
+      "default": "(tag, count, locale) => `${tag} removed. ${count.toLocaleString(locale)} ${count === 1 ? \"tag\" : \"tags\"}.`",
       "defaultKind": "function"
     },
     {

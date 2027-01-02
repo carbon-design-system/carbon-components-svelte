@@ -66,10 +66,11 @@
 
   /**
    * Specify the button label after more than one file is picked.
-   * @type {(count: number) => string}
+   * `locale` is the one of `setLocaleContext`.
+   * @type {(count: number, locale?: string) => string}
    */
-  export let fileCountText = function fileCountText(count) {
-    return `${count} files`;
+  export let fileCountText = function fileCountText(count, locale) {
+    return `${count.toLocaleString(locale)} files`;
   };
 
   /**
@@ -158,6 +159,7 @@
   import { formButtonSize } from "../utils/form-button-size.js";
   import { formReset } from "../utils/form-reset.js";
   import { useId } from "../utils/id-scope.js";
+  import { getLocaleContext } from "../utils/locale-context.js";
   import { noop } from "../utils/noop.js";
   import { normalizeButtonSize } from "../utils/size-aliases.js";
   import { syncInputFiles } from "../utils/sync-input-files.js";
@@ -170,6 +172,7 @@
 
   const dispatch = createEventDispatcher();
 
+  const localeContext = getLocaleContext();
   const formSize = getContext(FORM_BUTTON_SIZE_CONTEXT_KEY);
   $: effectiveSize =
     normalizeButtonSize(size) ?? formButtonSize($formSize) ?? "small";
@@ -256,7 +259,9 @@
     if (files.length > 0 && !disableLabelChanges && !hasIconOnly) {
       if (labelText !== fileLabel) initialLabelText = labelText;
       labelText = fileLabel =
-        files.length > 1 ? fileCountText(files.length) : files[0].name;
+        files.length > 1
+          ? fileCountText(files.length, $localeContext.locale)
+          : files[0].name;
     }
 
     dispatch("change", files);

@@ -137,17 +137,19 @@
 
   /**
    * Announcement after tags are added.
-   * @type {(tags: string[], count: number) => string}
+   * `locale` is the one of `setLocaleContext`.
+   * @type {(tags: string[], count: number, locale?: string) => string}
    */
-  export let addedText = (tags, count) =>
-    `${tags.length === 1 ? tags[0] : `${tags.length} tags`} added. ${count} ${count === 1 ? "tag" : "tags"}.`;
+  export let addedText = (tags, count, locale) =>
+    `${tags.length === 1 ? tags[0] : `${tags.length.toLocaleString(locale)} tags`} added. ${count.toLocaleString(locale)} ${count === 1 ? "tag" : "tags"}.`;
 
   /**
    * Announcement after a tag is removed.
-   * @type {(tag: string, count: number) => string}
+   * `locale` is the one of `setLocaleContext`.
+   * @type {(tag: string, count: number, locale?: string) => string}
    */
-  export let removedText = (tag, count) =>
-    `${tag} removed. ${count} ${count === 1 ? "tag" : "tags"}.`;
+  export let removedText = (tag, count, locale) =>
+    `${tag} removed. ${count.toLocaleString(locale)} ${count === 1 ? "tag" : "tags"}.`;
 
   /** Set an id for the text input */
   export let id = useId("tag-input");
@@ -188,10 +190,12 @@
     getLayoutDirection,
     resolveLayoutDirection,
   } from "../utils/layout-direction.js";
+  import { getLocaleContext } from "../utils/locale-context.js";
   import { setRequiredDraft } from "../utils/required-draft.js";
   import { requiredInvalid } from "../utils/required-invalid.js";
   import { normalizeFieldSize } from "../utils/size-aliases.js";
 
+  const localeContext = getLocaleContext();
   const {
     EditOff = BuiltinEditOff,
     WarningAltFilled = BuiltinWarningAltFilled,
@@ -353,7 +357,7 @@
     if (accepted.length > 0) {
       if (rejected.length === 0) rejectionText = "";
       value = [...value, ...accepted];
-      announceStatus(addedText(accepted, value.length));
+      announceStatus(addedText(accepted, value.length, $localeContext.locale));
       dispatch("change", value);
     }
 
@@ -391,7 +395,7 @@
     const hadFocus = rootRef?.contains(document.activeElement);
     value = value.filter((_, i) => i !== index);
     rejectionText = "";
-    announceStatus(removedText(tag, value.length));
+    announceStatus(removedText(tag, value.length, $localeContext.locale));
     dispatch("change", value);
 
     // With no tag left to take focus, keep it in the field. `TagSet` moves
