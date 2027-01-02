@@ -25,6 +25,27 @@ export const usageExample = `<script>
 
 <Button>Hello Carbon</Button>`;
 
+export const eventExample = `<Select labelText="Region" on:update={(event) => console.log(event.detail)}>
+  <SelectItem value="eu-de" text="Frankfurt" />
+</Select>`;
+
+export const eventWarningConfig = `// vite.config.js
+import { svelte } from "@sveltejs/vite-plugin-svelte";
+
+export default {
+  plugins: [
+    svelte({
+      compilerOptions: {
+        warningFilter: (warning) =>
+          warning.code !== "event_directive_deprecated",
+      },
+    }),
+  ],
+};`;
+
+export const eventWarningCheck =
+  "svelte-check --compiler-warnings event_directive_deprecated:ignore";
+
 export const dynamicThemeCss = `import "carbon-components-svelte/css/all.css";`;
 
 export const iconsInstallCmds = installCmdsFor("carbon-icons-svelte");

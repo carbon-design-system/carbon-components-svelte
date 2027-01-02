@@ -165,6 +165,38 @@ Import components from `carbon-components-svelte` in the `script` tag of your Sv
 
 **Refer to the [documentation site](https://svelte.carbondesignsystem.com) for component API documentation.**
 
+### Listening to events
+
+Listen to a component's events with `on:`.
+
+```svelte
+<Select labelText="Region" on:update={(event) => console.log(event.detail)}>
+  <SelectItem value="eu-de" text="Frankfurt" />
+</Select>
+```
+
+This works in Svelte 5. From Svelte 5.62, the compiler warns about it in your own files (`event_directive_deprecated`), and the components have no callback props to use instead. To turn off only this warning, set `warningFilter` in the options of `svelte()`, `sveltekit()`, `rollup-plugin-svelte` or `svelte-loader`:
+
+```js
+// vite.config.js
+import { svelte } from "@sveltejs/vite-plugin-svelte";
+
+export default {
+  plugins: [
+    svelte({
+      compilerOptions: {
+        warningFilter: (warning) =>
+          warning.code !== "event_directive_deprecated",
+      },
+    }),
+  ],
+};
+```
+
+It also covers `on:` on HTML elements, as both have the same code. All other warnings stay.
+
+`svelte-check` 4.6 and later reads the filter from `vite.config.js`. With Rollup, Webpack or an older version, run it with `--compiler-warnings event_directive_deprecated:ignore`.
+
 ### Data visualization
 
 Small inline graphics ship from a separate entry point, so they add nothing to your bundle or your CSS unless you use them. Import them from `carbon-components-svelte/viz` and load `viz.css` after `all.css`.

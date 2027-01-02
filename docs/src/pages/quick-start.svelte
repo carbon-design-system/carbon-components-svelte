@@ -42,6 +42,9 @@
   import DocThemePicker from "../components/DocThemePicker.svelte";
   import {
     dynamicThemeCss,
+    eventExample,
+    eventWarningCheck,
+    eventWarningConfig,
     iconsExample,
     iconsInstallCmds,
     installCmds,
@@ -150,6 +153,38 @@
                 server-side rendering guide.
               </Link>
             </Text>
+          </Stack>
+        </svelte:fragment>
+      </DocSplitRow>
+
+      <DocSplitRow variant="step" step="04" title="Listen to events">
+        <svelte:fragment slot="right">
+          <Stack gap={5}>
+            <DocCodeBox>
+              <CodeBlock language="svelte" code={eventExample} />
+            </DocCodeBox>
+            <Text type="label-01" color="secondary">
+              This works in Svelte 5. From Svelte 5.62, the compiler warns about
+              it in your own files, and the components have no callback props to
+              use instead. To turn off only this warning, set warningFilter in
+              the options of svelte(), sveltekit(), rollup-plugin-svelte or
+              svelte-loader:
+            </Text>
+            <DocCodeBox>
+              <CodeBlock language="javascript" code={eventWarningConfig} />
+            </DocCodeBox>
+            <Text type="label-01" color="secondary">
+              The filter also covers on: on HTML elements. svelte-check 4.6 and
+              later reads the filter from vite.config.js. With Rollup, Webpack
+              or an older version, run:
+            </Text>
+            <DocCodeBox>
+              <CodeBlock
+                type="single"
+                language="bash"
+                code={eventWarningCheck}
+              />
+            </DocCodeBox>
           </Stack>
         </svelte:fragment>
       </DocSplitRow>
