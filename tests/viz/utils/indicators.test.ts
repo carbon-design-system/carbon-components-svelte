@@ -37,6 +37,11 @@ describe("indicators", () => {
     ]);
   });
 
+  it("keep a price that stands still in the middle", () => {
+    expect(rsi([5, 5, 5, 5], 2)).toEqual([null, null, 50, 50]);
+    expect(rsi([5, 5, 5, 6], 2)).toEqual([null, null, 50, 100]);
+  });
+
   it("start the signal where the difference of the averages starts", () => {
     const out = macd([1, 2, 4, 8, 16, 32], 1, 3, 2);
 
