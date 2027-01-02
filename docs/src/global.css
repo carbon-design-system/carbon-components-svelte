@@ -282,7 +282,7 @@ html {
 }
 
 /* Match table cell line metrics; prose kbd padding is taller than label-01. */
-.prose > table kbd.bx--type-code-01 {
+.prose .table-scroll kbd.bx--type-code-01 {
   display: inline;
   padding: 0 var(--cds-spacing-02);
   font-size: inherit;
@@ -294,43 +294,53 @@ html {
   box-shadow: none;
 }
 
-.prose > table {
-  width: 100%;
+/* Names joined by a slash have nowhere to break on a phone. */
+.prose p,
+.prose li {
+  overflow-wrap: break-word;
+}
+
+.prose > .table-scroll {
   max-width: 96ch;
-  border-collapse: collapse;
+  overflow-x: auto;
   margin-bottom: var(--cds-spacing-06);
 }
 
-.prose > table:has(+ .preview) {
+.table-scroll > table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.prose > .table-scroll:has(+ .preview) {
   margin-bottom: var(--cds-spacing-09);
 }
 
-.prose > table th,
-.prose > table td {
+.prose .table-scroll th,
+.prose .table-scroll td {
   padding: var(--cds-spacing-03) var(--cds-spacing-04);
   text-align: left;
   vertical-align: top;
   border: 1px solid var(--cds-border-subtle-01);
 }
 
-.prose > table th.bx--type-label-01 {
+.prose .table-scroll th.bx--type-label-01 {
   background-color: var(--cds-layer-01);
 }
 
-.prose > table tbody tr:nth-child(even) td.bx--type-label-01 {
+.prose .table-scroll tbody tr:nth-child(even) td.bx--type-label-01 {
   background-color: var(--cds-background);
 }
 
-.prose > table td code.bx--type-code-01,
-.prose > table th code.bx--type-code-01 {
+.prose .table-scroll td code.bx--type-code-01,
+.prose .table-scroll th code.bx--type-code-01 {
   padding: 0 var(--cds-spacing-02);
   background-color: var(--cds-layer-01);
   border-radius: 4px;
 }
 
 /* bx--link uses body-compact-01; inherit label-01 metrics from the cell. */
-.prose > table td .bx--link,
-.prose > table th .bx--link {
+.prose .table-scroll td .bx--link,
+.prose .table-scroll th .bx--link {
   font-size: inherit;
   line-height: inherit;
   letter-spacing: inherit;

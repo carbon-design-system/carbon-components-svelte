@@ -279,7 +279,7 @@ Set `align` to place the explanation. The first part names the side it opens on:
 
 ### Sides
 
-<Stack orientation="horizontal" gap={10}>
+<Stack orientation="horizontal" gap={10} wrap="wrap">
   <AILabel variant="inline" size="md" labelText="Top" align="top">
     <p>Opens above the label.</p>
   </AILabel>
@@ -299,7 +299,7 @@ Set `align` to place the explanation. The first part names the side it opens on:
 Below or above the label, `"start"` lines the explanation up with the left side and `"end"` with the right side. In a right-to-left layout, the two swap. To the left or right, `"start"` lines it up with the top and `"end"` with the bottom.
 
 <Stack gap={7}>
-  <Stack orientation="horizontal" gap={10}>
+  <Stack orientation="horizontal" gap={10} wrap="wrap">
     <AILabel variant="inline" size="md" labelText="Bottom start" align="bottom-start">
       <p>Opens below, lined up with the label's left side.</p>
     </AILabel>
@@ -310,7 +310,7 @@ Below or above the label, `"start"` lines the explanation up with the left side 
       <p>Opens below, lined up with the label's right side.</p>
     </AILabel>
   </Stack>
-  <Stack orientation="horizontal" gap={10}>
+  <Stack orientation="horizontal" gap={10} wrap="wrap">
     <AILabel variant="inline" size="md" labelText="Right start" align="right-start">
       <p>Opens to the right, lined up with the label's top.</p>
     </AILabel>

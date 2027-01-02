@@ -39,7 +39,7 @@ Customize popover alignment with `align`. Valid values include `"top"`, `"top-st
 
 The default is top. These are the Carbon v11 names. The older names (`"top-left"`, `"left-bottom"`, and so on) still work and give the same placement. In RTL, `start` and `end` on the top and bottom swap sides, as in floating-ui, while the older names keep their physical side. See [LayoutDirection](/components/LayoutDirection#tooltips-and-popovers).
 
-<Stack gap={10}>
+<Stack gap={10} style="padding-inline: 4rem">
 <div>
     Parent
     <Popover open align="top-start">
