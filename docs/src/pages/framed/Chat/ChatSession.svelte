@@ -107,6 +107,7 @@
               kind="ghost"
               size="small"
               icon={ChevronLeft}
+              iconProps={{ class: "bx--icon--mirror-rtl" }}
               iconDescription="Previous version"
               on:click={() => turn(message, -1)}
             />
@@ -115,6 +116,7 @@
               kind="ghost"
               size="small"
               icon={ChevronRight}
+              iconProps={{ class: "bx--icon--mirror-rtl" }}
               iconDescription="Next version"
               on:click={() => turn(message, 1)}
             />
