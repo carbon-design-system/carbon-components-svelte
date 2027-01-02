@@ -70,45 +70,57 @@
 
   /**
    * Override the text that says how many rows there are, when nothing is
-   * selected.
-   * @type {(rows: number) => string}
+   * selected. `locale` is the one of `setLocaleContext`.
+   * @type {(rows: number, locale?: string) => string}
    */
   export let rowsText = defaultRowsText;
 
   /**
    * Override the text that says what is selected.
-   * @type {(rows: number, columns: number) => string}
+   * `locale` is the one of `setLocaleContext`.
+   * @type {(rows: number, columns: number, locale?: string) => string}
    */
   export let selectedText = defaultSelectedText;
 
   /**
    * Override the text that says some selected rows aren't in `rows` yet. It
    * shows in place of the figures, which would be wrong without them.
-   * @type {(rows: number) => string}
+   * `locale` is the one of `setLocaleContext`.
+   * @type {(rows: number, locale?: string) => string}
    */
   export let missingText = defaultMissingText;
 
   import { onMount } from "svelte";
   import InlineLoading from "../InlineLoading/InlineLoading.svelte";
   import { LOADING_ANNOUNCE_DELAY_MS } from "../constants/timing.js";
+  import { getLocaleContext } from "../utils/locale-context.js";
   import { summarizeDataGrid } from "./summarize.js";
 
-  /** @param {number} rows */
-  function defaultRowsText(rows) {
-    return `${rows.toLocaleString()} ${rows === 1 ? "row" : "rows"}`;
+  const localeContext = getLocaleContext();
+
+  /**
+   * @param {number} rows
+   * @param {string} [locale]
+   */
+  function defaultRowsText(rows, locale) {
+    return `${rows.toLocaleString(locale)} ${rows === 1 ? "row" : "rows"}`;
   }
 
   /**
    * @param {number} rows
    * @param {number} columns
+   * @param {string} [locale]
    */
-  function defaultSelectedText(rows, columns) {
-    return `${defaultRowsText(rows)} by ${columns.toLocaleString()} ${columns === 1 ? "column" : "columns"}`;
+  function defaultSelectedText(rows, columns, locale) {
+    return `${defaultRowsText(rows, locale)} by ${columns.toLocaleString(locale)} ${columns === 1 ? "column" : "columns"}`;
   }
 
-  /** @param {number} rows */
-  function defaultMissingText(rows) {
-    return `${rows.toLocaleString()} of the selected rows ${rows === 1 ? "hasn't" : "haven't"} loaded`;
+  /**
+   * @param {number} rows
+   * @param {string} [locale]
+   */
+  function defaultMissingText(rows, locale) {
+    return `${rows.toLocaleString(locale)} of the selected rows ${rows === 1 ? "hasn't" : "haven't"} loaded`;
   }
 
   let mounted = false;
@@ -142,10 +154,11 @@
    * @param {DataGridFigure} figure
    * @param {number} value
    * @param {DataGridColumn["format"]} format
+   * @param {string | undefined} locale
    */
-  function figureText(figure, value, format) {
+  function figureText(figure, value, format, locale) {
     return figure === "count" || !format
-      ? value.toLocaleString()
+      ? value.toLocaleString(locale)
       : format(value, {});
   }
 </script>
@@ -160,11 +173,11 @@
     {#if slow}
       <InlineLoading size="sm" decorative description={loadingText} />
     {:else if !summary}
-      {rowsText(totalRows ?? rows.length)}
+      {rowsText(totalRows ?? rows.length, $localeContext.locale)}
     {:else if summary.missing > 0}
-      {missingText(summary.missing)}
+      {missingText(summary.missing, $localeContext.locale)}
     {:else}
-      {selectedText(summary.rows, summary.columns)}
+      {selectedText(summary.rows, summary.columns, $localeContext.locale)}
     {/if}
   </span>
   {#if shown.length > 0}
@@ -173,7 +186,12 @@
         <div class="bx--data-grid-summary__figure">
           <dt>{names[figure]}</dt>
           <dd class="bx--data-grid-summary__value">
-            {figureText(figure, summary?.[figure] ?? 0, summary?.format)}
+            {figureText(
+              figure,
+              summary?.[figure] ?? 0,
+              summary?.format,
+              $localeContext.locale,
+            )}
           </dd>
         </div>
       {/each}

@@ -97,9 +97,11 @@
 
   /**
    * Specify the button that shows the names behind a message.
-   * @type {(count: number) => string}
+   * `locale` is the one of this component or of `setLocaleContext`.
+   * @type {(count: number, locale?: string) => string}
    */
-  export let showItemsText = (count) => `Show all ${count.toLocaleString()}`;
+  export let showItemsText = (count, locale) =>
+    `Show all ${count.toLocaleString(locale)}`;
 
   /** Specify the button that hides the names behind a message */
   export let hideItemsText = "Show less";
@@ -219,7 +221,8 @@
     markUnread: markUnreadText,
     settings: settingsText && messageSettingsText,
     remove: removeText,
-    showItems: showItemsText,
+    showItems: (/** @type {number} */ count) =>
+      showItemsText(count, effectiveLocale),
     hideItems: hideItemsText,
   };
 

@@ -74,10 +74,11 @@
   /**
    * Override the page range text. It follows the page text in the
    * announcement made when the page changes ("Page 3 of 10").
-   * @type {(current: number, total: number) => string}
+   * `locale` is the one of `setLocaleContext`.
+   * @type {(current: number, total: number, locale?: string) => string}
    */
-  export let pageRangeText = function pageRangeText(_current, total) {
-    return `of ${total.toLocaleString()}`;
+  export let pageRangeText = function pageRangeText(_current, total, locale) {
+    return `of ${total.toLocaleString(locale)}`;
   };
 
   /**
@@ -93,9 +94,12 @@
   import BuiltinCaretLeft from "../icons/CaretLeft.svelte";
   import BuiltinCaretRight from "../icons/CaretRight.svelte";
   import { getIconContext } from "../utils/icon-context.js";
+  import { getLocaleContext } from "../utils/locale-context.js";
   import { isModifiedClick } from "../utils/modified-click.js";
   import PaginationItem from "./PaginationItem.svelte";
   import PaginationOverflow from "./PaginationOverflow.svelte";
+
+  const localeContext = getLocaleContext();
 
   const { CaretLeft = BuiltinCaretLeft, CaretRight = BuiltinCaretRight } =
     getIconContext();
@@ -272,7 +276,7 @@
   >
     {#if statusPage !== null}
       {pageText(page)}
-      {pageRangeText(page, total)}
+      {pageRangeText(page, total, $localeContext.locale)}
     {/if}
   </div>
 </nav>

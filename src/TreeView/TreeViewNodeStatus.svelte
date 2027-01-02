@@ -16,11 +16,14 @@
   import { getContext } from "svelte";
   import IconIndicator from "../IconIndicator/IconIndicator.svelte";
   import { idToken } from "../utils/id-token.js";
+  import { getLocaleContext } from "../utils/locale-context.js";
   import {
     isStatus,
     risingStatuses,
     statusRank,
   } from "../utils/tree-status.js";
+
+  const localeContext = getLocaleContext();
 
   const { treeId, statusCounts, statusTexts, goToProblem } =
     getContext("carbon:TreeView");
@@ -33,7 +36,7 @@
       ? inside[0][1]
       : 0;
   $: kind = count > 0 ? inside[0][0] : own;
-  $: number = count > 0 ? count.toLocaleString() : "";
+  $: number = count > 0 ? count.toLocaleString($localeContext.locale) : "";
   $: spoken = [
     own && $statusTexts.statusText(own),
     inside.length > 0 &&
@@ -41,7 +44,7 @@
         inside
           .map(
             ([kind, count]) =>
-              `${count.toLocaleString()} ${$statusTexts.statusText(kind, count)}`,
+              `${count.toLocaleString($localeContext.locale)} ${$statusTexts.statusText(kind, count)}`,
           )
           .join(", "),
       ),

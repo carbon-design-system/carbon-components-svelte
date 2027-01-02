@@ -7,15 +7,17 @@
   /**
    * Override the total items selected text. `hidden` is how many of the
    * selected rows a search or filter hides, which an action still takes.
-   * @type {(totalSelected: number, hidden: number) => string}
+   * `locale` is the one of the table or of `setLocaleContext`.
+   * @type {(totalSelected: number, hidden: number, locale?: string) => string}
    */
   export let formatTotalSelected = function formatTotalSelected(
     totalSelected,
     hidden,
+    locale,
   ) {
-    const selected = `${totalSelected.toLocaleString()} item${totalSelected === 1 ? "" : "s"} selected`;
+    const selected = `${totalSelected.toLocaleString(locale)} item${totalSelected === 1 ? "" : "s"} selected`;
     return hidden > 0
-      ? `${selected}, ${hidden.toLocaleString()} hidden`
+      ? `${selected}, ${hidden.toLocaleString(locale)} hidden`
       : selected;
   };
 
@@ -48,6 +50,9 @@
   import { readable } from "svelte/store";
   import Button from "../Button/Button.svelte";
   import { returnFocus } from "../utils/focus.js";
+  import { getLocaleContext } from "../utils/locale-context.js";
+
+  const localeContext = getLocaleContext();
 
   /** @type {ReadonlyArray<unknown>} */
   let batchSelectedIds = [];
@@ -58,7 +63,7 @@
   const dispatch = createEventDispatcher();
 
   const ctx = getContext("carbon:DataTable");
-  /** @type {import("svelte/store").Readable<undefined | { rows: ReadonlyArray<{ id: unknown }>; shown: number }>} */
+  /** @type {import("svelte/store").Readable<undefined | { rows: ReadonlyArray<{ id: unknown }>; shown: number; locale?: string }>} */
   const tableFilters = ctx?.tableFilters ?? readable(undefined);
   /** @type {import("svelte/store").Readable<undefined | ReadonlyArray<unknown>>} */
   const matchedRowIds = ctx?.matchedRowIds ?? readable(undefined);
@@ -167,7 +172,13 @@
         aria-live="polite"
         aria-atomic="true"
       >
-        <span> {formatTotalSelected(count, hidden)} </span>
+        <span>
+          {formatTotalSelected(
+            count,
+            hidden,
+            $tableFilters?.locale ?? $localeContext.locale,
+          )}
+        </span>
       </p>
     </div>
     <div class:bx--action-list={true} {...inertProps}>

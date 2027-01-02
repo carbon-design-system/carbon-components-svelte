@@ -13,6 +13,7 @@ import { createIdleTimer } from "../../src/SessionTimeout/idle-timer.js";
 import type { LocaleContext as Settings } from "../../src/utils/locale-context.js";
 import { KEPT, SETUPS } from "../prop-changes.data";
 import { sweptComponents } from "../utils/public-components";
+import CountedFilters from "./CountedFilters.test.svelte";
 import LocaleContext from "./LocaleContext.test.svelte";
 import OpenColumnFilter from "./OpenColumnFilter.test.svelte";
 import OpenDatePicker from "./OpenDatePicker.test.svelte";
@@ -174,9 +175,39 @@ const SHOWN: Record<string, Props & { component?: ComponentType }> = {
   VarianceIndicator: { value: 1234.5, max: 2000, label: "Load" },
 };
 
-const cases = sweptComponents(
-  "tests/locale-context/every-component.test.ts",
-).flatMap(({ name, file, source, load }) =>
+/** Props with a count over 1,000, for components without a `locale` prop. */
+const COUNTED: Record<string, Props & { component?: ComponentType }> = {
+  ChangeCount: { added: 1204, removed: 2318 },
+  DataGridSummary: { totalRows: 1204 },
+  FileTree: {
+    paths: ["a/b.js"],
+    problems: { "a/b.js": 1204 },
+  },
+  ListDetail: {
+    ids: Array.from({ length: 1204 }, (_, i) => String(i)),
+    selectedId: "1100",
+  },
+  Pagination: { totalItems: 120_400 },
+  SelectionBar: { count: 1204 },
+  TableFilters: { component: CountedFilters },
+  ToolbarBatchActions: { totalSelected: 1204 },
+  TreeView: {
+    nodes: [
+      {
+        id: "a",
+        text: "Alpha",
+        nodes: Array.from({ length: 1204 }, (_, i) => ({
+          id: `a${i}`,
+          text: `Node ${i}`,
+          status: "failed",
+        })),
+      },
+    ],
+  },
+};
+
+const swept = sweptComponents("tests/locale-context/every-component.test.ts");
+const cases = swept.flatMap(({ name, file, source, load }) =>
   [...new Set([...source.matchAll(PROP)].map(([, prop]) => prop))]
     .filter((prop) => !OWN_DEFAULT.has(`${name} ${prop}`))
     .map((prop) => ({
@@ -214,6 +245,24 @@ function contentOf(element: HTMLElement) {
   return element.innerHTML.replace(GENERATED_ID, "id");
 }
 
+async function html(
+  component: ComponentType,
+  props: Props,
+  settings?: Props,
+  later?: Props,
+) {
+  const store = writable<Settings>(settings);
+  render(LocaleContext, { props: { component, settings: store, props } });
+  await settle();
+  if (later) {
+    store.set(later);
+    await settle();
+  }
+  const result = contentOf(document.body);
+  cleanup();
+  return result;
+}
+
 describe("components read the locale context", () => {
   // Loaded before the first render, which the later ones are compared with.
   beforeAll(async () => {
@@ -225,39 +274,50 @@ describe("components read the locale context", () => {
     const { component = await load(), ...shown } = SHOWN[name] ?? {};
     const key = prop === "weekStart" ? "firstDayOfWeek" : prop;
     const [value, other] = OWN_VALUES[`${name} ${prop}`] ?? VALUES[key];
-    const html = async (own: Props, settings?: Props, later?: Props) => {
+    const show = (own: Props, settings?: Props, later?: Props) => {
       const all: Props = {
         ...(format && { format }),
         ...SETUPS[name]?.props,
         ...shown,
       };
       const { [prop]: _, ...props } = all;
-      const store = writable<Settings>(settings);
-      render(LocaleContext, {
-        props: { component, settings: store, props: { ...props, ...own } },
-      });
-      await settle();
-      if (later) {
-        store.set(later);
-        await settle();
-      }
-      const result = contentOf(document.body);
-      cleanup();
-      return result;
+      return html(component, { ...props, ...own }, settings, later);
     };
 
-    const unset = await html({});
-    const passed = await html({ [prop]: value });
+    const unset = await show({});
+    const passed = await show({ [prop]: value });
     expect(passed, "the props don't show the value").not.toBe(unset);
-    expect(await html({}, { [key]: value })).toBe(passed);
+    expect(await show({}, { [key]: value })).toBe(passed);
     if (!KEPT[name]?.[prop]) {
       expect(
-        await html({}, { [key]: other }, { [key]: value }),
+        await show({}, { [key]: other }, { [key]: value }),
         "a change while the page runs",
       ).toBe(passed);
     }
-    expect(await html({ [prop]: other }, { [key]: value })).toBe(
-      await html({ [prop]: other }),
+    expect(await show({ [prop]: other }, { [key]: value })).toBe(
+      await show({ [prop]: other }),
     );
+  });
+
+  it.each(Object.entries(COUNTED))(
+    "%s writes its counts in the locale",
+    async (name, { component, ...props }) => {
+      const loaded =
+        component ?? (await swept.find((item) => item.name === name)?.load());
+      assert(loaded);
+      const passed = await html(loaded, props, { locale: "de" });
+      expect(passed).toMatch(/\d\.\d{3}/);
+      expect(
+        await html(loaded, props, { locale: "fr" }, { locale: "de" }),
+        "a change while the page runs",
+      ).toBe(passed);
+    },
+  );
+
+  it("have no count in the language of the browser", () => {
+    const own = swept.filter(({ source }) =>
+      source.includes(".toLocaleString()"),
+    );
+    expect(own.map(({ name }) => name)).toEqual([]);
   });
 });

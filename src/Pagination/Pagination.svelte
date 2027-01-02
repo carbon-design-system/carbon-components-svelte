@@ -140,21 +140,22 @@
   export let itemsPerPageText = "Items per page:";
 
   /**
-   * Override the item text.
-   * @type {(min: number, max: number) => string}
+   * Override the item text. `locale` is the one of `setLocaleContext`.
+   * @type {(min: number, max: number, locale?: string) => string}
    */
-  export let itemText = function itemText(min, max) {
-    return `${min.toLocaleString()}–${max.toLocaleString()} item${max === 1 ? "" : "s"}`;
+  export let itemText = function itemText(min, max, locale) {
+    return `${min.toLocaleString(locale)}–${max.toLocaleString(locale)} item${max === 1 ? "" : "s"}`;
   };
 
   /**
    * Override the item range text.
    * If overridden, the custom function must handle `total <= 0` itself.
-   * @type {(min: number, max: number, total: number) => string}
+   * `locale` is the one of `setLocaleContext`.
+   * @type {(min: number, max: number, total: number, locale?: string) => string}
    */
-  export let itemRangeText = function itemRangeText(min, max, total) {
+  export let itemRangeText = function itemRangeText(min, max, total, locale) {
     if (total <= 0) return "0 items";
-    return `${min.toLocaleString()}–${max.toLocaleString()} of ${total.toLocaleString()} item${max === 1 ? "" : "s"}`;
+    return `${min.toLocaleString(locale)}–${max.toLocaleString(locale)} of ${total.toLocaleString(locale)} item${max === 1 ? "" : "s"}`;
   };
 
   /** Set to `true` to disable the page input */
@@ -219,28 +220,29 @@
   export let backButtonDisabled = undefined;
 
   /**
-   * Override the page text.
-   * @type {(page: number) => string}
+   * Override the page text. `locale` is the one of `setLocaleContext`.
+   * @type {(page: number, locale?: string) => string}
    */
-  export let pageText = function pageText(page) {
-    return `page ${page.toLocaleString()}`;
+  export let pageText = function pageText(page, locale) {
+    return `page ${page.toLocaleString(locale)}`;
   };
 
   /**
-   * Override the page range text.
-   * @type {(current: number, total: number) => string}
+   * Override the page range text. `locale` is the one of `setLocaleContext`.
+   * @type {(current: number, total: number, locale?: string) => string}
    */
-  export let pageRangeText = function pageRangeText(_current, total) {
-    return `of ${total.toLocaleString()} page${total === 1 ? "" : "s"}`;
+  export let pageRangeText = function pageRangeText(_current, total, locale) {
+    return `of ${total.toLocaleString(locale)} page${total === 1 ? "" : "s"}`;
   };
 
   /**
    * Override the accessible label for the page number select.
    * The default reads "Page number, of 1 page" or "Page number, of N pages".
-   * @type {(total: number) => string}
+   * `locale` is the one of `setLocaleContext`.
+   * @type {(total: number, locale?: string) => string}
    */
-  export let pageSelectLabelText = function pageSelectLabelText(total) {
-    return `Page number, of ${total.toLocaleString()} page${total === 1 ? "" : "s"}`;
+  export let pageSelectLabelText = function pageSelectLabelText(total, locale) {
+    return `Page number, of ${total.toLocaleString(locale)} page${total === 1 ? "" : "s"}`;
   };
 
   /** Set an id for the top-level element */
@@ -261,8 +263,11 @@
   import BuiltinCaretRight from "../icons/CaretRight.svelte";
   import { getIconContext } from "../utils/icon-context.js";
   import { useId } from "../utils/id-scope.js";
+  import { getLocaleContext } from "../utils/locale-context.js";
   import { clamp } from "../utils/numeric-format.js";
   import { titleWhenTruncated } from "../utils/title-when-truncated.js";
+
+  const localeContext = getLocaleContext();
 
   const { CaretLeft = BuiltinCaretLeft, CaretRight = BuiltinCaretRight } =
     getIconContext();
@@ -344,11 +349,16 @@
     forwardButtonDisabled ??
     (disabled || (!pagesUnknown && page === totalPages));
   $: itemsCountText = pagesUnknown
-    ? itemText(pageSize * (page - 1) + 1, page * pageSize)
+    ? itemText(
+        pageSize * (page - 1) + 1,
+        page * pageSize,
+        $localeContext.locale,
+      )
     : itemRangeText(
         Math.min(pageSize * (page - 1) + 1, totalItems),
         Math.min(page * pageSize, totalItems),
         totalItems,
+        $localeContext.locale,
       );
 </script>
 
@@ -413,15 +423,16 @@
     {#if simple}
       <span class:bx--pagination__text={true}>
         {#if pagesUnknown}
-          {pageText(page)}
+          {pageText(page, $localeContext.locale)}
         {:else}
-          {pageText(page)} {pageRangeText(page, totalPages)}
+          {pageText(page, $localeContext.locale)}
+          {pageRangeText(page, totalPages, $localeContext.locale)}
         {/if}
       </span>
     {:else if pagesUnknown && !pageInputDisabled}
       <!-- With unknown pages there is no page list to pick from. -->
       <span class:bx--pagination__text={true}>
-        {pageText(page)}
+        {pageText(page, $localeContext.locale)}
       </span>
     {:else if !pageInputDisabled}
       <slot
@@ -429,7 +440,7 @@
         currentPage={page}
         {totalPages}
         currentPageSize={pageSize}
-        selectLabelText={pageSelectLabelText(totalPages)}
+        selectLabelText={pageSelectLabelText(totalPages, $localeContext.locale)}
       >
         {#if pageInputType === "input"}
           {#key pageInputKey}
@@ -439,7 +450,7 @@
               style={pageInputDigits
                 ? `--ccs-pagination-page-input-digits: ${pageInputDigits}`
                 : undefined}
-              labelText={pageSelectLabelText(totalPages)}
+              labelText={pageSelectLabelText(totalPages, $localeContext.locale)}
               hideLabel
               hideSteppers
               disableWheel
@@ -458,7 +469,7 @@
           <Select
             id="bx--pagination-select-{id}-pages"
             class="bx--select__page-number"
-            labelText={pageSelectLabelText(totalPages)}
+            labelText={pageSelectLabelText(totalPages, $localeContext.locale)}
             inline
             hideLabel
             disabled={pageInputDisabled || disabled}
@@ -484,7 +495,7 @@
         {/if}
       </slot>
       <span class:bx--pagination__text={true}>
-        {pageRangeText(page, totalPages)}
+        {pageRangeText(page, totalPages, $localeContext.locale)}
       </span>
     {/if}
     <div class:bx--pagination__control-buttons={true}>

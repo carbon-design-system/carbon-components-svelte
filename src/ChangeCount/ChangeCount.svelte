@@ -16,20 +16,25 @@
    */
   export let alignColumns = false;
 
-  /** @type {(added: number, removed: number) => string} */
-  const defaultCountText = (added, removed) =>
+  /** @type {(added: number, removed: number, locale?: string) => string} */
+  const defaultCountText = (added, removed, locale) =>
     [
-      added > 0 ? `${added.toLocaleString()} added` : "",
-      removed > 0 ? `${removed.toLocaleString()} removed` : "",
+      added > 0 ? `${added.toLocaleString(locale)} added` : "",
+      removed > 0 ? `${removed.toLocaleString(locale)} removed` : "",
     ]
       .filter(Boolean)
       .join(", ");
 
   /**
    * Specify what screen readers hear in place of the signs and numbers.
-   * @type {(added: number, removed: number) => string}
+   * `locale` is the one of `setLocaleContext`.
+   * @type {(added: number, removed: number, locale?: string) => string}
    */
   export let countText = defaultCountText;
+
+  import { getLocaleContext } from "../utils/locale-context.js";
+
+  const localeContext = getLocaleContext();
 </script>
 
 <span
@@ -38,17 +43,23 @@
   {...$$restProps}
 >
   {#if added > 0 || removed > 0}
-    <span class:bx--visually-hidden={true}>{countText(added, removed)}</span>
+    <span class:bx--visually-hidden={true}
+      >{countText(added, removed, $localeContext.locale)}</span
+    >
     <!-- In a right-to-left page, a sign would move behind its number. -->
     <span class:bx--change-count__lines={true} aria-hidden="true" dir="ltr">
       {#if added > 0 || alignColumns}
         <span class:bx--change-count__added={true}
-          >{added > 0 ? `+${added.toLocaleString()}` : ""}</span
+          >{added > 0
+            ? `+${added.toLocaleString($localeContext.locale)}`
+            : ""}</span
         >
       {/if}
       {#if removed > 0 || alignColumns}
         <span class:bx--change-count__removed={true}
-          >{removed > 0 ? `−${removed.toLocaleString()}` : ""}</span
+          >{removed > 0
+            ? `−${removed.toLocaleString($localeContext.locale)}`
+            : ""}</span
         >
       {/if}
     </span>

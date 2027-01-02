@@ -217,6 +217,7 @@
    * @property {number} [total] - For `branchLoaded`, the number of nodes in all. For `checkedCount` and `checkedCountMore`, the number of nodes in the branch
    * @property {number} [checked] - For `checkedCount` and `checkedCountMore`, how many of them are checked
    * @property {string} [value] - For `checkedCountLabel`, the count as the row shows it (e.g., "5 of 24")
+   * @property {string} [locale] - The locale to write the numbers in
    */
 
   /**
@@ -645,11 +646,13 @@
 
   /**
    * Specify the text screen readers hear for the number of matches at the
-   * end of a closed branch.
-   * @type {(count: number) => string}
+   * end of a closed branch. `locale` is the one of `setLocaleContext`.
+   * @type {(count: number, locale?: string) => string}
    */
-  export let matchesInsideText = (count) =>
-    count === 1 ? "1 match inside" : `${count.toLocaleString()} matches inside`;
+  export let matchesInsideText = (count, locale) =>
+    count === 1
+      ? "1 match inside"
+      : `${count.toLocaleString(locale)} matches inside`;
 
   /**
    * Enable virtualization for large trees. Virtualization renders only the
@@ -723,7 +726,7 @@
         const value =
           params[/** @type {keyof TreeViewTranslationParams} */ (key)];
         return typeof value === "number"
-          ? value.toLocaleString("en-US")
+          ? value.toLocaleString(params.locale ?? "en-US")
           : (value ?? "");
       })
     );
@@ -1328,6 +1331,7 @@
     inlineKey,
     resolveLayoutDirection,
   } from "../utils/layout-direction.js";
+  import { getLocaleContext } from "../utils/locale-context.js";
   import { noop } from "../utils/noop.js";
   import { rangeSlice } from "../utils/range-slice.js";
   import { observeResize } from "../utils/shared-observer.js";
@@ -1366,6 +1370,7 @@
     scrollHighlightedIntoView,
   } from "../utils/virtualize.js";
   import { addPooledListener } from "../utils/window-listener-pool.js";
+  import { withLocale } from "../utils/with-locale.js";
   import TreeViewBranchRow from "./TreeViewBranchRow.svelte";
   import TreeViewMark from "./TreeViewMark.svelte";
   import TreeViewMenu from "./TreeViewMenu.svelte";
@@ -1376,6 +1381,8 @@
   import TreeViewStickyParents from "./TreeViewStickyParents.svelte";
   import { lazyTreeViewLevels } from "./lazy-tree-view-levels.js";
   import { lazyTreeViewMove } from "./lazy-tree-view-move.js";
+
+  const localeContext = getLocaleContext();
 
   const dispatch = createEventDispatcher();
   const { ErrorFilled = BuiltinErrorFilled } = getIconContext();
@@ -1564,8 +1571,10 @@
   $: branchViews.set(shownViews);
 
   /** @type {import("svelte/store").Writable<(id: TreeViewTranslationId, params: TreeViewTranslationParams) => string>} */
-  const branchText = writable(translateWithId);
-  $: branchText.set(translateWithId);
+  const branchText = writable(
+    withLocale(translateWithId, $localeContext.locale),
+  );
+  $: branchText.set(withLocale(translateWithId, $localeContext.locale));
 
   const branchStatus = createAnnouncerChannel(
     () => scrollContainerRef ?? ref ?? levelsRef ?? topRef,
@@ -1749,7 +1758,7 @@
     branchStatus.announce(
       branch.nodes.length === 0
         ? translateWithId("branchEmpty", { name })
-        : translateWithId("branchLoaded", {
+        : $branchText("branchLoaded", {
             name,
             loaded: branch.nodes.length,
             total: branch.total,
@@ -2319,8 +2328,13 @@
   const search = writable(null);
   /** @type {import("svelte/store").Writable<Node["id"] | null>} */
   const shownMatchId = writable(null);
-  const sharedMatchesInsideText = writable(matchesInsideText);
-  $: sharedMatchesInsideText.set(matchesInsideText);
+  /** @type {import("svelte/store").Writable<(count: number) => string>} */
+  const sharedMatchesInsideText = writable((/** @type {number} */ count) =>
+    matchesInsideText(count, $localeContext.locale),
+  );
+  $: sharedMatchesInsideText.set((count) =>
+    matchesInsideText(count, $localeContext.locale),
+  );
 
   let prevSearchText = "";
   /** @type {ReadonlyArray<Node> | null} */

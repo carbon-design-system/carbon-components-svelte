@@ -64,14 +64,14 @@
 
   /**
    * Override the default translation ids.
-   * @type {(id: ListDetailTranslationId, params?: { list?: string; index?: number; total?: number }) => string}
+   * @type {(id: ListDetailTranslationId, params?: { list?: string; index?: number; total?: number; locale?: string }) => string}
    */
   export let translateWithId = (id, params = {}) =>
     translate?.(id, params) ??
     defaultTranslations[id].replace(/\{(\w+)\}/g, (_, key) => {
       const value = params[/** @type {keyof typeof params} */ (key)];
       return typeof value === "number"
-        ? value.toLocaleString("en-US")
+        ? value.toLocaleString(params.locale ?? "en-US")
         : (value ?? "");
     });
 
@@ -98,8 +98,11 @@
   import { createIdScope, useId } from "../utils/id-scope.js";
   import { isImeComposition } from "../utils/ime-composition.js";
   import { isEditableTarget } from "../utils/is-editable-target.js";
+  import { getLocaleContext } from "../utils/locale-context.js";
   import { joinStack } from "../utils/sticky-stack.js";
   import { getTranslateContext } from "../utils/translate-context.js";
+
+  const localeContext = getLocaleContext();
 
   const HEADING = "h1, h2, h3, h4, h5, h6, [role='heading']";
 
@@ -378,6 +381,7 @@
                   : translateWithId("itemPosition", {
                       index: index + 1,
                       total: ids.length,
+                      locale: $localeContext.locale,
                     })}
               </bdi>
             </span>

@@ -79,15 +79,15 @@
 
   /**
    * Text announced, and shown when nothing matches, for the number of tags
-   * the "View all" search finds.
-   * @type {(count: number) => string}
+   * the "View all" search finds. `locale` is the one of `setLocaleContext`.
+   * @type {(count: number, locale?: string) => string}
    */
-  export let allTagsResultsLabel = (count) =>
+  export let allTagsResultsLabel = (count, locale) =>
     count === 0
       ? "No matching tags"
       : count === 1
         ? "1 tag"
-        : `${count.toLocaleString()} tags`;
+        : `${count.toLocaleString(locale)} tags`;
 
   /**
    * Set to `true` to open the "View all" modal.
@@ -170,6 +170,7 @@
     getLayoutDirection,
     resolveLayoutDirection,
   } from "../utils/layout-direction.js";
+  import { getLocaleContext } from "../utils/locale-context.js";
   import { noop } from "../utils/noop.js";
   import { observeDomOrder } from "../utils/observe-dom-order.js";
   import { rafThrottle } from "../utils/raf-throttle.js";
@@ -184,6 +185,8 @@
   import TagSetOverflow from "./TagSetOverflow.svelte";
   import { lazyAllTags } from "./lazy-all-tags.js";
 
+  const localeContext = getLocaleContext();
+
   const dispatch = createEventDispatcher();
   const layoutDirection = getLayoutDirection();
 
@@ -193,6 +196,8 @@
   const overflowIds = writable(new Set());
   /** @type {import("svelte/store").Writable<"xs" | "sm" | "default" | "lg" | undefined>} */
   const sharedSize = writable(normalizeTagSize(size));
+  $: resultsLabel = (/** @type {number} */ count) =>
+    allTagsResultsLabel(count, $localeContext.locale);
   $: sharedSize.set(normalizeTagSize(size));
   const sharedNavigation = writable(navigation);
   $: sharedNavigation.set(navigation);
@@ -612,7 +617,7 @@
     closable={resolvedOverflowType === "tag"}
     title={allTagsTitle}
     searchLabel={allTagsSearchLabel}
-    resultsLabel={allTagsResultsLabel}
+    {resultsLabel}
     size={$sharedSize}
     on:close={({ detail }) => handleOverflowTagClose(detail)}
   />
