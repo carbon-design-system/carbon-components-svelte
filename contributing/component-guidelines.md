@@ -11,6 +11,7 @@ Rules for components that compose several Carbon elements, such as grids, trees,
 - [Icons and pictograms](#icons-and-pictograms)
 - [Data visualization](#data-visualization)
 - [Forms, filters and messages](#forms-filters-and-messages)
+- [App frame](#app-frame)
 - [Async states](#async-states)
 - [Chat](#chat)
 - [Timing](#timing)
@@ -71,7 +72,7 @@ Before you write CSS, look for a Carbon block whose rules you can use unchanged.
 - Content outside a fixed range, such as a bar past the end of a time axis, is clipped at the range edge and marked as continuing.
 - Decorative layers (highlights, overlays, rings drawn with pseudo-elements) set `pointer-events: none` so they never take a click.
 - Room reserved for a control (copy, close, clear, toggle) goes when the control is hidden or moves elsewhere. Left in place, it stops text short of the edge, and in a code area, whose padding is physical, it turns into a visible indent under `dir="rtl"`. Detect the control with `:has()` or a modifier class the component already sets ([#5887](https://github.com/carbon-design-system/carbon-components-svelte/pull/5887), [#5894](https://github.com/carbon-design-system/carbon-components-svelte/pull/5894)).
-- Content at the end of a row keeps the row's end padding: a cut name, a count, a badge, an action. Put the padding on the row or on its last item, so it stays when nothing follows the name ([#6301](https://github.com/carbon-design-system/carbon-components-svelte/issues/6301)). A ghost button that fills the end is the exception; its icon keeps the padding.
+- Content at the end of a row keeps the row's end padding: a cut name, a count, a badge, an action. Put the padding on the row or on its last item, so it stays when nothing follows the name ([#6301](https://github.com/carbon-design-system/carbon-components-svelte/issues/6301)). A ghost button that fills the end is the exception; its icon keeps the padding. The [layout sweep](testing.md#layout-sweep) checks this.
 - A component with a maximum width is also limited by its container: `max-inline-size: min(13rem, 100%)` ([#6302](https://github.com/carbon-design-system/carbon-components-svelte/issues/6302)).
 - Show nesting with an indent and a 2 px inline-start rule (`$border-subtle`). Do not put a bordered box inside another bordered box. Nested levels then share the outer level's inline-end edge.
 - Page-level surfaces use `$background`, with fields on `$field`. Panels and narrow overlays use `$layer`.
@@ -334,7 +335,7 @@ Follow [Carbon's content guidelines](https://carbondesignsystem.com/building-blo
 - When space runs out, drop content in a fixed order: secondary details first (a time, a count, metadata), then shorten the title with an ellipsis, then show no text and keep the full text in the accessible name and a tooltip.
 - Never cut or shorten an action in a row. Counts go first, then the words of a status, whose icon stays. The accessible name keeps all of it. At 192 px, "Show 50 more" had become "Sh…" beside a whole "226 left" ([#6282](https://github.com/carbon-design-system/carbon-components-svelte/issues/6282)).
 - Cut where the text doesn't tell items apart: a sentence at the end, a file name in the middle so its ending stays, a path before its last part, and names that share a beginning inside the shared part. Use `Truncate` with `clamp="middle"`, and `sharedStart` for its `clampFrom` in a list. Neighbors must never look alike ([#6300](https://github.com/carbon-design-system/carbon-components-svelte/issues/6300)).
-- A cut shows an ellipsis, never half a letter ([#6303](https://github.com/carbon-design-system/carbon-components-svelte/issues/6303)). A text field is the exception while it has focus.
+- A cut shows an ellipsis, never half a letter ([#6303](https://github.com/carbon-design-system/carbon-components-svelte/issues/6303)). A text field is the exception while it has focus. The [layout sweep](testing.md#layout-sweep) checks fields, whose text is no text node.
 - Never cut a number, date, time or id in the middle. Show it whole or leave it out.
 
 ## Icons and pictograms
@@ -387,11 +388,19 @@ Start from a chart in `carbon-components-svelte/viz`. When you draw one by hand,
 - The number of choices decides the control: up to 5 as radio buttons or checkboxes, 6 to 15 in a menu, more in a menu with a search, hundreds in a table with filters.
 - A closed field names what is picked: as many names as fit, then "+6" ([#6445](https://github.com/carbon-design-system/carbon-components-svelte/issues/6445)). "All" says how many, and of what.
 - A number beside a filter says how many rows there will be after the click, with all other filters on. Zero turns gray and keeps its place.
+- Choices filter at once. When an answer takes more than a second, they wait for "Apply" (`FilterPanel` with `mode="batch"`).
 - Text that isn't understood never filters. Mark it, say why, and offer the nearest word.
 - When nothing is found, say which filter to leave out and how many rows come back: at most three, the fewest rows first ([#6562](https://github.com/carbon-design-system/carbon-components-svelte/issues/6562)).
 - A search finds words in any order and ignores accents and case ([#6447](https://github.com/carbon-design-system/carbon-components-svelte/issues/6447)).
 - Rows do not move while a list is open. Picked ones go to the top when it opens again.
 - A button that acts on what was picked counts it: "Share with 63".
+
+### Files
+
+- Say which types and sizes fit before anyone chooses. Take the text from the props that check them (`fileLimitsText`), so the two can't differ.
+- One file that doesn't fit never stops the others. Take those that fit, then name the rest with what to do about each (`FileUploaderRejections`).
+- Many uploads have one line for all of them. Under it come the ones that need somebody, then the ones on their way. Finished ones are counted (`UploadList`).
+- A lost connection is not an error. The uploads wait in gray and go on by themselves.
 
 ### Messages
 
@@ -401,6 +410,19 @@ Start from a chart in `carbon-components-svelte/viz`. When you draw one by hand,
 - What needs somebody stays in the list until it is solved. Closing the toast does not solve it.
 - The title names the thing and what happened, and is enough on its own. An error code goes last.
 - A failure gives the cause, then what is still safe, then one way on. Offer "Try again" only when the cause can pass by itself.
+
+## App frame
+
+- Every control of a header can be reached at 320 px and with text at 200%. What doesn't fit moves into a menu, the least important first. See `e2e/header-overflow.test.ts` ([#6397](https://github.com/carbon-design-system/carbon-components-svelte/issues/6397)).
+- Links to pages are links in a list, as `HeaderNav` with `links` renders them. Menu roles are for actions ([#6409](https://github.com/carbon-design-system/carbon-components-svelte/issues/6409)).
+- One item has `aria-current="page"`. When its group is closed, the group carries the mark.
+- A red badge asks somebody to do something. A plain count is gray, or blue on a header button (`BadgeIndicator` with `kind="info"`).
+- A navigation that covers the page closes after a choice, and focus moves to the content ([#6408](https://github.com/carbon-design-system/carbon-components-svelte/issues/6408)).
+- A pointer that passes shows names and moves nothing. Panels open on a press, as `SideNav` does with `railTrigger="press"`. A rail opens on hover unless you set it ([#6410](https://github.com/carbon-design-system/carbon-components-svelte/issues/6410)).
+- A shortcut is shown where its command is: in the menu item, the button or its tooltip. Shortcuts of one character go through `ShortcutProvider`, whose help sheet can turn them off.
+- Filters, sorting, the page and the open item are in the address (`queryParam`). Opening an item adds a history step (`addHistory`), so Back closes it. The rest replaces the address.
+- Opening an item moves focus to its heading. Closing it returns focus to its row, at the same place in the list. See `e2e/list-detail.test.ts`.
+- A name that may be in another script is in a `<bdi>`. `dir="auto"` on its block also moves the name to the other side.
 
 ## Async states
 
