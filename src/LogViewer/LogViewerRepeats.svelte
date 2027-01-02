@@ -4,7 +4,7 @@
    * that shows each of them. `LogViewer` handles the presses.
    */
 
-  export let count = 0;
+  export let count = "";
 
   export let open = false;
 

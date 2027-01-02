@@ -322,8 +322,8 @@
       return offline ? offlineText : pausedText;
     }
     return progressText(
-      formatFileSize(sent),
-      formatFileSize(total),
+      formatFileSize(sent, { locale: $localeContext.locale }),
+      formatFileSize(total, { locale: $localeContext.locale }),
       timeLeft.update(sent, total),
       $localeContext.locale,
     );
@@ -357,12 +357,12 @@
    * @returns {string}
    */
   function describe({ file, status, progress }, _changes) {
-    const size = formatFileSize(file.size);
+    const size = formatFileSize(file.size, { locale: $localeContext.locale });
     if (status === "waiting") return `${size}, ${waitingFileText}`;
     if (status === "paused") return `${size}, ${pausedFileText}`;
     if (status === "complete" || progress === undefined) return size;
     return progressText(
-      formatFileSize(file.size * progress),
+      formatFileSize(file.size * progress, { locale: $localeContext.locale }),
       size,
       undefined,
       $localeContext.locale,

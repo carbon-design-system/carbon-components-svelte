@@ -3,7 +3,10 @@ import ActivityFeed from "carbon-components-svelte/ActivityFeed/ActivityFeed.sve
 import ChatSteps from "carbon-components-svelte/Chat/ChatSteps.svelte";
 import ChatVersions from "carbon-components-svelte/Chat/ChatVersions.svelte";
 import DiffViewer from "carbon-components-svelte/DiffViewer/DiffViewer.svelte";
+import FileField from "carbon-components-svelte/FileField/FileField.svelte";
 import FileUploaderRejections from "carbon-components-svelte/FileUploader/FileUploaderRejections.svelte";
+import { createForm } from "carbon-components-svelte/Form/create-form.js";
+import LogViewer from "carbon-components-svelte/LogViewer/LogViewer.svelte";
 import MergeView from "carbon-components-svelte/MergeView/MergeView.svelte";
 import PromptInput from "carbon-components-svelte/PromptInput/PromptInput.svelte";
 import SearchMatches from "carbon-components-svelte/SearchMatches/SearchMatches.svelte";
@@ -14,10 +17,12 @@ import { type ComponentType, tick } from "svelte";
 import Board from "../Board/Board.test.svelte";
 import CodeFind from "../CodeFind/CodeFind.test.svelte";
 import CodeHint from "../CodeHint/CodeHint.test.svelte";
+import CommandPalette from "../CommandPalette/CommandPalette.test.svelte";
 import DataTablePrint from "../DataTable/DataTablePrint.test.svelte";
 import FileUploaderDropArea from "../FileUploader/FileUploaderDropArea.test.svelte";
 import { createDragEvent } from "../FileUploader/helpers";
 import Mentions from "../Mentions/Mentions.test.svelte";
+import SaveBar from "../SaveBar/SaveBar.test.svelte";
 import HeaderSwitcher from "../UIShell/HeaderSwitcherItems.test.svelte";
 import SideNavFilter from "../UIShell/SideNavFilter.test.svelte";
 import { user } from "../utils/user";
@@ -85,7 +90,16 @@ const SHOWN: [string, ComponentType, Props, string[]][] = [
     { text: "Orders", href: "#", count: 1204 },
     ["١٬٢٠٤"],
   ],
-  ["PromptInput", PromptInput, { value: "abc", maxCount: 2000 }, ["٣/٢٬٠٠٠"]],
+  [
+    "PromptInput",
+    PromptInput,
+    {
+      value: "abc",
+      maxCount: 2000,
+      attachments: [{ id: "a", name: "plan.pdf", size: 1_540_000 }],
+    },
+    ["٣/٢٬٠٠٠", "١٫٥ MB"],
+  ],
   ["SearchMatches", SearchMatches, { count: 12, position: 3 }, ["٣ of ١٢"]],
   [
     "ShellBanner",
@@ -116,6 +130,62 @@ describe("counts in the locale context", () => {
     const container = await renderInArabic(component, props);
     for (const text of texts) expect(container).toHaveTextContent(text);
     expect(container.textContent).not.toMatch(LATIN_DIGIT);
+  });
+
+  it("LogViewer counts equal items", async () => {
+    await renderInArabic(LogViewer, {
+      collapseRepeats: true,
+      items: ["a", "b", "c"].map((id) => ({ id, text: "Retry" })),
+    });
+    const button = screen.getByRole("button", { name: "٣ times" });
+    expect(button).toHaveAttribute("data-count", "×٣");
+  });
+
+  it("CommandPalette counts all items of a group", async () => {
+    await renderInArabic(CommandPalette, {
+      groups: [
+        {
+          key: "pages",
+          label: "Invoices",
+          limit: 2,
+          items: Array.from({ length: 12 }, (_, i) => ({
+            id: `${i}`,
+            text: "Rent",
+          })),
+        },
+      ],
+    });
+    await user.type(screen.getByRole("combobox"), "rent");
+    await waitFor(() =>
+      expect(document.body).toHaveTextContent("All ١٢ invoices"),
+    );
+  });
+
+  it("SaveBar counts the changes", async () => {
+    await renderInArabic(SaveBar as unknown as ComponentType, {
+      form: createForm({ initialValues: { name: "", city: "" } }),
+    });
+    await user.type(screen.getByLabelText("Name"), "a");
+    expect(document.body).toHaveTextContent("١ change not saved");
+  });
+
+  it("FileField and UploadList write sizes", async () => {
+    const big = new File(["x".repeat(1540)], "a.pdf");
+    const container = await renderInArabic(FileField, {
+      labelText: "Contract",
+      maxFileSize: 1200,
+    });
+    const input = container.querySelector("input[type=file]");
+    await user.upload(input as HTMLInputElement, big);
+    expect(container).toHaveTextContent(
+      "a.pdf is ١٫٥ kB. The limit is ١٫٢ kB.",
+    );
+    cleanup();
+
+    await renderInArabic(UploadList, {
+      tasks: [{ id: "a", file: big, status: "uploading", progress: 0.5 }],
+    });
+    expect(document.body).toHaveTextContent("٧٧٠ B of ١٫٥ kB");
   });
 
   it("DiffViewer and MergeView count lines and conflicts", async () => {

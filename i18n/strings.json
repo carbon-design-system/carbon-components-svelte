@@ -1607,8 +1607,8 @@
     {
       "component": "CommandPalette",
       "prop": "resultsText",
-      "type": "(count: number) => string",
-      "default": "(count) => count === 1 ? \"1 result\" : `${count} results`",
+      "type": "(count: number, locale?: string) => string",
+      "default": "(count, locale) => `${count.toLocaleString(locale)} ${count === 1 ? \"result\" : \"results\"}`",
       "defaultKind": "function"
     },
     {
@@ -1621,8 +1621,8 @@
     {
       "component": "CommandPalette",
       "prop": "showAllText",
-      "type": "(count: number, label: string) => string",
-      "default": "(count, label) => `All ${count} ${label.toLowerCase()}`",
+      "type": "(count: number, label: string, locale?: string) => string",
+      "default": "(count, label, locale) => `All ${count.toLocaleString(locale)} ${label.toLowerCase()}`",
       "defaultKind": "function"
     },
     {
@@ -3378,7 +3378,7 @@
     {
       "component": "FileField",
       "prop": "rejectedText",
-      "type": "(files: ReadonlyArray<File>, reason: \"type\" | \"size\" | \"duplicate\" | \"invalid\" | \"count\" | \"folder\", limits: { accept?: string | ReadonlyArray<string>; minFileSize?: number; maxFileSize?: number; maxFiles?: number; multiple?: boolean }) => string",
+      "type": "(files: ReadonlyArray<File>, reason: \"type\" | \"size\" | \"duplicate\" | \"invalid\" | \"count\" | \"folder\", limits: { accept?: string | ReadonlyArray<string>; minFileSize?: number; maxFileSize?: number; maxFiles?: number; multiple?: boolean }, locale?: string) => string",
       "default": "fileRejectionText",
       "defaultKind": "described"
     },
@@ -3560,7 +3560,7 @@
     {
       "component": "FileUploaderRejections",
       "prop": "reasonText",
-      "type": "(file: File, reason: FileRejection[\"reason\"], limits: FileLimits) => string",
+      "type": "(file: File, reason: FileRejection[\"reason\"], limits: FileLimits, locale?: string) => string",
       "default": "fileRejectionReason",
       "defaultKind": "described"
     },
@@ -4414,8 +4414,8 @@
     {
       "component": "LogViewer",
       "prop": "repeatsText",
-      "type": "(count: number, lastTime: string | undefined) => string",
-      "default": "(count, lastTime) => lastTime ? `${count} times, last at ${lastTime}` : `${count} times`",
+      "type": "(count: number, lastTime: string | undefined, locale?: string) => string",
+      "default": "(count, lastTime, locale) => `${count.toLocaleString(locale)} times${lastTime ? `, last at ${lastTime}` : \"\"}`",
       "defaultKind": "function"
     },
     {
@@ -5814,8 +5814,8 @@
     {
       "component": "PromptInput",
       "prop": "attachmentText",
-      "type": "(attachment: PromptAttachment) => string",
-      "default": "(attachment) => {\n  if (attachment.status === \"uploading\") {\n    return typeof attachment.progress === \"number\"\n      ? `Uploading ${Math.round(attachment.progress)}%`\n      : \"Uploading\";\n  }\n  if (attachment.status === \"error\") {\n    return attachment.errorText || \"Upload failed\";\n  }\n  return typeof attachment.size === \"number\"\n    ? formatFileSize(attachment.size)\n    : \"\";\n}",
+      "type": "(attachment: PromptAttachment, locale?: string) => string",
+      "default": "(attachment, locale) => {\n  if (attachment.status === \"uploading\") {\n    return typeof attachment.progress === \"number\"\n      ? `Uploading ${Math.round(attachment.progress)}%`\n      : \"Uploading\";\n  }\n  if (attachment.status === \"error\") {\n    return attachment.errorText || \"Upload failed\";\n  }\n  return typeof attachment.size === \"number\"\n    ? formatFileSize(attachment.size, { locale })\n    : \"\";\n}",
       "defaultKind": "function"
     },
     {
@@ -6108,8 +6108,8 @@
     {
       "component": "SaveBar",
       "prop": "countText",
-      "type": "(count: number) => string",
-      "default": "(count) => `${count} ${count === 1 ? \"change\" : \"changes\"} not saved`",
+      "type": "(count: number, locale?: string) => string",
+      "default": "(count, locale) => `${count.toLocaleString(locale)} ${count === 1 ? \"change\" : \"changes\"} not saved`",
       "defaultKind": "function"
     },
     {

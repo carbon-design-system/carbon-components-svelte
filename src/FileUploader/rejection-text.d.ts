@@ -8,6 +8,7 @@ export function fileRejectionText(
   files: ReadonlyArray<File>,
   reason: FileRejection["reason"],
   limits: FileLimits,
+  locale?: string,
 ): string;
 
 /** Say why one file was refused, for a list that shows its name. */
@@ -15,4 +16,5 @@ export function fileRejectionReason(
   file: File,
   reason: FileRejection["reason"],
   limits: FileLimits,
+  locale?: string,
 ): string;

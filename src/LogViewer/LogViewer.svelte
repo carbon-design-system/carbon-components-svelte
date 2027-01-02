@@ -113,14 +113,15 @@
    */
   export let collapseRepeats = false;
 
-  /** @type {(count: number, lastTime: string | undefined) => string} */
-  const defaultRepeatsText = (count, lastTime) =>
-    lastTime ? `${count} times, last at ${lastTime}` : `${count} times`;
+  /** @type {(count: number, lastTime: string | undefined, locale?: string) => string} */
+  const defaultRepeatsText = (count, lastTime, locale) =>
+    `${count.toLocaleString(locale)} times${lastTime ? `, last at ${lastTime}` : ""}`;
 
   /**
    * Specify the tooltip and accessible name of the number of equal items.
    * `lastTime` is the time of the last one as the log writes it, if it has one.
-   * @type {(count: number, lastTime: string | undefined) => string}
+   * `locale` is the one of this component or of `setLocaleContext`.
+   * @type {(count: number, lastTime: string | undefined, locale?: string) => string}
    */
   export let repeatsText = defaultRepeatsText;
 
@@ -1265,11 +1266,12 @@
         class:bx--log-viewer__text={true}
         dir="auto"
         >{#if repeat}<LogViewerRepeats
-            count={repeat.count}
+            count={repeat.count.toLocaleString(effectiveLocale)}
             open={repeat.open}
             label={repeatsText(
               repeat.count,
               formatClock(repeat.last.time, zone) || undefined,
+              effectiveLocale,
             )}
             tabbable={item === tabItem}
           />{/if}{#each parts as part (part.start)}{#if part.mark}<mark
