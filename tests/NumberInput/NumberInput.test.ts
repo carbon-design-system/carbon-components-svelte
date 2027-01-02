@@ -1139,6 +1139,26 @@ describe("NumberInput", () => {
     });
 
     it.each([
+      { by: "autofill", init: {} },
+      { by: "dictation", init: { inputType: "insertText", data: "12.34" } },
+      { by: "a suggestion", init: { inputType: "insertReplacementText" } },
+    ])(
+      "should be invalid when $by replaces a formatted value with a misplaced group separator",
+      async ({ init }) => {
+        render(NumberInput, { props: { locale: "de", value: 1234.5 } });
+        const input = screen.getByRole("textbox");
+        expect(input).toHaveValue("1.234,5");
+
+        await fireEvent.input(input, { target: { value: "12.34" }, ...init });
+        await fireEvent.change(input);
+
+        expect(input).toBeInvalid();
+        expect(input).toHaveValue("12.34");
+        expect(getBoundText()).toBe("null");
+      },
+    );
+
+    it.each([
       { props: { locale: "en-US" }, text: "USD 5" },
       { props: { allowDecimal: true }, text: "1.5k" },
       {
@@ -1592,7 +1612,10 @@ describe("NumberInput", () => {
       render(NumberInput, { props });
       const input = screen.getByRole("textbox");
 
-      await fireEvent.input(input, { target: { value: "48,20.50" } });
+      await fireEvent.input(input, {
+        target: { value: "48,20.50" },
+        inputType: "deleteContentBackward",
+      });
       await fireEvent.change(input);
 
       expect(input).toHaveValue("4,820.50");
