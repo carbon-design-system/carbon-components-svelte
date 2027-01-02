@@ -86,6 +86,7 @@
   <TileGrid
     items={grouped}
     itemToGroup={(item) => item.group}
+    currentId="Copy"
     labelText="Icons by category"
     size="sm"
     align="center"
@@ -104,6 +105,7 @@
 <div data-testid="cover-container">
   <TileGrid
     items={dashboards}
+    currentId="latency"
     labelText="Dashboards"
     mediaFit="cover"
     ratio="4x3"

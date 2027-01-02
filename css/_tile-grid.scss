@@ -49,6 +49,48 @@
     text-align: start;
   }
 
+  .#{$prefix}--tile-grid .#{$prefix}--tile--is-selected {
+    border-color: transparent;
+    background: var(--ccs-selected-fill, $layer-selected);
+
+    @media (any-hover: hover) {
+      &:hover {
+        background: linear-gradient(
+            var(--ccs-panel-lift, transparent),
+            var(--ccs-panel-lift, transparent)
+          ),
+          var(--ccs-selected-fill, $layer-selected-hover);
+      }
+    }
+
+    // Over a picture that covers the tile, and without moving what is in it.
+    &::after {
+      position: absolute;
+      border: var(--ccs-selected-edge, 1px solid $border-inverse);
+      border-radius: inherit;
+      corner-shape: inherit;
+      content: "";
+      inset: 0;
+      pointer-events: none;
+    }
+
+    // Inside the focus ring, so both are seen.
+    &:focus::after {
+      inset: $ccs-focus-width;
+    }
+
+    // Every tile has a line there.
+    @media (forced-colors: active) {
+      &::after {
+        border: 2px solid Highlight;
+      }
+
+      &:not(:focus)::after {
+        inset: 1px;
+      }
+    }
+  }
+
   .#{$prefix}--tile-grid__media {
     display: flex;
     flex: 1 1 auto;

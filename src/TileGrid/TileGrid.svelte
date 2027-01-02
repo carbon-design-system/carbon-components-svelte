@@ -43,6 +43,14 @@
   export let itemToGroup = undefined;
 
   /**
+   * Set the id of the item that is open or shown elsewhere on the page,
+   * such as in a panel beside the grid. Its tile looks selected and has
+   * `aria-current="true"`. The tab stop starts on it.
+   * @type {any}
+   */
+  export let currentId = undefined;
+
+  /**
    * Specify the label of the grid. Screen readers announce it with the
    * number of tiles. Set `aria-label` instead to name it with no label
    * element.
@@ -194,8 +202,8 @@
   // Ids in the order the tiles render, which `rovingFocus` indexes.
   $: ids = groups.flatMap((group) => group.items.map((item) => itemToId(item)));
   $: keepTabStop(ids);
-  // Falls back to the first tile until one takes focus.
-  $: activeIndex = Math.max(0, ids.indexOf(activeId));
+  // Until a tile takes focus, the tab stop is the current tile or the first.
+  $: activeIndex = Math.max(0, ids.indexOf(activeId ?? currentId));
   $: labelId = `${id}-label`;
   // An unnamed group says nothing, so the grid is a group only with a name.
   $: named = Boolean(
@@ -298,6 +306,8 @@
                copies slot prop expressions into the other slots' context,
                where `group` is undefined. -->
           {@const index = group.start + i}
+          {@const isCurrent =
+            currentId !== undefined && ids[index] === currentId}
           <li
             class="bx--aspect-ratio {ratioClass} bx--tile-grid__item"
             style:--ccs-aspect-ratio={customRatioPercentage}
@@ -305,6 +315,8 @@
             <button
               type="button"
               class="bx--aspect-ratio--object bx--tile bx--tile--clickable bx--tile-grid__tile"
+              class:bx--tile--is-selected={isCurrent}
+              aria-current={isCurrent || undefined}
               tabindex={index === activeIndex ? 0 : -1}
               use:titleWhenTruncated={{
                 measure: ".bx--tile-grid__label-text",
