@@ -716,8 +716,9 @@ dialog are left alone, and so is a paste into a text field.
 ### Limits in words
 
 `fileLimitsText` says which files fit, from the props that check them, such as
-"PDF, Word or Excel, up to 25 MB each." Its text is English. Without a limit, or
-when a type has no name people know, it leaves that part out.
+"PDF, Word or Excel, up to 25 MB each." Its text is English. A locale after the
+limits, as in `fileLimitsText(limits, "de")`, is for the numbers. Without a limit,
+or when a type has no name people know, it leaves that part out.
 
 ### Programmatic input access
 
