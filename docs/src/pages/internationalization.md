@@ -67,6 +67,8 @@ const itemRangeText = (min, max, total) =>
 | `filterResultsText` on Dropdown, ComboBox, MultiSelect | `(count, locale)` |
 | `counterText` on TextInput, TextArea | `(count, max)` |
 | `formatTotalSelected` on ToolbarBatchActions | `(totalSelected, hidden, locale)` |
+| `leftOutLabel` on WordCloudChart | `(count, locale)` |
+| `othersText` on BreakdownTree | `(count, locale)` |
 
 `locale` is the one you set with [setLocaleContext](#set-the-locale-once), or the component's own. Write the numbers with it, so one function serves every language of the app. A text of `translateWithId` with a number gets it as `params.locale`.
 
