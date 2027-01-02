@@ -647,8 +647,8 @@ The stylesheets leave out what only works on a screen and print the rest.
 
 | On paper | What |
 | :--- | :--- |
-| Left out | The UI Shell, the toolbar and pagination of a table, tooltips, menus, the notification queue and skeletons |
-| In full | Closed Accordion and Disclosure items, a closed ExpandableTile, a table with a sticky header, and code in [Prose](/components/Prose), which also prints the address of each external link |
+| Left out | The UI Shell, the toolbar and pagination of a table, the buttons of a CodeSnippet, tooltips, menus, the notification queue and skeletons |
+| In full | Closed Accordion and Disclosure items, a closed ExpandableTile, a closed CodeSnippet, whose long lines wrap, a table with a sticky header, and code in [Prose](/components/Prose), which also prints the address of each external link |
 | In one piece | Table rows, tiles and notifications don't break across pages |
 
 An open modal or side panel prints. A closed item with `lazy` has no content yet, so it stays empty. To print every row and column of a table, see [Print](/components/DataTable#print).
