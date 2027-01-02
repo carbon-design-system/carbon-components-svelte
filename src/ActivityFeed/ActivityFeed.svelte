@@ -138,15 +138,19 @@
   /**
    * Specify the text of the button that goes to what came in while the user
    * was reading further up.
-   * @type {(count: number) => string}
+   * `locale` is the one of this component or of `setLocaleContext`.
+   * @type {(count: number, locale?: string) => string}
    */
-  export let jumpText = (count) => `${count} new`;
+  export let jumpText = (count, locale) =>
+    `${count.toLocaleString(locale)} new`;
 
   /**
    * Specify the text of the button that asks for earlier entries.
-   * @type {(count: number) => string}
+   * `locale` is the one of this component or of `setLocaleContext`.
+   * @type {(count: number, locale?: string) => string}
    */
-  export let earlierText = (count) => `Show ${count} earlier`;
+  export let earlierText = (count, locale) =>
+    `Show ${count.toLocaleString(locale)} earlier`;
 
   /** Specify the text of a feed without an entry */
   export let emptyText = "Nothing yet";
@@ -610,7 +614,8 @@
             type="button"
             dir="auto"
             class:bx--comment__link={true}
-            on:click={() => dispatch("earlier")}>{earlierText(earlier)}</button
+            on:click={() => dispatch("earlier")}
+            >{earlierText(earlier, context.locale)}</button
           >
         </div>
       {/if}
@@ -683,7 +688,8 @@
   {#if waitingShown.length > 0}
     <div class:bx--activity-feed__jump={true}>
       <Button kind="ghost" size="small" icon={ArrowDown} on:click={jump}
-        ><span dir="auto">{jumpText(waitingShown.length)}</span></Button
+        ><span dir="auto">{jumpText(waitingShown.length, context.locale)}</span
+        ></Button
       >
     </div>
   {/if}

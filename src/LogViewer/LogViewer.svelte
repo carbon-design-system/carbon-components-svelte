@@ -74,13 +74,15 @@
    */
   export let levelText = defaultLevelText;
 
-  /** @type {(count: number) => string} */
-  const defaultNewItemsText = (count) => `${count} new`;
+  /** @type {(count: number, locale?: string) => string} */
+  const defaultNewItemsText = (count, locale) =>
+    `${count.toLocaleString(locale)} new`;
 
   /**
    * Specify the text of the button that goes to the newest line. It shows
    * once items arrive while the reader is further up.
-   * @type {(count: number) => string}
+   * `locale` is the one of this component or of `setLocaleContext`.
+   * @type {(count: number, locale?: string) => string}
    */
   export let newItemsText = defaultNewItemsText;
 
@@ -183,13 +185,14 @@
    */
   export let lineDescription = defaultLineDescription;
 
-  /** @type {(count: number) => string} */
-  const defaultCopiedText = (count) =>
-    count === 1 ? "1 entry copied" : `${count} entries copied`;
+  /** @type {(count: number, locale?: string) => string} */
+  const defaultCopiedText = (count, locale) =>
+    `${count.toLocaleString(locale)} ${count === 1 ? "entry" : "entries"} copied`;
 
   /**
    * Specify what screen readers say when the marked items are copied.
-   * @type {(count: number) => string}
+   * `locale` is the one of this component or of `setLocaleContext`.
+   * @type {(count: number, locale?: string) => string}
    */
   export let copiedText = defaultCopiedText;
 
@@ -1041,7 +1044,7 @@
     }
     event.preventDefault();
     clipboardData.setData("text/plain", getText());
-    announcer.announce(copiedText(selectedItems.length));
+    announcer.announce(copiedText(selectedItems.length, effectiveLocale));
   }
 
   /**
@@ -1315,7 +1318,7 @@
       icon={ArrowDown}
       on:click={goToEnd}
     >
-      {newItemsText(newCount)}
+      {newItemsText(newCount, effectiveLocale)}
     </Button>
   {/if}
 </div>

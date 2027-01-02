@@ -34,16 +34,20 @@
    */
   export let field = null;
 
-  /** @type {(position: number, count: number) => string} */
-  const defaultMatchesText = (position, count) => {
+  /** @type {(position: number, count: number, locale?: string) => string} */
+  const defaultMatchesText = (position, count, locale) => {
     if (count === 0) return "No matches";
-    if (position > 0) return `${position} of ${count}`;
-    return count === 1 ? "1 match" : `${count} matches`;
+    if (position > 0)
+      return `${position.toLocaleString(locale)} of ${count.toLocaleString(locale)}`;
+    return count === 1
+      ? `${count.toLocaleString(locale)} match`
+      : `${count.toLocaleString(locale)} matches`;
   };
 
   /**
    * Specify the text of the count, which screen readers say when it changes.
-   * @type {(position: number, count: number) => string}
+   * `locale` is the one of `setLocaleContext`.
+   * @type {(position: number, count: number, locale?: string) => string}
    */
   export let matchesText = defaultMatchesText;
 
@@ -67,8 +71,10 @@
   import { getIconContext } from "../utils/icon-context.js";
   import { useId } from "../utils/id-scope.js";
   import { isImeComposition } from "../utils/ime-composition.js";
+  import { getLocaleContext } from "../utils/locale-context.js";
   import { normalizeSearchSize } from "../utils/size-aliases.js";
 
+  const localeContext = getLocaleContext();
   const { ChevronDown = BuiltinChevronDown, ChevronUp = BuiltinChevronUp } =
     getIconContext();
 
@@ -88,7 +94,10 @@
   if (!inBar) provideNoActionBar(barSize);
 
   $: disabled = !count;
-  $: text = count === undefined ? "" : matchesText(position, count);
+  $: text =
+    count === undefined
+      ? ""
+      : matchesText(position, count, $localeContext.locale);
   $: attach(field);
 
   /** @param {"previous" | "next"} direction */

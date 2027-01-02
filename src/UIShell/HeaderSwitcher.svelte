@@ -161,9 +161,10 @@
   /**
    * Build the header above the items that have no group, in a list with a
    * search field.
-   * @type {(count: number) => string}
+   * `locale` is the one of `setLocaleContext`.
+   * @type {(count: number, locale?: string) => string}
    */
-  export let allText = (count) => `All ${count}`;
+  export let allText = (count, locale) => `All ${count.toLocaleString(locale)}`;
 
   /**
    * Build the line above the items when `search` offers similar ones only.
@@ -230,6 +231,8 @@
   const fallbackId = useId("header-switcher");
   $: resultsText = (/** @type {number} */ count) =>
     filterResultsText(count, $localeContext.locale);
+  $: ungroupedText = (/** @type {number} */ count) =>
+    allText(count, $localeContext.locale);
   $: menuId = `${id ?? fallbackId}-menu`;
 
   const sideNav = getContext("carbon:SideNav");
@@ -536,7 +539,7 @@
             {searchLabelText}
             {clearSearchText}
             {recentText}
-            {allText}
+            allText={ungroupedText}
             {similarText}
             {noResultsText}
             filterResultsText={resultsText}
@@ -583,7 +586,7 @@
             {searchLabelText}
             {clearSearchText}
             {recentText}
-            {allText}
+            allText={ungroupedText}
             {similarText}
             {noResultsText}
             filterResultsText={resultsText}

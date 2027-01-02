@@ -67,8 +67,8 @@
     {
       "component": "ActivityFeed",
       "prop": "earlierText",
-      "type": "(count: number) => string",
-      "default": "(count) => `Show ${count} earlier`",
+      "type": "(count: number, locale?: string) => string",
+      "default": "(count, locale) => `Show ${count.toLocaleString(locale)} earlier`",
       "defaultKind": "function"
     },
     {
@@ -116,8 +116,8 @@
     {
       "component": "ActivityFeed",
       "prop": "jumpText",
-      "type": "(count: number) => string",
-      "default": "(count) => `${count} new`",
+      "type": "(count: number, locale?: string) => string",
+      "default": "(count, locale) => `${count.toLocaleString(locale)} new`",
       "defaultKind": "function"
     },
     {
@@ -326,8 +326,8 @@
     {
       "component": "Board",
       "prop": "countText",
-      "type": "(count: number, limit: number | undefined) => string",
-      "default": "(count, limit) => limit === undefined ? `${count}` : `${count} of ${limit}`",
+      "type": "(count: number, limit: number | undefined, locale?: string) => string",
+      "default": "(count, limit, locale) => limit === undefined\n  ? count.toLocaleString(locale)\n  : `${count.toLocaleString(locale)} of ${limit.toLocaleString(locale)}`",
       "defaultKind": "function"
     },
     {
@@ -361,8 +361,8 @@
     {
       "component": "Board",
       "prop": "movedText",
-      "type": "(name: string, column: string, position: number, total: number) => string",
-      "default": "(name, column, position, total) => `${name} moved to ${column}, ${position} of ${total}`",
+      "type": "(name: string, column: string, position: number, total: number, locale?: string) => string",
+      "default": "(name, column, position, total, locale) => `${name} moved to ${column}, ${position.toLocaleString(locale)} of ${total.toLocaleString(locale)}`",
       "defaultKind": "function"
     },
     {
@@ -802,8 +802,8 @@
     {
       "component": "ChatSteps",
       "prop": "durationText",
-      "type": "(duration: number) => string",
-      "default": "(duration) => {\n  if (duration < 950) return \"< 1 s\";\n  const seconds = Math.round(duration / 1000);\n  return seconds < 60\n    ? `${seconds} s`\n    : `${Math.floor(seconds / 60)} min ${seconds % 60} s`;\n}",
+      "type": "(duration: number, locale?: string) => string",
+      "default": "(duration, locale) => {\n  if (duration < 950) return `< ${(1).toLocaleString(locale)} s`;\n  const seconds = Math.round(duration / 1000);\n  return seconds < 60\n    ? `${seconds.toLocaleString(locale)} s`\n    : `${Math.floor(seconds / 60).toLocaleString(locale)} min ${(seconds % 60).toLocaleString(locale)} s`;\n}",
       "defaultKind": "function"
     },
     {
@@ -816,15 +816,15 @@
     {
       "component": "ChatSteps",
       "prop": "groupText",
-      "type": "(group: string, count: number) => string",
-      "default": "(group, count) => `${group} (${count})`",
+      "type": "(group: string, count: number, locale?: string) => string",
+      "default": "(group, count, locale) => `${group} (${count.toLocaleString(locale)})`",
       "defaultKind": "function"
     },
     {
       "component": "ChatSteps",
       "prop": "showMoreText",
-      "type": "(count: number) => string",
-      "default": "(count) => `Show ${count} more`",
+      "type": "(count: number, locale?: string) => string",
+      "default": "(count, locale) => `Show ${count.toLocaleString(locale)} more`",
       "defaultKind": "function"
     },
     {
@@ -837,8 +837,8 @@
     {
       "component": "ChatSteps",
       "prop": "summaryText",
-      "type": "(summary: { count: number, failed: number, duration: number | undefined }) => string",
-      "default": "({ count, failed, duration }) => `${count} ${count === 1 ? \"step\" : \"steps\"}${\n  duration === undefined ? \"\" : ` in ${durationText(duration)}`\n}${failed > 0 ? `, ${failed} failed` : \"\"}`",
+      "type": "(summary: { count: number, failed: number, duration: number | undefined }, locale?: string) => string",
+      "default": "({ count, failed, duration }, locale) => `${count.toLocaleString(locale)} ${count === 1 ? \"step\" : \"steps\"}${\n  duration === undefined ? \"\" : ` in ${durationText(duration, locale)}`\n}${failed > 0 ? `, ${failed.toLocaleString(locale)} failed` : \"\"}`",
       "defaultKind": "function"
     },
     {
@@ -907,8 +907,8 @@
     {
       "component": "ChatVersions",
       "prop": "statusText",
-      "type": "(page: number, count: number) => string",
-      "default": "(page, count) => `${page} of ${count}`",
+      "type": "(page: number, count: number, locale?: string) => string",
+      "default": "(page, count, locale) => `${page.toLocaleString(locale)} of ${count.toLocaleString(locale)}`",
       "defaultKind": "function"
     },
     {
@@ -1243,8 +1243,8 @@
     {
       "component": "CodeFind",
       "prop": "matchesText",
-      "type": "(position: number, count: number) => string",
-      "default": "(position, count) => count === 0 ? \"No matches\" : `${position} of ${count}`",
+      "type": "(position: number, count: number, locale?: string) => string",
+      "default": "(position, count, locale) => count === 0\n  ? \"No matches\"\n  : `${position.toLocaleString(locale)} of ${count.toLocaleString(locale)}`",
       "defaultKind": "function"
     },
     {
@@ -1278,8 +1278,8 @@
     {
       "component": "CodeFind",
       "prop": "replacedText",
-      "type": "(count: number) => string",
-      "default": "(count) => `${count} replaced`",
+      "type": "(count: number, locale?: string) => string",
+      "default": "(count, locale) => `${count.toLocaleString(locale)} replaced`",
       "defaultKind": "function"
     },
     {
@@ -1313,8 +1313,8 @@
     {
       "component": "CodeHint",
       "prop": "resultsText",
-      "type": "(count: number) => string",
-      "default": "(count) => count === 1 ? \"1 suggestion\" : `${count} suggestions`",
+      "type": "(count: number, locale?: string) => string",
+      "default": "(count, locale) => `${count.toLocaleString(locale)} ${count === 1 ? \"suggestion\" : \"suggestions\"}`",
       "defaultKind": "function"
     },
     {
@@ -2314,8 +2314,8 @@
     {
       "component": "DataTable",
       "prop": "printPartText",
-      "type": "(part: number, total: number) => string",
-      "default": "(part, total) => `Part ${part} of ${total}`",
+      "type": "(part: number, total: number, locale?: string) => string",
+      "default": "(part, total, locale) => `Part ${part.toLocaleString(locale)} of ${total.toLocaleString(locale)}`",
       "defaultKind": "function"
     },
     {
@@ -2797,8 +2797,8 @@
     {
       "component": "DiffViewer",
       "prop": "foldText",
-      "type": "(count: number) => string",
-      "default": "(count) => `${count} unchanged lines`",
+      "type": "(count: number, locale?: string) => string",
+      "default": "(count, locale) => `${count.toLocaleString(locale)} unchanged lines`",
       "defaultKind": "function"
     },
     {
@@ -3525,15 +3525,15 @@
     {
       "component": "FileUploaderDropContainer",
       "prop": "dropRefusedText",
-      "type": "(refused: number, count: number) => string",
-      "default": "(refused, count) => {\n  if (count === 1) return \"It can't be added\";\n  return refused === count\n    ? \"None of them can be added\"\n    : `${refused} of them can't be added`;\n}",
+      "type": "(refused: number, count: number, locale?: string) => string",
+      "default": "(refused, count, locale) => {\n  if (count === 1) return \"It can't be added\";\n  return refused === count\n    ? \"None of them can be added\"\n    : `${refused.toLocaleString(locale)} of them can't be added`;\n}",
       "defaultKind": "function"
     },
     {
       "component": "FileUploaderDropContainer",
       "prop": "dropText",
-      "type": "(count: number, place: string | undefined) => string",
-      "default": "(count, place) => {\n  const files =\n    count === 0 ? \"files\" : `${count} ${count === 1 ? \"file\" : \"files\"}`;\n  return place ? `Add ${files} to ${place}` : `Add ${files}`;\n}",
+      "type": "(count: number, place: string | undefined, locale?: string) => string",
+      "default": "(count, place, locale) => {\n  const files =\n    count === 0\n      ? \"files\"\n      : `${count.toLocaleString(locale)} ${count === 1 ? \"file\" : \"files\"}`;\n  return place ? `Add ${files} to ${place}` : `Add ${files}`;\n}",
       "defaultKind": "function"
     },
     {
@@ -3574,15 +3574,15 @@
     {
       "component": "FileUploaderRejections",
       "prop": "showMoreText",
-      "type": "(count: number) => string",
-      "default": "(count) => `Show all ${count}`",
+      "type": "(count: number, locale?: string) => string",
+      "default": "(count, locale) => `Show all ${count.toLocaleString(locale)}`",
       "defaultKind": "function"
     },
     {
       "component": "FileUploaderRejections",
       "prop": "titleText",
-      "type": "(rejected: number, added: number) => string",
-      "default": "(rejected, added) => {\n  const total = rejected + added;\n  const files = total === 1 ? \"File\" : `${total} files`;\n  return added > 0\n    ? `${rejected} of ${files} not added`\n    : `${files} not added`;\n}",
+      "type": "(rejected: number, added: number, locale?: string) => string",
+      "default": "(rejected, added, locale) => {\n  const total = rejected + added;\n  const files =\n    total === 1 ? \"File\" : `${total.toLocaleString(locale)} files`;\n  return added > 0\n    ? `${rejected.toLocaleString(locale)} of ${files} not added`\n    : `${files} not added`;\n}",
       "defaultKind": "function"
     },
     {
@@ -3798,8 +3798,8 @@
     {
       "component": "HeaderSwitcher",
       "prop": "allText",
-      "type": "(count: number) => string",
-      "default": "(count) => `All ${count}`",
+      "type": "(count: number, locale?: string) => string",
+      "default": "(count, locale) => `All ${count.toLocaleString(locale)}`",
       "defaultKind": "function"
     },
     {
@@ -4372,8 +4372,8 @@
     {
       "component": "LogViewer",
       "prop": "copiedText",
-      "type": "(count: number) => string",
-      "default": "(count) => count === 1 ? \"1 entry copied\" : `${count} entries copied`",
+      "type": "(count: number, locale?: string) => string",
+      "default": "(count, locale) => `${count.toLocaleString(locale)} ${count === 1 ? \"entry\" : \"entries\"} copied`",
       "defaultKind": "function"
     },
     {
@@ -4407,8 +4407,8 @@
     {
       "component": "LogViewer",
       "prop": "newItemsText",
-      "type": "(count: number) => string",
-      "default": "(count) => `${count} new`",
+      "type": "(count: number, locale?: string) => string",
+      "default": "(count, locale) => `${count.toLocaleString(locale)} new`",
       "defaultKind": "function"
     },
     {
@@ -4484,8 +4484,8 @@
     {
       "component": "Mentions",
       "prop": "resultsText",
-      "type": "(count: number, trigger: string) => string",
-      "default": "(count) => count === 1\n  ? \"1 suggestion available\"\n  : `${count} suggestions available`",
+      "type": "(count: number, trigger: string, locale?: string) => string",
+      "default": "(count, _trigger, locale) => `${count.toLocaleString(locale)} ${count === 1 ? \"suggestion\" : \"suggestions\"} available`",
       "defaultKind": "function"
     },
     {
@@ -4554,15 +4554,15 @@
     {
       "component": "MergeView",
       "prop": "conflictText",
-      "type": "(number: number, total: number) => string",
-      "default": "(number, total) => `Conflict ${number} of ${total}`",
+      "type": "(number: number, total: number, locale?: string) => string",
+      "default": "(number, total, locale) => `Conflict ${number.toLocaleString(locale)} of ${total.toLocaleString(locale)}`",
       "defaultKind": "function"
     },
     {
       "component": "MergeView",
       "prop": "countText",
-      "type": "(open: number, total: number) => string",
-      "default": "(open, total) => {\n  if (total === 0) return \"No conflicts\";\n  if (open > 0) return `${open} of ${total} open`;\n  return total === 1\n    ? \"1 conflict resolved\"\n    : `All ${total} conflicts resolved`;\n}",
+      "type": "(open: number, total: number, locale?: string) => string",
+      "default": "(open, total, locale) => {\n  if (total === 0) return \"No conflicts\";\n  if (open > 0)\n    return `${open.toLocaleString(locale)} of ${total.toLocaleString(locale)} open`;\n  const count = total.toLocaleString(locale);\n  return total === 1\n    ? `${count} conflict resolved`\n    : `All ${count} conflicts resolved`;\n}",
       "defaultKind": "function"
     },
     {
@@ -4575,8 +4575,8 @@
     {
       "component": "MergeView",
       "prop": "foldText",
-      "type": "(count: number) => string",
-      "default": "(count) => `${count} unchanged lines`",
+      "type": "(count: number, locale?: string) => string",
+      "default": "(count, locale) => `${count.toLocaleString(locale)} unchanged lines`",
       "defaultKind": "function"
     },
     {
@@ -4596,8 +4596,8 @@
     {
       "component": "MergeView",
       "prop": "moreText",
-      "type": "(count: number) => string",
-      "default": "(count) => `${count} more lines`",
+      "type": "(count: number, locale?: string) => string",
+      "default": "(count, locale) => `${count.toLocaleString(locale)} more lines`",
       "defaultKind": "function"
     },
     {
@@ -4624,8 +4624,8 @@
     {
       "component": "MergeView",
       "prop": "removedText",
-      "type": "(count: number) => string",
-      "default": "(count) => `${count} ${count === 1 ? \"line\" : \"lines\"} removed`",
+      "type": "(count: number, locale?: string) => string",
+      "default": "(count, locale) => `${count.toLocaleString(locale)} ${count === 1 ? \"line\" : \"lines\"} removed`",
       "defaultKind": "function"
     },
     {
@@ -5863,8 +5863,8 @@
     {
       "component": "PromptInput",
       "prop": "overLimitDescription",
-      "type": "(count: number, max: number) => string",
-      "default": "(count, max) => `${count} of ${max} characters. Shorten the message to send it.`",
+      "type": "(count: number, max: number, locale?: string) => string",
+      "default": "(count, max, locale) => `${count.toLocaleString(locale)} of ${max.toLocaleString(locale)} characters. Shorten the message to send it.`",
       "defaultKind": "function"
     },
     {
@@ -6318,8 +6318,8 @@
     {
       "component": "SearchMatches",
       "prop": "matchesText",
-      "type": "(position: number, count: number) => string",
-      "default": "(position, count) => {\n  if (count === 0) return \"No matches\";\n  if (position > 0) return `${position} of ${count}`;\n  return count === 1 ? \"1 match\" : `${count} matches`;\n}",
+      "type": "(position: number, count: number, locale?: string) => string",
+      "default": "(position, count, locale) => {\n  if (count === 0) return \"No matches\";\n  if (position > 0)\n    return `${position.toLocaleString(locale)} of ${count.toLocaleString(locale)}`;\n  return count === 1\n    ? `${count.toLocaleString(locale)} match`\n    : `${count.toLocaleString(locale)} matches`;\n}",
       "defaultKind": "function"
     },
     {
@@ -6556,8 +6556,8 @@
     {
       "component": "ShellBanner",
       "prop": "moreText",
-      "type": "(count: number, expanded: boolean) => string",
-      "default": "(count, expanded) => expanded ? \"Show one\" : `${count} more`",
+      "type": "(count: number, expanded: boolean, locale?: string) => string",
+      "default": "(count, expanded, locale) => expanded ? \"Show one\" : `${count.toLocaleString(locale)} more`",
       "defaultKind": "function"
     },
     {
@@ -6640,8 +6640,8 @@
     {
       "component": "SideNavFilter",
       "prop": "filterResultsText",
-      "type": "(count: number) => string",
-      "default": "function filterResultsText(count) {\n  if (count === 0) return \"No pages\";\n  return count === 1 ? \"1 page\" : `${count} pages`;\n}",
+      "type": "(count: number, locale?: string) => string",
+      "default": "function filterResultsText(count, locale) {\n  if (count === 0) return \"No pages\";\n  return `${count.toLocaleString(locale)} ${count === 1 ? \"page\" : \"pages\"}`;\n}",
       "defaultKind": "function"
     },
     {
@@ -8264,8 +8264,8 @@
     {
       "component": "TreeView",
       "prop": "levelsAboveText",
-      "type": "(count: number) => string",
-      "default": "(count) => `${count} ${count === 1 ? \"level\" : \"levels\"} above`",
+      "type": "(count: number, locale?: string) => string",
+      "default": "(count, locale) => `${count.toLocaleString(locale)} ${count === 1 ? \"level\" : \"levels\"} above`",
       "defaultKind": "function"
     },
     {
@@ -8376,8 +8376,8 @@
     {
       "component": "UploadList",
       "prop": "activeText",
-      "type": "(count: number) => string",
-      "default": "(count) => `${count} on the way`",
+      "type": "(count: number, locale?: string) => string",
+      "default": "(count, locale) => `${count.toLocaleString(locale)} on the way`",
       "defaultKind": "function"
     },
     {
@@ -8404,15 +8404,15 @@
     {
       "component": "UploadList",
       "prop": "completeToggleText",
-      "type": "(count: number, expanded: boolean) => string",
-      "default": "(count, expanded) => `${expanded ? \"Hide\" : \"Show\"} ${count === 1 ? \"the uploaded file\" : `the ${count} uploaded files`}`",
+      "type": "(count: number, expanded: boolean, locale?: string) => string",
+      "default": "(count, expanded, locale) => `${expanded ? \"Hide\" : \"Show\"} ${count === 1 ? \"the uploaded file\" : `the ${count.toLocaleString(locale)} uploaded files`}`",
       "defaultKind": "function"
     },
     {
       "component": "UploadList",
       "prop": "failedText",
-      "type": "(count: number) => string",
-      "default": "(count) => `${count} ${count === 1 ? \"file needs\" : \"files need\"} your attention`",
+      "type": "(count: number, locale?: string) => string",
+      "default": "(count, locale) => `${count.toLocaleString(locale)} ${count === 1 ? \"file needs\" : \"files need\"} your attention`",
       "defaultKind": "function"
     },
     {
@@ -8432,8 +8432,8 @@
     {
       "component": "UploadList",
       "prop": "moreText",
-      "type": "(count: number) => string",
-      "default": "(count) => `and ${count} more`",
+      "type": "(count: number, locale?: string) => string",
+      "default": "(count, locale) => `and ${count.toLocaleString(locale)} more`",
       "defaultKind": "function"
     },
     {
@@ -8467,8 +8467,8 @@
     {
       "component": "UploadList",
       "prop": "progressText",
-      "type": "(sent: string, total: string, secondsLeft: number | undefined) => string",
-      "default": "(sent, total, secondsLeft) => `${sent} of ${total}${secondsLeft === undefined ? \"\" : `, ${timeLeftText(secondsLeft)}`}`",
+      "type": "(sent: string, total: string, secondsLeft: number | undefined, locale?: string) => string",
+      "default": "(sent, total, secondsLeft, locale) => `${sent} of ${total}${secondsLeft === undefined ? \"\" : `, ${timeLeftText(secondsLeft, locale)}`}`",
       "defaultKind": "function"
     },
     {
@@ -8488,8 +8488,8 @@
     {
       "component": "UploadList",
       "prop": "retryAllText",
-      "type": "(count: number) => string",
-      "default": "(count) => `Try ${count} files again`",
+      "type": "(count: number, locale?: string) => string",
+      "default": "(count, locale) => `Try ${count.toLocaleString(locale)} files again`",
       "defaultKind": "function"
     },
     {
@@ -8502,8 +8502,8 @@
     {
       "component": "UploadList",
       "prop": "titleText",
-      "type": "(complete: number, total: number) => string",
-      "default": "(complete, total) => `${complete === total ? \"\" : `${complete} of `}${total} ${total === 1 ? \"file\" : \"files\"} uploaded`",
+      "type": "(complete: number, total: number, locale?: string) => string",
+      "default": "(complete, total, locale) => `${complete === total ? \"\" : `${complete.toLocaleString(locale)} of `}${total.toLocaleString(locale)} ${total === 1 ? \"file\" : \"files\"} uploaded`",
       "defaultKind": "function"
     },
     {

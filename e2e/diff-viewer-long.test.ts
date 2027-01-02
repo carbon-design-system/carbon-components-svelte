@@ -147,7 +147,7 @@ test("a fold that makes the diff long moves nothing in view", async ({
   await page.setViewportSize({ width: 900, height: 800 });
   await page.goto("/diff-viewer-long.html?short&wrap");
   await expect(lineOf(page, 90)).toHaveCount(1);
-  const fold = boxOf(page).getByRole("button", { name: "7969 unchanged" });
+  const fold = boxOf(page).getByRole("button", { name: "7,969 unchanged" });
   await fold.evaluate((node) => node.scrollIntoView({ block: "center" }));
   await nextFrames(page);
   const { row, y } = await readTop(page);

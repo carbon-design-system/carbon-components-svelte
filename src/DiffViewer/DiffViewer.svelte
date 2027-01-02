@@ -136,12 +136,14 @@
    */
   export let countText = undefined;
 
-  /** @type {(count: number) => string} */
-  const defaultFoldText = (count) => `${count} unchanged lines`;
+  /** @type {(count: number, locale?: string) => string} */
+  const defaultFoldText = (count, locale) =>
+    `${count.toLocaleString(locale)} unchanged lines`;
 
   /**
    * Specify the text of the button that shows folded lines.
-   * @type {(count: number) => string}
+   * `locale` is the one of `setLocaleContext`.
+   * @type {(count: number, locale?: string) => string}
    */
   export let foldText = defaultFoldText;
 
@@ -182,6 +184,7 @@
   import { toCssLength } from "../utils/css-length.js";
   import { getIconContext } from "../utils/icon-context.js";
   import { useId } from "../utils/id-scope.js";
+  import { getLocaleContext } from "../utils/locale-context.js";
   import { scrollBelow, uncoverFocus } from "../utils/scroll-below.js";
   import { stickyContainer } from "../utils/sticky-stack.js";
   import { sticky } from "../utils/sticky.js";
@@ -199,6 +202,7 @@
   import { createDiffWindow } from "./diff-window.js";
   import { selectSide } from "./select-side.js";
 
+  const localeContext = getLocaleContext();
   const {
     ArrowDown = BuiltinArrowDown,
     ArrowUp = BuiltinArrowUp,
@@ -606,7 +610,12 @@
                     on:click={() => openFold(part.fold)}
                   >
                     <RowExpand />
-                    <span dir="auto">{foldText(part.fold.rows.length)}</span>
+                    <span dir="auto"
+                      >{foldText(
+                        part.fold.rows.length,
+                        $localeContext.locale,
+                      )}</span
+                    >
                     {#if part.fold.scope}
                       <span
                         use:titleWhenTruncated

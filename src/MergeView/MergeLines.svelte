@@ -36,7 +36,7 @@
   /**
    * The text of the button that shows the rest of a long run. Without it, all
    * lines show.
-   * @type {undefined | ((count: number) => string)}
+   * @type {undefined | ((count: number, locale?: string) => string)}
    */
   export let moreText = undefined;
 
@@ -45,9 +45,11 @@
   import BuiltinRowExpand from "../icons/RowExpand.svelte";
   import { diffInline } from "../utils/diff-lines.js";
   import { getIconContext } from "../utils/icon-context.js";
+  import { getLocaleContext } from "../utils/locale-context.js";
   import { titleWhenTruncated } from "../utils/title-when-truncated.js";
   import { isSameLines } from "./merge-texts.js";
 
+  const localeContext = getLocaleContext();
   const { RowExpand = BuiltinRowExpand } = getIconContext();
 
   /** The next version stands below it, so a long run shows its start. */
@@ -149,6 +151,8 @@
 {#if moreText && count < lines.length}
   <button type="button" class:bx--diff-viewer__fold={true} on:click={showAll}>
     <RowExpand />
-    <span dir="auto">{moreText(lines.length - count)}</span>
+    <span dir="auto"
+      >{moreText(lines.length - count, $localeContext.locale)}</span
+    >
   </button>
 {/if}

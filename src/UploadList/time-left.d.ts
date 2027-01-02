@@ -6,4 +6,4 @@ export function createTimeLeft(now?: () => number): {
 };
 
 /** The time in words, rounded, such as "about 3 minutes left". */
-export function timeLeftText(seconds: number): string;
+export function timeLeftText(seconds: number, locale?: string): string;

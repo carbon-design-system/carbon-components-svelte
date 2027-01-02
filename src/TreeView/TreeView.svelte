@@ -785,10 +785,11 @@
 
   /**
    * Specify the text for the parents that `stickyParents` has no room for
-   * @type {(count: number) => string}
+   * `locale` is the one of `setLocaleContext`.
+   * @type {(count: number, locale?: string) => string}
    */
-  export let levelsAboveText = (count) =>
-    `${count} ${count === 1 ? "level" : "levels"} above`;
+  export let levelsAboveText = (count, locale) =>
+    `${count.toLocaleString(locale)} ${count === 1 ? "level" : "levels"} above`;
 
   /**
    * Reference to the scrollable container when `virtualize` is enabled.
@@ -4594,7 +4595,9 @@
     {#if sticky && sticky.lines > 0}
       <TreeViewStickyParents
         rows={sticky.rows}
-        hiddenText={sticky.hidden > 0 ? levelsAboveText(sticky.hidden) : ""}
+        hiddenText={sticky.hidden > 0
+          ? levelsAboveText(sticky.hidden, $localeContext.locale)
+          : ""}
         hiddenParent={cachedNodeMap?.get(sticky.rows[0].parentId)}
         itemHeight={virtualConfig.itemHeight}
         show={showStickyParent}

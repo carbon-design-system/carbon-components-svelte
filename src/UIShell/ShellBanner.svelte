@@ -54,11 +54,12 @@
 
   /**
    * Specify the text of the button that shows the other banners of `items`.
-   * `count` is how many there are.
-   * @type {(count: number, expanded: boolean) => string}
+   * `count` is how many there are, and `locale` is the one of
+   * `setLocaleContext`.
+   * @type {(count: number, expanded: boolean, locale?: string) => string}
    */
-  export let moreText = (count, expanded) =>
-    expanded ? "Show one" : `${count} more`;
+  export let moreText = (count, expanded, locale) =>
+    expanded ? "Show one" : `${count.toLocaleString(locale)} more`;
 
   /**
    * Specify where the banner sits. `"above-header"` is fixed to the top of
@@ -151,6 +152,7 @@
   import { durationToken } from "../utils/duration-token.js";
   import { returnFocus } from "../utils/focus.js";
   import { useId } from "../utils/id-scope.js";
+  import { getLocaleContext } from "../utils/locale-context.js";
   import { observeResize } from "../utils/shared-observer.js";
   import { sticky as stickyAction } from "../utils/sticky.js";
   import { addPooledListener } from "../utils/window-listener-pool.js";
@@ -158,6 +160,7 @@
   import { getNavStores } from "./nav-store.js";
   import { orderBanners } from "./shell-banner-items.js";
 
+  const localeContext = getLocaleContext();
   const { shellOffset, contained } = getNavStores();
   const dispatch = createEventDispatcher();
   const owner = useId("shell-banner-owner");
@@ -529,7 +532,11 @@
                   aria-expanded={expanded}
                   on:click={() => (expanded = !expanded)}
                 >
-                  {moreText(openRows.length - 1, expanded)}
+                  {moreText(
+                    openRows.length - 1,
+                    expanded,
+                    $localeContext.locale,
+                  )}
                 </NotificationActionButton>
               {/if}
               <slot name="actions" {item} />

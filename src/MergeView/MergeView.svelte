@@ -65,57 +65,66 @@
    */
   export let contextLines = 3;
 
-  /** @type {(open: number, total: number) => string} */
-  const defaultCountText = (open, total) => {
+  /** @type {(open: number, total: number, locale?: string) => string} */
+  const defaultCountText = (open, total, locale) => {
     if (total === 0) return "No conflicts";
-    if (open > 0) return `${open} of ${total} open`;
+    if (open > 0)
+      return `${open.toLocaleString(locale)} of ${total.toLocaleString(locale)} open`;
+    const count = total.toLocaleString(locale);
     return total === 1
-      ? "1 conflict resolved"
-      : `All ${total} conflicts resolved`;
+      ? `${count} conflict resolved`
+      : `All ${count} conflicts resolved`;
   };
 
   /**
    * Specify the text after the file's name.
-   * @type {(open: number, total: number) => string}
+   * `locale` is the one of `setLocaleContext`.
+   * @type {(open: number, total: number, locale?: string) => string}
    */
   export let countText = defaultCountText;
 
-  /** @type {(number: number, total: number) => string} */
-  const defaultConflictText = (number, total) =>
-    `Conflict ${number} of ${total}`;
+  /** @type {(number: number, total: number, locale?: string) => string} */
+  const defaultConflictText = (number, total, locale) =>
+    `Conflict ${number.toLocaleString(locale)} of ${total.toLocaleString(locale)}`;
 
   /**
    * Specify the title of a conflict.
-   * @type {(number: number, total: number) => string}
+   * `locale` is the one of `setLocaleContext`.
+   * @type {(number: number, total: number, locale?: string) => string}
    */
   export let conflictText = defaultConflictText;
 
-  /** @type {(count: number) => string} */
-  const defaultFoldText = (count) => `${count} unchanged lines`;
+  /** @type {(count: number, locale?: string) => string} */
+  const defaultFoldText = (count, locale) =>
+    `${count.toLocaleString(locale)} unchanged lines`;
 
   /**
    * Specify the text of the button that shows folded lines.
-   * @type {(count: number) => string}
+   * `locale` is the one of `setLocaleContext`.
+   * @type {(count: number, locale?: string) => string}
    */
   export let foldText = defaultFoldText;
 
-  /** @type {(count: number) => string} */
-  const defaultMoreText = (count) => `${count} more lines`;
+  /** @type {(count: number, locale?: string) => string} */
+  const defaultMoreText = (count, locale) =>
+    `${count.toLocaleString(locale)} more lines`;
 
   /**
    * Specify the text of the button that shows the rest of a long change. More
    * than 200 lines show only the first 100.
-   * @type {(count: number) => string}
+   * `locale` is the one of `setLocaleContext`.
+   * @type {(count: number, locale?: string) => string}
    */
   export let moreText = defaultMoreText;
 
-  /** @type {(count: number) => string} */
-  const defaultRemovedText = (count) =>
-    `${count} ${count === 1 ? "line" : "lines"} removed`;
+  /** @type {(count: number, locale?: string) => string} */
+  const defaultRemovedText = (count, locale) =>
+    `${count.toLocaleString(locale)} ${count === 1 ? "line" : "lines"} removed`;
 
   /**
    * Specify the text in place of lines that a version removed.
-   * @type {(count: number) => string}
+   * `locale` is the one of `setLocaleContext`.
+   * @type {(count: number, locale?: string) => string}
    */
   export let removedText = defaultRemovedText;
 
@@ -171,6 +180,7 @@
   import BuiltinRowExpand from "../icons/RowExpand.svelte";
   import { getIconContext } from "../utils/icon-context.js";
   import { useId } from "../utils/id-scope.js";
+  import { getLocaleContext } from "../utils/locale-context.js";
   import { scrollBelow, uncoverFocus } from "../utils/scroll-below.js";
   import { sticky } from "../utils/sticky.js";
   import { titleWhenTruncated } from "../utils/title-when-truncated.js";
@@ -179,6 +189,7 @@
   import { createConflictStates } from "./conflict-states.js";
   import { joinParts, mergedLines, mergeLines } from "./merge-texts.js";
 
+  const localeContext = getLocaleContext();
   const {
     ArrowDown = BuiltinArrowDown,
     ArrowUp = BuiltinArrowUp,
@@ -391,7 +402,7 @@
         </svelte:element>
       {/if}
       <span role="status" class:bx--diff-viewer__note={true}
-        >{countText(openCount, total)}</span
+        >{countText(openCount, total, $localeContext.locale)}</span
       >
     </div>
     {#if total > 0}
@@ -439,7 +450,7 @@
           choice={state.choice}
           isEditing={state.isEditing}
           texts={{
-            title: conflictText(block.number, total),
+            title: conflictText(block.number, total, $localeContext.locale),
             own: ownText,
             use: useText,
             undo: undoText,
@@ -473,7 +484,9 @@
             on:click={() => openFold(key, from + fold.head.length)}
           >
             <RowExpand />
-            <span dir="auto">{foldText(fold.hidden)}</span>
+            <span dir="auto"
+              >{foldText(fold.hidden, $localeContext.locale)}</span
+            >
           </button>
           {#if fold.tail.length > 0}
             <MergeLines
@@ -515,7 +528,9 @@
             on:click={() => (opened = { ...opened, [key]: !opened[key] })}
           >
             <RowExpand />
-            <span dir="auto">{removedText(part.base.length)}</span>
+            <span dir="auto"
+              >{removedText(part.base.length, $localeContext.locale)}</span
+            >
             <span
               dir="auto"
               class:bx--merge-view__who={true}

@@ -32,10 +32,10 @@
   /** @type {(name: string) => string} */
   export let useLabel;
 
-  /** @type {(count: number) => string} */
+  /** @type {(count: number, locale?: string) => string} */
   export let removedText;
 
-  /** @type {(count: number) => string} */
+  /** @type {(count: number, locale?: string) => string} */
   export let moreText;
 
   /** @type {(change: "added" | "removed") => string} */
@@ -46,9 +46,11 @@
   import CodeEditor from "../CodeEditor/CodeEditor.svelte";
   import { tokenizeLines } from "../DiffViewer/diff-rows.js";
   import { focusQuietly } from "../utils/focus.js";
+  import { getLocaleContext } from "../utils/locale-context.js";
   import MergeLines from "./MergeLines.svelte";
   import { linesOf } from "./merge-texts.js";
 
+  const localeContext = getLocaleContext();
   /** @type {import("svelte").EventDispatcher<{ update: Partial<Pick<import("./conflict-states.js").ConflictState, "choice" | "isEditing">> }>} */
   const dispatch = createEventDispatcher();
 
@@ -138,7 +140,7 @@
       />
     {:else if part.base.length > 0}
       <p class:bx--merge-view__removed={true}>
-        {removedText(part.base.length)}
+        {removedText(part.base.length, $localeContext.locale)}
       </p>
     {/if}
   {:else}
@@ -195,7 +197,7 @@
         />
       {:else}
         <p class:bx--merge-view__removed={true}>
-          {removedText(part.base.length)}
+          {removedText(part.base.length, $localeContext.locale)}
         </p>
       {/if}
     {/each}

@@ -113,24 +113,27 @@
    * Specify the text while files hang over the area, if it wraps content or
    * takes the whole window. Some browsers don't tell the number, which is
    * then 0. `place` is the `labelText` of an area that wraps content.
-   * @type {(count: number, place: string | undefined) => string}
+   * `locale` is the one of `setLocaleContext`.
+   * @type {(count: number, place: string | undefined, locale?: string) => string}
    */
-  export let dropText = (count, place) => {
+  export let dropText = (count, place, locale) => {
     const files =
-      count === 0 ? "files" : `${count} ${count === 1 ? "file" : "files"}`;
+      count === 0
+        ? "files"
+        : `${count.toLocaleString(locale)} ${count === 1 ? "file" : "files"}`;
     return place ? `Add ${files} to ${place}` : `Add ${files}`;
   };
 
   /**
    * Specify the text below it when the types or the number show that some
-   * files don't fit.
-   * @type {(refused: number, count: number) => string}
+   * files don't fit. `locale` is the one of `setLocaleContext`.
+   * @type {(refused: number, count: number, locale?: string) => string}
    */
-  export let dropRefusedText = (refused, count) => {
+  export let dropRefusedText = (refused, count, locale) => {
     if (count === 1) return "It can't be added";
     return refused === count
       ? "None of them can be added"
-      : `${refused} of them can't be added`;
+      : `${refused.toLocaleString(locale)} of them can't be added`;
   };
 
   /** Specify the `role` attribute of the drop container */
@@ -186,6 +189,7 @@
   import { fieldsetDisabled } from "../utils/fieldset-disabled.js";
   import { formReset } from "../utils/form-reset.js";
   import { useId } from "../utils/id-scope.js";
+  import { getLocaleContext } from "../utils/locale-context.js";
   import { readDroppedFolders } from "../utils/read-dropped-folders.js";
   import { syncInputFiles } from "../utils/sync-input-files.js";
   import { tabindexAttribute } from "../utils/tabindex.js";
@@ -194,6 +198,7 @@
   import { fileDropArea } from "./file-drop-area.js";
   import { isRefusedType } from "./file-types.js";
 
+  const localeContext = getLocaleContext();
   // A disabled `<fieldset>` around the component disables it too.
   let inDisabledFieldset = false;
   $: effectiveDisabled = disabled || inDisabledFieldset;
@@ -233,8 +238,11 @@
     const capacity = multiple ? (maxFiles ?? Infinity) - files.length : 1;
     const refused = items.length - Math.min(fitting, capacity);
     hovering = {
-      text: dropText(items.length, place),
-      refusedText: refused > 0 ? dropRefusedText(refused, items.length) : "",
+      text: dropText(items.length, place, $localeContext.locale),
+      refusedText:
+        refused > 0
+          ? dropRefusedText(refused, items.length, $localeContext.locale)
+          : "",
     };
     status.announce(
       [hovering.text, hovering.refusedText].filter(Boolean).join(". "),

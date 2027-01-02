@@ -604,9 +604,11 @@
 
   /**
    * Override the text that names a part of a wide table on paper.
-   * @type {(part: number, total: number) => string}
+   * `locale` is the one of this component or of `setLocaleContext`.
+   * @type {(part: number, total: number, locale?: string) => string}
    */
-  export let printPartText = (part, total) => `Part ${part} of ${total}`;
+  export let printPartText = (part, total, locale) =>
+    `Part ${part.toLocaleString(locale)} of ${total.toLocaleString(locale)}`;
 
   /**
    * Specify a name attribute for the input elements
@@ -2124,7 +2126,7 @@
       title: options.title ?? title,
       about: options.about ?? "",
       wide: options.wide ?? "split",
-      partText: printPartText,
+      partText: (part, total) => printPartText(part, total, effectiveLocale),
       columns: columns.map((header) => ({
         label: header.group ? headerText(header) : String(header.value ?? ""),
         width: header.print ?? 104,

@@ -31,9 +31,11 @@
 
   /**
    * Specify the text between the buttons.
-   * @type {(page: number, count: number) => string}
+   * `locale` is the one of `setLocaleContext`.
+   * @type {(page: number, count: number, locale?: string) => string}
    */
-  export let statusText = (page, count) => `${page} of ${count}`;
+  export let statusText = (page, count, locale) =>
+    `${page.toLocaleString(locale)} of ${count.toLocaleString(locale)}`;
 
   import { createEventDispatcher, getContext } from "svelte";
   import ActionBarButton from "../ActionBar/ActionBarButton.svelte";
@@ -42,8 +44,10 @@
   import BuiltinChevronRight from "../icons/ChevronRight.svelte";
   import { getIconContext } from "../utils/icon-context.js";
   import { useId } from "../utils/id-scope.js";
+  import { getLocaleContext } from "../utils/locale-context.js";
   import { titleWhenTruncated } from "../utils/title-when-truncated.js";
 
+  const localeContext = getLocaleContext();
   const {
     ChevronLeft = BuiltinChevronLeft,
     ChevronRight = BuiltinChevronRight,
@@ -110,8 +114,10 @@
       use:measuredByBar
       role="status"
       dir="auto"
-      style:min-width="{statusText(count, count).length}ch"
-      class:bx--chat-versions__status={true}>{statusText(current, count)}</span
+      style:min-width="{statusText(count, count, $localeContext.locale)
+        .length}ch"
+      class:bx--chat-versions__status={true}
+      >{statusText(current, count, $localeContext.locale)}</span
     >
     <ActionBarButton
       {...buttonProps}

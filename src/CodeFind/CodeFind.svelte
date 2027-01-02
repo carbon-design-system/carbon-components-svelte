@@ -74,22 +74,27 @@
   /** Specify the name of the button to the match after */
   export let nextText = "Next match";
 
-  /** @type {(position: number, count: number) => string} */
-  const defaultMatchesText = (position, count) =>
-    count === 0 ? "No matches" : `${position} of ${count}`;
+  /** @type {(position: number, count: number, locale?: string) => string} */
+  const defaultMatchesText = (position, count, locale) =>
+    count === 0
+      ? "No matches"
+      : `${position.toLocaleString(locale)} of ${count.toLocaleString(locale)}`;
 
   /**
    * Specify the text of the count, which screen readers say when it changes.
-   * @type {(position: number, count: number) => string}
+   * `locale` is the one of `setLocaleContext`.
+   * @type {(position: number, count: number, locale?: string) => string}
    */
   export let matchesText = defaultMatchesText;
 
-  /** @type {(count: number) => string} */
-  const defaultReplacedText = (count) => `${count} replaced`;
+  /** @type {(count: number, locale?: string) => string} */
+  const defaultReplacedText = (count, locale) =>
+    `${count.toLocaleString(locale)} replaced`;
 
   /**
    * Specify what stands in place of the count after every match is replaced.
-   * @type {(count: number) => string}
+   * `locale` is the one of `setLocaleContext`.
+   * @type {(count: number, locale?: string) => string}
    */
   export let replacedText = defaultReplacedText;
 
@@ -111,7 +116,9 @@
   import { useId } from "../utils/id-scope.js";
   import { isImeComposition } from "../utils/ime-composition.js";
   import { matchesShortcut } from "../utils/keyboard-shortcut.js";
+  import { getLocaleContext } from "../utils/locale-context.js";
 
+  const localeContext = getLocaleContext();
   const FIND = "mod+f";
   const UNDO = "mod+z";
   const REDO = ["mod+shift+z", "mod+y"];
@@ -146,11 +153,16 @@
   $: hasNone = !count;
   $: hasReplace = replace && $search?.canReplace !== false;
   $: if ($search?.code !== replaced?.code) replaced = undefined;
-  $: countText = replaced ? toReplacedText(replaced.count) : matchesText;
+  $: countText = replaced
+    ? toReplacedText(replaced.count, $localeContext.locale)
+    : matchesText;
 
-  /** @param {number} count */
-  function toReplacedText(count) {
-    return () => replacedText(count);
+  /**
+   * @param {number} count
+   * @param {string | undefined} locale
+   */
+  function toReplacedText(count, locale) {
+    return () => replacedText(count, locale);
   }
 
   /**

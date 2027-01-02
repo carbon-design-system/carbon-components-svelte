@@ -238,10 +238,11 @@
    * Specify what screen readers hear when the message goes past
    * `maxCount`, such as after a long paste. Send is held until it is
    * shorter.
-   * @type {(count: number, max: number) => string}
+   * `locale` is the one of `setLocaleContext`.
+   * @type {(count: number, max: number, locale?: string) => string}
    */
-  export let overLimitDescription = (count, max) =>
-    `${count} of ${max} characters. Shorten the message to send it.`;
+  export let overLimitDescription = (count, max, locale) =>
+    `${count.toLocaleString(locale)} of ${max.toLocaleString(locale)} characters. Shorten the message to send it.`;
 
   /** Set an id for the textarea element */
   export let id = useId("prompt-input");
@@ -279,7 +280,9 @@
     ariaKeyShortcuts,
   } from "../utils/keyboard-shortcut.js";
   import { LIMIT_ANNOUNCEMENT_DELAY_MS } from "../utils/limit-announcement.js";
+  import { getLocaleContext } from "../utils/locale-context.js";
 
+  const localeContext = getLocaleContext();
   const {
     ArrowUp = BuiltinArrowUp,
     Attachment = BuiltinAttachment,
@@ -321,7 +324,9 @@
     typeof hintText === "function"
       ? hintText(value ?? "")
       : (hintText ??
-        (typeof maxCount === "number" ? `${count}/${maxCount}` : ""));
+        (typeof maxCount === "number"
+          ? `${count.toLocaleString($localeContext.locale)}/${maxCount.toLocaleString($localeContext.locale)}`
+          : ""));
   $: describedBy =
     [hint && hintId, $$restProps["aria-describedby"]]
       .filter(Boolean)
@@ -393,9 +398,12 @@
     wasOver = over;
     // Not at init: a draft that starts too long is shown, not announced.
     if (over && mounted && typeof maxCount === "number") {
-      limit.announce(overLimitDescription(count, maxCount), {
-        debounce: LIMIT_ANNOUNCEMENT_DELAY_MS,
-      });
+      limit.announce(
+        overLimitDescription(count, maxCount, $localeContext.locale),
+        {
+          debounce: LIMIT_ANNOUNCEMENT_DELAY_MS,
+        },
+      );
     } else {
       limit.clear();
     }
