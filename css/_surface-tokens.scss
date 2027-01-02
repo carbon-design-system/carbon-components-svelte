@@ -169,7 +169,7 @@
 
     // What opens from the row in place is a surface of its own.
     .#{$prefix}--data-table--selected
-      :is(.#{$prefix}--overflow-menu-options, .#{$prefix}--menu, .#{$prefix}--popover-contents, .#{$prefix}--list-box__menu) {
+      :is(.#{$prefix}--overflow-menu-options, .#{$prefix}--menu, .#{$prefix}--popover-contents, .#{$prefix}--tooltip, .#{$prefix}--list-box__menu) {
       --ccs-forced-text: initial;
       --ccs-forced-fill: initial;
       --ccs-text-success: CanvasText;
@@ -183,6 +183,11 @@
       @each $token in $text {
         --cds-#{$token}: CanvasText;
       }
+    }
+
+    // Unlike the content of a Toggletip, it has no link color of its own.
+    .#{$prefix}--data-table--selected .#{$prefix}--tooltip {
+      --cds-link-secondary: LinkText;
     }
   }
 }

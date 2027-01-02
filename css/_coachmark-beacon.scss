@@ -101,7 +101,7 @@
   // Forced colors drop backgrounds, so the dot and ring read system colors.
   @media (forced-colors: active) {
     .#{$prefix}--coachmark-beacon__core {
-      background-color: ButtonText;
+      background-color: var(--ccs-forced-text, ButtonText);
     }
 
     .#{$prefix}--coachmark-beacon__ring {
