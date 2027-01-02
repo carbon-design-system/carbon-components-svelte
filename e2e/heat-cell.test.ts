@@ -104,3 +104,16 @@ test("the mark of a note has the color of its number in every state", async ({
     await page.keyboard.press("Escape");
   }
 });
+
+test("a legend names no steps where forced colors remove the fills", async ({
+  page,
+}) => {
+  await page.emulateMedia({ forcedColors: "active" });
+  await page.goto("/heat-cell.html");
+  const blue = page.getByTestId("blue");
+  await expect(blue.getByText("Capacity used, blue")).toBeVisible();
+  await expect(blue.getByText("Under 50%")).toBeHidden();
+  await expect(
+    page.getByTestId("warning").getByText("90% and over"),
+  ).toBeVisible();
+});

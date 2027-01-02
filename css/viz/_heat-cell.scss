@@ -151,7 +151,7 @@ $viz-heat-fills: (
       outline-offset: 2px;
     }
 
-    .#{$prefix}--heat-legend__swatch:not([data-scale="warning"]) {
+    .#{$prefix}--heat-legend__steps:not(:has([data-scale="warning"])) {
       display: none;
     }
   }
