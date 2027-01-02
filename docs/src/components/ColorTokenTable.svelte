@@ -23,8 +23,8 @@
   export let currentTheme: CarbonTheme;
 </script>
 
-<Box overflowX="auto" class="token-scroll">
-  <Box minWidth="48rem">
+<Box overflowX="auto" class="token-scroll color-token-scroll">
+  <div class="color-token-body">
     <StructuredList
       condensed
       flush
@@ -87,10 +87,34 @@
         {/each}
       </StructuredListBody>
     </StructuredList>
-  </Box>
+  </div>
 </Box>
 
 <style>
+  .color-token-body {
+    min-width: 48rem;
+  }
+
+  /* A hex and its copy button need 5rem, so they stay on one line. */
+  .color-token-body :global(.bx--structured-list-td:not(:first-child)) {
+    padding-right: var(--cds-spacing-03);
+  }
+
+  /* Here the theme picker leaves the table less than 48rem. */
+  @media (min-width: 80rem) and (max-width: 83.98rem) {
+    .color-token-body {
+      min-width: 40rem;
+    }
+
+    .color-token-body :global(.bx--structured-list-th) {
+      width: 6rem;
+    }
+
+    .color-token-body :global(.token-name-column) {
+      width: auto;
+    }
+  }
+
   .token-swatch {
     display: block;
     height: var(--cds-spacing-07);

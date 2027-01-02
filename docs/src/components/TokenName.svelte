@@ -18,7 +18,7 @@
         iconDescription="Copy {copy.label}"
         tooltipPosition="right"
       >
-        <Text tag="span" type="label-01" color="secondary" wrap="nowrap">
+        <Text tag="span" type="label-01" color="secondary">
           {copy.text}
         </Text>
       </CopyText>

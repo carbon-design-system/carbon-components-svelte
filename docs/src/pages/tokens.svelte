@@ -355,11 +355,26 @@
   }
 
   /*
-   * From 66rem the tables fit their column, so they drop the scroll box and
-   * the head row sticks under the site header while the rows scroll. A
-   * scroll box would hold the sticky head inside itself.
+   * Once the tables fit their column, they drop the scroll box and the head
+   * row sticks under the site header while the rows scroll. A scroll box
+   * would hold the sticky head inside itself.
    */
-  @media (min-width: 66rem) {
+  @media (min-width: 80rem) {
+    :global(.color-token-scroll.bx--box-overflow-x-auto) {
+      overflow: visible;
+    }
+
+    :global(
+      .color-token-scroll .bx--structured-list-thead .bx--structured-list-th
+    ) {
+      position: sticky;
+      z-index: 1;
+      top: 3rem;
+      background-color: var(--cds-background);
+    }
+  }
+
+  @media (min-width: 84rem) {
     :global(.token-scroll.bx--box-overflow-x-auto) {
       overflow: visible;
     }
