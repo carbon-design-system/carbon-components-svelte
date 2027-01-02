@@ -42,6 +42,12 @@ describe("ParetoChart", () => {
     expect(blue()).toEqual([false, false, false, true]);
   });
 
+  it("says nothing about the threshold without data", () => {
+    const { container } = render(ParetoChart, { options: { data: [] } });
+
+    expect(container).not.toHaveTextContent("80%");
+  });
+
   it("selects the row that was passed in", async () => {
     const onselect = vi.fn();
     render(ParetoChart, { onselect });

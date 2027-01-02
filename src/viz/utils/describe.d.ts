@@ -7,6 +7,7 @@ export type SummaryWords = {
     to: string,
     locale?: string,
   ) => string;
+  /** `part` is `NaN` from a start at or below zero, which has no percent. */
   change: (from: string, to: string, part: number, locale?: string) => string;
   highest: (value: string, at: string) => string;
   lowest: (value: string, at: string) => string;
@@ -28,6 +29,7 @@ export function describeChart(
   groups: ReadonlyArray<{
     key: string | number;
     hidden?: boolean;
+    axis?: "y" | "y2";
     xs: ArrayLike<number>;
     ys: ArrayLike<number>;
   }>,
