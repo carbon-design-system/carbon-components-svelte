@@ -220,6 +220,20 @@ describe("buildScales", () => {
     ).toBe(80);
   });
 
+  test("writes a change as a signed percent in the locale", () => {
+    const { changeValue } = buildScales(
+      domain,
+      { width: 640, height: 288 },
+      { locale: "de" },
+    );
+
+    expect([0.125, 0, -0.04].map(changeValue)).toEqual([
+      "+12,5\u00a0%",
+      "0,0\u00a0%",
+      "\u22124,0\u00a0%",
+    ]);
+  });
+
   test("maps the domain onto the plot box, with y inverted", () => {
     const scales = buildScales(domain, { width: 640, height: 288 });
 

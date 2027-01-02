@@ -205,9 +205,8 @@
     const format = prior.axis === "y2" ? scales.y2Value : scales.yValue;
     const written = format(prior.y);
     if (!Number.isFinite(prior.y) || prior.y === 0) return written;
-    const change = ((point.y - prior.y) / Math.abs(prior.y)) * 100;
-    const sign = change > 0 ? "+" : "";
-    return `${written} (${sign}${change.toFixed(1)}%)`;
+    const change = (point.y - prior.y) / Math.abs(prior.y);
+    return `${written} (${scales.changeValue(change)})`;
   }
 
   /**

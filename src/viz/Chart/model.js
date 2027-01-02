@@ -974,6 +974,12 @@ export function buildScales(domain, size, options = {}) {
 
   const y2Format = explicitY2Format ?? defaultTickFormat(y2Ticks, locale);
   const y2Value = explicitY2Format ?? defaultValueFormat(y2Ticks, locale);
+  const changeValue = numberWriter(locale, {
+    style: "percent",
+    signDisplay: "exceptZero",
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  });
 
   return {
     x: band.x,
@@ -994,6 +1000,7 @@ export function buildScales(domain, size, options = {}) {
     yFormat,
     yValue,
     y2Value,
+    changeValue,
     xLabel: band.xLabel,
     step: band.step,
     kind: domain.kind,
