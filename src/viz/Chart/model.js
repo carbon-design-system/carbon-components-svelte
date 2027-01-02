@@ -403,6 +403,31 @@ export function pickGroups(groups, keys) {
 }
 
 /**
+ * The groups without the prior periods that `compare` adds.
+ *
+ * @template G
+ * @param {ReadonlyArray<G & { ghost?: string | number }>} groups
+ * @returns {ReadonlyArray<G & { ghost?: string | number }>}
+ */
+export function withoutPrior(groups) {
+  return groups.filter((group) => group.ghost === undefined);
+}
+
+/**
+ * The groups with each prior period right after its own series.
+ *
+ * @template G
+ * @param {ReadonlyArray<G & { key: string | number; ghost?: string | number }>} groups
+ * @returns {ReadonlyArray<G & { key: string | number; ghost?: string | number }>}
+ */
+export function besidePrior(groups) {
+  return withoutPrior(groups).flatMap((group) => [
+    group,
+    ...groups.filter((other) => other.ghost === group.key),
+  ]);
+}
+
+/**
  * Label for a time value used as a bar category: as coarse as the spacing
  * between values allows, so monthly data reads "Jan", not "Jan 1, 2026".
  *

@@ -4,6 +4,8 @@
   export let stack: "none" | "stacked" | "normalized" | "stream" = "none";
   export let hidden: ReadonlyArray<string | number> = [];
 
+  export let compare: { period: number } | null = null;
+
   const data = [
     { day: 0, channel: "a", sessions: 10 },
     { day: 1, channel: "a", sessions: 20 },
@@ -22,5 +24,6 @@
   title="Sessions"
   width={640}
   {stack}
+  {compare}
   bind:hidden
 />

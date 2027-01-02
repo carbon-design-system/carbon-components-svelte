@@ -64,6 +64,38 @@ describe("AreaChart", () => {
     );
   });
 
+  it.each(["stacked", "normalized", "stream"] as const)(
+    "leaves a prior period out of a %s pile",
+    async (stack) => {
+      const { rerender } = render(AreaChart, { stack });
+      const paths = () =>
+        Array.from(document.querySelectorAll(".bx--viz-area path")).map(
+          (path) => path.getAttribute("d"),
+        );
+      const before = paths();
+
+      await rerender({ compare: { period: 1 } });
+      expect(paths()).toEqual(before);
+    },
+  );
+
+  it("writes a prior period beside the shares, and counts it in none", async () => {
+    render(AreaChart, { stack: "normalized", compare: { period: 1 } });
+
+    chart().focus();
+    await user.keyboard("{End}");
+    expect(document.querySelector(".bx--viz-chart-tooltip")).toHaveTextContent(
+      "b 50 (62%) prior 40 (+25.0%) a 30 (38%) prior 20 (+50.0%)",
+    );
+  });
+
+  it("draws the prior period of an overlapping layer without a fill", () => {
+    render(AreaChart, { compare: { period: 1 } });
+
+    expect(fills()).toHaveLength(2);
+    expect(document.querySelectorAll(".bx--viz-area__line")).toHaveLength(4);
+  });
+
   it("hides the y labels of a stream, which has no baseline", () => {
     render(AreaChart, { stack: "stream" });
 

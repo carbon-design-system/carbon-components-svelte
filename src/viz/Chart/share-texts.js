@@ -1,18 +1,19 @@
 // @ts-check
 import { formatShare } from "../utils/format-compact.js";
 import { getShares } from "../utils/shares.js";
+import { withoutPrior } from "./model.js";
 
 /**
  * The share of each visible series at an x, in percent that add up to 100.
  * A value below zero has no share.
  *
- * @param {ReadonlyArray<Pick<import("./model.js").ChartGroup<any>, "key" | "xs" | "ys" | "hidden">>} groups
+ * @param {ReadonlyArray<Pick<import("./model.js").ChartGroup<any>, "key" | "xs" | "ys" | "hidden" | "ghost">>} groups
  * @param {number} x
  * @param {string} [locale]
  * @returns {Map<import("./model.js").ChartSeriesKey, string>}
  */
 export function shareTexts(groups, x, locale) {
-  const items = groups
+  const items = withoutPrior(groups)
     .filter((group) => !group.hidden)
     .map((group) => ({
       id: group.key,
