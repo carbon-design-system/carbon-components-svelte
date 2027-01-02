@@ -1,0 +1,23 @@
+[
+  {
+    "variant": "1280",
+    "rule": "fits",
+    "kind": "overflows box",
+    "path": "p#cut",
+    "message": "p#cut: text overflows its box by 146.53px (text 226.53px x 20px)"
+  },
+  {
+    "variant": "320",
+    "rule": "fits",
+    "kind": "overflows box",
+    "path": "p#cut",
+    "message": "p#cut: text overflows its box by 146.53px (text 226.53px x 20px)"
+  },
+  {
+    "variant": "672",
+    "rule": "fits",
+    "kind": "overflows box",
+    "path": "p#cut",
+    "message": "p#cut: text overflows its box by 146.53px (text 226.53px x 20px)"
+  }
+]

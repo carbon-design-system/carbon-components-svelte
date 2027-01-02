@@ -186,14 +186,18 @@ export function traceColors(uses) {
 }
 
 const ROLES = {
-  text: [/^(?:text|link)-/, /^(?:support|icon)-/],
+  text: [/^text-/, /^link-/, /^(?:support|icon)-/],
   background: [
     /^(?:background|layer|field)(?:-|$)/,
     /^(?:highlight|overlay|skeleton|support|interactive|toggle)/,
   ],
-  border: [/^border-/, /^(?:support|interactive|focus)/],
+  border: [
+    /^border-(?:subtle|strong|inverse)/,
+    /^border-/,
+    /^(?:support|interactive|focus)/,
+  ],
 };
-const STATE = /-(?:hover|active|selected|disabled|visited)/;
+const STATE = /-(?:hover|active|selected|disabled|visited|placeholder)/;
 const LEVEL = /-0\d$/;
 
 /**
@@ -201,19 +205,22 @@ const LEVEL = /-0\d$/;
  * @param {Element} element
  * @param {Rgba} color
  * @param {keyof typeof ROLES} role
- * @returns {{ token: string; value: string } | null}
+ * @param {(value: Rgba) => boolean} [accept] asks for more, of the tokens made for the role
+ * @returns {{ token: string; value: string; exact: boolean; rivals: number } | null} `rivals` counts the other names that fit as well
  */
-export function nearestColor(element, color, role) {
+export function nearestColor(element, color, role, accept) {
   const style = getComputedStyle(element);
   /** @type {{ token: string; value: Rgba; distance: number; rank: number } | null} */
   let best = null;
+  /** @type {Set<string>} */
+  const equal = new Set();
   for (const token of Object.keys(colorTokens)) {
     const fit = ROLES[role].findIndex((names) => names.test(token));
     if (fit === -1) continue;
     const value = parseColor(
       style.getPropertyValue(`--cds-${token}`).trim().toLowerCase(),
     );
-    if (!value) continue;
+    if (!value || (accept && (fit > 0 || !accept(value)))) continue;
     const distance = sameColor(color, value)
       ? 0
       : Math.hypot(
@@ -222,6 +229,7 @@ export function nearestColor(element, color, role) {
           color[2] - value[2],
           (color[3] - value[3]) * 255,
         );
+    if (distance > 0 && STATE.test(token)) continue;
     const rank =
       Number(STATE.test(token)) * 4 + fit * 2 + Number(LEVEL.test(token));
     if (
@@ -229,10 +237,23 @@ export function nearestColor(element, color, role) {
       distance < best.distance ||
       (distance === best.distance && rank < best.rank)
     ) {
+      if (!best || distance < best.distance) equal.clear();
       best = { token, value, distance, rank };
     }
+    // `layer` and `layer-01` are one choice, and the color of a state is none.
+    if (distance === best.distance && !STATE.test(token)) {
+      equal.add(`${fit} ${token.replace(LEVEL, "")}`);
+    }
   }
-  return best && { token: best.token, value: formatColor(best.value) };
+  const fits = [...equal].map((name) => name.split(" ")[0]).sort();
+  return (
+    best && {
+      token: best.token,
+      value: formatColor(best.value),
+      exact: best.distance === 0,
+      rivals: fits.filter((fit) => fit === fits[0]).length - 1,
+    }
+  );
 }
 
 /**

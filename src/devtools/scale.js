@@ -29,7 +29,7 @@ export function formatPx(px) {
  * The step of the spacing scale closest to a length. A length of 0 or 1px,
  * such as a line, isn't on the scale on purpose.
  * @param {number} px
- * @returns {{ token: string; value: string } | null}
+ * @returns {{ token: string; value: string; exact: boolean } | null}
  */
 export function nearestSpacing(px) {
   const length = Math.abs(px);
@@ -40,6 +40,7 @@ export function nearestSpacing(px) {
   return {
     token: best.token,
     value: formatPx(best.size * Math.sign(px)),
+    exact: Math.abs(best.size - length) < 0.5,
   };
 }
 
@@ -110,7 +111,7 @@ function measureScale(rem) {
  * @param {number} size
  * @param {number} line `NaN` for a normal line height
  * @param {string} weight
- * @returns {TypeStep}
+ * @returns {TypeStep & { exact: boolean }}
  */
 export function nearestType(scale, size, line, weight) {
   const height = Number.isNaN(line) ? size * 1.4 : line;
@@ -118,5 +119,9 @@ export function nearestType(scale, size, line, weight) {
     Math.abs(step.size - size) * 4 +
     Math.abs(step.line - height) +
     Number(step.weight !== weight) / 10;
-  return scale.reduce((a, b) => (far(b) < far(a) ? b : a));
+  const best = scale.reduce((a, b) => (far(b) < far(a) ? b : a));
+  return {
+    ...best,
+    exact: Math.abs(best.size - size) < 0.5 && Math.abs(best.line - line) < 0.5,
+  };
 }
