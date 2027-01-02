@@ -139,6 +139,7 @@
     markTexts = readable(null),
     secondaryBeside = readable(false),
     describe,
+    reorderable = readable(false),
   } = getContext("carbon:Tabs");
 
   // Claim this tab's position before it renders; see `claimTab` in `Tabs`.
@@ -296,6 +297,7 @@
     aria-selected={$navigation ? undefined : selected}
     aria-current={$navigation && selected ? "page" : undefined}
     aria-disabled={disabled}
+    aria-haspopup={$reorderable && !disabled && !isLink ? "menu" : undefined}
     aria-keyshortcuts={canDismiss && !disabled ? "Delete" : undefined}
     aria-controls={ariaControls ?? ($navigation ? undefined : panelId)}
     aria-label={ariaLabel ?? ($iconOnly ? `${label}${marks}` : undefined)}

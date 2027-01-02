@@ -1220,6 +1220,7 @@ export const exempt: Exemptions = {
   "TreeView.matchIds": OUTPUT,
   "TreeViewGrid.headers": NO_REFERENCE_CHECK,
   "TabsList.tabs": INTERNAL,
+  "TabsReorder.tabs": INTERNAL,
   "TreeViewLevels.nodes": INTERNAL,
   "TreeViewLevels.path": INTERNAL,
   "TreeViewLevels.rows": INTERNAL,

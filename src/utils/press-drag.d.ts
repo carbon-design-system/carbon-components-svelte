@@ -1,8 +1,13 @@
 export type PressDragOptions<Item> = {
   /** Also with a finger. What it presses needs `touch-action: none`. */
   touch?: boolean;
-  /** Also scroll sideways near the sides of a scroll area. */
-  sideways?: boolean;
+  /**
+   * How long a finger rests before it drags, in ms. Until then it scrolls.
+   * Set it from the start.
+   */
+  longPress?: number;
+  /** Also scroll sideways near the sides of a scroll area, or only sideways. */
+  sideways?: boolean | "only";
   /** What a press is on. `null` or `undefined` starts no drag. */
   onPress: (event: PointerEvent) => Item | null | undefined;
   /** The press has moved far enough to be a drag. */
