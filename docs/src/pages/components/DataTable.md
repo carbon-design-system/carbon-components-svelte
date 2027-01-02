@@ -1627,6 +1627,8 @@ For something people should know that doesn't stop them, return `{ warn: "…" }
 
 Leave `priority` off an editable column, as a column that has no room shows no field. A table with `virtualize` can't be edited.
 
+For a list where people also add and delete rows before one save, see [Names and values](/names-and-values).
+
 ## Compare rows
 
 To choose between a few rows with many fields, show them as columns with the fields as rows. This recipe turns two to four selected rows into a second table with `rowHeader` and `groupBy`.
