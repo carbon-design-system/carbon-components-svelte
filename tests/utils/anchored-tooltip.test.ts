@@ -187,25 +187,6 @@ describe("createAnchoredTooltip", () => {
     expect(open()).toBe(true);
   });
 
-  it("passes Escape on, focused or not, while passEscape returns true", () => {
-    let pass = false;
-    const { node, tooltip } = setup({ passEscape: () => pass });
-
-    node.dispatchEvent(new MouseEvent("mouseenter"));
-    vi.advanceTimersByTime(100);
-    const first = escapeKey();
-    tooltip.handleKeydown(first.event);
-    expect(first.stopPropagation).toHaveBeenCalledOnce();
-
-    pass = true;
-    node.dispatchEvent(new MouseEvent("mouseleave"));
-    node.dispatchEvent(new MouseEvent("mouseenter"));
-    vi.advanceTimersByTime(100);
-    const second = escapeKey();
-    tooltip.handleKeydown(second.event);
-    expect(second.stopPropagation).not.toHaveBeenCalled();
-  });
-
   it.each([
     ["a closed tooltip", {}, false],
     ["another key", { key: "Enter" }, true],

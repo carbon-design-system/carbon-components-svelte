@@ -16,11 +16,6 @@ export function createAnchoredTooltip(options?: {
    * tooltip.
    */
   passEscapeWhenFocused?: boolean;
-  /**
-   * Let Escape go on after it hides the tooltip while this returns `true`,
-   * focused or not.
-   */
-  passEscape?: () => boolean;
   /** Set to `false` to keep the tooltip open when the anchor is activated. */
   dismissOnClick?: boolean;
   /** Overrides the group's enter delay when it returns a number. */
@@ -52,8 +47,8 @@ export function createAnchoredTooltip(options?: {
   handleTooltipCover: () => void;
   /**
    * Hide on Escape and use up the key (stop it and prevent its default, so
-   * a native modal `<dialog>` stays open too), unless `passEscape` returns
-   * `true`, or `passEscapeWhenFocused` is set and the anchor has focus.
+   * a native modal `<dialog>` stays open too), unless
+   * `passEscapeWhenFocused` is set and the anchor has focus.
    */
   handleKeydown: (event: KeyboardEvent) => void;
   /** Hide until the next pointer enter or focus. */

@@ -23,17 +23,29 @@ describeTooltipHover("Icon-only HeaderAction", setup, {
 });
 
 describe("HeaderAction tooltip with the panel open", () => {
-  it("hides the tooltip and closes the panel with one Escape", async () => {
+  it.each(["focus", "hover"])("shows none on %s", async (kind) => {
     const { trigger, shown } = setup({ isOpen: true });
 
-    trigger.focus();
+    if (kind === "focus") trigger.focus();
+    else await fireEvent.mouseEnter(trigger);
     await tick();
-    expect(shown()).toBe(true);
+    expect(shown()).toBe(false);
 
     await pressEscape();
     expect(shown()).toBe(false);
     expect(trigger).toHaveAttribute("aria-expanded", "false");
     expect(trigger).toHaveFocus();
+  });
+
+  it("closes the tooltip when the panel opens", async () => {
+    const { trigger, shown } = setup();
+
+    await fireEvent.mouseEnter(trigger);
+    expect(shown()).toBe(true);
+
+    await fireEvent.click(trigger);
+    expect(trigger).toHaveAttribute("aria-expanded", "true");
+    expect(shown()).toBe(false);
   });
 
   it("keeps the tooltip closed when closing the panel returns focus", async () => {
@@ -48,25 +60,5 @@ describe("HeaderAction tooltip with the panel open", () => {
 
     await fireEvent.mouseEnter(trigger);
     expect(shown()).toBe(true);
-  });
-
-  it("closes the panel while the pointer is still on the trigger", async () => {
-    vi.useFakeTimers();
-    try {
-      const { trigger, other, shown, onParentKeydown } = setup({
-        isOpen: true,
-      });
-
-      other.focus();
-      await fireEvent.mouseEnter(trigger);
-      expect(shown()).toBe(true);
-
-      await pressEscape();
-      expect(trigger).toHaveAttribute("aria-expanded", "false");
-      expect(trigger).toHaveFocus();
-      expect(onParentKeydown).toHaveBeenCalledOnce();
-    } finally {
-      vi.useRealTimers();
-    }
   });
 });

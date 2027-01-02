@@ -27,5 +27,13 @@
         <HeaderPanelLink href="#">Watson Studio</HeaderPanelLink>
       </HeaderPanelLinks>
     </HeaderAction>
+    <HeaderAction
+      iconDescription="Support requests and questions of your team"
+      icon={Help}
+    >
+      <HeaderPanelLinks>
+        <HeaderPanelLink href="#">Request</HeaderPanelLink>
+      </HeaderPanelLinks>
+    </HeaderAction>
   </HeaderUtilities>
 </Header>

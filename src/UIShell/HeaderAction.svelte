@@ -109,7 +109,7 @@
    */
   export let id = useId("header-action");
 
-  import { createEventDispatcher, onMount, setContext } from "svelte";
+  import { createEventDispatcher, onMount, setContext, tick } from "svelte";
   import { writable } from "svelte/store";
   import { HEADER_BADGE_CONTEXT_KEY } from "../constants/context-keys.js";
   import BuiltinClose from "../icons/Close.svelte";
@@ -119,6 +119,7 @@
   import { slide } from "../motion/transitions.js";
   import { createAnchoredTooltip } from "../utils/anchored-tooltip.js";
   import { dismiss } from "../utils/dismiss.js";
+  import { overflowShift } from "../utils/fit-align.js";
   import { focusQuietly, returnFocusOnClose } from "../utils/focus.js";
   import { getIconContext } from "../utils/icon-context.js";
   import { createIdScope, useId } from "../utils/id-scope.js";
@@ -165,14 +166,11 @@
 
   // Only one tooltip shows at a time: hovering one header action while
   // another is focused hides the focused one's tooltip (mirrors Button).
-  // Escape hides it until the next hover or focus. While the panel is open,
-  // the key goes on, so one press also closes the panel, even with the
-  // pointer still on the trigger.
+  // Escape hides it until the next hover or focus. There is none while the
+  // panel is open.
   const tooltip = createAnchoredTooltip({
     group: getTooltipGroup(),
-    enabled: () => !!hasTooltip,
-    passEscape: () => isOpen,
-    dismissOnClick: false,
+    enabled: () => !!hasTooltip && !isOpen,
     enterDelayMs: () => 0,
   });
   const {
@@ -188,7 +186,19 @@
     detachTooltip = ref ? tooltip.attach(ref) : noop;
   }
 
-  $: if (!hasTooltip) tooltip.hide();
+  $: if (!hasTooltip || isOpen) tooltip.hide();
+
+  $: if ($tooltipOpen) tick().then(keepTooltipInWindow);
+
+  function keepTooltipInWindow() {
+    const node = /** @type {HTMLElement | null | undefined} */ (
+      ref?.querySelector(":scope > .bx--assistive-text")
+    );
+    if (!node) return;
+    node.style.translate = "";
+    const shift = overflowShift(node);
+    if (shift) node.style.translate = `${shift}px`;
+  }
 
   onMount(() => {
     return () => {
