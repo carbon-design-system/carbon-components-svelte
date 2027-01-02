@@ -354,6 +354,29 @@
     border-inline-start-color: $border-subtle;
   }
 
+  // No line under a disabled cell, as under the other disabled fields.
+  .#{$prefix}--date-picker--fluid:not(
+      .#{$prefix}--date-picker--fluid--invalid
+    ):not(.#{$prefix}--date-picker--fluid--warn)
+    .#{$prefix}--date-picker
+    > .#{$prefix}--date-picker-container.#{$prefix}--date-picker--fluid--disabled,
+  .#{$prefix}--date-picker--fluid:not(
+      .#{$prefix}--date-picker--fluid--invalid
+    ):not(.#{$prefix}--date-picker--fluid--warn)
+    .#{$prefix}--date-picker-container.#{$prefix}--date-picker--fluid--disabled
+    .#{$prefix}--date-picker__input {
+    border-block-end-color: transparent;
+  }
+
+  .#{$prefix}--date-picker--fluid:not(
+      .#{$prefix}--date-picker--fluid--invalid
+    ):not(.#{$prefix}--date-picker--fluid--warn)
+    .#{$prefix}--date-picker--range
+    > .#{$prefix}--date-picker-container.#{$prefix}--date-picker--fluid--disabled:last-child
+    .#{$prefix}--date-picker__input {
+    border-inline-start-color: $button-disabled;
+  }
+
   .#{$prefix}--date-picker--fluid__skeleton {
     background: $skeleton-background;
     block-size: to-rem(64px);
