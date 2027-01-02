@@ -70,13 +70,13 @@ Set `mode` to `"stacked"` to pile the series up. The y axis grows to fit the tal
 
 ### Normalized
 
-Set `mode` to `"normalized"` to show each series as a share of its category. The axis runs from 0% to 100%.
+Set `mode` to `"normalized"` to show each series as a share of its category. The axis runs from 0% to 100%, and the tooltip writes each value with its share: `1,428 (74%)`. `yFormat` formats the value.
 
 <BarChart {data} x="quarter" y="revenue" series="product" title="Revenue mix" mode="normalized" />
 
 ## Labels
 
-Set `labels` to write each bar's value: `"outside"` past its end, `"inside"` on it, or `"auto"`, which labels the bars wide enough to carry one and leaves the rest. Stacked bars label their totals. Labels never overlap; where two would, the later one is dropped.
+Set `labels` to write each bar's value: `"outside"` past its end, `"inside"` on it, or `"auto"`, which labels the bars wide enough to carry one and leaves the rest. Stacked bars label their totals, and normalized ones the shares, always inside. Labels never overlap; where two would, the later one is dropped.
 
 <BarChart {data} x="quarter" y="revenue" series="product" title="Revenue, labelled" labels="auto" />
 

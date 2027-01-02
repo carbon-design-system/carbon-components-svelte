@@ -49,7 +49,7 @@ Set `stack` to `"stacked"` to pile the series up and read the total from the top
 
 ### Normalized
 
-Set `stack` to `"normalized"` to show each series as a share of the total. The axis runs from 0% to 100%.
+Set `stack` to `"normalized"` to show each series as a share of the total. The axis runs from 0% to 100%, and the tooltip writes each value with its share: `1,428 (74%)`. `yFormat` formats the value.
 
 <AreaChart {data} x="date" y="sessions" series="channel" title="Channel mix" stack="normalized" />
 
