@@ -18,7 +18,9 @@
 
     // Listen for cross-document storage changes (e.g., from the parent docs page).
     function handleStorage(event: StorageEvent) {
-      if (event.key === "theme") applyTheme(event.newValue);
+      // A frame with a theme in its URL keeps it: the page that embeds it
+      // changes the URL, or shows the example in every theme at once.
+      if (event.key === "theme" && !urlTheme()) applyTheme(event.newValue);
     }
 
     window.addEventListener("storage", handleStorage);
@@ -29,14 +31,14 @@
     };
   });
 
-  $: {
-    const searchParams = new URLSearchParams(window.location.search);
-    const current_theme = searchParams.get("theme");
+  const urlTheme = () =>
+    new URLSearchParams(window.location.search).get("theme");
 
+  $: {
     // NOTE: we *do not* want to persist the theme as this can
     // conflict with how the iframe is displayed in the docs.
     // Instead, we want the theme to be overridden in the standalone page.
-    applyTheme(current_theme);
+    applyTheme(urlTheme());
   }
 </script>
 
