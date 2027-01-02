@@ -128,19 +128,17 @@ Pass the same `value` to `StructuredListRow` as its nested `StructuredListInput`
   <StructuredListHead>
     <StructuredListRow head>
       <StructuredListCell head>Name</StructuredListCell>
-      <StructuredListCell head>Type</StructuredListCell>
       <StructuredListCell head>Description</StructuredListCell>
     </StructuredListRow>
   </StructuredListHead>
   <StructuredListBody>
     {#each [
-      { id: "postgresql", name: "PostgreSQL", type: "Relational", description: "Open-source object-relational database known for reliability, extensibility, and strong SQL standards compliance." },
-      { id: "mongodb", name: "MongoDB", type: "Document", description: "Document-oriented NoSQL database designed for flexible schemas and horizontal scaling across distributed clusters." },
-      { id: "redis", name: "Redis", type: "Key-value", description: "In-memory key-value store used as a cache, message broker, and real-time data platform with sub-millisecond latency." },
+      { id: "postgresql", name: "PostgreSQL", description: "Tables with strict types and SQL." },
+      { id: "mongodb", name: "MongoDB", description: "Records without a fixed shape." },
+      { id: "redis", name: "Redis", description: "Fast values, kept in memory." },
     ] as db}
       <StructuredListRow label for={db.id} value="{db.id}-value">
         <StructuredListCell>{db.name}</StructuredListCell>
-        <StructuredListCell>{db.type}</StructuredListCell>
         <StructuredListCell>{db.description}</StructuredListCell>
         <StructuredListInput
           id={db.id}
