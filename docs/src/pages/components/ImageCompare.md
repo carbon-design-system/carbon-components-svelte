@@ -161,7 +161,7 @@ Bind `value` to the share of the frame that shows "before", from 0 to 100, to re
 
 ## Text for assistive technology
 
-Screen readers hear the divider named by `controlDescription` (default "Comparison") and its position as "Showing 40% of Before", with the text you set in `beforeText`. Pass `valueDescription` to change the sentence, such as for another language. It receives the value and the "before" text, so translators control the word order.
+Screen readers hear the divider named by `controlDescription` (default "Comparison") and its position as "Showing 40% of Before", with the text you set in `beforeText`. Pass `valueDescription` to change the sentence, such as for another language. It receives the value, the "before" text and the `locale` of [setLocaleContext](/internationalization#set-the-locale-once), so translators control the word order.
 
 ```svelte
 <ImageCompare
