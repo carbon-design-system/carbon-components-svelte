@@ -5,9 +5,13 @@
     ProgressBar,
     Stack,
   } from "carbon-components-svelte";
+  import { onMount } from "svelte";
 
   const max = 328;
   let value = 0;
+  let interval;
+
+  onMount(() => () => clearInterval(interval));
 
   $: helperText =
     value > 0 ? `${value.toFixed(0)}MB of ${max}MB` : "Press start";
@@ -21,7 +25,7 @@
     <Button
       disabled={value > 0}
       on:click={() => {
-        const interval = setInterval(() => {
+        interval = setInterval(() => {
           const delta = Math.random() * 10;
 
           if (value + delta < max) {
