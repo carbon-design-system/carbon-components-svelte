@@ -124,6 +124,7 @@
   import { holdDuringPress } from "../utils/hold-during-press.js";
   import { getIconContext } from "../utils/icon-context.js";
   import { useId } from "../utils/id-scope.js";
+  import { isImeComposition } from "../utils/ime-composition.js";
   import { preserveFocusSelection } from "../utils/preserve-focus-selection.js";
   import { requiredInvalid } from "../utils/required-invalid.js";
   import { normalizeFieldSize } from "../utils/size-aliases.js";
@@ -549,7 +550,14 @@
       on:change={handleCommit}
       on:keydown
       on:keydown={(event) => {
-        if (!readonly && event.key === "ArrowDown" && focusCalendar()) {
+        if (
+          !readonly &&
+          event.key === "ArrowDown" &&
+          !event.ctrlKey &&
+          !event.metaKey &&
+          !isImeComposition(event) &&
+          focusCalendar()
+        ) {
           // The calendar only handles arrow keys on the input while it is
           // open and `allowInput` is off, so it never runs its own
           // preventDefault here; without this, moving focus into the

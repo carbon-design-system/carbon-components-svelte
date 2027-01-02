@@ -2578,6 +2578,9 @@ export function createCalendarEngine(element, userConfig = {}) {
     }
 
     if (code === 13 && isInput) {
+      // A read-only field has nothing to apply or to open, and the Enter of
+      // an IME composition isn't meant for the calendar.
+      if (config.inert || isImeComposition(event)) return;
       if (allowInput) {
         // Enter applies the date. It must not also submit the form.
         event.preventDefault();

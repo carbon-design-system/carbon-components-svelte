@@ -169,6 +169,25 @@ describe("DatePicker close event", () => {
   );
 
   it.each([
+    { key: "ArrowDown", ctrlKey: true },
+    { key: "ArrowDown", metaKey: true },
+    { key: "ArrowDown", isComposing: true },
+    { key: "Enter", isComposing: true },
+  ])("leaves the focus and the calendar alone on %o", async (init) => {
+    const onClose = vi.fn();
+    render(DatePickerClose, { props: { onClose } });
+
+    const input = screen.getByLabelText("Date");
+    await openCalendar();
+    input.focus();
+
+    expect(await fireEvent.keyDown(input, init)).toBe(true);
+    await settle();
+    expect(input).toHaveFocus();
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it.each([
     ["in place", false],
     ["portalled", true],
   ])(
