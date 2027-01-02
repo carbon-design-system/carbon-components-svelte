@@ -31,7 +31,8 @@
   /**
    * Specify where a value label sits: outside the bar's end, inside it, or
    * `"auto"`, outside where the bar is wide enough and hidden where not.
-   * On a stacked chart, outside labels are the stack totals.
+   * On a stacked chart, outside labels are the stack totals. On a normalized
+   * one, each label is a share and sits inside.
    * @type {"none" | "auto" | "outside" | "inside"}
    */
   export let labels = "none";
@@ -69,6 +70,7 @@
   const {
     groups,
     scales,
+    shareAt,
     size,
     hover,
     useBand,
@@ -216,10 +218,12 @@
   $: format =
     labelFormat === undefined ? undefined : resolveFormat(labelFormat);
   $: axisOf = new Map(mine.map((group) => [group.key, group.axis]));
-  /** @type {(value: number, key: string | number) => string} */
+  /** @type {(value: number, key: string | number, slot?: number) => string} */
   let write;
-  $: write = (value, key) => {
+  $: write = (value, key, slot) => {
     if (format) return format(value);
+    const share = slot === undefined ? undefined : $shareAt?.(slot).get(key);
+    if (share !== undefined) return share;
     return axisOf.get(key) === "y2"
       ? $scales.y2Format(value)
       : $scales.yFormat(value);
@@ -229,7 +233,8 @@
       ? []
       : layoutBarLabels(bars, {
           mode,
-          where: labels,
+          // Past its end, a part of a whole bar would cover the next one.
+          where: mode === "normalized" ? "inside" : labels,
           horizontal: $scales.horizontal,
           room: {
             x0: $scales.plot.x0,

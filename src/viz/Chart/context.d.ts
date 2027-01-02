@@ -101,6 +101,8 @@ export type ChartMarkerLabel = { key: object; at: number; text: string };
 export type ChartContext<T> = {
   groups: Readable<ChartGroup<T>[]>;
   scales: Readable<ChartScales>;
+  /** Writes the share of each series at an x, where the marks show shares. */
+  shareAt: Readable<((x: number) => Map<ChartSeriesKey, string>) | null>;
   size: Readable<ChartSize>;
   hover: Readable<ChartHover<T>>;
   /** What last moved the hover. A tooltip waits for a pointer, not a key. */

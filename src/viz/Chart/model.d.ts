@@ -168,6 +168,8 @@ export type BuildScalesOptions = {
     shared?: string;
   }>;
   yFormat?: NumberFormat;
+  /** The axis is in percent, and `yFormat` writes the values only. */
+  shares?: boolean;
   /** Gets the x value: a number, a time in milliseconds, or the category. */
   xFormat?: (value: any) => string;
   xLabelFormat?: (value: any) => string;

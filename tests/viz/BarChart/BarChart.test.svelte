@@ -1,5 +1,6 @@
 <script lang="ts">
   import BarChart from "carbon-components-svelte/viz/BarChart/BarChart.svelte";
+  import ChartThreshold from "carbon-components-svelte/viz/Chart/ChartThreshold.svelte";
 
   type Row = { quarter: string | Date; product: string; revenue: number };
 
@@ -22,6 +23,9 @@
   export let highlight: ReadonlyArray<string> | undefined = undefined;
   export let colors: Record<string, `cat-${string}`> | undefined = undefined;
   export let transition = false;
+  export let yFormat: Intl.NumberFormatOptions | undefined = undefined;
+  export let view: "chart" | "table" = "chart";
+  export let goal: number | undefined = undefined;
   export let selected: { series: string; index: number } | null = null;
 </script>
 
@@ -41,9 +45,15 @@
   {highlight}
   {colors}
   {transition}
+  {yFormat}
+  {view}
   xTitle="Quarter"
   yTitle="Revenue"
   bind:hidden
   {selected}
   on:select={(e) => onselect(e.detail)}
-/>
+>
+  {#if goal !== undefined}
+    <ChartThreshold y={goal} label="Target" />
+  {/if}
+</BarChart>

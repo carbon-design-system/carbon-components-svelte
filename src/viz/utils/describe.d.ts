@@ -39,6 +39,8 @@ export function describeChart(
     xLabel: (x: number) => string;
     yValue: (y: number) => string;
     ordered?: boolean;
+    /** The shares at an x, which the chart shows instead of the values. */
+    shareAt?: ((x: number) => Map<string | number, string>) | null;
     words?: Partial<SummaryWords>;
     locale?: string;
   },

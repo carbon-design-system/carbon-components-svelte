@@ -186,15 +186,6 @@
   import ChartTooltip from "../Chart/ChartTooltip.svelte";
   import ChartZoomBar from "../Chart/ChartZoomBar.svelte";
 
-  /** @type {Intl.NumberFormatOptions} */
-  const PERCENT = { style: "percent", maximumFractionDigits: 0 };
-
-  // Shares only make sense from 0 to 1, written as percentages. Bar length
-  // encodes the value, so the axis always includes zero.
-  /** @type {{ yDomain?: [number, number]; yFormat?: Intl.NumberFormatOptions }} */
-  let normalized;
-  $: normalized =
-    mode === "normalized" ? { yDomain: [0, 1], yFormat: PERCENT } : {};
   // On a log axis the length of a stacked part depends on where it starts.
   /** @type {{ yScale?: "linear" }} */
   let linear;
@@ -216,7 +207,7 @@
   {x}
   {y}
   {error}
-  {...normalized}
+  shares={mode === "normalized"}
   {...linear}
   {orientation}
   zero
@@ -251,7 +242,7 @@
     {#if tooltipProps}
       <slot name="tooltip"
         ><ChartTooltip
-          sort={mode === "stacked" ? "stack" : "series"}
+          sort={mode === "grouped" ? "series" : "stack"}
           {...tooltipProps}
         /></slot
       >

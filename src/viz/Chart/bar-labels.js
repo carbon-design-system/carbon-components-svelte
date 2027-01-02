@@ -18,7 +18,7 @@ const GAP = 4;
  * @returns {BarLabel | null}
  */
 function besideRow(bar, { where, write, room }) {
-  const text = write(bar.value, bar.series);
+  const text = write(bar.value, bar.series, bar.slot);
   const width = labelWidth(text);
   const tall = bar.height >= HEIGHT;
   const fits = tall && bar.width >= width + GAP * 2;
@@ -50,7 +50,7 @@ function besideRow(bar, { where, write, room }) {
  * @returns {BarLabel | null}
  */
 function overColumn(bar, { where, write, room }) {
-  const text = write(bar.value, bar.series);
+  const text = write(bar.value, bar.series, bar.slot);
   const width = labelWidth(text);
   const wide = bar.width >= width + GAP * 2;
   const fits = wide && bar.height >= HEIGHT + GAP * 2;

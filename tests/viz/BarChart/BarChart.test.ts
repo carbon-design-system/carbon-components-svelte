@@ -73,6 +73,82 @@ describe("BarChart", () => {
     expect(labels("left").at(-1)).toBe("100%");
   });
 
+  describe("normalized", () => {
+    const quarters = (...shares: number[][]) =>
+      shares.flatMap((values, i) =>
+        values.map((revenue, j) => ({
+          quarter: `Q${i + 1}`,
+          product: "abcd"[j],
+          revenue,
+        })),
+      );
+    const tooltip = () => document.querySelector(".bx--viz-chart-tooltip");
+
+    it("writes each value with its share in the tooltip and for a screen reader", async () => {
+      const { rerender } = render(BarChart, { mode: "normalized" });
+
+      chart().focus();
+      await user.keyboard("{Home}");
+      expect(tooltip()).toHaveTextContent("Q1 b 30 (75%) a 10 (25%)");
+      expect(chart()).toHaveAttribute(
+        "aria-valuetext",
+        "Q1: a 10 (25%), b 30 (75%)",
+      );
+
+      await rerender({ yFormat: { style: "currency", currency: "USD" } });
+      expect(tooltip()).toHaveTextContent("a $10.00 (25%)");
+      expect(labels("left").at(-1)).toBe("100%");
+
+      await rerender({ hidden: ["b"] });
+      expect(tooltip()).toHaveTextContent("a $10.00 (100%)");
+    });
+
+    it("rounds the shares so that they add up, and hides no small part", async () => {
+      render(BarChart, {
+        mode: "normalized",
+        data: quarters([1, 1, 1], [0, 1, 999, -5]),
+      });
+
+      chart().focus();
+      await user.keyboard("{Home}");
+      expect(tooltip()).toHaveTextContent("c 1 (33%) b 1 (33%) a 1 (34%)");
+      await user.keyboard("{End}");
+      expect(tooltip()).toHaveTextContent(
+        "d −5 c 999 (100%) b 1 (<1%) a 0 (0%)",
+      );
+    });
+
+    it("labels the bars with their shares", () => {
+      render(BarChart, { mode: "normalized", labels: "outside" });
+
+      expect(
+        Array.from(
+          document.querySelectorAll(".bx--viz-labels__label"),
+          (label) => label.textContent?.trim(),
+        ),
+      ).toEqual(["25%", "33%", "38%", "75%", "67%", "62%"]);
+    });
+
+    it("says the share at the end, and a target in percent", () => {
+      const { container } = render(BarChart, {
+        mode: "normalized",
+        goal: 0.5,
+      });
+
+      expect(container).toHaveTextContent(
+        "Largest at the end: b, 62%. Target: 50%.",
+      );
+    });
+
+    it("shows the amounts in the table", () => {
+      render(BarChart, { mode: "normalized", view: "table" });
+
+      expect(
+        screen.getAllByRole("cell").map((cell) => cell.textContent?.trim()),
+      ).toEqual(["10", "30", "20", "40", "30", "50"]);
+    });
+  });
+
   it("regroups when a series is hidden", async () => {
     const { rerender } = render(BarChart);
     const wide = Number(bars()[0].getAttribute("width"));

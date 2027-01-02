@@ -183,15 +183,6 @@
   import ChartTooltip from "../Chart/ChartTooltip.svelte";
   import ChartZoomBar from "../Chart/ChartZoomBar.svelte";
 
-  /** @type {Intl.NumberFormatOptions} */
-  const PERCENT = { style: "percent", maximumFractionDigits: 0 };
-
-  // Shares only make sense from 0 to 1, written as percentages. A stream has
-  // no baseline, so its y values mean nothing and the axis labels go.
-  /** @type {{ yDomain?: [number, number]; yFormat?: Intl.NumberFormatOptions }} */
-  let normalized;
-  $: normalized =
-    stack === "normalized" ? { yDomain: [0, 1], yFormat: PERCENT } : {};
   // On a log axis the height of a stacked part depends on where it starts.
   /** @type {{ yScale?: "linear" }} */
   let linear;
@@ -212,7 +203,7 @@
   bind:selection
   on:brush
   {...$$restProps}
-  {...normalized}
+  shares={stack === "normalized"}
   {...linear}
   zero={stack !== "stream"}
   on:select
