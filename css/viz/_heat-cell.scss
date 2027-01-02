@@ -80,6 +80,18 @@ $viz-heat-fills: (
     color: light-dark($gray-100, $white-0);
   }
 
+  // The mark of a note is as readable as the number beside it. Both classes
+  // of the cell, to beat the colors of a hovered and an open button.
+  .#{$prefix}--heat-cell--filled .#{$prefix}--toggletip-button {
+    color: inherit;
+  }
+
+  .#{$prefix}--heat-cell.#{$prefix}--heat-cell--filled
+    .#{$prefix}--toggletip-button
+    svg {
+    fill: currentColor;
+  }
+
   .#{$prefix}--heat-cell__icon {
     flex: none;
     fill: currentColor;

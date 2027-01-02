@@ -68,11 +68,39 @@ test("the heat colors follow the theme and pass axe", async ({ page }) => {
     const contrast = cells.map(
       ({ text, fill }) => contrastRatio(text, fill ?? "") ?? 0,
     );
-    expect.soft(contrast.length, theme).toBe(25);
+    expect.soft(contrast.length, theme).toBe(26);
     expect.soft(Math.min(...contrast), theme).toBeGreaterThanOrEqual(4.5);
     const { violations } = await new AxeBuilder({ page })
       .include("#app")
       .analyze();
     expect.soft(violations, theme).toEqual([]);
+  }
+});
+
+test("the mark of a note has the color of its number in every state", async ({
+  page,
+}) => {
+  await page.goto("/heat-cell.html");
+  const cell = page.getByTestId("note").locator(".bx--heat-cell");
+  const button = page.getByRole("button", { name: "Estimated" });
+  const colors = () =>
+    cell.evaluate((el) => {
+      const svg = el.querySelector(".bx--toggletip-button svg") as Element;
+      return {
+        number: getComputedStyle(el).color,
+        mark: getComputedStyle(svg).fill,
+      };
+    });
+  for (const theme of ["white", "g100"]) {
+    await setTheme(page, theme);
+    await page.mouse.move(0, 0);
+    const { number, mark } = await colors();
+    expect.soft(mark, `${theme} at rest`).toBe(number);
+    await button.hover();
+    expect.soft((await colors()).mark, `${theme} on hover`).toBe(number);
+    await button.click();
+    await page.mouse.move(0, 0);
+    expect.soft((await colors()).mark, `${theme} open`).toBe(number);
+    await page.keyboard.press("Escape");
   }
 });
