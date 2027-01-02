@@ -16,9 +16,12 @@
 
   const SEPARATOR_AT_END = /[,;]\s*$/;
 
-  /** @param {number} count */
-  const peopleCount = (count) =>
-    `${count} ${count === 1 ? "person" : "people"}`;
+  /**
+   * @param {number} count
+   * @param {string} [locale]
+   */
+  const peopleCount = (count, locale) =>
+    `${count.toLocaleString(locale)} ${count === 1 ? "person" : "people"}`;
 </script>
 
 <script>
@@ -196,13 +199,13 @@
 
   /**
    * Specify the line below the field while somebody is invited. Say what they
-   * will get and see.
-   * @type {(people: Person[]) => string}
+   * will get and see. `locale` is the one of `setLocaleContext`.
+   * @type {(people: Person[], locale?: string) => string}
    */
-  export let inviteText = (people) =>
+  export let inviteText = (people, locale) =>
     people.length === 1
       ? `${people[0].email} gets an invitation by email.`
-      : `${people.length} people get an invitation by email.`;
+      : `${people.length.toLocaleString(locale)} people get an invitation by email.`;
 
   /**
    * Specify the line above the options when nothing fits, and the options have
@@ -222,7 +225,8 @@
 
   /**
    * Specify the second line of a group with a `memberCount`.
-   * @type {(count: number) => string}
+   * `locale` is the one of `setLocaleContext`.
+   * @type {(count: number, locale?: string) => string}
    */
   export let membersText = peopleCount;
 
@@ -240,10 +244,13 @@
 
   /**
    * Specify the line above the pasted entries that weren't found.
-   * @type {(count: number) => string}
+   * `locale` is the one of `setLocaleContext`.
+   * @type {(count: number, locale?: string) => string}
    */
-  export let unresolvedText = (count) =>
-    count === 1 ? "1 wasn't found" : `${count} weren't found`;
+  export let unresolvedText = (count, locale) =>
+    count === 1
+      ? "1 wasn't found"
+      : `${count.toLocaleString(locale)} weren't found`;
 
   /** Specify the second line of an entry that nobody is similar to */
   export let notFoundText = "Not found";
@@ -262,9 +269,11 @@
 
   /**
    * Specify the accessible name of the "+N" chip.
-   * @type {(count: number) => string}
+   * `locale` is the one of `setLocaleContext`.
+   * @type {(count: number, locale?: string) => string}
    */
-  export let overflowLabel = (count) => `Show ${count} more`;
+  export let overflowLabel = (count, locale) =>
+    `Show ${count.toLocaleString(locale)} more`;
 
   /** Specify the visually hidden instructions read with the field */
   export let instructionsText =
@@ -272,24 +281,27 @@
 
   /**
    * Announcement when results arrive.
-   * @type {(count: number) => string}
+   * `locale` is the one of `setLocaleContext`.
+   * @type {(count: number, locale?: string) => string}
    */
-  export let resultsText = (count) =>
-    `${count} ${count === 1 ? "result" : "results"}`;
+  export let resultsText = (count, locale) =>
+    `${count.toLocaleString(locale)} ${count === 1 ? "result" : "results"}`;
 
   /**
    * Announcement after people are added.
-   * @type {(people: Person[], count: number) => string}
+   * `locale` is the one of `setLocaleContext`.
+   * @type {(people: Person[], count: number, locale?: string) => string}
    */
-  export let addedText = (people, count) =>
-    `${people.length === 1 ? people[0].name : peopleCount(people.length)} added. ${count} picked.`;
+  export let addedText = (people, count, locale) =>
+    `${people.length === 1 ? people[0].name : peopleCount(people.length, locale)} added. ${count.toLocaleString(locale)} picked.`;
 
   /**
    * Announcement after a person is removed.
-   * @type {(person: Person, count: number) => string}
+   * `locale` is the one of `setLocaleContext`.
+   * @type {(person: Person, count: number, locale?: string) => string}
    */
-  export let removedText = (person, count) =>
-    `${person.name} removed. ${count} picked.`;
+  export let removedText = (person, count, locale) =>
+    `${person.name} removed. ${count.toLocaleString(locale)} picked.`;
 
   /** Set an id for the text input */
   export let id = useId();
@@ -349,6 +361,7 @@
     getLayoutDirection,
     resolveLayoutDirection,
   } from "../utils/layout-direction.js";
+  import { getLocaleContext } from "../utils/locale-context.js";
   import { moveIndex } from "../utils/move-index.js";
   import { setRequiredDraft } from "../utils/required-draft.js";
   import { requiredInvalid } from "../utils/required-invalid.js";
@@ -386,6 +399,7 @@
   /** @type {undefined | import("svelte/store").Readable<undefined | "xs" | "sm" | "md" | "xl">} */
   const formSize = getContext(FORM_SIZE_CONTEXT_KEY);
   const layoutDirection = getLayoutDirection();
+  const localeContext = getLocaleContext();
 
   // Restored when the owning form resets.
   const initialValue = value.slice();
@@ -522,7 +536,7 @@
     results.announce(
       noMatch
         ? emptyMessage
-        : `${similar ? `${similarText(query)} ` : ""}${resultsText(rows.length)}`,
+        : `${similar ? `${similarText(query)} ` : ""}${resultsText(rows.length, $localeContext.locale)}`,
       { debounce: 300 },
     );
   } else if (failed) {
@@ -532,7 +546,10 @@
   }
 
   $: invited = value.filter((person) => person.invited);
-  $: helperMessage = invited.length > 0 ? inviteText(invited) : helperText;
+  $: helperMessage =
+    invited.length > 0
+      ? inviteText(invited, $localeContext.locale)
+      : helperText;
   $: unresolved = leftovers.map((entry) => entry.text);
   $: collapsed = maxVisible > 0 && value.length > maxVisible && !focusWithin;
   $: shown = collapsed ? value.slice(0, maxVisible) : value;
@@ -565,12 +582,13 @@
   /**
    * @param {Person} person
    * @param {typeof membersText} toMembersText
+   * @param {string | undefined} locale
    */
-  function secondLineOf(person, toMembersText) {
+  function secondLineOf(person, toMembersText, locale) {
     return (
       secondLine(person) ??
       (isGroup(person) && person.memberCount !== undefined
-        ? toMembersText(person.memberCount)
+        ? toMembersText(person.memberCount, locale)
         : person.email)
     );
   }
@@ -602,7 +620,7 @@
     );
     if (added.length > 0) {
       value = multiple ? [...value, ...added] : added;
-      picks.announce(addedText(added, value.length));
+      picks.announce(addedText(added, value.length, $localeContext.locale));
       dispatch("change", value);
     }
     if (sorted.over.length > 0) refusal = maxText;
@@ -619,7 +637,7 @@
     if (!dispatch("remove", { person, index }, { cancelable: true })) return;
     value = value.filter((_, i) => i !== index);
     refusal = "";
-    picks.announce(removedText(person, value.length));
+    picks.announce(removedText(person, value.length, $localeContext.locale));
     dispatch("change", value);
   }
 
@@ -788,7 +806,7 @@
     ];
     if (left.length > 0) {
       picks.announce(
-        `${added.length > 0 ? `${addedText(added, value.length)} ` : ""}${unresolvedText(left.length)}.`,
+        `${added.length > 0 ? `${addedText(added, value.length, $localeContext.locale)} ` : ""}${unresolvedText(left.length, $localeContext.locale)}.`,
       );
     }
   }
@@ -1133,9 +1151,10 @@
         <Tag
           interactive={interactive || readonly}
           disabled={effectiveDisabled}
-          aria-label={overflowLabel(hiddenCount)}
+          aria-label={overflowLabel(hiddenCount, $localeContext.locale)}
           data-more="true"
-          on:click={() => ref?.focus()}>+{hiddenCount}</Tag
+          on:click={() => ref?.focus()}
+          >+{hiddenCount.toLocaleString($localeContext.locale)}</Tag
         >
       {/if}
       <input
@@ -1224,7 +1243,9 @@
   {/if}
   {#if leftovers.length > 0}
     <div bind:this={unresolvedRef} class:bx--people-picker__unresolved={true}>
-      <p id="{id}-unresolved">{unresolvedText(leftovers.length)}</p>
+      <p id="{id}-unresolved">
+        {unresolvedText(leftovers.length, $localeContext.locale)}
+      </p>
       <ul aria-labelledby="{id}-unresolved">
         {#each leftovers as entry (entry.key)}
           <li class:bx--people-picker__entry={true}>
@@ -1337,7 +1358,11 @@
                 <ListBoxOptionText
                   text={person.name}
                   indices={foundIndices(found, person)}
-                  description={secondLineOf(person, membersText)}
+                  description={secondLineOf(
+                    person,
+                    membersText,
+                    $localeContext.locale,
+                  )}
                   reason={disabledReason(person) !== undefined}
                 />
               </span>

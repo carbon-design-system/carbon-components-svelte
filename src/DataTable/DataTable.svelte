@@ -2139,7 +2139,7 @@
         if (row instanceof RowGroup) {
           if (index === 0) {
             const name = row.name || translateWithId("noGroup");
-            return `${name} (${row.rows.length})`;
+            return `${name} (${row.rows.length.toLocaleString(effectiveLocale)})`;
           }
           if (!summary) return "";
           const total = summarizeColumn(String(key), summary, row.rows);
@@ -4083,7 +4083,7 @@
                   rows={withRowChanges(row.rows, changes)}
                   ><bdi>{row.name || translateWithId("noGroup")}</bdi>
                   <span class:bx--table-row-group__count={true}
-                    >{row.rows.length}</span
+                    >{row.rows.length.toLocaleString(effectiveLocale)}</span
                   ></slot
                 >
               </svelte:fragment>

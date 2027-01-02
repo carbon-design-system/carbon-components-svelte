@@ -62,21 +62,24 @@
 
   /**
    * Override what screen readers read for a row of squares.
-   * @type {(step: StepGridStep, counts: StepGridCounts) => string}
+   * `locale` is the one of `setLocaleContext`.
+   * @type {(step: StepGridStep, counts: StepGridCounts, locale?: string) => string}
    */
   export let stepDescription = function stepDescription(
     step,
     { done, partial, empty },
+    locale,
   ) {
     const parts = [
-      `${done} done`,
-      partial > 0 ? `${partial} partly done` : "",
-      `${empty} not begun`,
+      `${done.toLocaleString(locale)} done`,
+      partial > 0 ? `${partial.toLocaleString(locale)} partly done` : "",
+      `${empty.toLocaleString(locale)} not begun`,
     ];
     return `${step.text}: ${parts.filter(Boolean).join(", ")}`;
   };
 
   import { createEventDispatcher } from "svelte";
+  import { getLocaleContext } from "../utils/locale-context.js";
   import {
     countStep,
     getStepColumns,
@@ -85,6 +88,7 @@
 
   /** @type {import("svelte").EventDispatcher<{ change: { selectedGroupId: StepGridId | undefined } }>} */
   const dispatch = createEventDispatcher();
+  const localeContext = getLocaleContext();
 
   // The least width of a column that shows a square: its borders, a gap, and
   // what is in it.
@@ -149,7 +153,9 @@
               style:--ccs-step-grid-count={count}
               on:click={() => select(group.id)}
             >
-              <span class:bx--step-grid__count={true}>{count}</span>
+              <span class:bx--step-grid__count={true}
+                >{count.toLocaleString($localeContext.locale)}</span
+              >
               <span>{group.text}</span>
             </button>
           {:else}
@@ -181,7 +187,11 @@
     <div
       bind:clientWidth={widths[index]}
       role="img"
-      aria-label={stepDescription(step, countStep(columns, index))}
+      aria-label={stepDescription(
+        step,
+        countStep(columns, index),
+        $localeContext.locale,
+      )}
       class:bx--step-grid__squares={true}
       style:--ccs-step-grid-row={index}
     >

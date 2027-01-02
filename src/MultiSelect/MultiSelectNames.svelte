@@ -8,6 +8,9 @@
   /** @type {ReadonlyArray<string>} */
   export let names = [];
 
+  /** @type {string | undefined} */
+  export let locale = undefined;
+
   /** Lies over the filter input, which shows nothing itself */
   export let overlay = false;
 
@@ -47,7 +50,9 @@
   });
 
   $: fitting =
-    measure && room > 0 ? countFittingNames(names, room, measure) : undefined;
+    measure && room > 0
+      ? countFittingNames(names, room, measure, locale)
+      : undefined;
   $: cut = fitting !== undefined && fitting < names.length;
   // The first name stays when it doesn't fit, cut by an ellipsis.
   $: shown = names
@@ -70,6 +75,8 @@
       >{/each}</span
   >
   {#if hiddenCount > 0}
-    <span class:bx--multi-select__names-more={true}>+{hiddenCount}</span>
+    <span class:bx--multi-select__names-more={true}
+      >+{hiddenCount.toLocaleString(locale)}</span
+    >
   {/if}
 </span>

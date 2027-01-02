@@ -2755,8 +2755,8 @@
     {
       "component": "DecisionQueue",
       "prop": "moreText",
-      "type": "(count: number) => string",
-      "default": "(count) => `${count} more`",
+      "type": "(count: number, locale?: string) => string",
+      "default": "(count, locale) => `${count.toLocaleString(locale)} more`",
       "defaultKind": "function"
     },
     {
@@ -4792,8 +4792,8 @@
     {
       "component": "MonthCalendar",
       "prop": "countText",
-      "type": "(count: number) => string",
-      "default": "(count) => count === 1 ? \"1 entry\" : `${count} entries`",
+      "type": "(count: number, locale?: string) => string",
+      "default": "(count, locale) => count === 1 ? \"1 entry\" : `${count.toLocaleString(locale)} entries`",
       "defaultKind": "function"
     },
     {
@@ -4806,8 +4806,8 @@
     {
       "component": "MonthCalendar",
       "prop": "moreText",
-      "type": "(count: number) => string",
-      "default": "(count) => `${count} more`",
+      "type": "(count: number, locale?: string) => string",
+      "default": "(count, locale) => `${count.toLocaleString(locale)} more`",
       "defaultKind": "function"
     },
     {
@@ -5051,8 +5051,8 @@
     {
       "component": "NotificationsPanel",
       "prop": "arrivalText",
-      "type": "(messages: Message[]) => string",
-      "default": "(arrived) => arrived.length === 1\n  ? arrived[0].title\n  : `${arrived.length} new notifications`",
+      "type": "(messages: Message[], locale?: string) => string",
+      "default": "(arrived, locale) => arrived.length === 1\n  ? arrived[0].title\n  : `${arrived.length.toLocaleString(locale)} new notifications`",
       "defaultKind": "function"
     },
     {
@@ -5492,8 +5492,8 @@
     {
       "component": "PeoplePicker",
       "prop": "addedText",
-      "type": "(people: Person[], count: number) => string",
-      "default": "(people, count) => `${people.length === 1 ? people[0].name : peopleCount(people.length)} added. ${count} picked.`",
+      "type": "(people: Person[], count: number, locale?: string) => string",
+      "default": "(people, count, locale) => `${people.length === 1 ? people[0].name : peopleCount(people.length, locale)} added. ${count.toLocaleString(locale)} picked.`",
       "defaultKind": "function"
     },
     {
@@ -5555,8 +5555,8 @@
     {
       "component": "PeoplePicker",
       "prop": "inviteText",
-      "type": "(people: Person[]) => string",
-      "default": "(people) => people.length === 1\n  ? `${people[0].email} gets an invitation by email.`\n  : `${people.length} people get an invitation by email.`",
+      "type": "(people: Person[], locale?: string) => string",
+      "default": "(people, locale) => people.length === 1\n  ? `${people[0].email} gets an invitation by email.`\n  : `${people.length.toLocaleString(locale)} people get an invitation by email.`",
       "defaultKind": "function"
     },
     {
@@ -5597,8 +5597,8 @@
     {
       "component": "PeoplePicker",
       "prop": "membersText",
-      "type": "(count: number) => string",
-      "default": "(count) => `${count} ${count === 1 ? \"person\" : \"people\"}`",
+      "type": "(count: number, locale?: string) => string",
+      "default": "(count, locale) => `${count.toLocaleString(locale)} ${count === 1 ? \"person\" : \"people\"}`",
       "defaultKind": "function"
     },
     {
@@ -5611,8 +5611,8 @@
     {
       "component": "PeoplePicker",
       "prop": "removedText",
-      "type": "(person: Person, count: number) => string",
-      "default": "(person, count) => `${person.name} removed. ${count} picked.`",
+      "type": "(person: Person, count: number, locale?: string) => string",
+      "default": "(person, count, locale) => `${person.name} removed. ${count.toLocaleString(locale)} picked.`",
       "defaultKind": "function"
     },
     {
@@ -5632,8 +5632,8 @@
     {
       "component": "PeoplePicker",
       "prop": "resultsText",
-      "type": "(count: number) => string",
-      "default": "(count) => `${count} ${count === 1 ? \"result\" : \"results\"}`",
+      "type": "(count: number, locale?: string) => string",
+      "default": "(count, locale) => `${count.toLocaleString(locale)} ${count === 1 ? \"result\" : \"results\"}`",
       "defaultKind": "function"
     },
     {
@@ -5660,8 +5660,8 @@
     {
       "component": "PeoplePicker",
       "prop": "unresolvedText",
-      "type": "(count: number) => string",
-      "default": "(count) => count === 1 ? \"1 wasn't found\" : `${count} weren't found`",
+      "type": "(count: number, locale?: string) => string",
+      "default": "(count, locale) => count === 1\n  ? \"1 wasn't found\"\n  : `${count.toLocaleString(locale)} weren't found`",
       "defaultKind": "function"
     },
     {
@@ -6899,8 +6899,8 @@
     {
       "component": "StepGrid",
       "prop": "stepDescription",
-      "type": "(step: StepGridStep, counts: StepGridCounts) => string",
-      "default": "function stepDescription(\n  step,\n  { done, partial, empty },\n) {\n  const parts = [\n    `${done} done`,\n    partial > 0 ? `${partial} partly done` : \"\",\n    `${empty} not begun`,\n  ];\n  return `${step.text}: ${parts.filter(Boolean).join(\", \")}`;\n}",
+      "type": "(step: StepGridStep, counts: StepGridCounts, locale?: string) => string",
+      "default": "function stepDescription(\n  step,\n  { done, partial, empty },\n  locale,\n) {\n  const parts = [\n    `${done.toLocaleString(locale)} done`,\n    partial > 0 ? `${partial.toLocaleString(locale)} partly done` : \"\",\n    `${empty.toLocaleString(locale)} not begun`,\n  ];\n  return `${step.text}: ${parts.filter(Boolean).join(\", \")}`;\n}",
       "defaultKind": "function"
     },
     {
@@ -8096,8 +8096,8 @@
     {
       "component": "TreeSelect",
       "prop": "branchCountText",
-      "type": "(checked: number, total: number) => string",
-      "default": "(checked, total) => checked > 0 && checked < total\n  ? `${checked} of ${total}`\n  : String(total)",
+      "type": "(checked: number, total: number, locale?: string) => string",
+      "default": "(checked,\n    total,\n    locale) => checked > 0 && checked < total\n  ? `${checked.toLocaleString(locale)} of ${total.toLocaleString(locale)}`\n  : total.toLocaleString(locale)",
       "defaultKind": "function"
     },
     {
@@ -8124,8 +8124,8 @@
     {
       "component": "TreeSelect",
       "prop": "filterResultsText",
-      "type": "(count: number) => string",
-      "default": "function filterResultsText(count) {\n  if (count === 0) return \"No results\";\n  return count === 1 ? \"1 result\" : `${count} results`;\n}",
+      "type": "(count: number, locale?: string) => string",
+      "default": "function filterResultsText(count, locale) {\n  if (count === 0) return \"No results\";\n  return count === 1 ? \"1 result\" : `${count.toLocaleString(locale)} results`;\n}",
       "defaultKind": "function"
     },
     {
@@ -8201,15 +8201,15 @@
     {
       "component": "TreeSelect",
       "prop": "selectionCountText",
-      "type": "(count: number) => string",
-      "default": "(count) => count === 1 ? \"1 item selected\" : `${count} items selected`",
+      "type": "(count: number, locale?: string) => string",
+      "default": "(count, locale) => count === 1\n  ? \"1 item selected\"\n  : `${count.toLocaleString(locale)} items selected`",
       "defaultKind": "function"
     },
     {
       "component": "TreeSelect",
       "prop": "selectionSummaryText",
-      "type": "(count: number) => string",
-      "default": "(count) => count === 0 ? \"None selected\" : `${count} selected`",
+      "type": "(count: number, locale?: string) => string",
+      "default": "(count,\n    locale) => count === 0\n  ? \"None selected\"\n  : `${count.toLocaleString(locale)} selected`",
       "defaultKind": "function"
     },
     {
@@ -8222,8 +8222,8 @@
     {
       "component": "TreeSelect",
       "prop": "tagLimitText",
-      "type": "(count: number) => string",
-      "default": "(count) => `+${count} more`",
+      "type": "(count: number, locale?: string) => string",
+      "default": "(count, locale) => `+${count.toLocaleString(locale)} more`",
       "defaultKind": "function"
     },
     {

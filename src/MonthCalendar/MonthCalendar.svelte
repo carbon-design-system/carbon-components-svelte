@@ -104,16 +104,19 @@
 
   /**
    * Return the text for the entries a day has no room for.
-   * @type {(count: number) => string}
+   * `locale` is the one of this component or of `setLocaleContext`.
+   * @type {(count: number, locale?: string) => string}
    */
-  export let moreText = (count) => `${count} more`;
+  export let moreText = (count, locale) =>
+    `${count.toLocaleString(locale)} more`;
 
   /**
    * Return the number of entries of a day, which screen readers read with it.
-   * @type {(count: number) => string}
+   * `locale` is the one of this component or of `setLocaleContext`.
+   * @type {(count: number, locale?: string) => string}
    */
-  export let countText = (count) =>
-    count === 1 ? "1 entry" : `${count} entries`;
+  export let countText = (count, locale) =>
+    count === 1 ? "1 entry" : `${count.toLocaleString(locale)} entries`;
 
   /**
    * Obtain a reference to the HTML element.
@@ -241,13 +244,19 @@
           note,
           entries: list,
           more: week.more[index],
-          number: new Date(day * DAY_MS).getUTCDate(),
+          number: new Date(day * DAY_MS)
+            .getUTCDate()
+            .toLocaleString(effectiveLocale),
           // The first day of each part of another month says which.
           monthName:
             outside && (index === 0 || iso.endsWith("-01"))
               ? formats.month.format(day * DAY_MS)
               : "",
-          label: [name, note?.text, list.length > 0 && countText(list.length)]
+          label: [
+            name,
+            note?.text,
+            list.length > 0 && countText(list.length, effectiveLocale),
+          ]
             .filter(Boolean)
             .join(", "),
         };
@@ -608,10 +617,10 @@
               on:click={(event) => press(iso, event)}
             >
               <span class:bx--month-calendar__wide={true}
-                ><bdi>{moreText(more)}</bdi></span
+                ><bdi>{moreText(more, effectiveLocale)}</bdi></span
               >
               <span class:bx--month-calendar__narrow={true}
-                ><bdi>+{more}</bdi></span
+                ><bdi>+{more.toLocaleString(effectiveLocale)}</bdi></span
               >
             </button>
           {/if}

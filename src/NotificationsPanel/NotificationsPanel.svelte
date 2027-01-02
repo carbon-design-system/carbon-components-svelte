@@ -114,13 +114,13 @@
 
   /**
    * Specify what a screen reader says when messages arrive while the panel
-   * is open.
-   * @type {(messages: Message[]) => string}
+   * is open. `locale` is the one of this component or of `setLocaleContext`.
+   * @type {(messages: Message[], locale?: string) => string}
    */
-  export let arrivalText = (arrived) =>
+  export let arrivalText = (arrived, locale) =>
     arrived.length === 1
       ? arrived[0].title
-      : `${arrived.length} new notifications`;
+      : `${arrived.length.toLocaleString(locale)} new notifications`;
 
   /**
    * Specify the locale of the days and times.
@@ -256,7 +256,7 @@
         store.closeToast(message.id);
       }
       if (!first && toasts.length > 0) {
-        status.announce(arrivalText([...arrived.values()]), {
+        status.announce(arrivalText([...arrived.values()], effectiveLocale), {
           debounce: ANNOUNCE_BATCH_MS,
         });
         clearArrived();

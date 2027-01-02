@@ -6,4 +6,5 @@ export function countFittingNames(
   names: ReadonlyArray<string>,
   room: number,
   measure: (text: string) => number,
+  locale?: string,
 ): number;

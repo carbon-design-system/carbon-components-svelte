@@ -22,6 +22,8 @@ import OpenLogViewer from "./OpenLogViewer.test.svelte";
 type Props = Record<string, unknown>;
 
 const PROP = /export let (locale|timeZone|firstDayOfWeek|weekStart)\b/g;
+const TAG = /<[^>]*>/g;
+const BARE_COUNT = /\b1,?204\b/;
 const GENERATED_ID = /ccs-[\w-]+/g;
 
 /** A value for the context, and another one for the component. */
@@ -176,32 +178,69 @@ const SHOWN: Record<string, Props & { component?: ComponentType }> = {
   VarianceIndicator: { value: 1234.5, max: 2000, label: "Load" },
 };
 
-/** Props with a count over 1,000, for components without a `locale` prop. */
+const MANY = Array.from({ length: 1204 }, (_, i) => `a${i}`);
+
+/** Props with a count of 1,204, also beside a `locale` prop. */
 const COUNTED: Record<string, Props & { component?: ComponentType }> = {
   ChangeCount: { added: 1204, removed: 2318 },
   DataGridSummary: { totalRows: 1204 },
+  DataTable: {
+    headers: [{ key: "zone", value: "Zone" }],
+    rows: MANY.map((id) => ({ id, zone: "east" })),
+    groupBy: "zone",
+    collapsedGroups: ["east"],
+  },
+  DecisionQueue: {
+    items: MANY.map((id) => ({ id, titleText: id, options: [] })),
+  },
   FileTree: {
     paths: ["a/b.js"],
     problems: { "a/b.js": 1204 },
   },
   ListDetail: {
-    ids: Array.from({ length: 1204 }, (_, i) => String(i)),
-    selectedId: "1100",
+    ids: MANY,
+    selectedId: "a1100",
+  },
+  // One name stays in the field.
+  MultiSelect: {
+    items: [...MANY, "b"].map((id) => ({ id, text: id })),
+    selectedIds: [...MANY, "b"],
+    selectionDisplay: "names",
+  },
+  PeoplePicker: {
+    value: [...MANY, "b"].map((id) => ({ id, name: id })),
+    maxVisible: 1,
   },
   Pagination: { totalItems: 120_400 },
   SelectionBar: { count: 1204 },
+  StepGrid: {
+    groups: [{ id: "east", text: "East" }],
+    items: MANY.map((id) => ({ id, group: "east", shares: [1] })),
+    steps: [{ id: "build", text: "Build" }],
+  },
   TableFilters: { component: CountedFilters },
+  TextAnnotations: {
+    annotations: MANY.map((id) => ({
+      id,
+      range: { start: 0, end: 1 },
+      quote: id,
+    })),
+  },
   ToolbarBatchActions: { totalSelected: 1204 },
+  TreeSelect: {
+    nodes: [
+      { id: "a", text: "Alpha", nodes: MANY.map((id) => ({ id, text: id })) },
+    ],
+    selectionMode: "checkbox",
+    checkedIds: MANY,
+    open: true,
+  },
   TreeView: {
     nodes: [
       {
         id: "a",
         text: "Alpha",
-        nodes: Array.from({ length: 1204 }, (_, i) => ({
-          id: `a${i}`,
-          text: `Node ${i}`,
-          status: "failed",
-        })),
+        nodes: MANY.map((id) => ({ id, text: id, status: "failed" })),
       },
     ],
   },
@@ -308,6 +347,7 @@ describe("components read the locale context", () => {
       const loaded = component ?? (await load());
       const passed = await html(loaded, props, { locale: "de" });
       expect(passed).toMatch(/\d\.\d{3}/);
+      expect(passed.replace(TAG, " ")).not.toMatch(BARE_COUNT);
       expect(
         await html(loaded, props, { locale: "fr" }, { locale: "de" }),
         "a change while the page runs",
