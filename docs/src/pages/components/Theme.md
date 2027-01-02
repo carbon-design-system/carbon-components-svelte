@@ -650,6 +650,7 @@ The stylesheets leave out what only works on a screen and print the rest.
 | Left out | The UI Shell, the toolbar and pagination of a table, the buttons of a CodeSnippet, tooltips, menus, the notification queue and skeletons |
 | In full | Closed Accordion and Disclosure items, a closed ExpandableTile, a closed CodeSnippet, whose long lines wrap, a table with a sticky header, and code in [Prose](/components/Prose), which also prints the address of each external link |
 | In one piece | Table rows, tiles and notifications don't break across pages |
+| In color | Marks that are only a background: ticks, switches, sliders, bars, status dots and legends, and the ground under light text, such as a high contrast tag. Browsers leave out other backgrounds unless the reader turns them on |
 
 An open modal or side panel prints. A closed item with `lazy` has no content yet, so it stays empty. To print every row and column of a table, see [Print](/components/DataTable#print).
 
@@ -659,6 +660,17 @@ Change a rule in your own `@media print` block, loaded after the stylesheet:
 @media print {
   .bx--table-toolbar {
     display: flex;
+  }
+}
+```
+
+To print the background of your own mark, set `print-color-adjust` on it. Leave out an element that has text and no background: children inherit the value, and a browser then no longer darkens pale text.
+
+```css
+@media print {
+  .route-color {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
 }
 ```
