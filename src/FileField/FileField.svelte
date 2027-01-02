@@ -603,6 +603,7 @@
         class:bx--file-field__button--empty={!current}
         {...controlProps}
         disabled={effectiveDisabled}
+        {...showInvalid ? { "aria-invalid": "true" } : {}}
         aria-describedby={joinDescribedBy(
           !!current && !locked && replaceId,
           resolveStatusDescribedBy({
