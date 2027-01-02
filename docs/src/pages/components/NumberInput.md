@@ -165,6 +165,8 @@ field with the same error, also without `locale`.
 
 <NumberInput locale="de-DE" value={1234.5} labelText="Amount (German)" />
 
+Without a `locale` of its own, the field uses the one of [setLocaleContext](/internationalization#set-the-locale-once), without separators between the thousands: `1234,5`. The context reaches every field of the app, and a port or a year has none. For an amount, set `formatOptions={{ useGrouping: true }}`, or `locale` on the field. [NumberRangeInput](/components/NumberRangeInput) does the same.
+
 ### Locale options
 
 Combine `locale` with `formatOptions` for additional formatting control such as

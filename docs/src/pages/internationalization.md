@@ -185,6 +185,7 @@ Choose another language. None of the components in this example has a `locale` o
 - A nested call changes only the values it names.
 - Pass a store instead of an object if people can change the language while the app runs.
 - `LogViewer` shows UTC until you set its own `timeZone`, so that logs from different places can be compared.
+- A [NumberInput](/components/NumberInput#locale) writes `1234,5`, without a separator between the thousands, until you set its `formatOptions` or its own `locale`.
 - A date you type into a [DatePicker](/components/DatePicker#order-of-the-date) keeps the order of its `dateFormat`.
 
 `getLocaleContext` returns the values as a store, for your own components. The store is empty without `setLocaleContext`.
