@@ -108,3 +108,9 @@ export const SHORTCUT_CONTEXT_KEY: "carbon:Shortcut";
  * which can't tell from a slot that is passed on.
  */
 export const TREE_MENU_CONTEXT_KEY: "carbon:TreeMenu";
+
+/**
+ * Set by `DateTimePicker`; read by `DatePickerInput` and `TimePicker`, which
+ * hand it their errors and leave the message to it.
+ */
+export const DATE_TIME_CONTEXT_KEY: "carbon:DateTimePicker";

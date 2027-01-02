@@ -85,6 +85,7 @@ const SHOWN: Record<string, Props & { component?: ComponentType }> = {
     value: { from: new Date(2026, 10, 2), to: new Date(2026, 10, 6) },
     open: true,
   },
+  DateTimePicker: { value: "2026-12-12T23:00" },
   DotStrip: { values: [1234.5, 2], label: "Load" },
   DurationInput: { value: 5_400_000 },
   EmptyState: {

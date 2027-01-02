@@ -181,6 +181,7 @@
   import { readonly as readOnly, writable } from "svelte/store";
   import Stack from "../Stack/Stack.svelte";
   import {
+    DATE_TIME_CONTEXT_KEY,
     FORM_CONTEXT_KEY,
     FORM_SIZE_CONTEXT_KEY,
   } from "../constants/context-keys.js";
@@ -225,6 +226,10 @@
   /** @type {undefined | import("svelte/store").Readable<undefined | "xs" | "sm" | "md" | "xl">} */
   const formSize = getContext(FORM_SIZE_CONTEXT_KEY);
   $: effectiveSize = normalizeFieldSize(size ?? $formSize);
+
+  /** @type {undefined | import("../DateTimePicker/date-time.js").DateTimeContext} */
+  const dateTime = getContext(DATE_TIME_CONTEXT_KEY);
+  const dateTimeView = dateTime?.view;
   const groupReadonly = writable(readonly);
   const groupDisabled = writable(disabled);
   // Fluid selects show their own labels; hiding the picker's hides theirs.
@@ -254,7 +259,7 @@
 
   /** @param {boolean} blocked */
   function handleBlocked(blocked) {
-    requiredError = blocked && !parseError;
+    requiredError = blocked && !parseError && !$dateTimeView?.blocked;
   }
 
   $: ({ helperId, errorId, warnId } = buildFieldIds(id));
@@ -274,7 +279,9 @@
       : unread
         ? (parseInvalidText ??
           `Enter a time like ${formatTime(570, effectiveLocale)}`)
-        : minutes === undefined || isInRange(minutes, minMinutes, maxMinutes)
+        : dateTime ||
+            minutes === undefined ||
+            isInRange(minutes, minMinutes, maxMinutes)
           ? ""
           : rangeInvalidText({
               min:
@@ -287,26 +294,40 @@
                   : formatTime(maxMinutes, effectiveLocale),
             });
   $: duration =
-    minutes === undefined || afterMinutes === undefined || editing
-      ? ""
-      : durationText(
-          minutesBetween(afterMinutes, minutes),
-          minutes < afterMinutes,
-        );
+    editing || $dateTimeView
+      ? (!editing && $dateTimeView?.duration) || ""
+      : minutes === undefined || afterMinutes === undefined
+        ? ""
+        : durationText(
+            minutesBetween(afterMinutes, minutes),
+            minutes < afterMinutes,
+          );
   let held = false;
   let shown = { parseError: "", duration: "" };
   $: if (!held) shown = { parseError, duration };
-  $: description = shown.duration || helperText;
+  $: description = dateTime ? "" : shown.duration || helperText;
 
   $: shownInvalidText = invalid
     ? invalidText
     : shown.parseError || (requiredError ? requiredInvalidText : invalidText);
-  $: ({ showInvalid, showWarn } = resolveValidationVisibility({
+  $: ownStatus = resolveValidationVisibility({
     invalid: invalid || requiredError || !!shown.parseError,
     warn,
     disabled: effectiveDisabled,
     readonly,
-  }));
+  });
+  $: dateTime?.report(
+    "time",
+    ownStatus.showInvalid ? shownInvalidText : undefined,
+  );
+  $: showInvalid = $dateTimeView?.time.invalid ?? ownStatus.showInvalid;
+  $: showWarn = $dateTimeView?.time.warn ?? ownStatus.showWarn;
+  $: isWrong = $dateTimeView?.time.wrong ?? showInvalid;
+  $: shownErrorId = $dateTimeView
+    ? $dateTimeView.errorId
+    : shownInvalidText
+      ? errorId
+      : undefined;
   $: isFluid = fluid || !!formContext?.isFluid;
   $: timePickerContext.isFluid = isFluid;
   $: groupReadonly.set(readonly);
@@ -337,11 +358,11 @@
     required,
     selectTextOnFocus,
     placeholder: $$props.placeholder ?? formatTime(540, effectiveLocale),
-    customValidity: parseError,
+    customValidity: parseError || ($dateTimeView?.blocked ?? ""),
     onBlocked: handleBlocked,
     "data-invalid": showInvalid || undefined,
-    "aria-invalid": showInvalid ? /** @type {const} */ ("true") : undefined,
-    "aria-errormessage": showInvalid && shownInvalidText ? errorId : undefined,
+    "aria-invalid": isWrong ? /** @type {const} */ ("true") : undefined,
+    "aria-errormessage": isWrong ? shownErrorId : undefined,
   };
 </script>
 
@@ -641,13 +662,13 @@
         </Stack>
       </div>
     </div>
-    {#if showInvalid}
+    {#if showInvalid && !dateTime}
       {#if shownInvalidText}
         <div id={errorId} class:bx--form-requirement={true} role="alert">
           {shownInvalidText}
         </div>
       {/if}
-    {:else if showWarn}
+    {:else if showWarn && !dateTime}
       {#if warnText}
         <div id={warnId} class:bx--form-requirement={true}>{warnText}</div>
       {/if}

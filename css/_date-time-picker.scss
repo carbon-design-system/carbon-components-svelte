@@ -1,0 +1,137 @@
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/helper-mixins";
+@import "carbon-components/scss/globals/scss/typography";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+
+/// DateTimePicker: a DatePicker and a TimePicker as one field, with one label
+/// and one message
+/// @access private
+/// @group components
+@mixin date-time-picker {
+  $date: to-rem(152px);
+  // A time such as "11:00 PM" with a status icon and the clock.
+  $time-with-icon: to-rem(168px);
+  // The icon of a half and the space before it.
+  $icon: to-rem(40px);
+
+  .#{$prefix}--date-time-picker__field {
+    position: relative;
+    display: grid;
+    column-gap: 1px;
+    grid-template-columns: $date minmax(0, 1fr);
+    inline-size: 100%;
+  }
+
+  .#{$prefix}--date-time-picker__date,
+  .#{$prefix}--date-time-picker__time {
+    min-inline-size: 0;
+  }
+
+  // The time takes the width that the date leaves.
+  .#{$prefix}--date-time-picker .#{$prefix}--time-picker {
+    inline-size: 100%;
+  }
+
+  .#{$prefix}--date-time-picker .#{$prefix}--time-picker__field {
+    max-inline-size: none;
+  }
+
+  // "2026.12.24." and "오후 11:00" are longer than the English ones.
+  .#{$prefix}--date-time-picker__date .#{$prefix}--date-picker__input,
+  .#{$prefix}--date-time-picker__time
+    .#{$prefix}--time-picker__input-field {
+    padding-inline-end: $icon;
+  }
+
+  // The time comes first. Without room for both, the icon gets no width, and
+  // the one of a warning stands at its message.
+  .#{$prefix}--date-time-picker__time
+    .#{$prefix}--time-picker__input-field.#{$prefix}--text-input--invalid,
+  .#{$prefix}--date-time-picker__time
+    .#{$prefix}--time-picker__input-field.#{$prefix}--text-input--warning {
+    padding-inline-end: clamp(
+      #{$icon},
+      calc((100% - #{$time-with-icon}) * 999),
+      #{to-rem(72px)}
+    );
+  }
+
+  .#{$prefix}--date-time-picker__time .#{$prefix}--text-input__invalid-icon {
+    inline-size: clamp(0px, calc((100% - #{$time-with-icon}) * 999), #{$carbon--spacing-05});
+  }
+
+  .#{$prefix}--date-time-picker
+    > .#{$prefix}--form-requirement.#{$prefix}--date-time-picker__message {
+    display: flex;
+    inline-size: 100%;
+  }
+
+  .#{$prefix}--date-time-picker__message-icon {
+    $room: calc((#{$date + $time-with-icon} + 2px - 100%) * 999);
+
+    inline-size: clamp(0px, #{$room}, #{$carbon--spacing-05});
+    margin-inline-end: clamp(0px, #{$room}, #{$carbon--spacing-03});
+  }
+
+  // A list wider than the time grows over the date, not out of the field.
+  .#{$prefix}--date-time-picker .#{$prefix}--time-picker__menu {
+    inset-inline: auto 0;
+  }
+
+  // An error of both halves has one outline. The half with the focus shows
+  // that instead.
+  .#{$prefix}--date-time-picker--invalid:not(:focus-within)
+    .#{$prefix}--date-time-picker__field::after {
+    @include focus-outline("invalid");
+
+    position: absolute;
+    z-index: 1;
+    content: "";
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .#{$prefix}--date-time-picker--invalid
+    .#{$prefix}--time-picker__input-field.#{$prefix}--text-input--invalid:not(:focus) {
+    @include focus-outline("reset");
+  }
+
+  // Fluid: the message stands under both halves, in the outline.
+  .#{$prefix}--date-time-picker__status {
+    position: relative;
+    display: flex;
+    background-color: $field;
+    border-block-end: 1px solid $border-strong;
+    gap: $carbon--spacing-05;
+    grid-column: 1 / -1;
+    padding: $carbon--spacing-03 $carbon--spacing-05;
+
+    > .#{$prefix}--form-requirement {
+      flex: 1;
+      margin: 0;
+      min-inline-size: 0;
+    }
+
+    // The halves have an edge there, and this would have none.
+    @include high-contrast-mode("outline") {
+      outline-offset: -1px;
+    }
+  }
+
+  .#{$prefix}--date-time-picker__icon {
+    flex: none;
+    fill: $support-error;
+  }
+
+  .#{$prefix}--date-time-picker__icon--warning {
+    fill: $support-warning;
+
+    path[fill] {
+      fill: $carbon__black-100;
+    }
+  }
+}
+
+@include exports("date-time-picker") {
+  @include date-time-picker;
+}

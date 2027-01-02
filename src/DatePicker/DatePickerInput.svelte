@@ -108,7 +108,10 @@
   import { getContext, tick } from "svelte";
   import { writable } from "svelte/store";
   import Decorator from "../AILabel/Decorator.svelte";
-  import { FORM_SIZE_CONTEXT_KEY } from "../constants/context-keys.js";
+  import {
+    DATE_TIME_CONTEXT_KEY,
+    FORM_SIZE_CONTEXT_KEY,
+  } from "../constants/context-keys.js";
   import BuiltinCalendar from "../icons/Calendar.svelte";
   import BuiltinClose from "../icons/Close.svelte";
   import BuiltinWarningAltFilled from "../icons/WarningAltFilled.svelte";
@@ -151,6 +154,10 @@
   /** @type {undefined | import("svelte/store").Readable<undefined | "xs" | "sm" | "md" | "xl">} */
   const formSize = getContext(FORM_SIZE_CONTEXT_KEY);
   $: effectiveSize = normalizeFieldSize(size ?? $formSize);
+
+  /** @type {undefined | import("../DateTimePicker/date-time.js").DateTimeContext} */
+  const dateTime = getContext(DATE_TIME_CONTEXT_KEY);
+  const dateTimeView = dateTime?.view;
 
   /**
    * Starts active for a filled slot, so the server renders the AI surface.
@@ -269,12 +276,24 @@
   }
 
   // Invalid/warn states are suppressed when the input is disabled or read-only.
-  $: ({ showInvalid, showWarn } = resolveValidationVisibility({
+  $: ownStatus = resolveValidationVisibility({
     invalid: invalid || !!nativeError || isUnreadShown,
     warn,
     disabled: effectiveDisabled,
     readonly,
-  }));
+  });
+  $: dateTime?.report(
+    "date",
+    ownStatus.showInvalid ? shownInvalidText : undefined,
+  );
+  $: showInvalid = $dateTimeView?.date.invalid ?? ownStatus.showInvalid;
+  $: showWarn = $dateTimeView?.date.warn ?? ownStatus.showWarn;
+  $: isWrong = $dateTimeView?.date.wrong ?? showInvalid;
+  $: shownErrorId = $dateTimeView
+    ? $dateTimeView.errorId
+    : shownInvalidText
+      ? errorId
+      : undefined;
   $: setValidation(id, showInvalid, showWarn);
   // While the clear button shows, it takes the decorative calendar icon's
   // place, so a narrow (range) input keeps room for the date.
@@ -499,8 +518,8 @@
         onChange: handleNativeInvalid,
       }}
       data-invalid={showInvalid || undefined}
-      aria-invalid={showInvalid ? "true" : undefined}
-      aria-errormessage={showInvalid && shownInvalidText ? errorId : undefined}
+      aria-invalid={isWrong ? "true" : undefined}
+      aria-errormessage={isWrong ? shownErrorId : undefined}
       {id}
       {name}
       {placeholder}
@@ -636,7 +655,7 @@
       />
     {/if}
   </div>
-  {#if showInvalid && ($isFluid || shownInvalidText)}
+  {#if showInvalid && !dateTime && ($isFluid || shownInvalidText)}
     <div
       class:bx--form-requirement={true}
       id={errorId}

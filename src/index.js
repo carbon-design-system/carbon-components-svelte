@@ -153,6 +153,7 @@ export { naturalDate } from "./DatePicker/natural-date.js";
 export { default as DecisionQueue } from "./DecisionQueue/DecisionQueue.svelte";
 export { default as DateRangePicker } from "./DateRangePicker/DateRangePicker.svelte";
 export { datePresets } from "./DateRangePicker/date-presets.js";
+export { default as DateTimePicker } from "./DateTimePicker/DateTimePicker.svelte";
 export { default as DescriptionList } from "./DescriptionList/DescriptionList.svelte";
 export { default as DescriptionListItem } from "./DescriptionList/DescriptionListItem.svelte";
 export { default as Dialog } from "./Dialog/Dialog.svelte";

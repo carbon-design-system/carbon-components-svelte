@@ -57,7 +57,10 @@
   import ListBoxMenu from "../ListBox/ListBoxMenu.svelte";
   import ListBoxMenuItem from "../ListBox/ListBoxMenuItem.svelte";
   import { MENU_PAGE_STEP } from "../ListBox/list-box-utils.js";
-  import { MODAL_CONTEXT_KEY } from "../constants/context-keys.js";
+  import {
+    DATE_TIME_CONTEXT_KEY,
+    MODAL_CONTEXT_KEY,
+  } from "../constants/context-keys.js";
   import BuiltinTime from "../icons/Time.svelte";
   import { clampIndex } from "../utils/clamp-index.js";
   import { dismiss } from "../utils/dismiss.js";
@@ -84,6 +87,8 @@
 
   const { Time = BuiltinTime } = getIconContext();
   const insideModal = getContext(MODAL_CONTEXT_KEY);
+  // It moves the time together with the date.
+  const inDateTime = !!getContext(DATE_TIME_CONTEXT_KEY);
   const NINE = 540;
 
   let open = false;
@@ -142,7 +147,7 @@
     if (start === previous || start === undefined || previous === undefined) {
       return;
     }
-    if (minutes === undefined || value !== shownValue) return;
+    if (minutes === undefined || value !== shownValue || inDateTime) return;
     value = toValue(minutes + start - previous);
   }
 

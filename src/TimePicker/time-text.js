@@ -70,10 +70,13 @@ export function formatTime(minutes, locale) {
  * @param {string} locale
  */
 function toLatinDigits(text, locale) {
-  const formatter = getNumberFormatter(locale, { useGrouping: false });
   let latin = text;
-  for (let digit = 0; digit < 10; digit++) {
-    latin = latin.replaceAll(formatter.format(digit), String(digit));
+  // `ar-EG-u-nu-latn` shows Latin digits, and people still type Arabic ones.
+  for (const tag of new Set([locale, new Intl.Locale(locale).baseName])) {
+    const formatter = getNumberFormatter(tag, { useGrouping: false });
+    for (let digit = 0; digit < 10; digit++) {
+      latin = latin.replaceAll(formatter.format(digit), String(digit));
+    }
   }
   return latin;
 }

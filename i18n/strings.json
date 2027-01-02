@@ -2585,6 +2585,146 @@
       "defaultKind": "text"
     },
     {
+      "component": "DateTimePicker",
+      "prop": "beforeStartText",
+      "type": "(start: string) => string",
+      "default": "(start) => `Ends before ${start}`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "DateTimePicker",
+      "prop": "calendarLabelText",
+      "type": "string",
+      "default": "Choose a date",
+      "defaultKind": "text"
+    },
+    {
+      "component": "DateTimePicker",
+      "prop": "dateInvalidText",
+      "type": "string | undefined",
+      "default": null,
+      "defaultKind": "none"
+    },
+    {
+      "component": "DateTimePicker",
+      "prop": "dateLabelText",
+      "type": "string",
+      "default": "Date",
+      "defaultKind": "text"
+    },
+    {
+      "component": "DateTimePicker",
+      "prop": "dateRequiredText",
+      "type": "string",
+      "default": "Enter a date",
+      "defaultKind": "text"
+    },
+    {
+      "component": "DateTimePicker",
+      "prop": "durationText",
+      "type": "(minutes: number, locale?: string) => string",
+      "default": "function durationText(minutes, locale) {\n  const days = Math.floor(minutes / DAY);\n  const hours = Math.floor((minutes % DAY) / 60);\n  const rest = minutes % 60;\n  return [\n    days > 0 &&\n      `${days.toLocaleString(locale)} ${days === 1 ? \"day\" : \"days\"}`,\n    hours > 0 && `${hours} h`,\n    (rest > 0 || minutes === 0) && `${rest} min`,\n  ]\n    .filter(Boolean)\n    .join(\" \");\n}",
+      "defaultKind": "function"
+    },
+    {
+      "component": "DateTimePicker",
+      "prop": "halfLabelText",
+      "type": "(label: string, half: string) => string",
+      "default": "(label, half) => label ? `${label}, ${half.toLowerCase()}` : half",
+      "defaultKind": "function"
+    },
+    {
+      "component": "DateTimePicker",
+      "prop": "helperText",
+      "type": "string",
+      "default": "",
+      "defaultKind": "text"
+    },
+    {
+      "component": "DateTimePicker",
+      "prop": "invalidText",
+      "type": "string",
+      "default": "",
+      "defaultKind": "text"
+    },
+    {
+      "component": "DateTimePicker",
+      "prop": "labelText",
+      "type": "string",
+      "default": "",
+      "defaultKind": "text"
+    },
+    {
+      "component": "DateTimePicker",
+      "prop": "nextLabelText",
+      "type": "string | undefined",
+      "default": null,
+      "defaultKind": "none"
+    },
+    {
+      "component": "DateTimePicker",
+      "prop": "noSuchDayText",
+      "type": "string",
+      "default": "This day doesn't exist",
+      "defaultKind": "text"
+    },
+    {
+      "component": "DateTimePicker",
+      "prop": "previousLabelText",
+      "type": "string | undefined",
+      "default": null,
+      "defaultKind": "none"
+    },
+    {
+      "component": "DateTimePicker",
+      "prop": "rangeInvalidText",
+      "type": "(range: { min: string | undefined; max: string | undefined }) => string",
+      "default": "({ min, max }) => {\n  if (!max) return `Enter a date and time from ${min}`;\n  if (!min) return `Enter a date and time until ${max}`;\n  return `Enter a date and time from ${min} to ${max}`;\n}",
+      "defaultKind": "function"
+    },
+    {
+      "component": "DateTimePicker",
+      "prop": "timeInvalidText",
+      "type": "string | undefined",
+      "default": null,
+      "defaultKind": "none"
+    },
+    {
+      "component": "DateTimePicker",
+      "prop": "timeLabelText",
+      "type": "string",
+      "default": "Time",
+      "defaultKind": "text"
+    },
+    {
+      "component": "DateTimePicker",
+      "prop": "timeRequiredText",
+      "type": "string",
+      "default": "Enter a time",
+      "defaultKind": "text"
+    },
+    {
+      "component": "DateTimePicker",
+      "prop": "timesText",
+      "type": "string",
+      "default": "Show times",
+      "defaultKind": "text"
+    },
+    {
+      "component": "DateTimePicker",
+      "prop": "todayText",
+      "type": "string",
+      "default": "Today",
+      "defaultKind": "text"
+    },
+    {
+      "component": "DateTimePicker",
+      "prop": "warnText",
+      "type": "string",
+      "default": "",
+      "defaultKind": "text"
+    },
+    {
       "component": "DecisionQueue",
       "prop": "decideText",
       "type": "string",

@@ -9,6 +9,7 @@
     DatePicker,
     DatePickerInput,
     DateRangePicker,
+    DateTimePicker,
     Dropdown,
     DurationInput,
     FileField,
@@ -159,6 +160,9 @@
       <DatePicker datePickerType="single">
         <DatePickerInput {...status} {labelText} {helperText} />
       </DatePicker>
+    </div>
+    <div data-field="DateTimePicker">
+      <DateTimePicker {...status} {labelText} value="2026-12-12T23:00" />
     </div>
     <div data-field="DateRangePicker">
       <DateRangePicker

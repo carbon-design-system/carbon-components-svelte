@@ -55,6 +55,10 @@ describe("time text", () => {
     },
   );
 
+  it("reads the digits of the language where the locale writes Latin ones", () => {
+    expect(read("٢:٣٠ م", "ar-EG-u-nu-latn")).toBe("14:30");
+  });
+
   it.each([
     ["en-GB", "02:00"],
     ["es", "2:00"],
