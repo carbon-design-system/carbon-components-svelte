@@ -70,6 +70,9 @@
     @include box-shadow;
     @include reset;
 
+    // ccs: the color of every link in a selected or a highlighted table row
+    --cds-link-secondary: #{$link-inverse};
+
     position: absolute;
     z-index: z('floating');
     display: none;
@@ -81,6 +84,11 @@
     border-radius: var(--ccs-radius-overlay, #{to-rem(2px)});
     color: $text-inverse;
     word-wrap: break-word;
+
+    // ccs: a selected table row turns forced colors off for its cells
+    @media (forced-colors: active) {
+      forced-color-adjust: auto;
+    }
 
     // @todo this can be deprecated in v11 since focus should always be on the content container not the tooltip
     &:focus {
