@@ -2018,7 +2018,7 @@
   const summaryId = ids.next("summary");
   // Points have no order to tell a change by, and no one line to follow.
   $: summaryText =
-    summary && !loading && !error
+    summary && !loading && !error && !empty
       ? [
           pointRequests === 0
             ? describeChart($groups, {

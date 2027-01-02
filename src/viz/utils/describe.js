@@ -51,7 +51,7 @@ export function replaceSummary(say, sentences) {
 }
 
 /**
- * @param {ReadonlyArray<{ key: string | number; hidden?: boolean; xs: ArrayLike<number>; ys: ArrayLike<number> }>} groups
+ * @param {ReadonlyArray<{ key: string | number; hidden?: boolean; axis?: "y" | "y2"; xs: ArrayLike<number>; ys: ArrayLike<number> }>} groups
  * @param {{ xLabel: (x: number) => string; yValue: (y: number) => string; ordered?: boolean; words?: Partial<typeof SUMMARY_WORDS>; locale?: string }} options
  *   `ordered`: whether the x values have an order, as time has and names have not.
  * @returns {string}
@@ -65,46 +65,48 @@ export function describeChart(
     .filter((group) => !group.hidden)
     .map((group) => ({
       name: String(group.key),
+      axis: group.axis,
       points: Array.from(group.xs, (x, i) => ({ x, y: group.ys[i] })).filter(
         (point) => Number.isFinite(point.y),
       ),
     }))
-    .filter((group) => group.points.length > 0);
+    .filter((group) => group.points.length > 0)
+    .map((group) => ({
+      ...group,
+      start: group.points[0],
+      end: group.points[group.points.length - 1],
+    }));
   if (series.length === 0) return "";
   const out = [];
-  const first = series[0].points;
   const count = Math.max(...series.map((group) => group.points.length));
-  out.push(
-    say.size(
-      series.length,
-      count,
-      xLabel(first[0].x),
-      xLabel(first[first.length - 1].x),
-      locale,
-    ),
-  );
+  const from = Math.min(...series.map(({ start }) => start.x));
+  const to = Math.max(...series.map(({ end }) => end.x));
+  out.push(say.size(series.length, count, xLabel(from), xLabel(to), locale));
 
   if (series.length === 1) {
-    const high = first.reduce((a, b) => (b.y > a.y ? b : a));
-    const low = first.reduce((a, b) => (b.y < a.y ? b : a));
-    const start = first[0].y;
-    const end = first[first.length - 1].y;
-    if (ordered)
-      out.push(say.change(yValue(start), yValue(end), end / start - 1, locale));
+    const [{ points, start, end }] = series;
+    const high = points.reduce((a, b) => (b.y > a.y ? b : a));
+    const low = points.reduce((a, b) => (b.y < a.y ? b : a));
+    if (ordered) {
+      const part = start.y > 0 ? end.y / start.y - 1 : Number.NaN;
+      out.push(say.change(yValue(start.y), yValue(end.y), part, locale));
+    }
     out.push(say.highest(yValue(high.y), xLabel(high.x)));
     out.push(say.lowest(yValue(low.y), xLabel(low.x)));
     return out.filter(Boolean).join(" ");
   }
-  const ends = series.map(({ name, points }) => {
-    const end = points[points.length - 1].y;
-    return { name, end, part: points[0].y > 0 ? end / points[0].y - 1 : 0 };
-  });
-  const largest = ends.reduce((a, b) => (b.end > a.end ? b : a));
-  out.push(say.largest(largest.name, yValue(largest.end)));
-  if (ordered) {
-    const most = ends.reduce((a, b) =>
-      Math.abs(b.part) > Math.abs(a.part) ? b : a,
-    );
+  // Another axis has another unit, and a series that stops early has no value
+  // to set beside the last ones.
+  const ends = series.filter(({ axis, end }) => axis !== "y2" && end.x === to);
+  if (ends.length > 1) {
+    const largest = ends.reduce((a, b) => (b.end.y > a.end.y ? b : a));
+    out.push(say.largest(largest.name, yValue(largest.end.y)));
+  }
+  const spans = ends.filter(({ start }) => start.x === from);
+  if (ordered && spans.length > 1 && spans.every(({ start }) => start.y > 0)) {
+    const most = spans
+      .map(({ name, start, end }) => ({ name, part: end.y / start.y - 1 }))
+      .reduce((a, b) => (Math.abs(b.part) > Math.abs(a.part) ? b : a));
     if (Math.abs(most.part) >= 0.005)
       out.push(say.rose(most.name, most.part, locale));
   }
