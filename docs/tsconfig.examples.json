@@ -20,6 +20,7 @@
     "paths": {
       "carbon-components-svelte": ["../src"],
       "carbon-components-svelte/boundary": ["../src/ErrorBoundary"],
+      "carbon-components-svelte/devtools": ["../src/devtools"],
       "carbon-components-svelte/flags": ["../src/flags"],
       "carbon-components-svelte/flags/all": ["../src/flags/all"],
       "carbon-components-svelte/motion": ["../src/motion"],

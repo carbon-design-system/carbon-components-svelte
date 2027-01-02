@@ -20,6 +20,7 @@ const CARBON_ALIASES: [RegExp, string][] = [
   [/^carbon-components-svelte\/boundary$/, "src/ErrorBoundary/index.js"],
   [/^carbon-components-svelte\/syntax$/, "src/syntax/index.js"],
   [/^carbon-components-svelte\/motion$/, "src/motion/index.js"],
+  [/^carbon-components-svelte\/devtools$/, "src/devtools/index.js"],
   [/^carbon-components-svelte\/flags$/, "src/flags/index.js"],
   [/^carbon-components-svelte\/flags\/all$/, "src/flags/all.js"],
   [/^carbon-components-svelte\/tokens$/, "src/tokens/index.js"],

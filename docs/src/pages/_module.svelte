@@ -175,6 +175,7 @@
     { name: "Server-side rendering", path: "/server-rendering" },
     { name: "Sticky bars", path: "/sticky" },
     { name: "Performance", path: "/performance" },
+    { name: "Dev tools", path: "/dev-tools" },
   ];
 </script>
 
