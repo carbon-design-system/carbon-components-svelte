@@ -16,24 +16,27 @@
   @include code-grounds(light);
 }
 
-:root[theme="g80"],
-:root[theme="g90"],
-:root[theme="g100"],
-.bx--g80,
-.bx--g90,
-.bx--g100 {
-  @include syntax-colors(dark);
-  @include code-grounds(dark);
-}
+// A dark theme prints with the light values, as in all.css.
+@media screen {
+  :root[theme="g80"],
+  :root[theme="g90"],
+  :root[theme="g100"],
+  .bx--g80,
+  .bx--g90,
+  .bx--g100 {
+    @include syntax-colors(dark);
+    @include code-grounds(dark);
+  }
 
-:root[theme="g100"],
-.bx--g100 {
-  @include code-grounds(darkest);
+  :root[theme="g100"],
+  .bx--g100 {
+    @include code-grounds(darkest);
+  }
 }
 
 // <html theme="system"> takes the dark set when the operating system
 // prefers dark, as all.css takes Gray 100.
-@media (prefers-color-scheme: dark) {
+@media screen and (prefers-color-scheme: dark) {
   :root[theme="system"],
   .bx--system {
     @include syntax-colors(dark);

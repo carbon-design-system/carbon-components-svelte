@@ -1,6 +1,5 @@
 // @vitest-environment node
-import { parseRules } from "crassus";
-import { compileEntry, compileResolved } from "./compile";
+import { compileEntry, compileResolved, screenRules } from "./compile";
 import { contrast, THEMES, themeTokens } from "./helpers";
 
 const GUARD =
@@ -31,7 +30,7 @@ describe("prose", () => {
     // No reset or global type of its own: the theme sheet emits those. The
     // one root rule sets a page with no theme to light, for light-dark().
     expect(
-      parseRules(prose)
+      screenRules(prose)
         .filter((r) => !r.selector.includes("bx--prose"))
         .map((r) => [r.selector, Object.fromEntries(r.decls)]),
     ).toEqual([[":where(:root)", { "color-scheme": "light" }]]);
@@ -56,7 +55,7 @@ describe("prose", () => {
 
   it("takes each theme's values with prose-<theme>.css and its theme sheet", async () => {
     const surface = async (theme: string) =>
-      parseRules(await compileResolved(`prose-${theme}.scss`, `${theme}.scss`))
+      screenRules(await compileResolved(`prose-${theme}.scss`, `${theme}.scss`))
         .find((r) => r.selector.startsWith(".bx--prose pre:where"))
         ?.decls.get("background-color");
 
@@ -66,7 +65,7 @@ describe("prose", () => {
 
   it("paints alerts with the contextual layer in dark themes", async () => {
     const note = async (entry: string) =>
-      parseRules(await compileEntry(entry))
+      screenRules(await compileEntry(entry))
         .find((r) => /\[data-alert=["']?note["']?\]$/.test(r.selector))
         ?.decls.get("background-color");
 
@@ -77,7 +76,7 @@ describe("prose", () => {
     );
     // With a single-theme sheet, the theme's color scheme picks the side.
     const resolved = async (theme: string) =>
-      parseRules(await compileResolved(`prose-${theme}.scss`, `${theme}.scss`))
+      screenRules(await compileResolved(`prose-${theme}.scss`, `${theme}.scss`))
         .find((r) => /\[data-alert=["']?note["']?\]$/.test(r.selector))
         ?.decls.get("background-color");
     expect(await resolved("white")).toMatch(/^light-dark\(#edf5ff,/);
@@ -89,7 +88,7 @@ describe("prose", () => {
       themeTokens(),
       compileEntry("prose.scss"),
     ]);
-    const rules = parseRules(prose);
+    const rules = screenRules(prose);
     const decl = (selector: RegExp, property: string) =>
       rules
         .find((r) => selector.test(r.selector) && r.decls.has(property))
@@ -136,7 +135,7 @@ describe("prose", () => {
   }, 30_000);
 
   it("counts Text as copy, not as a block component, whatever its tag", async () => {
-    const afterComponent = parseRules(await compileEntry("prose.scss")).filter(
+    const afterComponent = screenRules(await compileEntry("prose.scss")).filter(
       (r) =>
         r.selector.startsWith(".bx--prose>:where([class") &&
         r.decls.get("margin-block-start") ===
@@ -150,7 +149,7 @@ describe("prose", () => {
   }, 30_000);
 
   it("guards every element rule against Carbon elements and their descendants, at zero specificity", async () => {
-    const selectors = parseRules(await compileEntry("prose.scss"))
+    const selectors = screenRules(await compileEntry("prose.scss"))
       .map((r) => r.selector)
       .filter((s) => s.includes("bx--prose"));
     const elementRules = selectors.filter(

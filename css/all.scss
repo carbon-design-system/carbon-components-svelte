@@ -9,8 +9,7 @@
 // matches the white block, which declares every token, then its own theme's
 // block, which re-declares what differs from white. So the zones share the
 // `:root` blocks and add no declarations of their own.
-$ccs-non-default-themes: (
-  g10: $carbon--theme--g10,
+$ccs-dark-themes: (
   g80: $carbon--theme--g80,
   g90: $carbon--theme--g90,
   g100: $carbon--theme--g100,
@@ -36,12 +35,20 @@ $ccs-classic-side-nav: ".#{$prefix}--side-nav--ui-shell-classic";
 }
 
 // Non-default themes only re-declare the tokens that differ from white, which
-// the block above always provides.
-@each $name, $theme in $ccs-non-default-themes {
-  // <html theme="…">
-  :root[theme="#{$name}"],
-  .#{$prefix}--#{$name}#{if($name == g100, ", #{$ccs-classic-header}", "")} {
-    @include ccs-theme-tokens($theme, $carbon--theme--white);
+// the block above always provides: `<html theme="…">`, and the zones.
+:root[theme="g10"],
+.#{$prefix}--g10 {
+  @include ccs-theme-tokens($carbon--theme--g10, $carbon--theme--white);
+}
+
+// Paper is white and a browser prints no backgrounds, so a dark theme prints
+// with White's tokens.
+@media screen {
+  @each $name, $theme in $ccs-dark-themes {
+    :root[theme="#{$name}"],
+    .#{$prefix}--#{$name}#{if($name == g100, ", #{$ccs-classic-header}", "")} {
+      @include ccs-theme-tokens($theme, $carbon--theme--white);
+    }
   }
 }
 
@@ -55,7 +62,7 @@ $ccs-classic-side-nav: ".#{$prefix}--side-nav--ui-shell-classic";
 // <html theme="system">: White, or Gray 100 when the operating system
 // prefers dark, with no JavaScript. Like `Theme`'s default `systemThemes`.
 // The white block above covers light; dark adds what Gray 100 changes.
-@media (prefers-color-scheme: dark) {
+@media screen and (prefers-color-scheme: dark) {
   :root[theme="system"],
   .#{$prefix}--system {
     @include ccs-theme-tokens($carbon--theme--g100, $carbon--theme--white);

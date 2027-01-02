@@ -1,12 +1,11 @@
 // @vitest-environment node
-import { parseRules } from "crassus";
-import { compileEntry } from "./compile";
+import { compileEntry, screenRules } from "./compile";
 
 describe("all.scss theme tokens", () => {
   it("non-default themes only re-declare tokens that differ from :root", async () => {
     const css = await compileEntry("all.scss");
     const tokens = (selector: string) => {
-      const rule = parseRules(css).find(
+      const rule = screenRules(css).find(
         (r) => r.selector === selector && r.context === "",
       );
       return new Map(

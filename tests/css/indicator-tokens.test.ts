@@ -1,6 +1,5 @@
 // @vitest-environment node
-import { parseRules } from "crassus";
-import { compileResolved } from "./compile";
+import { compileResolved, screenRules } from "./compile";
 
 // IconIndicator and ShapeIndicator paint every kind with a Carbon v11
 // status-* token, as v11 does. A theme or override that re-points a token
@@ -58,7 +57,7 @@ const EDGES = [
 ] as const;
 
 async function rules(entry: string) {
-  const all = parseRules(await compileResolved(entry));
+  const all = screenRules(await compileResolved(entry));
   return {
     find: (selector: string, context = "") =>
       all.find((r) => r.context === context && r.selector === selector)?.decls,

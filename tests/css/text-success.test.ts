@@ -1,6 +1,5 @@
 // @vitest-environment node
-import { parseRules } from "crassus";
-import { compileResolved } from "./compile";
+import { compileResolved, screenRules } from "./compile";
 import { contrast, THEMES, themeTokens } from "./helpers";
 
 describe("success text color", () => {
@@ -43,7 +42,7 @@ describe("success text color", () => {
   ])(
     "compiles the theme's value into %s",
     async (entry, value) => {
-      const rule = parseRules(await compileResolved(entry)).find(
+      const rule = screenRules(await compileResolved(entry)).find(
         (r) => r.selector === ".bx--type-text-success",
       );
       expect(rule?.decls.get("color")).toBe(value);

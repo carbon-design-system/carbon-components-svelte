@@ -1,6 +1,6 @@
 // @vitest-environment node
-import { parseRules, type Rule } from "crassus";
-import { compileEntry } from "./compile";
+import type { Rule } from "crassus";
+import { compileEntry, screenRules } from "./compile";
 import { declared, page, THEMES } from "./helpers";
 
 type Declarations = Map<string, string>;
@@ -24,7 +24,7 @@ function mismatches(actual: Declarations, expected: Declarations) {
 describe("theme zones", () => {
   let rules: Rule[] = [];
   beforeAll(async () => {
-    rules = parseRules(await compileEntry("all.scss"));
+    rules = screenRules(await compileEntry("all.scss"));
   }, 30_000);
 
   it("declares every token a page in the same theme does", () => {

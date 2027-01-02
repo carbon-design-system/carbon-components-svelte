@@ -4,6 +4,9 @@
 
 @import "./viz/tokens";
 
-:root {
-  @include viz-tokens(dark);
+// On paper the light palettes of viz.css stay.
+@media screen {
+  :root {
+    @include viz-tokens(dark);
+  }
 }
