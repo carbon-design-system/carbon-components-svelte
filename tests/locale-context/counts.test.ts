@@ -9,6 +9,7 @@ import FileUploader from "carbon-components-svelte/FileUploader/FileUploader.sve
 import FileUploaderItem from "carbon-components-svelte/FileUploader/FileUploaderItem.svelte";
 import FileUploaderRejections from "carbon-components-svelte/FileUploader/FileUploaderRejections.svelte";
 import { createForm } from "carbon-components-svelte/Form/create-form.js";
+import ImageCompare from "carbon-components-svelte/ImageCompare/ImageCompare.svelte";
 import LogViewer from "carbon-components-svelte/LogViewer/LogViewer.svelte";
 import MergeView from "carbon-components-svelte/MergeView/MergeView.svelte";
 import PromptInput from "carbon-components-svelte/PromptInput/PromptInput.svelte";
@@ -18,6 +19,7 @@ import ShellBanner from "carbon-components-svelte/UIShell/ShellBanner.svelte";
 import UploadList from "carbon-components-svelte/UploadList/UploadList.svelte";
 import { type ComponentType, tick } from "svelte";
 import { writable } from "svelte/store";
+import type { UploadOptions } from "../../src/FileUploader/upload-tasks.js";
 import Board from "../Board/Board.test.svelte";
 import CodeFind from "../CodeFind/CodeFind.test.svelte";
 import CodeHint from "../CodeHint/CodeHint.test.svelte";
@@ -191,6 +193,35 @@ describe("counts in the locale context", () => {
       tasks: [{ id: "a", file: big, status: "uploading", progress: 0.5 }],
     });
     expect(document.body).toHaveTextContent("٧٧٠ B of ١٫٥ kB");
+  });
+
+  it("FileField, PromptInput and ImageCompare write percents", async () => {
+    const container = await renderInArabic(FileField, {
+      upload: (_: File, { progress }: UploadOptions) => {
+        progress(0.45);
+        return new Promise(() => {});
+      },
+    });
+    const input = container.querySelector("input[type=file]");
+    await user.upload(input as HTMLInputElement, SIZED);
+    expect(container).toHaveTextContent("٤٥٪");
+    cleanup();
+
+    await renderInArabic(PromptInput, {
+      attachments: [
+        { id: "a", name: "plan.pdf", status: "uploading", progress: 45 },
+      ],
+    });
+    expect(
+      screen.getByRole("progressbar", { name: /^Uploading ٤٥٪/ }),
+    ).toBeInTheDocument();
+    cleanup();
+
+    await renderInArabic(ImageCompare, { value: 45 });
+    expect(screen.getByRole("slider")).toHaveAttribute(
+      "aria-valuetext",
+      expect.stringMatching(/^Showing ٤٥٪.* of Before$/),
+    );
   });
 
   it.each([

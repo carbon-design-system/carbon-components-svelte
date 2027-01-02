@@ -240,6 +240,7 @@
   import { formatFileSize } from "../utils/format-file-size.js";
   import { getIconContext } from "../utils/icon-context.js";
   import { useId } from "../utils/id-scope.js";
+  import { getNumberFormatter } from "../utils/intl-formatter-cache.js";
   import { getLocaleContext } from "../utils/locale-context.js";
   import { overflowTitle } from "../utils/overflow-title.js";
   import { readDroppedFolders } from "../utils/read-dropped-folders.js";
@@ -538,7 +539,10 @@
   function describe(file, task, waiting, locale) {
     if (task?.status === "waiting") return waiting;
     if (task?.status === "uploading" && task.progress !== undefined) {
-      return `${Math.round(task.progress * 100)}%`;
+      return getNumberFormatter(locale, {
+        style: "percent",
+        maximumFractionDigits: 0,
+      }).format(task.progress);
     }
     return formatFileSize(file.size, { locale });
   }

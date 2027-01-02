@@ -205,9 +205,12 @@
    */
   export let attachmentText = (attachment, locale) => {
     if (attachment.status === "uploading") {
-      return typeof attachment.progress === "number"
-        ? `Uploading ${Math.round(attachment.progress)}%`
-        : "Uploading";
+      if (typeof attachment.progress !== "number") return "Uploading";
+      const percent = getNumberFormatter(locale, {
+        style: "percent",
+        maximumFractionDigits: 0,
+      });
+      return `Uploading ${percent.format(attachment.progress / 100)}`;
     }
     if (attachment.status === "error") {
       return attachment.errorText || "Upload failed";
@@ -276,6 +279,7 @@
   import { getIconContext } from "../utils/icon-context.js";
   import { createIdScope, useId } from "../utils/id-scope.js";
   import { isImeComposition } from "../utils/ime-composition.js";
+  import { getNumberFormatter } from "../utils/intl-formatter-cache.js";
   import {
     applePlatform,
     ariaKeyShortcuts,
