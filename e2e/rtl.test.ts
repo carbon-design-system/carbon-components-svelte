@@ -1203,6 +1203,8 @@ test.describe("right-to-left layout", () => {
 const MIRRORED_ICONS = {
   clickableTile: "[data-testid=clickable-tile] .bx--tile--icon",
   card: "[data-testid=card] .bx--card__clickable-footer svg",
+  breadcrumbSeparator:
+    "[data-testid=breadcrumb] .bx--breadcrumb-item__separator svg",
   paginationBack:
     "[data-testid=pagination] .bx--pagination__button--backward svg",
   paginationForward:

@@ -1,6 +1,8 @@
 <script lang="ts">
   import {
     AILabel,
+    Breadcrumb,
+    BreadcrumbItem,
     Button,
     Card,
     CardBody,
@@ -28,6 +30,12 @@
     <Card clickable href="#" aria-label="Billing settings">
       <CardBody>Billing settings</CardBody>
     </Card>
+  </div>
+  <div data-testid="breadcrumb">
+    <Breadcrumb separator={ChevronRight}>
+      <BreadcrumbItem href="#">Reports</BreadcrumbItem>
+      <BreadcrumbItem href="#">2026</BreadcrumbItem>
+    </Breadcrumb>
   </div>
   <div data-testid="pagination">
     <Pagination totalItems={40} page={2} />
