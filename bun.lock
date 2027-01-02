@@ -18,6 +18,7 @@
         "axe-core": "^4.13.0",
         "bivium": "^0.19.1",
         "carbon-icons-svelte": "^13.18.2",
+        "carbon-pictograms-svelte": "^13.22.0",
         "crassus": "^0.3.2",
         "jsdom": "^30.1.3",
         "lightningcss": "^1.33.0",
@@ -123,6 +124,8 @@
     "bun-types": ["bun-types@1.5.0", "", { "dependencies": { "@types/node": "*", "undici-types": "*" } }, "sha512-HRxf3tNMrtEtkN0nxmBQYyMGxXufB67mFDxuDqxjvBsPsl7w1sdegPZbB7m8I57YhK+wMCNQt3yaKI4NFATr6w=="],
 
     "carbon-icons-svelte": ["carbon-icons-svelte@13.18.2", "", {}, "sha512-PrCD7TzKZNzGVBmUIy7tex/42tJ4mTRvqUpE5vpv3S1KL463dwiE6E3BnaBZVKaDMNLIp/NT4dIdAfnY7vTEGA=="],
+
+    "carbon-pictograms-svelte": ["carbon-pictograms-svelte@13.22.0", "", {}, "sha512-4rDKVZOPeumQkGb/EVL2S50+/pl/UO741Xb/zWW53h9NtGzLWq7sRSecwhXgJxupxtu4VnhwluHd4Sm5h8+/+w=="],
 
     "crassus": ["crassus@0.3.2", "", { "bin": { "crassus": "cli.js" } }, "sha512-RiDhHf9/UOlODVbrVBLSctP0tIoekTGAnERYYvqHNTVU8Rh5I8Fh4wWEZR0wrDAwGzxlwQdnAClusQsrVm51CQ=="],
 
