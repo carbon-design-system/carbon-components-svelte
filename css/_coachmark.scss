@@ -5,6 +5,7 @@
 @import "carbon-components/scss/globals/scss/vars";
 @import "carbon-components/scss/globals/scss/helper-mixins";
 @import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+@import "./inverse-links";
 
 /// Coachmark component
 /// @access private
@@ -93,6 +94,10 @@
     @include focus-outline("outline");
 
     outline-color: $focus-inverse;
+  }
+
+  .#{$prefix}--coachmark-content {
+    @include inverse-links-in-rows;
   }
 
   // The focus ring (also shown while pressed) clears the text on the dark

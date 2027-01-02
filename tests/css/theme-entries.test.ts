@@ -32,6 +32,7 @@ const UNREGISTERED_PARTIALS = [
   "_change-tokens.scss",
   "_fill-tokens.scss",
   "_fluid-shared.scss",
+  "_inverse-links.scss",
   "_prose.scss",
   "_spacing-scale.scss",
   "_status-tokens.scss",

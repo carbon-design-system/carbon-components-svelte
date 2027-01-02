@@ -199,9 +199,17 @@
     .#{$prefix}--data-table
       tbody
       .#{$prefix}--data-table--selected
+      :is(td, th) {
+      --cds-link-secondary: HighlightText;
+    }
+
+    // The token, since a Toggletip in the row sets its own.
+    .#{$prefix}--data-table
+      tbody
+      .#{$prefix}--data-table--selected
       :is(td, th)
       :is(a:any-link, .#{$prefix}--link:not(.#{$prefix}--link--disabled)) {
-      color: HighlightText;
+      color: $link-secondary;
       text-decoration: underline;
     }
 
