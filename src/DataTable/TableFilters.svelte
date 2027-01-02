@@ -16,6 +16,7 @@
    * @property {number} [count] - Number of values left out of the text
    * @property {number} [shown] - Number of rows that match
    * @property {number} [total] - Number of rows in the table
+   * @property {string} [locale] - The locale to write the numbers in
    */
 
   /** Set to `true` to show the number of rows without a filter too, so that the first filter doesn't move the table */
@@ -41,7 +42,7 @@
         const value =
           params[/** @type {keyof TableFiltersTranslationParams} */ (key)];
         return typeof value === "number"
-          ? value.toLocaleString("en-US")
+          ? value.toLocaleString(params.locale ?? "en-US")
           : (value ?? "");
       })
     );
@@ -72,6 +73,7 @@
   import { captureFocusTarget } from "../utils/focus-handoff.js";
   import { getTranslateContext } from "../utils/translate-context.js";
   import { selectorTabbable } from "../utils/trap-focus.js";
+  import { withLocale } from "../utils/with-locale.js";
   import { isFilterActive } from "./column-filters.js";
   import { headerText } from "./data-table-utils.js";
   import { filterText as formatFilter } from "./filter-text.js";
@@ -121,11 +123,12 @@
     headers,
     locale,
     filterText,
-    translateWithId,
+    withLocale(translateWithId, locale),
   );
   $: countText = translateWithId(shown === total ? "allRows" : "filteredRows", {
     shown,
     total,
+    locale,
   });
 
   /**
@@ -202,20 +205,21 @@
   const announceStatus = createStatusAnnouncer((text) => (statusText = text));
   let mounted = false;
   /** @type {undefined | string} */
-  let prevCountText;
+  let prevCounts;
 
   /**
    * The first count is part of the page. The table announces that there are
    * no rows itself.
    * @param {string} text
+   * @param {string} counts
    */
-  function announceCount(text) {
-    if (text === prevCountText) return;
-    prevCountText = text;
+  function announceCount(text, counts) {
+    if (counts === prevCounts) return;
+    prevCounts = counts;
     if (mounted && shown > 0) announceStatus(text);
   }
 
-  $: announceCount(countText);
+  $: announceCount(countText, `${shown}/${total}`);
 
   onMount(() => {
     mounted = true;

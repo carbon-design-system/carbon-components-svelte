@@ -599,8 +599,8 @@
     {
       "component": "ChangeCount",
       "prop": "countText",
-      "type": "(added: number, removed: number) => string",
-      "default": "(added, removed) => [\n  added > 0 ? `${added.toLocaleString()} added` : \"\",\n  removed > 0 ? `${removed.toLocaleString()} removed` : \"\",\n]\n  .filter(Boolean)\n  .join(\", \")",
+      "type": "(added: number, removed: number, locale?: string) => string",
+      "default": "(added, removed, locale) => [\n  added > 0 ? `${added.toLocaleString(locale)} added` : \"\",\n  removed > 0 ? `${removed.toLocaleString(locale)} removed` : \"\",\n]\n  .filter(Boolean)\n  .join(\", \")",
       "defaultKind": "function"
     },
     {
@@ -1411,8 +1411,8 @@
     {
       "component": "ComboBox",
       "prop": "filterResultsText",
-      "type": "(count: number) => string",
-      "default": "(count) => count === 0\n  ? \"No results\"\n  : `${count.toLocaleString()} result${count === 1 ? \"\" : \"s\"} available`",
+      "type": "(count: number, locale?: string) => string",
+      "default": "(count, locale) => count === 0\n  ? \"No results\"\n  : `${count.toLocaleString(locale)} result${count === 1 ? \"\" : \"s\"} available`",
       "defaultKind": "function"
     },
     {
@@ -1985,8 +1985,8 @@
     {
       "component": "CountryPicker",
       "prop": "filterResultsText",
-      "type": "(count: number) => string",
-      "default": "(count) => count === 0\n  ? \"No results\"\n  : `${count.toLocaleString()} result${count === 1 ? \"\" : \"s\"} available`",
+      "type": "(count: number, locale?: string) => string",
+      "default": "(count, locale) => count === 0\n  ? \"No results\"\n  : `${count.toLocaleString(locale)} result${count === 1 ? \"\" : \"s\"} available`",
       "defaultKind": "function"
     },
     {
@@ -2258,22 +2258,22 @@
     {
       "component": "DataGridSummary",
       "prop": "missingText",
-      "type": "(rows: number) => string",
-      "default": "(rows) => `${rows.toLocaleString()} of the selected rows ${rows === 1 ? \"hasn't\" : \"haven't\"} loaded`",
+      "type": "(rows: number, locale?: string) => string",
+      "default": "(rows, locale) => `${rows.toLocaleString(locale)} of the selected rows ${rows === 1 ? \"hasn't\" : \"haven't\"} loaded`",
       "defaultKind": "function"
     },
     {
       "component": "DataGridSummary",
       "prop": "rowsText",
-      "type": "(rows: number) => string",
-      "default": "(rows) => `${rows.toLocaleString()} ${rows === 1 ? \"row\" : \"rows\"}`",
+      "type": "(rows: number, locale?: string) => string",
+      "default": "(rows, locale) => `${rows.toLocaleString(locale)} ${rows === 1 ? \"row\" : \"rows\"}`",
       "defaultKind": "function"
     },
     {
       "component": "DataGridSummary",
       "prop": "selectedText",
-      "type": "(rows: number, columns: number) => string",
-      "default": "(rows, columns) => `${defaultRowsText(rows)} by ${columns.toLocaleString()} ${columns === 1 ? \"column\" : \"columns\"}`",
+      "type": "(rows: number, columns: number, locale?: string) => string",
+      "default": "(rows, columns, locale) => `${defaultRowsText(rows, locale)} by ${columns.toLocaleString(locale)} ${columns === 1 ? \"column\" : \"columns\"}`",
       "defaultKind": "function"
     },
     {
@@ -2643,7 +2643,7 @@
     {
       "component": "DiffViewer",
       "prop": "countText",
-      "type": "undefined | ((added: number, removed: number) => string)",
+      "type": "undefined | ((added: number, removed: number, locale?: string) => string)",
       "default": null,
       "defaultKind": "none"
     },
@@ -2783,8 +2783,8 @@
     {
       "component": "Dropdown",
       "prop": "filterResultsText",
-      "type": "(count: number) => string",
-      "default": "(count) => count === 0\n  ? \"No results\"\n  : `${count.toLocaleString()} result${count === 1 ? \"\" : \"s\"} available`",
+      "type": "(count: number, locale?: string) => string",
+      "default": "(count, locale) => count === 0\n  ? \"No results\"\n  : `${count.toLocaleString(locale)} result${count === 1 ? \"\" : \"s\"} available`",
       "defaultKind": "function"
     },
     {
@@ -3315,8 +3315,8 @@
     {
       "component": "FileTree",
       "prop": "changesInsideText",
-      "type": "(count: number) => string",
-      "default": "(count) => `${count.toLocaleString()} changed`",
+      "type": "(count: number, locale?: string) => string",
+      "default": "(count, locale) => `${count.toLocaleString(locale)} changed`",
       "defaultKind": "function"
     },
     {
@@ -3329,15 +3329,15 @@
     {
       "component": "FileTree",
       "prop": "problemsInsideText",
-      "type": "(count: number) => string",
-      "default": "(count) => count === 1\n  ? \"1 problem inside\"\n  : `${count.toLocaleString()} problems inside`",
+      "type": "(count: number, locale?: string) => string",
+      "default": "(count, locale) => count === 1\n  ? \"1 problem inside\"\n  : `${count.toLocaleString(locale)} problems inside`",
       "defaultKind": "function"
     },
     {
       "component": "FileTree",
       "prop": "problemsText",
-      "type": "(count: number) => string",
-      "default": "(count) => count === 1 ? \"1 problem\" : `${count.toLocaleString()} problems`",
+      "type": "(count: number, locale?: string) => string",
+      "default": "(count, locale) => count === 1 ? \"1 problem\" : `${count.toLocaleString(locale)} problems`",
       "defaultKind": "function"
     },
     {
@@ -3686,8 +3686,8 @@
     {
       "component": "HeaderSwitcher",
       "prop": "filterResultsText",
-      "type": "(count: number) => string",
-      "default": "(count) => `${count.toLocaleString()} result${count === 1 ? \"\" : \"s\"} available`",
+      "type": "(count: number, locale?: string) => string",
+      "default": "(count, locale) => `${count.toLocaleString(locale)} result${count === 1 ? \"\" : \"s\"} available`",
       "defaultKind": "function"
     },
     {
@@ -4106,8 +4106,8 @@
     {
       "component": "LanguagePicker",
       "prop": "filterResultsText",
-      "type": "(count: number) => string",
-      "default": "(count) => count === 0\n  ? \"No results\"\n  : `${count.toLocaleString()} result${count === 1 ? \"\" : \"s\"} available`",
+      "type": "(count: number, locale?: string) => string",
+      "default": "(count, locale) => count === 0\n  ? \"No results\"\n  : `${count.toLocaleString(locale)} result${count === 1 ? \"\" : \"s\"} available`",
       "defaultKind": "function"
     },
     {
@@ -4750,8 +4750,8 @@
     {
       "component": "MultiSelect",
       "prop": "filterResultsText",
-      "type": "(count: number) => string",
-      "default": "(count) => count === 0\n  ? \"No results\"\n  : `${count.toLocaleString()} result${count === 1 ? \"\" : \"s\"} available`",
+      "type": "(count: number, locale?: string) => string",
+      "default": "(count, locale) => count === 0\n  ? \"No results\"\n  : `${count.toLocaleString(locale)} result${count === 1 ? \"\" : \"s\"} available`",
       "defaultKind": "function"
     },
     {
@@ -4834,15 +4834,15 @@
     {
       "component": "MultiSelect",
       "prop": "selectionCountText",
-      "type": "(count: number) => string",
-      "default": "(count) => `${count.toLocaleString()} selected`",
+      "type": "(count: number, locale?: string) => string",
+      "default": "(count, locale) => `${count.toLocaleString(locale)} selected`",
       "defaultKind": "function"
     },
     {
       "component": "MultiSelect",
       "prop": "selectionSummaryText",
-      "type": "(count: number, max: number | undefined) => string",
-      "default": "function selectionSummaryText(count, max) {\n  if (!max) return `${count.toLocaleString()} selected`;\n  return count < max\n    ? `${count.toLocaleString()} of ${max.toLocaleString()} selected`\n    : `${count.toLocaleString()} of ${max.toLocaleString()}. Remove one to select another`;\n}",
+      "type": "(count: number, max: number | undefined, locale?: string) => string",
+      "default": "function selectionSummaryText(\n  count,\n  max,\n  locale,\n) {\n  if (!max) return `${count.toLocaleString(locale)} selected`;\n  return count < max\n    ? `${count.toLocaleString(locale)} of ${max.toLocaleString(locale)} selected`\n    : `${count.toLocaleString(locale)} of ${max.toLocaleString(locale)}. Remove one to select another`;\n}",
       "defaultKind": "function"
     },
     {
@@ -5016,8 +5016,8 @@
     {
       "component": "NotificationsPanel",
       "prop": "showItemsText",
-      "type": "(count: number) => string",
-      "default": "(count) => `Show all ${count.toLocaleString()}`",
+      "type": "(count: number, locale?: string) => string",
+      "default": "(count, locale) => `Show all ${count.toLocaleString(locale)}`",
       "defaultKind": "function"
     },
     {
@@ -5177,8 +5177,8 @@
     {
       "component": "Pagination",
       "prop": "itemRangeText",
-      "type": "(min: number, max: number, total: number) => string",
-      "default": "function itemRangeText(min, max, total) {\n  if (total <= 0) return \"0 items\";\n  return `${min.toLocaleString()}–${max.toLocaleString()} of ${total.toLocaleString()} item${max === 1 ? \"\" : \"s\"}`;\n}",
+      "type": "(min: number, max: number, total: number, locale?: string) => string",
+      "default": "function itemRangeText(min, max, total, locale) {\n  if (total <= 0) return \"0 items\";\n  return `${min.toLocaleString(locale)}–${max.toLocaleString(locale)} of ${total.toLocaleString(locale)} item${max === 1 ? \"\" : \"s\"}`;\n}",
       "defaultKind": "function"
     },
     {
@@ -5191,29 +5191,29 @@
     {
       "component": "Pagination",
       "prop": "itemText",
-      "type": "(min: number, max: number) => string",
-      "default": "(min, max) => `${min.toLocaleString()}–${max.toLocaleString()} item${max === 1 ? \"\" : \"s\"}`",
+      "type": "(min: number, max: number, locale?: string) => string",
+      "default": "(min, max, locale) => `${min.toLocaleString(locale)}–${max.toLocaleString(locale)} item${max === 1 ? \"\" : \"s\"}`",
       "defaultKind": "function"
     },
     {
       "component": "Pagination",
       "prop": "pageRangeText",
-      "type": "(current: number, total: number) => string",
-      "default": "(_current, total) => `of ${total.toLocaleString()} page${total === 1 ? \"\" : \"s\"}`",
+      "type": "(current: number, total: number, locale?: string) => string",
+      "default": "(_current, total, locale) => `of ${total.toLocaleString(locale)} page${total === 1 ? \"\" : \"s\"}`",
       "defaultKind": "function"
     },
     {
       "component": "Pagination",
       "prop": "pageSelectLabelText",
-      "type": "(total: number) => string",
-      "default": "(total) => `Page number, of ${total.toLocaleString()} page${total === 1 ? \"\" : \"s\"}`",
+      "type": "(total: number, locale?: string) => string",
+      "default": "(total, locale) => `Page number, of ${total.toLocaleString(locale)} page${total === 1 ? \"\" : \"s\"}`",
       "defaultKind": "function"
     },
     {
       "component": "Pagination",
       "prop": "pageText",
-      "type": "(page: number) => string",
-      "default": "(page) => `page ${page.toLocaleString()}`",
+      "type": "(page: number, locale?: string) => string",
+      "default": "(page, locale) => `page ${page.toLocaleString(locale)}`",
       "defaultKind": "function"
     },
     {
@@ -5240,8 +5240,8 @@
     {
       "component": "PaginationNav",
       "prop": "pageRangeText",
-      "type": "(current: number, total: number) => string",
-      "default": "(_current, total) => `of ${total.toLocaleString()}`",
+      "type": "(current: number, total: number, locale?: string) => string",
+      "default": "(_current, total, locale) => `of ${total.toLocaleString(locale)}`",
       "defaultKind": "function"
     },
     {
@@ -6332,8 +6332,8 @@
     {
       "component": "SelectionBar",
       "prop": "selectedText",
-      "type": "(count: number) => string",
-      "default": "(count) => `${count.toLocaleString()} selected`",
+      "type": "(count: number, locale?: string) => string",
+      "default": "(count, locale) => `${count.toLocaleString(locale)} selected`",
       "defaultKind": "function"
     },
     {
@@ -7396,8 +7396,8 @@
     {
       "component": "Timeline",
       "prop": "showMoreText",
-      "type": "(count: number) => string",
-      "default": "(count) => `Show ${count.toLocaleString()} earlier ${count === 1 ? \"event\" : \"events\"}`",
+      "type": "(count: number, locale?: string) => string",
+      "default": "(count, locale) => `Show ${count.toLocaleString(locale)} earlier ${count === 1 ? \"event\" : \"events\"}`",
       "defaultKind": "function"
     },
     {
@@ -7676,8 +7676,8 @@
     {
       "component": "TimezonePicker",
       "prop": "filterResultsText",
-      "type": "(count: number) => string",
-      "default": "(count) => count === 0\n  ? \"No results\"\n  : `${count.toLocaleString()} result${count === 1 ? \"\" : \"s\"} available`",
+      "type": "(count: number, locale?: string) => string",
+      "default": "(count, locale) => count === 0\n  ? \"No results\"\n  : `${count.toLocaleString(locale)} result${count === 1 ? \"\" : \"s\"} available`",
       "defaultKind": "function"
     },
     {
@@ -8138,8 +8138,8 @@
     {
       "component": "TreeView",
       "prop": "matchesInsideText",
-      "type": "(count: number) => string",
-      "default": "(count) => count === 1 ? \"1 match inside\" : `${count.toLocaleString()} matches inside`",
+      "type": "(count: number, locale?: string) => string",
+      "default": "(count, locale) => count === 1\n  ? \"1 match inside\"\n  : `${count.toLocaleString(locale)} matches inside`",
       "defaultKind": "function"
     },
     {
@@ -8819,7 +8819,7 @@
     {
       "component": "ListDetail",
       "prop": "translateWithId",
-      "type": "(id: ListDetailTranslationId, params?: { list?: string; index?: number; total?: number }) => string",
+      "type": "(id: ListDetailTranslationId, params?: { list?: string; index?: number; total?: number; locale?: string }) => string",
       "ids": {
         "backToList": "Back to {list}",
         "previousItem": "Previous",

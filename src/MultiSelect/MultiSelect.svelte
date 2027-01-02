@@ -170,14 +170,19 @@
 
   /**
    * With `selectionDisplay="names"`, the text at the end of the menu.
-   * `max` is `maxSelectedItems`.
-   * @type {(count: number, max: number | undefined) => string}
+   * `max` is `maxSelectedItems`. `locale` is the one of this component or of
+   * `setLocaleContext`.
+   * @type {(count: number, max: number | undefined, locale?: string) => string}
    */
-  export let selectionSummaryText = function selectionSummaryText(count, max) {
-    if (!max) return `${count.toLocaleString()} selected`;
+  export let selectionSummaryText = function selectionSummaryText(
+    count,
+    max,
+    locale,
+  ) {
+    if (!max) return `${count.toLocaleString(locale)} selected`;
     return count < max
-      ? `${count.toLocaleString()} of ${max.toLocaleString()} selected`
-      : `${count.toLocaleString()} of ${max.toLocaleString()}. Remove one to select another`;
+      ? `${count.toLocaleString(locale)} of ${max.toLocaleString(locale)} selected`
+      : `${count.toLocaleString(locale)} of ${max.toLocaleString(locale)}. Remove one to select another`;
   };
 
   /**
@@ -404,10 +409,11 @@
   /**
    * Specify the assistive text for how many items are selected. Part of the
    * field's visually-hidden description, and of `readonlyText` when read-only.
-   * @type {(count: number) => string}
+   * `locale` is the one of this component or of `setLocaleContext`.
+   * @type {(count: number, locale?: string) => string}
    */
-  export let selectionCountText = function selectionCountText(count) {
-    return `${count.toLocaleString()} selected`;
+  export let selectionCountText = function selectionCountText(count, locale) {
+    return `${count.toLocaleString(locale)} selected`;
   };
 
   /**
@@ -433,13 +439,14 @@
   /**
    * Build the assistive message announced through the status live region when
    * typing in the filterable variant changes how many options match.
-   * The count excludes any "select all" item.
-   * @type {(count: number) => string}
+   * The count excludes any "select all" item. `locale` is the one of this
+   * component or of `setLocaleContext`.
+   * @type {(count: number, locale?: string) => string}
    */
-  export let filterResultsText = function filterResultsText(count) {
+  export let filterResultsText = function filterResultsText(count, locale) {
     return count === 0
       ? "No results"
-      : `${count.toLocaleString()} result${count === 1 ? "" : "s"} available`;
+      : `${count.toLocaleString(locale)} result${count === 1 ? "" : "s"} available`;
   };
 
   /**
@@ -1398,7 +1405,7 @@
       }
       announcedFilterCount = count;
       announcedSimilar = similar;
-      const message = filterResultsText(count);
+      const message = filterResultsText(count, locale ?? $localeContext.locale);
       menuStatus.announce(similar ? `${similar} ${message}` : message);
     },
     800,
@@ -1703,9 +1710,10 @@
   // The selection count badge is hidden from assistive tech in read-only.
   // Fold the count into the read-only description so the
   // collapsed field still announces how much there is to review.
+  $: textLocale = locale ?? $localeContext.locale;
   $: selectionDescription = showsNames
-    ? `${selectionCountText(selectionCount)}: ${selectedNames.slice(0, 10).join(", ")}`
-    : selectionCountText(selectionCount);
+    ? `${selectionCountText(selectionCount, textLocale)}: ${selectedNames.slice(0, 10).join(", ")}`
+    : selectionCountText(selectionCount, textLocale);
   $: readonlyDescription =
     selectionCount > 0
       ? `${readonlyText}, ${selectionDescription}`
@@ -1772,7 +1780,7 @@
   }
 
   $: syncItems(items);
-  $: syncLocale(locale ?? $localeContext.locale);
+  $: syncLocale(textLocale);
   $: if (
     selectedIds &&
     ((selectionFeedback === "top" &&
@@ -2977,6 +2985,7 @@
             text={selectionSummaryText(
               selectionCount,
               hasMaxSelectedItems ? maxSelectedItems : undefined,
+              textLocale,
             )}
             clearText={selectionCount > 0 && !readonly ? clearText : ""}
             doneText={sheet ? doneText : ""}

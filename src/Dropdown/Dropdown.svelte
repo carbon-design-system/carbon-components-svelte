@@ -147,13 +147,14 @@
 
   /**
    * Build the message announced to assistive tech when typing in the search
-   * field changes how many options match.
-   * @type {(count: number) => string}
+   * field changes how many options match. `locale` is the one of
+   * `setLocaleContext`.
+   * @type {(count: number, locale?: string) => string}
    */
-  export let filterResultsText = function filterResultsText(count) {
+  export let filterResultsText = function filterResultsText(count, locale) {
     return count === 0
       ? "No results"
-      : `${count.toLocaleString()} result${count === 1 ? "" : "s"} available`;
+      : `${count.toLocaleString(locale)} result${count === 1 ? "" : "s"} available`;
   };
 
   /** With `search`, the message shown in the menu when nothing matches */
@@ -505,6 +506,7 @@
   import { isImeComposition } from "../utils/ime-composition.js";
   import { isOutsideClick } from "../utils/is-outside-click.js";
   import { createScrollEndTracker } from "../utils/is-scroll-near-end.js";
+  import { getLocaleContext } from "../utils/locale-context.js";
   import { fitMenuToWindow, menuSide } from "../utils/menu-placement.js";
   import { moveIndex } from "../utils/move-index.js";
   import { hasRtlLetters } from "../utils/rtl-letters.js";
@@ -516,6 +518,8 @@
     typeaheadIndex,
   } from "../utils/typeahead.js";
   import { resetVirtualScrollOnClose } from "../utils/virtualize.js";
+
+  const localeContext = getLocaleContext();
 
   const {
     Checkmark = BuiltinCheckmark,
@@ -1184,9 +1188,14 @@
    * @param {string} similar
    */
   function sayResults(count, similar) {
-    status.announce([similar, filterResultsText(count)].join(" ").trim(), {
-      debounce: RESULTS_ANNOUNCE_DELAY_MS,
-    });
+    status.announce(
+      [similar, filterResultsText(count, $localeContext.locale)]
+        .join(" ")
+        .trim(),
+      {
+        debounce: RESULTS_ANNOUNCE_DELAY_MS,
+      },
+    );
   }
 
   // The empty row is hidden from assistive tech, since a listbox holds only

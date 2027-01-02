@@ -179,11 +179,11 @@
 
   /**
    * Build the message for screen readers when typing changes how many items
-   * match.
-   * @type {(count: number) => string}
+   * match. `locale` is the one of `setLocaleContext`.
+   * @type {(count: number, locale?: string) => string}
    */
-  export let filterResultsText = (count) =>
-    `${count.toLocaleString()} result${count === 1 ? "" : "s"} available`;
+  export let filterResultsText = (count, locale) =>
+    `${count.toLocaleString(locale)} result${count === 1 ? "" : "s"} available`;
 
   /** Specify the message shown when `items` is empty */
   export let emptyText = "No items";
@@ -212,6 +212,7 @@
   import { useId } from "../utils/id-scope.js";
   import { isImeComposition } from "../utils/ime-composition.js";
   import { isOutsideClick } from "../utils/is-outside-click.js";
+  import { getLocaleContext } from "../utils/locale-context.js";
   import { fitEdgeMenu } from "../utils/menu-placement.js";
   import { overflowTitle } from "../utils/overflow-title.js";
   import { pickEdgeMenuItem } from "../utils/pick-edge-menu-item.js";
@@ -220,11 +221,15 @@
   import { EXPANSION_BREAKPOINT } from "./expansion-breakpoint.js";
   import { getNavStores } from "./nav-store.js";
 
+  const localeContext = getLocaleContext();
+
   const { ChevronDown = BuiltinChevronDown } = getIconContext();
 
   const dispatch = createEventDispatcher();
 
   const fallbackId = useId("header-switcher");
+  $: resultsText = (/** @type {number} */ count) =>
+    filterResultsText(count, $localeContext.locale);
   $: menuId = `${id ?? fallbackId}-menu`;
 
   const sideNav = getContext("carbon:SideNav");
@@ -534,7 +539,7 @@
             {allText}
             {similarText}
             {noResultsText}
-            {filterResultsText}
+            filterResultsText={resultsText}
             {emptyText}
             {loadingText}
             {errorText}
@@ -581,7 +586,7 @@
             {allText}
             {similarText}
             {noResultsText}
-            {filterResultsText}
+            filterResultsText={resultsText}
             {emptyText}
             {loadingText}
             {errorText}

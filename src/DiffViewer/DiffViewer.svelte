@@ -131,7 +131,8 @@
   /**
    * Specify what screen readers hear in place of the counts, such as
    * "+4 −2". Defaults to "4 added, 2 removed".
-   * @type {undefined | ((added: number, removed: number) => string)}
+   * `locale` is the one of `setLocaleContext`.
+   * @type {undefined | ((added: number, removed: number, locale?: string) => string)}
    */
   export let countText = undefined;
 

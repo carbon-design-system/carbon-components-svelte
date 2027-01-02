@@ -18,7 +18,8 @@
   /**
    * Override the text for the number of selected items. It shows at the
    * start of the bar, names the bar, and is announced when `count` changes.
-   * @type {(count: number) => string}
+   * `locale` is the one of `setLocaleContext`.
+   * @type {(count: number, locale?: string) => string}
    */
   export let selectedText = defaultSelectedText;
 
@@ -71,14 +72,18 @@
   import { createAnnouncerChannel } from "../utils/announcer.js";
   import { returnFocusOnClose } from "../utils/focus.js";
   import { createIdScope, useId } from "../utils/id-scope.js";
+  import { getLocaleContext } from "../utils/locale-context.js";
   import SelectionBarContent from "./SelectionBarContent.svelte";
+
+  const localeContext = getLocaleContext();
 
   /**
    * @param {number} count
+   * @param {string} [locale]
    * @returns {string}
    */
-  function defaultSelectedText(count) {
-    return `${count.toLocaleString()} selected`;
+  function defaultSelectedText(count, locale) {
+    return `${count.toLocaleString(locale)} selected`;
   }
 
   const dispatch = createEventDispatcher();
@@ -108,7 +113,7 @@
   // Say the count once the selection settles, not on the first render.
   $: if (count !== prevCount) {
     prevCount = count;
-    channel.announce(selectedText(count), {
+    channel.announce(selectedText(count, $localeContext.locale), {
       debounce: SELECTION_ANNOUNCE_DELAY_MS,
     });
   }
@@ -158,7 +163,7 @@
   >
     <SelectionBarContent
       {summaryId}
-      text={selectedText(count)}
+      text={selectedText(count, $localeContext.locale)}
       {clearText}
       hasItems={!!$$slots.items}
       on:clear={clear}
@@ -179,7 +184,7 @@
   >
     <SelectionBarContent
       {summaryId}
-      text={selectedText(count)}
+      text={selectedText(count, $localeContext.locale)}
       {clearText}
       hasItems={!!$$slots.items}
       on:clear={clear}

@@ -372,13 +372,14 @@
   /**
    * Build the assistive message announced through the status live region when
    * typing changes how many options match. Only used while a filter is active
-   * (`typeahead` or a custom `shouldFilterItem`).
-   * @type {(count: number) => string}
+   * (`typeahead` or a custom `shouldFilterItem`). `locale` is the one of
+   * `setLocaleContext`.
+   * @type {(count: number, locale?: string) => string}
    */
-  export let filterResultsText = function filterResultsText(count) {
+  export let filterResultsText = function filterResultsText(count, locale) {
     return count === 0
       ? "No results"
-      : `${count.toLocaleString()} result${count === 1 ? "" : "s"} available`;
+      : `${count.toLocaleString(locale)} result${count === 1 ? "" : "s"} available`;
   };
 
   /**
@@ -614,6 +615,7 @@
   import { isImeComposition } from "../utils/ime-composition.js";
   import { isOutsideClick } from "../utils/is-outside-click.js";
   import { createScrollEndTracker } from "../utils/is-scroll-near-end.js";
+  import { getLocaleContext } from "../utils/locale-context.js";
   import { menuSide } from "../utils/menu-placement.js";
   import { moveIndex } from "../utils/move-index.js";
   import { preserveFocusSelection } from "../utils/preserve-focus-selection.js";
@@ -621,6 +623,8 @@
   import { hasRtlLetters } from "../utils/rtl-letters.js";
   import { titleWhenTruncated } from "../utils/title-when-truncated.js";
   import { resetVirtualScrollOnClose } from "../utils/virtualize.js";
+
+  const localeContext = getLocaleContext();
 
   const {
     Checkmark = BuiltinCheckmark,
@@ -1017,7 +1021,7 @@
       }
       announcedFilterCount = count;
       announcedSimilar = similar;
-      const message = filterResultsText(count);
+      const message = filterResultsText(count, $localeContext.locale);
       filterStatus.announce(similar ? `${similar} ${message}` : message);
     },
     800,

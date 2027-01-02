@@ -166,7 +166,8 @@
 
   /**
    * Specify the text of the button that shows the collapsed events.
-   * @type {(count: number) => string}
+   * `locale` is the one of this component or of `setLocaleContext`.
+   * @type {(count: number, locale?: string) => string}
    */
   export let showMoreText = defaultShowMoreText;
 
@@ -198,9 +199,12 @@
   /** @type {Intl.DateTimeFormatOptions} */
   const DATE_AND_TIME = { dateStyle: "medium", timeStyle: "short" };
 
-  /** @param {number} count */
-  function defaultShowMoreText(count) {
-    return `Show ${count.toLocaleString()} earlier ${count === 1 ? "event" : "events"}`;
+  /**
+   * @param {number} count
+   * @param {string} [locale]
+   */
+  function defaultShowMoreText(count, locale) {
+    return `Show ${count.toLocaleString(locale)} earlier ${count === 1 ? "event" : "events"}`;
   }
 
   function defaultShowLessText() {
@@ -299,7 +303,7 @@
   $: collapsible = timeline.earlier > 0;
   $: toggleText = expanded
     ? showLessText(timeline.earlier)
-    : showMoreText(timeline.earlier);
+    : showMoreText(timeline.earlier, locale ?? $localeContext.locale);
   $: ({ ariaLabel, ariaLabelledBy, ariaDescribedBy, rest } =
     splitAriaNaming($$restProps));
   $: if (mounted && live) announceAdded(items);

@@ -30,9 +30,12 @@
   export let hasFooter = false;
 
   import Dropdown from "../Dropdown/Dropdown.svelte";
+  import { getLocaleContext } from "../utils/locale-context.js";
   import { matchWords } from "../utils/match-words.js";
   import TabsListItem from "./TabsListItem.svelte";
   import TabsListMarks from "./TabsListMarks.svelte";
+
+  const localeContext = getLocaleContext();
 
   let open = false;
 
@@ -45,9 +48,12 @@
 
   // The field shows how many there are, not the selected one, which the row
   // of tabs shows.
-  /** @param {number} count */
-  function showCount(count) {
-    return () => count.toLocaleString();
+  /**
+   * @param {number} count
+   * @param {string | undefined} locale
+   */
+  function showCount(count, locale) {
+    return () => count.toLocaleString(locale);
   }
 
   // The Dropdown returns the focus from its footer to the field.
@@ -55,7 +61,7 @@
     open = false;
   }
 
-  $: itemToString = showCount(tabs.length);
+  $: itemToString = showCount(tabs.length, $localeContext.locale);
   $: dropdownProps = {
     type: /** @type {const} */ ("inline"),
     align: /** @type {const} */ ("end"),

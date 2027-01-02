@@ -148,7 +148,7 @@
 
   /** @typedef {"expandAll" | "collapseAll" | "expandRow" | "collapseRow" | "expandColumn" | "selectAll" | "selectRow" | "expandAllGroups" | "collapseAllGroups" | "noGroup" | "reorderColumn" | "reorderRow" | "reorderRows" | "reorderClearSort" | "moveHeading" | "moveUp" | "moveDown" | "moveToTop" | "moveToBottom" | "moveToPosition" | "movePosition" | "movePositionHint" | "movePositionInvalid" | "moveSubmit" | "moveCancelButton" | "moveCanceled" | "rowMoved" | "editColumn" | "editRow" | "keepRowEdit" | "cancelRowEdit" | "undoRowEdit" | "cellWas" | "cellWasEmpty"} DataTableTranslationId */
 
-  /** @typedef {{ name?: string; count?: number; position?: number; total?: number; value?: string }} DataTableTranslationParams */
+  /** @typedef {{ name?: string; count?: number; position?: number; total?: number; value?: string; locale?: string }} DataTableTranslationParams */
 
   /**
    * @template [Id=any]
@@ -983,7 +983,8 @@
   /**
    * Override the default translation ids for the expand, select and reorder
    * controls. A text about a row gets its name, position and the like in
-   * `params`. Unset, it uses `setTranslateContext`, then English.
+   * `params`, and one with numbers also the `locale` to write them in. Unset,
+   * it uses `setTranslateContext`, then English.
    * @type {(id: DataTableTranslationId, params?: DataTableTranslationParams) => string}
    */
   export let translateWithId = function translateWithId(id, params = {}) {
@@ -996,7 +997,9 @@
           params[/** @type {keyof DataTableTranslationParams} */ (key)];
         if (value == null || value === "") return "";
         return `${comma ?? ""}${
-          typeof value === "number" ? value.toLocaleString("en-US") : value
+          typeof value === "number"
+            ? value.toLocaleString(params.locale ?? "en-US")
+            : value
         }`;
       })
     );
@@ -1120,6 +1123,7 @@
     virtualize as virtualizeUtil,
   } from "../utils/virtualize.js";
   import { addPooledListener } from "../utils/window-listener-pool.js";
+  import { withLocale } from "../utils/with-locale.js";
   import DataTableDigits from "./DataTableDigits.svelte";
   import DataTableDroppedCells from "./DataTableDroppedCells.svelte";
   import DataTableEditButtons from "./DataTableEditButtons.svelte";
@@ -4810,7 +4814,7 @@
         ? { rows: rowsToVirtualize, itemHeight: virtualConfig.itemHeight }
         : null}
       nameOf={(row) => rowName(row, rowHeaderColumn)}
-      text={translateWithId}
+      text={withLocale(translateWithId, effectiveLocale)}
       bind:draggedId={draggedRowId}
       on:move={({ detail }) => dispatch("row:move", detail)}
       on:clearSort={() => applySort([])}

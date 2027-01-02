@@ -125,26 +125,30 @@
   export let changeText = (change) => change;
 
   /**
-   * Specify what screen readers hear for the changed files in a closed folder
-   * @type {(count: number) => string}
+   * Specify what screen readers hear for the changed files in a closed folder.
+   * `locale` is the one of `setLocaleContext`.
+   * @type {(count: number, locale?: string) => string}
    */
-  export let changesInsideText = (count) => `${count.toLocaleString()} changed`;
+  export let changesInsideText = (count, locale) =>
+    `${count.toLocaleString(locale)} changed`;
 
   /**
-   * Specify what screen readers hear for the number of problems
-   * @type {(count: number) => string}
+   * Specify what screen readers hear for the number of problems.
+   * `locale` is the one of `setLocaleContext`.
+   * @type {(count: number, locale?: string) => string}
    */
-  export let problemsText = (count) =>
-    count === 1 ? "1 problem" : `${count.toLocaleString()} problems`;
+  export let problemsText = (count, locale) =>
+    count === 1 ? "1 problem" : `${count.toLocaleString(locale)} problems`;
 
   /**
-   * Specify what screen readers hear for the problems in a closed folder
-   * @type {(count: number) => string}
+   * Specify what screen readers hear for the problems in a closed folder.
+   * `locale` is the one of `setLocaleContext`.
+   * @type {(count: number, locale?: string) => string}
    */
-  export let problemsInsideText = (count) =>
+  export let problemsInsideText = (count, locale) =>
     count === 1
       ? "1 problem inside"
-      : `${count.toLocaleString()} problems inside`;
+      : `${count.toLocaleString(locale)} problems inside`;
 
   /**
    * Specify the text to search for, as in `TreeView`. A closed folder then
@@ -166,6 +170,9 @@
     toFileTree,
   } from "../utils/file-tree.js";
   import { getIconContext } from "../utils/icon-context.js";
+  import { getLocaleContext } from "../utils/locale-context.js";
+
+  const localeContext = getLocaleContext();
 
   const { Document = BuiltinDocument, Folder = BuiltinFolder } =
     getIconContext();
@@ -438,11 +445,12 @@
       problemsInside,
     )}{#if problemCount > 0}
       <Tag count type="red" size="xs" class="bx--file-tree__problems">
-        <span aria-hidden="true">{problemCount.toLocaleString()}</span><span
-          class:bx--visually-hidden={true}
+        <span aria-hidden="true"
+          >{problemCount.toLocaleString($localeContext.locale)}</span
+        ><span class:bx--visually-hidden={true}
           >, {problems[node.id]
-            ? problemsText(problemCount)
-            : problemsInsideText(problemCount)}</span
+            ? problemsText(problemCount, $localeContext.locale)
+            : problemsInsideText(problemCount, $localeContext.locale)}</span
         >
       </Tag>
     {/if}{#if changes[node.id]}
@@ -457,9 +465,14 @@
       >
     {:else if !node.expanded && (changedInside.get(node.id) ?? 0) > 0}
       <span class:bx--file-tree__change={true} aria-hidden="true"
-        >{(changedInside.get(node.id) ?? 0).toLocaleString()}</span
+        >{(changedInside.get(node.id) ?? 0).toLocaleString(
+          $localeContext.locale,
+        )}</span
       ><span class:bx--visually-hidden={true}
-        >, {changesInsideText(changedInside.get(node.id) ?? 0)}</span
+        >, {changesInsideText(
+          changedInside.get(node.id) ?? 0,
+          $localeContext.locale,
+        )}</span
       >
     {/if}</svelte:fragment
   >

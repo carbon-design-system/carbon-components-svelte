@@ -139,13 +139,14 @@
 
   /**
    * Build the message announced to screen readers as typing changes the
-   * number of matches.
-   * @type {(count: number) => string}
+   * number of matches. `locale` is the one of this component or of
+   * `setLocaleContext`.
+   * @type {(count: number, locale?: string) => string}
    */
-  export let filterResultsText = function filterResultsText(count) {
+  export let filterResultsText = function filterResultsText(count, locale) {
     return count === 0
       ? "No results"
-      : `${count.toLocaleString()} result${count === 1 ? "" : "s"} available`;
+      : `${count.toLocaleString(locale)} result${count === 1 ? "" : "s"} available`;
   };
 
   /**
@@ -223,7 +224,8 @@
     direction,
     portalMenu,
     emptyText,
-    filterResultsText,
+    filterResultsText: (/** @type {number} */ count) =>
+      filterResultsText(count, locale ?? $localeContext.locale),
     name,
     id,
   };
