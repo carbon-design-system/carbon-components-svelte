@@ -20,6 +20,18 @@ test("prints the content without the controls around it", async ({ page }) => {
   // Every row, not the 240px they scroll in on a screen.
   expect(await height()).toBeGreaterThan(1000);
 
+  // A closed tile is as high as its content, and shows what is below the fold.
+  for (const id of ["expandable-false", "expandable-true"]) {
+    const tile = page.getByTestId(id);
+    await expect(tile.getByText(/payments-api-12/)).toBeVisible();
+    expect(
+      await tile.evaluate((el) => el.scrollHeight - el.clientHeight),
+    ).toBeLessThanOrEqual(0);
+    expect(
+      await tile.evaluate((el) => el.getBoundingClientRect().height),
+    ).toBeGreaterThan(176);
+  }
+
   const href = await page
     .getByTestId("external-link")
     .evaluate((el) => getComputedStyle(el, "::after").content);

@@ -10,6 +10,7 @@
   import Pagination from "carbon-components-svelte/Pagination/Pagination.svelte";
   import Prose from "carbon-components-svelte/Prose/Prose.svelte";
   import SkeletonText from "carbon-components-svelte/SkeletonText/SkeletonText.svelte";
+  import ExpandableTile from "carbon-components-svelte/Tile/ExpandableTile.svelte";
   import Tile from "carbon-components-svelte/Tile/Tile.svelte";
   import Content from "carbon-components-svelte/UIShell/Content.svelte";
   import Header from "carbon-components-svelte/UIShell/Header.svelte";
@@ -75,6 +76,15 @@
   </Accordion>
 
   <Tile data-testid="tile">A tile with a summary of the report</Tile>
+
+  {#each [false, true] as interactive (interactive)}
+    <ExpandableTile {interactive} data-testid="expandable-{interactive}">
+      <div slot="above">Three services were slow this week</div>
+      <div slot="below" style:height="160px">
+        payments-api-3, payments-api-7 and payments-api-12
+      </div>
+    </ExpandableTile>
+  {/each}
 
   <InlineNotification
     lowContrast
