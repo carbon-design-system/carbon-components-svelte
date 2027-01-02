@@ -40,6 +40,7 @@
   import ChartTooltipRow from "./ChartTooltipRow.svelte";
   import { CHART_CONTEXT, FACETS_CONTEXT } from "./context.js";
   import { notesAt } from "./notes.js";
+  import { withShare } from "./share-texts.js";
   import {
     estimateTooltipSize,
     freeCorner,
@@ -50,6 +51,7 @@
   const {
     groups,
     scales,
+    shareAt,
     size,
     hover,
     hoverOrigin,
@@ -96,13 +98,15 @@
           .map((point) => [ghostOf.get(point.series), point])
       : [],
   );
+  $: shareTextsHere = $hover ? $shareAt?.($hover.x) : undefined;
   $: all = $hover
     ? $hover.points
         .filter((point) => !ghostOf.has(point.series))
         .map((point) => ({
           ...point,
-          value: (point.axis === "y2" ? $scales.y2Value : $scales.yValue)(
-            point.y,
+          value: withShare(
+            (point.axis === "y2" ? $scales.y2Value : $scales.yValue)(point.y),
+            shareTextsHere?.get(point.series),
           ),
         }))
     : [];

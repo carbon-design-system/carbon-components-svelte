@@ -155,6 +155,13 @@
    */
   export let yDomain = "nice";
 
+  /**
+   * Set to `true` when the marks show shares, as `"normalized"` bars and areas
+   * do. The y axis runs from 0% to 100%, `yFormat` writes the values, and the
+   * tooltip adds the share of each.
+   */
+  export let shares = false;
+
   /** Set to `false` to let the y domain exclude zero */
   export let zero = true;
 
@@ -431,6 +438,7 @@
     yScaleOf,
   } from "./model.js";
   import { marksAt, notesAt } from "./notes.js";
+  import { shareTexts, withShare } from "./share-texts.js";
   import { joinSync } from "./sync.js";
   import { fromSpace, spacesOf, toSpace } from "./x-space.js";
 
@@ -458,7 +466,9 @@
     width: typeof width === "number" ? width : NOMINAL_WIDTH,
     height,
   });
-  const scaleOptions = writable({});
+  const scaleOptions = writable(
+    /** @type {import("./model.js").BuildScalesOptions} */ ({}),
+  );
   const hover = writable(
     /** @type {import("./context.js").ChartHover<T> | null} */ (null),
   );
@@ -530,6 +540,12 @@
     [domain, size, scaleOptions],
     ([$domain, $size, $scaleOptions]) =>
       buildScales($domain, $size, $scaleOptions),
+  );
+
+  const shareAt = derived([groups, scaleOptions], ([$groups, options]) =>
+    options.shares
+      ? (/** @type {number} */ x) => shareTexts($groups, x, options.locale)
+      : null,
   );
 
   // A store treats every object as changed, so only write when a number moved.
@@ -890,6 +906,7 @@
   const context = {
     groups,
     scales,
+    shareAt,
     size,
     hover,
     hoverOrigin,
@@ -1046,6 +1063,7 @@
     margin,
     reserved: $reserved,
     yFormat,
+    shares,
     xFormat,
     xLabelFormat,
     y2Domain,
@@ -1158,7 +1176,7 @@
   $: settle(
     built,
     xDomain,
-    yDomain,
+    shares ? [0, 1] : yDomain,
     zero,
     $included,
     y2Domain,
@@ -2025,11 +2043,14 @@
                 xLabel: $scales.xLabel,
                 yValue: $scales.yValue,
                 ordered: $scales.kind !== "category" || $groups.length > 1,
+                shareAt: $shareAt,
                 words,
                 locale: effectiveLocale,
               })
             : "",
-          ...$limits.map((limit) => sayLimit(limit, $scales, words)),
+          ...$limits.map((limit) =>
+            sayLimit(limit, $scales, words, $shareAt !== null),
+          ),
         ]
           .filter(Boolean)
           .join(" ")
@@ -2043,8 +2064,9 @@
    * @param {import("./context.js").ChartLimit} limit
    * @param {typeof $scales} scale
    * @param {typeof words} say
+   * @param {boolean} inShares
    */
-  function sayLimit(limit, scale, say) {
+  function sayLimit(limit, scale, say, inShares) {
     if ("count" in limit) {
       return say.limit(limit.label, String(limit.count), undefined);
     }
@@ -2061,7 +2083,9 @@
         ? scale.xLabel
         : axis === "y2"
           ? scale.y2Value
-          : scale.yValue;
+          : inShares
+            ? scale.yFormat
+            : scale.yValue;
     return say.limit(
       label,
       write(from),
@@ -2147,7 +2171,7 @@
     if (!current || !point) return;
     if (series === focusSeries && before === selection) return;
     // One name is enough: the point as a whole was read on the way here.
-    said = `${sayValue(point, current.x, { scale: $scales, lone: titledSeries, around: $ranges, notes: $notes })}, ${$scales.xLabel(current.x)}${before === selection ? "" : `, ${selectedLabel}`}`;
+    said = `${sayValue(point, current.x, { scale: $scales, lone: titledSeries, around: $ranges, notes: $notes, share: $shareAt })}, ${$scales.xLabel(current.x)}${before === selection ? "" : `, ${selectedLabel}`}`;
   }
 
   /**
@@ -2155,13 +2179,13 @@
    * read with the chart.
    * @param {{ series: string | number, index: number, y: number, axis?: string }} point
    * @param {number} at
-   * @param {{ scale: typeof $scales; lone: string | undefined; around: typeof $ranges; notes: typeof $notes }} options
+   * @param {{ scale: typeof $scales; lone: string | undefined; around: typeof $ranges; notes: typeof $notes; share: typeof $shareAt }} options
    */
-  function sayValue(point, at, { scale, lone, around, notes }) {
+  function sayValue(point, at, { scale, lone, around, notes, share }) {
     const write = point.axis === "y2" ? scale.y2Value : scale.yValue;
     const range = around.get(`${point.series}:${point.index}`);
     const value = [
-      write(point.y),
+      withShare(write(point.y), share?.(at).get(point.series)),
       ...(range ? [range.write(write(range.low), write(range.high))] : []),
       ...notesAt(notes, at, point.series),
     ].join(", ");
@@ -2190,6 +2214,7 @@
               lone: titledSeries,
               around: $ranges,
               notes: $notes,
+              share: $shareAt,
             }),
           ),
           ...notesAt($notes, $hover.x),

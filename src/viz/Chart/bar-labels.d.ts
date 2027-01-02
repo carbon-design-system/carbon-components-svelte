@@ -19,7 +19,7 @@ export type BarLabelOptions = {
   horizontal: boolean;
   /** What a label may cover: the plot, and the margins without an axis. */
   room: { x0: number; x1: number; y0: number; y1: number };
-  write: (value: number, series: ChartSeriesKey) => string;
+  write: (value: number, series: ChartSeriesKey, slot?: number) => string;
 };
 
 /** The labels of the bars that have room for one, none over another. */

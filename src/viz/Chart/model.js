@@ -6,6 +6,7 @@ import { getDateTimeFormatter } from "../../utils/intl-formatter-cache.js";
 import { groupBy } from "../utils/accessor.js";
 import {
   formatCompact,
+  formatPercent,
   numberWriter,
   resolveFormat,
 } from "../utils/format-compact.js";
@@ -790,9 +791,13 @@ export function buildScales(domain, size, options = {}) {
       ? Math.round(y2Width * GLYPH_WIDTH * 1.15 + 14)
       : 16) + extra.right;
 
-  const explicitYFormat = options.yFormat
+  const ownYFormat = options.yFormat
     ? resolveFormat(options.yFormat, locale)
     : null;
+  const explicitYFormat = options.shares
+    ? (/** @type {number} */ value) =>
+        formatPercent(value, { locale, digits: 0 })
+    : ownYFormat;
   const plotHeight = Math.max(1, size.height - top - bottom);
 
   /**
@@ -935,7 +940,8 @@ export function buildScales(domain, size, options = {}) {
 
   // Ticks are compact when distinct; a value the reader came for, in a
   // tooltip or the table, keeps its digits unless a format was given for both.
-  const yValue = explicitYFormat ?? defaultValueFormat(yTicks, locale);
+  const yValue =
+    ownYFormat ?? defaultValueFormat(options.shares ? [] : yTicks, locale);
 
   const x0 = left;
   const x1 = Math.max(left + 1, size.width - right);

@@ -51,11 +51,17 @@ describe("AreaChart", () => {
     expect(yLabels().at(-1)).toBe("50");
   });
 
-  it("shows shares from 0% to 100% when normalized", () => {
+  it("shows shares from 0% to 100% when normalized", async () => {
     render(AreaChart, { stack: "normalized" });
 
     expect(yLabels()[0]).toBe("0%");
     expect(yLabels().at(-1)).toBe("100%");
+
+    chart().focus();
+    await user.keyboard("{Home}");
+    expect(document.querySelector(".bx--viz-chart-tooltip")).toHaveTextContent(
+      "b 30 (75%) a 10 (25%)",
+    );
   });
 
   it("hides the y labels of a stream, which has no baseline", () => {

@@ -52,19 +52,20 @@ export function replaceSummary(say, sentences) {
 
 /**
  * @param {ReadonlyArray<{ key: string | number; hidden?: boolean; ghost?: string | number; axis?: "y" | "y2"; xs: ArrayLike<number>; ys: ArrayLike<number> }>} groups
- * @param {{ xLabel: (x: number) => string; yValue: (y: number) => string; ordered?: boolean; words?: Partial<typeof SUMMARY_WORDS>; locale?: string }} options
+ * @param {{ xLabel: (x: number) => string; yValue: (y: number) => string; ordered?: boolean; shareAt?: ((x: number) => Map<string | number, string>) | null; words?: Partial<typeof SUMMARY_WORDS>; locale?: string }} options
  *   A `ghost`, as a prior period, is no series of its own.
  *   `ordered`: whether the x values have an order, as time has and names have not.
  * @returns {string}
  */
 export function describeChart(
   groups,
-  { xLabel, yValue, ordered = true, words, locale },
+  { xLabel, yValue, ordered = true, shareAt, words, locale },
 ) {
   const say = { ...SUMMARY_WORDS, ...words };
   const series = groups
     .filter((group) => !group.hidden && group.ghost === undefined)
     .map((group) => ({
+      key: group.key,
       name: String(group.key),
       axis: group.axis,
       points: Array.from(group.xs, (x, i) => ({ x, y: group.ys[i] })).filter(
@@ -101,10 +102,17 @@ export function describeChart(
   const ends = series.filter(({ axis, end }) => axis !== "y2" && end.x === to);
   if (ends.length > 1) {
     const largest = ends.reduce((a, b) => (b.end.y > a.end.y ? b : a));
-    out.push(say.largest(largest.name, yValue(largest.end.y)));
+    const share = shareAt?.(to).get(largest.key);
+    out.push(say.largest(largest.name, share ?? yValue(largest.end.y)));
   }
   const spans = ends.filter(({ start }) => start.x === from);
-  if (ordered && spans.length > 1 && spans.every(({ start }) => start.y > 0)) {
+  // The change of an amount doesn't belong beside a share.
+  if (
+    ordered &&
+    !shareAt &&
+    spans.length > 1 &&
+    spans.every(({ start }) => start.y > 0)
+  ) {
     const most = spans
       .map(({ name, start, end }) => ({ name, part: end.y / start.y - 1 }))
       .reduce((a, b) => (Math.abs(b.part) > Math.abs(a.part) ? b : a));
