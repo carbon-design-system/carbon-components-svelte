@@ -255,6 +255,10 @@
     margin-bottom: var(--cds-spacing-06);
   }
 
+  .component-api-header :global(h2) {
+    scroll-margin-top: calc(3rem + var(--cds-spacing-07));
+  }
+
   .tab-content-spacing {
     padding-top: var(--cds-spacing-06);
   }
