@@ -24,6 +24,8 @@ Set `theme` to one of the five themes, or to `"system"`. Use `tag` to render ano
   </Box>
 </ThemeZone>
 
+To see the same content in every theme at once, use [ThemeGrid](/dev-tools#themegrid).
+
 ## Dark sidebar in a light app
 
 A Gray 100 sidebar keeps its theme whatever the page theme is. Switch the docs theme to see the rest of the example follow it.
