@@ -1,7 +1,6 @@
 <script lang="ts">
   import {
     Button,
-    Content,
     RadioTile,
     Swatch,
     Tag,
@@ -81,7 +80,7 @@
 
 <Theme {theme} {tokens} />
 
-<Content class="states">
+<main class="states">
   {#each buttons as { name, kind, text, more } (name)}
     <section>
       <h2>{name}</h2>
@@ -90,13 +89,15 @@
         {#each buttonStates as state (state.id)}
           <div data-state={state.id}>
             <p>{state.name}</p>
-            <Button
-              {kind}
-              size="xl"
-              fullWidth
-              secondaryLabel={more}
-              disabled={state.id === "disabled"}>{text}</Button
-            >
+            <div class="page">
+              <Button
+                {kind}
+                size="xl"
+                fullWidth
+                secondaryLabel={more}
+                disabled={state.id === "disabled"}>{text}</Button
+              >
+            </div>
           </div>
         {/each}
       </div>
@@ -109,19 +110,21 @@
       {#each choices as { id, name, way } (id)}
         <div data-state={id}>
           <p>{name}</p>
-          <RadioTile
-            value={id}
-            name={id}
-            fullHeight
-            checked={id === "selected"}
-            disabled={id === "disabled"}
-          >
-            <span class="way" class:over={way.over}>
-              <b>{money(way.total)}</b>
-              <strong>{way.name}</strong>
-              <span>{way.note}</span>
-            </span>
-          </RadioTile>
+          <div class="page">
+            <RadioTile
+              value={id}
+              name={id}
+              fullHeight
+              checked={id === "selected"}
+              disabled={id === "disabled"}
+            >
+              <span class="way" class:over={way.over}>
+                <b>{money(way.total)}</b>
+                <strong>{way.name}</strong>
+                <span>{way.note}</span>
+              </span>
+            </RadioTile>
+          </div>
         </div>
       {/each}
     </div>
@@ -129,7 +132,7 @@
 
   <section>
     <h2>On a panel</h2>
-    <div class="panels">
+    <div class="panels page">
       <Tile>
         <h3>Time</h3>
         <SpanWaterfall
@@ -188,7 +191,7 @@
       </Tile>
     </div>
   </section>
-</Content>
+</main>
 
 <style>
   /* A page of its own, as the preview beside it. */
@@ -196,13 +199,17 @@
     padding: 0;
   }
 
-  :global(.states.bx--content) {
-    --ccs-content-padding: 1.5rem;
-
+  .states {
     display: grid;
-    align-content: start;
     gap: 1.5rem;
-    min-block-size: 100vh;
+    padding: 1.5rem;
+  }
+
+  /* Only the samples lie on the fill of the page: a theme's text may not be
+     readable on all of it. */
+  .page {
+    padding: 1rem 0.5rem;
+    background: var(--ccs-page-fill, transparent) fixed;
   }
 
   section {
@@ -234,7 +241,7 @@
 
   .samples {
     display: grid;
-    gap: 1rem;
+    row-gap: 1rem;
     grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 
@@ -245,6 +252,7 @@
   }
 
   p {
+    padding-inline: 0.5rem;
     color: var(--cds-text-secondary);
     font-size: 0.75rem;
     line-height: 1rem;
