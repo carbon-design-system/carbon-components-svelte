@@ -196,6 +196,7 @@
     "bx--inline-loading__animation",
     "bx--inline-loading__text"
   ],
+  "inspect.html": ["span"],
   "layout-direction.html": [
     "bx--label",
     "bx--list-box__label",
