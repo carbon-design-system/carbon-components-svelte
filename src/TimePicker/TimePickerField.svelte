@@ -107,8 +107,11 @@
 
   $: follow(after);
   $: if (value !== shownValue || effectiveLocale !== shownLocale) {
-    // A text that isn't a time stays through a change of the language.
-    if (value !== shownValue || !unread) text = textOf(value, effectiveLocale);
+    // A text that isn't a time, or isn't read yet, stays through a change of
+    // the language.
+    if (value !== shownValue || (!unread && !editing)) {
+      text = textOf(value, effectiveLocale);
+    }
     if (value !== shownValue) unread = editing = false;
     shownValue = value;
     shownLocale = effectiveLocale;
@@ -237,6 +240,7 @@
     if (isImeComposition(event) || disabled || readonly) return;
     const { key } = event;
     if (key === "ArrowDown" || key === "ArrowUp") {
+      if (event.ctrlKey || event.metaKey) return;
       event.preventDefault();
       const step = key === "ArrowDown" ? 1 : -1;
       if (!open) openList();
