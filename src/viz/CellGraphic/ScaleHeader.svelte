@@ -51,29 +51,33 @@
    */
   export let ref = null;
 
+  import { getLocaleContext } from "../../utils/locale-context.js";
   import { formatCellChange, formatCellNumber } from "../utils/format-cell.js";
 
-  $: zero = formatCellNumber(0, { maximumFractionDigits: 0 }, locale);
+  const localeContext = getLocaleContext();
+
+  $: effectiveLocale = locale ?? $localeContext.locale;
+  $: zero = formatCellNumber(0, { maximumFractionDigits: 0 }, effectiveLocale);
   $: first =
     kind === "trend"
       ? start
       : kind === "change"
-        ? formatCellChange(-max, format, locale)
+        ? formatCellChange(-max, format, effectiveLocale)
         : zero;
   $: last =
     kind === "trend"
       ? end
       : kind === "change"
-        ? formatCellChange(max, format, locale)
+        ? formatCellChange(max, format, effectiveLocale)
         : kind === "target"
           ? ""
-          : formatCellNumber(max, format, locale);
+          : formatCellNumber(max, format, effectiveLocale);
   $: mark =
     kind === "change"
       ? { text: zero, at: 0.5 }
       : kind === "target" && max > 0
         ? {
-            text: formatCellNumber(target, format, locale),
+            text: formatCellNumber(target, format, effectiveLocale),
             at: Math.min(Math.max(target / max, 0), 1),
           }
         : undefined;

@@ -62,6 +62,7 @@
 
   import { onMount } from "svelte";
   import { useId } from "../../utils/id-scope.js";
+  import { getLocaleContext } from "../../utils/locale-context.js";
   import { overflowTitle } from "../../utils/overflow-title.js";
   import { labelWidth as textWidth } from "../Chart/label-layout.js";
   import { joinSync } from "../Chart/sync.js";
@@ -69,6 +70,8 @@
   import { scrollRegion } from "../utils/scroll-region.js";
   import { measureCell, readCell, writeCell } from "../utils/side-columns.js";
   import { timeAxis } from "../utils/time-ticks.js";
+
+  const localeContext = getLocaleContext();
 
   const closedId = useId("ccs-viz-closed");
   /** The key of the time among the columns. */
@@ -89,6 +92,7 @@
     return () => channel?.leave();
   });
 
+  $: effectiveLocale = locale ?? $localeContext.locale;
   $: if (mounted) join(syncId);
 
   // `null` is the time.
@@ -100,7 +104,7 @@
   $: length = domain[1] - domain[0];
   $: axisTicks = timeAxis(domain, room.plotWidth, {
     measure: textWidth,
-    locale,
+    locale: effectiveLocale,
     utc,
   });
   $: cursorAt = cursor === null ? -1 : ((cursor - domain[0]) / length) * 100;
@@ -200,7 +204,11 @@
           {#each parts as column (column?.key ?? TIME)}
             {#if column}
               {@const value = readCell(column, fields)}
-              {@const formattedValue = writeCell(column, value, locale)}
+              {@const formattedValue = writeCell(
+                column,
+                value,
+                effectiveLocale,
+              )}
               <td
                 class:bx--viz-timeline__column={true}
                 class:bx--viz-timeline__column--end={column.align === "end"}

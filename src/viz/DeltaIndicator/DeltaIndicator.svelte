@@ -81,7 +81,10 @@
   import BuiltinArrowUp from "../../icons/ArrowUp.svelte";
   import BuiltinSubtract from "../../icons/Subtract.svelte";
   import { getIconContext } from "../../utils/icon-context.js";
+  import { getLocaleContext } from "../../utils/locale-context.js";
   import { formatChange } from "../utils/format-change.js";
+
+  const localeContext = getLocaleContext();
 
   const {
     ArrowDown = BuiltinArrowDown,
@@ -93,6 +96,7 @@
   const ICONS = { up: ArrowUp, down: ArrowDown, flat: Subtract };
   const ICON_SIZES = { sm: 12, md: 16, lg: 20 };
 
+  $: effectiveLocale = locale ?? $localeContext.locale;
   $: change =
     typeof value === "number" && Number.isFinite(value) ? value : null;
   $: direction = getDirection(change, threshold);
@@ -108,14 +112,14 @@
     options = { format };
   } else if (format && typeof format === "object") {
     options = {
-      locale,
+      locale: effectiveLocale,
       digits: fractionDigits,
       compact,
       formatOptions: format,
     };
   } else {
     options = {
-      locale,
+      locale: effectiveLocale,
       digits: fractionDigits ?? 1,
       compact,
       ...(format === "percent" ? { percent: "ratio" } : {}),

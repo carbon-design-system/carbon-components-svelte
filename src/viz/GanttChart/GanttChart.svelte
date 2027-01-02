@@ -189,6 +189,7 @@
   import { createEventDispatcher } from "svelte";
   import { useId } from "../../utils/id-scope.js";
   import { getDateTimeFormatter } from "../../utils/intl-formatter-cache.js";
+  import { getLocaleContext } from "../../utils/locale-context.js";
   import { overflowTitle } from "../../utils/overflow-title.js";
   import ChartFrame from "../Chart/ChartFrame.svelte";
   import { labelWidth as textWidth } from "../Chart/label-layout.js";
@@ -206,6 +207,8 @@
   import { toTime } from "../utils/time-value.js";
   import { placePlan, planTicks, readPlan } from "./gantt-geometry.js";
   import { GANTT_WORDS } from "./gantt-words.js";
+
+  const localeContext = getLocaleContext();
 
   const dispatch = createEventDispatcher();
   const closedId = useId("ccs-viz-closed");
@@ -237,6 +240,7 @@
   /** The task under the pointer or the keys. @type {string | null} */
   let activeId = null;
 
+  $: effectiveLocale = locale ?? $localeContext.locale;
   $: texts = { ...GANTT_WORDS, ...words };
   $: now = today === undefined ? undefined : toTime(today, utc);
   // What a hover changes isn't read here, so it never lays out again.
@@ -277,7 +281,7 @@
         side,
         width,
         end: END,
-        locale,
+        locale: effectiveLocale,
       })
     : { start: side, size: Math.max(40, width - side - END) };
   $: plotStart = hasColumns && bars ? bars.start : guessed.start;
@@ -298,7 +302,9 @@
   }));
   $: hasAxis =
     domain !== undefined || plan.tasks.some(({ hasDates }) => hasDates);
-  $: ticks = hasAxis ? planTicks(plan.domain, plotWidth, { locale, utc }) : [];
+  $: ticks = hasAxis
+    ? planTicks(plan.domain, plotWidth, { locale: effectiveLocale, utc })
+    : [];
   $: todayAt =
     now === undefined || now < plan.domain[0] || now > plan.domain[1]
       ? null
@@ -360,7 +366,7 @@
     );
 
   $: isShort = plan.domain[1] - plan.domain[0] < 2 * DAY;
-  $: dateFormat = getDateTimeFormatter(locale, {
+  $: dateFormat = getDateTimeFormatter(effectiveLocale, {
     month: "short",
     day: "numeric",
     ...(isShort && {
@@ -390,7 +396,7 @@
     /** @param {typeof placed.tasks[number]} task */
     share: ({ progress: share }) =>
       share !== null && share > 0 && share < 1
-        ? formatPercent(share, { locale, digits: 0 })
+        ? formatPercent(share, { locale: effectiveLocale, digits: 0 })
         : "",
     /** @param {typeof placed.tasks[number]} task */
     waitsFor: ({ waitsFor }) =>
@@ -428,7 +434,10 @@
         value:
           active.isPoint || !active.hasDates
             ? ""
-            : formatDuration(active.duration, { locale, largest: 1 }),
+            : formatDuration(active.duration, {
+                locale: effectiveLocale,
+                largest: 1,
+              }),
       },
       ...(active.waitsFor.length > 0
         ? [{ label: texts.waitsFor, value: write.waitsHow(active) }]
@@ -436,7 +445,11 @@
       ...(isNarrow ? columns : [])
         .map((column) => ({
           label: column.header,
-          value: writeCell(column, readCell(column, active.datum), locale),
+          value: writeCell(
+            column,
+            readCell(column, active.datum),
+            effectiveLocale,
+          ),
         }))
         .filter(({ value }) => value),
     ],
@@ -452,7 +465,7 @@
     ...columns.map(({ header }) => header),
   ];
   // With the year, which the axis has only once.
-  $: longDate = getDateTimeFormatter(locale, {
+  $: longDate = getDateTimeFormatter(effectiveLocale, {
     dateStyle: "medium",
     ...(isShort && { timeStyle: "short" }),
     ...(utc && { timeZone: "UTC" }),
@@ -482,12 +495,16 @@
           : [
               task.progress === null
                 ? NONE
-                : formatPercent(task.progress, { locale, digits: 0 }),
+                : formatPercent(task.progress, {
+                    locale: effectiveLocale,
+                    digits: 0,
+                  }),
             ]),
         ...(dependsOn === undefined ? [] : [write.waitsFor(task) || NONE]),
         ...columns.map(
           (column) =>
-            writeCell(column, readCell(column, task.datum), locale) || NONE,
+            writeCell(column, readCell(column, task.datum), effectiveLocale) ||
+            NONE,
         ),
       ],
     })),
@@ -778,7 +795,11 @@
               </th>
               {#each before as column (column.key)}
                 {@const value = readCell(column, task.datum)}
-                {@const formattedValue = writeCell(column, value, locale)}
+                {@const formattedValue = writeCell(
+                  column,
+                  value,
+                  effectiveLocale,
+                )}
                 <td
                   class:bx--viz-gantt__column={true}
                   class:bx--viz-gantt__column--end={column.align === "end"}
@@ -865,7 +886,11 @@
               </td>
               {#each after as column (column.key)}
                 {@const value = readCell(column, task.datum)}
-                {@const formattedValue = writeCell(column, value, locale)}
+                {@const formattedValue = writeCell(
+                  column,
+                  value,
+                  effectiveLocale,
+                )}
                 <td
                   class:bx--viz-gantt__column={true}
                   class:bx--viz-gantt__column--end={column.align === "end"}

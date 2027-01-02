@@ -150,12 +150,15 @@
 
   import { createEventDispatcher } from "svelte";
   import SkeletonText from "../../SkeletonText/SkeletonText.svelte";
+  import { getLocaleContext } from "../../utils/locale-context.js";
   import { overflowTitle } from "../../utils/overflow-title.js";
   import { toAccessor } from "../utils/accessor.js";
   import { formatShare, resolveFormat } from "../utils/format-compact.js";
   import { contextColors, getPageColors } from "../utils/page-colors.js";
   import { rovingButtons } from "../utils/roving-buttons.js";
   import { buildDonut } from "./donut-geometry.js";
+
+  const localeContext = getLocaleContext();
 
   const pageColors = getPageColors();
 
@@ -165,6 +168,7 @@
   let activeKey = null;
   let focusedIndex = 0;
 
+  $: effectiveLocale = locale ?? $localeContext.locale;
   $: valueOf = toAccessor(value);
   $: categoryOf = toAccessor(category);
   $: pinned = { ...$pageColors, ...colors };
@@ -186,9 +190,9 @@
     colors: { ...pinned, ...grays },
   });
   $: hole = Math.min(Math.max(innerRadius, 0), 0.95);
-  $: formatValue = resolveFormat(format, locale);
+  $: formatValue = resolveFormat(format, effectiveLocale);
   $: texts = donut.slices.map((slice) => {
-    const share = formatShare(slice.share, slice.rounded, locale);
+    const share = formatShare(slice.share, slice.rounded, effectiveLocale);
     if (valueType === "percent") return share;
     const amount = formatValue(slice.value);
     return valueType === "value" ? amount : `${amount} (${share})`;

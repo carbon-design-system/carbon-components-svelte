@@ -125,10 +125,13 @@
     inlineKey,
     resolveLayoutDirection,
   } from "../../utils/inline-direction.js";
+  import { getLocaleContext } from "../../utils/locale-context.js";
   import { overflowTitle } from "../../utils/overflow-title.js";
   import { getBreakdown } from "../utils/breakdown.js";
   import { resolveFormat } from "../utils/format-compact.js";
   import { rovingButtons } from "../utils/roving-buttons.js";
+
+  const localeContext = getLocaleContext();
 
   const SKELETON_WIDTHS = [100, 60, 30, 15];
 
@@ -147,13 +150,14 @@
    */
   let focused = {};
 
+  $: effectiveLocale = locale ?? $localeContext.locale;
   $: words = {
     none: "None",
     split: "Split by",
     back: "Back to",
     ...translations,
   };
-  $: formatValue = resolveFormat(format ?? {}, locale);
+  $: formatValue = resolveFormat(format ?? {}, effectiveLocale);
   $: columns = getBreakdown({
     rows,
     value,

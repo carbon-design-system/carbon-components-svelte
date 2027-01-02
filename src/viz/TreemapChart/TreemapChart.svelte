@@ -174,6 +174,7 @@
   import { createEventDispatcher, tick } from "svelte";
   import Breadcrumb from "../../Breadcrumb/Breadcrumb.svelte";
   import BreadcrumbItem from "../../Breadcrumb/BreadcrumbItem.svelte";
+  import { getLocaleContext } from "../../utils/locale-context.js";
   import ChartBlocks from "../Chart/ChartBlocks.svelte";
   import { toAccessor } from "../utils/accessor.js";
   import { PART_WORDS } from "../utils/describe-parts.js";
@@ -197,6 +198,8 @@
   import { onColor } from "../utils/tokens.js";
   import { buildTreemap, markedGroups } from "./treemap-geometry.js";
 
+  const localeContext = getLocaleContext();
+
   const dispatch = createEventDispatcher();
   const pageColors = getPageColors();
 
@@ -204,6 +207,7 @@
   /** What a fullscreen chart leaves for the plot, or 0. */
   let room = 0;
 
+  $: effectiveLocale = locale ?? $localeContext.locale;
   $: width = measured || 640;
   $: height = room || Math.round(width / aspectRatio);
   $: groupOf = group === undefined ? undefined : toAccessor(group);
@@ -228,9 +232,9 @@
     label: toAccessor(label),
     group: groupOf,
   });
-  $: write = resolveFormat(format, locale);
+  $: write = resolveFormat(format, effectiveLocale);
   $: writeShare = (/** @type {number} */ share) =>
-    formatPartialShare(share, { locale, digits: 0 });
+    formatPartialShare(share, { locale: effectiveLocale, digits: 0 });
   $: blocks = map.blocks.map((block) => {
     const gray = isGray(block, marked, wanted);
     const color = gray

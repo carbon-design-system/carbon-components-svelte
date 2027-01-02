@@ -83,10 +83,14 @@
    */
   export let ref = null;
 
+  import { getLocaleContext } from "../../utils/locale-context.js";
   import { getDotStripGeometry } from "../utils/dot-strip.js";
   import { resolveFormat } from "../utils/format-compact.js";
   import { vizColor } from "../utils/tokens.js";
 
+  const localeContext = getLocaleContext();
+
+  $: effectiveLocale = locale ?? $localeContext.locale;
   $: geometry = getDotStripGeometry({
     values,
     domain,
@@ -95,8 +99,8 @@
     marker,
     highlightAbove,
   });
-  $: formatValue = resolveFormat(format, locale);
-  $: formatCount = resolveFormat({}, locale);
+  $: formatValue = resolveFormat(format, effectiveLocale);
+  $: formatCount = resolveFormat({}, effectiveLocale);
   $: words = {
     count: "count",
     range: "range",

@@ -58,8 +58,11 @@
   import { onMount, tick } from "svelte";
   import { getScrollableAncestors } from "../../utils/get-scrollable-ancestors.js";
   import { resolveLayoutDirection } from "../../utils/inline-direction.js";
+  import { getLocaleContext } from "../../utils/locale-context.js";
   import { getTranslateContext } from "../../utils/translate-context.js";
   import { dayPercent, timelineTicks } from "./timeline.js";
+
+  const localeContext = getLocaleContext();
 
   const translate = getTranslateContext();
 
@@ -76,7 +79,8 @@
   let middle = Number.NaN;
   let shownSpan = span;
 
-  $: ticks = timelineTicks(span, locale);
+  $: effectiveLocale = locale ?? $localeContext.locale;
+  $: ticks = timelineTicks(span, effectiveLocale);
   $: todayText = translateWithId("today", {});
   $: unitText = (/** @type {string} */ text) =>
     span.zoom === "quarters"

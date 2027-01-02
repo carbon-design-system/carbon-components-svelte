@@ -114,6 +114,7 @@
 
   import { createEventDispatcher } from "svelte";
   import SkeletonText from "../../SkeletonText/SkeletonText.svelte";
+  import { getLocaleContext } from "../../utils/locale-context.js";
   import { resolveFormat } from "../utils/format-compact.js";
   import { getPageColors } from "../utils/page-colors.js";
   import { rovingButtons } from "../utils/roving-buttons.js";
@@ -121,18 +122,21 @@
   import { getShares } from "../utils/shares.js";
   import { allocateCells, layoutCells } from "../utils/waffle.js";
 
+  const localeContext = getLocaleContext();
+
   const pageColors = getPageColors();
 
   const dispatch = createEventDispatcher();
 
   let focusedIndex = 0;
 
+  $: effectiveLocale = locale ?? $localeContext.locale;
   $: shares = getShares(data, { maxSegments, otherLabel });
   $: parts = shareParts(shares.segments, {
     palette,
     valueType,
-    formatValue: resolveFormat(format, locale),
-    locale,
+    formatValue: resolveFormat(format, effectiveLocale),
+    locale: effectiveLocale,
     pinned: $pageColors,
     highlight,
   });

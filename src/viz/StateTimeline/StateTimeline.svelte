@@ -206,6 +206,7 @@
 
   import { createEventDispatcher } from "svelte";
   import { getDateTimeFormatter } from "../../utils/intl-formatter-cache.js";
+  import { getLocaleContext } from "../../utils/locale-context.js";
   import ChartFrame from "../Chart/ChartFrame.svelte";
   import { toAccessor } from "../utils/accessor.js";
   import { closedBands } from "../utils/closed-time.js";
@@ -222,6 +223,8 @@
   import TimelineRows from "./TimelineRows.svelte";
   import { buildStateTimeline } from "./state-timeline-geometry.js";
   import { AXIS, END, ROW_GAP, timelineRoom } from "./timeline-room.js";
+
+  const localeContext = getLocaleContext();
 
   const dispatch = createEventDispatcher();
   const pageColors = getPageColors();
@@ -243,6 +246,7 @@
   let time = null;
   let scrolled = 0;
 
+  $: effectiveLocale = locale ?? $localeContext.locale;
   // Depends on the data and the options only, so hover never rebuilds it.
   $: timeline = buildStateTimeline(data, {
     row: toAccessor(row),
@@ -282,7 +286,7 @@
         side: base.side,
         width: layoutWidth,
         end: END,
-        locale,
+        locale: effectiveLocale,
       })
     : { start: base.side, size: base.plotWidth };
   $: plotStart = hasColumns && time ? time.start : guessed.start;
@@ -293,7 +297,7 @@
   $: closedNames = [
     ...new Set(allBands.flatMap(({ label }) => (label ? [label] : []))),
   ];
-  $: writeTimes = getDateTimeFormatter(locale, {
+  $: writeTimes = getDateTimeFormatter(effectiveLocale, {
     dateStyle: "medium",
     ...(timeline.timed && { timeStyle: "short" }),
     ...(utc && { timeZone: "UTC" }),
@@ -301,7 +305,7 @@
   $: describe = (
     /** @type {{ state: string; from: number; to: number; duration: number }} */ span,
   ) =>
-    `${span.state}, ${writeTimes.formatRange(span.from, span.to)}, ${formatDuration(span.duration, { locale })}`;
+    `${span.state}, ${writeTimes.formatRange(span.from, span.to)}, ${formatDuration(span.duration, { locale: effectiveLocale })}`;
 
   $: pinned = { ...$pageColors, ...states };
   $: grays = contextColors(
@@ -347,7 +351,7 @@
           value: writeCell(
             column,
             readCell(column, fields[hoveredRow]),
-            locale,
+            effectiveLocale,
           ),
         }))
         .filter(({ value }) => value),
@@ -357,7 +361,7 @@
       width: layoutWidth,
       height: rowPitch,
       writeTime: (time) => writeTimes.format(time),
-      locale,
+      locale: effectiveLocale,
     },
   );
   $: heads = [
@@ -388,7 +392,7 @@
             writeCell(
               column,
               readCell(column, fields[names.indexOf(span.row)]),
-              locale,
+              effectiveLocale,
             ) || "–",
         ),
       ],
@@ -533,7 +537,7 @@
     range={writeTimes.formatRange(timeline.domain[0], timeline.domain[1])}
     {syncId}
     {utc}
-    {locale}
+    locale={effectiveLocale}
     roving={{
       enabled: selectable,
       selector: ".bx--viz-timeline__button",

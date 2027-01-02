@@ -172,6 +172,7 @@
   export let ref = null;
 
   import { createEventDispatcher } from "svelte";
+  import { getLocaleContext } from "../../utils/locale-context.js";
   import ChartFrame from "../Chart/ChartFrame.svelte";
   import { fitLabel, labelWidth as textWidth } from "../Chart/label-layout.js";
   import { toAccessor } from "../utils/accessor.js";
@@ -185,6 +186,8 @@
   } from "../utils/page-colors.js";
   import { vizColor } from "../utils/tokens.js";
   import { buildSlope } from "./slope-geometry.js";
+
+  const localeContext = getLocaleContext();
 
   const dispatch = createEventDispatcher();
   const pageColors = getPageColors();
@@ -201,13 +204,14 @@
   /** Index of the line under the pointer or the keys, or -1. */
   let active = -1;
 
+  $: effectiveLocale = locale ?? $localeContext.locale;
   $: layoutWidth = width === "auto" ? measured || 640 : width;
   $: chartHeight = room || height;
   $: xOf = toAccessor(x);
   $: yOf = toAccessor(y);
   $: seriesOf = toAccessor(series);
   $: labelOf = label === undefined ? undefined : toAccessor(label);
-  $: formatValue = resolveFormat(format, locale);
+  $: formatValue = resolveFormat(format, effectiveLocale);
   $: names = data.map((row, i) => String((labelOf ?? seriesOf)(row, i)));
   $: side =
     labelWidth ??

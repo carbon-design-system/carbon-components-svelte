@@ -73,17 +73,21 @@
    */
   export let ref = null;
 
+  import { getLocaleContext } from "../../utils/locale-context.js";
   import { bin } from "../utils/bin.js";
   import { resolveFormat } from "../utils/format-compact.js";
   import { getHistogramGeometry, markedRange } from "../utils/histogram.js";
   import { vizColor } from "../utils/tokens.js";
 
+  const localeContext = getLocaleContext();
+
+  $: effectiveLocale = locale ?? $localeContext.locale;
   $: counted =
     typeof bins === "number" || typeof bins === "string"
       ? bin(values, { bins, domain })
       : bins;
   $: geometry = getHistogramGeometry(counted, marker);
-  $: formatValue = resolveFormat(format, locale);
+  $: formatValue = resolveFormat(format, effectiveLocale);
   $: words = { range: "range", marker: "marker", ...translations };
   $: name = [
     label,

@@ -123,6 +123,7 @@
   export let ref = null;
 
   import { createEventDispatcher } from "svelte";
+  import { getLocaleContext } from "../../utils/locale-context.js";
   import Chart from "../Chart/Chart.svelte";
   import ChartAxis from "../Chart/ChartAxis.svelte";
   import ChartGrid from "../Chart/ChartGrid.svelte";
@@ -134,14 +135,19 @@
   import { resolveFormat } from "../utils/format-compact.js";
   import { describeSpread, pickOf, summarizeGroups } from "../utils/spread.js";
 
+  const localeContext = getLocaleContext();
+
   const dispatch = createEventDispatcher();
 
+  $: effectiveLocale =
+    /** @type {string | undefined} */ ($$restProps.locale) ??
+    $localeContext.locale;
   $: groups = summarizeGroups(data, { x, y });
   $: spread = describeSpread(groups, {
     statLabels,
     color,
     summary: typeof summary === "object" ? summary : undefined,
-    write: resolveFormat($$restProps.yFormat, $$restProps.locale),
+    write: resolveFormat($$restProps.yFormat, effectiveLocale),
   });
   /** @type {ReturnType<typeof spread.pointOf>} */
   let point = null;
@@ -220,7 +226,7 @@
             count={spread.counts.get(xLabel)}
             countLabel={spread.countLabel}
             format={$$restProps.yFormat}
-            locale={$$restProps.locale}
+            locale={effectiveLocale}
           />
         </ChartTooltip>
       </slot>

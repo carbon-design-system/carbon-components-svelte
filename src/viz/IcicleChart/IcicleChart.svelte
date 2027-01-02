@@ -201,6 +201,7 @@
   export let ref = null;
 
   import { createEventDispatcher } from "svelte";
+  import { getLocaleContext } from "../../utils/locale-context.js";
   import ChartBlocks from "../Chart/ChartBlocks.svelte";
   import { PART_WORDS } from "../utils/describe-parts.js";
   import { fitText } from "../utils/fit-text.js";
@@ -212,6 +213,8 @@
   import { getPageColors } from "../utils/page-colors.js";
   import { onColor } from "../utils/tokens.js";
   import { largestPart, treeParts } from "../utils/tree-parts.js";
+
+  const localeContext = getLocaleContext();
 
   const dispatch = createEventDispatcher();
   const pageColors = getPageColors();
@@ -228,6 +231,7 @@
   /** What a fullscreen chart leaves for the plot, or 0. */
   let room = 0;
 
+  $: effectiveLocale = locale ?? $localeContext.locale;
   $: width = measured || 640;
   $: hiddenKeys = new Set(hidden.map(String));
   // Depends on the data and the options only, so hover never lays the blocks
@@ -248,9 +252,9 @@
   $: ({ nodes, keys, groups } = tree);
   $: levels = nodes.length > 0 ? tree.depth + 1 : placeholderRows;
   $: row = Math.max(rowHeight, Math.min(MAX_ROW, room / levels));
-  $: write = resolveFormat(format, locale);
+  $: write = resolveFormat(format, effectiveLocale);
   $: writeShare = (/** @type {number} */ share) =>
-    formatPartialShare(share, { locale, digits: 0 });
+    formatPartialShare(share, { locale: effectiveLocale, digits: 0 });
   $: blocks = nodes.map(({ item, x0, x1, color, path }) => {
     const text = write(item.value);
     const share = writeShare(item.share);

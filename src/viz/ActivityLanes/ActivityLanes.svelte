@@ -107,12 +107,15 @@
   import { getIconContext } from "../../utils/icon-context.js";
   import { resolveLayoutDirection } from "../../utils/inline-direction.js";
   import { getDateTimeFormatter } from "../../utils/intl-formatter-cache.js";
+  import { getLocaleContext } from "../../utils/locale-context.js";
   import { overflowTitle } from "../../utils/overflow-title.js";
   import { placeMarks } from "../SpanWaterfall/mark-layout.js";
   import { getLaneLayout } from "../utils/lanes.js";
   import { observeResize } from "../utils/resize-pool.js";
   import { rovingButtons } from "../utils/roving-buttons.js";
   import { timeTickFormat, timeTicks } from "../utils/time-ticks.js";
+
+  const localeContext = getLocaleContext();
 
   // The axis before its width is known, such as in the server's HTML.
   const DEFAULT_WIDTH = 640;
@@ -334,6 +337,7 @@
     measure();
   });
 
+  $: effectiveLocale = locale ?? $localeContext.locale;
   $: layout = getLaneLayout({
     lanes,
     events,
@@ -349,8 +353,8 @@
   $: named = placed.filter((marker) => marker.label);
   $: markerRows =
     named.length > 0 ? 1 + Math.max(...placed.map(({ row }) => row)) : 0;
-  $: axisTicks = toTicks(layout, width, locale, utc);
-  $: timeOfDay = getDateTimeFormatter(locale, {
+  $: axisTicks = toTicks(layout, width, effectiveLocale, utc);
+  $: timeOfDay = getDateTimeFormatter(effectiveLocale, {
     hour: "numeric",
     minute: "2-digit",
     ...(layout.domain[1] - layout.domain[0] > DAY && {
@@ -375,7 +379,7 @@
         selectedBar.event,
         layout,
         axisTicks.interval === "second"
-          ? timeTickFormat("second", locale, { utc })
+          ? timeTickFormat("second", effectiveLocale, { utc })
           : (time) => timeOfDay.format(time),
         width,
         momentWidths,

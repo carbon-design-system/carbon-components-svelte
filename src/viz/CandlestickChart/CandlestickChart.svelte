@@ -163,6 +163,7 @@
   export let ref = null;
 
   import { createEventDispatcher } from "svelte";
+  import { getLocaleContext } from "../../utils/locale-context.js";
   import Chart from "../Chart/Chart.svelte";
   import ChartAxis from "../Chart/ChartAxis.svelte";
   import ChartCandles from "../Chart/ChartCandles.svelte";
@@ -173,13 +174,16 @@
   import ChartZoomBar from "../Chart/ChartZoomBar.svelte";
   import { describePrices, pickPeriod, readPeriods } from "../utils/prices.js";
 
+  const localeContext = getLocaleContext();
+
   const dispatch = createEventDispatcher();
 
+  $: effectiveLocale = locale ?? $localeContext.locale;
   $: periods = readPeriods(data, { x, open, high, low, close });
   $: prices = describePrices(periods, {
     priceLabels,
     yFormat,
-    locale,
+    locale: effectiveLocale,
     summary: typeof summary === "object" ? summary : undefined,
   });
   $: overview = periods.map((period, i) => ({ x: i, y: period.close }));
@@ -223,7 +227,7 @@
   yFormat={prices.format}
   summary={summary && prices.summary}
   {xHeader}
-  {locale}
+  locale={effectiveLocale}
   {error}
   on:select={({ detail: { datum, originalEvent } }) => {
     selected = datum.x;

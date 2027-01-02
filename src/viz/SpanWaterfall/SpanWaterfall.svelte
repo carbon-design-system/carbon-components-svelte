@@ -203,6 +203,7 @@
   import BuiltinErrorFilled from "../../icons/ErrorFilled.svelte";
   import { getIconContext } from "../../utils/icon-context.js";
   import { getDateTimeFormatter } from "../../utils/intl-formatter-cache.js";
+  import { getLocaleContext } from "../../utils/locale-context.js";
   import { overflowTitle } from "../../utils/overflow-title.js";
   import { labelWidth } from "../Chart/label-layout.js";
   import { toAccessor } from "../utils/accessor.js";
@@ -212,6 +213,8 @@
   import { rovingButtons } from "../utils/roving-buttons.js";
   import { isCovered, placeMarks } from "./mark-layout.js";
   import { buildSpans, toTime } from "./span-geometry.js";
+
+  const localeContext = getLocaleContext();
 
   /** Start and width of each skeleton bar. */
   const SKELETON = [
@@ -236,6 +239,7 @@
    */
   let labelWidths = {};
 
+  $: effectiveLocale = locale ?? $localeContext.locale;
   $: tree = buildSpans(data, {
     id: toAccessor(id),
     parent: toAccessor(parent),
@@ -250,7 +254,7 @@
     domain,
     groups: { ...$pageColors, ...groups },
     palette,
-    locale,
+    locale: effectiveLocale,
     utc,
     absolute,
   });
@@ -266,12 +270,12 @@
   };
   $: ready = !loading && !error && data.length > 0;
   $: columnCount = 2 + columns.length;
-  $: timeOfDay = getDateTimeFormatter(locale, {
+  $: timeOfDay = getDateTimeFormatter(effectiveLocale, {
     timeStyle: "medium",
     timeZone: utc ? "UTC" : undefined,
   });
   $: writeDuration = (/** @type {number} */ ms) =>
-    formatDuration(ms, { locale });
+    formatDuration(ms, { locale: effectiveLocale });
   $: describeBar = (/** @type {import("./span-geometry.js").SpanBar} */ bar) =>
     [bar.group, writeDuration(bar.duration), bar.failed && words.failed]
       .filter(Boolean)
@@ -295,7 +299,7 @@
     /** @type {any} */ value,
   ) => {
     if (typeof value !== "number") return String(value ?? "");
-    return resolveFormat(column.format ?? {}, locale)(value);
+    return resolveFormat(column.format ?? {}, effectiveLocale)(value);
   };
   $: marks = placeMarks(
     readMarks(markers, tree.domain, axisWidth, labelWidths),

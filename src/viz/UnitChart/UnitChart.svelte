@@ -67,6 +67,7 @@
   export let ref = null;
 
   import { onMount } from "svelte";
+  import { getLocaleContext } from "../../utils/locale-context.js";
   import { resolveFormat } from "../utils/format-compact.js";
   import { observeResize } from "../utils/resize-pool.js";
   import {
@@ -75,6 +76,8 @@
     getUnitChartGeometry,
     toCount,
   } from "../utils/unit-chart.js";
+
+  const localeContext = getLocaleContext();
 
   // The row before the width is known, such as in the server's HTML.
   const DEFAULT_COLUMNS = 20;
@@ -90,6 +93,7 @@
     });
   });
 
+  $: effectiveLocale = locale ?? $localeContext.locale;
   $: count = toCount(value);
   $: most = toCount(columns);
   $: fitting =
@@ -104,7 +108,7 @@
     size,
     grouped,
   });
-  $: formatValue = resolveFormat(format ?? {}, locale);
+  $: formatValue = resolveFormat(format ?? {}, effectiveLocale);
   $: words = { usual: "usually", hollow: "not done", ...translations };
   $: hollowCount = hollow === true ? count : Math.min(toCount(hollow), count);
   $: numbers = [

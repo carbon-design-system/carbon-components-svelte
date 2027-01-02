@@ -166,6 +166,7 @@
   export let ref = null;
 
   import { createEventDispatcher } from "svelte";
+  import { getLocaleContext } from "../../utils/locale-context.js";
   import ChartFrame from "../Chart/ChartFrame.svelte";
   import { fitLabel, labelWidth } from "../Chart/label-layout.js";
   import { toAccessor } from "../utils/accessor.js";
@@ -199,6 +200,8 @@
     rowPoints,
   } from "./parallel-geometry.js";
 
+  const localeContext = getLocaleContext();
+
   const dispatch = createEventDispatcher();
   const pageColors = getPageColors();
   /** Two lines of text above the axes, and one below them. */
@@ -221,6 +224,7 @@
   /** @type {import("../utils/label-measure.js").LabelMeasure} */
   let widthOf = labelWidth;
 
+  $: effectiveLocale = locale ?? $localeContext.locale;
   $: labelOf = label === undefined ? undefined : toAccessor(label);
   $: seriesOf = series === undefined ? undefined : toAccessor(series);
   $: keys = seriesOf ? listGroups(data, seriesOf) : [];
@@ -235,7 +239,7 @@
   $: words = { ...PARALLEL_WORDS, ...(typeof summary === "object" && summary) };
   $: measures = readMeasures(data, dimensions);
   $: writers = measures.map((measure) =>
-    resolveEven(measure.format ?? format, measure.values, locale),
+    resolveEven(measure.format ?? format, measure.values, effectiveLocale),
   );
   $: write = (/** @type {number} */ axis, /** @type {number} */ amount) =>
     Number.isFinite(amount) ? writers[axis](amount) : NONE;
@@ -243,11 +247,11 @@
     resolveEven(
       measure.format ?? format,
       [...measure.domain, brushStep(measure.domain)],
-      locale,
+      effectiveLocale,
     ),
   );
   $: texts = measures.map((measure) => {
-    const writeEnd = resolveFormat(measure.format ?? format, locale);
+    const writeEnd = resolveFormat(measure.format ?? format, effectiveLocale);
     return {
       name: fitLabel(measure.label, LONGEST, widthOf),
       ends: [writeEnd(measure.domain[1]), writeEnd(measure.domain[0])],

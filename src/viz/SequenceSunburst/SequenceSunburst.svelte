@@ -175,6 +175,7 @@
   export let ref = null;
 
   import { createEventDispatcher } from "svelte";
+  import { getLocaleContext } from "../../utils/locale-context.js";
   import ChartRings from "../Chart/ChartRings.svelte";
   import { toAccessor } from "../utils/accessor.js";
   import { SEQUENCE_WORDS } from "../utils/describe-parts.js";
@@ -188,12 +189,15 @@
   import { largestPart, treeParts } from "../utils/tree-parts.js";
   import { sequenceTree } from "./sequence-tree.js";
 
+  const localeContext = getLocaleContext();
+
   const dispatch = createEventDispatcher();
   const pageColors = getPageColors();
 
   /** Index of the step under the pointer or the keys, or -1. */
   let active = -1;
 
+  $: effectiveLocale = locale ?? $localeContext.locale;
   $: hiddenKeys = new Set(hidden.map(String));
   // Depends on the data and the options only, so hover never lays the rings
   // out again.
@@ -222,9 +226,9 @@
   });
   $: ({ keys, groups } = tree);
   $: nodes = tree.nodes.filter(({ item }) => item.depth > 0);
-  $: write = resolveFormat(format, locale);
+  $: write = resolveFormat(format, effectiveLocale);
   $: writeShare = (/** @type {number} */ share) =>
-    formatPartialShare(share, { locale, digits: 0 });
+    formatPartialShare(share, { locale: effectiveLocale, digits: 0 });
   $: parts = nodes.map(({ item, x0, x1, key, color, path }) => ({
     id: item.id,
     parent: item.parent,

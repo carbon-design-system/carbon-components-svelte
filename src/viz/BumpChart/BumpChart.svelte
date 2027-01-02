@@ -170,6 +170,7 @@
   export let ref = null;
 
   import { createEventDispatcher } from "svelte";
+  import { getLocaleContext } from "../../utils/locale-context.js";
   import ChartFrame from "../Chart/ChartFrame.svelte";
   import { fitLabel, labelWidth as textWidth } from "../Chart/label-layout.js";
   import { toAccessor } from "../utils/accessor.js";
@@ -182,6 +183,8 @@
   } from "../utils/page-colors.js";
   import { onColor } from "../utils/tokens.js";
   import { buildBump, countRanks } from "./bump-geometry.js";
+
+  const localeContext = getLocaleContext();
 
   const dispatch = createEventDispatcher();
   const pageColors = getPageColors();
@@ -201,13 +204,14 @@
   /** Index of the line under the pointer or the keys, or -1. */
   let active = -1;
 
+  $: effectiveLocale = locale ?? $localeContext.locale;
   $: layoutWidth = width === "auto" ? measured || 640 : width;
   $: xOf = toAccessor(x);
   $: rankOf = rank === undefined ? undefined : toAccessor(rank);
   $: yOf = y === undefined ? undefined : toAccessor(y);
   $: seriesOf = toAccessor(series);
   $: labelOf = label === undefined ? undefined : toAccessor(label);
-  $: formatValue = resolveFormat(format, locale);
+  $: formatValue = resolveFormat(format, effectiveLocale);
   $: read = { x: xOf, rank: rankOf, y: yOf, series: seriesOf };
   $: ranks = data.length === 0 ? placeholderRows : countRanks(data, read);
   $: row = Math.max(rowHeight, Math.min(MAX_ROW, (room - HEADER) / ranks));

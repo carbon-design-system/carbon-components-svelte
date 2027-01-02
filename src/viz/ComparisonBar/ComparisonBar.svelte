@@ -71,16 +71,20 @@
    */
   export let ref = null;
 
+  import { getLocaleContext } from "../../utils/locale-context.js";
   import DeltaIndicator from "../DeltaIndicator/DeltaIndicator.svelte";
   import { resolveFormat } from "../utils/format-compact.js";
   import { vizColor } from "../utils/tokens.js";
+
+  const localeContext = getLocaleContext();
 
   /** @param {number | null | undefined} v */
   function clean(v) {
     return typeof v === "number" && Number.isFinite(v) && v > 0 ? v : 0;
   }
 
-  $: formatValue = resolveFormat(format, locale);
+  $: effectiveLocale = locale ?? $localeContext.locale;
+  $: formatValue = resolveFormat(format, effectiveLocale);
   $: hasPrevious = typeof previous === "number" && Number.isFinite(previous);
   $: max = Math.max(clean(value), clean(previous));
   $: valuePct = max > 0 ? (clean(value) / max) * 100 : 0;
@@ -149,7 +153,7 @@
       {positive}
       description={deltaDescription}
       {size}
-      {locale}
+      locale={effectiveLocale}
     />
   {/if}
 </div>

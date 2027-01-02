@@ -145,6 +145,7 @@
   export let ref = null;
 
   import { createEventDispatcher } from "svelte";
+  import { getLocaleContext } from "../../utils/locale-context.js";
   import { overflowTitle } from "../../utils/overflow-title.js";
   import ChartTipBox from "../Chart/ChartTipBox.svelte";
   import { toAccessor } from "../utils/accessor.js";
@@ -153,6 +154,8 @@
   import { rovingButtons } from "../utils/roving-buttons.js";
   import { scrollRegion } from "../utils/scroll-region.js";
   import { createTooltipTiming } from "../utils/tooltip-timing.js";
+
+  const localeContext = getLocaleContext();
 
   const dispatch = createEventDispatcher();
 
@@ -170,6 +173,7 @@
    */
   let at = null;
 
+  $: effectiveLocale = locale ?? $localeContext.locale;
   $: xOf = toAccessor(x);
   $: yOf = toAccessor(y);
   $: valueOf = toAccessor(value);
@@ -182,7 +186,7 @@
     domain,
     palette,
   });
-  $: formatValue = resolveFormat(format, locale);
+  $: formatValue = resolveFormat(format, effectiveLocale);
   $: labeled = cellLabels && shape === "cell";
   $: ready = !loading && !error && data.length > 0;
   $: cells = grid.rows.flatMap((row) =>

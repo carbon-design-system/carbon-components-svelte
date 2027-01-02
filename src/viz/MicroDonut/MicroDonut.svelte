@@ -70,16 +70,20 @@
    */
   export let ref = null;
 
+  import { getLocaleContext } from "../../utils/locale-context.js";
   import { formatShare } from "../utils/format-compact.js";
   import { getPageColors, pinnedColor } from "../utils/page-colors.js";
   import { pathArc, pieAngles } from "../utils/path-arc.js";
   import { getShares } from "../utils/shares.js";
   import { categoricalColors, vizColor } from "../utils/tokens.js";
 
+  const localeContext = getLocaleContext();
+
   const SIZES = { sm: 16, md: 24, lg: 32 };
 
   const pageColors = getPageColors();
 
+  $: effectiveLocale = locale ?? $localeContext.locale;
   $: d = diameter ?? SIZES[size] ?? SIZES.md;
   $: shares = getShares(data, { maxSegments, otherLabel });
   $: slices = build(shares.segments, d, thickness, palette, $pageColors);
@@ -88,7 +92,7 @@
     shares.segments
       .map(
         (segment) =>
-          `${segment.item.label} ${formatShare(segment.share, segment.rounded, locale)}`,
+          `${segment.item.label} ${formatShare(segment.share, segment.rounded, effectiveLocale)}`,
       )
       .join(", "),
   ]

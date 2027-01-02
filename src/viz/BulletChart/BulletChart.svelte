@@ -81,18 +81,22 @@
   export let ref = null;
 
   import { createEventDispatcher, tick } from "svelte";
+  import { getLocaleContext } from "../../utils/locale-context.js";
   import { getBulletGeometry } from "../utils/bullet.js";
   import { resolveFormat } from "../utils/format-compact.js";
   import { crossings } from "../utils/thresholds.js";
   import { vizColor } from "../utils/tokens.js";
+
+  const localeContext = getLocaleContext();
 
   const dispatch = createEventDispatcher();
 
   /** @type {number | undefined} */
   let previous;
 
+  $: effectiveLocale = locale ?? $localeContext.locale;
   $: geometry = getBulletGeometry({ value, target, min, max, bands });
-  $: formatValue = resolveFormat(format, locale);
+  $: formatValue = resolveFormat(format, effectiveLocale);
   $: text = Number.isFinite(value) ? formatValue(value) : "";
   $: name = [
     label,

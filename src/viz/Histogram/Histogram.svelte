@@ -134,6 +134,7 @@
   export let ref = null;
 
   import { setContext } from "svelte";
+  import { getLocaleContext } from "../../utils/locale-context.js";
   import Chart from "../Chart/Chart.svelte";
   import ChartAxis from "../Chart/ChartAxis.svelte";
   import ChartBins from "../Chart/ChartBins.svelte";
@@ -146,6 +147,8 @@
   import { bin } from "../utils/bin.js";
   import { formatCompact } from "../utils/format-compact.js";
   import { bisectNearest } from "../utils/nearest-point.js";
+
+  const localeContext = getLocaleContext();
 
   // The change from the first bin to the last says nothing here.
   const WORDS = {
@@ -160,6 +163,7 @@
   });
   setContext(CHART_SEED_CONTEXT, seed);
 
+  $: effectiveLocale = locale ?? $localeContext.locale;
   $: counted = count(data, x, bins, domain, xScale);
   $: isLog = xScale === "log" && counted.some(({ x0 }) => x0 > 0);
   $: listed = counted.map(({ x0, x1, count }) => ({
@@ -181,7 +185,7 @@
   $: ordered = rows.slice().sort((a, b) => a.x0 - b.x0);
   $: starts = ordered.map((row) => row.x0);
   $: ranges = new Map(
-    listed.map((row) => [row.x, writeRange(row, rangeFormat, locale)]),
+    listed.map((row) => [row.x, writeRange(row, rangeFormat, effectiveLocale)]),
   );
   $: writeBin = (/** @type {number} */ at) => {
     const range = ranges.get(at);
@@ -279,7 +283,7 @@
   xLabelFormat={writeBin}
   summary={summary && words}
   {colors}
-  {locale}
+  locale={effectiveLocale}
   {error}
   on:select
   on:hover

@@ -190,6 +190,7 @@
    */
   export let ref = null;
 
+  import { getLocaleContext } from "../../utils/locale-context.js";
   import Chart from "../Chart/Chart.svelte";
 
   /** @type {Chart<T> | undefined} */
@@ -217,11 +218,16 @@
   import { toAccessor } from "../utils/accessor.js";
   import { resolveFormat } from "../utils/format-compact.js";
 
+  const localeContext = getLocaleContext();
+
+  $: effectiveLocale =
+    /** @type {string | undefined} */ ($$restProps.locale) ??
+    $localeContext.locale;
   $: sizeOf = size === undefined ? undefined : toAccessor(size);
   $: painting =
     renderer === "canvas" ||
     (renderer === "auto" && data.length > canvasThreshold);
-  $: writeSize = resolveFormat(sizeFormat, $$restProps.locale);
+  $: writeSize = resolveFormat(sizeFormat, effectiveLocale);
 
   /**
    * The name of a measure in the tooltip: its title, or its field.

@@ -35,10 +35,11 @@
   export let year = undefined;
 
   /**
-   * Specify the first day of the week, 0 for Sunday.
-   * @type {0 | 1 | 2 | 3 | 4 | 5 | 6}
+   * Specify the first day of the week, 0 for Sunday. Defaults to the
+   * locale's.
+   * @type {0 | 1 | 2 | 3 | 4 | 5 | 6 | undefined}
    */
-  export let weekStart = 0;
+  export let weekStart = undefined;
 
   /** Set to `true` to read which day a time falls on in UTC */
   export let utc = false;
@@ -136,6 +137,8 @@
   import { createEventDispatcher, tick } from "svelte";
   import { hasModifierKey } from "../../utils/has-modifier-key.js";
   import { getDateTimeFormatter } from "../../utils/intl-formatter-cache.js";
+  import { getLocaleContext } from "../../utils/locale-context.js";
+  import { resolveWeekStart } from "../../utils/zoned-time.js";
   import ChartFrame from "../Chart/ChartFrame.svelte";
   import { toAccessor } from "../utils/accessor.js";
   import { resolveFormat } from "../utils/format-compact.js";
@@ -148,6 +151,8 @@
   import { observeResize } from "../utils/resize-pool.js";
   import { scrollRegion } from "../utils/scroll-region.js";
   import { buildCalendarGrid } from "./calendar-grid.js";
+
+  const localeContext = getLocaleContext();
 
   const dispatch = createEventDispatcher();
 
@@ -172,26 +177,33 @@
    */
   let at = null;
 
+  $: effectiveLocale = locale ?? $localeContext.locale;
+  $: effectiveWeekStart =
+    weekStart ??
+    $localeContext.firstDayOfWeek ??
+    /** @type {0 | 1 | 2 | 3 | 4 | 5 | 6} */ (
+      resolveWeekStart(effectiveLocale)
+    );
   // Depends on the data and the options only.
   $: grid = buildCalendarGrid(data, {
     date: toAccessor(date),
     value: toAccessor(value),
     year,
-    weekStart,
+    weekStart: effectiveWeekStart,
     utc,
   });
   $: range = domain ?? rampDomain(grid.extent, palette);
   $: ready = !loading && !error && data.length > 0;
-  $: write = resolveFormat(format, locale);
-  $: monthName = getDateTimeFormatter(locale, {
+  $: write = resolveFormat(format, effectiveLocale);
+  $: monthName = getDateTimeFormatter(effectiveLocale, {
     month: "short",
     timeZone: "UTC",
   });
-  $: weekdayName = getDateTimeFormatter(locale, {
+  $: weekdayName = getDateTimeFormatter(effectiveLocale, {
     weekday: "short",
     timeZone: "UTC",
   });
-  $: dayName = getDateTimeFormatter(locale, {
+  $: dayName = getDateTimeFormatter(effectiveLocale, {
     weekday: "long",
     month: "long",
     day: "numeric",
@@ -209,7 +221,7 @@
     (typeof value === "string"
       ? value.charAt(0).toUpperCase() + value.slice(1)
       : "Value");
-  $: longDay = getDateTimeFormatter(locale, {
+  $: longDay = getDateTimeFormatter(effectiveLocale, {
     dateStyle: "full",
     timeZone: "UTC",
   });

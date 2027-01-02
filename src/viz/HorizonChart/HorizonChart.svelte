@@ -164,6 +164,7 @@
 
   import { createEventDispatcher, onMount } from "svelte";
   import { useId } from "../../utils/id-scope.js";
+  import { getLocaleContext } from "../../utils/locale-context.js";
   import ChartFrame from "../Chart/ChartFrame.svelte";
   import ChartTooltipRow from "../Chart/ChartTooltipRow.svelte";
   import { fitLabel, labelWidth as textWidth } from "../Chart/label-layout.js";
@@ -180,6 +181,8 @@
   import { momentFormat, timeAxis } from "../utils/time-ticks.js";
   import { createTooltipTiming } from "../utils/tooltip-timing.js";
   import { foldSeries, readHorizon } from "./horizon-geometry.js";
+
+  const localeContext = getLocaleContext();
 
   const dispatch = createEventDispatcher();
   const clipId = useId("ccs-viz-horizon");
@@ -246,10 +249,11 @@
     };
   });
 
+  $: effectiveLocale = locale ?? $localeContext.locale;
   $: if (mounted) join(syncId);
 
   $: layoutWidth = width === "auto" ? measured || 640 : width;
-  $: write = resolveFormat(format, locale);
+  $: write = resolveFormat(format, effectiveLocale);
   $: writeValue = (/** @type {number | null} */ value) =>
     value === null ? MISSING : write(value);
   // Depends on neither the width nor the hover.
@@ -287,11 +291,17 @@
       map,
     }),
   );
-  $: writeNumber = numberWriter(locale);
+  $: writeNumber = numberWriter(effectiveLocale);
   $: axisTicks = horizon.timed
-    ? timeAxis(horizon.domain, plotWidth, { measure: textWidth, locale, utc })
+    ? timeAxis(horizon.domain, plotWidth, {
+        measure: textWidth,
+        locale: effectiveLocale,
+        utc,
+      })
     : numberAxis(horizon.domain, plotWidth, map, writeNumber);
-  $: writeX = horizon.timed ? momentFormat(span, locale, { utc }) : writeNumber;
+  $: writeX = horizon.timed
+    ? momentFormat(span, effectiveLocale, { utc })
+    : writeNumber;
   $: grays = contextColors(
     horizon.series.map(({ key }) => key),
     highlight,

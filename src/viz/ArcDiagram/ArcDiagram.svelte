@@ -182,6 +182,7 @@
   export let ref = null;
 
   import { createEventDispatcher } from "svelte";
+  import { getLocaleContext } from "../../utils/locale-context.js";
   import ChartFrame from "../Chart/ChartFrame.svelte";
   import { labelWidth } from "../Chart/label-layout.js";
   import { toAccessor } from "../utils/accessor.js";
@@ -205,6 +206,8 @@
   import { plotSpot, pointerTip } from "../utils/pointer-tip.js";
   import { layoutArcs, NAMES, orderNodes, TO_NAME } from "./arc-geometry.js";
 
+  const localeContext = getLocaleContext();
+
   const dispatch = createEventDispatcher();
   const pageColors = getPageColors();
   const DOT = 5;
@@ -227,6 +230,7 @@
   /** @type {import("../utils/label-measure.js").LabelMeasure} */
   let widthOf = labelWidth;
 
+  $: effectiveLocale = locale ?? $localeContext.locale;
   $: groupOf = group === undefined ? undefined : toAccessor(group);
   $: keys = groupOf ? listGroups(nodes, groupOf) : [];
   $: groupColors = colorGroups(keys, palette, { ...$pageColors, ...colors });
@@ -277,7 +281,7 @@
     }),
   );
   $: write = (/** @type {number} */ amount) =>
-    value === undefined ? "" : resolveFormat(format, locale)(amount);
+    value === undefined ? "" : resolveFormat(format, effectiveLocale)(amount);
   $: words = { ...GRAPH_WORDS, ...(typeof summary === "object" && summary) };
   $: described = describeLinks(
     graph.nodes.length,

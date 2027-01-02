@@ -68,8 +68,11 @@
   import BuiltinWarningFilled from "../../icons/WarningFilled.svelte";
   import { getIconContext } from "../../utils/icon-context.js";
   import { getDateTimeFormatter } from "../../utils/intl-formatter-cache.js";
+  import { getLocaleContext } from "../../utils/locale-context.js";
   import { getTranslateContext } from "../../utils/translate-context.js";
   import { dayPercent, timelineLines, timelineParts } from "./timeline.js";
+
+  const localeContext = getLocaleContext();
 
   const { WarningFilled = BuiltinWarningFilled } = getIconContext();
 
@@ -84,13 +87,14 @@
     [translationIds.noDates]: "No dates",
   };
 
+  $: effectiveLocale = locale ?? $localeContext.locale;
   $: parts = timelineParts({ start, end, done, today: span.today });
   $: lines = timelineLines(span);
   // The diamond has its middle at the middle of the day.
   $: from = dayPercent(span, parts.from + (parts.kind === "point" ? 0.5 : 0));
   $: to = dayPercent(span, parts.to);
   $: until = dayPercent(span, parts.to + (parts.late ?? 0));
-  $: text = textOf(parts, locale, translateWithId);
+  $: text = textOf(parts, effectiveLocale, translateWithId);
 
   /**
    * @param {number} day

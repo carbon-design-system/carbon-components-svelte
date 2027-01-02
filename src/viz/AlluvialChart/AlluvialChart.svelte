@@ -159,6 +159,7 @@
   export let ref = null;
 
   import { createEventDispatcher } from "svelte";
+  import { getLocaleContext } from "../../utils/locale-context.js";
   import ChartFrame from "../Chart/ChartFrame.svelte";
   import { fitLabel, labelWidth } from "../Chart/label-layout.js";
   import { toAccessor } from "../utils/accessor.js";
@@ -188,6 +189,8 @@
     TWO_LINES,
   } from "./alluvial-geometry.js";
 
+  const localeContext = getLocaleContext();
+
   const dispatch = createEventDispatcher();
   const pageColors = getPageColors();
   /** Between a name and its amount. */
@@ -209,6 +212,7 @@
   /** @type {import("../utils/label-measure.js").LabelMeasure} */
   let widthOf = labelWidth;
 
+  $: effectiveLocale = locale ?? $localeContext.locale;
   $: links = sumLinks(data, {
     source: toAccessor(source),
     target: toAccessor(target),
@@ -240,7 +244,7 @@
     grays[source.name] === CONTEXT_COLOR
       ? grays[target.name]
       : colorOf(source.name);
-  $: write = resolveFormat(format, locale);
+  $: write = resolveFormat(format, effectiveLocale);
   $: names = nameRoom(flow, width, {
     name: widthOf,
     value: (amount) => SPACE + widthOf(write(amount)),

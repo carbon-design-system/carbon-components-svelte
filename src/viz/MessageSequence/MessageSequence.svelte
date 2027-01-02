@@ -146,12 +146,15 @@
   import SkeletonText from "../../SkeletonText/SkeletonText.svelte";
   import { toCssLength } from "../../utils/css-length.js";
   import { getDateTimeFormatter } from "../../utils/intl-formatter-cache.js";
+  import { getLocaleContext } from "../../utils/locale-context.js";
   import { overflowTitle } from "../../utils/overflow-title.js";
   import { formatDuration } from "../utils/format-compact.js";
   import { GAP_ROWS, layoutMessages } from "../utils/messages.js";
   import { rovingButtons } from "../utils/roving-buttons.js";
   import { scrollRegion } from "../utils/scroll-region.js";
   import { readCell, writeCell } from "../utils/side-columns.js";
+
+  const localeContext = getLocaleContext();
 
   // A scroll position is a fraction of a pixel on some screens.
   const NEAR_END = 2;
@@ -170,6 +173,7 @@
   let focusedIndex = -1;
   let hoveredIndex = -1;
 
+  $: effectiveLocale = locale ?? $localeContext.locale;
   $: layout = layoutMessages({
     participants,
     messages,
@@ -205,7 +209,7 @@
           size: 100 / participants.length,
         }
       : { start: 50, size: 50 };
-  $: clock = getDateTimeFormatter(locale, {
+  $: clock = getDateTimeFormatter(effectiveLocale, {
     ...timeFormat,
     ...(utc && { timeZone: "UTC" }),
   });
@@ -216,7 +220,7 @@
       .filter(({ key }) => key !== "label")
       .map((column) => ({
         header: column.header,
-        text: writeCell(column, readCell(column, message), locale),
+        text: writeCell(column, readCell(column, message), effectiveLocale),
       }))
       .filter(({ text }) => text !== "")
       .map(({ header, text }) => `, ${header}: ${text}`)
@@ -384,7 +388,11 @@
             >
               {#each layout.rows as { message, silence }, i (message.id)}
                 {@const value = readCell(column, message)}
-                {@const formattedValue = writeCell(column, value, locale)}
+                {@const formattedValue = writeCell(
+                  column,
+                  value,
+                  effectiveLocale,
+                )}
                 <!-- The button of the row does the same for the keyboard. -->
                 <!-- svelte-ignore a11y-click-events-have-key-events -->
                 <!-- svelte-ignore a11y-no-static-element-interactions -->
@@ -444,7 +452,11 @@
                     style:--bx-viz-start={gapPlace.start}
                     style:--bx-viz-pct={gapPlace.size}
                     style:--bx-viz-top={gap.top}
-                    ><bdi>{formatDuration(gap.silence, { locale })}</bdi></span
+                    ><bdi
+                      >{formatDuration(gap.silence, {
+                        locale: effectiveLocale,
+                      })}</bdi
+                    ></span
                   >
                 {/each}
                 {#if now !== undefined}
@@ -467,7 +479,7 @@
                   {@const later =
                     row.silence === undefined
                       ? ""
-                      : `${formatDuration(row.silence, { locale })} ${words.later}, `}
+                      : `${formatDuration(row.silence, { locale: effectiveLocale })} ${words.later}, `}
                   <li
                     class:bx--viz-sequence__row={true}
                     class:bx--viz-sequence__row--late={row.silence !==

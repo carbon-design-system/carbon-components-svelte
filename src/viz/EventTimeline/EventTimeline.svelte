@@ -164,6 +164,7 @@
 
   import { createEventDispatcher } from "svelte";
   import { getDateTimeFormatter } from "../../utils/intl-formatter-cache.js";
+  import { getLocaleContext } from "../../utils/locale-context.js";
   import ChartFrame from "../Chart/ChartFrame.svelte";
   import { symbolPath, SYMBOLS } from "../Chart/shapes.js";
   import TimelineRows from "../StateTimeline/TimelineRows.svelte";
@@ -179,6 +180,8 @@
   import { categoricalColors } from "../utils/tokens.js";
   import { mergeEvents } from "./event-marks.js";
   import { EVENT_WORDS } from "./event-words.js";
+
+  const localeContext = getLocaleContext();
 
   const dispatch = createEventDispatcher();
   const pageColors = getPageColors();
@@ -201,9 +204,10 @@
   /** The mark under the pointer or the keys. */
   let hoveredId = "";
 
+  $: effectiveLocale = locale ?? $localeContext.locale;
   $: texts = { ...EVENT_WORDS, ...words };
-  $: writeCount = resolveFormat({}, locale);
-  $: writeShortCount = resolveFormat(undefined, locale);
+  $: writeCount = resolveFormat({}, effectiveLocale);
+  $: writeShortCount = resolveFormat(undefined, effectiveLocale);
   $: kindOf = orElse(kind, texts.label);
   $: hasKinds = row !== undefined && kind !== undefined;
   // An event is a span that ends when it starts. Depends on the data and the
@@ -289,12 +293,12 @@
     return loud && looks[loud.state].color;
   };
 
-  $: writeTime = getDateTimeFormatter(locale, {
+  $: writeTime = getDateTimeFormatter(effectiveLocale, {
     dateStyle: "medium",
     ...(timeline.timed && { timeStyle: "short" }),
     ...(utc && { timeZone: "UTC" }),
   });
-  $: writeShort = getDateTimeFormatter(locale, {
+  $: writeShort = getDateTimeFormatter(effectiveLocale, {
     month: "short",
     day: "numeric",
     ...(timeline.timed && { hour: "numeric", minute: "2-digit" }),
@@ -507,7 +511,7 @@
     range={writeTime.formatRange(timeline.domain[0], timeline.domain[1])}
     {syncId}
     {utc}
-    {locale}
+    locale={effectiveLocale}
     roving={{
       enabled: selectable,
       selector: ".bx--viz-timeline__event",

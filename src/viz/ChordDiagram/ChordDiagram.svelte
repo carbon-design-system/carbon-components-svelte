@@ -151,6 +151,7 @@
   export let ref = null;
 
   import { createEventDispatcher } from "svelte";
+  import { getLocaleContext } from "../../utils/locale-context.js";
   import ChartFrame from "../Chart/ChartFrame.svelte";
   import { labelWidth } from "../Chart/label-layout.js";
   import { toAccessor } from "../utils/accessor.js";
@@ -171,6 +172,8 @@
     layoutCircle,
     ribbonPath,
   } from "./chord-geometry.js";
+
+  const localeContext = getLocaleContext();
 
   const dispatch = createEventDispatcher();
   const pageColors = getPageColors();
@@ -195,6 +198,7 @@
   /** @type {import("../utils/label-measure.js").LabelMeasure} */
   let widthOf = labelWidth;
 
+  $: effectiveLocale = locale ?? $localeContext.locale;
   $: links = sumLinks(data, {
     source: toAccessor(source),
     target: toAccessor(target),
@@ -203,7 +207,7 @@
   $: names = [...new Set([...(order ?? []), ...linkNames(links)])];
   // Depends on the data only, so hover never builds it again.
   $: chord = buildChord(names, links);
-  $: write = resolveFormat(format, locale);
+  $: write = resolveFormat(format, effectiveLocale);
   $: circle = layoutCircle(chord, {
     width: measured || 640,
     diameter: room > 0 ? Math.max(diameter, room - AROUND) : diameter,

@@ -73,11 +73,15 @@
    */
   export let ref = null;
 
+  import { getLocaleContext } from "../../utils/locale-context.js";
   import { sequentialColor } from "../utils/color-scale.js";
   import { resolveFormat } from "../utils/format-compact.js";
 
+  const localeContext = getLocaleContext();
+
+  $: effectiveLocale = locale ?? $localeContext.locale;
   $: strip = build(values, min, max, hue);
-  $: formatValue = resolveFormat(format, locale);
+  $: formatValue = resolveFormat(format, effectiveLocale);
   $: words = { range: "range", peak: "peak", ...translations };
   $: name = [
     label,

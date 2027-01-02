@@ -139,10 +139,13 @@
   export let ref = null;
 
   import { createEventDispatcher } from "svelte";
+  import { getLocaleContext } from "../../utils/locale-context.js";
   import ChartPlaces from "../Chart/ChartPlaces.svelte";
   import { fitLabel, labelWidth } from "../Chart/label-layout.js";
   import { measureLabels } from "../utils/label-measure.js";
   import { resolveTiles, stepInColumn } from "../utils/tile-grid.js";
+
+  const localeContext = getLocaleContext();
 
   const dispatch = createEventDispatcher();
   const GAP = 2;
@@ -160,6 +163,7 @@
   /** @type {import("../utils/label-measure.js").LabelMeasure} */
   let widthOf = labelWidth;
 
+  $: effectiveLocale = locale ?? $localeContext.locale;
   $: grid = resolveTiles(layout);
   // Whole pixels, so every gap is as wide as the next one.
   $: pitch = Math.min(
@@ -213,7 +217,7 @@
   {errorText}
   {emptyText}
   {noValueText}
-  {locale}
+  locale={effectiveLocale}
   empty={data.length === 0 || grid.tiles.length === 0}
   scrolls
   width={Math.max(1, grid.columns * pitch - GAP)}

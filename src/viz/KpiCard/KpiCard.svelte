@@ -114,13 +114,17 @@
   import ClickableTile from "../../Tile/ClickableTile.svelte";
   import Tile from "../../Tile/Tile.svelte";
   import { getDateTimeFormatter } from "../../utils/intl-formatter-cache.js";
+  import { getLocaleContext } from "../../utils/locale-context.js";
   import DeltaIndicator from "../DeltaIndicator/DeltaIndicator.svelte";
   import { resolveFormat } from "../utils/format-compact.js";
+
+  const localeContext = getLocaleContext();
 
   // Untyped, since `ref` is an anchor in one and a div in the other.
   const TILES = /** @type {any} */ ({ link: ClickableTile, plain: Tile });
 
-  $: formatValue = resolveFormat(format, locale);
+  $: effectiveLocale = locale ?? $localeContext.locale;
+  $: formatValue = resolveFormat(format, effectiveLocale);
   $: formattedValue =
     typeof value === "number" && Number.isFinite(value)
       ? formatValue(value)
@@ -133,7 +137,7 @@
       ? asOf
       : asOf === undefined || asOf === null || Number.isNaN(Number(asOf))
         ? ""
-        : getDateTimeFormatter(locale, {
+        : getDateTimeFormatter(effectiveLocale, {
             dateStyle: "medium",
             timeStyle: "short",
           }).format(asOf instanceof Date ? asOf : new Date(asOf));
@@ -189,7 +193,7 @@
           label={deltaLabel}
           description={deltaDescription}
           {positive}
-          {locale}
+          locale={effectiveLocale}
         />
       {/if}
     </div>
