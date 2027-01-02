@@ -27,8 +27,11 @@
    */
   export let countries = undefined;
 
-  /** Specify the locale of the country names */
-  export let locale = "en";
+  /**
+   * Specify the locale of the country names. English when unset.
+   * @type {string | undefined}
+   */
+  export let locale = undefined;
 
   /**
    * Add the fields for a person or a company.
@@ -121,6 +124,7 @@
   import { FORM_CONTEXT_KEY } from "../constants/context-keys.js";
   import { formReset } from "../utils/form-reset.js";
   import { useId } from "../utils/id-scope.js";
+  import { getLocaleContext } from "../utils/locale-context.js";
   import { getTranslateContext } from "../utils/translate-context.js";
   import {
     changedFields,
@@ -132,6 +136,8 @@
     switchCountry,
   } from "./address-format.js";
   import { addressText } from "./address-text.js";
+
+  const localeContext = getLocaleContext();
 
   /** @type {Partial<Record<string, string>>} */
   const AUTOCOMPLETE = {
@@ -161,7 +167,8 @@
   $: country = value?.country ?? "";
   $: ({ labels, required, regions } = getCountryFormat(country));
   $: items = layoutFields(country, { include, fluid: isFluid, lineCount });
-  $: countryItems = countryOptions(country, locale, countries);
+  $: effectiveLocale = locale ?? $localeContext.locale ?? "en";
+  $: countryItems = countryOptions(country, effectiveLocale, countries);
   $: groupLabel = translateWithId("address", {});
   $: label = (/** @type {AddressLayoutItem} */ { field, index }) => {
     const text = translateWithId(

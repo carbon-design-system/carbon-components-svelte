@@ -17,6 +17,7 @@
    * @property {string} [name] - Name of the facet
    * @property {string} [search] - Text to find an option by
    * @property {number} [count]
+   * @property {string} [locale] - The locale to write `count` in
    * @property {string} [from]
    * @property {string} [to]
    * @property {string} [results] - Number of results, as text
@@ -110,7 +111,7 @@
         const value =
           params[/** @type {keyof FilterPanelTranslationParams} */ (key)];
         return typeof value === "number"
-          ? value.toLocaleString(locale ?? "en-US")
+          ? value.toLocaleString(params.locale ?? "en-US")
           : (value ?? "");
       })
     );
@@ -134,9 +135,12 @@
   import { deepEqual } from "../utils/deep-equal.js";
   import { useId } from "../utils/id-scope.js";
   import { idToken } from "../utils/id-token.js";
+  import { getLocaleContext } from "../utils/locale-context.js";
   import { getTranslateContext } from "../utils/translate-context.js";
   import FilterFacet from "./FilterFacet.svelte";
   import { replaceFilters, splitFilters } from "./filter-model.js";
+
+  const localeContext = getLocaleContext();
 
   const dispatch = createEventDispatcher();
   const translate = getTranslateContext();
@@ -184,11 +188,18 @@
     const { editable, locked } = splitFilters(facet, draft);
     return editable.length + locked.length > 0;
   });
-  $: resultText = describeCount(resultCount, resultsText, translateWithId);
+  $: effectiveLocale = locale ?? $localeContext.locale;
+  $: resultText = describeCount(
+    resultCount,
+    resultsText,
+    translateWithId,
+    effectiveLocale,
+  );
   $: closeText = resultCount
     ? translateWithId("showResults", {
         count: resultCount,
         results: resultText,
+        locale: effectiveLocale,
       })
     : resultText || translateWithId("showList", {});
 
@@ -206,13 +217,17 @@
    * @param {number | undefined} count
    * @param {typeof resultsText} textOf
    * @param {typeof translateWithId} translate
+   * @param {string | undefined} inLocale
    */
-  function describeCount(count, textOf, translate) {
+  function describeCount(count, textOf, translate, inLocale) {
     if (count === undefined) return "";
     if (count === 0) return translate("noResults", {});
     return (
       textOf?.(count) ??
-      translate(count === 1 ? "oneResult" : "results", { count })
+      translate(count === 1 ? "oneResult" : "results", {
+        count,
+        locale: inLocale,
+      })
     );
   }
 

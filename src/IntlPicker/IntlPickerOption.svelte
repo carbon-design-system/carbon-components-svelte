@@ -1,5 +1,8 @@
 <script>
   import Flag from "../Flag/Flag.svelte";
+  import { getLocaleContext } from "../utils/locale-context.js";
+
+  const localeContext = getLocaleContext();
 
   /**
    * One option row of an `IntlPicker`: the name, then what the source knows
@@ -16,8 +19,11 @@
   /** @type {{ id: string; text: string }} */
   export let item;
 
-  /** The locale the names are written in. */
-  export let locale = "en";
+  /**
+   * The locale the names are written in.
+   * @type {string | undefined}
+   */
+  export let locale = undefined;
 
   /** @type {"flag" | "badge" | "none"} */
   export let flag = "none";
@@ -36,6 +42,7 @@
   /** What the row of the browser's own zone says, with `twoLine`. */
   export let ownZoneText = "";
 
+  $: effectiveLocale = locale ?? $localeContext.locale ?? "en";
   $: detail = source.detail(item.id);
   $: place = source.place?.(item.id, query);
   // The city that was typed, since the row has another city's name.
@@ -65,7 +72,7 @@
   >
     <span class:bx--intl-picker__lines={true}>
       <span class:bx--intl-picker__text={true}>{item.text}</span>
-      <span class:bx--intl-picker__line={true} lang={locale}>
+      <span class:bx--intl-picker__line={true} lang={effectiveLocale}>
         {placeText || detail.name}{#if place.own && ownZoneText}. {ownZoneText}{/if}
       </span>
     </span>
@@ -89,7 +96,7 @@
     {/if}
     <span
       class:bx--intl-picker__text={true}
-      lang={kind === "timeZone" ? undefined : locale}>{item.text}</span
+      lang={kind === "timeZone" ? undefined : effectiveLocale}>{item.text}</span
     >
     {#if secondary}
       <span
@@ -97,7 +104,7 @@
         lang={kind === "language"
           ? item.id
           : kind === "timeZone"
-            ? locale
+            ? effectiveLocale
             : detail.nativeLang || undefined}
         dir={kind === "timeZone" ? undefined : detail.dir}>{secondary}</span
       >

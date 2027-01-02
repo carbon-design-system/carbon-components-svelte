@@ -202,7 +202,10 @@
   import { holdDuringPress } from "../utils/hold-during-press.js";
   import { useId } from "../utils/id-scope.js";
   import { getNumberFormatter } from "../utils/intl-formatter-cache.js";
+  import { getLocaleContext } from "../utils/locale-context.js";
   import { requiredInvalid } from "../utils/required-invalid.js";
+
+  const localeContext = getLocaleContext();
 
   const dispatch = createEventDispatcher();
 
@@ -367,13 +370,14 @@
   $: ref?.setCustomValidity(describe(result.issue, avoidEntries, texts));
 
   $: range = toRange(result.block);
+  $: effectiveLocale = locale ?? $localeContext.locale;
   $: shownHelperText =
     (range &&
       rangeText(
         isolateLtr(range.first),
         isolateLtr(range.last),
         range.count,
-        locale,
+        effectiveLocale,
       )) ||
     helperText;
 

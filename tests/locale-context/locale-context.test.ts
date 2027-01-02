@@ -1,4 +1,6 @@
-import { render, screen } from "@testing-library/svelte";
+import { fireEvent, render, screen } from "@testing-library/svelte";
+import NumberInput from "carbon-components-svelte/NumberInput/NumberInput.svelte";
+import NumberRangeInput from "carbon-components-svelte/NumberRangeInput/NumberRangeInput.svelte";
 import RelativeTime from "carbon-components-svelte/RelativeTime/RelativeTime.svelte";
 import { tick } from "svelte";
 import { writable } from "svelte/store";
@@ -43,5 +45,45 @@ describe("setLocaleContext", () => {
     const options = { timeStyle: "short", timeZone: "UTC" } as const;
     render(LocaleContext, { props: { settings, ...time(options) } });
     expect(screen.getByText("vor 3 Stunden")).toHaveAttribute("title", "12:00");
+  });
+});
+
+describe("number fields and the locale context", () => {
+  const fields = (component: unknown, value: unknown, own: object) => {
+    const props = { labelText: "Size", value, ...own };
+    render(LocaleContext, {
+      props: {
+        component: component as typeof NumberInput,
+        settings: { locale: "de" },
+        props,
+      },
+    });
+    return screen
+      .getAllByRole<HTMLInputElement>("textbox")
+      .map((input) => input.value);
+  };
+
+  it.each([
+    ["the context's locale, without grouping", {}, "1234,5"],
+    ["its own locale, with grouping", { locale: "de" }, "1.234,5"],
+    ["its own format", { formatOptions: { useGrouping: true } }, "1.234,5"],
+    ["a currency", { currency: "EUR" }, "1.234,50"],
+  ])("use %s", (_, own, text) => {
+    expect(fields(NumberInput, 1234.5, own)).toEqual([text]);
+  });
+
+  it("reads a typed number in the context's locale", async () => {
+    fields(NumberInput, null, { step: 0.5 });
+    const input = screen.getByRole<HTMLInputElement>("textbox");
+    await fireEvent.input(input, { target: { value: "1.234,5" } });
+    await fireEvent.keyDown(input, { key: "ArrowUp" });
+    expect(input).toHaveValue("1235");
+  });
+
+  it.each([
+    ["the context's locale, without grouping", {}, ["1234,5", "2345,5"]],
+    ["its own locale, with grouping", { locale: "de" }, ["1.234,5", "2.345,5"]],
+  ])("of a range use %s", (_, own, texts) => {
+    expect(fields(NumberRangeInput, [1234.5, 2345.5], own)).toEqual(texts);
   });
 });

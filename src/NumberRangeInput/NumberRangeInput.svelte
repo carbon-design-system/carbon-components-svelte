@@ -60,13 +60,16 @@
    * Specify a BCP 47 locale for number formatting and entry, such as
    * `"de-DE"` for `1.234,5`.
    * Pasted ranges and the messages read and write numbers the same way.
+   * Unset, it uses the locale of `setLocaleContext` without grouping the
+   * digits, as in `1234,5`.
    * @type {string | undefined}
    */
   export let locale = undefined;
 
   /**
-   * Specify Intl.NumberFormat options when `locale` is set. A currency or
-   * unit style adds the symbol to both fields, the slider and the messages.
+   * Specify Intl.NumberFormat options when `locale` or `setLocaleContext` is
+   * set. A currency or unit style adds the symbol to both fields, the slider
+   * and the messages.
    * @type {Intl.NumberFormatOptions | undefined}
    * @example
    * ```svelte
@@ -257,6 +260,7 @@
   import { getIconContext } from "../utils/icon-context.js";
   import { createIdScope, useId } from "../utils/id-scope.js";
   import { getNumberFormatter } from "../utils/intl-formatter-cache.js";
+  import { getLocaleContext } from "../utils/locale-context.js";
   import {
     fromSliderValues,
     normalizeRange,
@@ -275,6 +279,11 @@
   import { requiredInvalid } from "../utils/required-invalid.js";
   import { normalizeFieldSize } from "../utils/size-aliases.js";
   import { getTranslateContext } from "../utils/translate-context.js";
+
+  const localeContext = getLocaleContext();
+
+  /** @type {Intl.NumberFormatOptions} */
+  const NO_GROUPING = { useGrouping: false };
 
   // `{limit}` stands for the bound, step or other end, formatted for the
   // `locale`.
@@ -498,15 +507,21 @@
   }
 
   // Parse the field's own number format, for pasted ranges.
-  $: formatter = locale ? getNumberFormatter(locale, formatOptions) : null;
+  $: effectiveLocale = locale ?? $localeContext.locale;
+  // The context reaches every field, also the one of a port or a year.
+  $: effectiveFormat =
+    formatOptions ?? (!locale && effectiveLocale ? NO_GROUPING : undefined);
+  $: formatter = effectiveLocale
+    ? getNumberFormatter(effectiveLocale, effectiveFormat)
+    : null;
   $: format = (/** @type {number} */ n) =>
     formatter ? formatter.format(n) : String(n);
   $: style = formatOptions?.style;
   $: affixes =
     formatter && style && style !== "decimal" ? getAffixes(formatter) : [];
-  $: marks = locale
+  $: marks = effectiveLocale
     ? getNumberFormatter(
-        locale,
+        effectiveLocale,
         style && style !== "decimal"
           ? {
               style,

@@ -127,6 +127,8 @@
    * Specify a BCP 47 locale for number formatting.
    * When set, forces type="text" with inputmode="decimal"
    * and formats the display value using Intl.NumberFormat.
+   * Unset, it uses the locale of `setLocaleContext` without grouping the
+   * digits, as in `1234,5`.
    * @type {string | undefined}
    * @example
    * ```svelte
@@ -137,7 +139,8 @@
   export let locale = undefined;
 
   /**
-   * Specify Intl.NumberFormat options when `locale` is set.
+   * Specify Intl.NumberFormat options when `locale` or `setLocaleContext` is
+   * set.
    * @type {Intl.NumberFormatOptions | undefined}
    * @example
    * ```svelte
@@ -316,6 +319,7 @@
     getLayoutDirection,
     resolveLayoutDirection,
   } from "../utils/layout-direction.js";
+  import { getLocaleContext } from "../utils/locale-context.js";
   import { toMoney } from "../utils/money.js";
   import {
     clamp,
@@ -335,6 +339,11 @@
   import { normalizeFieldSize } from "../utils/size-aliases.js";
   import { titleWhenTruncated } from "../utils/title-when-truncated.js";
   import { getTranslateContext } from "../utils/translate-context.js";
+
+  const localeContext = getLocaleContext();
+
+  /** @type {Intl.NumberFormatOptions} */
+  const NO_GROUPING = { useGrouping: false };
 
   const {
     Add = BuiltinAdd,
@@ -443,7 +452,15 @@
     !showsMixed &&
     value !== null &&
     ((min !== undefined && value < min) || (max !== undefined && value > max));
-  $: formatter = getFormatter(locale, formatOptions, currency);
+  $: effectiveLocale = locale ?? $localeContext.locale;
+  // The context reaches every field, also the one of a port or a year.
+  $: effectiveFormat =
+    formatOptions ?? (!locale && effectiveLocale ? NO_GROUPING : undefined);
+  $: formatter = getFormatter(
+    effectiveLocale,
+    currency ? formatOptions : effectiveFormat,
+    currency,
+  );
   $: money = currency && formatter ? toMoney(formatter) : null;
   $: startText = showsMixed ? "" : money?.isBefore ? money.sign : prefix;
   $: endText = showsMixed ? "" : money && !money.isBefore ? money.sign : suffix;
@@ -455,9 +472,9 @@
   // Probe the marks with the style being displayed: a locale's money can use
   // other marks than its plain numbers (fr-CH), and a percent shows no
   // decimal mark unless a fraction digit is forced.
-  $: separatorParts = locale
+  $: separatorParts = effectiveLocale
     ? getNumberFormatter(
-        locale,
+        effectiveLocale,
         formatOptions?.style && formatOptions.style !== "decimal"
           ? {
               style: formatOptions.style,
@@ -512,7 +529,10 @@
 
   $: customValid =
     typeof validate === "function" && !showsMixed
-      ? validate(useTextMode ? inputValue : String(value ?? ""), locale)
+      ? validate(
+          useTextMode ? inputValue : String(value ?? ""),
+          effectiveLocale,
+        )
       : undefined;
 
   $: valueInvalid = computeEffectiveInvalid(invalid, customValid, autoInvalid);
@@ -588,7 +608,7 @@
       const valueStr = toText(value);
       const parsedInput = money
         ? readNumber(inputValue, money.marks)
-        : locale
+        : effectiveLocale
           ? parseLocaleValue(
               inputValue,
               groupSeparator,
@@ -632,7 +652,7 @@
       });
     }
     const number = removeOwnText(text, [prefix, suffix]);
-    return locale
+    return effectiveLocale
       ? parseLocaleValue(
           number,
           groupSeparator,

@@ -12,6 +12,7 @@
   /**
    * @typedef {object} EmptyStateTranslationParams
    * @property {number} [count] - How many results there are
+   * @property {string} [locale] - The locale to write `count` in
    */
 
   /**
@@ -111,7 +112,7 @@
       translate?.(id, params) ??
       defaultTranslations[id].replace(
         "{count}",
-        formatCount(params.count ?? 0, locale),
+        formatCount(params.count ?? 0, params.locale),
       )
     );
   };
@@ -127,7 +128,10 @@
   import { createEventDispatcher, getContext, tick } from "svelte";
   import Button from "../Button/Button.svelte";
   import { focusIsFree, focusQuietly } from "../utils/focus.js";
+  import { getLocaleContext } from "../utils/locale-context.js";
   import { getTranslateContext } from "../utils/translate-context.js";
+
+  const localeContext = getLocaleContext();
 
   const dispatch = createEventDispatcher();
   const translate = getTranslateContext();
@@ -198,9 +202,15 @@
   $: title = titleText || kindText(translateWithId, ids?.[0]);
   $: subtitle = subtitleText || kindText(translateWithId, ids?.[1]);
   $: retry = kind === "error";
+  $: effectiveLocale = locale ?? $localeContext.locale;
   $: rows = suggestions.map((suggestion) => ({
     suggestion,
-    ...describeCount(suggestion.count, resultsText, translateWithId, locale),
+    ...describeCount(
+      suggestion.count,
+      resultsText,
+      translateWithId,
+      effectiveLocale,
+    ),
   }));
 
   /**
@@ -274,7 +284,7 @@
       number: formatCount(count, locale),
       results:
         textOf?.(count) ??
-        translate(count === 1 ? "oneResult" : "results", { count }),
+        translate(count === 1 ? "oneResult" : "results", { count, locale }),
     };
   }
 </script>

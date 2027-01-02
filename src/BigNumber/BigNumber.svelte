@@ -139,8 +139,11 @@
   import { formatDelta } from "../utils/format-delta.js";
   import { getIconContext } from "../utils/icon-context.js";
   import { getNumberFormatter } from "../utils/intl-formatter-cache.js";
+  import { getLocaleContext } from "../utils/locale-context.js";
   import { localeDirection } from "../utils/locale-direction.js";
   import BigNumberSkeleton from "./BigNumberSkeleton.svelte";
+
+  const localeContext = getLocaleContext();
 
   const {
     ArrowDown = BuiltinArrowDown,
@@ -211,7 +214,8 @@
   }
 
   $: hasTotal = typeof total === "number";
-  $: settings = { locale, format, formatOptions };
+  $: effectiveLocale = locale ?? $localeContext.locale;
+  $: settings = { locale: effectiveLocale, format, formatOptions };
   $: valueRuns = formatRuns(
     value,
     fractionDigits,
@@ -239,7 +243,7 @@
     (trend &&
       { up: "Trending up", down: "Trending down", flat: "No change" }[trend]);
   $: formattedDelta = formatDelta(delta, {
-    locale,
+    locale: effectiveLocale,
     digits: fractionDigits,
     compact: !fullNumber,
     percent: deltaPercentage ? "literal" : undefined,
@@ -251,7 +255,7 @@
   // RTL page moves the sign of "+12%" to the far side ("12%+"). A custom
   // `format` has no known locale, so its text sets its own direction.
   /** @type {"auto" | "ltr" | "rtl"} */
-  $: numberDir = format ? "auto" : localeDirection(locale);
+  $: numberDir = format ? "auto" : localeDirection(effectiveLocale);
 </script>
 
 {#if loading}

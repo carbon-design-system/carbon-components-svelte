@@ -66,10 +66,10 @@
     "Arrow keys move, plus and minus zoom, 0 shows the whole picture";
 
   /**
-   * Specify the locale of the percentage.
-   * @type {string}
+   * Specify the locale of the percentage. English when unset.
+   * @type {string | undefined}
    */
-  export let locale = "en";
+  export let locale = undefined;
 
   /**
    * Obtain a reference to the HTML element.
@@ -99,7 +99,10 @@
     zoomView,
   } from "../utils/image-view.js";
   import { getNumberFormatter } from "../utils/intl-formatter-cache.js";
+  import { getLocaleContext } from "../utils/locale-context.js";
   import { observeResize } from "../utils/shared-observer.js";
+
+  const localeContext = getLocaleContext();
 
   // How far an arrow key moves, as a share of the frame.
   const KEY_STEP = 0.1;
@@ -156,7 +159,8 @@
   $: ready = width > 0 && height > 0 && imageRatio > 0;
   $: shown = ready ? clampView(view, frame) : view;
   $: place = ready ? placeImage(shown, frame) : undefined;
-  $: percent = getNumberFormatter(locale, {
+  $: effectiveLocale = locale ?? $localeContext.locale ?? "en";
+  $: percent = getNumberFormatter(effectiveLocale, {
     style: "percent",
     maximumFractionDigits: 0,
   });

@@ -71,6 +71,7 @@
   import TextInput from "../TextInput/TextInput.svelte";
   import { deepEqual } from "../utils/deep-equal.js";
   import { initialFocus } from "../utils/focus.js";
+  import { getLocaleContext } from "../utils/locale-context.js";
   import { getTranslateContext } from "../utils/translate-context.js";
   import {
     closeRange,
@@ -81,6 +82,8 @@
   } from "./column-filters.js";
   import { headerText } from "./data-table-utils.js";
   import { displayColumnValue } from "./number-column.js";
+
+  const localeContext = getLocaleContext();
 
   const translate = getTranslateContext();
 
@@ -364,7 +367,9 @@
                     <span
                       aria-hidden="true"
                       class:bx--table-column-filter__count={true}
-                      >{count.toLocaleString(locale ?? "en-US")}</span
+                      >{count.toLocaleString(
+                        locale ?? $localeContext.locale ?? "en-US",
+                      )}</span
                     >
                   {/if}
                 </div>

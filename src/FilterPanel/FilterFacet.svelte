@@ -40,6 +40,7 @@
   import Search from "../Search/Search.svelte";
   import TreeView from "../TreeView/TreeView.svelte";
   import { captureFocusTarget } from "../utils/focus-handoff.js";
+  import { getLocaleContext } from "../utils/locale-context.js";
   import { selectorTabbable } from "../utils/trap-focus.js";
   import AppliedFilters from "./AppliedFilters.svelte";
   import FilterOptionLabel from "./FilterOptionLabel.svelte";
@@ -50,6 +51,8 @@
     splitFilters,
   } from "./filter-model.js";
   import { lazyFacetDates } from "./lazy-facet-dates.js";
+
+  const localeContext = getLocaleContext();
 
   const dispatch = createEventDispatcher();
 
@@ -94,8 +97,9 @@
   $: name = facet.label;
   $: clearText = translate("clear", { name });
   $: blankText = translate("blankValue", {});
+  $: effectiveLocale = locale ?? $localeContext.locale;
   $: formatCount = (/** @type {number} */ count) =>
-    count.toLocaleString(locale ?? "en-US");
+    count.toLocaleString(effectiveLocale ?? "en-US");
   $: countOf = (/** @type {unknown} */ value) =>
     counts ? formatCount(counts[String(value)] ?? 0) : undefined;
   $: formatNumber = (/** @type {number} */ value) =>

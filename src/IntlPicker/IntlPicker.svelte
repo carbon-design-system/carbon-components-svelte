@@ -42,8 +42,11 @@
    */
   export let value = "";
 
-  /** The locale the names are written in. */
-  export let locale = "en";
+  /**
+   * The locale the names are written in.
+   * @type {string | undefined}
+   */
+  export let locale = undefined;
 
   /**
    * Fill an empty `value` with the source's guess once the picker has mounted.
@@ -175,7 +178,10 @@
   import ComboBox from "../ComboBox/ComboBox.svelte";
   import { useId } from "../utils/id-scope.js";
   import { createSearchFilter } from "../utils/intl-search.js";
+  import { getLocaleContext } from "../utils/locale-context.js";
   import IntlPickerOption from "./IntlPickerOption.svelte";
+
+  const localeContext = getLocaleContext();
 
   const dispatch = createEventDispatcher();
 
@@ -192,6 +198,7 @@
   let silencedId;
   let warming = false;
 
+  $: effectiveLocale = locale ?? $localeContext.locale ?? "en";
   $: shouldFilterItem = createSearchFilter(() => source.ensure());
   $: query = open ? text : "";
   $: comboProps = {
@@ -379,7 +386,7 @@
       {kind}
       {source}
       {item}
-      {locale}
+      locale={effectiveLocale}
       {flag}
       {getFlag}
       {query}
@@ -411,7 +418,7 @@
       {kind}
       {source}
       {item}
-      {locale}
+      locale={effectiveLocale}
       {flag}
       {getFlag}
       {query}

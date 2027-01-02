@@ -14,6 +14,7 @@
    * @property {string} [filters] - Every filter, as text
    * @property {string} [results] - The number of results, as text
    * @property {number} [count]
+   * @property {string} [locale] - The locale to write `count` in
    */
 
   /**
@@ -151,7 +152,7 @@
         const value =
           params[/** @type {keyof TokenSearchTranslationParams} */ (key)];
         return typeof value === "number"
-          ? value.toLocaleString(locale ?? "en-US")
+          ? value.toLocaleString(params.locale ?? "en-US")
           : (value ?? "");
       })
     );
@@ -179,12 +180,15 @@
   import { joinDescribedBy } from "../utils/field-status.js";
   import { useId } from "../utils/id-scope.js";
   import { isImeComposition } from "../utils/ime-composition.js";
+  import { getLocaleContext } from "../utils/locale-context.js";
   import { createOptionListNavigator } from "../utils/option-list-navigator.js";
   import { observeResize } from "../utils/shared-observer.js";
   import { normalizeSearchSize } from "../utils/size-aliases.js";
   import { getTranslateContext } from "../utils/translate-context.js";
   import { insertSuggestion, suggestAt } from "./token-suggest.js";
   import { facetWords, formatText, parseText } from "./token-text.js";
+
+  const localeContext = getLocaleContext();
 
   const dispatch = createEventDispatcher();
   const translate = getTranslateContext();
@@ -241,6 +245,7 @@
   let wanted = false;
   let typed = false;
 
+  $: effectiveLocale = locale ?? $localeContext.locale;
   $: words = facetWords(facets);
   $: sync(value, filters, words);
   $: if (query !== parsed.query) query = parsed.query;
@@ -329,6 +334,7 @@
         resultCount,
         resultsText,
         translateWithId,
+        effectiveLocale,
       );
   $: lineId = `${id}-line`;
 
@@ -398,6 +404,7 @@
    * @param {number | undefined} count
    * @param {typeof resultsText} textOf
    * @param {typeof translateWithId} translate
+   * @param {string | undefined} inLocale
    */
   function describeReading(
     { filters, query },
@@ -405,6 +412,7 @@
     count,
     textOf,
     translate,
+    inLocale,
   ) {
     if (filters.length === 0) return "";
     const texts = filters.map((filter) => {
@@ -419,7 +427,10 @@
     if (count === undefined) return all;
     const results =
       textOf?.(count) ??
-      translate(count === 1 ? "oneResult" : "results", { count });
+      translate(count === 1 ? "oneResult" : "results", {
+        count,
+        locale: inLocale,
+      });
     return translate("readAs", { filters: all, results });
   }
 
@@ -762,7 +773,7 @@
           {/if}
           {#if row.count !== undefined}
             <bdi class:bx--token-search__count={true}
-              >{row.count.toLocaleString(locale ?? "en-US")}</bdi
+              >{row.count.toLocaleString(effectiveLocale ?? "en-US")}</bdi
             >
           {/if}
         </div>
