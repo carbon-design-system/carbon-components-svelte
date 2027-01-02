@@ -335,6 +335,7 @@
 
     .way b {
       font-size: 1.5rem;
+      line-height: 2rem;
     }
   }
 </style>

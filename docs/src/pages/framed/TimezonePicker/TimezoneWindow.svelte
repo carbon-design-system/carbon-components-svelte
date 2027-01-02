@@ -101,6 +101,7 @@
     block-size: 2rem;
     color: var(--cds-text-secondary);
     font-size: 0.75rem;
+    line-height: 1rem;
     white-space: nowrap;
   }
 
@@ -120,6 +121,7 @@
     display: block;
     color: var(--cds-text-secondary);
     font-size: 0.75rem;
+    line-height: 1rem;
   }
 
   @media (max-width: 42rem) {

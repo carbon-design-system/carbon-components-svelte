@@ -467,6 +467,7 @@
 
   .inside {
     font-size: 0.75rem;
+    line-height: 1rem;
   }
 
   @media (max-width: 41.98rem) {

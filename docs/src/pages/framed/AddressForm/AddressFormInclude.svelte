@@ -24,7 +24,8 @@
 <style>
   address {
     margin-top: 2rem;
+    font-size: 0.875rem;
     font-style: normal;
-    line-height: 1.5;
+    line-height: 1.25rem;
   }
 </style>

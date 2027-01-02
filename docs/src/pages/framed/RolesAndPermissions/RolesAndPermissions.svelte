@@ -445,6 +445,7 @@
   .none {
     padding-block: 1rem;
     font-size: 0.875rem;
+    line-height: 1.25rem;
   }
 
   h4 {

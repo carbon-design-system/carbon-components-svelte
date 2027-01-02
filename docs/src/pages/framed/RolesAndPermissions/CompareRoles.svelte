@@ -119,6 +119,7 @@
     margin-block-end: 1rem;
     color: var(--cds-text-secondary);
     font-size: 0.875rem;
+    line-height: 1.125rem;
   }
 
   :global(.yes) {

@@ -639,6 +639,7 @@
     align-items: center;
     color: var(--cds-text-secondary);
     font-size: 0.875rem;
+    line-height: 1.125rem;
     gap: 0.75rem;
   }
 
@@ -673,6 +674,7 @@
 
     .top dd {
       font-size: 1.5rem;
+      line-height: 2rem;
     }
 
     .page :global(.cal) {

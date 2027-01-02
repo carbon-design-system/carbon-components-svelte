@@ -167,6 +167,7 @@
     align-items: center;
     justify-content: space-between;
     font-size: 0.75rem;
+    line-height: 1rem;
     /* Below the handle, which is 2.375rem wide. */
     margin-inline-end: -1.625rem;
   }
