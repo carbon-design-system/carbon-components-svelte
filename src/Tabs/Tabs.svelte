@@ -1,7 +1,12 @@
 <script>
+  /** @typedef {"moveHeading" | "moveLeft" | "moveRight" | "moveToStart" | "moveToEnd" | "tabMoved" | "moveCanceled"} TabsTranslationId */
+
+  /** @typedef {{ name?: string; position?: number; total?: number; locale?: string }} TabsTranslationParams */
+
   /**
    * @event {number} change - Dispatched when the selected tab changes, with its index.
    * @event {{ id: string; label: string; disabled: boolean; hasSecondaryLabel: boolean; index: number }} dismiss - Dispatched when the user dismisses a tab. Remove it from your tabs.
+   * @event {{ id: string; index: number; ids: string[] }} move - Dispatched when the user moves a tab of a `reorderable` list. Put your tabs in the order of `ids`.
    * @restProps {div}
    * @slot {{}} actions - Buttons at the inline end of the tab bar, outside the tab list. They are not tabs: Tab moves to them after the tab list, and arrow keys skip them.
    * @slot {{ close: () => void }} listFooter - Actions below the list of `overflow="list"`, such as a button that closes tabs. Call `close` to close the list and return focus to its button.
@@ -85,6 +90,46 @@
   export let pinnedText = "pinned";
 
   /**
+   * Set to `true` to let the reader move the tabs: by dragging, from the menu
+   * of a right click or Shift+F10, and with Ctrl or Command, Shift and an
+   * arrow key, Home or End. Change your tabs in the `move` event. Pinned tabs
+   * move among themselves. Give each `Tab` a stable `id`.
+   * Ignored when `navigation` is set. `TabsVertical` doesn't have it.
+   */
+  export let reorderable = false;
+
+  /**
+   * Override the texts of moving a tab. Unset, it uses `setTranslateContext`,
+   * which receives the same id and `params`, then English.
+   * @type {(id: TabsTranslationId, params?: TabsTranslationParams) => string}
+   */
+  export let translateWithId = function translateWithId(id, params = {}) {
+    return (
+      translate?.(id, params) ??
+      defaultTranslations[id].replace(/\{(\w+)\}/g, (_, key) => {
+        const value = params[/** @type {keyof TabsTranslationParams} */ (key)];
+        return typeof value === "number"
+          ? value.toLocaleString(params.locale ?? "en-US")
+          : (value ?? "");
+      })
+    );
+  };
+
+  /**
+   * Default translation ids.
+   * @type {{ moveHeading: "moveHeading"; moveLeft: "moveLeft"; moveRight: "moveRight"; moveToStart: "moveToStart"; moveToEnd: "moveToEnd"; tabMoved: "tabMoved"; moveCanceled: "moveCanceled" }}
+   */
+  export const translationIds = {
+    moveHeading: "moveHeading",
+    moveLeft: "moveLeft",
+    moveRight: "moveRight",
+    moveToStart: "moveToStart",
+    moveToEnd: "moveToEnd",
+    tabMoved: "tabMoved",
+    moveCanceled: "moveCanceled",
+  };
+
+  /**
    * Specify how to reach tabs that don't fit.
    * - `"scroll"`: buttons at both ends of the row scroll it
    * - `"list"`: a button at the end shows the number of tabs, and opens a
@@ -163,6 +208,7 @@
     getLayoutDirection,
     resolveLayoutDirection,
   } from "../utils/layout-direction.js";
+  import { getLocaleContext } from "../utils/locale-context.js";
   import { noop } from "../utils/noop.js";
   import { observeDomOrder } from "../utils/observe-dom-order.js";
   import { resolveIdSelection } from "../utils/resolve-id-selection.js";
@@ -173,8 +219,11 @@
   import { createTabsInitClaims } from "../utils/tabs-init-claims.js";
   import { createTabsRegistration } from "../utils/tabs-registration.js";
   import { provideTooltipGroup } from "../utils/tooltip-group.js";
+  import { getTranslateContext } from "../utils/translate-context.js";
   import { addPooledListener } from "../utils/window-listener-pool.js";
+  import { withLocale } from "../utils/with-locale.js";
   import { lazyTabsList } from "./lazy-tabs-list.js";
+  import { lazyTabsReorder } from "./lazy-tabs-reorder.js";
 
   const {
     ChevronLeft = BuiltinChevronLeft,
@@ -183,6 +232,18 @@
 
   const dispatch = createEventDispatcher();
   const layoutDirection = getLayoutDirection();
+  const localeContext = getLocaleContext();
+  const translate = getTranslateContext();
+
+  const defaultTranslations = {
+    [translationIds.moveHeading]: "Move {name}",
+    [translationIds.moveLeft]: "Move left",
+    [translationIds.moveRight]: "Move right",
+    [translationIds.moveToStart]: "Move to start",
+    [translationIds.moveToEnd]: "Move to end",
+    [translationIds.tabMoved]: "{name}, {position} of {total}",
+    [translationIds.moveCanceled]: "Nothing moved",
+  };
 
   /**
    * @type {import("svelte/store").Writable<ReadonlyArray<{ id: string; label: string; disabled: boolean; hasSecondaryLabel: boolean; index: number }>>}
@@ -313,6 +374,11 @@
       stopObserving = () => cancelAnimationFrame(frame);
     }
     const focused = refTabList?.ownerDocument.activeElement;
+    // A drag scrolls the list itself, away from the focused tab.
+    if (refTabList?.hasAttribute("data-tab-dragged")) {
+      listWidth = refTabList.clientWidth;
+      return;
+    }
     if (
       focused instanceof HTMLElement &&
       focused.matches("[role='tab']") &&
@@ -344,6 +410,9 @@
   const markTexts = writable({ unsaved: unsavedText, pinned: pinnedText });
   /** @type {import("svelte/store").Writable<boolean>} */
   const secondaryBeside = writable(secondaryLabelPosition === "end");
+
+  /** @type {import("svelte/store").Writable<boolean>} */
+  const canMoveTabs = writable(false);
 
   /**
    * What the list of `overflow="list"` shows of a tab beside its label.
@@ -680,6 +749,7 @@
     markTexts,
     secondaryBeside,
     describe,
+    reorderable: canMoveTabs,
   };
 
   createIdScope($$restProps.id, "tabs");
@@ -824,6 +894,21 @@
   $: markTexts.set({ unsaved: unsavedText, pinned: pinnedText });
   $: secondaryBeside.set(secondaryLabelPosition === "end");
 
+  $: $canMoveTabs = reorderable && !navigation;
+  $: if ($canMoveTabs) lazyTabsReorder.load();
+  $: movableTabs = $canMoveTabs
+    ? $tabs.map(({ id, disabled }) => ({
+        id,
+        disabled,
+        pinned: $details.get(id)?.pinned ?? false,
+      }))
+    : [];
+
+  /** @param {string} id */
+  function nameOf(id) {
+    return $tabsById[id]?.label || slottedLabel(id);
+  }
+
   $: hasList = overflow === "list" && !navigation;
   $: hasScrollButtons = isOverflow && !hasList;
   $: showList = isOverflow && hasList;
@@ -875,6 +960,7 @@
   class:bx--tabs--full-width={fullWidth}
   class:bx--tabs--dismissible={dismissible}
   class:bx--tabs--icon-only={iconOnly}
+  class:bx--tabs--reorderable={$canMoveTabs}
   class:bx--tabs__icon--lg={iconOnly && iconSize === "lg"}
   class:bx--tabs--scrollable={isOverflow}
   class:bx--tabs--scrollable--container={isOverflow && type === "container"}
@@ -979,4 +1065,15 @@
     </div>
   {/if}
 </div>
+{#if $canMoveTabs && $lazyTabsReorder}
+  <svelte:component
+    this={$lazyTabsReorder}
+    list={refTabList}
+    tabs={movableTabs}
+    {nameOf}
+    text={withLocale(translateWithId, $localeContext.locale)}
+    reveal={scrollTabIntoView}
+    on:move
+  />
+{/if}
 <slot name="content" />

@@ -1,0 +1,61 @@
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/typography";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+
+/// Moving the tabs of `Tabs`, for `reorderable`. Carbon has none.
+/// @access private
+/// @group components
+@mixin tabs-reorder {
+  // A long press drags, so the phone must not select text or preview a link.
+  .#{$prefix}--tabs--reorderable .#{$prefix}--tabs__nav-item {
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  .#{$prefix}--tabs__nav[data-tab-dragged] {
+    cursor: grabbing;
+  }
+
+  // The label at the pointer has the name in full.
+  .#{$prefix}--tabs__nav-item[data-tab-dragged] .#{$prefix}--tabs__nav-link > * {
+    opacity: 0.5;
+  }
+
+  .#{$prefix}--tabs-reorder__line {
+    position: fixed;
+    z-index: z("floating");
+    width: 2px;
+    background-color: $border-interactive;
+    pointer-events: none;
+  }
+
+  .#{$prefix}--tabs-reorder__label {
+    @include type-style("body-compact-01");
+
+    position: fixed;
+    z-index: z("floating");
+    max-width: to-rem(256px);
+    padding: $carbon--spacing-03 $carbon--spacing-05;
+    @include overlay-fill;
+    @include box-shadow;
+
+    color: $text-primary;
+    overflow-wrap: anywhere;
+    pointer-events: none;
+  }
+
+  @media (forced-colors: active) {
+    .#{$prefix}--tabs-reorder__line {
+      background-color: Highlight;
+      forced-color-adjust: none;
+    }
+
+    .#{$prefix}--tabs-reorder__label {
+      border: 1px solid CanvasText;
+    }
+  }
+}
+
+@include exports("tabs-reorder") {
+  @include tabs-reorder;
+}

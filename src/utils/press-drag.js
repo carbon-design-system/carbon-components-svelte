@@ -7,6 +7,8 @@ import { getScrollableAncestors } from "./get-scrollable-ancestors.js";
 
 /** How far a press moves before it's a drag, in px. */
 const START_DISTANCE = 4;
+/** How far a finger may slip during a long press, in px. */
+const SLIP = 10;
 /** How close to the edge of a scroll area the pointer scrolls it, in px. */
 const EDGE = 40;
 /** The fastest it scrolls, in px per second. */
@@ -32,7 +34,8 @@ export function edgeSpeed(at, start, end) {
 /**
  * Svelte action: a press on something in `node` that becomes a drag.
  *
- * With a mouse or a pen only, since a finger scrolls, unless `touch` is set.
+ * With a mouse or a pen only, since a finger scrolls, unless `touch` or
+ * `longPress` is set.
  * Until the pointer has moved 4px it's a click. Then `onMove` runs in every frame, because what is
  * under a still pointer changes as the area around it scrolls. `node` holds
  * the pointer for the drag, so the thing pressed may leave the page.
@@ -49,17 +52,23 @@ export function pressDrag(node, options) {
   let y = 0;
   let frame = 0;
   let frameTime = 0;
+  /** @type {ReturnType<typeof setTimeout> | undefined} */
+  let longPressTimer;
   /** @type {HTMLElement[]} */
   let scrollers = [];
 
   /** @param {PointerEvent} event */
   function handlePointerdown(event) {
     if (press || event.button !== 0) return;
-    if (event.pointerType === "touch" && !current.touch) return;
+    const isTouch = event.pointerType === "touch";
+    if (isTouch && !current.touch && !current.longPress) return;
     const item = current.onPress(event);
     if (item == null) return;
     ({ clientX: x, clientY: y } = event);
     press = { item, pointerId: event.pointerId, x, y };
+    if (isTouch && current.longPress) {
+      longPressTimer = setTimeout(start, current.longPress);
+    }
     window.addEventListener("pointermove", handlePointermove);
     window.addEventListener("pointerup", handlePointerup);
     window.addEventListener("pointercancel", cancel);
@@ -77,9 +86,18 @@ export function pressDrag(node, options) {
   function handlePointermove(event) {
     if (!press || event.pointerId !== press.pointerId) return;
     ({ clientX: x, clientY: y } = event);
-    if (dragging || Math.hypot(x - press.x, y - press.y) < START_DISTANCE) {
-      return;
+    if (dragging) return;
+    const distance = Math.hypot(x - press.x, y - press.y);
+    if (longPressTimer) {
+      if (distance > SLIP) end(false);
+    } else if (distance >= START_DISTANCE) {
+      start();
     }
+  }
+
+  function start() {
+    longPressTimer = undefined;
+    if (!press) return;
     dragging = true;
     node.setPointerCapture?.(press.pointerId);
     const page = document.scrollingElement;
@@ -103,6 +121,7 @@ export function pressDrag(node, options) {
   /** @param {number} ms */
   function scroll(ms) {
     if (current.sideways) scrollSideways(ms);
+    if (current.sideways === "only") return;
     for (const el of scrollers) {
       const isPage = el === document.scrollingElement;
       const box = el.getBoundingClientRect();
@@ -167,6 +186,12 @@ export function pressDrag(node, options) {
     event.preventDefault();
     event.stopImmediatePropagation();
     end(false);
+    // The button is still down, and letting go of it is a click too.
+    window.addEventListener("click", swallow, true);
+    window.addEventListener("pointerdown", stopSwallowing, true);
+    window.addEventListener("pointerup", () => setTimeout(stopSwallowing), {
+      once: true,
+    });
   }
 
   function cancel() {
@@ -180,6 +205,8 @@ export function pressDrag(node, options) {
     const wasDragging = dragging;
     press = null;
     dragging = false;
+    clearTimeout(longPressTimer);
+    longPressTimer = undefined;
     cancelAnimationFrame(frame);
     window.removeEventListener("pointermove", handlePointermove);
     window.removeEventListener("pointerup", handlePointerup);
@@ -193,7 +220,18 @@ export function pressDrag(node, options) {
     current.onEnd(dropped, item);
   }
 
+  /**
+   * Without this the browser scrolls with the finger and cancels the drag.
+   * @param {TouchEvent} event
+   */
+  function handleTouchmove(event) {
+    if (dragging && event.cancelable) event.preventDefault();
+  }
+
   node.addEventListener("pointerdown", handlePointerdown);
+  if (options.longPress) {
+    node.addEventListener("touchmove", handleTouchmove, { passive: false });
+  }
 
   return {
     /** @param {PressDragOptions} options */
@@ -203,6 +241,7 @@ export function pressDrag(node, options) {
     destroy() {
       end(false);
       node.removeEventListener("pointerdown", handlePointerdown);
+      node.removeEventListener("touchmove", handleTouchmove);
     },
   };
 }
