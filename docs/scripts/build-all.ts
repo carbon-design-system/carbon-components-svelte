@@ -34,11 +34,9 @@ for (const { file, script } of REQUIRED) {
   }
 }
 
-await Promise.all([
-  run("format-component-api.ts"),
-  run("index-docs.ts"),
-  run("generate-sitemap.ts"),
-]);
+// The index reads the API the first one writes.
+await Promise.all([run("format-component-api.ts"), run("generate-sitemap.ts")]);
+await run("index-docs.ts");
 await run("generate-md-docs.ts");
 await run("build.ts");
 

@@ -41,7 +41,7 @@ const MIN_FUZZY_LENGTH = 4;
  * Whether a substitution, insertion, deletion or swap of two neighbors
  * turns `a` into `b`. The words must differ.
  */
-function isOneEditAway(a: string, b: string): boolean {
+export function isOneEditAway(a: string, b: string): boolean {
   let i = 0;
   while (i < a.length && a[i] === b[i]) i++;
   const restA = a.slice(i);
@@ -61,7 +61,7 @@ function words(text: string): string[] {
 }
 
 /** A capitalized run, a word, or digits: `UIShell` → `UI`, `Shell`. */
-const SUBWORD_RE = /\p{Lu}+(?!\p{Ll})|\p{Lu}?\p{Ll}+|\p{N}+/gu;
+export const SUBWORD_RE = /\p{Lu}+(?!\p{Ll})|\p{Lu}?\p{Ll}+|\p{N}+/gu;
 
 function indexWords(text: string): string[] {
   return words(text).flatMap((word) => {
