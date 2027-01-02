@@ -38,7 +38,8 @@
   const GAP = 6;
 
   // Many points share nearly the same x, so hover follows the nearest one.
-  onMount(usePointHover());
+  const releaseHover = usePointHover();
+  onMount(() => releaseHover);
 
   $: points = plotPoints(pickGroups($groups, series), $scales);
   // Depends on the points and the radius only, so hover never counts again.

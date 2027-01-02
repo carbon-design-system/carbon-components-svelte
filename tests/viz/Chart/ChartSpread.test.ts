@@ -38,6 +38,25 @@ describe("the marks of a spread", () => {
     ).toEqual([false, true]);
   });
 
+  it("steps the keys through each point of a hexbin, from left to right", async () => {
+    render(ChartSpread, {
+      kind: "hexbin",
+      data: [
+        { x: 50, y: 5 },
+        { x: 10, y: 1 },
+        { x: 50, y: 9 },
+      ],
+    });
+    const slider = screen.getByRole("slider");
+    expect(slider).toHaveAttribute("max", "2");
+
+    slider.focus();
+    await user.keyboard("{Home}");
+    expect(slider).toHaveAttribute("aria-valuetext", "10: 1");
+    await user.keyboard("{End}");
+    expect(slider).toHaveAttribute("aria-valuetext", "50: 5");
+  });
+
   it("draws a contour for each level", () => {
     render(ChartSpread, { kind: "contours", options: { levels: 4 } });
 
