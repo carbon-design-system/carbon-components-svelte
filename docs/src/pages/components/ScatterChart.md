@@ -101,6 +101,6 @@ Set `toolbar` to add buttons that swap the chart for a table of every value, dow
 
 ## Accessibility
 
-The chart is one tab stop and works as a slider, with one step per point from left to right. See [Chart](/components/Chart#keyboard) for every key. Each point is read with its x, its series, and its y, such as "48: Compute 172". The focused point is filled and the others fade.
+The chart is one tab stop and works as a slider, with one step per point from left to right. See [Chart](/components/Chart#keyboard) for every key. Each point is read with its x, its series, and its y, such as "48: Compute 172". The focused point is filled and the others fade. The description says how many points there are and how far they reach along both axes, which it calls by `xTitle` and `yTitle`, or else by their fields. `summary` changes the words.
 
 Hover follows the nearest point within 32 pixels, so a small point doesn't have to be hit.

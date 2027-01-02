@@ -47,4 +47,4 @@ Set `highlight` to color other bars than those up to the threshold.
 
 ## Accessibility
 
-The chart is one tab stop and works as a slider, with one step per category. See [Chart](/components/Chart#keyboard) for every key. Each category is read with its value and the share so far, such as "Damaged: Complaints 188, Cumulative 70%". The names of the highlighted bars are bold, so they stand out without color. The data table lists both columns.
+The chart is one tab stop and works as a slider, with one step per category. See [Chart](/components/Chart#keyboard) for every key. Each category is read with its value and the share so far, such as "Damaged: Complaints 188, Cumulative 70%". The names of the highlighted bars are bold, so they stand out without color. The description says the largest category and how much the first ones make up, such as "The first 3 make up 84%." `summary` changes the words. The data table lists both columns.
