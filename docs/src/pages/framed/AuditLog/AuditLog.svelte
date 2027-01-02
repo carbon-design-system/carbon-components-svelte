@@ -362,7 +362,7 @@
   <Stack gap={6}>
     <Stack gap={2}>
       <Heading type="heading-04">Audit log</Heading>
-      <Text color="secondary">Harbor Energy. Kept for 180 days.</Text>
+      <Text color="secondary">Lanternfield Energy. Kept for 180 days.</Text>
     </Stack>
     <ListDetail
       ids={events.map(({ id }) => id)}
