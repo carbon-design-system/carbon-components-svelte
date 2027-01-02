@@ -32,8 +32,11 @@ describe("ParetoChart", () => {
       document.querySelector(".bx--viz-threshold__label"),
     ).toHaveTextContent("80%");
 
-    await rerender({ options: { threshold: 0.9 } });
+    await rerender({ options: { threshold: 0.9, locale: "de-DE" } });
     expect(blue()).toEqual([true, true, true, false]);
+    expect(
+      document.querySelector(".bx--viz-threshold__label")?.textContent,
+    ).toContain("90\u00a0%");
 
     await rerender({ options: { highlight: ["Typo"] } });
     expect(blue()).toEqual([false, false, false, true]);
