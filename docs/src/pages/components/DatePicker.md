@@ -384,6 +384,15 @@ The calendar's own labels are props: `calendarLabelText` names the calendar ("Ch
 
 <FileSource src="/framed/DatePicker/DatePickerLocale" />
 
+### Order of the date
+
+The names of the months and the start of the week follow the `locale`, from the prop or from [setLocaleContext](/internationalization#set-the-locale-once). The order of the date doesn't: `dateFormat` stays `"m/d/Y"`, because `value` is written in it. Set the order yourself:
+
+| `datePickerType` | Set | Effect |
+| :--- | :--- | :--- |
+| `"single"`, `"multiple"`, `"week"` | `displayFormat="d.m.Y"` | The field shows 24.12.2026, and `value` stays in `dateFormat` |
+| `"simple"`, `"range"` | `dateFormat="d.m.Y"` | The field and `value` both use the new order |
+
 ### First day of the week
 
 The week starts on the locale's first day: Sunday for `"en"`, Monday for `"de"`. Set `firstDayOfWeek` from 0 (Sunday) to 6 (Saturday) to start it elsewhere without changing the locale.
