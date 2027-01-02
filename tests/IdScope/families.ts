@@ -13,6 +13,7 @@ export const FAMILIES = [
   "DataTable",
   "DatePicker",
   "DateRangePicker",
+  "DateTimePicker",
   "TimePicker",
   "TimeRangePicker",
   "NumberRangeInput",

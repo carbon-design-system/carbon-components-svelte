@@ -124,9 +124,9 @@ $form-panel-label: ".#{$prefix}--label:not(.#{$prefix}--visually-hidden)";
       row-gap: $carbon--spacing-02;
 
       // Each element that holds a label and its field. Fields that need the
-      // whole line are left out: a slider, a range of dates, a time with
-      // lists beside it, and a group with a legend.
-      > .#{$prefix}--form-item:not(:has(> .#{$prefix}--slider-container, > .#{$prefix}--date-range-picker__field)):has(> #{$form-panel-label}),
+      // whole line are left out: a slider, a range of dates, a date with a
+      // time, a time with lists beside it, and a group with a legend.
+      > .#{$prefix}--form-item:not(:has(> .#{$prefix}--slider-container, > .#{$prefix}--date-range-picker__field, > .#{$prefix}--date-time-picker__field)):has(> #{$form-panel-label}),
       > .#{$prefix}--form-item:has(> * > #{$form-panel-label}):has(
           > .#{$prefix}--text-input__label-wrapper,
           > .#{$prefix}--text-area__label-wrapper
@@ -217,6 +217,7 @@ $form-panel-label: ".#{$prefix}--label:not(.#{$prefix}--visually-hidden)";
       // On the whole line, with a label above that needs some space.
       > .#{$prefix}--form-row,
       > .#{$prefix}--date-range-picker,
+      > .#{$prefix}--date-time-picker,
       > .#{$prefix}--form-item:has(
           > fieldset,
           > .#{$prefix}--slider-container,

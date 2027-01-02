@@ -8,6 +8,7 @@
     DatePicker,
     DatePickerInput,
     DateRangePicker,
+    DateTimePicker,
     Dropdown,
     DurationInput,
     FileDownloadItem,
@@ -139,6 +140,14 @@
       </div>
       <div data-field="DateRangePicker">
         <DateRangePicker {disabled} labelText="Dates" />
+      </div>
+      <div data-field="DateTimePicker">
+        <DateTimePicker
+          {disabled}
+          labelText="Starts"
+          helperText="Saturday"
+          value="2026-12-12T23:00"
+        />
       </div>
       <div data-field="TimeRangePicker">
         <TimeRangePicker

@@ -2371,7 +2371,7 @@ test("every part of a disabled field reads GrayText", async ({ page }) => {
       }
       return { fields: fields.length, enabledLooking: found };
     }, colors);
-  expect(fields).toBe(35);
+  expect(fields).toBe(36);
   expect(enabledLooking).toEqual([]);
 });
 

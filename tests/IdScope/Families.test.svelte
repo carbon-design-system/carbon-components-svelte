@@ -17,6 +17,7 @@
   import DatePicker from "carbon-components-svelte/DatePicker/DatePicker.svelte";
   import DatePickerInput from "carbon-components-svelte/DatePicker/DatePickerInput.svelte";
   import DateRangePicker from "carbon-components-svelte/DateRangePicker/DateRangePicker.svelte";
+  import DateTimePicker from "carbon-components-svelte/DateTimePicker/DateTimePicker.svelte";
   import Dropdown from "carbon-components-svelte/Dropdown/Dropdown.svelte";
   import DurationInput from "carbon-components-svelte/DurationInput/DurationInput.svelte";
   import FileUploader from "carbon-components-svelte/FileUploader/FileUploader.svelte";
@@ -159,6 +160,8 @@
   </DataTable>
 {:else if family === "DateRangePicker"}
   <DateRangePicker id="fixed" labelText="Period" open />
+{:else if family === "DateTimePicker"}
+  <DateTimePicker id="fixed" labelText="Starts" helperText="Saturday" />
 {:else if family === "DatePicker"}
   <DatePicker id="fixed" datePickerType="range">
     <DatePickerInput labelText="Start" />

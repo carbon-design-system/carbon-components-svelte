@@ -6,6 +6,7 @@ import ComboBox from "carbon-components-svelte/ComboBox/ComboBox.svelte";
 import CopyInput from "carbon-components-svelte/CopyInput/CopyInput.svelte";
 import FluidCopyInputSkeleton from "carbon-components-svelte/CopyInput/FluidCopyInputSkeleton.svelte";
 import CountryPicker from "carbon-components-svelte/CountryPicker/CountryPicker.svelte";
+import DateTimePicker from "carbon-components-svelte/DateTimePicker/DateTimePicker.svelte";
 import Dropdown from "carbon-components-svelte/Dropdown/Dropdown.svelte";
 import LanguagePicker from "carbon-components-svelte/LanguagePicker/LanguagePicker.svelte";
 import MultiSelect from "carbon-components-svelte/MultiSelect/MultiSelect.svelte";
@@ -417,6 +418,16 @@ export const cases: FieldCase[] = [
     reset: { initial: "01/01/2023", typed: "x", events: ["input", "change"] },
   },
   {
+    name: "DateTimePicker",
+    component: DateTimePicker,
+    control: () => [screen.getByRole("textbox"), screen.getByRole("combobox")],
+    state: {},
+    fluid: {
+      className: "bx--date-time-picker--fluid",
+      wrapper: ".bx--date-time-picker__field",
+    },
+  },
+  {
     name: "TagInput",
     component: TagInput,
     control: () => screen.getByRole("textbox"),
@@ -519,6 +530,7 @@ export const exempt: Exemptions = {
   },
   reset: {
     AddressForm: "restores its first address, which its own tests cover",
+    DateTimePicker: "restores its two halves, which its own tests cover",
     LikertMatrix: NOT_A_TEXT_FIELD,
     TreeSelect: "restores its selection, which its own tests cover",
     NumberInput: "keeps its value on reset unless allowEmpty is set",

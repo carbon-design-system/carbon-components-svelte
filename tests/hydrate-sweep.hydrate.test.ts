@@ -33,6 +33,7 @@ const KNOWN: Record<string, string> = {
   CommandPalette: "adds its live region",
   CodeEditor: "Svelte moves the text of a textarea to its value",
   ComposedModal: "loses its label until the header mounts",
+  DateTimePicker: "puts an element around its input for the calendar",
   DiffViewer: STICKS,
   Dropdown: "highlights the selected item of an open menu",
   LineChart: MEASURED,
