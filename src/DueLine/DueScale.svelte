@@ -58,8 +58,11 @@
     timeShare,
   } from "../utils/due-line.js";
   import { getDateTimeFormatter } from "../utils/intl-formatter-cache.js";
+  import { getLocaleContext } from "../utils/locale-context.js";
   import { localeDirection } from "../utils/locale-direction.js";
   import { toTimestamp } from "../utils/relative-time.js";
+
+  const localeContext = getLocaleContext();
 
   /** @type {null | HTMLSpanElement} */
   let scaleRef = null;
@@ -80,15 +83,21 @@
     hourWidth = Math.max(0, ...labels);
   }
 
+  $: effectiveLocale = locale ?? $localeContext.locale;
+  // A zone in `formatOptions` goes before the one of the app.
+  $: effectiveTimeZone =
+    timeZone ?? (formatOptions?.timeZone ? undefined : $localeContext.timeZone);
   $: start = toTimestamp(from);
   $: end = toTimestamp(to);
   $: current = now == null ? $minuteClock : toTimestamp(now);
   $: times = hours
     ? [...new Set(hours.map(toTimestamp))].filter((time) => !Number.isNaN(time))
-    : getFullHours(start, end, timeZone);
+    : getFullHours(start, end, effectiveTimeZone);
   $: formatter = getDateTimeFormatter(
-    locale,
-    timeZone ? { ...formatOptions, timeZone } : formatOptions,
+    effectiveLocale,
+    effectiveTimeZone
+      ? { ...formatOptions, timeZone: effectiveTimeZone }
+      : formatOptions,
   );
   $: labels = times.map((time) => ({
     time,
@@ -104,7 +113,7 @@
     hours: labels.map((label) => label.share),
     now: timeShare(current, start, end),
   });
-  $: dir = localeDirection(locale);
+  $: dir = localeDirection(effectiveLocale);
 </script>
 
 <span class:bx--due-scale={true} {...$$restProps}>

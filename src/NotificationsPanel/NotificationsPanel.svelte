@@ -161,6 +161,7 @@
   import { getIconContext } from "../utils/icon-context.js";
   import { createIdScope, useId } from "../utils/id-scope.js";
   import { isImeComposition } from "../utils/ime-composition.js";
+  import { getLocaleContext } from "../utils/locale-context.js";
   import { localeDirection } from "../utils/locale-direction.js";
   import { verticalListFocus } from "../utils/vertical-list-focus.js";
   import NotificationsPanelRow from "./NotificationsPanelRow.svelte";
@@ -171,6 +172,8 @@
     messageTime,
     placeMessages,
   } from "./group-messages.js";
+
+  const localeContext = getLocaleContext();
 
   const { Settings = BuiltinSettings } = getIconContext();
   const dispatch = createEventDispatcher();
@@ -193,9 +196,11 @@
   /** @type {Map<string, number>} */
   const places = new Map();
 
+  $: effectiveLocale = locale ?? $localeContext.locale;
+  $: effectiveTimeZone = timeZone ?? $localeContext.timeZone;
   // The clock is read again with each change of the list.
   $: list = $messages ?? [];
-  $: time = getTime(list, now, locale, timeZone);
+  $: time = getTime(list, now, effectiveLocale, effectiveTimeZone);
   $: groups = limitGroups(
     groupMessages(list, {
       ...time,
@@ -206,7 +211,7 @@
     viewAllText ? maxMessages : Number.POSITIVE_INFINITY,
   );
   $: hasUnread = list.some(isNew);
-  $: timeDirection = localeDirection(locale);
+  $: timeDirection = localeDirection(effectiveLocale);
   $: texts = {
     unread: unreadText,
     options: optionsText,

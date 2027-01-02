@@ -31,8 +31,10 @@ import type {
   createAsyncSource,
   createPagedSource,
   dismiss,
+  getLocaleContext,
   queryParam,
   setIconContext,
+  setLocaleContext,
   setTranslateContext,
 } from "carbon-components-svelte";
 
@@ -151,6 +153,9 @@ type _DataTableRow = DataTableRow<{ id: string; name: string }>;
 type _SetTranslateContext = Parameters<typeof setTranslateContext>[0];
 type _SetIconContext = Parameters<typeof setIconContext>[0];
 const _icons: IconContext = { ChevronDown: undefined };
+type _SetLocaleContext = Parameters<typeof setLocaleContext>[0];
+const _locale: _SetLocaleContext = { locale: "de-CH", firstDayOfWeek: 1 };
+type _GetLocaleContext = ReturnType<typeof getLocaleContext>;
 type _LayoutDirectionProps = LayoutDirectionProps<"section">["dir"];
 type _QueryParam = ReturnType<typeof queryParam<string>>;
 type _ColorTokenValue = (typeof colorTokens)[ColorToken]["g100"];

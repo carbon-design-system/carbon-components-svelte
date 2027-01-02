@@ -228,12 +228,15 @@
   import { createAnnouncerChannel } from "../utils/announcer.js";
   import { getIconContext } from "../utils/icon-context.js";
   import { createIdScope, useId } from "../utils/id-scope.js";
+  import { getLocaleContext } from "../utils/locale-context.js";
   import { toTimestamp } from "../utils/relative-time.js";
   import { titleWhenTruncated } from "../utils/title-when-truncated.js";
   import CommentItem from "./CommentItem.svelte";
   import CommentText from "./CommentText.svelte";
   import { createCommentFocus } from "./comment-focus.js";
   import { commentTime } from "./comment-time.js";
+
+  const localeContext = getLocaleContext();
 
   /** The first comment and the last two always show. */
   const FOLDED_FROM = 5;
@@ -398,8 +401,9 @@
   $: if (mounted) readClock(comments);
   $: context = {
     now: now == null ? clock : toTimestamp(now),
-    locale: locale ?? (mounted ? undefined : "en"),
-    timeZone: timeZone ?? (mounted ? undefined : "UTC"),
+    locale: locale ?? $localeContext.locale ?? (mounted ? undefined : "en"),
+    timeZone:
+      timeZone ?? $localeContext.timeZone ?? (mounted ? undefined : "UTC"),
   };
   $: doneTime = toTimestamp(done?.date);
 

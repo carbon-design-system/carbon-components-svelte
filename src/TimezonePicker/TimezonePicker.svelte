@@ -43,9 +43,11 @@
   /**
    * Specify the locale the names are written in.
    * The city is always the IANA name, which has no translation in `Intl`.
-   * Changing it at runtime renames the field and the menu.
+   * Changing it at runtime renames the field and the menu. English when
+   * unset.
+   * @type {string | undefined}
    */
-  export let locale = "en";
+  export let locale = undefined;
 
   /**
    * Limit the list to these IANA names, in this order, instead of every zone
@@ -194,6 +196,9 @@
   import { useId } from "../utils/id-scope.js";
   import { regionName } from "../utils/intl-display-names.js";
   import { createTimeZoneSource } from "../utils/intl-time-zones.js";
+  import { getLocaleContext } from "../utils/locale-context.js";
+
+  const localeContext = getLocaleContext();
 
   // The server and the first client paint read no clock, so both render the
   // same rows. Offsets arrive with the source built on mount.
@@ -206,8 +211,9 @@
   let prevGroupText = groupText;
   /** @type {import("../utils/intl-time-zones.js").TimeZoneSource} */
   let source;
+  $: effectiveLocale = locale ?? $localeContext.locale ?? "en";
   $: rebuild(
-    locale,
+    effectiveLocale,
     values,
     mounted ? date : (date ?? null),
     groupText,
@@ -249,7 +255,7 @@
     ...$$restProps,
     kind: /** @type {const} */ ("timeZone"),
     source,
-    locale,
+    locale: effectiveLocale,
     detect,
     metadata,
     twoLine: showOffset,

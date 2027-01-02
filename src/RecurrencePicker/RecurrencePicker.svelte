@@ -34,9 +34,10 @@
   /**
    * Specify the BCP 47 locale of weekday, month and date names, the number
    * format and the lists in the summary. The sentence shapes are English;
-   * see `text` and `summaryText`.
+   * see `text` and `summaryText`. English when unset.
+   * @type {string | undefined}
    */
-  export let locale = "en";
+  export let locale = undefined;
 
   /**
    * Specify the first day of the week, from `0` (Sunday) to `6`. Defaults to
@@ -140,6 +141,7 @@
   import { splitAriaNaming } from "../utils/aria-naming.js";
   import { getIconContext } from "../utils/icon-context.js";
   import { createIdScope, useId } from "../utils/id-scope.js";
+  import { getLocaleContext } from "../utils/locale-context.js";
   import {
     calendarDayOf,
     formatRRule,
@@ -154,6 +156,8 @@
     DEFAULT_TEXT,
     defaultSummary,
   } from "./recurrence-text.js";
+
+  const localeContext = getLocaleContext();
 
   /**
    * @typedef {import("../utils/recurrence.js").RecurrenceRule} RecurrenceRule
@@ -212,7 +216,9 @@
   $: anchor = startDate ?? FALLBACK_START;
   $: day = calendarDayOf(anchor);
   $: strings = { ...DEFAULT_TEXT, ...text };
-  $: format = createFormat(locale);
+  $: effectiveLocale = locale ?? $localeContext.locale ?? "en";
+  $: effectiveFirstDay = firstDayOfWeek ?? $localeContext.firstDayOfWeek;
+  $: format = createFormat(effectiveLocale);
   /**
    * @param {0 | 1 | 2 | 3 | 4 | 5 | 6 | undefined} first
    * @param {string} tag
@@ -224,7 +230,7 @@
       /** @type {0 | 1 | 2 | 3 | 4 | 5 | 6} */ (resolveWeekInfo(tag).firstDay)
     );
   }
-  $: weekStart = resolveWeekStart(firstDayOfWeek, locale);
+  $: weekStart = resolveWeekStart(effectiveFirstDay, effectiveLocale);
   $: weekOrder = Array.from({ length: 7 }, (_, i) => (weekStart + i) % 7);
   $: weekdayOptions = weekOrder.map((weekday) => ({
     value: weekday,
@@ -534,7 +540,7 @@
     dispatch("change", { value, rule, disabledAction });
   }
 
-  $: context = { locale, startDate: anchor, format };
+  $: context = { locale: effectiveLocale, startDate: anchor, format };
   $: summary = rule ? summaryText(rule, context) : "";
   $: usualOptions = usualRules.map((usual) => ({
     id: usual.id,
@@ -689,7 +695,7 @@
               labelText={strings.interval}
               min={1}
               max={99}
-              {locale}
+              locale={effectiveLocale}
               {disabled}
               bind:value={interval}
               on:change={() => commit()}
@@ -767,7 +773,7 @@
               labelText={strings.count}
               min={1}
               max={999}
-              {locale}
+              locale={effectiveLocale}
               {disabled}
               bind:value={count}
               on:change={() => commit()}
@@ -777,7 +783,7 @@
               id="{id}-calendar"
               datePickerType="single"
               {dateFormat}
-              {locale}
+              locale={effectiveLocale}
               firstDayOfWeek={weekStart}
               minDate={startDate}
               selectedDates={untilDates}

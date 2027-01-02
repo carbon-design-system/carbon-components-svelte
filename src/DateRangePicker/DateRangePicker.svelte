@@ -120,8 +120,10 @@
 
   /**
    * Specify the locale of the calendar and of the days in the field.
+   * English when unset.
+   * @type {string | undefined}
    */
-  export let locale = "en";
+  export let locale = undefined;
 
   /**
    * Specify the first day of the week, from 0 (Sunday) to 6 (Saturday).
@@ -221,6 +223,7 @@
   import { createIdScope, useId } from "../utils/id-scope.js";
   import { isImeComposition } from "../utils/ime-composition.js";
   import { isOutsideClick } from "../utils/is-outside-click.js";
+  import { getLocaleContext } from "../utils/locale-context.js";
   import { normalizeFieldSize } from "../utils/size-aliases.js";
   import { trapFocus } from "../utils/trap-focus.js";
   import {
@@ -232,6 +235,8 @@
     resolveValue,
     writeDay,
   } from "./date-range.js";
+
+  const localeContext = getLocaleContext();
 
   const {
     Calendar = BuiltinCalendar,
@@ -301,9 +306,11 @@
   $: showInvalid = invalid && !effectiveDisabled;
 
   $: limits = readLimits(minDate, maxDate, maxRangeDays);
+  $: effectiveLocale = locale ?? $localeContext.locale ?? "en";
+  $: effectiveFirstDay = firstDayOfWeek ?? $localeContext.firstDayOfWeek;
   $: context = {
     today,
-    firstDayOfWeek: firstDayOfWeek ?? localeFirstDay(locale),
+    firstDayOfWeek: effectiveFirstDay ?? localeFirstDay(effectiveLocale),
   };
   $: applied = resolveValue(value, presets, context, limits);
   $: setDates(applied.range);
@@ -384,7 +391,10 @@
     const current = resolveValue(
       value,
       presets,
-      { today, firstDayOfWeek: firstDayOfWeek ?? localeFirstDay(locale) },
+      {
+        today,
+        firstDayOfWeek: effectiveFirstDay ?? localeFirstDay(effectiveLocale),
+      },
       readLimits(minDate, maxDate, maxRangeDays),
     );
     draftPreset = current.preset?.id;
@@ -571,7 +581,7 @@
           <span
             class:bx--date-range-picker__days={true}
             class:bx--date-range-picker__days--secondary={!!applied.preset}
-            >{rangeInWords(applied.range, locale)}</span
+            >{rangeInWords(applied.range, effectiveLocale)}</span
           >
         {:else}
           <span class:bx--date-range-picker__placeholder={true}
@@ -643,8 +653,8 @@
               monthSelect
               datePickerType="range"
               {months}
-              {locale}
-              {firstDayOfWeek}
+              locale={effectiveLocale}
+              firstDayOfWeek={effectiveFirstDay}
               {dateFormat}
               minDate={limits.min}
               maxDate={limits.max}
@@ -677,7 +687,7 @@
                     {compareText(days)}
                     {#if draftCompare && before}
                       <span class:bx--date-range-picker__before={true}
-                        >{rangeInWords(before, locale)}</span
+                        >{rangeInWords(before, effectiveLocale)}</span
                       >
                     {/if}
                   </span>

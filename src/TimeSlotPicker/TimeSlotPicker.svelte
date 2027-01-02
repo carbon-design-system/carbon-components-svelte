@@ -86,8 +86,11 @@
    */
   export let maxDate = undefined;
 
-  /** A language tag, for the calendar and the times */
-  export let locale = "en";
+  /**
+   * A language tag, for the calendar and the times. English when unset.
+   * @type {string | undefined}
+   */
+  export let locale = undefined;
 
   /**
    * The clock of the times. Defaults to the locale's.
@@ -205,6 +208,7 @@
     getLayoutDirection,
     resolveLayoutDirection,
   } from "../utils/layout-direction.js";
+  import { getLocaleContext } from "../utils/locale-context.js";
   import { rovingFocus } from "../utils/roving-focus.js";
   import {
     formatUtcOffset,
@@ -221,6 +225,8 @@
     isRepeated,
     shownRange,
   } from "./time-slots.js";
+
+  const localeContext = getLocaleContext();
 
   /** Up to this many times stand without headings. */
   const SHORT_LIST = 6;
@@ -252,7 +258,9 @@
   let zoneOpen = false;
 
   /** Any day of the month on show. */
-  let month = openingDay(pickZone(timeZone, timeZones, browserZone));
+  let month = openingDay(
+    pickZone(timeZone ?? $localeContext.timeZone, timeZones, browserZone),
+  );
 
   /**
    * The day the reader picked.
@@ -284,11 +292,15 @@
 
   let placed = {
     time: value ? +value : undefined,
-    zone: pickZone(timeZone, timeZones, browserZone),
+    zone: pickZone(timeZone ?? $localeContext.timeZone, timeZones, browserZone),
   };
 
-  $: zone = pickZone(timeZone, timeZones, browserZone);
-  $: zoneKnown = !!timeZone || !!browserZone || timeZones?.length === 1;
+  $: effectiveLocale = locale ?? $localeContext.locale ?? "en";
+  $: effectiveTimeZone = timeZone ?? $localeContext.timeZone;
+  $: effectiveFirstDay = firstDayOfWeek ?? $localeContext.firstDayOfWeek;
+  $: zone = pickZone(effectiveTimeZone, timeZones, browserZone);
+  $: zoneKnown =
+    !!effectiveTimeZone || !!browserZone || timeZones?.length === 1;
   $: canChangeZone = timeZones?.length !== 1;
   // The app starts to load on the first `view`, which the server never sends.
   $: busy = loading || !zoneKnown || (!mounted && slots.length === 0);
@@ -296,7 +308,10 @@
   $: followValue(value, zone);
   $: followMonth(month);
   $: if (mounted) {
-    showView(month, firstDayOfWeek ?? getCalendarLocale(locale).firstDayOfWeek);
+    showView(
+      month,
+      effectiveFirstDay ?? getCalendarLocale(effectiveLocale).firstDayOfWeek,
+    );
   }
   $: checkValue(slots, loading, mounted);
 
@@ -329,7 +344,7 @@
     return count > 0 && count <= fewSlots ? slotCountText(count) : undefined;
   };
 
-  $: writeTime = timeWriter(locale, hourCycle, zone);
+  $: writeTime = timeWriter(effectiveLocale, hourCycle, zone);
   $: nameOf = (/** @type {Date} */ time) =>
     duration === undefined
       ? undefined
@@ -338,7 +353,7 @@
           writeTime(new Date(+time + duration * MINUTE_MS)),
         );
   $: dayText = day
-    ? getDateTimeFormatter(locale, {
+    ? getDateTimeFormatter(effectiveLocale, {
         weekday: "long",
         month: "long",
         day: "numeric",
@@ -365,7 +380,7 @@
       : [{ id: "all", times, text: "" }];
 
   $: writeMonth = (/** @type {Date} */ date) =>
-    getDateTimeFormatter(locale, { month: "long" }).format(date);
+    getDateTimeFormatter(effectiveLocale, { month: "long" }).format(date);
   $: nextMonth = new Date(month.getFullYear(), month.getMonth() + 1, 1);
   $: hasNextMonth = !maxDate || compareDays(nextMonth, maxDate) <= 0;
 
@@ -377,7 +392,8 @@
   onMount(() => {
     now = Date.now();
     browserZone = hostTimeZone();
-    if (!value) month = openingDay(pickZone(timeZone, timeZones, browserZone));
+    if (!value)
+      month = openingDay(pickZone(effectiveTimeZone, timeZones, browserZone));
     mounted = true;
   });
 
@@ -676,8 +692,8 @@
       {isDateDisabled}
       {dayNote}
       noteLegendText={fewSlotsText}
-      {locale}
-      {firstDayOfWeek}
+      locale={effectiveLocale}
+      firstDayOfWeek={effectiveFirstDay}
       on:change={pickDay}
     />
     <div
@@ -719,7 +735,7 @@
               hideLabel
               showOffset
               placeholder={city === offset ? city : `${city}, ${offset}`}
-              {locale}
+              locale={effectiveLocale}
               values={timeZones}
               value={zone}
               date={at}
