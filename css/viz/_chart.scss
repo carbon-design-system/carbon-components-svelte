@@ -923,6 +923,16 @@
   .#{$prefix}--viz-labels__label--inside {
     fill: var(--bx-viz-on-color, #{$text-on-color});
     stroke: none;
+    transition: opacity $duration--fast-02 carbon--motion(standard, productive);
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+
+  // No text color can be read on both the full and the faded bar.
+  .#{$prefix}--viz-labels__label--dimmed {
+    opacity: 0;
   }
 
   // A brush: the plot takes the pointer, and the range reads as a tint
