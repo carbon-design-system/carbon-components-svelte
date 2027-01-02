@@ -179,12 +179,13 @@ Choose another language. None of the components in this example has a `locale` o
 | :--- | :--- | :--- |
 | `locale` | `locale` | The component's own default: English, or the language of the browser |
 | `timeZone` | `timeZone` | The time zone of the browser |
-| `firstDayOfWeek` | `firstDayOfWeek`, and `weekStart` of TimeRangePicker | The first day of the component's `locale` |
+| `firstDayOfWeek` | `firstDayOfWeek`, and `weekStart` of TimeRangePicker and CalendarHeatmap | The first day of the component's `locale` |
 
 - Each value is optional. A component's own prop goes first.
 - A nested call changes only the values it names.
 - Pass a store instead of an object if people can change the language while the app runs.
 - `LogViewer` shows UTC until you set its own `timeZone`, so that logs from different places can be compared.
+- Charts don't read `timeZone`. They write times in the time zone of the browser, or in UTC with `utc`.
 - A [NumberInput](/components/NumberInput#locale) writes `1234,5`, without a separator between the thousands, until you set its `formatOptions` or its own `locale`.
 - A date you type into a [DatePicker](/components/DatePicker#order-of-the-date) keeps the order of its `dateFormat`.
 
