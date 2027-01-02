@@ -13,6 +13,13 @@
    */
   export let selectionCount = undefined;
 
+  /**
+   * Specify how the count is written, such as "1,204". The plain number when
+   * unset.
+   * @type {string | undefined}
+   */
+  export let formattedCount = undefined;
+
   /** Set to `true` to disable the list box selection */
   export let disabled = false;
 
@@ -113,10 +120,10 @@
   >
     <span
       class:bx--tag__label={true}
-      title={selectionCount?.toString()}
+      title={formattedCount ?? selectionCount?.toString()}
       aria-hidden={readonly ? "true" : undefined}
     >
-      {selectionCount}
+      {formattedCount ?? selectionCount}
     </span>
     <div
       bind:this={ref}
