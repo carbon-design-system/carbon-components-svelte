@@ -1,5 +1,5 @@
 import type { Accessor } from "./accessor.js";
-import type { SummaryWords } from "./describe.js";
+import type { ReplacedWords, SummaryWords } from "./describe.js";
 import type { NumberFormat } from "./format-compact.js";
 import type { VizColor } from "./tokens.js";
 
@@ -63,7 +63,7 @@ export type Prices<T> = {
   pointOf: (
     period: string | null,
   ) => { series: string; index: number; key: string } | null;
-  summary: SummaryWords;
+  summary: ReplacedWords;
 };
 
 /**

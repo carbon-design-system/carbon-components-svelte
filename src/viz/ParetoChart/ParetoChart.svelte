@@ -56,6 +56,15 @@
   export let highlight = undefined;
 
   /**
+   * Set to `false` to leave out the sentences that tell a screen reader what
+   * the chart shows, or pass your own words for them. `few` says what the
+   * first groups make up.
+   * @type {boolean | Partial<typeof import("./pareto.js").PARETO_WORDS>}
+   * @sveld-ignore sveld/extend-props-override
+   */
+  export let summary = true;
+
+  /**
    * Specify the color of the bars and of the line, by `valueLabel` and
    * `cumulativeLabel`.
    * @type {Record<string, import("../utils/tokens.js").VizColor> | undefined}
@@ -141,9 +150,9 @@
   import ChartTooltip from "../Chart/ChartTooltip.svelte";
   import { CHART_SEED_CONTEXT } from "../Chart/context.js";
   import { headingOf, toAccessor } from "../utils/accessor.js";
-  import { formatPercent } from "../utils/format-compact.js";
+  import { formatPercent, resolveFormat } from "../utils/format-compact.js";
   import { getPageColors } from "../utils/page-colors.js";
-  import { buildPareto } from "./pareto.js";
+  import { buildPareto, PARETO_WORDS, paretoWords } from "./pareto.js";
 
   const SHARE = /** @type {const} */ ({
     style: "percent",
@@ -173,6 +182,15 @@
     y: toAccessor(y),
     threshold,
   });
+  $: said = {
+    ...paretoWords(pareto, {
+      write: resolveFormat($$restProps.yFormat, effectiveLocale),
+      words: { ...PARETO_WORDS, ...(typeof summary === "object" && summary) },
+      locale: effectiveLocale,
+    }),
+    // `few` says more than the bare share.
+    ...(thresholdLabel === undefined && { limit: () => "" }),
+  };
   $: rows = pareto.causes.flatMap(({ category, value, share, datum }) => [
     { category, series: valueLabel, value, datum },
     { category, series: cumulativeLabel, value: share, datum },
@@ -202,6 +220,7 @@
   y2Format={SHARE}
   colors={seriesColors}
   highlight={highlight ?? pareto.few}
+  summary={summary && said}
   {error}
   zero
   on:select={({ detail }) =>

@@ -190,6 +190,7 @@
    */
   export let ref = null;
 
+  import { setContext } from "svelte";
   import { getLocaleContext } from "../../utils/locale-context.js";
   import Chart from "../Chart/Chart.svelte";
 
@@ -215,10 +216,15 @@
   import ChartTooltip from "../Chart/ChartTooltip.svelte";
   import ChartTooltipRow from "../Chart/ChartTooltipRow.svelte";
   import ChartZoomBar from "../Chart/ChartZoomBar.svelte";
+  import { CHART_SEED_CONTEXT } from "../Chart/context.js";
   import { toAccessor } from "../utils/accessor.js";
   import { resolveFormat } from "../utils/format-compact.js";
 
   const localeContext = getLocaleContext();
+
+  /** @type {() => import("../Chart/context.js").ChartSeed} */
+  const seed = () => ({ yName: () => nameOf(yTitle, y, "y") });
+  setContext(CHART_SEED_CONTEXT, seed);
 
   $: effectiveLocale =
     /** @type {string | undefined} */ ($$restProps.locale) ??
@@ -254,6 +260,7 @@
   bind:selection
   on:brush
   xDomain="nice"
+  xHeader={nameOf(xTitle, x, "x")}
   zero={false}
   {data}
   {x}

@@ -13,6 +13,8 @@ export const RADAR_WORDS = {
    */
   series: (series, highest, lowest) =>
     `${series}: highest at ${highest.axis}, ${highest.value}, lowest at ${lowest.axis}, ${lowest.value}.`,
+  /** @param {string} series @param {string} value */
+  same: (series, value) => `${series}: ${value} for all.`,
   selected: "selected",
 };
 
@@ -33,7 +35,11 @@ export function describeRadar({ axes, series }, write, words) {
     const [highest, lowest] = [known[0], known[known.length - 1]].map(
       ({ axis, value }) => ({ axis, value: write(value) }),
     );
-    return [words.series(key, highest, lowest)];
+    return [
+      highest.value === lowest.value
+        ? words.same(key, highest.value)
+        : words.series(key, highest, lowest),
+    ];
   });
   return { size, summary: [size, ...sentences].join(" ") };
 }

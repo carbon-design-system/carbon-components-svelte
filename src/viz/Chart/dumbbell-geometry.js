@@ -25,6 +25,32 @@ export function pairOf(groups, { from, to } = {}) {
 }
 
 /**
+ * How far each slot goes from one series to the other.
+ *
+ * @type {typeof import("./dumbbell-geometry.d.ts").changesOf}
+ */
+export function changesOf(
+  { groups, categories, bandValues },
+  { from, to, hidden, label },
+) {
+  const pair = pairOf(
+    groups.filter(({ key }) => !hidden.includes(key)),
+    { from, to },
+  );
+  if (!pair) return [];
+  const [start, end] = pair;
+  const toIndex = new Map(Array.from(end.xs, (slot, k) => [slot, k]));
+  return Array.from(start.xs).flatMap((slot, j) => {
+    const change = end.ys[toIndex.get(slot) ?? -1] - start.ys[j];
+    if (!Number.isFinite(change)) return [];
+    const name = label
+      ? label(bandValues?.[slot] ?? categories[slot])
+      : categories[slot];
+    return [{ name, change }];
+  });
+}
+
+/**
  * One dumbbell per slot: a dot at the `from` series' value, a dot at the
  * `to` series' value, and a bar between them. A slot missing either value
  * draws nothing. `along` values run along the x scale and `start` and `end`

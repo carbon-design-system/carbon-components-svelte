@@ -14,7 +14,7 @@ const WORDS = {
  *
  * @param {ReadonlyArray<{ name: string; change: number }>} changes
  * @param {{ write: (value: number) => string; words: Partial<import("./describe.d.ts").SummaryWords> & Pick<import("./describe.d.ts").SummaryWords, "size"> }} options
- * @returns {import("./describe.d.ts").SummaryWords}
+ * @returns {import("./describe.d.ts").ReplacedWords}
  */
 export function changeWords(changes, { write, words }) {
   const say = { ...SUMMARY_WORDS, ...WORDS, ...words };

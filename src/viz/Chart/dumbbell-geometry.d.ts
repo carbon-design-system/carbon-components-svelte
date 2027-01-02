@@ -1,4 +1,9 @@
-import type { ChartGroup, ChartScales, ChartSeriesKey } from "./model.js";
+import type {
+  ChartGroup,
+  ChartScales,
+  ChartSeriesKey,
+  GroupedRows,
+} from "./model.js";
 
 export type DumbbellOptions = {
   /** The series the bar starts at. Defaults to the first. */
@@ -29,6 +34,16 @@ export function pairOf<Group extends { key: ChartSeriesKey }>(
   groups: ReadonlyArray<Group>,
   options?: DumbbellOptions,
 ): [Group, Group] | null;
+
+/** How far each slot goes from one series to the other. */
+export function changesOf(
+  grouped: GroupedRows<unknown>,
+  options: DumbbellOptions & {
+    hidden: ReadonlyArray<ChartSeriesKey>;
+    /** Writes the name of a slot, as `xFormat` does. */
+    label?: (value: number | string) => string;
+  },
+): Array<{ name: string; change: number }>;
 
 /**
  * One dumbbell per slot: a dot at the `from` series' value, a dot at the

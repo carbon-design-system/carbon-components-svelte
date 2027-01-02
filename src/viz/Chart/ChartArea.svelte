@@ -79,7 +79,9 @@
     reserveMargin,
     setShapes,
     ids,
+    useOrder,
   } = getContext(CHART_CONTEXT);
+  const releaseOrder = useOrder();
 
   /** @type {Array<() => void>} */
   let releases = [];
@@ -213,6 +215,7 @@
     : [];
 
   onMount(() => () => {
+    releaseOrder();
     for (const release of releases) release();
     reserveNames(0);
     setNamed(false, false);

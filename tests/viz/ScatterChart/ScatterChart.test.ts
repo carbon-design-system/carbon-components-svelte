@@ -97,4 +97,18 @@ describe("ScatterChart", () => {
     await user.keyboard("{Home}");
     expect(points()).toHaveLength(2);
   });
+
+  it("describes how far the points reach, by the names of the axes", async () => {
+    const description = () =>
+      document.querySelector("figure .bx--visually-hidden[id]")?.textContent;
+    const { rerender } = render(ScatterChart);
+    expect(description()).toBe(
+      "2 series, 4 points. Cpu: 10 to 90. Latency: 100 to 300.",
+    );
+
+    await rerender({ options: { xTitle: "CPU (%)", yTitle: "Latency (ms)" } });
+    expect(description()).toBe(
+      "2 series, 4 points. CPU (%): 10 to 90. Latency (ms): 100 to 300.",
+    );
+  });
 });

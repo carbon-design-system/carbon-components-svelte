@@ -409,7 +409,11 @@
   import { rafThrottle } from "../../utils/raf-throttle.js";
   import { headingOf, toAccessor } from "../utils/accessor.js";
   import { afterFirstPaint } from "../utils/after-first-paint.js";
-  import { describeChart, SUMMARY_WORDS } from "../utils/describe.js";
+  import {
+    describeChart,
+    describePoints,
+    SUMMARY_WORDS,
+  } from "../utils/describe.js";
   import { exportPlot } from "../utils/export-svg.js";
   import { heightLeft, toggleFullscreen } from "../utils/fullscreen.js";
   import {
@@ -533,6 +537,8 @@
   // How many mounted marks want hover to follow the nearest point in both
   // directions, as points do, instead of the nearest x.
   let pointRequests = 0;
+  /** How many marks join the names along the x axis. */
+  let orderRequests = 0;
   const reserved = writable(
     /** @type {Array<{ side: "top" | "right" | "bottom" | "left", px: number, shared?: string }>} */ ([]),
   );
@@ -981,6 +987,12 @@
       pointRequests += 1;
       return () => {
         pointRequests -= 1;
+      };
+    },
+    useOrder() {
+      orderRequests += 1;
+      return () => {
+        orderRequests -= 1;
       };
     },
     useBand() {
@@ -2035,20 +2047,34 @@
   }
 
   const summaryId = ids.next("summary");
-  // Points have no order to tell a change by, and no one line to follow.
+  // Bars and points have no order over names, as a line through them has.
+  $: ordered =
+    $scales.kind !== "category" ||
+    $scales.bandValues !== undefined ||
+    orderRequests > 0 ||
+    !(wantsBand || pointRequests > 0);
+  $: ownWords = typeof summary === "object" ? summary : undefined;
   $: summaryText =
     summary && !loading && !error && !empty
       ? [
-          pointRequests === 0
+          pointRequests === 0 || $scales.kind === "category"
             ? describeChart($groups, {
                 xLabel: $scales.xLabel,
                 yValue: $scales.yValue,
-                ordered: $scales.kind !== "category" || $groups.length > 1,
+                y2Value: $scales.y2Value,
+                ordered,
                 shareAt: $shareAt,
-                words,
+                words: ownWords,
                 locale: effectiveLocale,
               })
-            : "",
+            : describePoints($groups, {
+                xName: $xHeaderStore,
+                yName: preset.yName?.() ?? untitledName,
+                xLabel: $scales.xLabel,
+                yValue: $scales.yValue,
+                words: ownWords,
+                locale: effectiveLocale,
+              }),
           ...$limits.map((limit) =>
             sayLimit(limit, $scales, words, $shareAt !== null),
           ),
@@ -2058,7 +2084,7 @@
       : "";
   $: words = {
     ...SUMMARY_WORDS,
-    ...(typeof summary === "object" ? summary : {}),
+    ...ownWords,
   };
 
   /**

@@ -152,8 +152,9 @@
 
   // The change from the first bin to the last says nothing here.
   const WORDS = {
-    /** @param {number} _series @param {number} count @param {string} from @param {string} to */
-    size: (_series, count, from, to) => `${count} bins, ${from} to ${to}.`,
+    /** @param {number} _series @param {number} count @param {string} from @param {string} to @param {string} [locale] */
+    size: (_series, count, from, to, locale) =>
+      `${count.toLocaleString(locale)} ${count === 1 ? "bin" : "bins"}, ${from === to ? from : `${from} to ${to}`}.`,
     change: () => "",
   };
 

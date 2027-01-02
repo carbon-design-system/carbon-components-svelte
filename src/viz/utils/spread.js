@@ -130,7 +130,7 @@ export function hasShape(values) {
  *
  * @param {ReadonlyArray<{ x: string; median: number }>} groups
  * @param {{ write: (value: number) => string; words?: Partial<import("./describe.d.ts").SummaryWords> }} options
- * @returns {import("./describe.d.ts").SummaryWords}
+ * @returns {import("./describe.d.ts").ReplacedWords}
  */
 export function medianWords(groups, { write, words }) {
   const say = { ...SUMMARY_WORDS, ...WORDS, ...words };
