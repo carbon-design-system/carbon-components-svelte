@@ -77,6 +77,10 @@ $viz-heat-fills: (
   }
 
   .#{$prefix}--heat-cell--filled {
+    // The blue ring of a link is 1.5:1 on the darkest teal. The open bubble
+    // of a Toggletip sets its own.
+    --cds-link-focus-text-color: light-dark(#{$gray-100}, #{$white-0});
+
     color: light-dark($gray-100, $white-0);
   }
 
@@ -84,6 +88,10 @@ $viz-heat-fills: (
   // of the cell, to beat the colors of a hovered and an open button.
   .#{$prefix}--heat-cell--filled .#{$prefix}--toggletip-button {
     color: inherit;
+  }
+
+  .#{$prefix}--heat-cell--filled .#{$prefix}--toggletip-button:focus {
+    outline-color: currentColor;
   }
 
   .#{$prefix}--heat-cell.#{$prefix}--heat-cell--filled

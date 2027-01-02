@@ -1,6 +1,6 @@
 <script lang="ts">
   import "carbon-components-svelte/css/viz.css";
-  import { DataTable, Toggletip } from "carbon-components-svelte";
+  import { DataTable, Link, Toggletip } from "carbon-components-svelte";
   import { HeatCell, HeatLegend } from "carbon-components-svelte/viz";
 
   const rows = [
@@ -111,9 +111,10 @@
       <td>
         <HeatCell scale="teal" value={97} edges={[50, 65, 80, 90]}>
           <Toggletip iconDescription="Estimated"
-            >Two days are missing.</Toggletip
+            >Two days are missing. <Link href="#runs">Show the runs</Link
+            ></Toggletip
           >
-          97%
+          <Link inline muted href="#jobs">97%</Link>
         </HeatCell>
       </td>
     </tr>

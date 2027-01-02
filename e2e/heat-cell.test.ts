@@ -105,6 +105,33 @@ test("the mark of a note has the color of its number in every state", async ({
   }
 });
 
+test("a focus ring on a heat color has the color of the number", async ({
+  page,
+}) => {
+  await page.goto("/heat-cell.html");
+  const note = page.getByTestId("note");
+  const mark = page.getByRole("button", { name: "Estimated" });
+  const link = note.getByRole("link", { name: "97%" });
+  const inBubble = page.getByRole("link", { name: "Show the runs" });
+  const ring = (target: typeof mark) =>
+    target.evaluate((el) => getComputedStyle(el).outlineColor);
+  // The ring on the dark bubble of a light theme, and the other way around.
+  for (const [theme, number, inverse] of [
+    ["white", "rgb(22, 22, 22)", "rgb(255, 255, 255)"],
+    ["g100", "rgb(255, 255, 255)", "rgb(15, 98, 254)"],
+  ] as const) {
+    await setTheme(page, theme);
+    await link.focus();
+    expect.soft(await ring(link), `${theme} link`).toBe(number);
+    await mark.focus();
+    expect.soft(await ring(mark), `${theme} mark`).toBe(number);
+    await mark.press("Enter");
+    await inBubble.focus();
+    expect.soft(await ring(inBubble), `${theme} bubble`).toBe(inverse);
+    await page.keyboard.press("Escape");
+  }
+});
+
 test("a legend names no steps where forced colors remove the fills", async ({
   page,
 }) => {
