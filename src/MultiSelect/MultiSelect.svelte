@@ -2260,6 +2260,7 @@
           {:else if selectionCount > 0 && !showsNames && !sheet}
             <ListBoxSelection
               {selectionCount}
+              formattedCount={selectionCount.toLocaleString(textLocale)}
               on:clear
               on:clear={() => clear({ open: openOnClear })}
               translateWithId={translateWithIdSelection}
@@ -2558,6 +2559,7 @@
           {:else if selectionCount > 0}
             <ListBoxSelection
               {selectionCount}
+              formattedCount={selectionCount.toLocaleString(textLocale)}
               on:clear
               on:clear={() => clear({ open: openOnClear })}
               translateWithId={translateWithIdSelection}

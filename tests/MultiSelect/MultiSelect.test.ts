@@ -95,6 +95,24 @@ describe("MultiSelect", () => {
       },
     );
 
+    it("writes the count in the tag as the description does", () => {
+      const many = Array.from({ length: 1204 }, (_, i) => ({
+        id: String(i),
+        text: `Option ${i}`,
+      }));
+      render(MultiSelect, {
+        props: {
+          labelText: "Select",
+          items: many,
+          selectedIds: many.map(({ id }) => id),
+          locale: "de",
+        },
+      });
+
+      expect(screen.getByText("1.204")).toBeInTheDocument();
+      expect(screen.getByText(/^1\.204 selected/)).toBeInTheDocument();
+    });
+
     it("omits the selection count description when nothing is selected", () => {
       render(MultiSelect, {
         props: {
