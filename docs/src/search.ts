@@ -147,6 +147,9 @@ export function createSearch<T extends SearchDocument>(documents: T[]) {
         .map((word) => word.toLowerCase())
         .filter(Boolean),
     );
+    const name = [...terms].join("");
+    const isNamed = (doc: number) =>
+      documents[doc].isComponent && documents[doc].text.toLowerCase() === name;
     const hits = new Map<number, { score: number; terms: number }>();
     for (const term of terms) {
       for (const [doc, scores] of searchTerm(term)) {
@@ -162,8 +165,14 @@ export function createSearch<T extends SearchDocument>(documents: T[]) {
     }
     return (
       Array.from(hits, ([doc, hit]) => ({ doc, score: hit.score * hit.terms }))
-        // Equal scores keep the index's order.
-        .sort((a, b) => b.score - a.score || a.doc - b.doc)
+        // The component the query names comes first, so `time picker` doesn't
+        // find TimeSlotPicker. Equal scores keep the index's order.
+        .sort(
+          (a, b) =>
+            Number(isNamed(b.doc)) - Number(isNamed(a.doc)) ||
+            b.score - a.score ||
+            a.doc - b.doc,
+        )
         .map(({ doc }) => documents[doc])
     );
   };
