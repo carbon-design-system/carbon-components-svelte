@@ -1169,6 +1169,85 @@ describe("DatePicker", () => {
         expect(getDates()).toBe(new Date(2024, 2, 10).toDateString());
       });
     });
+
+    describe("changing together with the value", () => {
+      const getDates = () => screen.getByTestId("dates").textContent?.trim();
+      const days = (...list: number[]) =>
+        list.map((day) => new Date(2026, 11, day).toDateString()).join();
+
+      it.each([
+        ["minDate", "12/20/2026", "12/19/2026", 20],
+        ["maxDate", "12/05/2026", "12/06/2026", 5],
+      ])("keeps a value set with %s", async (bound, value, limit, day) => {
+        const onchange = vi.fn();
+        const { rerender } = render(DatePickerSelectedDates, {
+          value: "12/13/2026",
+          onchange,
+        });
+        await screen.findByLabelText(/^Choose a /);
+
+        await rerender({ value, [bound]: limit });
+        await tick();
+
+        expect(screen.getByLabelText("Date")).toHaveValue(value);
+        expect(getBoundText()).toBe(`${value}||`);
+        expect(getDates()).toBe(days(day));
+        expect(onchange).not.toHaveBeenCalled();
+      });
+
+      it("keeps both ends of a range", async () => {
+        const { rerender } = render(DatePickerSelectedDates, {
+          datePickerType: "range",
+          valueFrom: "12/01/2026",
+          valueTo: "12/05/2026",
+        });
+        await screen.findByLabelText(/^Choose a /);
+
+        await rerender({
+          valueFrom: "12/20/2026",
+          valueTo: "12/24/2026",
+          minDate: "12/19/2026",
+        });
+        await tick();
+
+        expect(screen.getByLabelText("Start date")).toHaveValue("12/20/2026");
+        expect(screen.getByLabelText("End date")).toHaveValue("12/24/2026");
+        expect(getBoundText()).toBe("|12/20/2026|12/24/2026");
+        expect(getDates()).toBe(days(20, 24));
+      });
+
+      it("drops the end of a range that stayed and is now too early", async () => {
+        const { rerender } = render(DatePickerSelectedDates, {
+          datePickerType: "range",
+          valueFrom: "12/01/2026",
+          valueTo: "12/05/2026",
+        });
+        await screen.findByLabelText(/^Choose a /);
+
+        await rerender({ valueFrom: "12/20/2026", minDate: "12/19/2026" });
+        await tick();
+
+        expect(getBoundText()).toBe("|12/20/2026|");
+        expect(getDates()).toBe(days(20));
+      });
+
+      it("checks selectedDates against the new bounds", async () => {
+        const { rerender } = render(DatePickerSelectedDates, {
+          value: "12/13/2026",
+          minDate: "12/12/2026",
+        });
+        await screen.findByLabelText(/^Choose a /);
+
+        await rerender({
+          selectedDates: [new Date(2026, 11, 5)],
+          minDate: "12/04/2026",
+        });
+        await tick();
+
+        expect(getBoundText()).toBe("12/05/2026||");
+        expect(getDates()).toBe(days(5));
+      });
+    });
   });
 
   describe("initialMonth", () => {

@@ -1229,6 +1229,9 @@
    */
   function applySelectedDates() {
     prevSelectedDates = [...selectedDates];
+    // Dates set along with new bounds are checked against those.
+    applyOptionIfChanged("minDate", minDate);
+    applyOptionIfChanged("maxDate", maxDate);
     /** @type {NonNullable<typeof engine>} */ (engine).setDate(
       [...selectedDates],
       false,
@@ -1530,19 +1533,46 @@
     engine.jumpToDate(target, false);
   }
 
+  /**
+   * New bounds make the calendar drop the selected dates they exclude and
+   * rewrite the input, without an event. A prop write is not a user change,
+   * so mirror the result without dispatching `change`.
+   */
+  function applyBounds() {
+    if (
+      !engine ||
+      (sameValue(prevAppliedOptions.minDate, minDate) &&
+        sameValue(prevAppliedOptions.maxDate, maxDate))
+    ) {
+      return;
+    }
+    const selectionCount = engine.selectedDates.length;
+    // A value set along with the bounds isn't in the calendar yet.
+    // `afterUpdate` puts it there, so don't write over it.
+    const [from, to] = $range ? formatRangeEnds() : [formatSelectedDates()];
+    const isNew = $range
+      ? {
+          from: $inputValueFrom !== prevValueFrom && $inputValueFrom !== from,
+          to: $inputValueTo !== prevValueTo && $inputValueTo !== to,
+        }
+      : { from: $inputValue !== prevValue && $inputValue !== from, to: false };
+    applyOptionIfChanged("minDate", minDate);
+    applyOptionIfChanged("maxDate", maxDate);
+    if (engine.selectedDates.length === selectionCount) return;
+    if (!isNew.from && !isNew.to) {
+      writeSelectionToValue();
+      syncSelectedDatesFromCalendar();
+    } else if ($range) {
+      const [nextFrom, nextTo] = formatRangeEnds();
+      if (!isNew.from) inputValueFrom.set((valueFrom = nextFrom));
+      if (!isNew.to) inputValueTo.set((valueTo = nextTo));
+    }
+  }
+
   /** @param {Record<string, unknown>} options */
   async function initCalendar(options) {
     if (engine) {
-      const selectionCount = engine.selectedDates.length;
-      applyOptionIfChanged("minDate", minDate);
-      applyOptionIfChanged("maxDate", maxDate);
-      // New bounds make the calendar drop the selected dates they exclude and
-      // rewrite the input, without an event. A prop write is not a user
-      // change, so mirror the result without dispatching `change`.
-      if (engine.selectedDates.length !== selectionCount) {
-        writeSelectionToValue();
-        syncSelectedDatesFromCalendar();
-      }
+      applyBounds();
       applyOptionIfChanged("locale", locale);
       applyOptionIfChanged("firstDayOfWeek", firstDayOfWeek);
       applyOptionIfChanged("dateFormat", dateFormat);
@@ -1759,6 +1789,7 @@
           // would redraw both months twice for nothing.
           prevValueFrom = $inputValueFrom;
           prevValueTo = $inputValueTo;
+          syncSelectedDatesFromCalendar();
         } else if (
           $inputValueFrom !== prevValueFrom ||
           $inputValueTo !== prevValueTo
@@ -1781,10 +1812,8 @@
         // A value the calendar itself just wrote is already in sync.
         // Re-parsing it would wipe the selection when a custom
         // `formatDate` emits text that `dateFormat` cannot parse.
-        if ($inputValue !== formatSelectedDates()) {
-          engine.setDate($inputValue);
-          syncSelectedDatesFromCalendar();
-        }
+        if ($inputValue !== formatSelectedDates()) engine.setDate($inputValue);
+        syncSelectedDatesFromCalendar();
         prevValue = $inputValue;
       }
     }
