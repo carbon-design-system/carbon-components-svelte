@@ -4,4 +4,10 @@
 :root {
   @include syntax-colors(dark);
   @include code-grounds(dark);
+
+  // For white paper, as in g80.css.
+  @media print {
+    @include syntax-colors(light);
+    @include code-grounds(light);
+  }
 }

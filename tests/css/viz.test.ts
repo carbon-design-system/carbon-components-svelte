@@ -1,15 +1,14 @@
 // @vitest-environment node
-import { parseRules } from "crassus";
 import { createTheme } from "../../src/Theme/create-theme.js";
 import { onColor } from "../../src/viz/utils/tokens.js";
-import { compileEntry, resolveTokens } from "./compile";
+import { compileEntry, resolveTokens, screenRules } from "./compile";
 import { contrast, THEMES, themeTokens } from "./helpers";
 
 const PREFIX = "--cds-viz-";
 
 /** `--cds-viz-*` declarations of the unconditional rules for `selector`. */
 function vizTokens(css: string, selector: string) {
-  const decls = parseRules(css)
+  const decls = screenRules(css)
     .filter((rule) => rule.selector === selector && rule.context === "")
     .flatMap((rule) => [...rule.decls]);
   return new Map(
@@ -111,7 +110,7 @@ describe("viz stylesheets", () => {
   // It's a bright green or red in many high contrast themes.
   it("keeps GrayText for what is disabled", async () => {
     const css = await compileEntry("viz.scss");
-    const gray = parseRules(css)
+    const gray = screenRules(css)
       .filter((rule) =>
         [...rule.decls].some(([, value]) => /graytext/i.test(`${value}`)),
       )

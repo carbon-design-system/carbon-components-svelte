@@ -19,11 +19,27 @@ export async function compileEntry(entry: string): Promise<string> {
 
 const entryRules = new Map<string, Promise<Rule[]>>();
 
-/** The entry's rules, parsed once per test file: all.css takes 60 ms. */
+const SCREEN = /^@media screen( \/ |$)/;
+const SCREEN_AND = /^@media screen and /;
+
+/**
+ * The rules a screen applies. The dark themes' tokens are in
+ * `@media screen`, since those themes print with White's.
+ */
+export function screenRules(css: string): Rule[] {
+  return parseRules(css)
+    .filter((rule) => rule.context !== "@media print")
+    .map((rule) => ({
+      ...rule,
+      context: rule.context.replace(SCREEN, "").replace(SCREEN_AND, "@media "),
+    }));
+}
+
+/** The entry's rules on a screen, parsed once per test file: all.css takes 60 ms. */
 export function compileRules(entry: string): Promise<Rule[]> {
   let rules = entryRules.get(entry);
   if (!rules) {
-    rules = compileEntry(entry).then(parseRules);
+    rules = compileEntry(entry).then(screenRules);
     entryRules.set(entry, rules);
   }
   return rules;
@@ -64,13 +80,14 @@ function compileSheet(entry: string): Promise<string> {
 // kills what a timed-out test started, and the next test starts it again.
 await compileSheet("carbon.scss");
 
+const PRINT_BLOCK = /@media print\s*\{(?:[^{}]|\{[^{}]*\})*\}/g;
 const ROOT_BLOCK = /(?:^|[\n}])\s*(?::root|html)\s*\{([^{}]*)\}/g;
 const VAR = /var\((--[\w-]+)(?:,\s*([^()]*(?:\([^()]*\)[^()]*)*))?\)/g;
 
-/** The custom properties a sheet declares on `:root` or `html`. */
+/** The custom properties a sheet declares on `:root` or `html`, on a screen. */
 export function rootTokens(css: string): Map<string, string> {
   const tokens = new Map<string, string>();
-  for (const [, body] of css.matchAll(ROOT_BLOCK)) {
+  for (const [, body] of css.replace(PRINT_BLOCK, "").matchAll(ROOT_BLOCK)) {
     for (const declaration of body.split(";")) {
       const colon = declaration.indexOf(":");
       const name = declaration.slice(0, colon).trim();

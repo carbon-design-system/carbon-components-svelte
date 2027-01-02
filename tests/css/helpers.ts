@@ -1,6 +1,6 @@
-import { parseRules, type Rule } from "crassus";
+import type { Rule } from "crassus";
 import { contrastRatio } from "../../src/utils/color-contrast.js";
-import { compileEntry } from "./compile";
+import { compileEntry, screenRules } from "./compile";
 
 export const THEMES = ["white", "g10", "g80", "g90", "g100"] as const;
 
@@ -13,7 +13,7 @@ export function themeTokens() {
 }
 
 async function readThemeTokens() {
-  const rules = parseRules(await compileEntry("all.scss"));
+  const rules = screenRules(await compileEntry("all.scss"));
   const block = (selector: string) =>
     Object.fromEntries(
       rules

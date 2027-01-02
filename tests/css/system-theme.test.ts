@@ -1,6 +1,6 @@
 // @vitest-environment node
-import { parseRules, type Rule } from "crassus";
-import { compileEntry } from "./compile";
+import type { Rule } from "crassus";
+import { compileEntry, screenRules } from "./compile";
 import { DARK, declared, page, THEMES } from "./helpers";
 
 const tokens = (declarations: Map<string, string>) =>
@@ -13,7 +13,7 @@ const tokens = (declarations: Map<string, string>) =>
 describe("all.css system theme", () => {
   let rules: Rule[] = [];
   beforeAll(async () => {
-    rules = parseRules(await compileEntry("all.scss"));
+    rules = screenRules(await compileEntry("all.scss"));
   }, 30_000);
 
   const system = (dark: boolean) =>
@@ -75,7 +75,7 @@ describe("all.css system theme", () => {
 
 describe("syntax-tokens.css system theme", () => {
   it("takes the light set, then the dark set when the system prefers dark", async () => {
-    const rules = parseRules(await compileEntry("syntax-tokens.scss"));
+    const rules = screenRules(await compileEntry("syntax-tokens.scss"));
     const light = declared(rules, [":root"]);
     const g100 = declared(rules, [":root", ":root[theme=g100]"]);
     for (const selectors of [

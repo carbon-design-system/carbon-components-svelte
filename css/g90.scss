@@ -5,4 +5,9 @@
 
 :root {
   @include ccs-theme-tokens($carbon--theme--g90);
+
+  // Paper is white and a browser prints no backgrounds.
+  @media print {
+    @include ccs-theme-tokens($carbon--theme--white, $carbon--theme--g90);
+  }
 }

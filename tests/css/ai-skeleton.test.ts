@@ -1,6 +1,5 @@
 // @vitest-environment node
-import { parseRules } from "crassus";
-import { compileEntry, compileResolved } from "./compile";
+import { compileEntry, compileResolved, screenRules } from "./compile";
 
 // The `ai` variant of the skeletons reads the v11 ai-skeleton-* tokens, so
 // it follows the theme, and stops its shimmer under reduced motion.
@@ -9,9 +8,9 @@ const VARIANTS = ["text", "placeholder", "icon"].map(
 );
 
 describe("AI skeleton", () => {
-  let rules: ReturnType<typeof parseRules> = [];
+  let rules: ReturnType<typeof screenRules> = [];
   beforeAll(async () => {
-    rules = parseRules(await compileEntry("all.scss"));
+    rules = screenRules(await compileEntry("all.scss"));
   }, 30_000);
 
   const decl = (selector: string, prop: string, context = "") =>
@@ -68,7 +67,7 @@ describe("AI skeleton", () => {
   });
 
   it("reads the theme's values in a single-theme sheet", async () => {
-    const g100 = parseRules(await compileResolved("g100.scss"));
+    const g100 = screenRules(await compileResolved("g100.scss"));
     const get = (selector: string, prop: string, context = "") =>
       g100
         .filter((r) => r.selector === selector && r.context.startsWith(context))

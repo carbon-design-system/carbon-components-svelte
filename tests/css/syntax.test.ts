@@ -1,8 +1,7 @@
 // @vitest-environment node
-import { parseRules } from "crassus";
 import carbon from "../../scripts/lib/carbon-v11.json";
 import { contrastRatio } from "../../src/utils/color-contrast.js";
-import { compileEntry, compileResolved } from "./compile";
+import { compileEntry, compileResolved, screenRules } from "./compile";
 
 const THEMES = ["white", "g10", "g80", "g90", "g100"] as const;
 /** Tokens that mark the text and leave its color. */
@@ -18,7 +17,7 @@ const MARKS = [
 /** Declarations of the unconditional rules for `selector`. */
 function declarations(css: string, selector: string) {
   return Object.fromEntries(
-    parseRules(css)
+    screenRules(css)
       .filter((rule) => rule.selector === selector && rule.context === "")
       .flatMap((rule) => [...rule.decls])
       .map(([prop, value]) => [prop, value.toString()]),
@@ -71,7 +70,7 @@ describe("syntax stylesheets", () => {
       ]),
     );
     for (const [i, theme] of THEMES.entries()) {
-      const snippet = parseRules(sheets[i * 2])
+      const snippet = screenRules(sheets[i * 2])
         .find(
           (rule) =>
             rule.selector === ".bx--snippet--multi" &&
@@ -103,7 +102,7 @@ describe("syntax stylesheets", () => {
 
   it("syntax.css reads every token through its custom property", async () => {
     const css = await compileEntry("syntax.scss");
-    const rules = parseRules(css);
+    const rules = screenRules(css);
     for (const name of Object.keys(carbon.syntax)) {
       // An unscoped `::highlight()` would be tested against every element on
       // the page.

@@ -26,26 +26,29 @@
   @include viz-tokens(light);
 }
 
-:root[theme="g80"],
-:root[theme="g90"],
-:root[theme="g100"],
-.bx--g80,
-.bx--g90,
-.bx--g100 {
-  @include viz-tokens(dark);
+// A dark theme prints with the light values, as in all.css.
+@media screen {
+  :root[theme="g80"],
+  :root[theme="g90"],
+  :root[theme="g100"],
+  .bx--g80,
+  .bx--g90,
+  .bx--g100 {
+    @include viz-tokens(dark);
+  }
+
+  :root[theme="g80"],
+  .bx--g80 {
+    @include viz-g80-tokens;
+  }
+
+  :root[theme="g100"],
+  .bx--g100 {
+    @include viz-g100-tokens;
+  }
 }
 
-:root[theme="g80"],
-.bx--g80 {
-  @include viz-g80-tokens;
-}
-
-:root[theme="g100"],
-.bx--g100 {
-  @include viz-g100-tokens;
-}
-
-@media (prefers-color-scheme: dark) {
+@media screen and (prefers-color-scheme: dark) {
   :root[theme="system"],
   .bx--system {
     @include viz-tokens(dark);
