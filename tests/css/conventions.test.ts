@@ -21,7 +21,7 @@ const NO_EXPORTS = new Set([
   "_change-tokens.scss",
   "_fill-tokens.scss",
   "_fluid-shared.scss",
-  "_inverse-links.scss",
+  "_inverse-bubble.scss",
   "_spacing-scale.scss",
   "_status-tokens.scss",
   "_text-tokens.scss",

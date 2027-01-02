@@ -1,0 +1,82 @@
+@import "carbon-components/scss/globals/scss/vars";
+
+/// A hovered, selected or highlighted table row and an ExpandableTile color
+/// every link in them with `$link-secondary`, past Link's hooks. Inside a dark
+/// bubble, that token follows the hooks of the bubble. Include it in the rule
+/// that sets them.
+/// @access private
+/// @group components
+@mixin inverse-links-in-rows {
+  --cds-link-secondary: var(--cds-link-text-color);
+
+  .#{$prefix}--link {
+    --cds-link-secondary: var(--cds-link-text-color);
+  }
+
+  .#{$prefix}--link--visited {
+    --cds-link-secondary: var(--cds-link-visited-text-color);
+  }
+
+  @media (any-hover: hover) {
+    .#{$prefix}--link:hover {
+      --cds-link-secondary: var(--cds-link-hover-text-color);
+    }
+  }
+}
+
+/// Parts that set a text color of their own, which is as dark as the bubble.
+/// `inherit` and not the inverse token, so a part on a fill of its own in the
+/// bubble, such as in a `Tile`, takes the color of that fill.
+/// @access private
+/// @group components
+@mixin inverse-text {
+  // Their light fill comes without a text color.
+  :where(.#{$prefix}--tile, .#{$prefix}--snippet) {
+    color: $text-primary;
+  }
+
+  :is(
+    .#{$prefix}--icon-indicator,
+    .#{$prefix}--shape-indicator,
+    .#{$prefix}--inline-loading__text,
+    .#{$prefix}--saving-status,
+    .#{$prefix}--value-change__from,
+    .#{$prefix}--list__item,
+    .#{$prefix}--description-list-item dt,
+    .#{$prefix}--description-list-item dd,
+    .#{$prefix}--structured-list-th,
+    .#{$prefix}--structured-list-td,
+    .#{$prefix}--item-label__title,
+    .#{$prefix}--item-label__subtitle,
+    .#{$prefix}--big-number__label,
+    .#{$prefix}--big-number__value-row,
+    .#{$prefix}--progress-bar__label,
+    .#{$prefix}--progress-bar__value-text,
+    .#{$prefix}--progress-bar__helper-text,
+    .#{$prefix}--meter__label,
+    .#{$prefix}--meter__value-text,
+    .#{$prefix}--meter__helper-text,
+    .#{$prefix}--label,
+    .#{$prefix}--form__helper-text,
+    .#{$prefix}--star-rating__text,
+    .#{$prefix}--tooltip__label,
+    .#{$prefix}--tooltip__trigger--definition
+  ) {
+    color: inherit;
+  }
+
+  .#{$prefix}--star-rating--readonly .#{$prefix}--star-rating__star {
+    color: inherit;
+  }
+
+  // A hovered or pressed button gets the light fill of the page, and keeps
+  // the colors that go with it.
+  .#{$prefix}--copy-text .#{$prefix}--copy-btn:not(:hover):not(:active) {
+    outline-color: currentColor;
+    color: inherit;
+
+    svg {
+      fill: currentColor;
+    }
+  }
+}
