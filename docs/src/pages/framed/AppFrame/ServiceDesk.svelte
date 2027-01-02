@@ -329,6 +329,7 @@
       <HeaderPanelLinks>
         <HeaderPanelLink href="/framed/AppFrame/Console" text="Cloud" />
         <HeaderPanelLink href="?" text="Desk" isSelected />
+        <HeaderPanelLink href="/framed/AppFrame/RoomBooking" text="Rooms" />
       </HeaderPanelLinks>
     </HeaderAction>
   </HeaderUtilities>

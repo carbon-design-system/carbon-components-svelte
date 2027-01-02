@@ -60,6 +60,30 @@ Here a red badge is right: a request without an owner waits for somebody, and go
 
 [ListDetail](/components/ListDetail) shows both side by side where there is room. Where there isn't, the details take the page: the example hides the page header and the filters, and a button leads back to the list. A solved request stays open, so that "Reopen" is at hand.
 
+## A room booking
+
+Four pages, so the header holds all of them and there is no side nav. On a phone they move behind the menu button, in a `SideNav` that the example only renders there. Book a room, then cancel it.
+
+<FileSource src="/framed/AppFrame/RoomBooking" app />
+
+The button you press is gone afterwards, so the focus moves to what took its place: "Booked", or the title of the page.
+
+## Search results
+
+A [CommandPalette](/components/CommandPalette) is for going to a page whose name you know. This page is for the rest: too many results for a menu, or ones to compare. In the console, type "billing" in the search of the header, and choose "All results for billing".
+
+The side nav is left out here. Search for "invoice", choose a kind, open a result and go back.
+
+<FileSource src="/framed/AppFrame/SearchResults" app />
+
+| Part | Rule |
+| --- | --- |
+| Kinds | [Tabs as page links](/components/Tabs#page-navigation), each with its count, so people see where the results are before they choose. |
+| One result | Its name is the link. Below it are a line that says what it is, where it is, and when it changed. |
+| Reason | The words that match are bold, in the name and in the line below it. |
+| Address | The words, the kind, the order and the page. A new search starts at "All" and page 1. |
+| Nothing found | Say what to try next, and that a role can hide results. |
+
 ## More
 
 The rules behind these apps, such as where the focus goes, are in the section "App frame" of the [component guidelines](https://github.com/carbon-design-system/carbon-components-svelte/blob/master/contributing/component-guidelines.md#app-frame).

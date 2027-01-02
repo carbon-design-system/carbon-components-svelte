@@ -151,6 +151,7 @@
   $: shownRows = rows.filter(({ id }) => filteredRowIds.includes(id));
   let isSideNavOpen = false;
   let searching = false;
+  let wanted = "";
   let size: "sm" | "md" | "lg" | "xlg" | "max" | undefined;
   $: narrow = size === "sm";
 
@@ -259,6 +260,7 @@
       <HeaderPanelLinks>
         <HeaderPanelLink href="?" text="Cloud" isSelected />
         <HeaderPanelLink href="/framed/AppFrame/ServiceDesk" text="Desk" />
+        <HeaderPanelLink href="/framed/AppFrame/RoomBooking" text="Rooms" />
       </HeaderPanelLinks>
     </HeaderAction>
   </HeaderUtilities>
@@ -506,6 +508,7 @@
 
 <CommandPalette
   bind:open={searching}
+  bind:query={wanted}
   placeholder="Pages and instances"
   groups={[
     {
@@ -528,6 +531,20 @@
         endText: state,
         href: `?page=instances&instance=${id}${accountParam}`,
       })),
+    },
+    {
+      id: "more",
+      label: "More",
+      items: wanted.trim()
+        ? [
+            {
+              id: "all",
+              text: `All results for ${wanted.trim()}`,
+              icon: Search,
+              href: `/framed/AppFrame/SearchResults?q=${encodeURIComponent(wanted.trim())}`,
+            },
+          ]
+        : [],
     },
   ]}
 />
