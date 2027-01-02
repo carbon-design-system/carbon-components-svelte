@@ -555,6 +555,7 @@
       aria-expanded={open ? "true" : "false"}
       aria-controls={open ? dialogId : undefined}
       aria-labelledby="{namedBy} {valueId}"
+      {...showInvalid ? { "aria-invalid": "true" } : {}}
       aria-describedby={joinDescribedBy(
         showInvalid && invalidText && errorId,
         !showInvalid && helperText && !isFluid && helperId,

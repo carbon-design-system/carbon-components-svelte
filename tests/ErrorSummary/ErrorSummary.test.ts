@@ -1,4 +1,6 @@
 import { render, screen } from "@testing-library/svelte";
+import DateRangePicker from "carbon-components-svelte/DateRangePicker/DateRangePicker.svelte";
+import FileField from "carbon-components-svelte/FileField/FileField.svelte";
 import { collectFormErrors } from "../../src/ErrorSummary/collect-form-errors.js";
 import { getAnnouncer } from "../../src/utils/announcer.js";
 import { flushMacrotask } from "../utils/flush-macrotask";
@@ -193,6 +195,25 @@ describe("collectFormErrors", () => {
       // Fields in one fieldset keep their own messages.
       { fieldId: "street", message: "Enter a street" },
       { fieldId: "city", message: "Enter a city" },
+    ]);
+  });
+
+  // Stepper and the unsaved changes find a field the same way.
+  it("lists an invalid field whose control is a button", () => {
+    render(FileField, {
+      id: "file",
+      invalid: true,
+      invalidText: "Choose a file",
+    });
+    render(DateRangePicker, {
+      id: "range",
+      invalid: true,
+      invalidText: "Choose a period",
+    });
+
+    expect(collectFormErrors(document.body)).toEqual([
+      { fieldId: "file", message: "Choose a file" },
+      { fieldId: "range", message: "Choose a period" },
     ]);
   });
 
