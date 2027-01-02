@@ -258,6 +258,17 @@
           },
           write,
         });
+  $: dimmed = new Set(
+    bars
+      .filter(
+        (bar) =>
+          ($hover !== null && $hover.x !== bar.slot) ||
+          ($emphasis !== null &&
+            $emphasis !== (priorOf.get(bar.series) ?? bar.series)) ||
+          (mine.length > 1 && outside(bar.slot)),
+      )
+      .map((bar) => bar.key),
+  );
   $: band =
     $hover && $scales.step
       ? {
@@ -328,11 +339,7 @@
     {@const cut = seam(bar, mode, $scales)}
     <rect
       class:bx--viz-bars__bar={true}
-      class:bx--viz-bars__bar--dimmed={($hover !== null &&
-        $hover.x !== bar.slot) ||
-        ($emphasis !== null &&
-          $emphasis !== (priorOf.get(bar.series) ?? bar.series)) ||
-        (mine.length > 1 && outside(bar.slot))}
+      class:bx--viz-bars__bar--dimmed={dimmed.has(bar.key)}
       class:bx--viz-bars__bar--prior={priorOf.has(bar.series)}
       class:bx--viz-bars__bar--selected={$selectedKeys.has(bar.key)}
       class:bx--viz-bars__bar--top={bar.end === "top"}
@@ -351,6 +358,9 @@
     <text
       class:bx--viz-labels__label={true}
       class:bx--viz-labels__label--inside={box.inside && solid.has(box.key)}
+      class:bx--viz-labels__label--dimmed={box.inside &&
+        solid.has(box.key) &&
+        dimmed.has(box.key)}
       style:--bx-viz-on-color={box.inside
         ? textOn(colors.get(box.key))
         : undefined}

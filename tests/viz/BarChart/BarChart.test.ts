@@ -157,6 +157,25 @@ describe("BarChart", () => {
       ).toEqual(["25%", "33%", "38%", "75%", "67%", "62%"]);
     });
 
+    it("fades a label inside a bar with the bar, and no total over one", async () => {
+      const { rerender } = render(BarChart, {
+        mode: "normalized",
+        labels: "inside",
+      });
+      const faded = () =>
+        Array.from(
+          document.querySelectorAll(".bx--viz-labels__label--dimmed"),
+          (label) => label.textContent?.trim(),
+        );
+
+      chart().focus();
+      await user.keyboard("{Home}");
+      expect(faded()).toEqual(["33%", "38%", "67%", "62%"]);
+
+      await rerender({ mode: "stacked", labels: "outside" });
+      expect(faded()).toEqual([]);
+    });
+
     it("says the share at the end, and a target in percent", () => {
       const { container } = render(BarChart, {
         mode: "normalized",
