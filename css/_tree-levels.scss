@@ -151,6 +151,22 @@
     padding-inline-end: $carbon--spacing-05;
   }
 
+  // The row leaves its own room for the button, between its name and its arrow.
+  @supports (grid-template-columns: subgrid) {
+    .#{$prefix}--tree-levels .#{$prefix}--contained-list-item--with-action {
+      display: list-item;
+
+      .#{$prefix}--contained-list-item__content {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .#{$prefix}--contained-list-item__action {
+        position: absolute;
+        height: auto;
+      }
+    }
+  }
+
   .#{$prefix}--tree-levels--menu {
     // The room of the button, whose icon has 16px on each side.
     .#{$prefix}--tree-levels__row {

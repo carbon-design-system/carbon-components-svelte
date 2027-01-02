@@ -84,3 +84,30 @@ for (const [name, testId, text] of [
     expect(await middle(".bx--btn")).toBeCloseTo(await middle(text), 1);
   });
 }
+
+test("the text of an item wraps beside a wide action", async ({ page }) => {
+  await page.goto("/contained-list.html");
+  const list = page.getByTestId("wide-action");
+  await expect(list).toBeVisible();
+  const { item, content, text, action } = await list.evaluate((el) => {
+    const range = document.createRange();
+    range.selectNodeContents(
+      el.querySelector(".bx--contained-list-item__content > div") ?? el,
+    );
+    const edges = (from: Element | Range | null) => {
+      if (!from) throw new Error("missing part of the item");
+      const { left, right } = from.getBoundingClientRect();
+      return { left, right };
+    };
+    return {
+      item: edges(el.querySelector(".bx--contained-list-item")),
+      content: edges(el.querySelector(".bx--contained-list-item__content")),
+      text: edges(range),
+      action: edges(el.querySelector(".bx--btn")),
+    };
+  });
+  expect(action.left - text.right).toBeGreaterThanOrEqual(16);
+  expect(action.right).toBe(item.right);
+  // The fill and the click area stay as wide as the item.
+  expect(content).toEqual(item);
+});

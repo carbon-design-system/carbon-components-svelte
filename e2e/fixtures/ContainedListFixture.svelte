@@ -45,3 +45,12 @@
     <Button slot="action" kind="ghost">Pause</Button>
   </ContainedListItem>
 </ContainedList>
+
+<div style="width: 320px">
+  <ContainedList data-testid="wide-action" labelText="Free rooms">
+    <ContainedListItem interactive>
+      8 seats, screen and camera, free until 12:00
+      <Button slot="action" kind="tertiary" size="field">Book 1 hour</Button>
+    </ContainedListItem>
+  </ContainedList>
+</div>

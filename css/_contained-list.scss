@@ -351,6 +351,54 @@
     display: inline-flex;
     padding-top: $carbon--spacing-01;
   }
+
+  // The text leaves room for the whole action. The content spans both
+  // columns, so its fill and its click area stay as wide as the item. A
+  // browser without subgrid keeps the fixed room from above.
+  @supports (grid-template-columns: subgrid) {
+    .#{$prefix}--contained-list-item--with-action {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax($carbon--spacing-10, auto);
+
+      .#{$prefix}--contained-list-item__content {
+        display: grid;
+        column-gap: 0;
+        grid-area: 1 / 1 / auto / -1;
+        grid-template-columns: subgrid;
+        padding-inline-end: 0;
+
+        > * {
+          grid-area: 1 / 1;
+        }
+
+        // A button centers its text in the item, a grid doesn't.
+        &[type="button"] > :only-child {
+          align-self: center;
+        }
+      }
+
+      .#{$prefix}--contained-list-item__icon {
+        justify-self: start;
+
+        + div {
+          margin-inline-start: to-rem(28px); // 16px icon and its 12px gap
+        }
+      }
+
+      // As tall as the text, so that a high action doesn't grow the item.
+      .#{$prefix}--contained-list-item__action {
+        position: relative;
+        grid-area: 1 / 2;
+        height: 0;
+        min-height: 100%;
+
+        // An icon button has its own room around the icon.
+        > :first-child:not(.#{$prefix}--btn--icon-only) {
+          margin-inline-start: $carbon--spacing-05;
+        }
+      }
+    }
+  }
 }
 
 @include exports("contained-list") {
